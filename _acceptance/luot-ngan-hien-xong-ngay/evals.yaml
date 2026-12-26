@@ -65,10 +65,10 @@ evals:
     layer: ui-observed
     chay_rieng: true
     steps:
-      - "Bản chạy: bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh man-dung — cụm PostGIS dùng một lần, sổ nạp từ nhật ký do scripts/cloud-sync.sh sinh (lượt đủ, rồi lượt một bước vừa kết) cộng một lượt S03 đêm đang dở, bản sản xuất của worktree, tài khoản thử. Không chạm DB máy thu, không in mật khẩu."
-      - "1280 px sáng, /ops/collections#luot-chay → evidence/E8-step1.png; bấm tên Đồng bộ máy chủ mở ngăn → evidence/E8-step2.png."
-      - "375 px tối, cùng hai chỗ → evidence/E8-step3.png, evidence/E8-step4.png."
-      - "Dọn: rang/chay.sh man-xoa."
+      - "Ảnh do bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh man-chup chụp trên M5 (phiên chính chạy ngay trước lượt chấm): cụm PostGIS dùng một lần, sổ nạp từ nhật ký do scripts/cloud-sync.sh sinh (lượt đủ, rồi lượt một bước vừa kết) cộng một lượt S03 đêm đang dở, bản sản xuất của cây đang chấm, tài khoản Vận hành thử. Không chạm DB máy thu. Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/luot-ngan-hien-xong-ngay/anh/ban-chay.json: sha phải bằng git rev-parse HEAD, cay_sach là true, mã băm từng ảnh phải khớp shasum -a 256, loi và loiMang rỗng, coTheDaXong là false; lệch thì eval KHÔNG đạt. Ghi sha, may, luc vào observed."
+      - "1280 px sáng, /ops/collections#luot-chay: mở anh/E8-step1.png, chép sang evidence/E8-step1.png; ngăn mở từ tên Đồng bộ máy chủ: anh/E8-step2.png → evidence/E8-step2.png."
+      - "375 px tối, cùng hai chỗ: anh/E8-step3.png → evidence/E8-step3.png, anh/E8-step4.png → evidence/E8-step4.png; cùng bảng ấy vuốt ngang tới cột Lượt gần nhất: anh/E8-step5.png → evidence/E8-step5.png."
+      - "So chữ trong ban-chay.json (khung[].bang, khung[].ngan) và từng ảnh với điều phải thấy."
     paths: ["app/src/lib/luot-chay*.ts", "app/src/components/ops/collections/luot-chay*", "db/migrations/186*", "pipeline/so-luot-chay/**", "_acceptance/luot-ngan-hien-xong-ngay/rang/**"]
     expected: "Hàng Đồng bộ máy chủ: lượt mới nhất «Xong», «chạy 1/11 bước»; trong ngăn lượt ấy đứng đầu, nhãn «Xong»; hàng Nạp đêm «Đang chạy», «đã chạy 2/8 bước»; không thấy «có thể đã xong»; chữ đọc được ở nền tối."
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]

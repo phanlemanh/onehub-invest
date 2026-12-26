@@ -57,7 +57,8 @@ case "${1:-}" in
     (cd app && bash ../db/db-thu.sh oneinvest_suite_bt33_chu --chay-trong node --import tsx --test --test-reporter=spec --test-name-pattern='^LCO-AC-3 ' tests/luot-chay.test.tsx) 2>&1 | tee "$KQ"
     ma=${PIPESTATUS[0]}; [ "$ma" -eq 0 ] || exit "$ma"
     du LCO-AC-3 ;;
-  man-dung) bash _acceptance/luot-chay-tren-ops/probes/man.sh dung && exec bash $H/rang/man-them.sh ;;
-  man-xoa) exec bash _acceptance/luot-chay-tren-ops/probes/man.sh xoa ;;
-  *) echo "dùng: chay.sh mot-buoc|bon-buoc|buoc-la|log-that|bo-thu-cu|migration|chu-man|man-dung|man-xoa" >&2; exit 2 ;;
+  man-chup)
+    command -v playwright-cli >/dev/null || { echo "chay.sh: thiếu playwright-cli" >&2; exit 2; }
+    exec bash db/db-thu.sh oneinvest_suite_lco_man --chay-trong node $H/rang/man-chup.mjs ;;
+  *) echo "dùng: chay.sh mot-buoc|bon-buoc|buoc-la|log-that|bo-thu-cu|migration|chu-man|man-chup" >&2; exit 2 ;;
 esac

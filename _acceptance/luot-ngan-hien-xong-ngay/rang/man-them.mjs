@@ -1,4 +1,4 @@
-// man-them.mjs — BT33 E8: nạp nhật ký do scripts/cloud-sync.sh in vào sổ của bản chạy, bằng bộ nạp thật. Gọi qua man-them.sh. Lượt S03 đêm dở hai
+// man-them.mjs — BT33 E8: nạp nhật ký do scripts/cloud-sync.sh in vào sổ của bản chạy, bằng bộ nạp thật. Gọi từ man-chup.mjs. Lượt S03 đêm dở hai
 // bước đã có sẵn trong man-nap.mjs của BT6b.
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
