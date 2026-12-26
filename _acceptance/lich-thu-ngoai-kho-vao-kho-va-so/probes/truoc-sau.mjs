@@ -121,7 +121,7 @@ try {
   assert.deepEqual(Object.keys(TEP).flatMap((k) => lech(k, moi[k])), [], "ZC37-AC-1 bản mới khác bản cũ");
   assert.deepEqual(Object.keys(TEP).flatMap((k) => lech(k, moi[k], false)), [], "ZC37-AC-1 vắng thư viện in giờ thì bản mới khác bản cũ");
   const PHA = [
-    ["s09", 'say "kết thúc lượt · mã $CODE"\nexit "$CODE"', 'say "kết thúc lượt · mã $CODE"\nexit 0', ["thu hỏng: mã thoát", "bị chặn 45: mã thoát", "thoát 46: mã thoát"]],
+    ["s09", 'say "kết thúc lượt · mã $CODE"\nexit "$CODE"', 'say "kết thúc lượt · mã $CODE"\nexit 0', ["thu hỏng: mã thoát", "thu hỏng mà có bản mới: mã thoát", "bị chặn 45: mã thoát", "thoát 46: mã thoát"]],
     ["s09", 'date +%F > "$MARK"', ":", ["bị chặn 45: dấu dừng ngày", "thoát 46: dấu dừng ngày"]],
     ["s10", 'if [ "$CODE" -eq 0 ] && [ -n "$NAP_SCRIPT" ]; then', "if false; then", ["lành, có bản mới: lời gọi bộ nạp, dòng JOB STEP"]],
     ["s06", 'job_step_ghi "thu-so-s06" "thu" "$CODE" "$THU_GIAY"', ":", ["lành", "thu hỏng", "bị chặn", "bị ngắt", "thoát 0 mà in dấu captcha"].map((x) => `${x}: dòng JOB STEP`)],
