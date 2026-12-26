@@ -779,3 +779,71 @@ test("VH1C-AC-7 mã thoát 5 được khai ở chú thích đầu tệp", () => 
   assert.ok(khoi.includes(`· ${MA_KHOA_HONG} `), "mã thoát 5 chưa khai");
   assert.equal(MA_KHOA_HONG, 5);
 });
+
+// ================================================================= HT87 tiền model
+const tien = (ngayUsd, sua = {}) => ({ ngayUsd, ngayTran: 20, thangUsd: 100, thangTran: 500, dungNgay: [], dungThang: [], ...sua });
+/** Chạy các lượt cách nhau 5′ trên cùng tệp trạng thái, mỗi lượt một số tiền; trả việc đã gửi: ["<việc> <khoá>"]. */
+async function loatTien(h, cac, tu = "2026-12-24T05:00:00Z") {
+  const truoc = h.ghiDispatch().length;
+  for (const [i, x] of cac.entries()) {
+    const docAiSpend = async () => { if (x === null) throw new Error("bảng vắng"); return x; };
+    assert.equal((await h.chay({ bayGio: new Date(Z(tu).getTime() + i * 300_000), docAiSpend })).ma, 0);
+  }
+  return h.ghiDispatch().slice(truoc).map(goiTinCua);
+}
+const gon = (ds) => ds.map((p) => `${p.viec} ${p.khoa}`);
+
+test("HT87-AC-8 80% trần: 15,99 không mở, 16,00 mở đúng một, chạy lại không mở thêm; tháng 400 mở", async () => {
+  const h = hopCat({ isPrivate: true });
+  assert.deepEqual(gon(await loatTien(h, [tien(15.99)])), []);
+  const mo = await loatTien(h, [tien(16), tien(16.5), tien(17)]);
+  assert.deepEqual(gon(mo), ["mo tran-tien-80-ngay"]);
+  assert.equal(mo[0].tieu_de, "[canh-bao] Tiền model tới 80% trần ngày");
+  assert.match(mo[0].than, /^Đã chi: 16,00 \/ 20 USD$/m);
+  const k = hopCat({ isPrivate: true });
+  assert.deepEqual(gon(await loatTien(k, [tien(1, { thangUsd: 399.99 }), tien(1, { thangUsd: 400 })])), ["mo tran-tien-80-thang"]);
+});
+
+test("HT87-AC-8 chạm trần: nêu số đã chi, trần, nhóm đã dừng; không mở thêm việc 80%; việc 80% đang mở thì giữ", async () => {
+  const dung = tien(19.99, { dungNgay: ["viec_khac", "doc_lan_hai"] });
+  const h = hopCat({ isPrivate: true });
+  const mo = await loatTien(h, [dung, dung]);
+  assert.deepEqual(gon(mo), ["mo tran-tien-dung-ngay"]);
+  assert.match(mo[0].than, /^Đã chi: 19,99 \/ 20 USD$/m);
+  assert.match(mo[0].than, /^Nhóm đã dừng: việc khác, đọc lần hai$/m);
+  const k = hopCat({ isPrivate: true });
+  assert.deepEqual(gon(await loatTien(k, [tien(16), dung, dung, dung])), ["mo tran-tien-80-ngay", "mo tran-tien-dung-ngay"]);
+  const t = hopCat({ isPrivate: true });
+  assert.deepEqual(gon(await loatTien(t, [tien(3, { thangUsd: 499.5, dungThang: ["doc_lan_mot"] })])), ["mo tran-tien-dung-thang"]);
+});
+
+test("HT87-AC-8 sang ngày mới thì tự đóng; không đọc được bảng thì giữ nguyên, có WARN, không đóng", async () => {
+  const h = hopCat({ isPrivate: true });
+  await loatTien(h, [tien(20, { dungNgay: ["doc_lan_mot"] })]);
+  assert.deepEqual(gon(await loatTien(h, [null, null, null], "2026-12-24T16:50:00Z")), []);
+  const r = await h.chay({ bayGio: Z("2026-12-24T17:06:00Z"), docAiSpend: async () => { throw new Error("x"); } });
+  assert.ok(r.dong.some((l) => /WARN .*«ai_spend»/.test(l)), r.dong.join("\n"));
+  assert.deepEqual(gon(await loatTien(h, [tien(0), tien(0.1), tien(0.2)], "2026-12-24T17:10:00Z")), ["dong tran-tien-dung-ngay"]);
+});
+
+test("HT87-AC-8 nội dung khớp khuôn đóng: chữ lạ trong danh sách nhóm hay số lạ không lọt vào issue; gói qua bộ đọc của kho nhận", async () => {
+  const { docGoiTinWf } = await import("./canh-bao-day/cai-xu-ly.mjs");
+  const { dongGoi } = await import("./lib/canh-bao/gui.mjs");
+  for (const khoa of ["tran-tien-80-ngay", "tran-tien-80-thang", "tran-tien-dung-ngay", "tran-tien-dung-thang"]) {
+    for (const viec of ["mo", "nhac", "dong"]) {
+      const v = { khoa, viec, trang_thai: viec === "dong" ? "hoi" : "do", nguon: null, tinHieu: viec === "dong" ? [] : ["ai_spend"], luc: "2026-12-24T05:00:00.000Z", ...(viec === "dong" ? {} : { tien: { chi: 16, tran: 20, dung: ["doc_lan_mot", "Bán căn 2PN"] } }) };
+      const nd = soan(v);
+      for (const l of [nd.tieu_de, ...nd.than.split("\n")]) assert.ok(KHUON_DONG.some((re) => re.test(l)), `dòng không khớp khuôn: «${l}»`);
+      assert.doesNotMatch(nd.than, /2PN/);
+      assert.equal(docGoiTinWf(dongGoi(v, nd)).khoa, khoa);
+    }
+  }
+  assert.doesNotMatch(soan({ khoa: "tran-tien-80-ngay", viec: "mo", tinHieu: ["ai_spend"], luc: "2026-12-24T05:00:00.000Z", tien: { chi: "16 ở nhóm X", tran: 20, dung: [] } }).than, /Đã chi/);
+});
+
+test("HT87-AC-8 ngưỡng 80% bằng bao_o của agent/config/tran-chung.json; ngưỡng 90% thì ca 16,00 đỏ", () => {
+  const cau = JSON.parse(readFileSync(path.join(ROOT, "agent/config/tran-chung.json"), "utf8"));
+  assert.equal(NGUONG.tienTiLe, cau.bao_o);
+  const co = (tiLe) => xet(voi({ aiSpend: tien(16) }), Z("2026-12-24T05:00:00Z"), { tiLeTien: tiLe }).do.has("tran-tien-80-ngay");
+  assert.deepEqual([co(undefined), co(0.9)], [true, false]);
+});

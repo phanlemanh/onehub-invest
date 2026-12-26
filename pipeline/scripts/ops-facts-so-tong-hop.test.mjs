@@ -46,12 +46,13 @@ async function withFlow(schema) {
     await c.end();
   }
 }
-/** PL29: bảng 052 THẬT (ai_calls + ai_model_prices) trên lược đồ tạm, không dòng — khối `aiCalls` đo được (0 nhóm). */
+/** PL29: bảng 052 THẬT (ai_calls + ai_model_prices; 183 thêm ai_spend và bậc giá) trên lược đồ tạm, không dòng — khối `aiCalls` đo được (0 nhóm). */
 async function withAiCalls(schema) {
   const c = new pg.Client({ connectionString: schemaUrl(schema) });
   await c.connect();
   try {
     await c.query(readFileSync(path.join(HERE, "..", "..", "db/migrations/052_ai_calls.sql"), "utf8"));
+    await c.query(readFileSync(path.join(HERE, "..", "..", "db/migrations/183_tran_chung_tien_model.sql"), "utf8"));
   } finally {
     await c.end();
   }
@@ -130,6 +131,56 @@ describe("ON22-AC-2 độ tươi một định nghĩa", () => {
     const r = await run({ script: f, env: { OPS_FACTS_NOW: now.toISOString() } });
     assert.deepEqual(await freshDiff(r.payload, now), ["S01"]);
   });
+});
+
+// FR1 do-s10-tren-stg: khối freshness gọi thẳng bản CLI — ba trạng thái của S10 với giá trị viết trước, trên lược đồ riêng có dòng căn.
+const S10_BA = [
+  ["có căn mới", [[2, true]], [["vn", 2, "fresh"]]],
+  ["có căn quá hạn, lượt 0 căn mới", [[193, true], [1, false]], [["vn", 193, "stale"]]],
+  ["chưa từng có căn", [[1, false]], [[null, null, "none"]]],
+];
+/** Đẩy bản tin ở từng trạng thái; trả chỗ lệch «<ô>: S10 <hàng>». Dòng S10 của sổ chép thay trọn bằng dòng thử: DB dựng từ migration
+ * (CI) không có dòng ấy, còn DB máy thu có tên thật. */
+async function s10KhoiLoi(schema, script) {
+  await makeOpsSchema(admin, schema);
+  await withFlow(schema);
+  await withAiCalls(schema);
+  await admin.query(`DELETE FROM "${schema}".source_registry WHERE code = 'S10'`);
+  await admin.query(`INSERT INTO "${schema}".source_registry (code, real_name, label_vi, status, since, source_ids, match_whole, family, cadence_hours, universe, stg_tables)
+    VALUES ('S10', NULL, 'Nguồn thử', 'active', current_date, '{fr1-s10}', false, 'stock', 192, '{}', '{}')`);
+  const out = [];
+  for (const [o, thu, mong] of S10_BA) {
+    const now = new Date();
+    await admin.query(`DELETE FROM "${schema}".stg_s10_stock`);
+    await admin.query(`DELETE FROM "${schema}".airbnb_snapshots WHERE source = 'fr1-s10'`);
+    for (const [i, [h, can]] of thu.entries()) {
+      await admin.query(`INSERT INTO "${schema}".airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'fr1-s10', $2, '{}')`,
+        [`fr1-${i}`, new Date(now.getTime() - h * 3.6e6)]);
+      if (can) await admin.query(`INSERT INTO "${schema}".stg_s10_stock (stock_id, source_id, project_id, block_type, snapshot_id, raw_row)
+        VALUES ($1, $2, '1', 177, $3, 'x')`, [String(i), `s10:${i}`, `fr1-${i}`]);
+    }
+    const r = await run({ script, env: { DATABASE_URL: schemaUrl(schema), OPS_FACTS_NOW: now.toISOString() } });
+    assert.equal(r.code, 0, `${o}: ${r.stderr.slice(0, 800)}`);
+    const b = r.payload.blocks.freshness;
+    assert.equal(b.error, undefined, `${o}: khối freshness không đo được`);
+    const co = b.rows.filter((x) => x.code === "S10").map((x) => [x.city, x.ageHours, x.status]);
+    if (JSON.stringify(co) !== JSON.stringify(mong)) out.push(`${o}: S10 ${JSON.stringify(co)}`);
+  }
+  return out;
+}
+test("FR1-AC-6 khối ops-facts: ba trạng thái S10 đúng tuổi và trạng thái viết trước", async () => {
+  const schema = `on22_pipe_fr1_${process.pid}`;
+  extra.push(schema);
+  assert.deepEqual(await s10KhoiLoi(schema), []);
+});
+test("chiều đỏ FR1-AC-6: khối dùng câu đo cũ thì ca nêu S10", async () => {
+  const schema = `on22_pipe_fr1_do_${process.pid}`;
+  extra.push(schema);
+  const f = mutantPush("s10-cau-cu.mjs", (s) => s.replace("rows: await readFreshness(client, { now })",
+    "rows: await readFreshness({ query: (q, a) => client.query(String(q).includes(\"stg_s10_stock\") ? \"SELECT city, max(collected_at) AS last FROM airbnb_snapshots WHERE source = ANY($1) GROUP BY city\" : q, a) }, { now })"));
+  assert.deepEqual(await s10KhoiLoi(schema, f), [
+    'có căn quá hạn, lượt 0 căn mới: S10 [["vn",1,"fresh"]]', 'chưa từng có căn: S10 [["vn",1,"fresh"]]',
+  ]);
 });
 
 describe("ON22-AC-4 thẻ chờ duyệt", () => {
@@ -311,8 +362,9 @@ describe("ON22-AC-10 máy thu thật", () => {
       const co051 = (await real.query(`SELECT to_regclass('public.data_flow_snapshot')::text AS r`)).rows[0].r !== null;
       console.log(`# ON22-AC-10 bảng data_flow_snapshot ở máy thu: ${co051 ? "có" : "chưa áp 051"}`);
       // PL29: khối aiCalls đo được khi máy thu đã áp 052 (bảng ai_calls); áp sau khi gộp — trước đó «không đo được».
-      const co052 = (await real.query(`SELECT to_regclass('public.ai_calls')::text AS r`)).rows[0].r !== null;
-      console.log(`# ON22-AC-10 bảng ai_calls ở máy thu: ${co052 ? "có" : "chưa áp 052"}`);
+      // HT87: khối đọc cả ai_spend (183), nên có 052 mà chưa có 183 thì cũng «không đo được».
+      const co052 = (await real.query(`SELECT to_regclass('public.ai_calls') IS NOT NULL AND to_regclass('public.ai_spend') IS NOT NULL AS r`)).rows[0].r;
+      console.log(`# ON22-AC-10 bảng ai_calls, ai_spend ở máy thu: ${co052 ? "có" : "chưa áp 052 hay 183"}`);
       const trang = (b) => ((b === "dataFlow" && !co051) || (b === "aiCalls" && !co052) ? "không đo được" : "đo được");
       assert.equal(line, `khối: ${BLOCKS.map((b) => `${b} ${trang(b)}`).join(" · ")}`, "năm khối phải đo được trên máy thật");
       assert.deepEqual(findSourceNames(kho.stdout + kho.stderr.replace(/^(FACTS CHẶN \[tầng A\]) \S+/gm, "$1"), ENTRIES), []);

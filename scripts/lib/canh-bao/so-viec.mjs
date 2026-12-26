@@ -6,7 +6,7 @@ import path from "node:path";
 import { NGUONG } from "./dieu-kien.mjs";
 
 /**
- * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}}} Viec
+ * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}, tien?: {chi: number, tran: number, dung: string[]}}} Viec
  */
 
 /** @returns {{viec: Viec[], trangThaiMoi: object}} */
@@ -21,13 +21,13 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   for (const [khoa, v] of doMap) {
     const s = cu[khoa];
     if (!s && !dangMoIssue.has(khoa)) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), luc });
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), luc });
       moi[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
       continue;
     }
     const st = s ?? { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
     if (bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), luc });
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), luc });
       moi[khoa] = { ...st, baoCuoi: luc, hoiLien: 0 };
     } else moi[khoa] = { ...st, hoiLien: 0 };
   }

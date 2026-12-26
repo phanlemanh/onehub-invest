@@ -15,12 +15,16 @@ import { MockLanguageModelV4 } from "ai/test";
 import pg from "pg";
 import { DUONG_ANTHROPIC, keHoach, khoaCan, khoaThieu, kiemCauHinh, MODEL_DUYET, napCauHinh } from "../src/enrich/doc-gop-s03/cau-hinh.js";
 import { chayLuot } from "../src/enrich/doc-gop-s03/chay.js";
-import { hoiGop, taoAnthropicMacDinh, type TaoModel } from "../src/enrich/doc-gop-s03/doc.js";
+import { sdkAnthropic } from "../src/runtime/goi-model.js";
+import { hoiGop, type TaoModel } from "../src/enrich/doc-gop-s03/doc.js";
 import { chayHangNgay } from "../src/enrich/doc-gop-s03/hang-ngay.js";
 import { FIELDS, type Field } from "../src/enrich/doc-gop-s03/o.js";
 import { HUONG_DAN } from "../src/enrich/doc-gop-s03/prompt.js";
 import type { The } from "../src/enrich/doc-gop-s03/the.js";
 import type { AiCallRecord } from "../src/runtime/ai-call-log.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const DB_URL = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const AGENT = join(import.meta.dirname, "..");
@@ -226,8 +230,8 @@ test("GTA-AC-4 thiếu khoá: hang-ngay/chay/cham thoát 5 trước DB và trư�
   assert.ok(!mot.stderr.includes("THIEU KHOA"), mot.stderr);
   assert.match(mot.stderr, /ECONNREFUSED|127\.0\.0\.1:9/, `TU LUI PHAI DI TIEP TOI DB (gia): ${mot.stderr}`);
   await voiEnv({ ANTHROPIC_API_KEY: "khoa-tuong-minh" }, async () => {
-    assert.equal(taoAnthropicMacDinh().apiKey, "khoa-tuong-minh");
-    assert.equal(taoAnthropicMacDinh().authToken, null, "CLIENT GIU HAI LOAI KHOA");
+    assert.equal(sdkAnthropic().apiKey, "khoa-tuong-minh");
+    assert.equal(sdkAnthropic().authToken, null, "CLIENT GIU HAI LOAI KHOA");
   });
 });
 
