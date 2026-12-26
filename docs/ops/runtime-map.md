@@ -523,6 +523,21 @@ bash scripts/dau-van-tay-db.sh oneinvest units stacks field_assertions:bo=retrac
 - **Đo sau lần dựng đầu:** `node --test --test-concurrency=1 pipeline/scripts/danh-ba-vat-the-that.itest.mjs` — ca
   `DBM-AC-8` so số toà, trục, căn từng khu giữa máy thu và bản chép chỉ đọc; chạy lại `--db-that` phải ra `khoa_moi` 0.
 
+## Trần chung tiền model (2026-12-24, `_acceptance/tran-chung-tien-model/`, HT87, migration 183)
+
+Mọi lời gọi model trả tiền của kho đi qua một lớp trần: 20 USD mỗi ngày, 500 USD mỗi tháng, giờ Việt Nam (ROADMAP §3 mục 82).
+
+- **Số trần và nhóm việc:** `agent/config/tran-chung.json`. Đọc bài lần một dùng được trọn trần ngày; việc khác chừa cho nó 10 USD; đọc lần hai
+  dừng trước tiên.
+- **Sổ tiền:** bảng `ai_spend` trên DB máy thu, mỗi lần gửi một dòng: giữ mức cao nhất trước khi gửi, chốt bằng tiền thật sau khi có trả lời. Lời
+  hỏng mà không biết tiền thì giữ nguyên mức cao nhất. Chỉ máy thu, không lên cloud.
+- **Mã thoát khi dừng vì trần:** 3 ở đọc gộp, gom tin; 4 ở các lệnh khác, gồm chấm bóng. Mã 7 là không xét được trần (mất DB, thiếu migration 183, model
+  chưa có giá, hay không phải máy thu): không lời nào được gửi.
+- **Xem tiền:** `/ops/ai-calls`, hai số ở đầu trang. Cảnh báo ở 80% và khi có lời bị từ chối: `docs/ops/canh-bao-day.md`, mục «Tiền model».
+- **Đổi giá model:** sửa giá ở `agent/config/`, rồi `cd agent && node --import tsx scripts/dong-bo-gia.ts` (xem lệch), thêm `--ghi` để ghi bảng
+  `ai_model_prices`. Tới lúc ghi, lớp trần tính theo giá cao hơn và in `JOB WARN [tran-chung] gia-lech`.
+- **Chạy ở máy khác máy thu:** không gọi được nhà cung cấp thật. Lượt lấy mẫu ghi sổ vào DB riêng thì trỏ `AI_SPEND_DATABASE_URL` về DB máy thu.
+
 ## Job đêm báo lỗi thật (chốt 2026-10-23, `_acceptance/job-bao-loi-that/`, hàng AU3)
 
 Đêm 22→23/10 DB local sập ~8 giờ mà `launchctl` ghi mọi job «last exit 0». Từng bước xử lý (`pipeline/*.mjs`)

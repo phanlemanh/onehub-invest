@@ -15,6 +15,7 @@ import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { dungVoiTran } from "../src/runtime/tran-chung.js";
 import type { LanguageModel } from "ai";
 
 import { resetContextCache, resolveContext } from "../src/agents/context-resolver.js";
@@ -117,6 +118,7 @@ export async function chayLenh(co: Co, n: Noi): Promise<number> {
     n.log(`mẫu ${kq.n} bài · máy áp ${kq.ap} (${(kq.tiLeAp * 100).toFixed(1)}%) · đúng ${kq.dung} · cận dưới Wilson ${cd} · thẻ dự kiến ${kq.the} · chi ${kq.usd.toFixed(4)} USD · thiếu chữ ${kq.thieuChu}`);
     n.log(`nhánh số phòng: máy áp ${kq.apMoi} · đúng ${kq.dungMoi} · cận dưới Wilson ${kq.canDuoiMoi === null ? "n/a" : kq.canDuoiMoi.toFixed(3)} · luật ${LUAT_VERSION}`);
     if (kq.chuaDoc > 0) n.log(`chưa đọc được ${kq.chuaDoc} bài, không tính vào phép đo; chạy lại để đọc lại`);
+    if (kq.tranChung) { n.log(`dừng: ${kq.tranChung}; chưa kết luận mẫu`); return 4; }
     n.log(kq.dat ? `ĐẠT ngưỡng ${co.nguong}, prompt ${PROMPT_VERSION}, luật ${LUAT_VERSION}` : `DƯỚI NGƯỠNG ${co.nguong} (toàn mẫu ít nhất 100 ca, nhánh số phòng ít nhất 30 ca): lượt thật sẽ từ chối chạy`);
     return kq.dat ? 0 : 5;
   }
@@ -131,7 +133,7 @@ export async function chayLenh(co: Co, n: Noi): Promise<number> {
   n.log(`${co.thu ? "[--thu, không ghi] " : ""}tin có chữ ${kq.tin} · không chữ ${kq.khongChu} · đã đọc ${kq.daDoc} · còn lại ${kq.conLai} · chi ${kq.tongUsd.toFixed(4)} USD`);
   n.log(`đề xuất mới ${kq.deXuat} · đã áp ${kq.daAp} · thẻ mới ${kq.theMoi} · lỗi gọi ${JSON.stringify(kq.loi)} · lỗi ghi ${kq.loiGhi.length}`);
   if (kq.tinChoThe > 0) n.log(`dừng tạo thẻ: chạm trần ${co.tranThe} thẻ mới, ${kq.tinChoThe} tin để lượt sau`);
-  if (kq.dungTran) { n.log(`dừng: bài kế sẽ vượt trần ${co.tranUsd} USD; chạy lại để đọc tiếp ${kq.conLai} bài`); return 4; }
+  if (kq.dungTran) { n.log(`dừng: ${kq.tranChung ?? `bài kế sẽ vượt trần ${co.tranUsd} USD`}; chạy lại để đọc tiếp ${kq.conLai} bài`); return 4; }
   if (kq.loiGhi.length > 0) return 1;
   if (kq.conLai > 0) { n.log(`chưa xong: ${kq.conLai} bài chưa đọc được; chạy lại để đọc lại`); return 3; }
   return 0;
@@ -162,4 +164,8 @@ async function main() {
 }
 
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) main().catch((e) => { console.error(e instanceof Error ? e.name : e); process.exit(1); });
+if (isMain) main().catch((e) => {
+  const ma = dungVoiTran(e, "doc-toan-bo-s03", 4);
+  if (ma === null) console.error(e instanceof Error ? e.name : e);
+  process.exit(ma ?? 1);
+});

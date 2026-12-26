@@ -1,7 +1,7 @@
 # Bộ đẩy cảnh báo (VH1, VH1b) — runbook
 
 Bộ đẩy `scripts/canh-bao-day.mjs` chạy mỗi 5′ trên máy thu (launchd `com.oneinvest.canh-bao-day`). Mỗi lượt nó đọc log của làn
-thu, xét bảng điều kiện (S03 đứng, Postgres không nghe, facts cũ, model hỏng, AUTH FAIL, job hỏng), rồi gửi `repository_dispatch`
+thu, xét bảng điều kiện (S03 đứng, Postgres không nghe, facts cũ, model hỏng, tiền model gần trần, AUTH FAIL, job hỏng), rồi gửi `repository_dispatch`
 tới kho riêng tư `phanlemanh/onehub-canh-bao` — kho chỉ để nhận cảnh báo (VH17). Workflow ở kho đó mở, nhắc, đóng issue nhãn
 `canh-bao`, mỗi khoá một issue. Bộ đẩy từ chối gửi tới kho điều phối (thoát 4, dòng «kho điều phối bị cấm»): token gửi dispatch có
 quyền ghi nội dung kho đích, nên kho đích chỉ được là kho không chứa gì khác. Bộ đẩy không gửi gì qua Zalo, OpenClaw hay kênh chat
@@ -136,6 +136,9 @@ Chép hai tệp vào bản sao, không commit, không đẩy. Người vận hà
 kích bởi `repository_dispatch` loại `canh-bao`, quyền `issues: write` + `contents: read`, chỉ dùng `GITHUB_TOKEN` của lượt chạy.
 Lùi: xoá hai tệp đó trong kho riêng tư.
 
+Bộ xử lý ở kho nhận có danh sách khoá riêng. Thêm loại cảnh báo mới thì chép và đẩy lại hai tệp **trước khi** kéo `main` về máy thu:
+khoá lạ làm workflow thoát 1, không mở issue, trong khi bộ đẩy ở máy thu đã ghi là đã gửi.
+
 ## Đọc log
 
 - `canh-bao-boc: lượt xong mã N` — mỗi lượt đúng một dòng, kể cả lượt không có việc; khoảng cách giữa hai dòng liền nhau là
@@ -162,6 +165,18 @@ sang kho nhận. Thứ tự đầy đủ, số đo và cách lùi: `_acceptance/
 5. Mạnh thu hồi token cũ; `--kiem-thu-hoi` trên tệp cũ trả 401; Mạnh xoá tệp cũ.
 6. Người vận hành xoá `.github/workflows/canh-bao.yml` và `.github/canh-bao/xu-ly.mjs` khỏi `phanlemanh/onehub-coord`, đóng tay issue
    `canh-bao` còn mở ở đó sau khi issue mới đã có ở kho nhận.
+
+## Tiền model
+
+HT87. Bộ đẩy đọc sổ `ai_spend` ở DB máy thu, trần ở `agent/config/tran-chung.json` (20 USD một ngày, 500 USD một tháng, giờ Việt Nam).
+
+| Khoá | Khi nào mở | Việc cần làm |
+|---|---|---|
+| `tran-tien-80-ngay`, `tran-tien-80-thang` | tổng từ 80% trần của kỳ | mở `/ops/ai-calls` xem việc nào tiêu nhiều; chưa việc nào dừng vì cảnh báo này |
+| `tran-tien-dung-ngay`, `tran-tien-dung-thang` | có lời gọi bị từ chối vì trần | dòng «Nhóm đã dừng» nêu nhóm: đọc lần hai dừng trước, rồi việc khác, cuối cùng đọc lần một. Bài chưa đọc được đọc bù khi sang kỳ mới; không cần làm gì trừ khi muốn đổi trần, việc ấy cần lời của Mạnh |
+
+Issue tự đóng sau hai lượt bộ đẩy của ngày hay tháng mới. Đã có issue «chạm trần» thì không mở thêm issue 80% của cùng kỳ. Không đọc
+được `ai_spend` thì có dòng `WARN … «ai_spend»` và issue đang mở giữ nguyên.
 
 ## Job hỏng
 

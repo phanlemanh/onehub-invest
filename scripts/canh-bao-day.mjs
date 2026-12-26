@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 
 import { taoGoiLenh } from "./canh-bao-day/goi-lenh.mjs";
 import { KHOA_LUOT_HONG, xet } from "./lib/canh-bao/dieu-kien.mjs";
-import { NGUON_MAC_DINH, docAiCallsPg, docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
+import { NGUON_MAC_DINH, docAiCallsPg, docAiSpendPg, docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { dongGoi, KHO_MAC_DINH, LoiGui, taoBoGui } from "./lib/canh-bao/gui.mjs";
 import { layKhoa, traKhoa } from "./lib/canh-bao/khoa-luot.mjs";
 import { soan } from "./lib/canh-bao/soan.mjs";
@@ -88,7 +88,7 @@ export async function chayLuot(o = {}) {
 }
 
 async function luot(o) {
-  const { goc, home, bayGio, tepTrangThai, dong, nguon, thu = false, kho = KHO_MAC_DINH, ghBin, tranGiay, docAiCalls, entries, phaThu = null } = o;
+  const { goc, home, bayGio, tepTrangThai, dong, nguon, thu = false, kho = KHO_MAC_DINH, ghBin, tranGiay, docAiCalls, docAiSpend, entries, phaThu = null } = o;
   const { trangThai, warn: warnTT } = docTrangThai(tepTrangThai);
   if (warnTT) dong.push(warnTT);
 
@@ -126,7 +126,9 @@ async function luot(o) {
   const n = nguon ?? NGUON_MAC_DINH(goc, home);
   const dbUrl = dbUrlCuaLuot(process.env);
   const doc = docAiCalls === undefined ? () => docAiCallsPg(dbUrl, goc) : docAiCalls;
-  const { tinHieu, vachNuocMoi } = await docTinHieu(n, { bayGio, vachNuoc: trangThai.vach, docAiCalls: doc ?? undefined });
+  // Test tiêm docAiCalls mà không nói gì về tiền thì không đọc DB lần hai.
+  const docTien = docAiSpend === undefined && docAiCalls === undefined ? () => docAiSpendPg(dbUrl, goc, bayGio) : docAiSpend;
+  const { tinHieu, vachNuocMoi } = await docTinHieu(n, { bayGio, vachNuoc: trangThai.vach, docAiCalls: doc ?? undefined, docAiSpend: docTien ?? undefined });
   tinHieu.khoaLuot = o.khoaLuot ?? { loi: null };
   for (const v of tinHieu.vang) dong.push(`WARN canh-bao: nguồn «${v}» vắng hoặc không đọc được — bỏ qua điều kiện dựa trên nó`);
 
