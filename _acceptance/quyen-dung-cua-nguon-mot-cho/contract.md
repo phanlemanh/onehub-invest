@@ -5,7 +5,7 @@ slug: quyen-dung-cua-nguon-mot-cho
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui, api, config]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-25
 design_doc: docs/superpowers/specs/2026-12-25-quyen-dung-cua-nguon-mot-cho-design.md
@@ -86,3 +86,10 @@ Source input: lời giao BT11 của giám sát đợt `msd-nam-vong`, 25/12; hà
 - Hàng nền, miễn số trên màn. Không migration, không DDL cloud. Gộp là app và API dựng lại; lùi bằng cách hoàn lại PR.
 - Hồ sơ chỉ dùng mã `S0x`. Lệnh đo in mã, cờ và số đếm.
 - Chưa chạy đường nền: giám sát giao phần này không dùng khe máy. Chạy trước khi viết mã.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Ngoài-1: ba phép đo E4, E6, E8 khai thiếu tệp liên quan, nên sửa các tệp ấy thì máy có thể giữ kết quả cũ.
+  - Ngoài-2: phép cấy lỗi canh lộ liên hệ người bán của việc liên hệ người bán trong tin chưa chạy được tới khi xong HT106; bảy ca kiểm vẫn chạy ở mỗi PR.
+  - Ngoài-3: lệnh dựng màn chụp ảnh có thể xoá mật khẩu tài khoản thử trên máy khi cổng đang bận.
+  - Ngoài-4: ngưỡng đếm ca của E7 và E10 thấp hơn số ca thật, nên mất một hai ca vẫn báo đạt.
+  - Ngoài-5: phép tìm số tổng hợp so nguồn từng view với bảng chép tay, không đọc điều kiện nguồn trong view.
+  - Ngoài-6: phía cổng Invest phép ấy chỉ quét ba tệp chọn tay, nên trang công khai thêm sau này có thể lọt.

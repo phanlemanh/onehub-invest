@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: d9381d0eeda1f007437847b8b9302ab818c7599a
-human_signoff:
+human_signoff: Mạnh 2026-12-27
 ---
 
 # Evidence Report: quyen-dung-cua-nguon-mot-cho
