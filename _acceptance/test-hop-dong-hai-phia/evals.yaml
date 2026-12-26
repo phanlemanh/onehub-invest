@@ -58,14 +58,14 @@ evals:
     chay_rieng: true
     long_running: 40
     paths: ["pipeline/lib/hop-dong-thu/**", pipeline/tests/hop-dong-thu-nap.test.mjs, "pipeline/import-*.mjs", "pipeline/transform-a*.mjs", _acceptance/test-hop-dong-hai-phia/rang/dot-bien.mjs]
-    expected: "exit 0; đếm theo cặp: «21/21 cặp có bản làm hỏng bị bắt», dòng đỏ của mỗi cặp nêu đúng nguồn × phiên bản ấy. Đọc sai một trường và nhân một ô số với 1.000 thử ở từng nguồn trong tám nguồn (S09 không có ô số: hoán hai ô). Thôi nhận một phiên bản thử ở mọi bộ nạp có danh sách phiên bản; S02 không có danh sách thì bỏ đọc một loại bản ghi. Đối chứng không sửa thì xanh; neo sửa không tìm thấy thì thoát 2."
+    expected: "exit 0; đếm theo cặp: «21/21 cặp có bản làm hỏng bị bắt», dòng đỏ của mỗi cặp nêu đúng nguồn × phiên bản ấy. Đọc sai một trường và nhân một ô số với 1.000 thử ở từng nguồn trong tám nguồn (S09 không có ô số: hoán hai ô); S08 thêm một bản bỏ đọc chi tiết dự án. Thôi nhận một phiên bản thử ở mọi bộ nạp có danh sách phiên bản; S02 không có danh sách thì bỏ đọc một loại bản ghi. Đối chứng không sửa thì xanh; neo sửa không tìm thấy thì thoát 2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-6
     executor: test
     cmd: node --test collector/contract/luat/chi-them.test.mjs
     paths: ["collector/contract/**", "pipeline/lib/hop-dong-thu/vang/**"]
-    expected: "exit 0; trong kho git tạm, bảy kiểu đổi đều đỏ và nêu cặp, loại, trường; riêng kiểu cuối ba ca: sửa mẫu, sửa vàng phía thu, sửa vàng phía nạp cùng commit với bộ nạp. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu, ghim thêm ô, sửa ghi chú đều xanh. Nhánh gốc: gốc có bảng chưa có mẫu thì xanh và in «0 cặp mẫu ở gốc»; gốc có mẫu mà nhánh dời hay xoá thì đỏ; ref không có hay lịch sử nông thì thoát 2; khuôn bị sửa ở commit áp chót thì vẫn đỏ. Chọn gốc đúng cho ba sự kiện: PR, đẩy vào main, đẩy ci-probe (so với origin/main). Luôn in sha gốc, số cặp khuôn, số mẫu; 0 cặp khuôn thì thoát 2. Lối thoát: có dòng đúng thì xanh; dòng thiếu lý do hay bằng chứng, sai giá trị cũ, hay của khoá khác thì đỏ."
+    expected: "exit 0; trong kho git tạm, bảy kiểu đổi đều đỏ và nêu cặp, loại, trường; riêng kiểu cuối ba ca: sửa mẫu, sửa vàng phía thu, sửa vàng phía nạp cùng commit với bộ nạp. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu, ghim thêm ô, sửa ghi chú đều xanh. Nhánh gốc: gốc có bảng chưa có mẫu thì xanh và in «0 cặp mẫu ở gốc»; gốc có mẫu mà nhánh dời hay xoá thì đỏ; ref không có hay lịch sử nông thì thoát 2; khuôn chung và khoá mới của bảng bị đổi thì đỏ; --goc-ci thiếu cả tệp sự kiện lẫn GITHUB_BASE_REF thì thoát 2, nêu tên biến; khuôn bị sửa ở commit áp chót thì vẫn đỏ. Chọn gốc đúng cho ba sự kiện: PR, đẩy vào main, đẩy ci-probe (so với origin/main). Luôn in sha gốc, số cặp khuôn, số mẫu; 0 cặp khuôn thì thoát 2. Lối thoát: có dòng đúng thì xanh; dòng thiếu lý do hay bằng chứng, sai giá trị cũ, hay của khoá khác thì đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-7
@@ -132,7 +132,7 @@ evals:
     executor: script
     cmd: node _acceptance/test-hop-dong-hai-phia/rang/chi-them-that.mjs
     paths: ["collector/contract/**", "pipeline/lib/hop-dong-thu/vang/**", _acceptance/test-hop-dong-hai-phia/rang/chi-them-that.mjs, _acceptance/test-hop-dong-hai-phia/rang/chung.mjs]
-    expected: "exit 0, 26/26 ca đúng; chạy chính lệnh luật chỉ thêm trên bảng khuôn thật và tệp khai sai thật, trong kho git tạm. Cây của nhánh so với a37af9331 xanh nhờ tệp khai sai; bỏ một dòng, sai giá trị cũ, sai giá trị mới, thiếu lý do, thiếu bằng chứng thì đỏ gọi tên khoá. Chiều đỏ: bảy kiểu đổi trên bảng thật, một ô của mẫu, của vàng phía thu, của vàng phía nạp kèm sửa bộ nạp, xoá tệp mẫu. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu, ghim thêm ô. Ba sự kiện GitHub (PR, đẩy vào main, đẩy ci-probe) đều so đúng gốc và bắt được một phiên bản bị bỏ."
+    expected: "exit 0, 35/35 ca đúng; chạy chính lệnh luật chỉ thêm trên bảng khuôn thật và tệp khai sai thật, trong kho git tạm. Cây của nhánh so với a37af9331 xanh nhờ tệp khai sai; bỏ một dòng, sai giá trị cũ, sai giá trị mới, thiếu lý do, thiếu bằng chứng thì đỏ gọi tên khoá. Chiều đỏ: bảy kiểu đổi trên bảng thật, một ô của mẫu, của vàng phía thu, của vàng phía nạp kèm sửa bộ nạp, xoá tệp mẫu; khuôn chung (manifest, bản ghi, người bán), chuỗi nhận loại của S02, thành phố theo phiên bản của S06. should-NOT-fire: thêm nguồn, thêm phiên bản kèm mẫu hay kèm luật payload null của riêng nó, ghim thêm ô. Ba sự kiện GitHub (PR, đẩy vào main, đẩy ci-probe) đều so đúng gốc và bắt được một phiên bản bị bỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E18
     criterion: AC-1
