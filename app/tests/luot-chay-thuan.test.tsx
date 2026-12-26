@@ -154,7 +154,8 @@ test("LCO-AC-6 bộ quét chữ của cổng Ops đọc đủ nhãn trong hai t�
   const lib2 = [...doc(LIB)].join(" | ")
   for (const c of ["chạy / bước", "chưa có nhãn", "không rõ bước"]) assert.ok(lib2.includes(c), `phải đọc thấy «${c}»`)
   // BT33: lượt ngắn đã kết là «Xong», không còn ca nào phải nói vòng.
-  const nguon = fs.readdirSync(path.join(APP, "src"), { recursive: true, encoding: "utf8" }).filter((t) => /\.tsx?$/.test(t))
+  // Bỏ tệp ẩn: test khác chạy song song đặt bản sao tạm «.…-mut-…» trong src rồi xoá, đọc trúng lúc xoá là ENOENT.
+  const nguon = fs.readdirSync(path.join(APP, "src"), { recursive: true, encoding: "utf8" }).filter((t) => /\.tsx?$/.test(t) && !path.basename(t).startsWith("."))
   assert.ok(nguon.includes("lib/luot-chay.ts"))
   for (const c of ["có thể đã xong", "coTheXong"]) assert.deepEqual(nguon.filter((t) => readFileSync(path.join(APP, "src", t), "utf8").includes(c)), [], `còn «${c}» trong app/src`)
 })
