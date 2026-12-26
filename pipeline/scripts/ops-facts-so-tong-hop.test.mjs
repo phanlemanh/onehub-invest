@@ -138,14 +138,15 @@ const S10_BA = [
   ["có căn quá hạn, lượt 0 căn mới", [[193, true], [1, false]], [["vn", 193, "stale"]]],
   ["chưa từng có căn", [[1, false]], [[null, null, "none"]]],
 ];
-/** Đẩy bản tin ở từng trạng thái; trả chỗ lệch «<ô>: S10 <hàng>». Nguồn S10 của sổ chép đổi thành tên thử, không dùng tên thật. */
+/** Đẩy bản tin ở từng trạng thái; trả chỗ lệch «<ô>: S10 <hàng>». Dòng S10 của sổ chép thay trọn bằng dòng thử: DB dựng từ migration
+ * (CI) không có dòng ấy, còn DB máy thu có tên thật. */
 async function s10KhoiLoi(schema, script) {
   await makeOpsSchema(admin, schema);
   await withFlow(schema);
   await withAiCalls(schema);
-  const sua = await admin.query(`UPDATE "${schema}".source_registry SET status = 'active', source_ids = '{fr1-s10}', cadence_hours = 192,
-    slo_hours = NULL, measured_markets = NULL WHERE code = 'S10'`);
-  assert.equal(sua.rowCount, 1, "sổ nguồn phải có dòng S10");
+  await admin.query(`DELETE FROM "${schema}".source_registry WHERE code = 'S10'`);
+  await admin.query(`INSERT INTO "${schema}".source_registry (code, real_name, label_vi, status, since, source_ids, match_whole, family, cadence_hours, universe, stg_tables)
+    VALUES ('S10', NULL, 'Nguồn thử', 'active', current_date, '{fr1-s10}', false, 'stock', 192, '{}', '{}')`);
   const out = [];
   for (const [o, thu, mong] of S10_BA) {
     const now = new Date();
