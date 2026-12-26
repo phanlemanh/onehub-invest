@@ -63,3 +63,4 @@ Ai đọc đầu ra này phía sau: tệp bọc lịch S10 (dừng trước bư�
   chạy bản cũ.
 - Kiểm sau khi áp: mã băm bộ thu S10 trong `collector/dist` bằng bản dựng từ sha đã gộp (dấu duy nhất phân biệt bản mới với bản cũ khi lượt
   lành); rồi lượt S10 kế tiếp vẫn thoát 0, số bảng không thấp hơn 230.
+- Lời duyệt ở Cổng Phạm vi, Mạnh gõ 06:06 ngày 27/12/2026, nguyên văn: «/acceptance-gate:approve s10-bao-xong-khi-thu-do duyệt».

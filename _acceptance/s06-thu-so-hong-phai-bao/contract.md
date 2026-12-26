@@ -72,3 +72,4 @@ Ai đọc đầu ra này phía sau: tệp bọc lịch S06 (dấu dừng ngày, 
 - Không chạm tệp của lượt S06 tới khi xong ba lượt đo ngày 27, 28 và 29/12.
 - Triển khai chỉ là gộp vào `main` rồi kéo checkout chính. Không khởi động lại dịch vụ, không ghi DB ngoài lượt thu thường ngày.
 - Kiểm sau khi áp: lượt S06 kế tiếp vẫn thoát 0 nếu nguồn không chặn, dòng tổng kết có bốn số đếm mới.
+- Lời duyệt ở Cổng Phạm vi, Mạnh gõ 06:09 ngày 27/12/2026, nguyên văn: «/acceptance-gate:approve s06-thu-so-hong-phai-bao duyệt». Lời ấy nhận cả hai khuyến nghị trên thẻ: mức báo hỏng (Hỏi-1) và chạy tiếp hết lượt (Hỏi-2).
