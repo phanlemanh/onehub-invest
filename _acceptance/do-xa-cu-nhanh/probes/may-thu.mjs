@@ -166,10 +166,11 @@ async function chinh() {
     // của năm nhóm ít tin nhất mà thẻ không ghi phường.
     const { khoaNhomThat } = await import(MO("lib/eval-labels.mjs")), { docTheDaDuyet } = await import(MO("lib/dia-chi-the-nhom.mjs"));
     const coThe = (await docTheDaDuyet(c, khoaNhomThat)).the;
-    const bai = (await c.query(`SELECT p.conversation_id g, o.area_id kv, count(DISTINCT o.offer_id)::int n FROM sale_offer_records o JOIN stg_zalo_posts p ON p.post_id::text = o.post_ids[1]::text
-      WHERE o.source = 'S03' AND o.retired_at IS NULL AND cardinality(o.post_ids) = 1 AND p.conversation_id IS NOT NULL ${KHONG_DA} GROUP BY 1, 2`)).rows;
+    const docBai = async (loc) => (await c.query(`SELECT p.conversation_id g, o.area_id kv, count(DISTINCT o.offer_id)::int n FROM sale_offer_records o JOIN stg_zalo_posts p ON p.post_id::text = o.post_ids[1]::text
+      WHERE o.source = 'S03' AND o.retired_at IS NULL AND cardinality(o.post_ids) = 1 AND p.conversation_id IS NOT NULL ${loc} GROUP BY 1, 2`)).rows;
     const soNhom = (await c.query("SELECT group_key g, market_codes m FROM collection_units WHERE source_code = 'S03' AND cardinality(market_codes) = 1")).rows, chon = new Map();
-    for (const b of bai) { const g = khoaNhomThat(b.g), d = soNhom.filter((x) => khoaNhomThat(x.g) === g); if (d.length && d.every((x) => x.m[0] === b.kv) && !coThe.get(g)?.areaId) chon.set(g, { d, m: b.kv, n: (chon.get(g)?.n ?? 0) + b.n }); }
+    // Ưu tiên nhóm có tin chưa có dự án; bản chép không có nhóm nào như vậy thì lấy mọi nhóm.
+    for (const loc of [KHONG_DA, ""]) if (!chon.size) for (const b of await docBai(loc)) { const g = khoaNhomThat(b.g), d = soNhom.filter((x) => khoaNhomThat(x.g) === g); if (d.length && d.every((x) => x.m[0] === b.kv) && !coThe.get(g)?.areaId) chon.set(g, { d, m: b.kv, n: (chon.get(g)?.n ?? 0) + b.n }); }
     console.log(`  nhóm khai một thị trường: ${soNhom.length} dòng sổ · thẻ đã duyệt ${coThe.size} · nhóm có tin cấp thị trường khớp ${chon.size}`);
     const nhom = [...chon.values()].sort((a, b) => a.n - b.n).slice(0, 5); if (!nhom.length) throw new Error("không có nhóm để cấy ca thẻ nhóm đổi");
     for (const x of nhom) await c.query("UPDATE collection_units SET market_codes = ARRAY[$2]::text[] WHERE source_code = 'S03' AND group_key = ANY($1)", [x.d.map((y) => y.g), x.m === "vn-hanoi" ? "vn-hcmc" : "vn-hanoi"]);
