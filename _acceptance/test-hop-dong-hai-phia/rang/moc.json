@@ -1,6 +1,6 @@
 {
-  "goc": "39f0e333a2f68e064c8a8c4ae55c81b6af0cb2fe",
-  "cuoi": "1065431548f09aa782eba9b1651bf5abf57b105d",
+  "goc": "1b55ccb81f317b418bbb6505cecd041591e357ba",
+  "cuoi": "e80584d599ebab7dea1d05a02e8e47d7658cef02",
   "tep_ma_doi": {
     "collector/src/collectors/*-research.ts": "chỉ xuất thêm một hằng cho test",
     "collector/src/collectors/s16-thuoc-tinh.ts": "source của từng bản ghi là tên nguồn đúng bảng khuôn",
