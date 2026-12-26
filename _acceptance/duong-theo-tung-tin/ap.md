@@ -1,0 +1,91 @@
+# Tờ áp — PL22 tin P1 đi thẳng tới Invest
+
+Chạy SAU khi PR gộp, từ checkout chính ở `main`, trên Mac mini. Lệch số thì dừng và báo giám sát, không tự sửa cho khớp. Không bước nào chạy DDL, không migration.
+
+| Bậc | Việc | Lời cần có |
+|---|---|---|
+| 1 | Gộp PR: công tắc vắng nên lượt nạp và đồng bộ cloud chạy như trước | chữ ký Cổng Bằng chứng |
+| 2 | Lượt nhanh chỉ ghi phần đổi, lịch nạp 5 phút cả ngày đêm, ba bước ảnh, giá mồi, hạng giá sang lịch 15 phút | **cần lời riêng của Mạnh** (đổi lịch nạp) |
+| 3 | Đẩy riêng tin S03 vừa đổi lên cloud | **cần lời riêng của Mạnh** (ghi dữ liệu cloud theo đường mới) |
+
+Gộp PR không bật gì. Khác duy nhất ngay sau gộp: cảnh báo lượt nạp S03 hỏng mở sau ba lượt liền, trước là hai. Bậc 3 chỉ hỏi khi đồng bộ tăng dần của HT85 đã bật và chạy ổn, kèm số đo của bậc 2.
+
+## Lệnh áp
+
+Bậc 1. Kiểm rằng công tắc vẫn tắt:
+
+```bash
+node pipeline/lan-nhanh-s03.mjs xem
+```
+
+Bậc 2, chỉ khi có lời riêng của Mạnh, theo đúng thứ tự: bật chế độ nạp, chờ một lượt theo lịch cũ xong và đọc số của nó, rồi mới đổi lịch.
+
+```bash
+node pipeline/lan-nhanh-s03.mjs bat --toi nap --ly-do "<lời của Mạnh, giờ>"
+```
+
+```bash
+grep -E 'LƯỢT NHANH S03 xong|BỎ LƯỢT|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -6
+```
+
+Lượt đầu sau khi bật phân xử mọi tin một lần nên dài hơn các lượt sau; đọc số từ lượt thứ hai. Đổi lịch là việc của làn thu (phiên điều phối liên làn giao ZV): lịch nạp nhanh sang 5 phút một lượt, cài lịch mới `s03-nhip-15` chạy
+`scripts/s03-nhip-15.sh` mỗi 15 phút. Cùng lượt giao ấy thêm `s03-nhip-15` vào bảng job của bộ đẩy cảnh báo (`scripts/lib/canh-bao/job.mjs`) và sổ lượt chạy (`pipeline/so-luot-chay/job-theo-lich.mjs`).
+Bật bậc 2 mà chưa cài lịch 15 phút thì ảnh, giá mồi, hạng giá chỉ chạy ở lượt 00:00: không để qua một giờ.
+
+Bậc 3, chỉ khi có lời riêng của Mạnh. Lệnh tự từ chối khi đồng bộ tăng dần đang tắt:
+
+```bash
+node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, giờ>"
+```
+
+**Số phải đo ở lượt bật đầu, và mức dừng của từng số.** Chạm mức dừng thì tắt ngay theo mục «Cách lùi», rồi báo giám sát.
+
+| Số | Bậc | Đọc ở đâu | Mức dừng |
+|---|---|---|---|
+| Giây mỗi lượt nhanh trên máy thu | 2, 3 | dòng `LƯỢT NHANH S03 xong` | quá 240 giây ở hai lượt liền |
+| Số tin khác lúc đối soát đêm | 2, 3 | dòng `ĐỐI SOÁT ĐÊM S03` | từ 1 tin ở hai đêm liền |
+| Lượt bị bỏ vì đụng khoá | 2, 3 | dòng `BỎ LƯỢT` | quá một phần tư số lượt trong một ngày |
+| Số tin rút một lượt đẩy | 3 | dòng `ĐẨY RIÊNG S03 xong` | quá 100 thì lượt ấy tự không gửi; hai lượt như thế trong một ngày là dừng |
+| Dự trữ đọc ghi đĩa của cloud | 3 | bảng theo dõi của nhà cung cấp cloud | dưới 30% |
+| Phút từ lúc bài vào máy tới lúc tin hiện | 3 | lệnh thước ở mục «Lệnh kiểm sau» | sau 24 giờ vẫn p50 quá 10 hay p90 quá 30: không giữ là đạt, tìm nguyên nhân trước |
+
+## Số chạy thử
+
+Chưa đủ: chờ số của bản mã cuối (Việc 6 của kế hoạch), đo lại trên M5 với bước đẩy tính vào. Số nháp ngày 26/12 ở `discovery/do-nhap-2612.txt`.
+
+## Sao lưu trước
+
+- Công tắc là dòng mới trong sổ `ops_audit`; bật hay tắt đều chỉ thêm dòng, không sửa dòng cũ.
+- Kho tin ở máy thu: bản sao lưu đêm của máy thu phải xong trong 24 giờ trước bậc 2. Lượt 00:00 ghi lại toàn bộ tin S03 từ bài gốc, nên tin lượt nhanh ghi sai được sửa trong đêm.
+- Cloud: là bản chép của máy thu, dựng lại được bằng một lượt chép trọn. Trước bậc 3, lượt đồng bộ thường gần nhất phải là lượt xong.
+- Hai tệp lịch đang cài: làn thu giữ bản cũ trước khi thay.
+
+## Cách lùi
+
+```bash
+node pipeline/lan-nhanh-s03.mjs tat --ly-do "<vì sao>"
+```
+
+Từ lượt nạp kế mọi thứ về cách cũ: dựng tin ghi toàn bộ, đủ ba bước ảnh, giá mồi, hạng giá trong lượt; không còn đẩy riêng. Lượt đồng bộ thường kế đưa cloud về đúng máy thu, không cần chép trọn. Chỉ muốn thôi đẩy cloud mà giữ nạp nhanh:
+
+```bash
+node pipeline/lan-nhanh-s03.mjs bat --toi nap --ly-do "<vì sao>"
+```
+
+Tắt xong thì trả lịch nạp về 15 phút, gỡ lịch `s03-nhip-15` (làn thu): dựng tin toàn bộ mất lâu hơn 5 phút nên giữ lịch 5 phút là lượt nào cũng gặp lượt trước. Lịch `s03-nhip-15` còn cài mà công tắc tắt thì tự thoát, không làm gì.
+
+## Lệnh kiểm sau
+
+```bash
+node pipeline/lan-nhanh-s03.mjs xem
+```
+
+```bash
+grep -E 'LƯỢT NHANH S03 xong|ĐẨY RIÊNG S03 xong|BỎ LƯỢT|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -12
+```
+
+```bash
+node scripts/thuoc-dang-den-invest.mjs --so-ngay 7
+```
+
+Ba cảnh báo tự mở ở kho nhận cảnh báo: ba lượt nạp hỏng liền, mọi lượt suốt một giờ quá 240 giây, đối soát đêm có tin khác. Bảng việc cần làm ở `docs/ops/canh-bao-day.md`, mục «Job hỏng».
