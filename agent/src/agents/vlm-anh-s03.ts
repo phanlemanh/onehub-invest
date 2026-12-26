@@ -6,9 +6,11 @@
 // Luật 7: chỉ ra đề xuất — người gọi ghi vào bảng silver_labels, không đụng canonical. Mỗi lần gọi một dòng ai_calls.
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { createGateway, generateText, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import { LISTING_INTENT, PROPERTY_TYPE } from "../vocab.generated.js";
-import { getModel, GATEWAY_MODEL } from "../runtime/models.js";
+import { sinhChu, taoModelGateway } from "../runtime/goi-model.js";
+import { GATEWAY_MODEL } from "../runtime/models.js";
+import { hetTranChung, laLoiTran } from "../runtime/tran-chung.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
 import { chiPhi, stripPII } from "./nhan-bac-s03.js";
 
@@ -115,11 +117,10 @@ export type KetQuaAnh = NoiDungAnh & { sha256?: string; json_ok: boolean; error_
 export type HoiOpts = { recordCall?: RecordCall; languageModel?: LanguageModel; cauHoi?: string; trace?: string | null };
 
 function moHinh(m: VlmModel): LanguageModel {
-  if (m === "haiku") return getModel("haiku");
-  return createGateway({ baseURL: process.env.AI_GATEWAY_BASE_URL || undefined, apiKey: process.env.AI_GATEWAY_API_KEY })(DEEPSEEK_MODEL);
+  return taoModelGateway(m === "haiku" ? GATEWAY_MODEL.haiku : DEEPSEEK_MODEL, { viec: VIEC, soLanGui: 0 });
 }
 
-/** Hỏi một model về một ảnh. Không ném lỗi: lỗi → error_kind là tên lớp, vẫn ghi ai_calls; còn URL → không gọi gì. */
+/** Hỏi một model về một ảnh. Không gửi lại (lượt sau gọi lại đúng ảnh đó). Chỉ ném lỗi của lớp trần chung; lỗi khác → error_kind là tên lớp, vẫn ghi ai_calls; còn URL → không gọi gì. */
 export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string }, opts: HoiOpts = {}): Promise<KetQuaAnh> {
   const cauHoi = opts.cauHoi ?? CAU_HOI;
   const rong = (error_kind: string, latency_ms: number, json_ok = false): KetQuaAnh => ({ ...NOI_DUNG_RONG, truong_la: [], json_ok, error_kind, latency_ms, cost_usd: null, chi_usd: 0 });
@@ -129,12 +130,11 @@ export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string
   let usage: { inputTokens?: number; outputTokens?: number } | undefined;
   let kq: KetQuaAnh;
   try {
-    const r = await generateText({
+    const r = await sinhChu({
       model: opts.languageModel ?? moHinh(m),
       messages: [{ role: "user", content: [{ type: "text", text: cauHoi }, { type: "file", data: anh.bytes, mediaType: anh.mime }] }],
       temperature: 0,
       maxOutputTokens: 500,
-      maxRetries: 0, // lỗi để lại error_kind, lượt sau gọi lại đúng ảnh đó; thử lại ngầm làm sai số yêu cầu và chi phí
       abortSignal: AbortSignal.timeout(170_000),
       ...(m === "deepseek" ? { reasoning: "none" as const } : {}),
       ...(tuyChonGateway(m) ? { providerOptions: tuyChonGateway(m) } : {}),
@@ -145,6 +145,7 @@ export async function hoiAnh(m: VlmModel, anh: { bytes: Uint8Array; mime: string
     const vao = soToken(usage?.inputTokens), ra = soToken(usage?.outputTokens);
     kq = { ...d, error_kind: d.json_ok ? null : "json-hong", latency_ms: Date.now() - t0, cost_usd: that, chi_usd: that ?? (vao !== null && ra !== null ? USD(m, vao, ra) : uocMotAnh(m)) };
   } catch (e) {
+    if (laLoiTran(e)) throw e;
     kq = rong(tenLop(e), Date.now() - t0);
   }
   await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: kq.latency_ms, ok: kq.error_kind === null, loi: kq.error_kind, trace: opts.trace ?? null, khach: "pipeline" }).catch(() => {});
@@ -203,7 +204,7 @@ export const hoiTuTep = (m: VlmModel, opts: HoiOpts) => async (a: { tep: string;
   return hoiAnh(m, { bytes, mime: a.mime }, opts);
 };
 
-export type KetQuaLo = { dong: DongAnh[]; daGhi: number; soGoi: number; tongUsd: number; dungTran: boolean; loi: Record<string, number> };
+export type KetQuaLo = { dong: DongAnh[]; daGhi: number; soGoi: number; tongUsd: number; dungTran: boolean; loi: Record<string, number>; /** Lượt ngừng vì trần chung (dungTran cũng true). */ tranChung?: string };
 
 /**
  * Chạy một lô: mỗi sha256 hỏi tối đa một lần (lấy kết quả tốt đã có cùng model và bản prompt trước), dừng TRƯỚC ảnh làm tổng vượt trần.
@@ -224,7 +225,14 @@ export async function chayLo(o: {
       if (!k) {
         const uoc = kq.soGoi ? kq.tongUsd / kq.soGoi : uocMotAnh(o.model);
         if (kq.tongUsd + uoc > o.tranUsd) { kq.dungTran = true; break; }
-        k = await o.hoi(a);
+        try {
+          k = await o.hoi(a);
+        } catch (e) {
+          const het = hetTranChung(e);
+          if (!het) throw e;
+          Object.assign(kq, { dungTran: true, tranChung: het.message });
+          break;
+        }
         daHoi.set(a.sha256, k);
         kq.soGoi += 1;
         kq.tongUsd += k.chi_usd;
@@ -282,7 +290,7 @@ export type HangPhieu = { sha256: string; tep: string; mime: string; so_luot_ghe
 export type Thuoc = { n: number; dung: number; tile: number | null; tileTrongSo: number | null };
 export type KetLuan = "dat" | "khong-dat" | "chua-du-mau";
 export type BangCham = {
-  daGan: number; oTrong: number; khongThuocBai: number; soGoi: number; tongUsd: number; dungTran: boolean; loi: Record<string, number>;
+  daGan: number; oTrong: number; khongThuocBai: number; soGoi: number; tongUsd: number; dungTran: boolean; tranChung?: string; loi: Record<string, number>;
   gia: Thuoc & { ketLuan: KetLuan; khongCoGia: number; khongGiaMaDocRa: number; khongCoMotGia: number }; loaiHinh: Thuoc & { ketLuan: KetLuan; khongTheHien: number };
   ketLuan: KetLuan; them: Record<string, Thuoc>; loNguon: { nguoiDanh: number; modelGanDung: number };
   nhom: { rieng: { n: number; gia: Thuoc; loaiHinh: Thuoc }; ghep: { n: number; gia: Thuoc; loaiHinh: Thuoc; ketLuan: "du-mau" | "chua-du-mau" } };
@@ -299,12 +307,21 @@ const ketLuanThuoc = (t: Thuoc): KetLuan => (t.n < MAU_TOI_THIEU ? "chua-du-mau"
 export async function chamPhieu(o: { model: VlmModel; hang: HangPhieu[]; tranUsd: number; hoi: (a: { tep: string; mime: string }) => Promise<KetQuaAnh> }): Promise<BangCham> {
   const gan = o.hang.filter((h) => h.nhan?.gia != null || h.nhan?.loai_hinh != null);
   const doc: { h: HangPhieu; k: KetQuaAnh }[] = [];
-  let tongUsd = 0, dungTran = false;
+  let tongUsd = 0, dungTran = false, tranChung: string | undefined;
   const loi: Record<string, number> = {};
   for (const h of gan) {
     const uoc = doc.length ? tongUsd / doc.length : uocMotAnh(o.model);
     if (tongUsd + uoc > o.tranUsd) { dungTran = true; break; }
-    const k = await o.hoi(h);
+    let k: KetQuaAnh;
+    try {
+      k = await o.hoi(h);
+    } catch (e) {
+      const het = hetTranChung(e);
+      if (!het) throw e;
+      dungTran = true;
+      tranChung = het.message;
+      break;
+    }
     tongUsd += k.chi_usd;
     if (k.error_kind) loi[k.error_kind] = (loi[k.error_kind] ?? 0) + 1;
     doc.push({ h, k });
@@ -324,7 +341,7 @@ export async function chamPhieu(o: { model: VlmModel; hang: HangPhieu[]; tranUsd
   }
   const rieng = doc.filter((x) => !(x.h.so_luot_ghep > 0)), ghep = doc.filter((x) => x.h.so_luot_ghep > 0);
   return {
-    daGan: gan.length, oTrong: o.hang.length - gan.length, khongThuocBai: o.hang.filter((h) => h.nhan?.thuoc_bai === false).length, soGoi: doc.length, tongUsd, dungTran, loi,
+    daGan: gan.length, oTrong: o.hang.length - gan.length, khongThuocBai: o.hang.filter((h) => h.nhan?.thuoc_bai === false).length, soGoi: doc.length, tongUsd, dungTran, ...(tranChung ? { tranChung } : {}), loi,
     gia: { ...giaT, ketLuan: lgia, khongCoGia: doc.filter((x) => x.h.nhan.gia === "khong-co-gia").length, khongGiaMaDocRa: doc.filter((x) => x.h.nhan.gia === "khong-co-gia" && x.k.price_vnd !== null).length, khongCoMotGia: doc.filter((x) => x.h.nhan.gia === "khong-co-mot-gia").length },
     loaiHinh: { ...loaiT, ketLuan: lloai, khongTheHien: doc.filter((x) => x.h.nhan.loai_hinh === "khong-the-hien").length },
     ketLuan: lgia === "chua-du-mau" || lloai === "chua-du-mau" ? "chua-du-mau" : lgia === "dat" && lloai === "dat" ? "dat" : "khong-dat",

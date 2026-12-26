@@ -13,7 +13,7 @@ import pg from "pg";
 import sharp from "sharp";
 
 import { duongTep, dungAnhCongKhai } from "../anh-cong-khai.mjs";
-import { soatKhoaCongKhai } from "../lib/anh-cong-khai.mjs";
+import { LoiDungLuot, soatKhoaCongKhai } from "../lib/anh-cong-khai.mjs";
 import { taoDich } from "../lib/day-anh.mjs";
 import { doAnh, demChuoiCoHost, nhanHost, tapHost } from "./do-anh-cong-khai.mjs";
 import { findSourceNames } from "../lib/mask-source-names.mjs";
@@ -404,6 +404,25 @@ test("ACT-AC-5 tin hai ảnh, ảnh đầu lỗi model: lượt một không cô
     o("lượt hai: ảnh đầu xét lại và công khai (media_order 0)", (await pubCua("act-k")).map((r) => r.media_order).join() === "0" && l2.cong_khai === 1);
     rmSync(d, { recursive: true, force: true });
     assert.deepEqual(sai, [], `ACT-AC-5: ô sai — ${sai.join(" · ")} · lượt một ${JSON.stringify(l1)}`);
+  });
+});
+
+test("HT87 trần tiền chung từ chối giữa lượt: lượt dừng, ảnh đã xét giữ kết quả, ảnh bị từ chối không có dòng nào", { timeout: 300_000 }, async () => {
+  await trongGiaoDich(async () => {
+    await c.query(MIG);
+    const { d, dich } = dichTam();
+    for (const t of ["act-t1", "act-t2", "act-t3"]) { await tin(t); await anh(t, 0, await tepAnh("ok")); }
+    let n = 0;
+    const goiModel = async () => { if (n++ === 1) throw new LoiDungLuot("het-tran-chung", "đã chi 20"); return { giay_to: false, lo_nguon: false, quote: "phòng" }; };
+    const o = { goc: kho, nguon: ["S03"], dich, goiModel, model: "haiku", offerIds: ["act-t1", "act-t2", "act-t3"] };
+    await c.query("SAVEPOINT ht87_nem");
+    await assert.rejects(dungAnhCongKhai(c, { ...o, runId: "act-t0" }), (e) => e instanceof LoiDungLuot && e.ma === 4, "bên gọi không khai nhanDung phải nhận lỗi, không nhận kết quả dở");
+    await c.query("ROLLBACK TO SAVEPOINT ht87_nem");
+    n = 0;
+    const l = await dungAnhCongKhai(c, { ...o, runId: "act-t", nhanDung: true });
+    const { rows: [k] } = await c.query(`SELECT count(*)::int AS n FROM media_anh_kiem WHERE run_id = 'act-t'`);
+    rmSync(d, { recursive: true, force: true });
+    assert.deepEqual([n, l.cong_khai, l.loi_model, l.ma_dung, l.dung, k.n], [2, 1, 0, 4, "het-tran-chung: đã chi 20", 1]);
   });
 });
 

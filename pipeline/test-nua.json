@@ -86,6 +86,8 @@
     "scripts/do-danh-ba-nguoi-cloud.test.mjs"
   ],
   "b": [
+    "scripts/ai-calls.test.mjs",
+    "scripts/tran-chung-pipeline.test.mjs",
     "parse.test.mjs",
     "scripts/cong-tac-gom-tin.test.mjs",
     "scripts/gom-bai-anh.test.mjs",

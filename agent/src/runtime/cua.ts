@@ -6,18 +6,20 @@
 //   - mỗi lời gọi một dòng ai_calls (qua runAgent → recordCall), kể cả lời gọi lỗi;
 //   - lỗi nhà cung cấp mang lớp `lop` (phanLoaiLoi) để người gọi dừng lượt khi hết tiền hay khoá sai.
 // Không chép tên bảng, tên trường hay luật của bất động sản vào tệp này (trang tri thức quy-hoach-nen-du-lieu, «điều không làm»).
-import type Anthropic from "@anthropic-ai/sdk";
 import type { LanguageModel } from "ai";
+import type { KhachAnthropic } from "./goi-model.js";
 import { runAgent } from "./loop.js";
 import { chiPhiUsd, modelCuaAgent, taoTran, uocTokenVao, type ModelAgent } from "./model-agent.js";
 import { phanLoaiLoi, type LopLoi } from "./loi-nha-cung-cap.js";
+import { timLoiTran, type LoiTran } from "./tran-chung.js";
 import type { RecordCall } from "./ai-call-log.js";
 
 /** Trần token ra mặc định của một lời qua cửa (người gọi đổi theo việc). */
 export const TRAN_RA_MAC_DINH = 4096;
 
-/** Lớp của lỗi đi ra khỏi cửa: lớp nhà cung cấp, cộng `het-tran` (trần tiền của lượt) và `cau-hinh` (tệp cấu hình, thiếu khoá). */
-export type LopCua = LopLoi | "het-tran" | "cau-hinh";
+/** Lớp của lỗi đi ra khỏi cửa: lớp nhà cung cấp, cộng `het-tran` (trần tiền của lượt) và `cau-hinh` (tệp cấu hình, thiếu khoá) và hai lớp
+ * của trần chung (tran-chung.ts): `het-tran-chung`, `tran-khong-doc-duoc`. */
+export type LopCua = LopLoi | "het-tran" | "cau-hinh" | LoiTran["lop"];
 
 /** Lời gọi kế có thể vượt trần tiền của lượt: cửa không gửi. */
 export class LoiHetTran extends Error {
@@ -30,6 +32,8 @@ export class LoiHetTran extends Error {
 
 /** Gắn lớp lên lỗi đi ra khỏi cửa (không đổi lỗi gốc ngoài thêm khoá `lop`). */
 export function ganLop(err: unknown): Error & { lop: LopCua } {
+  const tran = timLoiTran(err);
+  if (tran) return tran;
   const e = (err instanceof Error ? err : new Error(String(err))) as Error & { lop?: LopCua };
   if (!e.lop) e.lop = e.name === "LoiCauHinhModel" || e.name === "LoiThieuKhoa" ? "cau-hinh" : phanLoaiLoi(err).lop;
   return e as Error & { lop: LopCua };
@@ -82,7 +86,7 @@ export type MoCuaTuyChon = {
   maxOutputTokens?: number;
   /** Tiêm được (test): writer sổ, client Anthropic, model AI SDK, nơi in dòng chuyen-duong. */
   recordCall?: RecordCall;
-  taoAnthropic?: () => Anthropic;
+  taoAnthropic?: () => KhachAnthropic;
   model?: LanguageModel;
   log?: (dong: string) => void;
 };

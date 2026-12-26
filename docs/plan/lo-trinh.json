@@ -305,6 +305,8 @@
         "BT13",
         "BT13b",
         "BT21",
+        "C2",
+        "BT34",
         "ZC7",
         "FR1",
         "NK2",
@@ -314,7 +316,7 @@
         "ZC25",
         "PL40"
       ],
-      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
+      "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ. 26/12: thêm C2 (mở từ mục chờ, ghi bốn ô mỗi đêm) và BT34 (biểu đồ số thu theo ngày trên Ops). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
     },
     {
       "ma": "MSD2",
@@ -328,7 +330,7 @@
         "BT8",
         "TT2",
         "PL22",
-        "PL31b",
+        "HT87",
         "HT68",
         "HT74",
         "ZC29"
@@ -3916,30 +3918,6 @@
       "ghi_chu": "Bên đọc đã có sẵn status và ten_soat ở app/src/lib/ops/quality-mot-can-nha.ts; theo mẫu khối «Làm giàu» cùng trang (lam-giau-bang.tsx). Không đổi pipeline. Căn cứ: _acceptance/do-mot-can-nha/review-findings.md, decisions.jsonl."
     },
     {
-      "ma": "PL31b",
-      "slug": "gia-model-gateway",
-      "hang": "T3",
-      "vai": "nen",
-      "tieu_chi": 6,
-      "dung_tren": [
-        "PL30"
-      ],
-      "phu": [
-        "PL31b"
-      ],
-      "dot": "mo-hinh-pipeline-0711",
-      "nhom": "nen-giu-nha",
-      "cau_giao": "Sổ cuộc gọi AI tính đúng tiền cho model gọi qua Vercel AI Gateway: ai_model_prices có giá ba model của bảng chọn PL30 (khoá khớp ai_calls.model «gateway:<mã>»), đồng bộ khi bảng chọn đổi giá, kèm tỉ giá USD→VND đã chốt",
-      "bat_khi": "Trang /ops/ai-calls và PL31 hiện chi phí khác 0 cho mọi lời gọi Gateway, khớp silver_labels.cost_usd trong sai số tỉ giá",
-      "vi_sao": "PL30 Ngoài-16 (Mạnh ký «mở hợp đồng mới» 07/11): ai_model_prices thiếu giá model Gateway nên ai_calls tính 0 USD; báo cáo số liệu ngày mục C4.",
-      "vung": [
-        "db/migrations",
-        "agent/config/**",
-        "pipeline/**"
-      ],
-      "ghi_chu": "Cần migration (seed) và một câu Hỏi cho Mạnh về tỉ giá cố định hay đổi đơn vị bảng (CHECK «VND/1M token»). Đi trước PL31. Bối cảnh (19/12; đợt mo-hinh-pipeline-0711 không có bản phạm vi): onehub-invest-tri-thuc:wiki/chu-de/mo-hinh-pipeline-mot-can-nha.md#ab7adc9c9461ebc62192c4f0fb261985a20f0907."
-    },
-    {
       "ma": "PL34",
       "slug": "doc-gop-hang-ngay",
       "hang": "T2",
@@ -3948,7 +3926,7 @@
       "dung_tren": [
         "PL30",
         "GN2",
-        "PL31b"
+        "HT87"
       ],
       "phu": [
         "PL34"
@@ -6117,14 +6095,19 @@
       "tieu_chi": 9,
       "dung_tren": [],
       "cau_giao": "Mỗi nhãn đánh giá ghi được ai bấm Lưu (người hay máy), model và phiên bản lời nhắc, nấc lúc lưu và giờ người duyệt; nhãn máy lưu nằm ở lớp chờ cho tới khi người chấp thuận, và tập đóng băng chỉ nhận nhãn đã có giờ người duyệt",
-      "bat_khi": "Trên bản chép DB máy thu sau migration 124: nhãn cấy với người lưu là máy và chưa có giờ duyệt không vào tệp đóng băng của label-dong-bang; tệp đóng băng ghi xuất xứ từng dòng; bộ chấm in số đo tách theo xuất xứ; nhãn cũ (trước migration) mang xuất xứ «người» và không đổi giá trị; lùi migration đưa lược đồ về như trước",
+      "bat_khi": "Trên bản chép DB máy thu sau migration 188: nhãn cấy với người lưu là máy và chưa có giờ duyệt không vào tệp đóng băng của label-dong-bang; tệp đóng băng ghi xuất xứ từng dòng; bộ chấm in số đo tách theo xuất xứ; nhãn cũ (trước migration) mang xuất xứ theo sổ tạm của các phiên gắn nhãn, thẻ không có sổ ghi «không rõ», giá trị không đổi; lùi migration đưa lược đồ về như trước",
       "vi_sao": "Sáng 21/11 trợ lý lưu 105/110 thẻ nhóm n2 qua phiên Ops của Mạnh; eval_labels chỉ có một labeler_id nên DB không tách được. Mục 61 quyết định 4.",
       "vung": [
-        "db/migrations/124_*",
+        "db/migrations/188_*",
         "pipeline/label-dong-bang.mjs",
-        "pipeline/lib/eval-labels.mjs",
-        "app/src/app/api/v1/ops/labels"
-      ]
+        "pipeline/lib/eval-classify.mjs",
+        "pipeline/eval-classify.mjs",
+        "pipeline/do-hang-ngay.mjs",
+        "app/src/lib/labels-queries.ts",
+        "app/src/app/api/v1/ops/labels",
+        "CONTEXT.md"
+      ],
+      "ghi_chu": "26/12: Mạnh chọn «Ghi theo sổ» cho nhãn cũ (08:13), thay câu «người» viết sáng 21/11. Giám sát chọn cách làm A: lớp chờ là bảng riêng; số migration 188."
     },
     {
       "dot": "nguoi-o-bien-2111",
@@ -9142,6 +9125,33 @@
       ]
     },
     {
+      "ma": "HT87",
+      "slug": "tran-chung-tien-model",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT87",
+        "PL31b"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "BT9"
+      ],
+      "cau_giao": "Mọi việc gọi model xin tiền ở một chỗ, cộng theo ngày và tháng, và dừng khi chạm trần 20 USD một ngày hay 500 USD một tháng; đọc lần hai dừng trước, đọc lần một dừng sau cùng",
+      "bat_khi": "Đặt trần bằng 0 thì không đường nào trong kho gửi được yêu cầu tới nhà cung cấp; trang Cuộc gọi AI hiện tiền hôm nay và tháng này bằng USD, 0 nhóm chưa có giá",
+      "vi_sao": "Mạnh duyệt trần chung 23/12 («Duyệt trần chung»). Kho chỉ có trần theo lượt hay theo việc, không chỗ nào cộng tiền theo ngày và tháng.",
+      "vung": [
+        "agent/src/runtime/**",
+        "agent/config/**",
+        "pipeline/lib/ai-calls.mjs",
+        "app/src/components/ops/ai-calls/**",
+        "scripts/lib/canh-bao/**"
+      ],
+      "ghi_chu": "Gồm cả PL31b giá model Gateway: cùng migration 183, cùng bảng giá; giám sát đồng ý gộp 23/12."
+    },
+    {
       "ma": "ZC29",
       "slug": "job-step-gio-dong-ho",
       "dot": "tin-tuc-thoi-2411",
@@ -10826,6 +10836,54 @@
         "pipeline/sql/470_*"
       ],
       "ghi_chu": "Hàng nền, miễn số trên màn. Nối HT49 (nhịp thu S02 khai sai) và TV18 (lịch thu trên Ops), không gộp."
+    },
+    {
+      "dot": "observability-2510",
+      "ma": "C2",
+      "slug": "chuan-dau-ra-moi-dem",
+      "nhom": "vong-thu",
+      "phu": [
+        "C2"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "BT21"
+      ],
+      "cau_giao": "Mỗi đêm lệnh chuẩn đầu ra tự chạy một lần và ghi chỉ số thu thập của từng nguồn S0x vào dq_check_results: bốn ô đúng khuôn, tươi, đủ, nhịp và trần; chạy lại cùng ngày không nhân dòng, nguồn tạm dừng thì bỏ qua; một lệnh in số ngày liền mỗi nguồn đạt cả bốn ô",
+      "bat_khi": "Trên DB máy thu: ba đêm liền, mỗi nguồn đang thu có đúng một dòng mỗi đêm, bốn ô trùng kết quả lệnh BT21 chạy cùng giờ mốc; chạy lại trong ngày không nhân dòng; cấy một nguồn lệch thì dòng ghi lệch mà chuỗi đo vẫn thoát 0; cấy sổ nguồn không đọc được thì đêm ấy không có dòng và nhật ký có đúng một dòng JOB WARN; bỏ dòng của một đêm thì lệnh đếm báo đứt chuỗi ở đêm ấy; số đêm có dòng từ 0 lên mỗi đêm",
+      "vi_sao": "Thước MSD1 là số nguồn đạt đủ bốn chuẩn 7 ngày liền. BT21 in được bốn ô nhưng để ngoài phạm vi việc lưu theo ngày, nên hôm nay chưa đếm được ngày liền. Mạnh 26/12 07:53: «Mở C2 và soạn phạm vi NB2».",
+      "vung": [
+        "scripts/chuan-dau-ra/**",
+        "pipeline/do-lam-giau.mjs",
+        "app/src/lib/dq-labels.ts"
+      ],
+      "ghi_chu": "Hàng nền, miễn số trên màn. Câu cũ (25/10) nêu pipeline/dq-scorecard.mjs, tệp ấy chưa từng có trên main; phần tính bốn ô nay là lệnh BT21. Các chỉ số khác của câu cũ chuyển vào C2b đang chờ. Không thêm bước vào scripts/cloud-sync.sh (đường T3), không plist mới."
+    },
+    {
+      "ma": "BT34",
+      "slug": "bieu-do-chuan-dau-ra-theo-ngay",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT34"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "C2"
+      ],
+      "cau_giao": "Người vận hành mở Ops và thấy mỗi nguồn đang thu một đường số thu theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào, để tự biết số đúng hay sai",
+      "bat_khi": "Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi",
+      "vi_sao": "Mạnh ở phiên nghiệm thu BT21, 26/12 08:13:14: «Tôi nhìn trên ops và có biểu đồ mới dùng được. Mục đích là tôi phải có cảm nhận số đó đúng hay sai diễn biến theo thời gian, nếu chỉ nhìn vào báo cáo này tôi không thể biết đúng hay sai. Đơn giản Đọc số thì nhìn theo số.» 08:16:14: «BT21 quyết: lặp thêm».",
+      "vung": [
+        "app/src/app/ops/collections/**",
+        "app/src/components/ops/collections/**",
+        "app/src/lib/collections-queries.ts"
+      ],
+      "ghi_chu": "Tên ngắn: biểu đồ số thu theo ngày. C2 giữ phần chạy mỗi đêm và lưu; hàng này chỉ vẽ. Số S02 không hiện ở trang Thu thập (luật 5, ON6): đường của S02 nằm ở /ops/quality hay chỉ hiện bốn ô thì chốt ở Cổng Phạm vi. Số ngày cũ dựng lại được từ bản thu đã có: chưa kiểm lúc thêm hàng."
     },
     {
       "ma": "BT22",
@@ -12600,16 +12658,6 @@
       "mo_lai_khi": "Kit đếm da_bac vào bảng phủ"
     },
     {
-      "ma": "C2",
-      "dot": "observability-2510",
-      "cau_giao": "Mỗi đêm pipeline/dq-scorecard.mjs ghi chỉ số thu thập của từng nguồn S0x vào dq_check_results, chạy lại cùng ngày không nhân dòng, nguồn paused thì bỏ qua",
-      "ly_do": "Hoãn ở lần đặt lại lộ trình 15/11 (ROADMAP §3 mục 53): không nằm trên đường tới mục tiêu «căn giá tốt theo dự án, toà, tầng từ tin S03». Khuôn hàng cũ (bat_khi, vi_sao, vung) ở lịch sử git trước PR này. 17/12: vế «MS3 đạt» của điều kiện cũ đã xảy ra (MS3 giao đủ 06/12); việc này kề BT21 của vòng thu MSD1.",
-      "phu": [
-        "C2"
-      ],
-      "mo_lai_khi": "BT21 giao (lệnh kiểm bốn ô của MSD1); khi đó xét phần còn lại"
-    },
-    {
       "ma": "C3",
       "dot": "observability-2510",
       "cau_giao": "Người vận hành mở /ops/collections và thấy mỗi nguồn S0x một dòng chỉ số thu thập lấy từ dòng scorecard:* mới nhất, không số nào suy từ S02",
@@ -12662,12 +12710,12 @@
     {
       "ma": "C2b",
       "dot": "doc-tin-anh-3010",
-      "cau_giao": "Mỗi đêm scorecard ghi media-yield theo bậc và field-yield theo tầng đọc của từng nguồn S0x vào dq_check_results, cửa sổ 7 và 30 ngày",
-      "ly_do": "Hoãn ở lần đặt lại lộ trình 15/11 (ROADMAP §3 mục 53): không nằm trên đường tới mục tiêu «căn giá tốt theo dự án, toà, tầng từ tin S03». Khuôn hàng cũ (bat_khi, vi_sao, vung) ở lịch sử git trước PR này. 17/12: vế «MS3 đạt» của điều kiện cũ đã xảy ra (MS3 giao đủ 06/12); việc này kề BT21 của vòng thu MSD1.",
+      "cau_giao": "Mỗi đêm scorecard ghi media-yield theo bậc và field-yield theo tầng đọc của từng nguồn S0x vào dq_check_results, cửa sổ 7 và 30 ngày; cùng các chỉ số C2 để lại: phủ theo từng thị trường và thước phường, tỉ lệ trường, các kiểm của tệp SQL 450, chỉ số phải đọc đĩa, chế độ điểm, phần mới mỗi lượt, độ sâu cửa sổ, hiệu suất và ngày tới mốc kho; gỡ khối độ tươi cũ trong 450_dq_checks.sql",
+      "ly_do": "Hoãn ở lần đặt lại lộ trình 15/11 (ROADMAP §3 mục 53): không nằm trên đường tới mục tiêu «căn giá tốt theo dự án, toà, tầng từ tin S03». Khuôn hàng cũ (bat_khi, vi_sao, vung) ở lịch sử git trước PR này. 17/12: vế «MS3 đạt» của điều kiện cũ đã xảy ra (MS3 giao đủ 06/12); việc này kề BT21 của vòng thu MSD1. 26/12: BT21 đã giao; C2 mở với phần bốn ô, các chỉ số khác của câu C2 cũ (25/10) chuyển vào đây. Lời Mạnh 26/12 không phủ C2b.",
       "phu": [
         "C2b"
       ],
-      "mo_lai_khi": "BT21 giao (lệnh kiểm bốn ô của MSD1); khi đó xét phần còn lại"
+      "mo_lai_khi": "C2 chạy đủ bảy đêm"
     },
     {
       "ma": "HD8",

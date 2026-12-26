@@ -5,12 +5,14 @@
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 import { insertOffer } from "./helpers/db.js";
+import { voiDotBien as dotBienKho } from "./helpers/dot-bien.js";
 import { moAnthropic, moMtplx, type MayAnthropic } from "./helpers/gateway-gia.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const DB = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB)) throw new Error(`từ chối: DB thử phải là oneinvest_suite_<…> (DATABASE_URL=${DB || "<trống>"})`);
@@ -71,21 +73,8 @@ function cli(agentDir: string, args: string[]): Promise<{ ma: number | null; out
   });
 }
 
-/** Chép agent/ ra thư mục tạm (node_modules symlink), thay một chuỗi trong một tệp. */
-async function voiDotBien(tep: string, cu: string, moi: string, fn: (d: string) => Promise<void>) {
-  const d = mkdtempSync(join(tmpdir(), "mh1-dot-bien-"));
-  try {
-    for (const x of ["src", "scripts", "config", "package.json", "tsconfig.json"]) cpSync(join(AGENT, x), join(d, x), { recursive: true });
-    symlinkSync(join(AGENT, "node_modules"), join(d, "node_modules"));
-    const p = join(d, tep);
-    const src = readFileSync(p, "utf8");
-    assert.ok(src.includes(cu), `đột biến không khớp chuỗi trong ${tep}`);
-    writeFileSync(p, src.replace(cu, moi));
-    await fn(d);
-  } finally {
-    rmSync(d, { recursive: true, force: true });
-  }
-}
+/** Chép agent/ ra thư mục tạm, thay một chuỗi trong một tệp của agent/ (đường tính từ agent/). */
+const voiDotBien = (tep: string, cu: string, moi: string, fn: (d: string) => Promise<void>) => dotBienKho([{ tep: `agent/${tep}`, cu, moi }], fn);
 
 const TRA_JSON = '{"property_type":"apartment","bedrooms":2,"confidence":0.9}';
 // Mỗi lời gọi tốn (100000 × 0,1 + 1000 × 0,5) / 1e6 = 0,0105 USD; ước tối đa lời kế ≈ 0,0021 USD (chữ vào + 4096 token ra).

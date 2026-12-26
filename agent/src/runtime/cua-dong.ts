@@ -31,11 +31,12 @@ export function docCo(argv: string[]): { viec: string; tranUsd?: number; maxOutp
   return co;
 }
 
-/** Thông điệp lỗi gửi về người gọi. Lỗi của chính cửa (`cau-hinh`, `het-tran`: thiếu khoá, tệp cấu hình, trần tiền) mang tên
- * lớp + tối đa 200 ký tự đầu. Lỗi nhà cung cấp chỉ mang tên lớp + mã HTTP: thông điệp của chúng chép cả thân trả lời của nhà
+const LOP_CUA_NHA = new Set(["cau-hinh", "het-tran", "het-tran-chung", "tran-khong-doc-duoc"]);
+/** Thông điệp lỗi gửi về người gọi. Lỗi của chính cửa (`cau-hinh`, `het-tran`, hai lớp của trần chung: thiếu khoá, tệp cấu hình,
+ * trần tiền) mang tên lớp + tối đa 200 ký tự đầu. Lỗi nhà cung cấp chỉ mang tên lớp + mã HTTP: thông điệp của chúng chép cả thân trả lời của nhà
  * cung cấp, không được ra khỏi cửa (cùng luật cột `loi` của ai_calls). */
 export function thongDiep(e: Error & { lop?: string; status?: unknown; statusCode?: unknown }): string {
-  if (e.lop === "cau-hinh" || e.lop === "het-tran") return `${e.name}: ${String(e.message ?? "").slice(0, 200)}`;
+  if (LOP_CUA_NHA.has(e.lop ?? "")) return `${e.name}: ${String(e.message ?? "").slice(0, 200)}`;
   const ma = typeof e.status === "number" ? e.status : typeof e.statusCode === "number" ? e.statusCode : null;
   return ma === null ? e.name : `${e.name} ${ma}`;
 }
