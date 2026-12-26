@@ -100,5 +100,7 @@
    "p": "Con số 60 giây quên hai việc không in giờ ở cuối lượt một bước. Đã sửa câu và ghi thành giới hạn."
   }
  ],
- "scope_plain": "Những việc dưới đây không nằm trong vòng này."
+ "scope_plain": "Vòng này không rút nhịp cập nhật sổ 15 phút, không sửa lịch chạy, và chưa tự đổi cơ sở dữ liệu máy thu (làm sau khi gộp).",
+ "decisions": [],
+ "analyst_plain": "Bảy phép đo mới không so được với mã cũ, vì công cụ đo chưa có ở bản cũ. Chiều sai được thử bằng các ca dựng trong chính phép đo."
 }
