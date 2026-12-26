@@ -1,0 +1,46 @@
+schema_version: 1
+slug: phep-do-cu-theo-so-tien-moi
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    ref: db/db-thu.sh
+    cmd: bash db/db-thu.sh oneinvest_suite_ht97 --chay bash _acceptance/phep-do-cu-theo-so-tien-moi/rang/chay.sh E1
+    chay_rieng: true
+    long_running: 15
+    paths: ["pipeline/lib/ops-facts-moc.test.mjs", "pipeline/lib/ai-calls.mjs", "pipeline/push-ops-facts.mjs", "scripts/lib/ops-local.mjs", "pipeline/scripts/ops-facts-fixture.mjs", "pipeline/scripts/capture-ops-facts.mjs", "db/migrations/183_tran_chung_tien_model.sql", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
+    expected: "Chạy pipeline/lib/ops-facts-moc.test.mjs trên DB lượt, đọc từ TAP: ba ca tên viết trước đều ok, 0 not ok, 0 skip. So hai commit cố định gốc và chốt của rang/moc.json, không so cây đang đứng: tệp chỉ thêm dòng áp 183 và chú thích của nó, bảng số mong MONG giống từng chữ. Chiều đỏ cùng DB: bản sao bỏ dòng áp 183 (không thấy dòng để bỏ thì đỏ «không phá được») cho đúng ca hai và ca ba not ok, thông điệp chứa «aiCalls không đo được». Cuối in «ĐẠT AC-1»."
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/phep-do-cu-theo-so-tien-moi/rang/chay.sh E2
+    chay_rieng: true
+    long_running: 10
+    paths: ["_acceptance/so-cuoc-goi-ai/probes/**", "app/src/lib/ai-calls-queries.ts", "app/src/components/ops/ai-calls/**", "pipeline/lib/ai-calls.mjs", "db/migrations/183_tran_chung_tien_model.sql", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
+    expected: "Chạy đúng lệnh E7 của so-cuoc-goi-ai: thoát 0, có dòng «TRANG OK» và dòng «ban moi them mot cuoc: do LECH SO». Chiều đỏ: bản sao probes không áp 183 thoát khác 0 và đầu ra nêu thiếu ai_spend hay cột bậc giá; bản sao mà hàm tổng hợp nhận thiếu một dòng mồi thoát 1 với «LECH SO: trang». Sau cả ba lượt không còn DB oneinvest_p4_sca_trang_* nào của lượt. Cuối in «ĐẠT AC-2»."
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/phep-do-cu-theo-so-tien-moi/rang/chay.sh E3
+    chay_rieng: true
+    long_running: 40
+    paths: ["_acceptance/so-cuoc-goi-ai/probes/**", "pipeline/push-ops-facts.mjs", "pipeline/lib/ai-calls.mjs", "app/src/lib/ops-facts.ts", "app/src/lib/ai-calls-queries.ts", "db/migrations/183_tran_chung_tien_model.sql", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
+    expected: "DB nguồn thiếu hay rỗng thì thoát 2 «không đo được». Chạy đúng lệnh E8 của so-cuoc-goi-ai trên DB thử, hai lượt: DB thử vừa chép, và DB thử đã áp 183 sẵn; cả hai thoát 0, đủ các dòng ok và ba dòng đối chứng đỏ sẵn của phép đo (CHU TU DO, LECH KHUON, canh bao so cu), cuối «FACTS OK»; phép đo tự mồi thêm dòng tới khi JSON của trang vượt 65.536 và in độ dài ấy. Chiều đỏ: bản sao _render.mts thoát ngay sau console.log như cũ, đọc qua ống, làm phép đo thoát 1 (JSON cụt) trên cùng DB; bản sao gỡ bảng ai_spend khỏi DB thử thay vì áp 183 thoát 1, khối aiCalls vắng hay lỗi. Cuối in «ĐẠT AC-3»."
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/phep-do-cu-theo-so-tien-moi/rang/chay.sh E4
+    paths: ["_acceptance/so-cuoc-goi-ai/probes/pham-vi.sh", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
+    expected: "Chạy pham-vi.sh trong cây đang đứng và trong một bản chép kho tạm đứng ở nhánh khác có thêm commit ngoài danh sách: cả hai thoát 0, «PHAM-VI OK», đúng 57 dòng «ok». Hàm phân loại cho_phep ở commit chốt giống từng chữ bản ở commit gốc (rang/moc.json). Chiều đỏ trên kho tạm: mốc cuối trỏ một commit thêm collector/x.ts vào khoảng thì thoát 1 và in «NGOAI PHAM VI collector/x.ts»; mốc là commit không có trong kho thì thoát 2, không in «PHAM-VI OK». Không DB, không mạng."
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/phep-do-cu-theo-so-tien-moi/rang/chay.sh E5
+    paths: ["pipeline/lib/ops-facts-moc.test.mjs", "_acceptance/so-cuoc-goi-ai/probes/**", "_acceptance/so-cuoc-goi-ai/contract.md", "_acceptance/so-cuoc-goi-ai/evals.yaml", "_acceptance/nhip-song-db-khong-ghi-cay-kho/**", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
+    expected: "Trước khi gộp (đang đứng ở nhánh của hàng): xét commit riêng của nhánh từ gốc tới HEAD, bỏ phần đến từ main. Sau khi gộp hay ở nhánh khác: so gốc với chốt của rang/moc.json, thiếu commit thì thoát 2. Tệp đổi nằm trọn trong danh sách của AC-5; contract.md và evals.yaml của hai hồ sơ đã ký giống từng byte; dòng human_signoff của so-cuoc-goi-ai còn nguyên. Năm script có ghi DB (_db.mjs, trang.mjs, facts.mjs, seed.mjs, ops-facts-moc.test.mjs) đều được thử với client giả ghi sổ mọi câu lệnh: mang tên DB oneinvest thì dừng trước câu ghi đầu tiên với thông điệp ghim sẵn, mang tên hợp lệ thì chạy qua. trang.mjs và facts.mjs tự đặt tên DB, nên đo bằng mọi URL nối đi đều khớp mẫu oneinvest_p4_sca_*, trừ hai câu tạo và xoá DB qua DB postgres. Chiều đỏ trên kho tạm: một commit sau chốt thêm app/src/lib/x.ts, hay sửa evals.yaml của so-cuoc-goi-ai, thì đỏ và gọi tên tệp; một lần lấy main về giữa gốc và chốt thì không đỏ."
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/phep-do-cu-theo-so-tien-moi/rang/chay.sh E6
+    paths: ["_acceptance/so-cuoc-goi-ai/run-log.jsonl", "_acceptance/so-cuoc-goi-ai/evidence-report.md", "_acceptance/so-cuoc-goi-ai/probes/**", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
+    expected: "Dòng repin của so-cuoc-goi-ai mang run_id ghi trong rang/moc.json (không đọc «dòng cuối»): suites_exit toàn 0, evals_exit có đủ E1 E2 E3 E4 E5 E7 E8 E9 E10 E11 E12 E13 và toàn 0; sha là tổ tiên của HEAD; ở commit chốt của lượt ghim, verified_commit của evidence-report.md bằng sha ấy; probes và pipeline/lib/ops-facts-moc.test.mjs từ sha ấy tới commit chốt không đổi. Chiều đỏ trên bản sao dòng: E7 mang mã 1 thì đỏ gọi tên E7; bỏ E12 thì đỏ gọi tên E12; sha lệch thì đỏ."
