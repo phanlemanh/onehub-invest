@@ -1,0 +1,83 @@
+schema_version: 1
+feature_slug: bieu-do-chuan-dau-ra-theo-ngay
+# Lệnh riêng của hồ sơ ở rang/. E1–E8: DB dùng một lần của riêng lượt bằng db/db-thu.sh, chấm ở khe M5. E9 ui-check trên bản chạy. E10 buộc Mac mini, dưới khoá s4, chỉ đọc.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E1
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/src/app/ops/collections/**", "app/tests/so-thu-theo-ngay.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E1 đạt». Bảy nguồn × 30 ngày dòng giả đúng khuôn C2, mỗi số một giá trị riêng; dựng trang thật rồi đọc bảng số tương đương của từng hình: mọi điểm bằng số trong dòng, in «lệch 0»; cột mang ngày của volume.day, điểm đường mang ngày của day. Sáu nguồn có hình ở Thu thập. Chiều đỏ: bản sao vẽ cột theo ngày đo, và bản sao gỡ một nguồn khỏi trang, đều phải đỏ và nêu ngày hay mã."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E2
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/tests/so-thu-theo-ngay.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E2 đạt». Chữ của đường kẻ bằng limit trong dòng mới nhất ở mọi nguồn có mức; đổi limit trong dòng giả từ 200 thành 237 thì chữ và vị trí đường đổi theo; mức đổi giữa hai ngày thì vẽ mức của dòng mới nhất và nhãn ngày cũ giữ mức cũ; ba dạng của C2, mỗi dạng một câu riêng và 0 đường kẻ: không có thước trần nào, phần scan.limit hay completeness.limit với limit null, limit có số mà verdict chưa khai. S06 có hai thước: vẽ tin bán, in số vùng. Chiều đỏ: bản sao viết cứng 200 phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E3
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/tests/so-thu-theo-ngay.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E3 đạt». Bảng viết trước: tám trạng thái của một ngày (có mục, 0 mục, không có bản, không đọc được trọn, không đọc được một phần, chưa đo, chưa trọn, chỉ có số cũ) × nguồn hằng ngày, hằng tuần, S02 hai mức tuổi, nguồn không có mức; mỗi ô so chữ ở hình và ở bảng số. Bỏ đúng một dòng đo ngày D: cột D-1 và dấu D cùng hở, nhãn ghi «chưa đo»; ngày cũ dựng lại không có bản nào của nguồn hằng ngày hiện «0». Đường «đủ» có ngày thiếu ở giữa thành hai đoạn, không có đoạn nối qua ngày thiếu. Nguồn có hạn tươi 72 giờ là hằng ngày, 73 giờ là hằng tuần. Chiều đỏ: bản sao đổi null thành 0 phải đỏ và gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E4
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/lib/dq-labels.ts", "app/src/components/ops/collections/**", "app/tests/so-thu-theo-ngay.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E4 đạt». Bốn kết luận × bốn ô = 16 ca: mỗi kết luận một hình dấu riêng (so tên hình, không so màu), chữ ở nhãn ngày đúng tên chuẩn và kết luận tiếng Việt kèm số đo, mức. Dòng có status fail mà mọi ô không lệch, chỉ «không đo được»: nhãn đầu nguồn không ghi «Lệch». Thước có số mà kết luận «không đo được»: điểm là vòng rỗng, đường không nối qua. Phím mũi tên đi từng ngày, nhãn đổi theo. Mọi tên thước, tên kênh có trong khuôn C2 đều có nhãn; tên lạ in nguyên tên. Chiều đỏ: bản sao đọc status thay cho verdict phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E5
+    paths: ["scripts/so-thu-cu.mjs", "scripts/chuan-dau-ra/ban-thu.mjs", "scripts/so-thu-cu.test.mjs", "app/src/lib/so-thu-theo-ngay.ts", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E5 đạt». Kho bản thu giả 70 ngày: mỗi nguồn đang thu đúng một dòng 60 ngày, số lượt, mục, bản mỗi ngày bằng số đếm viết trước; so với hàm gộp của BT21 trên bảy ngày cuối của kho lành, lệch 0. Một bản hỏng trong hai mươi bản: giữ tổng phần đọc được và unreadable bằng 1; mọi bản hỏng: items null, không phải 0. Chạy hai lần: vẫn một dòng mỗi nguồn; băm mọi dòng của kiểm khác không đổi. --thu: 0 dòng mới. Nguồn tạm dừng: 0 dòng. Chết giữa lúc ghi: dòng cũ còn nguyên. Ngày có cả dòng C2 và số cũ khác nhau: hình mang số C2. Lệnh đếm ngày liền của C2 cho cùng kết quả trước và sau. Chiều đỏ: bản sao để số cũ thắng phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E6
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/src/app/ops/collections/**", "app/src/app/ops/quality/**", "app/tests/so-thu-theo-ngay.test.tsx", "app/tests/collections-khong-so-s02.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E6 đạt». Dòng S02 giả mang số đánh dấu 987654 và 876543: HTML và dữ liệu gửi xuống trình duyệt của trang Thu thập, ở cả hai chế độ máy thu và máy chủ, và thân API /api/v1/ops/collections chứa 0 lần hai số ấy ở cả ba cách in (liền, chấm ngăn nghìn, rút gọn); câu «xem ở trang Chất lượng» có mặt; trang Chất lượng có hình S02 đúng hai số. Chiều đỏ: bản sao bỏ điều kiện loại S02 khỏi câu SQL phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E7
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/tests/so-thu-theo-ngay.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E7 đạt». Bảy ca: bảng không có dòng nào; dòng mới nhất cũ 3 ngày; dòng mới nhất cũ 10 ngày; câu đọc ném lỗi; một dòng JSON cụt giữa các dòng lành; nguồn có dòng hôm qua, tạm dừng, không có dòng hôm nay; mã S18 mới. Hai ca đo đứng: mọi hình còn nguyên, có câu «Chưa đo từ ngày» đúng ngày, nhãn mang ngày đo. Ca lỗi: khối có câu lỗi và nút Thử lại, hàng thẻ và «Luồng 7 ngày» vẫn dựng, câu lỗi của DB không xuống trình duyệt. Dòng cụt: đúng ngày ấy trống, nguồn khác không đổi. Tạm dừng: 0 hình. S18: có hình, không sửa mã. Chiều đỏ: bản sao bỏ bọc lỗi phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E8
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/lib/dq-checks.ts", "app/src/components/ops/collections/**", "app/src/app/ops/**", "app/tests/so-thu-theo-ngay.test.tsx", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E8 đạt». DB thử không có bảng tầng A, như máy chủ: trang Thu thập có cùng tập điểm với DB đủ bảng, lệch 0; nguồn tạm dừng cũng biến mất ở đây. Soát HTML và dòng mới bằng bộ soát tên nguồn: 0 lần khớp, chỉ in số đếm. Bảng «Kiểm chất lượng» trước và sau khi có dòng số thu cũ: cùng số dòng. Chiều đỏ: cấy một tên giả vào nhãn thì bộ soát phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: ui-check
+    layer: ui-observed
+    paths: ["app/src/components/ops/collections/**", "app/src/app/ops/collections/**", "app/src/app/ops/quality/**"]
+    steps: ["Mở /ops/collections bằng tài khoản ops thử trên dữ liệu giả 60 ngày, khổ 1280 sáng rồi tối, khổ 375 sáng rồi tối", "Bấm 14, 30, 60 ngày", "Rê vào một ngày lệch của S03, rồi dùng phím mũi tên", "Mở /ops/quality, xem khối S02"]
+    expected: "Mỗi nguồn hai hình, bốn hàng dấu, đường mức có chữ; scrollWidth bằng innerWidth ở cả bốn khổ; chữ không đè nhau; đổi khoảng ngày không tải lại trang; nhãn ngày hiện đủ số thu, số đo, mức và bốn chuẩn. Bố cục khớp hướng đã duyệt ở bản mẫu."
+    evidence_required: [run_id, screenshots, verifier, verified_at]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E10
+    paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/src/app/ops/collections/**", "app/src/app/ops/quality/**", "scripts/so-thu-cu.mjs", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
+    expected: "exit 0, dòng cuối «E10 đạt». Trên máy thu dưới khoá s4, chỉ đọc: chạy app của nhánh ở cổng riêng, đăng nhập bằng tài khoản ops thử, lấy HTML của /ops/collections và /ops/quality rồi so từng điểm ở bảng số với dòng trong dq_check_results, lệch 0; số nguồn có hình ở hai trang cộng lại bằng số nguồn đang thu trong sổ (hôm nay 7). Lệnh dựng lại số cũ ở chế độ --thu in số ngày mỗi nguồn; số dòng của bảng trước và sau bằng nhau. Chiều đỏ: bỏ một mã khỏi HTML đã lấy thì in 6 trên 7 và đỏ. Chạy lại sau khi áp để đối chiếu cả ngày cũ. Chưa có dòng C2 thật thì thoát 2 và nói «chưa có dòng», không tính là đạt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
