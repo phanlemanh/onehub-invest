@@ -1,0 +1,87 @@
+schema_version: 1
+slug: lich-thu-ngoai-kho-vao-kho-va-so
+# Lệnh riêng của hồ sơ nằm ở probes/ (luật LENH-HO-SO của kit). truoc-sau.mjs, pham-vi.sh: không DB, không mạng, không gọi nguồn.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/truoc-sau.mjs
+    paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/truoc-sau.mjs, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/cu/**]
+    expected: "exit 0, dòng «ZC37-AC-1 đạt: 25 cảnh (s09-danh-ba 9 · s10-bang-hang 8 · thu-so-s06 8)». Mỗi cảnh: mã thoát, lời gọi bộ thu kèm đối số, dấu dừng ngày, nhật ký, stdout, stderr bỏ dòng JOB của bản trong kho bằng bản cũ; mã của bản cũ bằng số ghi sẵn nên cảnh giả sai cũng đỏ; suốt phép đo có hai tiến trình mang đối số của bộ thu S09, S10, bản cũ hỏi pgrep thật mà vẫn chạy lượt; bộ nạp được gọi đúng một lần khi có bản mới, với đúng đường bản ấy; dãy JOB STEP đúng bước đã chạy. Chiều đỏ: bốn bản phá (nuốt mã thoát, bỏ dấu dừng ngày, không nạp, không ghim) mỗi bản lệch đúng cảnh và đúng trường ghi sẵn; lọt thì «ZC37-AC-1 chiều đỏ lọt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: test
+    cmd: node --test scripts/lich-nguon-kho-run.test.mjs scripts/thu-so-s06-run.test.mjs
+    paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, scripts/lich-nguon-kho-run.test.mjs, scripts/thu-so-s06-run.test.mjs]
+    expected: "exit 0; «ℹ pass 67», «ℹ fail 0», «ℹ skipped 0»: vắng thư viện in giờ vẫn chạy đủ bước và cùng mã thoát; tín hiệu dừng, khoá, tham số của S06; ca «bước nạp nhận DATABASE_URL» đỏ khi tệp bọc không đặt mặc định (đã thấy đỏ trước khi sửa: bộ nạp S09 nhận chuỗi rỗng); ba tệp bọc không mang tên nguồn thật ở mã lẫn chú thích, cấy một tên thì bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.slm_thuan
+    paths: [pipeline/so-luot-chay/**, pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh]
+    expected: "exit 0; 0 fail. «danh sách thật: 24 lịch, … 14 có sổ, 10 chưa in»; «SLM-AC-5 danh sách thật … 14 trên 24»; «SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của tệp bọc». Chiều đỏ trong cùng lệnh: bản sao tệp bọc thêm, bớt, đổi chỗ một bước thì đỏ và gọi tên lịch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.test.slm_db
+    chay_rieng: true
+    paths: [pipeline/so-luot-chay/**, pipeline/scripts/so-luot-chay-moi-job.test.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, db/migrations/178_so_luot_chay.sql, db/migrations/182_so_luot_chay_theo_lich.sql, scripts/lib/job-step.sh]
+    expected: "exit 0; 0 fail, 0 skipped. «SLM-AC-4 ma trận 15 mục × 9 dạng × 2 tuổi» và «SLM-AC-2 log do job_step THẬT in cho mọi mục» xanh trên cụm PostGIS dùng một lần. Ô nào trống mà bảng không khai thì ca đỏ và gọi tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/vao-db.sh
+    chay_rieng: true
+    paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, pipeline/import-s09-danh-ba.mjs, pipeline/import-airbnb.mjs, pipeline/lib/s09-danh-ba-v16.mjs, pipeline/lib/s10-bang-hang.mjs, pipeline/so-luot-chay/**, pipeline/scripts/lich-nguon-kho-vao-db.test.mjs, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/vao-db.sh]
+    expected: "exit 0; «ℹ tests 7», «ℹ pass 7», «ℹ skipped 0» trên cụm PostGIS dùng một lần: tệp bọc thật, bộ nạp thật, sổ thật. LNK-1: thu xong thì DB có một bản của hôm nay và một dòng, sổ «ok»; không bản mới thì DB đứng yên, sổ «incomplete»; lượt sau nạp bản sau. LNK-2: thu mã 7, băm sai lúc nạp, bản rỗng (65), khoá lạ ở S09, thu mã 45 thì thoát đúng mã, DB 0 bản, sổ «failed» đúng bước và mã; lượt sau dấu dừng không vào sổ. LNK-4: S06 mã 0, 2, 1 và lượt bỏ. Chiều đỏ LNK-3: tệp bọc nuốt mã của bước nạp thì thoát 0 mà sổ ghi «failed»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-6
+    paths: [app/src/lib/luot-chay-danh-muc.ts, app/src/lib/luot-chay.ts, app/tests/luot-chay-thuan.test.tsx, app/tests/ops-nhan/visible-strings.ts, pipeline/so-luot-chay/job.mjs, pipeline/so-luot-chay/job-theo-lich.mjs, _acceptance/luot-chay-tren-ops/probes/thuan.sh]
+    expected: "exit 0; hai ca LCO-AC-6 đạt: danh mục nhãn của Ops khớp danh mục của sổ trên cả 15 mục và 10 lịch chưa đo. Chiều đỏ trong cùng ca: trên từng mục, bỏ mục, đổi mã nguồn, đổi tên lịch, đổi tên việc, đổi tên từng bước đều đỏ và nêu đúng mục."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/thuan.sh LCO-AC-4
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay-thuan.test.tsx, _acceptance/luot-chay-tren-ops/probes/thuan.sh]
+    expected: "exit 0; hai ca LCO-AC-4 đạt trên HTML do thành phần của trang dựng: đúng 10 hàng «Chưa đo» kèm lý do; ba lịch chưa có lượt thì chú thích «Chưa đo tác vụ nào của S09, S10.» và «Mới đo một phần: S03, S06.»; có lượt rồi thì chỉ còn «Mới đo một phần: S03.»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/luot-chay-tren-ops/probes/app.sh LCO-AC-4
+    chay_rieng: true
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, app/tests/luot-chay.test.tsx, db/migrations/182_so_luot_chay_theo_lich.sql, pipeline/so-luot-chay/**, _acceptance/luot-chay-tren-ops/probes/app.sh]
+    expected: "exit 0; 0 fail, 0 skipped. Nạp nhật ký mẫu bằng bộ nạp thật vào cụm PostGIS dùng một lần rồi đọc bằng đúng đường của trang: S10 có lượt đầu thì rời chú thích «chưa đo», S09 còn; một lịch khai chưa đo mà có sổ thì hiện như đã đo và 10 còn 9. Chiều đỏ trong cùng ca: gom mốc giờ theo tên việc, bỏ tên lịch, thì ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-4
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    steps:
+      - "Bản chạy: bash _acceptance/luot-chay-tren-ops/probes/man.sh dung — cụm PostGIS dùng một lần, bản sản xuất của worktree ở cổng 3465, tài khoản thử. Lệnh mất 2 tới 5 phút, đặt hạn lệnh 10 phút. Không chạm DB máy thu, không in mật khẩu."
+      - "Thêm lượt: bash _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/man-them.sh (năm dòng) rồi bash _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/man-them.sh (ba dòng «man-them: …»), mã 0."
+      - "Đăng nhập bằng tài khoản thử, 1280 px sáng, /ops/collections#luot-chay → evidence/E9-step1.png. Bấm tab «Có lượt hỏng», bấm «Thu số» của S06 → evidence/E9-step2.png."
+      - "Đóng ngăn, bấm tab «Chưa đo» → evidence/E9-step3.png; ghi số trên tab và câu chú thích dưới bảng."
+      - "375 px tối, tab «Tất cả», cùng vùng → evidence/E9-step4.png; ghi scrollWidth và clientWidth của documentElement."
+      - "Dọn: bash _acceptance/luot-chay-tren-ops/probes/man.sh xoa."
+    paths: [app/src/lib/luot-chay*.ts, app/src/components/ops/collections/luot-chay*, pipeline/so-luot-chay/*.mjs, _acceptance/luot-chay-tren-ops/probes/man*, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/man-them*, _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/man-them*]
+    expected: "Ba lịch mới là hàng có số lượt: Thu số 12 (S06), Thu danh bạ 1 (S09), Thu bảng hàng 1 (S10); không hàng nào trong ba hàng ấy mang «Chưa đo». Ngăn «Thu số» có đúng một lượt «Hỏng», ở bước 1/1 «Thu số điện thoại», mã thoát 2. Lượt của S09 là «Dừng giữa chừng», sau bước 1/2 «Thu danh bạ». Tab «Chưa đo» đếm 12, không phải 10 như máy thu: ngoài 10 lịch chưa đo, bộ nhật ký mẫu không có lượt nào của hai tác vụ mà sổ máy thu có (Đọc gộp trong lượt đêm, Nạp sổ lượt chạy); chú thích có «Mới đo một phần: S03.» và không có «Chưa đo tác vụ nào của». Ở 375 px, scrollWidth bằng clientWidth."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E10
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh
+    paths: [_acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh, scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh]
+    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng đúng danh sách; danh sách thêm scripts/lib/job-step.sh thì bị bắt; ba tệp bọc không có địa chỉ http hay tên miền, bản cấy một địa chỉ thì bị bắt (hai chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

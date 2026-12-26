@@ -2,7 +2,7 @@
 // Bản cũ của S09, S10 là bản chép nguyên văn tệp đang chạy ngoài kho ngày 26/12 (probes/cu/); bản cũ của S06 lấy từ git. Khác biệt DUY NHẤT
 // được phép: bản mới gọi bộ nạp khi có bản thu mới, và in dòng JOB. Không mạng, không DB, không gọi nguồn.
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -12,6 +12,10 @@ const GOC_SHA = "1f98ef2bb"; // main trước vòng
 const HO = import.meta.dirname, KHO = path.resolve(HO, "../../..");
 const TMP = mkdtempSync(path.join(realpathSync(os.tmpdir()), "zc37-"));
 process.on("exit", () => rmSync(TMP, { recursive: true, force: true }));
+// Suốt phép đo có hai tiến trình mang đúng đối số của bộ thu S09, S10: rào pgrep của bản cũ hỏi pgrep THẬT mà vẫn chạy lượt, nên bỏ rào ấy
+// không đổi hành vi.
+const DANG_CHAY = ["s09-danh-ba", "s10-bang-hang"].map((n) => spawn("/bin/bash", ["-c", "sleep 300; :", "cli.js", "collect", "--source", n], { detached: true, stdio: "ignore" }));
+process.on("exit", () => { for (const p of DANG_CHAY) try { process.kill(-p.pid, "SIGKILL"); } catch { /* đã hết */ } });
 const doc = (t) => readFileSync(path.join(KHO, t), "utf8");
 const TEP = { s09: "scripts/s09-danh-ba-run.sh", s10: "scripts/s10-bang-hang-run.sh", s06: "scripts/thu-so-s06-run.sh" };
 const LICH = { s09: "s09-danh-ba", s10: "s10-bang-hang", s06: "thu-so-s06" };
@@ -49,12 +53,10 @@ const CHUNG = [
 const CANH = {
   s09: [...CHUNG, ["bị chặn 45", { THU: "45" }, null, 45, false], ["thoát 46", { THU: "46" }, null, 46, false],
     ["có dấu dừng ngày", {}, (n) => writeFileSync(path.join(n, ".config/onehub", `s09-dung-ngay-${HOM}`), ""), 0, false],
-    ["lượt trước còn chạy", { BAN_ROI: "1" }, null, 0, false],
     ["thiếu biến", {}, (n) => writeFileSync(path.join(n, ".config/onehub/s09.env"), "S09_CHANNEL_BASE=x\n"), 1, false],
     ["thiếu danh sách dự án", {}, (n) => rmSync(path.join(n, "du-an.tsv")), 1, false]],
   s10: [...CHUNG, ["bị chặn 45", { THU: "45" }, null, 45, false], ["gặp captcha 46", { THU: "46" }, null, 46, false],
     ["có dấu dừng ngày", {}, (n) => writeFileSync(path.join(n, ".config/onehub", `s10-dung-ngay-${HOM}`), ""), 0, false],
-    ["lượt trước còn chạy", { BAN_ROI: "1" }, null, 0, false],
     ["băm tệp cấu hình lệch", {}, (n) => writeFileSync(path.join(n, ".config/onehub/s10.env"), "S10_BASE=khac\n"), 1, false]],
   s06: [["lành", {}, null, 0, false], ["thu hỏng", { THU: "1" }, null, 1, false], ["bị chặn", { THU: "2" }, null, 2, false], ["bị ngắt", { THU: "130" }, null, 130, false],
     ["thoát 0 mà in dấu captcha", { IN: "S06_DUNG_CAPTCHA=1" }, null, 0, false],
@@ -71,7 +73,6 @@ function chay(k, chu, [, env, sua]) {
   ghi(path.join(nha, ".config/onehub", TEN_ENV[k]), cauHinh, 0o600);
   ghi(path.join(nha, "du-an.tsv"), "du_an\n");
   ghi(node, NODE, 0o755);
-  ghi(path.join(nha, "bin/pgrep"), '#!/bin/bash\n[ "${BAN_ROI:-0}" = 1 ]\n', 0o755);
   ghi(path.join(goc, "scripts/lib/job-step.sh"), doc("scripts/lib/job-step.sh"));
   // Hai chỗ ghim của máy thu thay như nhau ở cả hai bản: đường node và băm tệp cấu hình S10.
   const boc = path.join(goc, TEP[k]);
@@ -93,7 +94,7 @@ function chay(k, chu, [, env, sua]) {
   };
 }
 /** Dòng nhật ký chỉ bản mới có, đều nói về bước nạp. */
-const DONG_NAP = /bản mới hoàn tất:|bộ nạp xong|nạp hỏng|không có snapshot hoàn tất mới/;
+const DONG_NAP = /bản mới hoàn tất:|bản rỗng|bộ nạp xong|nạp hỏng|không có snapshot hoàn tất mới/;
 function lech(k, chuMoi) {
   const ra = [];
   for (const c of CANH[k]) {
@@ -128,3 +129,4 @@ try {
   const so = Object.entries(CANH).map(([k, d]) => `${LICH[k]} ${d.length}`);
   console.log(`ZC37-AC-1 đạt: ${Object.values(CANH).flat().length} cảnh (${so.join(" · ")}), bản mới y bản cũ trừ bước nạp; ${PHA.length} bản phá đều bị bắt`);
 } catch (e) { console.error(e.message); process.exit(1); }
+process.exit(0);
