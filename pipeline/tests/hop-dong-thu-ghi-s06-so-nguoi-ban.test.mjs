@@ -22,6 +22,8 @@ const MAU = JSON.parse(readFileSync(
   "utf8",
 ));
 const mauIt = MAU.banThu.find((b) => b.ten === "ad-ban-that").items[0];
+// Mẫu ghi nguồn bằng ký hiệu {TEN}; nguồn thật đọc ở đúng dòng main() ghi, để ca phủ cả dòng ấy.
+const source = readFileSync(new URL("../thu-so-s06.mjs", import.meta.url), "utf8").match(/^ {10}source: "([a-z]+-ads)",$/m)[1];
 
 function soKhoa(thuc, mau, duong) {
   const kT = Object.keys(thuc ?? {}).sort();
@@ -35,7 +37,7 @@ function soKhoa(thuc, mau, duong) {
 test("bên thu · S06 số người bán", async () => {
   const v = { list_id: mauIt.payload.list_id, account_id: String(mauIt.seller.accountRef ?? "").replace(/^S06:/, "") };
   const kq = { status: "co-so", phone: mauIt.seller.phone };
-  const item = dungItemSoNguoiBan(v, kq, { source: mauIt.source });
+  const item = dungItemSoNguoiBan(v, kq, { source });
   assert.equal(item.source, "chotot-ads");
   assert.equal(item.kind, "ad");
   assert.equal(item.seller.phoneStatus, "available", "ô tự tính phoneStatus: có số → available — hoán phải đỏ kèm «phoneStatus»");
@@ -54,7 +56,7 @@ test("bên thu · S06 số người bán", async () => {
     soKhoa(items[0].payload, mauIt.payload, "payload tầng một số người bán");
     soKhoa(items[0].seller, mauIt.seller, "seller số người bán");
     // ô tự tính chiều hai: không có số → error
-    const err = dungItemSoNguoiBan(v, { status: "khong-nut", phone: null }, { source: mauIt.source });
+    const err = dungItemSoNguoiBan(v, { status: "khong-nut", phone: null }, { source });
     assert.equal(err.seller.phoneStatus, "error", "không có số → error — hoán phải đỏ kèm «phoneStatus»");    const vangSn = (MAU.vangThu["S06 số người bán"] ?? {})["ad.seller.phoneStatus"];
     assert.equal(items[0].seller.phoneStatus, vangSn, "ô vàng seller.phoneStatus lệch giá trị tính");
   } finally {
