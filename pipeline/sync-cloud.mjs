@@ -1771,6 +1771,12 @@ function hongDeLaiCo(e) {
   return !["env", "stage", "shrink"].includes(e.phase);
 }
 
+/** Hai số chỉ lượt tăng dần dùng. Tăng dần đang tắt thì không đọc: số gõ sai không được làm đứng lượt chép trọn, để lệnh `tat` luôn đưa về chạy được. */
+const soTangDan = (env) => {
+  const e = env.CLOUD_SYNC_KIEU === "tang-dan" ? env : {};
+  return { doiToiDa: bienSo(e, "CLOUD_SYNC_DOI_TOI_DA", 200000), giayNghin: bienSo(e, "CLOUD_SYNC_GIAY_NGHIN_DONG", 0.6) };
+};
+
 async function chayLuot({ local, exec, log = console.log, runId = newRunId(), swapPause = 0, swapTimeoutS = SWAP_TIMEOUT_S, swapConn = null, sourceTokens, sourceEntries, fill = FILL, kho = false, che = true, batNguoi, co = {}, now = () => new Date(), env = process.env, tranGiay = null, kieu: kieuEp = null, so: soVao = null, ghiSoBat = !kho, moc = {} } = {}) {
   const timings = {};
   // HT10 AC-6: biến sai thì dừng ngay, trước mọi lời gọi — NaN làm mất trần hay mất lượt đối soát mà không báo gì.
@@ -1778,7 +1784,7 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
   try {
     bienKieu(env);
     bien = { tranDan: bienSo(env, "CLOUD_SYNC_TRAN_GIAY", 100), tranTron: bienSo(env, "CLOUD_SYNC_TRAN_TRON_GIAY", 1500), tronGio: bienGio(env, "CLOUD_SYNC_TRON_GIO", 3),
-      doiToiDa: bienSo(env, "CLOUD_SYNC_DOI_TOI_DA", 200000), giayNghin: bienSo(env, "CLOUD_SYNC_GIAY_NGHIN_DONG", 0.6) };
+      ...soTangDan(env) };
   } catch (e) {
     throw new PhaseError("env", e.message);
   }

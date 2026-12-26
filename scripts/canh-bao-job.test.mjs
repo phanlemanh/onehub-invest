@@ -1666,7 +1666,7 @@ test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, c
   }
   console.log(`lượt xong sau mốc cuối cửa sổ, không phát lại: ${JSON.stringify(sau)}`);
   const coDuLieu = Object.keys(CHUOI.luot).filter((t) => CHUOI.luot[t].length);
-  const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && !coDuLieu.includes(t));
+  const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && t !== TEN_CHAN_XOA && !coDuLieu.includes(t));
   const batCo = coDuLieu.filter((t) => BANG_JOB.some((j) => j.ten === t));
   assert.equal(batCo.length, 8, "13 đo trên 8 job đã bật có kết cục trích được");
   assert.deepEqual(coDuLieu.filter((t) => !batCo.includes(t)), ["nap-s05"], "ngoài 8 job ấy chỉ có S05, chưa bật, cho đối chứng");
@@ -1805,7 +1805,7 @@ test("HT85-AC-11 cảnh báo: chỉ lượt đồng bộ xong mới gỡ; lượ
   assert.deepEqual(chay(xetJob), O.map(([, m]) => m));
   // Chiều đỏ: coi mọi lượt không có dòng chặn là hết chặn → lượt hỏng vì chuyện khác đóng nhầm.
   const XJ = "scripts/lib/canh-bao/xet-job.mjs";
-  assert.deepEqual(chay((await import(banDotBien(XJ, "else if (x?.coSyncXong)", "else if (x)")(XJ))).xetJob), [0, 1, 1, 1]);
+  assert.deepEqual(chay((await import(banDotBien(XJ, "else if (cx) tt.chanXoa", "else if (x) tt.chanXoa")(XJ))).xetJob), [0, 1, 1, 1]);
 });
 
 test("HT85-AC-11 cảnh báo: mất tệp trạng thái khi issue đang mở → giữ tới khi thấy một lượt xong; tên bảng lạ in «bảng khác», không chép chữ lạ, không có lệnh mở", () => {
@@ -1826,6 +1826,30 @@ test("HT85-AC-11 cảnh báo: mất tệp trạng thái khi issue đang mở →
   const v = structuredClone(la.a.p.mo[0]);
   v.job.chan = [{ bang: "x; rm -rf", xoa: 1 }, { bang: "sellers", xoa: "1; id" }];
   assert.deepEqual(thanCua(v).filter((l) => /^(?:Bảng bị chặn|Lệnh mở)/.test(l)), ["Bảng bị chặn: bảng khác, 1 khoá"]);
+});
+
+test("HT85-AC-11 cảnh báo: issue đang mở mà thêm bảng bị chặn → nhắc ngay nêu đủ bảng; cùng bảng chỉ đổi số thì chờ nhịp nhắc", () => {
+  const r = (ds) => {
+    const p = chuoiChan([[luotChan([TIN_CHAN]), 1], ...ds.map((d) => [luotChan(d), 1])]).a.p;
+    return p.nhac.filter((v) => v.khoa === K_CHAN);
+  };
+  assert.deepEqual(r([[{ ...TIN_CHAN, xoa: 5 }]]).length, 0, "chỉ đổi số");
+  const v = r([[TIN_CHAN, HANG_CHAN], [TIN_CHAN, HANG_CHAN]]);
+  assert.equal(v.length, 1, "thêm bảng: nhắc đúng một lần");
+  for (const c of [TIN_CHAN, HANG_CHAN]) assert.ok(thanCua(v[0]).includes(`Lệnh mở: ${lenhMo(c)}`));
+});
+
+test("HT85-AC-11 cảnh báo: hai lượt kết thúc giữa hai lần đọc nhật ký → lượt bị chặn trước lượt hỏng mạng vẫn mở; bị chặn rồi xong thì không", () => {
+  const doc = (chu, ma) => {
+    const a = phienNhatKy();
+    appendFileSync(a.tep("cloud-sync"), chu);
+    a.m.xong("cloud-sync", 0);
+    a.m.xong("cloud-sync", ma);
+    a.buoc();
+    return a.p.so("mo", K_CHAN);
+  };
+  assert.equal(doc(luotChan([TIN_CHAN]) + luotHongKhac(), 1), 1);
+  assert.equal(doc(luotChan([TIN_CHAN]) + luotTot(), 0), 0);
 });
 
 test("HT85-AC-11 cảnh báo: qua chayLuot với gh giả — lượt đầu bị chặn gửi đúng một gói mở mang khoá riêng, lượt xong thì gói đóng", async () => {

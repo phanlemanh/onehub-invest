@@ -5,7 +5,7 @@ import { statSync } from "node:fs";
 import path from "node:path";
 
 import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TEN_CHAN_XOA, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./job.mjs";
-import { catLuot, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
+import { catLuot, docChanXoa, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
 
 /** Bước model mở khoá khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ. */
 export const BUOC_MODEL_GIO = 20;
@@ -133,12 +133,14 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
 
     // Phần nhật ký của lượt vừa xong (ba job có đọc nhật ký).
     let x = null;
+    let cx = null;
     const tep = j.nhatKy && thuMucLog ? tepNhatKy(thuMucLog, j.nhatKy) : null;
     if (tep && kc !== null) {
       const k = docKhoang(tep, st.vach ?? undefined);
       if (k) {
         const c = catLuot(j.ten, k.chu, d.dangChay, soXong);
         x = xetChu(c.luot, { ma: d.ma, biDung: d.biDung, tron: k.tron });
+        if (j.ten === "cloud-sync") cx = docChanXoa(k.chu.slice(0, c.phanSau)); // mọi lượt đã xong kể từ vạch, không chỉ lượt cuối
         st.vach = d.dangChay ? k.den - Buffer.byteLength(k.chu.slice(c.phanSau)) : k.den;
       }
     } else if (tep && !d.dangChay) {
@@ -169,8 +171,8 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
     }
     tt.job[j.ten] = st;
     // Chặn xoá (HT85): một lượt có dòng chặn là mở; chỉ lượt đồng bộ xong mới gỡ. Lượt hỏng vì chuyện khác không nói gì về bảng ấy.
-    if (x?.chanXoa.length) tt.chanXoa = { tu: tt.chanXoa.tu ?? luc, bang: x.chanXoa, ma: d.ma, lien: tt.chanXoa.lien + 1, biet: true };
-    else if (x?.coSyncXong) tt.chanXoa = { tu: null, bang: [], ma: null, lien: 0, biet: true };
+    if (cx?.chan.length) tt.chanXoa = { tu: tt.chanXoa.tu ?? luc, bang: cx.chan, ma: d.ma, lien: tt.chanXoa.lien + 1, biet: true };
+    else if (cx) tt.chanXoa = { tu: null, bang: [], ma: null, lien: 0, biet: true };
 
     const khoa = khoaJob(j.ten);
     const mo = dangMo.has(khoa);
@@ -212,7 +214,7 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   // Khoá chặn xoá: đỏ ngay từ lượt đầu bị chặn.
   const kcx = khoaJob(TEN_CHAN_XOA);
   const cx = tt.chanXoa;
-  if (cx.tu) doMap.set(kcx, { nguon: null, tinHieu: ["CHAN-XOA"], job: { ma: cx.ma, biDung: false, tinHieu: null, lien: cx.lien, tu: cx.tu, chan: cx.bang } });
+  if (cx.tu) doMap.set(kcx, { nguon: null, muc: cx.bang.map((b) => b.bang ?? "bảng khác"), tinHieu: ["CHAN-XOA"], job: { ma: cx.ma, biDung: false, tinHieu: null, lien: cx.lien, tu: cx.tu, chan: cx.bang } });
   else if (!cx.biet && dangMo.has(kcx)) khongXet.add(kcx); // mất trạng thái: chưa thấy lượt nào chặn hay xong
 
   // Khoá bước model: đỏ khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ (không so với giờ hiện tại).

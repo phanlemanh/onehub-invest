@@ -150,18 +150,27 @@ const dem = (chu, s) => chu.split(s).length - 1;
 // HT85: hai dòng của bộ đồng bộ — `dongChan` ở pipeline/lib/chan-xoa-cloud.mjs và dòng lượt xong. Đổi chữ ở đó là vỡ ở đây (có ca so).
 const RE_CHAN_XOA = /^ {2}CHẶN XOÁ (\S+): (\d{1,9}) khoá trên \d+; mở: /;
 const RE_SYNC_XONG = /^sync xong \d{4}-/m;
-/** Bảng bị chặn xoá trong lượt; tên ngoài danh sách đóng thành null (không chép chữ lạ của nhật ký). */
-const docChanXoa = (luot) =>
-  luot.split("\n").flatMap((l) => {
-    const m = l.match(RE_CHAN_XOA);
-    return m ? [{ bang: BANG_CLOUD.includes(m[1]) ? m[1] : null, xoa: Number(m[2]) }] : [];
-  });
+/**
+ * Kết luận về chặn xoá của phần nhật ký vừa đọc, có thể gồm nhiều lượt: lấy lượt gần nhất có nói về nó (bị chặn, hay đồng bộ xong); lượt hỏng vì
+ * chuyện khác không nói gì. Tên bảng ngoài danh sách đóng thành null (không chép chữ lạ của nhật ký).
+ * @returns {{chan:{bang:string|null,xoa:number}[]}|null} chan rỗng = đồng bộ xong, null = không lượt nào nói gì
+ */
+export function docChanXoa(chu) {
+  for (const luot of chu.split(/^(?=sync bắt đầu )/m).reverse()) {
+    const chan = luot.split("\n").flatMap((l) => {
+      const m = l.match(RE_CHAN_XOA);
+      return m ? [{ bang: BANG_CLOUD.includes(m[1]) ? m[1] : null, xoa: Number(m[2]) }] : [];
+    });
+    if (chan.length || RE_SYNC_XONG.test(luot)) return { chan };
+  }
+  return null;
+}
 
 /**
  * Xét chữ của một lượt.
  * @param {string} luot
  * @param {{ma:number|null, biDung:boolean, tron:boolean}} o
- * @returns {{deadlock:boolean, chiModel:boolean, buocHong:{buoc:string,ma:number}[], buocXanh:string[], chanXoa:{bang:string|null,xoa:number}[], coSyncXong:boolean}}
+ * @returns {{deadlock:boolean, chiModel:boolean, buocHong:{buoc:string,ma:number}[], buocXanh:string[]}}
  */
 export function xetChu(luot, { ma, biDung, tron }) {
   const hong = new Map();
@@ -200,5 +209,5 @@ export function xetChu(luot, { ma, biDung, tron }) {
     tron === true &&
     ma !== null &&
     buocHong.some((b) => b.ma === ma);
-  return { deadlock, chiModel, buocHong, buocXanh: [...xanh].filter((b) => !hong.has(b)), chanXoa: docChanXoa(luot), coSyncXong: RE_SYNC_XONG.test(luot) };
+  return { deadlock, chiModel, buocHong, buocXanh: [...xanh].filter((b) => !hong.has(b)) };
 }

@@ -580,6 +580,8 @@ t("HT85-AC-5/xem: in sáu ý, không in giá trị khoá nào", async () => {
   assert.equal(x.ma, 0, x.chu);
   for (const re of [/^kiểu đặt: tăng dần \(tang-dan\)$/m, /^trần lượt tăng dần: 240 giây; đổi quá 200000 dòng thì chép trọn$/m, /^sổ: tốt; \d+ dòng; đối soát gần nhất 2026-12-02;/m,
     /^bảng đang bị chặn xoá: sale_offers 4 khoá trên 6 từ 2026-12-02/m, /^lượt gần nhất: tang-dan, mã 0, bắt đầu /m, /^lượt tăng dần hỏng trong 24 giờ: 0$/m]) assert.match(x.chu, re);
+  await cap.lc.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('mo:sale_offers', $1)", [JSON.stringify({ xoa: 4, ly_do: "thử", luc: "2020-01-01T00:00:00.000Z" })]);
+  assert.match((await lenh(cap, ["xem"], { tep, logTep })).chu, /^bảng đang bị chặn xoá: sale_offers 4 khoá trên 6 .* \(lệnh mở 4 khoá đã hết hiệu lực/m);
   const hongLuot = (h) => `sync bắt đầu 2026-12-02T0${h}:00:00.000Z\n  kiểu đặt: tang-dan\nSYNC FAIL [read] 2026-12-02T0${h}:01:00.000Z: thử\nJOB STEP [cloud-sync] bước sync-cloud mã 1 giây 60 nhanh 0\n`;
   writeFileSync(logTep, hongLuot(1) + hongLuot(2));
   assert.match((await lenh(cap, ["xem"], { tep, logTep })).chu, /^lượt tăng dần hỏng trong 24 giờ: 2$/m);
@@ -651,6 +653,19 @@ t("HT85-AC-6/tep: lệnh đồng bộ chạy như một tiến trình đọc ki�
   assert.equal(e.loiGoi, 0, "kiểu sai khuôn mà vẫn gọi cloud");
   assert.equal((await lenh(cap, ["tat"], { tep })).ma, 0);
   assert.match((await tienTrinh(cap, n)).log, /kiểu lượt: tron \(CLOUD_SYNC_KIEU=\(vắng\)\)/);
+  // N gõ sai: tăng dần bật thì dừng nêu tên biến, trước mọi lời gọi; `tat` là chạy lại được dù dòng N sai còn trong tệp.
+  const chuTat = readFileSync(tep, "utf8");
+  writeFileSync(tep, `${chuTat.replace(/\n?$/, "\n")}CLOUD_SYNC_DOI_TOI_DA=20O000\n`);
+  assert.equal((await lenh(cap, ["bat"], { tep })).ma, 0);
+  const f = await tienTrinh(cap, n);
+  assert.equal(f.code, 1);
+  assert.match(f.log, /SYNC FAIL \[env\] .*CLOUD_SYNC_DOI_TOI_DA/);
+  assert.equal(f.loiGoi, 0, "N sai khuôn mà vẫn gọi cloud");
+  assert.equal((await lenh(cap, ["tat"], { tep })).ma, 0);
+  const g = await tienTrinh(cap, n);
+  assert.equal(g.code, 0, g.log.slice(-900));
+  assert.match(g.log, /kiểu lượt: tron \(CLOUD_SYNC_KIEU=\(vắng\)\)/);
+  writeFileSync(tep, chuTat);
   // Chiều đỏ: bản sao chỉ đọc trần từ môi trường tiến trình.
   assert.equal((await lenh(cap, ["bat"], { tep })).ma, 0);
   const goc = readFileSync(path.join(DIR, "sync-cloud.mjs"), "utf8");
