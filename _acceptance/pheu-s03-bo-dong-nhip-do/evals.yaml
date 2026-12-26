@@ -1,4 +1,5 @@
 schema_version: 1
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 feature_slug: pheu-s03-bo-dong-nhip-do
 # Hai lệnh đều thuần: không DB, không mạng. App trỏ DATABASE_URL vào cổng chết để lỡ có câu hỏi DB thì đỏ, không chạm DB máy thu.
 evals:

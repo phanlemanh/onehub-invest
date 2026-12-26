@@ -5,7 +5,7 @@ slug: pheu-s03-bo-dong-nhip-do
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-25-pheu-s03-bo-dong-nhip-do-design.md
 lo_trinh_ma: HT102
 approved_by: Mạnh
