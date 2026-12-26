@@ -1,7 +1,8 @@
 // luong.mjs: thân của luong.sh. Dựng các cây từ chính cây đang chấm, nạp dữ liệu thử vào ba DB của cụm dùng một lần (chính, cloud, tốc độ), mở trang
 // bằng trình duyệt, gom mọi chữ trình duyệt nhận rồi giao luat-do.mjs kết luận. Chỉ in tên ô, tên cột, số đếm; tên giả cũng không in.
 import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -205,6 +206,7 @@ const sh_ = (lenh) => execFileSync("bash", ["-c", lenh], { cwd: GOC, encoding: "
 
 async function chup() {
   const d = await dungDb(false), thuMuc = path.join(RA, "anh");
+  rmSync(thuMuc, { recursive: true, force: true });
   mkdirSync(thuMuc, { recursive: true });
   await dungBan("sau");
   const m = await chay("sau", DB.chinh);
@@ -215,6 +217,9 @@ async function chup() {
   for (const l of LUOT(d.xem, d.nhom)) if (l.buoc.some((b) => ANH[`${l.ten}/${b.ten}`])) chupLuot(l, (b) => ANH[`${l.ten}/${b.ten}`]);
   await voi(DB.chinh, (c) => c.query("UPDATE source_registry SET real_name = NULL, source_ids = '{}'"));
   for (const l of LUOT_SO_RONG) chupLuot(l, () => l.ten);
+  // Người chấm đọc ảnh ở máy khác: tệp này nói ảnh của bản nào, và ảnh có bị đổi sau khi chụp không.
+  const anh = Object.fromEntries(readdirSync(thuMuc).filter((f) => f.endsWith(".png")).sort().map((f) => [f, createHash("sha256").update(readFileSync(path.join(thuMuc, f))).digest("hex")]));
+  writeFileSync(path.join(thuMuc, "ban-chay.json"), JSON.stringify({ sha: sh_("git rev-parse HEAD"), cay_sach: sh_("git status --porcelain -- app") === "", luc: new Date().toISOString(), url: m.goc, pid: m.p.pid, vai: "ops", kho: "1440 sáng", anh }, null, 1));
   bao(`chụp ở ${m.goc}, pid ${m.p.pid}, sha ${sh_("git rev-parse HEAD")}, ảnh ở ${path.relative(GOC, thuMuc)}${loi.length ? `; HỎNG: ${loi.join("; ")}` : ""}`);
   return loi.length ? 2 : 0;
 }

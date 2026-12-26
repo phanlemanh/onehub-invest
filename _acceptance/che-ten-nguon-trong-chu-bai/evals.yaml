@@ -99,9 +99,9 @@ evals:
     layer: ui-observed
     chay_rieng: true
     steps:
-      - "Dựng bản sản xuất của cây đang chấm bằng bash _acceptance/che-ten-nguon-trong-chu-bai/rang/luong.sh --giu-chay (cùng dữ liệu E1); ghi pid, thư mục làm việc, sha của bản đang chạy. Đăng nhập tài khoản Vận hành thử, khổ 1440 px sáng."
-      - "Mở /ops/data-flow, mở hồ sơ tin mang tên giả, chụp → evidence/E10-step1.png; chuyển bảng sang «Theo nhóm thu», chụp → evidence/E10-step2.png."
-      - "Mở /ops/deals, mở một căn mang tên giả, chụp → evidence/E10-step3.png. Mở /ops/collections, chụp bảng nhóm → evidence/E10-step4.png."
+      - "Ảnh do bash _acceptance/che-ten-nguon-trong-chu-bai/rang/luong.sh --chup chụp trên M5 (phiên chính chạy ngay trước lượt chấm, bản sản xuất của cây đang chấm, cùng dữ liệu E1, tài khoản Vận hành thử, khổ 1440 px sáng). Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/che-ten-nguon-trong-chu-bai/anh/ban-chay.json: sha phải bằng git rev-parse HEAD, cay_sach là true, mã băm từng ảnh phải khớp shasum -a 256; lệch thì eval KHÔNG đạt. Ghi sha, pid, url vào observed."
+      - "Mở ảnh E10-step1.png (/ops/data-flow, hồ sơ tin mang tên giả) và E10-step2.png (bảng «Theo nhóm thu»), chép sang evidence/ cùng tên."
+      - "Mở ảnh E10-step3.png (/ops/deals, một căn mang tên giả) và E10-step4.png (/ops/collections, bảng nhóm), chép sang evidence/ cùng tên."
     paths: [app/src/lib/che-chu-bai.ts, app/src/lib/mask-source-names.ts, app/src/lib/source-roles.ts, app/src/lib/data-flow-queries.ts, app/src/components/ops/data-flow/**, app/src/lib/deals.ts, app/src/lib/deals-toa.ts, app/src/lib/deals-chi-tiet.ts, app/src/components/ops/deal*, app/src/lib/collections-queries.ts, app/src/components/ops/collections-tables.tsx, app/src/components/ops/collections/collections-content.tsx]
     expected: "Bốn ảnh: chỗ có tên giả hiện mã S0x liền trong câu, câu còn đọc được, không vỡ khung. Không ảnh nào có tên giả hay email đăng nhập."
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]
@@ -112,9 +112,9 @@ evals:
     layer: ui-observed
     chay_rieng: true
     steps:
-      - "Dựng bản sản xuất của cây đang chấm bằng bash _acceptance/che-ten-nguon-trong-chu-bai/rang/luong.sh --giu-chay (cùng dữ liệu E1); ghi pid, thư mục làm việc, sha của bản đang chạy. Đăng nhập tài khoản Vận hành thử, khổ 1440 px sáng."
-      - "Mở /ops/labels ở bài có nháp mang tên giả, chụp thẻ bài và biểu mẫu → evidence/E13-step1.png; bảng trường hợp → evidence/E13-step2.png."
-      - "Mở lượt hai của một bài đã lưu, chụp bảng so → evidence/E13-step3.png."
+      - "Ảnh do bash _acceptance/che-ten-nguon-trong-chu-bai/rang/luong.sh --chup chụp trên M5 (phiên chính chạy ngay trước lượt chấm, bản sản xuất của cây đang chấm, cùng dữ liệu E1, tài khoản Vận hành thử, khổ 1440 px sáng). Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/che-ten-nguon-trong-chu-bai/anh/ban-chay.json: sha phải bằng git rev-parse HEAD, cay_sach là true, mã băm từng ảnh phải khớp shasum -a 256; lệch thì eval KHÔNG đạt. Ghi sha, pid, url vào observed."
+      - "Mở ảnh E13-step1.png (/ops/labels, bài có nháp mang tên giả: thẻ bài và biểu mẫu) và E13-step2.png (bảng trường hợp), chép sang evidence/ cùng tên."
+      - "Mở ảnh E13-step3.png (lượt hai của một bài đã lưu, bảng so), chép sang evidence/ cùng tên."
     paths: [app/src/lib/che-chu-bai.ts, app/src/lib/mask-source-names.ts, app/src/lib/source-roles.ts, app/src/lib/labels-queries.ts, app/src/lib/labels-luot-hai.ts, app/src/lib/labels-cum.ts, app/src/lib/labels-normalize.ts, app/src/components/ops/labels/**, app/src/app/api/v1/ops/labels/**]
     expected: "Ba ảnh: chữ bài, tên nhóm, bảng so hiện mã S0x; ô nháp mang tên giả để trống, ô nháp khác có giá trị. Không ảnh nào có tên giả hay email đăng nhập."
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]
@@ -125,8 +125,8 @@ evals:
     layer: ui-observed
     chay_rieng: true
     steps:
-      - "Dựng cùng bản chạy với sổ tên rỗng: bash _acceptance/che-ten-nguon-trong-chu-bai/rang/luong.sh --giu-chay --so-rong. Đăng nhập tài khoản Vận hành thử."
-      - "Mở /ops/data-flow → evidence/E14-step1.png; mở /ops/labels → evidence/E14-step2.png."
+      - "Ảnh do bash _acceptance/che-ten-nguon-trong-chu-bai/rang/luong.sh --chup chụp trên M5 (phiên chính chạy ngay trước lượt chấm, bản sản xuất của cây đang chấm, cùng dữ liệu E1, tài khoản Vận hành thử, khổ 1440 px sáng, sổ tên để rỗng). Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/che-ten-nguon-trong-chu-bai/anh/ban-chay.json: sha phải bằng git rev-parse HEAD, cay_sach là true, mã băm từng ảnh phải khớp shasum -a 256; lệch thì eval KHÔNG đạt. Ghi sha, pid, url vào observed."
+      - "Mở ảnh E14-step1.png (/ops/data-flow) và E14-step2.png (/ops/labels), chép sang evidence/ cùng tên."
     paths: [app/src/lib/che-chu-bai.ts, app/src/lib/mask-source-names.ts, app/src/lib/source-roles.ts, app/src/lib/data-flow-queries.ts, app/src/components/ops/data-flow/**, app/src/lib/labels-queries.ts, app/src/lib/labels-luot-hai.ts, app/src/lib/labels-cum.ts, app/src/lib/labels-normalize.ts, app/src/components/ops/labels/**, app/src/app/api/v1/ops/labels/**]
     expected: "Hai ảnh: khối lỗi có nút Thử lại, không có chữ bài, không có tên giả."
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]
