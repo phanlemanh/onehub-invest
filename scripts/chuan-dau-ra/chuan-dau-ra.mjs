@@ -6,13 +6,14 @@
 //   --now <ISO>          giờ mốc (mặc định bây giờ) · --muc-chuan <tệp> tệp mức chuẩn khác
 //   --goc <thư mục>      gốc kho giữ bản thu và nhật ký (mặc định kho chứa tệp này; ở worktree phải chỉ về checkout chính)
 //   --goc-so <thư mục>   kho số người bán của S06
+//   --so-thu             (cùng --json) thêm số lượt, mục, bản của ngày VN trọn gần nhất theo từng kênh; bước lưu hằng ngày moi-dem.mjs dùng
 //
 // Bốn ô: đúng khuôn (bộ kiểm BT3) · tươi (hạn ở sổ nguồn, scripts/lib/freshness.mjs) · đủ (câu 470) · nhịp và trần (bản thu trên đĩa, nhật
 // ký bộ canh S03). Mức «đủ», nhịp và trần đã duyệt ở muc-chuan.json cạnh tệp này: đổi mức là một PR sửa tệp ấy, cần lời Mạnh.
 // Thoát 0 mọi ô đạt · 1 có ô không đạt hoặc tệp mức chuẩn có mục sai · 2 không đọc được sổ nguồn, tệp mức chuẩn hay kho bản thu.
 // Dòng cuối: «được phán» = nguồn đủ bốn ô có số và có mức; «đạt cả bốn chuẩn» = bốn ô đều đạt. Thước mốc MSD1 đọc số thứ hai.
 // Đầu ra chỉ mang mã S0x: mọi chữ, kể cả lỗi, qua bộ che đọc từ sổ nguồn; chưa có sổ thì chỉ in câu viết sẵn và mã lỗi.
-// Chạm DB máy thu: chạy dưới khoá s4 của đợt. Hồ sơ: _acceptance/chuan-dau-ra-cua-nguon/.
+// Người gõ tay trong một đợt điều phối thì chạy dưới khoá s4; bước hằng ngày không xin khoá ấy. Hồ sơ: _acceptance/chuan-dau-ra-cua-nguon/.
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
@@ -22,7 +23,7 @@ import { parseArgs } from "node:util";
 import { maskSourceNames } from "../../pipeline/lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "../../pipeline/lib/source-name-entries.mjs";
 import { readFreshness } from "../lib/freshness.mjs";
-import { NGAY_MS, chonBanKiem, docBoCanh, docNhip, kiemKhuon, lietKe, ngayVn, xetLuotDut } from "./ban-thu.mjs";
+import { NGAY_MS, chonBanKiem, docBoCanh, docNhip, docSoThu, kiemKhuon, lietKe, ngayVn, xetLuotDut } from "./ban-thu.mjs";
 import { KET_LUAN, NHAN, NHAN_TRANG_THAI, O, kiemMucChuan, xetDu, xetKhuon, xetNhip, xetTuoi } from "./xet.mjs";
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
@@ -45,14 +46,14 @@ function docThamSo(argv) {
   let v;
   try {
     ({ values: v } = parseArgs({ args: argv, options: {
-      json: { type: "boolean", default: false }, now: { type: "string" }, goc: { type: "string", default: REPO },
+      json: { type: "boolean", default: false }, "so-thu": { type: "boolean", default: false }, now: { type: "string" }, goc: { type: "string", default: REPO },
       "goc-so": { type: "string", default: path.join(homedir(), ".oneinvest/thu-so-s06/seller-v5") },
       "muc-chuan": { type: "string", default: path.join(DAY, "muc-chuan.json") },
     } }));
   } catch { throw new LoiDauVao("tham số không hợp lệ, xem đầu tệp lệnh"); }
   const now = v.now === undefined ? Date.now() : Date.parse(v.now);
   if (Number.isNaN(now)) throw new LoiDauVao("--now không phải giờ ISO");
-  return { json: v.json, now, goc: v.goc, gocSo: v["goc-so"], tepMuc: v["muc-chuan"] };
+  return { json: v.json, soThu: v["so-thu"], now, goc: v.goc, gocSo: v["goc-so"], tepMuc: v["muc-chuan"] };
 }
 
 function docTepMuc(tep) {
@@ -73,7 +74,7 @@ async function docDb(now) {
   try {
     await c.query("BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
     const ten = await docSourceNameEntries(c);
-    const { rows: nguon } = await c.query("SELECT code, status, reason, source_ids FROM source_registry ORDER BY code");
+    const { rows: nguon } = await c.query("SELECT code, status, reason, source_ids, slo_hours FROM source_registry ORDER BY code");
     const tuoi = await readFreshness(c, { now: new Date(now) });
     const { rows: soDo } = await c.query(readFileSync(SQL_470, "utf8"), [new Date(now)]);
     await c.query("ROLLBACK");
@@ -97,6 +98,15 @@ function docKho({ goc, gocSo, now }, nguon) {
     kho.push({ channel, ban: ds.map((b) => ({ ...b, code: cuaMa(b.source) })) });
   }
   return kho;
+}
+
+/** Số thu ngày trước của một nguồn. Chỉ S06 có ba kênh; mọi nguồn khác chỉ có kho quét. */
+function soThu(code, kho, ts) {
+  const channels = kho.filter((k) => k.channel === "scan" || code === "S06").map((k) => {
+    const { day, ...so } = docSoThu(k.ban.filter((b) => b.code === code), ts);
+    return { day, channel: k.channel, ...so };
+  });
+  return { day: channels[0].day, channels: channels.map(({ day, ...c }) => c) };
 }
 
 async function chay(ts) {
@@ -134,10 +144,10 @@ async function chay(ts) {
     if (n.code === "S03") kenh.watchdog = docBoCanh({ log: path.join(logs, "zalo-watchdog.log"), alerts: path.join(logs, "zalo-watchdog-alerts.log") }, ts);
     return { code: n.code, status: n.status, statusLabel: "đang thu", cells: {
       shape: xetKhuon(khuon.get(n.code)),
-      freshness: xetTuoi(db.tuoi.filter((r) => r.code === n.code)),
+      freshness: xetTuoi(db.tuoi.filter((r) => r.code === n.code), { hanQuay: n.slo_hours }),
       completeness: xetDu(muc[n.code], db.soDo.filter((r) => r.code === n.code), { now: ts.now, hanGio: db.tuoi.find((r) => r.code === n.code)?.sloHours }),
       pacing: xetNhip(n.code, muc[n.code], kenh),
-    } };
+    }, ...(ts.soThu ? { volume: soThu(n.code, kho, ts) } : {}) };
   });
   const cua = (s) => Object.keys(O).map((o) => s.cells[o].verdict);
   const thu = sources.filter((s) => s.cells);

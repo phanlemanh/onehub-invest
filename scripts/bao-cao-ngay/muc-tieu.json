@@ -6,7 +6,9 @@
   "bien_dong_canh_pct": 5,
   "da_biet": [
     { "id": "P1", "o": "S01/vn", "ly_do": "S01 không chạy từ 01/11; liên lạc đang xếp lượt thử 100 căn với ZCode", "den": "2026-11-14", "ghi": "liên lạc qua giám sát 07/11" },
-    { "id": "Q1", "o": "freshness:S01/vn", "ly_do": "cùng ô độ tươi S01/vn — chờ lượt thử 100 căn", "den": "2026-11-14", "ghi": "liên lạc qua giám sát 07/11" }
+    { "id": "Q1", "o": "freshness:S01/vn", "ly_do": "cùng ô độ tươi S01/vn — chờ lượt thử 100 căn", "den": "2026-11-14", "ghi": "liên lạc qua giám sát 07/11" },
+    { "id": "Q1", "o": "scorecard:chuan-dau-ra:S02", "ly_do": "chờ quay hết vòng thị trường", "den": "2027-01-04", "ghi": "Mạnh duyệt 26/12 ở Cổng Phạm vi C2, Hỏi-2: bảy ngày kể từ ngày gộp" },
+    { "id": "Q1", "o": "scorecard:chuan-dau-ra:S09", "ly_do": "chờ BT4 lịch danh bạ S09 thu trọn", "den": "2027-01-04", "ghi": "Mạnh duyệt 26/12 ở Cổng Phạm vi C2, Hỏi-2: bảy ngày kể từ ngày gộp" }
   ],
   "chi_so": {
     "NS1": { "ten": "Đơn vị đạt bậc đích (căn hộ B5, loại khác B3)", "nhom": "North star", "huong": "tang", "dich": 1, "han": "2026-12-31", "nguon": "data_level_snapshot" },

@@ -5,6 +5,7 @@
 // (giờ VN) vào enrichment_value_change, thay ảnh chụp enrichment_value_state, ghi lại dòng do3-thay-doi của ngày. Lần đầu mỗi đường
 // chỉ lập mốc. Hai bảng 086 chỉ ở máy thu; số gộp lên cloud qua dq_check_results (đã có trong FILL). detail qua chanLo của DO1.
 // DB chưa áp 086 → in CHUA-AP-086, không ghi, thoát 0 (bước đêm không đỏ trước khi Mạnh áp). Không gọi model ở mọi đường.
+import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
@@ -268,11 +269,21 @@ async function nguonKhoAnToan(write) {
   }
 }
 
+/** C2 (chuan-dau-ra-moi-dem): chuẩn đầu ra của từng nguồn, một lần mỗi ngày. Tiến trình riêng vì `pipeline/` không nhập mã của `scripts/`; nó tự biết
+ *  hôm nay đo chưa. Hỏng hay quá giờ thì chỉ in một dòng, không đổi mã thoát của bước này: chuỗi gửi cloud đứng sau nó. */
+const TRAN_CHUAN_DAU_RA_MS = 180e3;
+function chuanDauRaAnToan() {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/chuan-dau-ra/moi-dem.mjs", import.meta.url))],
+    { stdio: "inherit", timeout: TRAN_CHUAN_DAU_RA_MS, killSignal: "SIGKILL" });
+  if (r.error || r.signal) console.error(`JOB WARN [chuan-dau-ra] bước đo bị dừng (${r.error?.code ?? r.signal})`);
+}
 async function main() {
+  const ghi = process.argv.slice(2).includes("--write");
   try {
     await mainDo3();
   } finally {
-    await nguonKhoAnToan(process.argv.slice(2).includes("--write"));
+    await nguonKhoAnToan(ghi);
+    if (ghi) chuanDauRaAnToan();
   }
 }
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);

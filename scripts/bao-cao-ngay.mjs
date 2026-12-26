@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isBad, readFreshness } from "./lib/freshness.mjs";
 import { VOCAB } from "../pipeline/lib/vocab.generated.mjs";
-import { chamBang, demNs1, dongDoQ1, dungMarkdown, goiY, oBacGiam, tachDaBiet } from "./lib/bao-cao-ngay.mjs";
+import { KIEM_CHUAN_DAU_RA, chamBang, demNs1, dongDoQ1, dungMarkdown, goiY, oBacGiam, tachDaBiet, theoNguonDangThu } from "./lib/bao-cao-ngay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -153,13 +153,20 @@ export async function gom(client, { now = new Date(), daBietCfg = [] } = {}) {
     so.P2d = v.s08;
 
     // DQ: trạng thái mới nhất mỗi (check, entity) trong 26 giờ — chỉ tên kiểm + entity, không in detail.
-    const dq = await q(`
+    const dqGoc = await q(`
       SELECT DISTINCT ON (check_name, entity) check_name, entity, status
         FROM dq_check_results WHERE checked_at >= now() - interval '26 hours'
        ORDER BY check_name, entity, checked_at DESC`);
+    // Chuẩn đầu ra (C2): một dòng mỗi nguồn ĐANG THU, kể cả nguồn không có số trong 26 giờ.
+    const chuan = await q(`
+      SELECT s.code, (SELECT d.status FROM dq_check_results d WHERE d.check_name = $1 AND d.entity = s.code
+                         AND d.checked_at >= $2::timestamptz - interval '26 hours' AND d.checked_at <= $2 ORDER BY d.checked_at DESC, d.id DESC LIMIT 1) status
+        FROM source_registry s WHERE s.status = 'active' ORDER BY s.code`, [KIEM_CHUAN_DAU_RA, now]);
+    const dq = theoNguonDangThu(dqGoc, chuan);
+    const khongSo = new Set(chuan.filter((r) => r.status === null).map((r) => `${KIEM_CHUAN_DAU_RA}:${r.code}`));
     const dqTach = tachDaBiet(dongDoQ1(dq), "Q1", daBietCfg, ngayVN(now));
     so.Q1 = dqTach.tinh.length;
-    ngu.dqDo = dqTach.tinh.map((r) => r.nhan);
+    ngu.dqDo = dqTach.tinh.map((r) => (khongSo.has(r.nhan) ? `${r.nhan} (không có số)` : r.nhan));
     ngu.daBiet.push(...dqTach.daBiet.map((r) => `${r.nhan} — ${r.ly_do} (tới ${r.den})`));
 
     // Đọc tin — silver_labels của ngày VN gần nhất có số (trước hôm nay).

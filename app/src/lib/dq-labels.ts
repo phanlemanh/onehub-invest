@@ -43,6 +43,7 @@ const TEN_KIEM: Record<string, string> = {
   "the-duyet:anh-admin": "Thẻ ghép căn: bên không có ảnh nào",
   "the-duyet:do-day": "Thẻ ghép căn: độ đầy trường",
   // pipeline/do-lam-giau.mjs (DO3) — có khối «Làm giàu» riêng, bảng chung loại do3-* (dq-checks.ts)
+  "scorecard:chuan-dau-ra": "Chuẩn đầu ra của nguồn", // scripts/chuan-dau-ra/moi-dem.mjs (C2)
   "do3-thay-doi": "Làm giàu: thay đổi theo ngày",
   "do3-kiem-nguoc": "Làm giàu: kiểm ngược tuần",
   // pipeline/do-mot-can-nha.mjs (DO2) — có khối «Một Căn Nhà» riêng, bảng chung loại do2-* (dq-checks.ts)
@@ -122,7 +123,7 @@ export function dqEntityLabel(entity: string, areaNames: ReadonlyMap<string, str
   if (o) return o
   const tin = entity.match(/^sale_offers:(S0\d)$/)
   if (tin) return { text: `Tin rao · ${tin[1]}`, known: true }
-  if (/^S0\d$/.test(entity)) return { text: `Nguồn ${entity}`, known: true } // mã nguồn trần (media:local-file)
+  if (/^S\d\d$/.test(entity)) return { text: `Nguồn ${entity}`, known: true } // mã nguồn trần (media:local-file)
   const nguon = entity.match(/^(S0\d)\/(.+)$/)
   const tt = marketNameOf(nguon ? nguon[2] : entity, areaNames)
   if (tt.known) return { text: nguon ? `${nguon[1]} · ${tt.name}` : tt.name, known: true }
@@ -168,6 +169,33 @@ const TRUONG_F1: Record<string, string> = {
 }
 
 /** Chi tiết kiểm → câu tiếng Việt. `check` chỉ dùng để phân biệt khuôn trùng hình. */
+/** Bốn ô chuẩn đầu ra và kết luận của ô, chép từ scripts/chuan-dau-ra/xet.mjs (app không nhập mã ngoài app/). */
+const O_CHUAN: [string, string][] = [["shape", "đúng khuôn"], ["freshness", "tươi"], ["completeness", "đủ"], ["pacing", "nhịp và trần"]]
+const KET_LUAN_CHUAN: Record<string, string> = { lech: "lệch", "chua-khai": "chưa khai chuẩn", "khong-do-duoc": "không đo được" }
+type DoChuan = { measure: string; value: number | null; limit: number | null; verdict: string }
+
+/** Câu của một ô chưa đạt. Ô tươi dựng từ số (lý do của lệnh đo viết cho người gõ lệnh); ô đúng khuôn chỉ lấy câu đếm; bỏ mã thước trong ngoặc. */
+function lyDoChuan(o: string, c: { measures: DoChuan[]; reasons: string[] }): string {
+  if (o !== "freshness") return (o === "shape" ? c.reasons.slice(0, 1) : c.reasons).map((r) => r.replace(/ \([a-z]+(?:_[a-z0-9]+)+\)/g, "")).join("; ")
+  const gio = (v: number | null) => (v === null ? "chưa có số" : `${so(String(v))} giờ`)
+  const xau = c.measures.filter((x) => x.verdict !== "dat").sort((a, b) => (b.value ?? Infinity) - (a.value ?? Infinity))
+  const dau = ["newest_age_hours", "oldest_age_hours"].flatMap((m) => xau.find((x) => x.measure === m) ?? [])
+  return dau.map((x) => `${x.measure === "oldest_age_hours" ? "phần cũ nhất" : "lần thu mới nhất"} ${gio(x.value)}, hạn ${gio(x.limit)}`).join("; ")
+}
+
+/** C2: JSON của một dòng `scorecard:chuan-dau-ra` → một câu; null khi sai khuôn. */
+function chuanDauRa(d: string): string | null {
+  try {
+    const j = JSON.parse(d) as { cells: Record<string, { verdict: string; measures: DoChuan[]; reasons: string[] }> }
+    const hong = O_CHUAN.filter(([o]) => j.cells[o].verdict !== "dat")
+    if (hong.length === 0) return "Đạt cả bốn chuẩn: đúng khuôn, tươi, đủ, nhịp và trần"
+    if (hong.some(([o]) => !Object.hasOwn(KET_LUAN_CHUAN, j.cells[o].verdict))) return null
+    return hong.map(([o, ten]) => `Ô «${ten}» ${KET_LUAN_CHUAN[j.cells[o].verdict]}: ${lyDoChuan(o, j.cells[o])}`).join(" · ")
+  } catch {
+    return null // JSON hỏng hay thiếu ô → «chưa diễn giải» kèm mã thô
+  }
+}
+
 export function dqDetail(check: string, detail: string | null): DqText {
   if (detail === null || detail === "") return { text: "—", known: true }
   const d = detail.trim()
@@ -284,6 +312,10 @@ export function dqDetail(check: string, detail: string | null): DqText {
     } catch {
       // JSON hỏng → rơi xuống «chưa diễn giải» kèm mã thô
     }
+  }
+  if (check === "scorecard:chuan-dau-ra") {
+    const cau = chuanDauRa(d)
+    if (cau) return { text: cau, known: true }
   }
   // DV5 (450, migration 143): detail là JSON {con_trai_tinh, da_xu: {doi_phuong, ve_tinh, de_trong}}
   if (check === "s03-phuong-trai-du-an" && d.startsWith("{")) {
