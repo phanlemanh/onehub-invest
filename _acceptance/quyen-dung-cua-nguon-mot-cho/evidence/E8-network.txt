@@ -1,0 +1,134 @@
+== network 1280
+### Result
+38. [GET] http://127.0.0.1:3467/api/v1/ops/zalo/accounts => [200] OK
+39. [GET] http://127.0.0.1:3467/api/v1/ops/zalo/groups?account=default => [200] OK
+40. [GET] http://127.0.0.1:3467/api/v1/ops/zalo/login?account=default => [200] OK
+41. [GET] http://127.0.0.1:3467/ops?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+42. [GET] http://127.0.0.1:3467/ops/collections?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+43. [GET] http://127.0.0.1:3467/ops/data-flow?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+44. [GET] http://127.0.0.1:3467/ops/ai-calls?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+45. [GET] http://127.0.0.1:3467/ops/quality?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+46. [GET] http://127.0.0.1:3467/ops/review?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+47. [GET] http://127.0.0.1:3467/ops/labels?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+48. [GET] http://127.0.0.1:3467/ops/people?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+49. [GET] http://127.0.0.1:3467/ops/group-cards?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+50. [GET] http://127.0.0.1:3467/ops/registry?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+51. [GET] http://127.0.0.1:3467/ops/deals?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+52. [GET] http://127.0.0.1:3467/ops/api-clients?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+53. [GET] http://127.0.0.1:3467/ops/design?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+54. [GET] http://127.0.0.1:3467/ops?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+55. [GET] http://127.0.0.1:3467/ops/collections?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+56. [GET] http://127.0.0.1:3467/ops/data-flow?_rsc=3pg2FgrBEFWLuoMJ => [200] OK
+57. [GET] http://127.0.0.1:3467/ops/ai-calls?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+58. [GET] http://127.0.0.1:3467/ops/quality?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+59. [GET] http://127.0.0.1:3467/ops/review?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+62. [GET] http://127.0.0.1:3467/ops/labels?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+63. [GET] http://127.0.0.1:3467/ops/people?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+64. [GET] http://127.0.0.1:3467/ops/group-cards?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+65. [GET] http://127.0.0.1:3467/ops/registry?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+66. [GET] http://127.0.0.1:3467/ops/deals?_rsc=Eh8L4RB8bLwImB95 => [200] OK
+67. [GET] http://127.0.0.1:3467/ops/api-clients?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+68. [GET] http://127.0.0.1:3467/ops/design?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+
+Note: 39 static requests not shown, run with --static option to see them.
+### Page
+- Page URL: http://127.0.0.1:3467/ops/sources
+- Page Title: Nguồn dữ liệu · Vận hành · One Invest
+- Console: 0 errors, 1 warnings
+### Events
+- New console entries: .playwright-cli/console-2026-12-26T12-23-35-323Z.log#L1
+== console 1280
+### Result
+Total messages: 1 (Errors: 0, Warnings: 1)
+Returning 0 messages for level "error"
+
+== network 375
+### Result
+38. [GET] http://127.0.0.1:3467/api/v1/ops/zalo/accounts => [200] OK
+39. [GET] http://127.0.0.1:3467/api/v1/ops/zalo/groups?account=default => [200] OK
+40. [GET] http://127.0.0.1:3467/api/v1/ops/zalo/login?account=default => [200] OK
+41. [GET] http://127.0.0.1:3467/ops?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+42. [GET] http://127.0.0.1:3467/ops?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+
+Note: 37 static requests not shown, run with --static option to see them.
+### Page
+- Page URL: http://127.0.0.1:3467/ops/sources
+- Page Title: Nguồn dữ liệu · Vận hành · One Invest
+- Console: 0 errors, 1 warnings
+== console 375
+### Result
+Total messages: 1 (Errors: 0, Warnings: 1)
+Returning 0 messages for level "error"
+
+### Events
+- New console entries: .playwright-cli/console-2026-12-26T12-23-47-357Z.log#L1
+== network may-chu
+### Result
+38. [GET] http://127.0.0.1:3467/ops?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+39. [GET] http://127.0.0.1:3467/ops/collections?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+40. [GET] http://127.0.0.1:3467/ops/data-flow?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+41. [GET] http://127.0.0.1:3467/ops/ai-calls?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+42. [GET] http://127.0.0.1:3467/ops/quality?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+43. [GET] http://127.0.0.1:3467/ops/review?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+44. [GET] http://127.0.0.1:3467/ops/labels?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+45. [GET] http://127.0.0.1:3467/ops/people?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+46. [GET] http://127.0.0.1:3467/ops/group-cards?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+47. [GET] http://127.0.0.1:3467/ops/registry?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+48. [GET] http://127.0.0.1:3467/ops/deals?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+49. [GET] http://127.0.0.1:3467/ops/api-clients?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+50. [GET] http://127.0.0.1:3467/ops/design?_rsc=AZEYv5PS-S2a7gTP => [200] OK
+51. [GET] http://127.0.0.1:3467/ops?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+52. [GET] http://127.0.0.1:3467/ops/collections?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+53. [GET] http://127.0.0.1:3467/ops/data-flow?_rsc=3pg2FgrBEFWLuoMJ => [200] OK
+54. [GET] http://127.0.0.1:3467/ops/ai-calls?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+57. [GET] http://127.0.0.1:3467/ops/quality?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+58. [GET] http://127.0.0.1:3467/ops/review?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+59. [GET] http://127.0.0.1:3467/ops/labels?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+60. [GET] http://127.0.0.1:3467/ops/people?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+61. [GET] http://127.0.0.1:3467/ops/group-cards?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+62. [GET] http://127.0.0.1:3467/ops/registry?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+63. [GET] http://127.0.0.1:3467/ops/deals?_rsc=Eh8L4RB8bLwImB95 => [200] OK
+64. [GET] http://127.0.0.1:3467/ops/api-clients?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+65. [GET] http://127.0.0.1:3467/ops/design?_rsc=ZtqSY2tMMNamh6Wd => [200] OK
+
+Note: 39 static requests not shown, run with --static option to see them.
+== console may-chu
+### Result
+Total messages: 0 (Errors: 0, Warnings: 0)
+
+== network collections
+### Result
+39. [GET] http://127.0.0.1:3467/api/v1/ops/change-requests => [200] OK
+40. [GET] http://127.0.0.1:3467/ops?_rsc=s5zvWvCICKHq_3gE => [200] OK
+41. [GET] http://127.0.0.1:3467/ops/data-flow?_rsc=s5zvWvCICKHq_3gE => [200] OK
+42. [GET] http://127.0.0.1:3467/ops/ai-calls?_rsc=s5zvWvCICKHq_3gE => [200] OK
+43. [GET] http://127.0.0.1:3467/ops/quality?_rsc=s5zvWvCICKHq_3gE => [200] OK
+44. [GET] http://127.0.0.1:3467/ops/review?_rsc=s5zvWvCICKHq_3gE => [200] OK
+45. [GET] http://127.0.0.1:3467/ops/labels?_rsc=s5zvWvCICKHq_3gE => [200] OK
+46. [GET] http://127.0.0.1:3467/ops/people?_rsc=s5zvWvCICKHq_3gE => [200] OK
+47. [GET] http://127.0.0.1:3467/ops/group-cards?_rsc=s5zvWvCICKHq_3gE => [200] OK
+48. [GET] http://127.0.0.1:3467/ops/registry?_rsc=s5zvWvCICKHq_3gE => [200] OK
+49. [GET] http://127.0.0.1:3467/ops/deals?_rsc=s5zvWvCICKHq_3gE => [200] OK
+50. [GET] http://127.0.0.1:3467/ops/sources?_rsc=s5zvWvCICKHq_3gE => [200] OK
+51. [GET] http://127.0.0.1:3467/ops/api-clients?_rsc=s5zvWvCICKHq_3gE => [200] OK
+52. [GET] http://127.0.0.1:3467/ops/design?_rsc=s5zvWvCICKHq_3gE => [200] OK
+53. [GET] http://127.0.0.1:3467/ops?_rsc=XtinG4bXwIwUJr6H => [200] OK
+54. [GET] http://127.0.0.1:3467/ops/data-flow?_rsc=zK7-Ugqb2EVddXnN => [200] OK
+55. [GET] http://127.0.0.1:3467/ops/ai-calls?_rsc=XtinG4bXwIwUJr6H => [200] OK
+56. [GET] http://127.0.0.1:3467/ops/quality?_rsc=XtinG4bXwIwUJr6H => [200] OK
+57. [GET] http://127.0.0.1:3467/ops/review?_rsc=XtinG4bXwIwUJr6H => [200] OK
+58. [GET] http://127.0.0.1:3467/ops/labels?_rsc=XtinG4bXwIwUJr6H => [200] OK
+60. [GET] http://127.0.0.1:3467/ops/people?_rsc=XtinG4bXwIwUJr6H => [200] OK
+61. [GET] http://127.0.0.1:3467/ops/group-cards?_rsc=XtinG4bXwIwUJr6H => [200] OK
+62. [GET] http://127.0.0.1:3467/ops/registry?_rsc=XtinG4bXwIwUJr6H => [200] OK
+63. [GET] http://127.0.0.1:3467/ops/deals?_rsc=-sVt_JfFZsiwmV9n => [200] OK
+64. [GET] http://127.0.0.1:3467/ops/sources?_rsc=XtinG4bXwIwUJr6H => [200] OK
+65. [GET] http://127.0.0.1:3467/ops/api-clients?_rsc=XtinG4bXwIwUJr6H => [200] OK
+66. [GET] http://127.0.0.1:3467/ops/design?_rsc=XtinG4bXwIwUJr6H => [200] OK
+
+Note: 39 static requests not shown, run with --static option to see them.
+== console collections
+### Result
+Total messages: 1 (Errors: 0, Warnings: 1)
+Returning 0 messages for level "error"
+
