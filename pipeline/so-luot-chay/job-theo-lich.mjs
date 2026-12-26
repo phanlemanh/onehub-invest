@@ -1,7 +1,8 @@
 // job-theo-lich.mjs — BT6 so-luot-chay-moi-job: mọi lịch của máy thu. Có sổ thì ở MUC (mục S06 của BT5 nằm ở job.mjs), chưa in giờ từng bước thì ở CHUA_IN.
 // Chữ mang tên nguồn thật chỉ ghi băm, dạng "sha256:<64 hex>": nhãn lịch, tên trong dòng ghim, tên bước. `ten` là tên in ra màn hình.
 // `steps` bằng dãy bước của tệp bọc, ca SLM-AC-7 đỏ khi lệch. `oldSteps`: chuỗi trước lần thêm bước gần nhất, chỉ tính cho lượt đứng trước lần
-// đầu bước mới xuất hiện. `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong.
+// đầu bước mới xuất hiện. `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong. `dauKet`: chữ mở đầu của dòng tệp bọc in khi bỏ phần còn lại của
+// chuỗi; dạng ngắn trùng đoạn đầu của chuỗi dài hơn chỉ kết khi có dòng ấy đứng sau (BT33).
 import { JOBS } from "./job.mjs";
 
 const TAC_VU_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07";
@@ -17,6 +18,7 @@ export const THEO_LICH = [
       "trang-thai-chao", "bac-du-lieu", "do-danh-ba-sdt", "do-the-duyet", "mau-soat-cuon-chieu", "do-hang-ngay", "do-lam-giau"],
     // Dấu bước phụ còn mới: chỉ đẩy dữ liệu. Tác vụ đo riêng còn mới: bỏ bảy bước đo.
     shortForms: [["sync-cloud"], ["ha-bung-het-han", "sync-cloud", "refresh-data-flow", "push-ops-facts"]],
+    dauKet: "bước đo: ",
   },
   {
     schedule: "s03-nap-15phut", ten: "s03-nap-15phut", label: "com.oneinvest.s03-nap-15phut", job: TAC_VU_S03, source: "S03",
