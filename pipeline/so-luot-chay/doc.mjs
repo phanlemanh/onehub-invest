@@ -3,6 +3,8 @@
 import { createHash } from "node:crypto";
 
 const DAU_DAI = 120;
+// Tệp bọc in dòng kết bằng chữ này khi bỏ một phần chuỗi bước. Dòng ấy không mang tên tác vụ nên chỉ hiểu được theo chỗ đứng.
+const CHU_BO_QUA = ", bỏ trong lượt này";
 // Số tối đa 9 chữ số (vừa kiểu integer) và tên bước không chứa NUL: giá trị Postgres từ chối sẽ làm hỏng giao dịch của mọi lượt nạp sau.
 // eslint-disable-next-line no-control-regex
 const DUOI = /^ bước ([^\s\u0000]+) mã (\d{1,9}) giây (\d{1,9}) nhanh ([01])(?: luc (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z))?$/;
@@ -28,6 +30,7 @@ function tachDong(chu, ghim) {
 
 /**
  * Mọi dòng CHỨA `JOB STEP [<job>]`: đúng khuôn → `rows`, còn lại → `rejects` (không dòng nào bị bỏ im lặng).
+ * Dòng kết bằng `CHU_BO_QUA` vào `boQua` của dòng bước đứng ngay trước nó; khai báo của lịch nói chữ mở đầu nào có nghĩa (gom.mjs).
  * Tách trên byte để `offset` đúng khi log có dấu tiếng Việt. Đoạn cuối chưa có `\n` là dòng đang ghi dở, để lượt sau.
  */
 export function docLog(buf, job) {
@@ -37,6 +40,7 @@ export function docLog(buf, job) {
   const soLan = new Map();
   let offset = 0;
   let lineNo = 0;
+  let truoc = null;
   for (let cuoi = buf.indexOf(0x0a); cuoi !== -1; cuoi = buf.indexOf(0x0a, offset)) {
     const dong = buf.subarray(offset, cuoi);
     lineNo += 1;
@@ -49,6 +53,10 @@ export function docLog(buf, job) {
       const tach = tachDong(chu, ghim);
       if (tach) rows.push({ ...tach, ...vi });
       else rejects.push({ head: chu.slice(0, DAU_DAI).replaceAll("\u0000", "\uFFFD"), ...vi });
+      truoc = tach ? rows.at(-1) : null;
+    } else if (truoc && dong.includes(CHU_BO_QUA)) {
+      const chu = dong.toString("utf8");
+      if (chu.endsWith(CHU_BO_QUA)) (truoc.boQua ??= []).push(chu);
     }
     offset = cuoi + 1;
   }
