@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 15f42edd011f0fb3ac55b470cd9e73a1ecabae16
-human_signoff:
+human_signoff: Mạnh 2026-12-26
 ---
 
 # Evidence Report: thuoc-tinh-can-theo-tung-ma
