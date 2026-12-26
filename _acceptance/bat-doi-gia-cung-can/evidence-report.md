@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4dfee78568cd51ce3b28574c83481f6b3058d9fd
+verified_commit: c8a8b9cc2847188e403d4e01ac7b2086ff87e85d
 human_signoff: Mạnh 2026-12-24
 ---
 
@@ -295,3 +295,7 @@ none — every multi-run eval is uniform
 
 Round 1: BLOCKED — E3 và E15 (chung lệnh ba-loi.sh) vượt thời lượng khai 30 phút nên chưa có kết quả; không eval nào trượt.
 Round 2: PENDING-JUDGMENT — chạy lại E2, E3, E5, E7, E8, E14, E15 và các lệnh suite, không eval nào trượt; E1, E4, E6, E9, E10, E11, E12, E13 giữ kết quả vòng 1. Lượt soát ghi một mục trong hợp đồng mức thấp về chiều đỏ của ba-loi.sh (AC-3), cùng các mục ngoài hợp đồng mang từ vòng 1; người xem `review-findings.md` trước khi ký.
+
+### Re-pin lần 1 — 2026-12-26, do DA83 và DA81 vào main đổi pipeline/lib, trước buổi áp GT17 tối 26/12
+run_id: repin-20261225T204929Z-54895
+sha: c8a8b9cc2847188e403d4e01ac7b2086ff87e85d · suites: 9 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · giữ theo phần đổi từ 4dfee78 (paths không giao phần đổi, không chạy lại): E1←minted-bat-doi-gia-cung-can-E1-r1, E2←minted-bat-doi-gia-cung-can-E2-r2, E3←minted-bat-doi-gia-cung-can-E3-r2, E5←minted-bat-doi-gia-cung-can-E5-r2, E7←minted-bat-doi-gia-cung-can-E7-r2, E8←minted-bat-doi-gia-cung-can-E8-r2, E12←minted-bat-doi-gia-cung-can-E12-r1, E13←minted-bat-doi-gia-cung-can-E13-r1, E14←minted-bat-doi-gia-cung-can-E14-r2, E15←minted-bat-doi-gia-cung-can-E15-r2 · chạy lại theo phần đổi: E4 (vùng bị chạm: pipeline/lib/phan-khu-tra-ra.mjs), E6 (vùng bị chạm: pipeline/lib/phan-khu-tra-ra.mjs), E9 (vùng bị chạm: pipeline/lib/phan-khu-tra-ra.mjs), E10 (lệnh trùng một suite chung — suite luôn chạy), E11 (vùng bị chạm: pipeline/lib/phan-khu-tra-ra.mjs)
