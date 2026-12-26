@@ -5,7 +5,7 @@ slug: pheu-s03-bo-dong-nhip-do
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: machine-cleared
 design_doc: docs/superpowers/specs/2026-12-25-pheu-s03-bo-dong-nhip-do-design.md
 lo_trinh_ma: HT102
 approved_by: Mạnh
@@ -55,3 +55,6 @@ Source input: lời giao HT102 của giám sát đợt `msd-nam-vong`, 25/12; ca
 - Hàng nền: nhật ký thật chưa có dòng nhịp dò, nên số trên màn hôm nay không đổi. Vòng này giữ cho số không sai khi ZC7 chạy.
 - Khuôn dòng nhịp dò lấy từ nhánh ZC7 chưa gộp (`32946a18b`). ZC7 đổi khuôn dòng trước khi gộp thì phải sửa lại.
 - Không chạm DB, không cloud, không migration. Gộp là xong ở mã; máy thu và cloud nhận khi kéo mã và triển khai như mọi PR.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Người dùng Ops không thấy gì khác. Đội phát triển thỉnh thoảng có thể gặp một lượt kiểm thử báo đỏ giả và phải chạy lại. — `app/tests/pheu-s03-nhip-do.test.tsx`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Hiện số tin vẫn đúng. Nếu phần nhịp dò đổi cách ghi nhật ký trước khi được đưa vào dùng, số tin S03 trên Ops có thể lại bị cộng nhầm mà không kiểm thử nào báo. — `pipeline/scripts/pheu-s03-nhip-do.test.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Người dùng không thấy gì khác hôm nay. Nếu sau này cách ghi nhật ký tin đổi, kiểm thử này sẽ không báo việc hai màn đếm tin lệch nhau. — `app/tests/pheu-s03-nhip-do.test.tsx`
