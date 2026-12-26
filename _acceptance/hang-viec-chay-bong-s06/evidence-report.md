@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4faf4d0c1514fc203fa2847359a4e99f5aa4f0ec
+verified_commit: 9d314578aaa5e4d56b5fe4a82b88ef66c62c1eaf
 human_signoff: Mạnh 2026-12-26
 ---
 
@@ -261,3 +261,7 @@ none — mọi eval chạy một lần, không có eval ngẫu nhiên.
 Round 1: BLOCKED — 13 eval đạt; lệnh suite `pipeline_that` chưa xong khi bên chấm dừng chờ; bốn lệnh suite `agent`, `app_ui`, `pipeline_a`, `pipeline_b` đỏ.
 Round 2: PENDING-JUDGMENT — 13 eval và 9 lệnh suite đạt trên commit 52158b844ecd2bccd6cdf3c8a6c65121939e4d72; còn mục trong hợp đồng ở AC-6 và AC-9.
 Round 3: PENDING-JUDGMENT — 13 eval và 9 lệnh suite đạt trên commit 4faf4d0c1514fc203fa2847359a4e99f5aa4f0ec, sau các bản sửa AC-1, AC-2, AC-3, AC-5, AC-6 giữa hai vòng; còn 4 mục trong hợp đồng ở AC-1 và AC-9. Sổ quyết định ghi không có vòng 4, trình Mạnh.
+
+### Re-pin lần 1 — 2026-12-26, do lấy main có BT33 lượt ngắn hiện «Xong» ngay, đổi bộ nạp sổ lượt chạy; git tắt bảo trì nền trong làn
+run_id: repin-20261226T183734Z-74116
+sha: 9d314578aaa5e4d56b5fe4a82b88ef66c62c1eaf · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · giữ theo phần đổi từ 4faf4d0 (paths không giao phần đổi, không chạy lại): E1←minted-hang-viec-chay-bong-s06-E1-r3, E2←minted-hang-viec-chay-bong-s06-E2-r3, E3←minted-hang-viec-chay-bong-s06-E3-r3, E4←minted-hang-viec-chay-bong-s06-E4-r3, E6←minted-hang-viec-chay-bong-s06-E6-r3, E7←minted-hang-viec-chay-bong-s06-E7-r3, E8←minted-hang-viec-chay-bong-s06-E8-r3, E11←minted-hang-viec-chay-bong-s06-E11-r3, E12←minted-hang-viec-chay-bong-s06-E12-r3 · chạy lại theo phần đổi: E5 (vùng bị chạm: pipeline/so-luot-chay/doc.mjs), E9 (vùng bị chạm: docs/ops/canh-bao-day.md), E10 (vùng bị chạm: pipeline/scripts/so-luot-chay-moi-job.test.mjs), E13 (vùng bị chạm: pipeline/so-luot-chay/doc.mjs)
