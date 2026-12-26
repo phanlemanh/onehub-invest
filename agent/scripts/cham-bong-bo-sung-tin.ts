@@ -7,6 +7,7 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { taoRecordCallDb } from "../src/runtime/ai-call-log.js";
+import { dungVoiTran } from "../src/runtime/tran-chung.js";
 import { KHOA_DUONG } from "../src/enrich/doc-gop-s03/cau-hinh.js";
 import { baoCao, inBaoCao } from "../src/enrich/cham-bong/bao-cao.js";
 import { napCauHinhCham } from "../src/enrich/cham-bong/cau-hinh.js";
@@ -44,6 +45,7 @@ async function main(): Promise<number> {
     try {
       const tk = await chay({ truy, cauHinh, cheDo, goi: goiModelThat, recordCallDb: taoRecordCallDb(), thuMuc: THU_MUC, runId, tranUsd: tran, gioiHanThe: gioiHan });
       console.log(inBaoCao(baoCao(thuMucLuot(THU_MUC, tk.run_id))));
+      if (tk.tran_chung) console.error(`JOB FAIL [cham-bong] het-tran-chung: ${tk.tran_chung}`);
       return tk.dung_vi_tran ? 4 : 0;
     } finally { await dong(); }
   }
@@ -65,4 +67,8 @@ async function main(): Promise<number> {
   console.error("lệnh: chay --che-do thu|ap [--gioi-han N] [--tran USD] · bao-cao <run_id> · ke-the-trong");
   return 2;
 }
-process.exitCode = await main();
+process.exitCode = await main().catch((e) => {
+  const ma = dungVoiTran(e, "cham-bong", 4);
+  if (ma === null) throw e;
+  return ma;
+});

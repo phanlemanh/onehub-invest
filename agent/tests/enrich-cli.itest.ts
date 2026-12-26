@@ -1,19 +1,22 @@
 // enrich-cli.itest.ts — hồ sơ enrich-chay-sau-nap: CLI enrich-run THẬT (tiến trình con) trên DB thử, với máy chủ LLM
 // giả kiểu Vercel AI Gateway chạy trong tiến trình test (MH1 model-may-sang-haiku: thay máy giả kiểu OpenAI của MTPLX). Đuôi .itest.ts: `npm test` không quét — chạy qua executor
-// enrich_cli_thu (dựng DB thử bằng db/db-thu.sh rồi trỏ ENRICH_DB_THU vào nó).
+// enrich_cli_thu (DB của lượt do db/db-thu.sh --chay dựng, ENRICH_DB_THU trỏ vào nó).
 // Ghi THẬT vào DB thử (bản sao bỏ đi); từ chối mọi DB không mang tên oneinvest_<…> — không bao giờ :5433/oneinvest.
 // Chiều đỏ: chép agent/ (node_modules symlink) ra thư mục tạm, đột biến một chỗ, chạy cùng ca → phải đỏ đúng thông điệp.
 import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
 
 import { insertOffer } from "./helpers/db.js";
+import { voiDotBien as dotBienKho } from "./helpers/dot-bien.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const DB = process.env.ENRICH_DB_THU ?? "";
 const TEN_DB = DB.match(/\/([^/?]+)(\?.*)?$/)?.[1] ?? "";
@@ -118,21 +121,8 @@ function cli(agentDir: string, args: string[], limit = 50): Promise<KetQua> {
 }
 const soTrong = (out: string, nhan: string) => Number(out.match(new RegExp(`${nhan}: (\\d+)`))?.[1] ?? NaN);
 
-/** Chép agent/ ra thư mục tạm (node_modules symlink), thay một chuỗi trong một tệp; trả thư mục. */
-function dotBien(tep: string, cu: string, moi: string): string {
-  const d = mkdtempSync(join(tmpdir(), "enrich-cli-dot-bien-"));
-  for (const x of ["src", "scripts", "config", "package.json", "tsconfig.json"]) cpSync(join(AGENT, x), join(d, x), { recursive: true });
-  symlinkSync(join(AGENT, "node_modules"), join(d, "node_modules"));
-  const p = join(d, tep);
-  const src = readFileSync(p, "utf8");
-  assert.ok(src.includes(cu), `đột biến không khớp chuỗi trong ${tep}: ${cu}`);
-  writeFileSync(p, src.replace(cu, moi));
-  return d;
-}
-async function voiDotBien(tep: string, cu: string, moi: string, fn: (d: string) => Promise<void>) {
-  const d = dotBien(tep, cu, moi);
-  try { await fn(d); } finally { rmSync(d, { recursive: true, force: true }); }
-}
+/** Chép agent/ ra thư mục tạm, thay một chuỗi trong một tệp của agent/ (đường tính từ agent/). */
+const voiDotBien = (tep: string, cu: string, moi: string, fn: (d: string) => Promise<void>) => dotBienKho([{ tep: `agent/${tep}`, cu, moi }], fn);
 
 // ── EC-AC-1 ─────────────────────────────────────────────────────────────────────────────────────────────────
 async function kiemGiaoDichNgan(agentDir: string) {
@@ -164,8 +154,8 @@ test("EC-AC-1 giao dịch ngắn", () => kiemGiaoDichNgan(AGENT));
 test("EC-AC-1 chiều đỏ: gọi LLM bên trong giaoDich → đỏ", () =>
   voiDotBien(
     "src/enrich/run.ts",
-    "const llmRes = canLLM ? await opts.llm(text, ctx) : null;",
-    "const llmRes = canLLM ? await giaoDich(() => opts.llm(text, ctx)) : null;",
+    "llmRes = await opts.llm(text, ctx);",
+    "llmRes = await giaoDich(() => opts.llm(text, ctx));",
     (d) => assert.rejects(kiemGiaoDichNgan(d), /EC-AC-1 LLM gọi trong giao dịch mở/),
   ));
 

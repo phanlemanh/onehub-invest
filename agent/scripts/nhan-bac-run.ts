@@ -14,6 +14,7 @@ import { join } from "node:path";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { dungVoiTran } from "../src/runtime/tran-chung.js";
 import { BACKENDS, chayLo, doTapVang, PROMPT_VERSION, SQL_GHI, TEN_MODEL, thamSoGhi, type Backend, type Bai, type DongNhan, type Vang } from "../src/agents/nhan-bac-s03.js";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { loadStgPosts } from "../../pipeline/lib/test-posts.mjs";
@@ -89,11 +90,15 @@ async function main() {
     await writeFile(join(TRACES, `${runId.replace(/[:.]/g, "-")}.jsonl`), kq.nhan.map(dongTrace).join("\n") + "\n");
     console.log(`đã hỏi ${kq.nhan.length} · ghi ${kq.daGhi} · ý định ${JSON.stringify(kq.yDinh)} · lỗi ${JSON.stringify(kq.loi)} · đã dùng ${kq.tongUsd.toFixed(4)} USD`);
     if (vang) console.log(`đo tập vàng: ${JSON.stringify(doTapVang(kq.nhan, vang))}`);
-    if (kq.dungTran) { console.log(`dừng: bài kế sẽ vượt trần ${co.tranUsd} USD`); process.exitCode = 4; }
+    if (kq.dungTran) { console.log(kq.tranChung ?? `dừng: bài kế sẽ vượt trần ${co.tranUsd} USD`); process.exitCode = 4; }
   } finally {
     await c.end();
   }
 }
 
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isMain) main().catch((e) => { console.error(e instanceof Error ? e.name : e); process.exit(1); });
+if (isMain) main().catch((e) => {
+  const ma = dungVoiTran(e, "nhan-bac-run", 4);
+  if (ma === null) console.error(e instanceof Error ? e.name : e);
+  process.exit(ma ?? 1);
+});

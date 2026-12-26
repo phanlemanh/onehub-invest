@@ -165,7 +165,8 @@ if (argv.includes("--llm")) {
     `Trích xuất từ tin rao bất động sản tiếng Việt, trả JSON đúng schema (null khi không có):\n` +
     `{"kind":"sale"|"rent_lt","priceVnd":số VND|null,"pricePerm2Vnd":số|null,"areaM2":số|null,"bedrooms":số|null,"phuong":tên phường|null}\n` +
     `Lưu ý: "2.9 tỷ"=2900000000 (chấm thập phân); "45tr/m²"=45000000 VND/m²; "8tr/tháng" là thuê.`;
-  const DUNG = new Set(["het-tien", "khoa", "het-tran", "cau-hinh", "chet"]); // lớp làm mọi lời sau cũng hỏng
+  const MA_TRAN = { "het-tran-chung": 4, "tran-khong-doc-duoc": 7 }; // HT87: trần chung từ chối thì dừng ngay, thoát khác 0
+  const DUNG = new Set(["het-tien", "khoa", "het-tran", "cau-hinh", "chet", ...Object.keys(MA_TRAN)]); // lớp làm mọi lời sau cũng hỏng
   const cua = await moCuaAgent({ viec: "bench-extraction", tranUsd, maxTokens: 800 });
   console.log(`llm: qua cửa agent — model ${cua.model}, trần ${cua.tranUsd} USD`);
   const preds = [];
@@ -182,6 +183,10 @@ if (argv.includes("--llm")) {
       } else {
         llmFail++;
         if (DUNG.has(d.lop)) dung = d.lop;
+        if (MA_TRAN[d.lop]) {
+          console.error(`JOB FAIL [bench-extraction] ${d.lop}: ${d.loi}`);
+          process.exitCode = MA_TRAN[d.lop];
+        }
       }
     } else llmFail++;
     preds.push({
@@ -202,7 +207,7 @@ if (argv.includes("--llm")) {
   });
   const llmAvg = show("llm", llmF1);
   console.log(`llm lỗi gọi: ${llmFail}/${sample.length}${dung ? ` (dừng vì ${dung})` : ""} · cửa đã chi ${chi === null ? "?" : Number(chi).toFixed(4)} USD`);
-  await record(client, "llm", llmF1, llmAvg, llmFail === sample.length ? "skip" : "pass");
+  await record(client, "llm", llmF1, llmAvg, llmFail === sample.length || MA_TRAN[dung] ? "skip" : "pass"); // dừng giữa lượt vì trần thì F1 không nói gì về model
 } else {
   console.log("llm: chưa bật (--llm) — skip (informational)");
   await record(client, "llm", {}, 0, "skip"); // samples=0 — route hiển thị null

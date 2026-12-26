@@ -2,11 +2,12 @@
 // cờ gửi dùng lại doc-gop-s03 (gateway: không giữ dữ liệu, không huấn luyện, DeepSeek chỉ Baseten; Haiku được đi API Anthropic thẳng).
 // Mỗi lời gọi đúng một dòng sổ gọi (ok hay lỗi, AC-6). Kết quả thô được kiểm bằng luật xác định (AC-3): trích phải có thật trong bài,
 // loại hình trong từ vựng, số phòng là số nguyên; sai thì ô thành rỗng kèm lý do. Lời gọi lỗi không sinh ô nào (AC-4).
-import { generateText } from "ai";
 import { soToken, type RecordCall } from "../../runtime/ai-call-log.js";
+import { nhanTin, sinhChu, taoAnthropic, taoModelGateway } from "../../runtime/goi-model.js";
 import { chuoiLoi, phanLoaiLoi } from "../../runtime/loi-nha-cung-cap.js";
+import { laLoiTran } from "../../runtime/tran-chung.js";
 import { DUONG_ANTHROPIC, KHOA_DUONG, modelSo, tuyChonGui, type Duong } from "../doc-gop-s03/cau-hinh.js";
-import { tachJson, taoAnthropicMacDinh, taoModelGateway } from "../doc-gop-s03/doc.js";
+import { tachJson } from "../doc-gop-s03/doc.js";
 import { ENRICH_FIELD } from "../../vocab.generated.js";
 import { trichCoThat } from "../luat-trich-dan.js";
 import type { ModelCham } from "./cau-hinh.js";
@@ -57,9 +58,9 @@ export function taoGoiModel(lop: LopGoi): GoiModel {
 }
 
 export const LOP_THAT: LopGoi = {
-  anthropic: (q) => taoAnthropicMacDinh().messages.create(q) as ReturnType<LopGoi["anthropic"]>,
-  gateway: (q) => generateText({
-    model: taoModelGateway(q.gateway), system: q.system, prompt: q.prompt, temperature: 0, maxOutputTokens: q.maxOutputTokens, maxRetries: 0,
+  anthropic: (q) => nhanTin(taoAnthropic({ viec: VIEC, soLanGui: 2 }), q) as ReturnType<LopGoi["anthropic"]>,
+  gateway: (q) => sinhChu({
+    model: taoModelGateway(q.gateway, { viec: VIEC, soLanGui: 0 }), system: q.system, prompt: q.prompt, temperature: 0, maxOutputTokens: q.maxOutputTokens,
     abortSignal: AbortSignal.timeout(120_000), providerOptions: tuyChonGui(q.gateway),
   }),
 };
@@ -112,6 +113,7 @@ export async function docMot(o: {
           ? { ...chung, ok: true, o: Object.fromEntries(o.dauVao.o.map((f) => [f, kiemO(f, json[f] ?? null, o.dauVao.text)])) }
           : { ...chung, ok: false, loi: LOI_JSON_HONG };
     } catch (e) {
+      if (laLoiTran(e)) throw e;
       const pl = phanLoaiLoi(e);
       kq = { gateway: o.model.gateway, duong, vao: null, ra: null, usd: 0, ms: Date.now() - t0, sha_loi_nhac: p.sha, ok: false, loi: chuoiLoi(pl) };
       await o.recordCall(dongSo(o.model, kq, o.trace));

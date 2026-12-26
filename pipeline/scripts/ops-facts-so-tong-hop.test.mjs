@@ -46,12 +46,13 @@ async function withFlow(schema) {
     await c.end();
   }
 }
-/** PL29: bảng 052 THẬT (ai_calls + ai_model_prices) trên lược đồ tạm, không dòng — khối `aiCalls` đo được (0 nhóm). */
+/** PL29: bảng 052 THẬT (ai_calls + ai_model_prices; 183 thêm ai_spend và bậc giá) trên lược đồ tạm, không dòng — khối `aiCalls` đo được (0 nhóm). */
 async function withAiCalls(schema) {
   const c = new pg.Client({ connectionString: schemaUrl(schema) });
   await c.connect();
   try {
     await c.query(readFileSync(path.join(HERE, "..", "..", "db/migrations/052_ai_calls.sql"), "utf8"));
+    await c.query(readFileSync(path.join(HERE, "..", "..", "db/migrations/183_tran_chung_tien_model.sql"), "utf8"));
   } finally {
     await c.end();
   }
@@ -361,8 +362,9 @@ describe("ON22-AC-10 máy thu thật", () => {
       const co051 = (await real.query(`SELECT to_regclass('public.data_flow_snapshot')::text AS r`)).rows[0].r !== null;
       console.log(`# ON22-AC-10 bảng data_flow_snapshot ở máy thu: ${co051 ? "có" : "chưa áp 051"}`);
       // PL29: khối aiCalls đo được khi máy thu đã áp 052 (bảng ai_calls); áp sau khi gộp — trước đó «không đo được».
-      const co052 = (await real.query(`SELECT to_regclass('public.ai_calls')::text AS r`)).rows[0].r !== null;
-      console.log(`# ON22-AC-10 bảng ai_calls ở máy thu: ${co052 ? "có" : "chưa áp 052"}`);
+      // HT87: khối đọc cả ai_spend (183), nên có 052 mà chưa có 183 thì cũng «không đo được».
+      const co052 = (await real.query(`SELECT to_regclass('public.ai_calls') IS NOT NULL AND to_regclass('public.ai_spend') IS NOT NULL AS r`)).rows[0].r;
+      console.log(`# ON22-AC-10 bảng ai_calls, ai_spend ở máy thu: ${co052 ? "có" : "chưa áp 052 hay 183"}`);
       const trang = (b) => ((b === "dataFlow" && !co051) || (b === "aiCalls" && !co052) ? "không đo được" : "đo được");
       assert.equal(line, `khối: ${BLOCKS.map((b) => `${b} ${trang(b)}`).join(" · ")}`, "năm khối phải đo được trên máy thật");
       assert.deepEqual(findSourceNames(kho.stdout + kho.stderr.replace(/^(FACTS CHẶN \[tầng A\]) \S+/gm, "$1"), ENTRIES), []);
