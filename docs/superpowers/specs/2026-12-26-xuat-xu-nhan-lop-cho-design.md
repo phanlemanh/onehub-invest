@@ -113,11 +113,11 @@ Bốn sổ có chữ bài nên không vào kho. Tệp rút gọn cũng ở ngoà
 | | không rõ | 52 thẻ | AC-8 | như trên |
 | Giờ duyệt của nhãn máy cũ | sổ có giờ | 105 thẻ, gồm 11 thẻ duyệt bù | AC-8 | đóng băng |
 | | sổ chỉ có số lô, giờ để rỗng | 459 thẻ | AC-8 | đóng băng |
-| Nháp lúc người lưu | đọc gộp có model · nháp không mang model · không nháp | chưa đếm | AC-1 | giữ nháp |
+| Nháp lúc người lưu | đọc gộp có model · nháp không mang model · không nháp | 149 · 221 · 380 thẻ, theo nháp hiện có | AC-1 | giữ nháp |
 | Trạng thái lô | chờ, chấp thuận, trả, rút | 0, chưa có lô nào | AC-2, AC-3, AC-4 | mọi chỗ đọc nhãn |
 | Va chạm | người gắn thẻ đang chờ; người chấp thuận đã gắn một thẻ của lô; hai lần chấp thuận cùng lúc; một thẻ ở hai lô; nháp đổi khi thẻ đang mở | 0 | AC-1, AC-2, AC-3 | màn gắn nhãn |
 | Đường ghi | màn Ops · nộp lô · ghi nhãn cũ · ghi thẳng DB | một đường hôm nay | AC-1, AC-2, AC-5, AC-8 | |
-| Lát hai người gắn | thẻ có hai người | chưa đếm | AC-6 | đóng băng |
+| Lát hai người gắn | thẻ có hai người | 0 trên 750 thẻ | AC-6 | đóng băng |
 | Tệp đóng băng | đời trước, đời mới | 5 tệp trong `pipeline/eval-sets`, chưa tệp nào mang xuất xứ | AC-6 | bộ chấm ghép tin |
 | Nơi chạy | máy thu; cloud | cloud trả 503 | AC-9 | |
 
@@ -132,7 +132,9 @@ Tệp đọc bảng nhãn, quét mã 26/12, 22 tệp:
 | Đọc gộp của tác tử | `the.ts`, `cham-lenh.ts` | có |
 | Script của hồ sơ đã đóng, trong `pipeline/scripts/` | `do-quy-uoc-nhom`, `tap-nhan-hai-khu-do`, `tap-nhan-hai-khu-ghi-thu`, `ghep-tin-danh-muc-cham`, `ghep-tin-truc-can-cham`, `ghep-tin-truc-can-soat-nhan` | không chạy lại; soát chữ: không tệp nào đọc bảng chờ |
 
-Hai ô «chưa đếm» sẽ đếm trên bản chép DB ở M5 khi có khe chấm, trước Cổng 1.5; số ở các ô khác đếm từ bốn sổ tạm và từ mã ngày 26/12.
+Số ở hai dòng «Nháp lúc người lưu» và «Lát hai người gắn» đếm ngày 26/12 trên bản chép DB ở M5, dữ liệu tới 16:59Z ngày 25/12; số ở các ô khác
+đếm từ bốn sổ tạm và từ mã ngày 26/12. 221 nháp không mang model gồm 110 nháp `gn` và 111 nháp `bo-doc-luat`. Chưa thẻ nào có hai người gắn, nên ca
+hai người chỉ kiểm được bằng dữ liệu thử.
 
 ### Hai câu hỏi ở Cổng Phạm vi
 
