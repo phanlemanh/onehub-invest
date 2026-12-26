@@ -5,7 +5,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { MockLanguageModelV4 } from "ai/test";
-import { getDecisionModel, getModel, GATEWAY_MODEL } from "../src/runtime/models.js";
+import { modelDanhGia, taoModelGateway } from "../src/runtime/goi-model.js";
+import { GATEWAY_MODEL } from "../src/runtime/models.js";
 import { CAU_HOI_DECISIONS, hoiBai, parseReply, stripPII, TEN_MODEL, type Nhan } from "../src/agents/nhan-bac-s03.js";
 import type { AiCallRecord } from "../src/runtime/ai-call-log.js";
 
@@ -192,11 +193,11 @@ test("chiều đỏ NB-AC-6: bản đột biến gọi model không bắt lỗi 
 });
 
 // ---------- NB-AC-7: ba backend qua lớp model có sẵn ----------
-test("NB-AC-7 getModel/getDecisionModel trả model Gateway đúng tên", () => {
-  const h = getModel("haiku") as { modelId: string; provider: string };
+test("NB-AC-7 bộ gọi trả model Gateway đúng tên", () => {
+  const h = taoModelGateway(GATEWAY_MODEL.haiku, { viec: "nhan-bac-s03", soLanGui: 2 }) as { modelId: string; provider: string };
   assert.equal(h.modelId, "anthropic/claude-haiku-5.5");
   assert.match(h.provider, /gateway/);
-  const d = getDecisionModel() as unknown as { modelId: string; provider: string };
+  const d = modelDanhGia(GATEWAY_MODEL.luna) as unknown as { modelId: string; provider: string };
   assert.equal(d.modelId, "openai/gpt-6-luna-decisions");
   assert.match(d.provider, /gateway/);
   assert.equal(TEN_MODEL.haiku, "gateway:anthropic/claude-haiku-5.5");

@@ -389,18 +389,22 @@ function chayBuoc(ma: number[], them: Record<string, string> = {}): { status: nu
   return { status: r.status, stderr: r.stderr, goi };
 }
 
-test("PL34-AC-8 bước đêm: hôm qua rồi hôm kia giờ VN, trần 20 mặc định, mã hỏng đầu tiên, bước kia vẫn chạy", () => {
+test("PL34-AC-8 bước đêm: hôm qua rồi hôm kia giờ VN, không trần riêng, mã hỏng đầu tiên, bước kia vẫn chạy", () => {
   const a = chayBuoc([0, 0]);
   assert.equal(a.status, 0, a.stderr);
   assert.equal(a.goi.length, 2, "BUOC HOM KIA BI BO");
-  assert.match(a.goi[0], /hang-ngay --ngay 2026-11-07 --tran-ngay-usd 20$/, "NGAY BUOC DEM SAI GIO VN");
-  assert.match(a.goi[1], /hang-ngay --ngay 2026-11-06 --tran-ngay-usd 20$/, "NGAY BUOC DEM SAI GIO VN");
+  assert.match(a.goi[0], /hang-ngay --ngay 2026-11-07$/, "NGAY BUOC DEM SAI GIO VN");
+  assert.match(a.goi[1], /hang-ngay --ngay 2026-11-06$/, "NGAY BUOC DEM SAI GIO VN");
   const b = chayBuoc([0, 0], { DOC_GOP_TRAN_NGAY_USD: "7" });
   assert.ok(b.goi.every((g) => g.endsWith("--tran-ngay-usd 7")));
   const c3 = chayBuoc([3, 0]);
   assert.equal(c3.status, 3);
   assert.ok(c3.stderr.includes("JOB FAIL [doc-gop-hang-ngay] bước hom-qua mã 3"), c3.stderr);
   assert.equal(c3.goi.length, 2, "BUOC HOM KIA BI BO");
+  const c7 = chayBuoc([7, 0]); // HT87: không xét được trần thì bước hôm kia chắc chắn cũng hỏng
+  assert.equal(c7.status, 7);
+  assert.equal(c7.goi.length, 1, "HOM KIA VAN CHAY");
+  assert.ok(c7.stderr.includes("JOB FAIL [doc-gop-hang-ngay] tran-khong-doc-duoc: bo buoc hom-kia"), c7.stderr);
   const d = chayBuoc([0, 1]);
   assert.equal(d.status, 1);
   assert.ok(d.stderr.includes("JOB FAIL [doc-gop-hang-ngay] bước hom-kia mã 1"), d.stderr);
