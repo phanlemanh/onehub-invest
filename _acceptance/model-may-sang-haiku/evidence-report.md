@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 083c0180fdc25e92425009b4e5e849b115f645ef
+verified_commit: c24fd963369208fa44f0cc850d30fcef80b587cd
 human_signoff: Mạnh 2026-11-23
 ---
 
@@ -209,3 +209,11 @@ Round 3: PASS — chạy lại E5, E10, E9a và các lệnh suite trên commit 8
 ### Re-pin lần 1 — 2026-12-25, do HT87 trần chung tiền model đổi tệp trong phạm vi bằng chứng; E1 chạy với ảnh giả, Mạnh đồng ý 25/12
 run_id: repin-20261225T101254Z-78504
 sha: 083c0180fdc25e92425009b4e5e849b115f645ef · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E2b (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8 (khoá làn đổi môi trường chạy eval so pin cũ), E10 (khoá làn đổi môi trường chạy eval so pin cũ), E9a (khoá làn đổi môi trường chạy eval so pin cũ), E9b (khoá làn đổi môi trường chạy eval so pin cũ), E9c (khoá làn đổi môi trường chạy eval so pin cũ), E9d (khoá làn đổi môi trường chạy eval so pin cũ)
+
+### Re-pin lần 2 — 2026-12-26, do BT21, HT101, DA80, GT17 vào main; lượt 26/12 04:20 đỏ E9d vì hết giờ; chạy trên máy thu, E1 dùng ảnh gốc và model giả
+run_id: repin-20261226T015010Z-77536
+sha: e3dc3aafb8b03ec04e9728da4973adf62a09631e · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · giữ theo phần đổi từ 083c018 (paths không giao phần đổi, không chạy lại): E2←repin-20261225T101254Z-78504, E2b←repin-20261225T101254Z-78504, E3←repin-20261225T101254Z-78504, E4←repin-20261225T101254Z-78504, E5←repin-20261225T101254Z-78504, E6←repin-20261225T101254Z-78504, E7←repin-20261225T101254Z-78504, E8←repin-20261225T101254Z-78504, E10←repin-20261225T101254Z-78504 · chạy lại theo phần đổi: E1 (lệnh mang biến shell — không biết lệnh đọc tệp nào), E9a (lệnh trùng một suite chung — suite luôn chạy), E9b (lệnh trùng một suite chung — suite luôn chạy), E9c (lệnh trùng một suite chung — suite luôn chạy), E9d (vùng bị chạm: scripts/chuan-dau-ra.test.mjs)
+
+### Re-pin lần 3 — 2026-12-26, do ca E6 của HT87 đọc DB suite của CI (pipeline/scripts/ai-calls.test.mjs); chạy trên máy thu, E1 dùng ảnh gốc và model giả
+run_id: repin-20261226T072549Z-64953
+sha: c24fd963369208fa44f0cc850d30fcef80b587cd · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · giữ theo phần đổi từ e3dc3aa (paths không giao phần đổi, không chạy lại): E2←repin-20261225T101254Z-78504, E2b←repin-20261225T101254Z-78504, E3←repin-20261225T101254Z-78504, E4←repin-20261225T101254Z-78504, E5←repin-20261225T101254Z-78504, E6←repin-20261225T101254Z-78504, E7←repin-20261225T101254Z-78504, E8←repin-20261225T101254Z-78504, E10←repin-20261225T101254Z-78504, E9d←repin-20261226T015010Z-77536 · chạy lại theo phần đổi: E1 (lệnh mang biến shell — không biết lệnh đọc tệp nào), E9a (lệnh trùng một suite chung — suite luôn chạy), E9b (lệnh trùng một suite chung — suite luôn chạy), E9c (lệnh trùng một suite chung — suite luôn chạy)
