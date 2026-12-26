@@ -16,7 +16,7 @@ evals:
     cmd: node --test scripts/lich-nguon-kho-run.test.mjs scripts/thu-so-s06-run.test.mjs
     chay_rieng: true
     paths: [scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, scripts/lich-nguon-kho-run.test.mjs, scripts/thu-so-s06-run.test.mjs]
-    expected: "exit 0; «ℹ pass 66», «ℹ fail 0», «ℹ skipped 0»: vắng thư viện in giờ, S09 và S10 vẫn đủ bước và cùng mã thoát ở lượt lành, thu hỏng, nạp hỏng; thu hỏng mà có bản mới thì không nạp; tín hiệu dừng, khoá, tham số của S06; ca «bước nạp nhận DATABASE_URL» đỏ khi tệp bọc không đặt mặc định (đã thấy đỏ trước khi sửa: bộ nạp S09 nhận chuỗi rỗng); ba tệp bọc không mang tên nguồn thật ở mã lẫn chú thích, cấy một tên thì bị bắt."
+    expected: "exit 0; «ℹ pass 67», «ℹ fail 0», «ℹ skipped 0»: vắng thư viện in giờ, S09 và S10 vẫn đủ bước và cùng mã thoát ở lượt lành, thu hỏng, nạp hỏng; thu hỏng mà có bản mới thì không nạp; bộ nạp S09 nhận cờ --may-thu, S10 thì không; bản rỗng S09 do chính bộ thu và SnapshotWriter ghi với máy chủ giả trả 400, 404, chữ không phải JSON, 503, không căn: thoát 65, một dự án có căn thì nạp; tín hiệu dừng, khoá, tham số của S06; ca «bước nạp nhận DATABASE_URL» đỏ khi tệp bọc không đặt mặc định (đã thấy đỏ trước khi sửa: bộ nạp S09 nhận chuỗi rỗng); ba tệp bọc không mang tên thật nào của S01–S06 (tên mà kho biết), cấy từng tên vào từng tệp đều bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -89,5 +89,5 @@ evals:
     cmd: bash _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh
     chay_rieng: true
     paths: [_acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh, scripts/s09-danh-ba-run.sh, scripts/s10-bang-hang-run.sh, scripts/thu-so-s06-run.sh]
-    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng đúng danh sách; danh sách thêm scripts/lib/job-step.sh thì bị bắt; ba tệp bọc không có địa chỉ http hay tên miền, bản cấy một địa chỉ thì bị bắt (hai chiều đỏ trong cùng lệnh); trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
+    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng đúng danh sách; danh sách thêm scripts/lib/job-step.sh thì bị bắt; ba tệp bọc không có địa chỉ http, tên miền hay khoá; cấy từng loại vào từng tệp đều bị bắt; trước khi gộp, còn commit mã sau sha cuối thì đỏ; sha vắng → thoát 2."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

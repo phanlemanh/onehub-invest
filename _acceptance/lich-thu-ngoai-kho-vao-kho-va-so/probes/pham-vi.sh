@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 GOC=61d2edf740480a24739a4da1a020f1e9e95bbcb0
-CUOI=3776952ddb326a3f917607ce059685a36f9f0f1c
+CUOI=5d43ab52bea68db577c6cb0ad957fb32fabb3519
 MA=(app agent collector data-api db pipeline scripts tools)
 BOC=(scripts/s09-danh-ba-run.sh scripts/s10-bang-hang-run.sh scripts/thu-so-s06-run.sh)
 MONG="app/src/lib/luot-chay-danh-muc.ts
@@ -33,7 +33,9 @@ if ! git merge-base --is-ancestor $CUOI origin/main 2>/dev/null; then
   [ -z "$MOI" ] || { echo "ZC37-AC-5 còn commit mã sau CUOI: $MOI"; exit 1; }
 fi
 # Địa chỉ DB máy thu (localhost) là chỗ duy nhất được có dạng địa chỉ; dòng rào của S06 so khuôn «^https://[» không phải địa chỉ.
-dia_chi() { grep -nE 'https?://[A-Za-z0-9]|[A-Za-z0-9-]+\.(com|vn|net|org|io)([^A-Za-z0-9.]|$)|(TOKEN|SECRET|PASSWORD|COOKIE)=[^$"]' "$@"; }
+dia_chi() { grep -nE 'https?://[A-Za-z0-9]|[A-Za-z0-9-]+\.(com|vn|net|org|io)([^A-Za-z0-9.]|$)|(TOKEN|SECRET|PASSWORD|COOKIE)="?[^$"[:space:]]' "$@"; }
 [ -z "$(dia_chi "${BOC[@]}")" ] || { echo "ZC37-AC-5 tệp bọc mang địa chỉ hay khoá:"; dia_chi "${BOC[@]}"; exit 1; }
-dia_chi <(cat "${BOC[0]}"; echo 'BASE=https://vi-du.com/x') >/dev/null || { echo "ZC37-AC-5 chiều đỏ lọt: địa chỉ cấy" >&2; exit 1; }
+for b in "${BOC[@]}"; do for cay in 'BASE=https://vi-du/x' 'MAY=goc.vi-du.com' 'X_TOKEN="abc123"' 'X_SECRET=abc'; do
+  dia_chi <(cat "$b"; echo "$cay") >/dev/null || { echo "ZC37-AC-5 chiều đỏ lọt: $cay ở $b" >&2; exit 1; }
+done; done
 echo "ZC37-AC-5 đạt: đúng $(echo "$MONG" | wc -l | tr -d ' ') tệp mã; không đổi job-step.sh, bộ nạp, tệp lịch hay migration nào; ba tệp bọc sạch địa chỉ"

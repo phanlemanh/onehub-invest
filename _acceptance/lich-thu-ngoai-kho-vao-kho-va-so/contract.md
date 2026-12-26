@@ -43,7 +43,7 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
 - AC-2: Given lịch S09 hoặc S10 chạy như launchd gọi, When bước thu ra một bản mới, Then trong chính lượt ấy bản mới vào DB bằng bộ nạp thật,
   không ai gõ lệnh, kể cả khi không ai đặt `DATABASE_URL`. Nạp hỏng thì tệp bọc thoát khác 0, DB không có bản dở, bản thu còn nguyên trên đĩa.
   Bản rỗng (S10 không có
-  item nào; S09 mọi lời gọi đều hỏng) thì không nạp, thoát 65. Không có bản mới thì không nạp gì.
+  item nào; S09 không lời gọi nào ra căn, dù nguồn trả lỗi hay trả chữ lạ) thì không nạp, thoát 65. Không có bản mới thì không nạp gì.
 - AC-3: Given khai báo của sổ, When so với tệp bọc và nạp dòng ghim do tệp bọc thật in ra, Then sổ phủ 14 trên 24 lịch; chuỗi bước của mọi mục
   bằng dãy bước đọc từ tệp bọc; trạng thái lượt khớp mã thoát: thoát 0 đủ bước ra «ok», bước hỏng ra «failed» kèm bước và mã, lượt bỏ sớm
   không có trong sổ. Ca lệch có tên ở bảng «Khi sổ không khớp mã thoát».
@@ -101,4 +101,6 @@ S09, trong cùng ngày DB có bản của ngày ấy mà không ai gõ lệnh n�
   trên Mac mini. Thay vào đó, chiều đỏ của từng phép đo nằm ngay trong lệnh của nó. Giám sát phán 26/12.
 - Áp: gộp PR, kéo checkout chính, rồi ZV đổi hai tệp (S09, S10) ở `~/.config/onehub/`; S06 không phải đổi. Không migration, không khởi động lại dịch vụ, không cài lại lịch.
 - Hai tệp ở `probes/cu/` là bản chép nguyên văn tệp bọc S09, S10 đang chạy ngày 26/12, để phép so trước sau còn chạy được sau khi ZV đổi chúng.
+- Kho chỉ có tên thật của S01 đến S06, nên bộ thử chỉ soát sáu tên ấy. Tên của S09, S10 soát bằng lượt quét chạy tay ở máy thu, danh sách tên
+  nằm ngoài kho.
 - Tệp bọc S10 gọi `pipeline/import-airbnb.mjs`, tên tệp có từ trước của bộ nạp chung; vòng này không đổi tên nó.
