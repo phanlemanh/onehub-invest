@@ -56,7 +56,7 @@ case "$argv" in
     out='['; dau=1
     for v in \${SHIM_CITIES-hanoi hcmc}; do
       [ "$dau" = "0" ] && out="$out,"
-      out="$out{\"khoa\":\"$v\",\"tham_so\":{}}"; dau=0
+      out="$out{\\"khoa\\":\\"$v\\",\\"tham_so\\":{}}"; dau=0
     done
     echo "$out]"
     exit "\${SHIM_VUNG_RC:-0}" ;;
@@ -248,7 +248,7 @@ test("BT12 tệp quyền vắng: khối QT in lý do quyen-vang, đúng một d�
     SHIM_VD_OUT: '{"code":2,"run":false,"ly_do":"quyen-vang","tuoi_giay":-1}',
   });
   assert.equal(kq.status, 1, kq.stderr);
-  assert.match(kq.stdout, /quyen-thu S06 lỗi — dừng \(fail-closed\): .*quyen-vang/);
+  assert.match(kq.stdout, /vong-doi S06 lỗi — dừng \(fail-closed\): .*quyen-vang/);
   const soDong = (kq.stdout + "\n" + kq.stderr).split("\n").filter((d) => d.includes("quyen-vang")).length;
   assert.equal(soDong, 1, `đúng một dòng chứa mã lý do — có ${soDong}`);
   assert.equal(docLog(t).filter((d) => d.startsWith("collect")).length, 0, "bộ thu không được gọi");

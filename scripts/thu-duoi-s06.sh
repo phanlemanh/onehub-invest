@@ -208,7 +208,7 @@ fi
 QT_RC=0
 QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S06)" || QT_RC=$?
 if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu đuôi S06"; exit 0; fi
-if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S06 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ vong-doi S06 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 
 # 4) cắt mốc theo trần số id (an toàn: phần cắt là id cũ nhất — đã nằm trong

@@ -17,7 +17,7 @@ LOG="$(mktemp -t smoke-daily)"
 QT_RC=0
 QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S01)" || QT_RC=$?
 if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S01"; exit 0; fi
-if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S01 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ vong-doi S01 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 # ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
 # scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Thứ tự bước, điều kiện dừng, mã

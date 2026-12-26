@@ -86,7 +86,7 @@ test("v2: vong-doi trả 2 (DB lỗi) → script THOÁT 1 rõ ràng với dòng 
     try {
       const r = chay(fx, 2);
       assert.equal(r.code, 1, `${script}: exit 1 (được ${r.code})`);
-      assert.match(r.out, /quyen-thu .* lỗi — dừng \(fail-closed\)/, `${script}: dòng lỗi`);
+      assert.match(r.out, /vong-doi .* lỗi — dừng \(fail-closed\)/, `${script}: dòng lỗi`);
     } finally { fx.cleanup(); }
   }
 });
@@ -136,7 +136,7 @@ test("v2: vong-doi trả 0 → script VƯỢT cổng sang bước kế (không c
       } else {
         assert.match(r.out, /\[vá-test\] đã qua cổng/, `${script}: script đi tiếp sau cổng`);
       }
-      assert.ok(!/quyen-thu .* lỗi/.test(r.out), `${script}: không dừng ở cổng`);
+      assert.ok(!/vong-doi .* lỗi/.test(r.out), `${script}: không dừng ở cổng`);
     } finally { fx.cleanup(); }
   }
 });

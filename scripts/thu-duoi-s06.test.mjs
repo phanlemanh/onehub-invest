@@ -58,7 +58,7 @@ case "$argv" in
     out='['; dau=1
     for v in \${SHIM_CITIES-hanoi hcmc}; do
       [ "$dau" = "0" ] && out="$out,"
-      out="$out{\"khoa\":\"$v\",\"tham_so\":{}}"; dau=0
+      out="$out{\\"khoa\\":\\"$v\\",\\"tham_so\\":{}}"; dau=0
     done
     echo "$out]"
     exit "\${SHIM_VUNG_RC:-0}" ;;
