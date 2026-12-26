@@ -414,6 +414,17 @@ test("C2-AC-5 tệp đếm lần thử", async () => {
   p.kill("SIGKILL"); process.kill(Number(giet.goi()[0][1]), "SIGKILL");
   assert.equal(JSON.parse(readFileSync(tepLan(giet.t), "utf8"))[TEN_DB()].lan, 1, "lần bị giết vẫn được đếm");
 });
+for (const ma of ["S02", "S09"]) test(`C2-AC-5 ${ma} đang trong danh sách đã biết mà mất số cả ngày thì báo cáo sáng đỏ`, async () => {
+  const that = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8")).da_biet, nhan = `${TEN_KIEM}:${ma}`;
+  const du = await theGioiC2(); await ghiNgay(du, "2026-12-24", MA);
+  const lech = await theGioiC2(); await ghiNgay(lech, "2026-12-24", MA, { [ma]: { freshness: "lech" } });
+  const mat = await theGioiC2(); await ghiNgay(mat, "2026-12-24", MA.filter((m) => m !== ma));
+  const [d, l, m] = [await baoCao(du, SANG_SAU, that), await baoCao(lech, SANG_SAU, that), await baoCao(mat, SANG_SAU, that)];
+  assert.deepEqual([d.chuan, l.chuan, m.chuan], [[], [], [`${nhan} (không có số)`]]);
+  assert.deepEqual([l.q1 - d.q1, m.q1 - d.q1], [0, 1]);
+  assert.ok(l.daBiet.some((x) => x.includes(nhan)), "đo được mà lệch thì vẫn ở mục đã biết");
+  assert.ok(!m.daBiet.some((x) => x.includes(nhan)), "mất số thì không nằm ở mục đã biết");
+});
 test("C2-AC-5 chiều đỏ: coi thoát 2 như thoát 1", async () => {
   const w = await theGioiC2(), g = giaLenh(cay(["moi-dem.mjs", "code !== 0 && code !== 1", "code === null"]), 2);
   assert.equal(nhip(w, g.t, vn("24", "11:00")).ma, 0);

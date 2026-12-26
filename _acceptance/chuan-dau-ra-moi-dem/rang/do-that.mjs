@@ -34,7 +34,7 @@ const goCua = (j, code) => j.sources.find((s) => s.code === code).cells;
 const DA_KY = execFileSync("git", ["show", "1f98ef2bb:scripts/chuan-dau-ra/xet.mjs"], { encoding: "utf8" });
 const PHUT_IM = Number(/CANH_IM_PHUT = (\d+);/.exec(DA_KY)[1]), KHUON_TRAN = Number(/bản lệch khuôn, mức (\d+) /.exec(DA_KY)[1]);
 const AN_HAN = 12; // giờ ân hạn cộng vào nhịp của mã hai ngưỡng (HT48, docs của migration 140)
-const BANG_NAP = { S01: null, S06: "stg_chotot_ads", S08: "stg_s08_inventory", S09: "stg_s09_danh_ba", S10: "stg_s10_stock" };
+const BANG_NAP = { S01: null, S06: "stg_chotot_ads", S08: "stg_s08_inventory", S10: "stg_s10_stock" };
 let SO_NGUON = null; const nho = new Map();
 const motLan = (k, f) => { if (!nho.has(k)) nho.set(k, f()); return nho.get(k); };
 const soNguon = async (code) => (SO_NGUON ??= (await c.query("SELECT code, source_ids, cadence_hours, slo_hours FROM source_registry WHERE status = 'active'")).rows).find((r) => r.code === code);
@@ -46,6 +46,8 @@ async function tuoi(code) {
   if (code === "S02") return (await c.query(`SELECT country_code tp, ${GIO("max(captured_at)")} moi, ${GIO("min(captured_at)")} cu FROM airdna_markets GROUP BY 1`, [moc])).rows;
   const tu = code === "S03"
     ? "s.snapshot_id IN (SELECT p.snapshot_id FROM stg_zalo_posts p WHERE p.agent_id = ANY($2)) OR s.source = ANY($2)"
+    // sổ để trống source_ids của S09: bản thu nào có dòng ở hai bảng nạp của nó là của nó
+    : code === "S09" ? "$2::text[] IS NOT NULL AND s.snapshot_id IN (SELECT snapshot_id FROM stg_s09_item UNION SELECT snapshot_id FROM stg_s09_danh_ba)"
     : BANG_NAP[code] === undefined ? null : `s.source = ANY($2)${BANG_NAP[code] ? ` AND s.snapshot_id IN (SELECT snapshot_id FROM ${BANG_NAP[code]})` : ""}`;
   if (!tu) return null;
   return (await c.query(`SELECT regexp_replace(s.city, '^vn-(.)', '\\1') tp, ${GIO("max(s.collected_at)")} moi FROM airbnb_snapshots s WHERE ${tu} GROUP BY 1`, [moc, s.source_ids])).rows;
