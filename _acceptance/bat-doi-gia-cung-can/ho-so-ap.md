@@ -12,7 +12,7 @@ Sau khi lùi, hai công tắc tắt, bốn cột của 176 còn nguyên.
 | Điều kiện | Ai lo |
 |---|---|
 | Mạnh ký Cổng Bằng chứng GT17 (phủ 176 và cả hai công tắc) | Mạnh |
-| Mạnh cho phép **đích danh** cho tối 26/12, đủ ba lời: ngưỡng Căn giá tốt ở mục 4; tạm dừng lượt đẩy cloud từ 21:30, nhiều nhất 150 phút; phiên áp chạy `docker exec` và ghi vào DB `oneinvest` trên Mac mini. Thiếu một lời thì không áp. Lời cho 24/12 và 25/12 đã hết hiệu lực. **CHƯA CÓ** | Mạnh |
+| Mạnh cho phép **đích danh** cho tối 26/12, đủ ba lời: ngưỡng Căn giá tốt ở mục 4; tạm dừng lượt đẩy cloud từ 21:30, nhiều nhất 150 phút; phiên áp chạy `docker exec` và ghi vào DB `oneinvest` trên Mac mini. Thiếu một lời thì không áp. Lời cho 24/12 và 25/12 đã hết hiệu lực. **ĐÃ CÓ, 07:00:33 ngày 26/12 giờ VN**, nguyên văn «Cho phép cả ba»; chỉ cho tối 26/12 | Mạnh |
 | Khoá máy thu mang tên `ap-bat-doi-gia-cung-can` | giám sát |
 | PR đã gộp, checkout chính đã kéo `main`, `pipeline/` không sửa dở | phiên áp |
 | HT89 đã xong: thước của GT5 gom tin hai tầng chạy được trọn và xanh. Chưa xong thì không bật chặng nào | giám sát |
@@ -172,7 +172,7 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 
 - Dòng `BATBIEN` phải bằng 0. Khác 0: lùi chặng vừa áp, báo Mạnh, không sửa tay cho khớp.
 - Dòng `SO` so với số mong đợi tính theo mục 5. Lệch quá 2%: dừng, không sang chặng kế, báo.
-- **Riêng `can_gia_tot_s03`: ngưỡng 3%, số mong đợi tính bằng hệ số trung bình** (mục 5). Chờ lời Mạnh; chưa có lời thì vẫn là 2% và không áp.
+- **Riêng `can_gia_tot_s03`: ngưỡng 3%, số mong đợi tính bằng hệ số trung bình** (mục 5). Mạnh cho phép 07:00 ngày 26/12, «Cho phép cả ba».
 
 **Sau chặng hai**, đếm thêm bằng bộ đo độc lập trên một bản chép của DB vừa áp:
 
@@ -207,7 +207,7 @@ riêng số cổng Invest của cột ấy lấy sau khi lùi cả hai chặng, 
 |---|---|---|---|
 | tin S03 sống | 1,2582 | 1,2440 | 2% |
 | tin từ hai bài trở lên | 1,2169 | 1,2041 | 2% |
-| tin bán S03 trên Căn giá tốt | **1,0556** (trung bình sáu lần đo) | **1,0395** (trung bình năm lần đo) | **3%**, chờ lời Mạnh |
+| tin bán S03 trên Căn giá tốt | **1,0556** (trung bình sáu lần đo) | **1,0395** (trung bình năm lần đo) | **3%** (Mạnh cho phép 26/12) |
 | tin S03 thấy được trên cổng Invest | không đo ở chặng một | tin sống sau chặng hai × 0,2763 | 2% |
 
 ### Vì sao 25/12 vượt ngưỡng, và vì sao 3%
