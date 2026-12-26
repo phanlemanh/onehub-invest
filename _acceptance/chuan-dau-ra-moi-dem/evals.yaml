@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: chuan-dau-ra-moi-dem
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 # Lệnh riêng của hồ sơ ở rang/ (luật LENH-HO-SO). E1–E9: DB dùng một lần bằng db/db-thu.sh --chay-trong, kho bản thu tạm; E11: DB chép của riêng lượt;
 # các phép ấy khai chay_rieng nên chấm ở khe M5. E10 không chạm DB. E12 buộc Mac mini, dưới khoá s4: kho bản thu và sổ thật chỉ có ở đó, chỉ đọc.
 evals:
