@@ -779,11 +779,18 @@ không thành tin rao một căn, không tính vào «Đọc được»).
 _Avoid_: pipeline (trùng «Pipeline đầu tư»), funnel, phễu Kev
 
 **Cuộc gọi AI**: Một lượt agent runtime gọi model AI (judge, enrich…) — sổ ghi việc, model, token vào/ra, độ trễ, thành
-công hay lỗi; chi phí = token × đơn giá của model (model chạy local giá 0, model chưa có giá thì «chưa có giá»). Trang
+công hay lỗi; chi phí (USD) = token × đơn giá của model, tính từng lời (model chạy local giá 0, model chưa có giá thì «chưa có giá»). Trang
 `/ops/ai-calls` (PL29) tổng hợp theo ngày × việc × model, 30 ngày.
 - Code: `ai_calls`, `ai_model_prices`, `AiCallGroup` (getAiCalls, readAiCalls) · RESO: —
 - Slug URL: `ai-calls`
 _Avoid_: log AI, LLM usage, chi phí model (chưa nói đơn vị)
+
+**Trần chi model**: Số USD tối đa mọi việc dùng model được tiêu trong một ngày và một tháng, giờ Việt Nam (20 và 500, Mạnh chốt
+23/12, HT87). Lời gọi nào làm tổng vượt trần thì không gửi. Trang **Cuộc gọi AI** hiện «Hôm nay … / 20 USD» và «Tháng này … / 500 USD»;
+số đã chi gồm cả phần đang giữ chỗ cho lời chưa trả lời.
+- Code: `ai_spend`, `tran-chung` (goiCoTran, docTranChung), `AiSpend` · RESO: —
+- Slug URL: —
+_Avoid_: hạn mức AI, ngân sách token, trần lượt (là trần riêng của một lượt chạy)
 
 **Gắn nhãn**: Việc người đọc chữ gốc của một tin rao trong một lát và ghi giá trị đúng cho 24 ô theo nhóm (ý định tin, loại
 tin, loại hình, dự án, toà, giá, diện tích, phòng, mô tả căn…). Từ 06/11 (Mạnh chốt) gắn theo cách «máy nháp, người feedback»:
