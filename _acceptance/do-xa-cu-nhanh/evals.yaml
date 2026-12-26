@@ -40,7 +40,7 @@ evals:
     long_running: 45
     cmd: bash _acceptance/do-xa-cu-nhanh/probes/may-thu.sh
     paths: [pipeline/lib/dvhc.mjs, _acceptance/do-xa-cu-nhanh/probes/may-thu.*, _acceptance/do-xa-cu-nhanh/probes/*-ham.mjs, _acceptance/do-xa-cu-nhanh/probes/ham-*.mjs]
-    expected: "Dòng [2] so: đối chứng cũ và cũ khác 0 tin, 0 bài; cũ và mới khác 0 tin, 0 bài ở cả hai cặp. Chiều đỏ: một lượt mà hàm trả một xã cho đúng một bài thật đang không có xã và đang thành tin, thì phép so phải ra khác lớn hơn 0; phép so không thấy thì đỏ."
+    expected: "Dòng [2] so: đối chứng cũ và cũ khác 0 tin, 0 bài; cũ và mới khác 0 tin, 0 bài ở cả hai cặp. Chiều đỏ: một lượt mà hàm trả một xã cho đúng một bài thật đang không có xã và đang thành tin, thì phép so tin phải ra khác lớn hơn 0; rút một phát biểu trường thì phép so phát biểu phải thấy đúng 1 bài khác; phép so không thấy thì đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -95,12 +95,12 @@ evals:
     long_running: 45
     cmd: bash _acceptance/do-xa-cu-nhanh/probes/may-thu.sh sau-gop
     paths: [pipeline/lib/dvhc.mjs, _acceptance/do-xa-cu-nhanh/probes/**]
-    expected: "Chạy đúng lệnh kiểm sau của ap.md trên bản chép. Năm ca: chưa có lượt dựng tin nào sau lúc chụp, thoát 2; lượt dựng tin sau lúc chụp bị lỗi, thoát 2; dựng tin lại không bài mới, 0 tin đổi, thoát 0; một tin đổi khu vực vì hàm mới trả sai, thoát 1 gọi mã tin; một tin đổi khu vực vì thẻ nhóm đổi, in 1 tin đổi do việc khác, thoát 0. Lệnh không ghi gì vào DB."
+    expected: "Chạy đúng lệnh kiểm sau của ap.md trên bản chép. Bốn ca chưa đo được, mỗi ca thoát 2 kèm đúng câu của nó: ảnh chụp lấy sau khi mã mới về máy; chỉ có lượt dựng tin chạy trước lúc mã mới về; lượt sau lúc ấy bị lỗi; checkout còn mã cũ. Chụp đè lên ảnh cũ: thoát 2, ảnh cũ còn nguyên. Dựng tin lại không bài mới: 0 tin đổi, thoát 0. Bốn ca hàm mới trả sai, mỗi ca thoát 1 gọi mã tin: một bài đã có trong ảnh chụp; một bài mới tự thành tin; một bài đã rời tin; một bài mới vào tin cũ làm đổi khu vực cả tin. Tin đổi khu vực vì nhóm đổi thị trường khai: in số tin đổi do việc khác từ 1, thoát 0. Dòng nhật ký do bộ ghi thật của bộ nạp in ra. Lệnh không ghi gì vào DB."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-7
     executor: script
     cmd: bash _acceptance/do-xa-cu-nhanh/probes/tai-lieu.sh
     paths: [_acceptance/do-xa-cu-nhanh/ap.md, _acceptance/do-xa-cu-nhanh/probes/tai-lieu.*, _acceptance/do-xa-cu-nhanh/discovery/chay-thu-2512.txt]
-    expected: "ap.md đủ năm mục, câu «gộp là áp», câu chờ GT17, mức dừng; số chạy thử khớp nhật ký của E5; thiếu mục nào thì đỏ gọi tên mục ấy."
+    expected: "ap.md đủ năm mục, câu «gộp là áp», câu chờ GT17 bật đổi giá cùng căn, mức dừng; số chạy thử khớp đầu ra gốc của lượt chạy thử; bỏ một mục, một câu hay đổi một số thì đỏ gọi đúng tên chỗ ấy."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
