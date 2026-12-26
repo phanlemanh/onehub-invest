@@ -41,11 +41,14 @@ test("ingest: sai key → 401; keys rỗng → 401 mọi request (fail closed)",
   assert.equal(closed.ingest(BODY, null).status, 401);
 });
 
-test("ingest: thiếu text/ts hoặc messages rỗng → 400, không ghi gì", async () => {
+test("ingest: thiếu text/ts → 400; messages rỗng là beat ZC7 → 202 (không buffer)", async () => {
   const root = fresh();
   const s = await createAgentServer({ snapshotRoot: root, city: "hanoi", keys: ["k1"] });
   assert.equal(s.ingest({ agent_id: "a", group: "g", messages: [{ text: "thiếu ts" }] }, "Bearer k1").status, 400);
-  assert.equal(s.ingest({ agent_id: "a", group: "g", messages: [] }, "Bearer k1").status, 400);
+  // ZC7 (claudedp-1712-6): lô rỗng là beat lượt-rỗng → 202 kể cả agent_id lạ
+  // (server chấp nhận nhưng KHÔNG ghi tín hiệu — nguồn lạ không thuộc theo dõi)
+  assert.equal(s.ingest({ agent_id: "openclaw-hook", group: "g", messages: [] }, "Bearer k1").status, 202);
+  assert.equal(s.ingest({ agent_id: "a", group: "g", messages: [] }, "Bearer k1").status, 202);
   assert.equal(s.ingest({ agent_id: "a", group: "g" }, "Bearer k1").status, 400);
   assert.equal(s.ingest("not an object", "Bearer k1").status, 400);
   assert.equal(existsSync(root), false); // chưa flush → chưa ghi gì xuống đĩa

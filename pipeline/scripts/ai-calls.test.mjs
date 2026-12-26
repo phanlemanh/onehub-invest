@@ -6,6 +6,7 @@ import { createRequire } from "node:module";
 import { after, before, test } from "node:test";
 
 import { readAiCalls, tongHopDong } from "../lib/ai-calls.mjs";
+import { lyDoTuChoi } from "../lib/db-thu-chot.mjs";
 
 const pg = createRequire(new URL("../../app/package.json", import.meta.url))("pg");
 const LD = `ht87_ai_calls_${process.pid}`;
@@ -21,10 +22,12 @@ const LOI = [
   l(100, "h", 100_000, 1_000), l(200, "h", 100_001, 1_000), l(300, "h", null, null, false),
   l(1, "thuong", 250_000, 40), l(1, "la", 500, 50),
 ];
+// Job pipeline của CI không đặt DATABASE_URL mà dựng sẵn một DB suite ở LUOC_DO_DATABASE_URL (như tin-anh-luoc-do.test.mjs).
+const DB = process.env.DATABASE_URL || process.env.LUOC_DO_DATABASE_URL;
 let c;
 before(async () => {
-  assert.match(new URL(process.env.DATABASE_URL ?? "").pathname, /^\/oneinvest_suite_/, "chạy qua db/db-thu.sh --chay");
-  c = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  assert.equal(lyDoTuChoi(DB), null, "chạy qua db/db-thu.sh oneinvest_suite_<bộ> --chay");
+  c = new pg.Client({ connectionString: DB });
   await c.connect();
   await c.query(`CREATE SCHEMA ${LD}; SET search_path = ${LD}`);
   for (const m of ["052_ai_calls", "183_tran_chung_tien_model"]) await c.query(readFileSync(new URL(`../../db/migrations/${m}.sql`, import.meta.url), "utf8"));
