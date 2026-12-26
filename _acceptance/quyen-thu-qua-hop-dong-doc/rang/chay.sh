@@ -12,7 +12,9 @@ case "$E" in
   E2) bash db/db-thu.sh oneinvest_suite_bt12_e2 --chay node "$R/do-ban-chep.mjs" ;;
   E3) trong node "$R/chay-ca.mjs" pipeline/scripts/quyen-thu.test.mjs QT2- 6 ;;
   E4) trong node "$R/chay-ca.mjs" pipeline/scripts/quyen-thu.test.mjs QT3- 4 pipeline/scripts/so-lenh.itest.mjs SL-AC-6 2 pipeline/scripts/so-lenh.itest.mjs SL-AC-10 1 ;;
-  E5|E6|E7|E8|E9|E10|E11) node "$R/ban-thu/chay-hai-phia.mjs" "$E" ;;
+  E5|E6|E7|E8|E9) trong node "$R/ban-thu/chay-hai-phia.mjs" "$E" ;;
+  E10) node "$R/ban-thu/soat-tinh.mjs" ;;
+  E11) trong node "$R/ban-thu/ca-cu.mjs" ;;
   *) echo "dùng: chay.sh <E1..E11>" >&2; exit 2 ;;
 esac
 echo "$E đạt"
