@@ -17,6 +17,8 @@ export const airbnbDiscovery: Collector = {
   id: "airbnb-discovery",
   description:
     "Airbnb search-paging discovery (airbnb.com.vn public, system Chrome headful, cursor pagination)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S01",
   requestsPerSecond: 0.5, // ~1 request / 2s — kỷ luật với nguồn
   async collect(ctx) {
     const { city, rateLimit, log, checkpoint } = ctx;

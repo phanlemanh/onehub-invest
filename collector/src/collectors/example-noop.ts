@@ -4,6 +4,8 @@ import type { Collector, RawItem } from "../core/types.js";
 export const exampleCollector: Collector = {
   id: "example",
   description: "No-op collector sinh 3 items syntetic để smoke-test pipeline",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: null,
   requestsPerSecond: 2,
   async collect(ctx) {
     ctx.log("collecting synthetic items…");

@@ -36,6 +36,7 @@ import { spawn, execFile } from "node:child_process";
 import { homedir } from "node:os";
 import pg from "pg";
 import { importDir } from "./import-chotot.mjs";
+import { hoiQuyen, dongBoQua } from "./lib/hoi-quyen.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 let _tatChrome = null; // 0211-14 (3a): handler tín hiệu gọi được — Chrome không ở lại khi Ctrl-C
@@ -531,6 +532,22 @@ export async function main(cong = CONG_THAT) {
     console.error("❌ lượt thu thật chỉ chạy qua wrapper scripts/thu-so-s06-run.sh (thiếu S06_TU_WRAPPER=1) — không mở trình duyệt, không gọi nguồn");
     cong.thoat(1);
   }
+
+  // BT12 nấc 1 (claudedp-2612-4): cổng NGUỒN qua NGƯỜI ĐỌC tệp quyền — trước mọi
+  // việc khác của lượt; không được thu → 0 lời gọi, thoát 0, một dòng mã + lý do;
+  // không đọc được quyền → thoát ≠0 (fail-closed). DB vẫn dùng sau cổng cho danh
+  // sách tin cần lấy số (BT13b dời sau).
+  const q = hoiQuyen("S06");
+  if (q.code !== 0) {
+    if (q.code === 3) {
+      console.log(dongBoQua("S06", q.json));
+      return;
+    }
+    console.error(`S06 quyen-thu lỗi — dừng (fail-closed): ${q.ly_do}`);
+    cong.thoat(1);
+    return;
+  }
+
   // 0312-19: ngưỡng lỗi chặn liên tiếp — ngoài khoảng thì ném (main.catch → thoát 1), lượt không chạy
   const NGUONG = nguongCaptcha();
   if (!WEB_BASE) {
@@ -544,9 +561,21 @@ export async function main(cong = CONG_THAT) {
   // 0512-10: nói rõ lượt này đọc state và ghi bản thu ở đâu — không còn ai phải đoán theo checkout
   console.log(`[thu-so-s06] state: ${STATE_DIR} · bản thu: ${SNAP_ROOT}`);
   const client = new cong.pg.Client({ connectionString: DB_URL });
-  await client.connect();
-  const state = await docState();
-  let viec = await docViec(client, state);
+  // BT12 nấc 1: qua cổng quyền rồi mà đọc hỏng DB (nối, state, danh sách việc) →
+  // nói rõ việc bỏ là vì không đọc được «danh sách việc», thoát khác 0 (điểm 4 —
+  // soát lần 1: client.connect() cũng phải nằm trong khối bắt lỗi).
+  let state;
+  let viec;
+  try {
+    await client.connect();
+    state = await docState();
+    viec = await docViec(client, state);
+  } catch (e) {
+    console.error(`S06 thu số bỏ lượt: không đọc được danh sách việc trong DB (${e instanceof Error ? e.message : e})`);
+    await client.end().catch(() => {});
+    cong.thoat(1);
+    return;
+  }
   if (LIMIT > 0) viec = viec.slice(0, LIMIT);
   console.log(`việc cần thu: ${viec.length} (đã có state: ${Object.keys(state.da_thu).length})`);
   if (MINUTES <= 0) {

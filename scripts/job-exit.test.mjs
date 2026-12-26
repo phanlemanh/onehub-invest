@@ -28,8 +28,10 @@ const NODE_SHIM = `#!/bin/bash
 step=""
 for a in "$@"; do case "$a" in *.mjs|*.js) step="$(basename "$a")"; step="\${step%.*}"; full="$a"; break;; esac; done
 [ -z "$step" ] && step=node
-# TV2b vòng 3: chotot-daily đọc vùng S06 từ DB bằng node -e (không có tệp .mjs) — nhãn riêng, trả một vùng
+# BT12 nấc 1 (claudedp-2612-4): cổng quyền giờ qua quyen-thu.mjs — nhãn giữ nguyên tên cũ
+# để phần khẳng định không đổi; lời node -e đọc tuổi của cổng không tính là một bước.
 case "$step:$*" in node:*source_groups*) step=doc-vung-s06;; esac
+[ "$step" = quyen-thu ] && step=vong-doi
 echo "$step" >> "$CALLS"
 code=""
 IFS=',' read -ra items <<< "\${FAIL_STEPS:-}"
@@ -140,7 +142,8 @@ const JOBS = {
       // mốc đúng khuôn TS_RE của tệp bọc (có gạch ngang) — khuôn cũ không gạch bị bỏ qua, import-airbnb không được gọi
       dirs: ["collector/snapshots/hanoi/hanoi__zalo-agent__2026-10-23T000000", "pipeline/logs"],
     },
-    seq: ["apify-facebook-collector", "import-airbnb", "transform-fb", "refresh-bait-gap", "xep-hang-gia"],
+    // BT12 nấc 1: bọc apify-facebook-daily hỏi quyền đầu lượt — bước vong-doi (quyen-thu) trước collector
+    seq: ["vong-doi", "apify-facebook-collector", "import-airbnb", "transform-fb", "refresh-bait-gap", "xep-hang-gia"],
   },
   "airdna-daily": {
     script: "scripts/airdna-daily.sh",

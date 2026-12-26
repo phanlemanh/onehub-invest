@@ -234,6 +234,8 @@ export const s16ThuocTinh: Collector = {
   id: "s16-thuoc-tinh",
   schemaVersion: 14, // kind mngt-can-chi-tiet thuộc DC v14 (bộ nạp chi-tiet đòi)
   description: "S16 — lấp thuộc tính căn + giữ độ tươi (ego phiên đăng nhập)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S16",
   requestsPerSecond: 1 / 2.5,
   async collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: import("../core/types.js").CoverageReport }> {
     const thuMuc = THU_MUC();

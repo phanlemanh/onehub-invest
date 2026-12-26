@@ -16,6 +16,16 @@ export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:54
 AGENT_KEY=$(cat $HOME/.openclaw/credentials/oneinvest-agent.key 2>/dev/null | tr -d '
 ')
 export AGENT_API_KEYS="$AGENT_KEY"
+
+# BT12 nấc 1 (claudedp-2612-4): cổng quyền thu qua tệp — NGƯỜI ĐỌC
+# collector/contract/quyen-thu.mjs, hỏi đầu lượt trước khi gọi bộ thu.
+# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; không đọc được
+# quyền (exit 2) → dừng fail-closed; đường mã 42 giữ nguyên như dưới.
+QT_RC=0
+QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S05)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S05"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S05 lỗi — dừng (fail-closed)"; exit 1; fi
+
 # 2510-31(5): bước thu in dòng ghim chuẩn qua job-step.sh (nạp sớm — bước thu
 # nằm TRƯỚC phần source ở dưới).
 . "$ROOT/scripts/lib/job-step.sh"

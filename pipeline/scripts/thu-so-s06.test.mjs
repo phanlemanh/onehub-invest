@@ -11,6 +11,14 @@ process.env.S06_WEB_BASE = "https://gia-thu-so.invalid";
 // hỏng thì test đỏ ngay, chứ không rơi về DB chung :5433 như mặc định của bộ thu. Ca có DB thật nằm ở tệp khác,
 // chỉ chạy trong npm test của pipeline trên DB riêng của lượt.
 process.env.DATABASE_URL = "postgres://127.0.0.1:1/gia";
+// BT12 nấc 1 (claudedp-2612-4): phát quyền TRƯỚC khi nạp module — main() hỏi cổng
+// quyền qua người đọc (lib/hoi-quyen.mjs) ngay sau rào wrapper; tệp trong tmp,
+// không đụng tệp quyền thật ở thư mục nhà.
+process.env.QUYEN_THU_TEP = join(GOC_TEST, "quyen-thu.json");
+writeFileSync(process.env.QUYEN_THU_TEP, JSON.stringify({
+  schemaVersion: 1, phat_luc: new Date().toISOString(),
+  nguon: { S06: { chay: true, ly_do: "", don_vi: [] } },
+}));
 after(() => rmSync(GOC_TEST, { recursive: true, force: true }));
 const boThu = await import("../thu-so-s06.mjs");
 const { buocChanLienTiep, canDungNgay, chayNhieuLuong, chonBinary, chonTinChuaHetHan, duongProfile, KHONG_MO, laChromeBoThuCuaLenh, laySoTrang, maThoatLuot, nguongCaptcha, soTrinhDuyetCdp, truyViec, tuoiTinToiDa } = boThu;
@@ -138,6 +146,7 @@ test("0112-7 MỞ LẠI soTrinhDuyetCdp-đỏ: bản luôn khớp → Chrome th�
       goc
         .replace(moc, "  return { khop: true, lyDo: null, duong: a };")
         .replace('"./import-chotot.mjs"', importThat)
+        .replace('"./lib/hoi-quyen.mjs"', JSON.stringify(pathToFileURL(join(dirname(MA_NGUON.pathname), "lib/hoi-quyen.mjs")).href))
         .replace('from "pg"', `from ${JSON.stringify(import.meta.resolve("pg"))}`),
     );
     const mo = await import(ban);
@@ -203,6 +212,7 @@ async function banChep0319(doi, chay) {
       ban,
       moi
         .replace('"./import-chotot.mjs"', JSON.stringify(pathToFileURL(join(dirname(MA_NGUON.pathname), "import-chotot.mjs")).href))
+        .replace('"./lib/hoi-quyen.mjs"', JSON.stringify(pathToFileURL(join(dirname(MA_NGUON.pathname), "lib/hoi-quyen.mjs")).href))
         .replace('from "pg"', `from ${JSON.stringify(import.meta.resolve("pg"))}`),
     );
     return await chay(await import(ban), ban);

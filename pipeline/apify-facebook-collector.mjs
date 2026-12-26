@@ -12,28 +12,16 @@
 //   node apify-facebook-collector.mjs           — chạy 1 lần (test)
 //   node apify-facebook-collector.mjs --poll    — poll kết quả run đang chạy
 //
-// Danh sách nhóm ĐỌC TỪ DB (source_groups, quản trị qua /ops/sources admin)
-// — thêm/xoá nhóm không cần sửa code. Fallback danh sách cũ nếu DB không lên.
+// BT12 nấc 1 (claudedp-2612-4): danh sách nhóm ĐỌC TỪ TỆP QUYỀN qua người đọc
+// (--don-vi-chay) — không còn đọc source_groups/source_registry (AC-9).
 import { realpathSync } from "node:fs";
-// 2610-13 (TV2b): luật chạy nguồn × đơn vị — DUY NHẤT qua đây
-import { docTrangThai, isRunnable } from "./lib/vong-doi.mjs";
+import { hoiQuyen, hoiQuyenDonViChay, dongBoQua } from "./lib/hoi-quyen.mjs";
 import { fileURLToPath } from "node:url";
 
 
 
-// 2610-13 (TV2b): NHÓM chỉ từ DB qua luật vong-doi (source_groups.status là
-// nguồn sự thật từ 047) — KHÔNG còn FALLBACK_GROUPS: DB lỗi → thoát ≠0
-// (fail-closed), không còn nhóm active → 0 lượt (không thu mò).
-async function loadGroups(client) {
-  const src = (await client.query(`SELECT code, status FROM source_registry WHERE code = 'S05'`)).rows[0] ?? null;
-  const { rows } = await client.query(
-    `SELECT group_key, status FROM source_groups WHERE source_code = 'S05' ORDER BY id`,
-  );
-  return rows
-    .map((r) => ({ key: r.group_key, ...isRunnable(src, { status: r.status }) }))
-    .filter((r) => r.run)
-    .map((r) => r.key);
-}
+// BT12 nấc 1 (claudedp-2612-4): nhóm S05 lấy qua --don-vi-chay của người đọc
+// tệp quyền (xem hoiQuyenDonViChay ở cổng main) — không còn đọc source_groups (AC-9).
 
 const APIFY_API = process.env.APIFY_API ?? "https://api.apify.com/v2"; // 2610-13: env cho test nhà cung cấp giả
 const COLLECTOR_URL = process.env.COLLECTOR_URL ?? "http://localhost:9210";
@@ -215,42 +203,43 @@ async function pushToCollector(posts) {
 
 // ─── Main ───
 async function main() {
-  // 2610-13 (TV2b): cổng DUY NHẤT qua pipeline/lib/vong-doi — trước khi đọc
-  // creds/gọi Apify. Từ chối → 0 lời gọi, thoát 0, một dòng mã + lý do.
-  // DB lỗi → thoát ≠0 (fail-closed — hết fail-open của 2510-4 theo TV2b).
-  const pg = (await import("pg")).default;
-  const dbc = new pg.Client({
-    connectionString:
-      process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest",
-  });
-  let GROUPS;
-  try {
-    await dbc.connect();
-    const kq = await docTrangThai(dbc, "S05");
-    if (!kq.run) {
-      console.log(`S05 ${kq.ly_do} — bỏ qua thu`);
-      await dbc.end();
+  // BT12 nấc 1 (claudedp-2612-4): cổng + nhóm S05 qua NGƯỜI ĐỌC tệp quyền
+  // (--don-vi-chay) — không mở DB để hỏi quyền, không đọc source_groups để
+  // quyết thu (AC-9). Từ chối → 0 lời gọi, thoát 0, một dòng mã + lý do;
+  // không đọc được quyền → thoát ≠0 (fail-closed).
+  const q = hoiQuyen("S05");
+  if (q.code !== 0) {
+    if (q.code === 3) {
+      console.log(dongBoQua("S05", q.json));
       // 2112-15 mở lại lần 3: mã 42 CHỈ cho lời gọi đặt S05_MA_TAM_DUNG=1
       // (script lịch hỏi ý định tạm dừng để dừng sớm trước khoá nạp chung) —
       // mọi nơi gọi khác (test cong-tac-that đã ký, gọi tay) thoát 0 như cũ.
-      // Lỗi đọc trạng thái (catch dưới) vẫn thoát 1 — KHÔNG coi là tạm dừng.
       if (process.env.S05_MA_TAM_DUNG === "1") {
         process.exit(42);
       }
       return;
     }
-    GROUPS = await loadGroups(dbc);
-    await dbc.end();
-  } catch (e) {
-    console.error(`S05 vong-doi lỗi — dừng (fail-closed): ${e.message}`);
+    console.error(`S05 quyen-thu lỗi — dừng (fail-closed): ${q.ly_do}`);
     process.exit(1);
   }
+  const liet = hoiQuyenDonViChay("S05");
+  // điểm 8 (soát lần 1): liệt đơn vị hỏng MÃ 2 (không đọc được quyền) phải thoát 1
+  // — không được nuốt thành «không còn nhóm»; 0 nhóm hợp lệ mới thoát 0.
+  if (liet.code === 2) {
+    console.error(`S05 quyen-thu lỗi — dừng (fail-closed): ${liet.ly_do || "không đọc được quyền"}`);
+    process.exit(1);
+  }
+  if (!liet.ds || liet.ds.length === 0) {
+    console.log("S05 khong-con-nhom-active — bỏ qua thu (0 nhóm được thu)");
+    return;
+  }
+  const GROUPS = liet.ds.map((d) => d.khoa);
   if (GROUPS.length === 0) {
     console.log("S05 khong-con-nhom-active — bỏ qua thu (0 nhóm active)");
     return;
   }
   const { token } = await creds();
-  console.log(`nhóm thu (vong-doi active): ${GROUPS.length}`);
+  console.log(`nhóm thu (quyen-thu): ${GROUPS.length}`);
   const isPoll = process.argv.includes("--poll");
 
   if (isPoll) {
@@ -288,7 +277,7 @@ async function main() {
 }
 
 // Chỉ chạy main() khi được gọi trực tiếp (khuôn import-airbnb/import-chotot)
-// — test import luật vong-doi từ file này không làm collector chạy theo.
+// — test import hoi-quyen từ file này không làm collector chạy theo.
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((e) => {
     console.error("❌", e.message);

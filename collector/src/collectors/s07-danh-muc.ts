@@ -30,6 +30,9 @@ const TIMEOUT_MS = () => {
 export const s07DanhMuc: Collector = {
   id: "s07-danh-muc",
   description: "S07 — danh mục dự án (driver mỏng quanh bộ chạy có cooldown 24h)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — S07 có trong sổ và đang tạm dừng,
+  // lệnh gõ tay phải bị chặn (thiết kế nêu đích danh S07, S16).
+  nguon: "S07",
   requestsPerSecond: 1 / 45, // nấc 0: 30–60 s/lời
   async collect(ctx: CollectContext): Promise<{ items: never[]; coverage: import("../core/types.js").CoverageReport }> {
     const stateDir = STATE_DIR();

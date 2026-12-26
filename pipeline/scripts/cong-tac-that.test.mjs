@@ -11,6 +11,10 @@ import { join } from "node:path";
  * chối thì 0 lời gọi + thoát 0 + một dòng mã S0x + lý_do; KHÔNG còn
  * FALLBACK_GROUPS/FALLBACK_REGIONS (fail-closed); vùng nạp chotot-daily từ DB.
  *
+ * BT12 nấc 1: collect S05/S06 đọc tệp quyền qua NGƯỜI ĐỌC (phatQuyen viết tệp tạm,
+ * QUYEN_THU_TEP) — không còn đọc sổ để quyết thu; seed/sổ chỉ còn phục vụ ca vong-doi
+ * CLI (đo ở máy kiểm, không chạy ở máy thu — ranh giới không chạm DB máy thu).
+ *
  * Nhà cung cấp GIẢ: HTTP server đếm lời gọi theo query; DB TẬP: schema tối
  * giản (source_registry + source_groups) đủ cho docTrangThai — luật nằm ở
  * vong-doi, không cần CHECK của migration 047.
@@ -120,6 +124,23 @@ function fakeHome() {
   return { home: h, cleanup: () => rmSync(h, { recursive: true, force: true }) };
 }
 
+/** BT12 nấc 1 (claudedp-2612-4): viết một tệp quyền tạm cho ca (thay seed sổ —
+ *  collect S05/S06 đọc tệp qua NGƯỜI ĐỌC, không còn đọc sổ để quyết thu).
+ *  `donVi` = [{key, chay, ly_do, params}]. Trả biến môi trường QUYEN_THU_TEP. */
+function phatQuyen(cacNguon) {
+  const tep = mkdtempSync(join(tmpdir(), "tv2b-quyen-")) + "/quyen-thu.json";
+  const nguon = {};
+  for (const [ma, o] of Object.entries(cacNguon)) {
+    nguon[ma] = {
+      chay: o.chay !== false,
+      ly_do: o.ly_do ?? "",
+      don_vi: (o.donVi ?? []).map((d) => ({ khoa: d.key, chay: d.chay !== false, ly_do: d.ly_do ?? "", tham_so: d.params ?? {} })),
+    };
+  }
+  writeFileSync(tep, JSON.stringify({ schemaVersion: 1, phat_luc: new Date().toISOString(), nguon }));
+  return { QUYEN_THU_TEP: tep };
+}
+
 // spawn BẤT ĐỒNG BỘ: spawnSync đóng băng event loop cha → server giả trong
 // cùng tiến trình không nhận được kết nối của con (đã ngồi tìm một buổi).
 const chay = (file, args, extraEnv, home) =>
@@ -139,11 +160,11 @@ const S05 = join(import.meta.dirname, "../apify-facebook-collector.mjs");
 const S06 = join(import.meta.dirname, "../collect-chotot.mjs");
 
 test("TV2b (a): S05 paused → 0 lời gọi, thoát 0, một dòng mã + lý_do", async () => {
-  seed({ registry: [["S05", "paused"]], groups: [{ sc: "S05", key: "g1", st: "active" }] });
+  const qEnv = phatQuyen({ S05: { chay: false, ly_do: "nguon-paused", donVi: [{ key: "g1", chay: true }] } });
   const pv = fakeProvider(); await pv.start();
   const fh = fakeHome();
   try {
-    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify` }, fh.home);
+    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify`, ...qEnv }, fh.home);
     assert.equal(r.code, 0, `exit 0 (out: ${r.out})`);
     assert.match(r.out.split("\n").filter(Boolean).pop(), /^S05 .* — bỏ qua thu/);
     assert.match(r.out, /nguon-paused/);
@@ -152,13 +173,13 @@ test("TV2b (a): S05 paused → 0 lời gọi, thoát 0, một dòng mã + lý_do
 });
 
 test("TV2b (b): S05 active nhưng 0 nhóm active → 0 lượt, KHÔNG fallback, thoát 0", async () => {
-  seed({ registry: [["S05", "active"]], groups: [
-    { sc: "S05", key: "g1", st: "paused" }, { sc: "S05", key: "g2", st: "retired" },
-  ] });
+  const qEnv = phatQuyen({ S05: { chay: true, donVi: [
+    { key: "g1", chay: false, ly_do: "nhom-paused" }, { key: "g2", chay: false, ly_do: "nhom-retired" },
+  ] } });
   const pv = fakeProvider(); await pv.start();
   const fh = fakeHome();
   try {
-    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify` }, fh.home);
+    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify`, ...qEnv }, fh.home);
     assert.equal(r.code, 0);
     assert.match(r.out, /khong-con-nhom-active/);
     assert.equal(pv.hits.length, 0, "không rơi về danh sách cứng — 0 lời gọi");
@@ -166,12 +187,13 @@ test("TV2b (b): S05 active nhưng 0 nhóm active → 0 lượt, KHÔNG fallback,
 });
 
 /** Chạy THẬT scripts/chotot-daily.sh trên cây tạm: vong-doi + pg thật, mọi bước thu/nạp/transform giả. */
-function chotDailyThat(dbUrl) {
+function chotDailyThat(dbUrl, tepQuyen) {
   const T = mkdtempSync(join(tmpdir(), "tv2b-cd-"));
   const repo = join(import.meta.dirname, "../..");
   const napLog = join(T, "nap.log");
   for (const d of ["scripts/lib", "pipeline/lib", "pipeline/logs"]) mkdirSync(join(T, d), { recursive: true });
-  for (const f of ["scripts/chotot-daily.sh", "scripts/lib/job-step.sh", "pipeline/lib/vong-doi.mjs"]) {
+  for (const f of ["scripts/chotot-daily.sh", "scripts/lib/job-step.sh", "collector/contract/quyen-thu.mjs", "pipeline/lib/vong-doi.mjs"]) {
+    mkdirSync(join(T, f, ".."), { recursive: true });
     writeFileSync(join(T, f), readFileSync(join(repo, f)));
   }
   symlinkSync(join(repo, "pipeline/node_modules"), join(T, "pipeline/node_modules"));
@@ -185,7 +207,8 @@ function chotDailyThat(dbUrl) {
     mkdirSync(join(T, `collector/snapshots/${v}/${v}__chotot-ads__20261030T000000`), { recursive: true });
   }
   const r = spawnSync("bash", [join(T, "scripts/chotot-daily.sh")], {
-    env: { ...process.env, DATABASE_URL: dbUrl }, encoding: "utf8", timeout: 60_000,
+    env: { ...process.env, DATABASE_URL: dbUrl, ...(tepQuyen ? { QUYEN_THU_TEP: tepQuyen } : {}) },
+    encoding: "utf8", timeout: 60_000,
   });
   return {
     code: r.status, out: (r.stdout ?? "") + (r.stderr ?? ""),
@@ -195,18 +218,26 @@ function chotDailyThat(dbUrl) {
 }
 
 test("TV2b (c)+(d): S06 — vùng active được thu (kể cả vùng MỚI), vùng paused/retired bị bỏ, nạp theo DB", async () => {
+  // BT12 nấc 1 + soát lần 3: seed GIỮ NGUYÊN như bản gốc (chotot-daily còn đọc vùng
+  // NẠP từ DB qua vong-doi — bước nạp, AC-9 không cấm); chỉ THÊM bước phát tệp quyền.
   seed({ registry: [["S06", "active"]], groups: [
     { sc: "S06", key: "hanoi", st: "active", params: { region_v2: 12000, cityCode: "vn-hanoi" } },
     { sc: "S06", key: "da-nang", st: "active", params: { region_v2: 4700, cityCode: "vn-da-nang" } }, // vùng MỚI
     { sc: "S06", key: "hcmc", st: "paused", params: { region_v2: 13000, cityCode: "vn-hcmc" } },      // (d) bị bỏ
     { sc: "S06", key: "hp", st: "retired", params: { region_v2: 5500, cityCode: "vn-hp" } },          // (d) bị bỏ
   ] });
+  const qEnv6 = phatQuyen({ S06: { chay: true, donVi: [
+    { key: "hanoi", chay: true, params: { region_v2: 12000, cityCode: "vn-hanoi" } },
+    { key: "da-nang", chay: true, params: { region_v2: 4700, cityCode: "vn-da-nang" } }, // vùng MỚI
+    { key: "hcmc", chay: false, ly_do: "nhom-paused", params: { region_v2: 13000, cityCode: "vn-hcmc" } },   // (d) bị bỏ
+    { key: "hp", chay: false, ly_do: "nhom-retired", params: { region_v2: 5500, cityCode: "vn-hp" } },       // (d) bị bỏ
+  ] } });
   const pv = fakeProvider(); await pv.start();
   const snapRoot = mkdtempSync(join(tmpdir(), "tv2b-snap-"));
   try {
     const r = await chay(S06, [], {
       DATABASE_URL: DB, CHOTOT_API: `${pv.addr()}/ct`, CHOTOT_SNAP_ROOT: snapRoot,
-      CHOTOT_MAX_PAGES: "1", CHOTOT_REGIONS: "", CHOTOT_JITTER: "0",
+      CHOTOT_MAX_PAGES: "1", CHOTOT_REGIONS: "", CHOTOT_JITTER: "0", ...qEnv6,
     });
     assert.equal(r.code, 0, `exit 0 (out: ${r.out.slice(-400)})`);
     const vungGoi = pv.hits.map((h) => new URLSearchParams(h).get("region_v2"));
@@ -214,7 +245,7 @@ test("TV2b (c)+(d): S06 — vùng active được thu (kể cả vùng MỚI), v
     assert.ok(!vungGoi.includes("13000") && !vungGoi.includes("5500"), "paused/retired KHÔNG được bắn");
     // nạp theo DB: chạy THẬT scripts/chotot-daily.sh trên cây tạm — vong-doi thật + DB tạm,
     // collect/import/transform giả; import giả ghi vùng của snapshot được nạp
-    const nap = chotDailyThat(DB);
+    const nap = chotDailyThat(DB, qEnv6.QUYEN_THU_TEP);
     try {
       assert.equal(nap.code, 0, `chotot-daily exit 0 (out: ${nap.out.slice(-400)})`);
       assert.deepEqual(nap.napVung(), ["hanoi", "da-nang"], "chotot-daily nạp vùng mới, bỏ paused/retired");
@@ -222,31 +253,22 @@ test("TV2b (c)+(d): S06 — vùng active được thu (kể cả vùng MỚI), v
   } finally { await pv.close(); rmSync(snapRoot, { recursive: true, force: true }); }
 });
 
-test("TV2b (e): DB lỗi → 0 lời gọi, thoát ≠0 (fail-closed) — cả S05 lẫn S06", async () => {
-  const pv = fakeProvider(); await pv.start();
-  const fh = fakeHome();
-  const CHET = urlTren("zcode_tv2b_khong_ton_tai");
-  try {
-    const r5 = await chay(S05, [], { DATABASE_URL: CHET, APIFY_API: `${pv.addr()}/apify` }, fh.home);
-    assert.notEqual(r5.code, 0, "S05 DB chết phải thoát ≠0");
-    const r6 = await chay(S06, [], { DATABASE_URL: CHET, CHOTOT_API: `${pv.addr()}/ct`, CHOTOT_SNAP_ROOT: mkdtempSync(join(tmpdir(), "tv2b-")) });
-    assert.notEqual(r6.code, 0, "S06 DB chết phải thoát ≠0");
-    assert.equal(pv.hits.length, 0, "0 lời gọi nhà cung cấp khi DB lỗi");
-  } finally { await pv.close(); fh.cleanup(); }
-});
+// BT12 nấc 1 (AC-9): ca «DB lỗi thì không thu» cũ RỜI BẢNG — cổng quyền giờ đọc
+// tệp (không mở DB); hai chiều «tệp vắng» và «tệp hỏng» nằm ở quyen-thu.test.mjs
+// (QT-7, QT-8) và E8.
 
 test("TV2b (f): trạng thái lạ → chặn (fail-closed) — nguồn lẫn đơn vị", async () => {
-  seed({ registry: [["S05", "bogus"]], groups: [{ sc: "S05", key: "g1", st: "active" }] });
+  const qEnv = phatQuyen({ S05: { chay: false, ly_do: "trang-thai-la:nguon", donVi: [{ key: "g1", chay: true }] } });
   const pv = fakeProvider(); await pv.start();
   const fh = fakeHome();
   try {
-    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify` }, fh.home);
+    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify`, ...qEnv }, fh.home);
     assert.equal(r.code, 0, "nguồn lạ → bỏ qua, thoát 0");
     assert.match(r.out, /trang-thai-la:nguon/);
     assert.equal(pv.hits.length, 0);
-    // đơn vị lạ: bị isRunnable chặn khỏi danh sách → 0 nhóm
-    seed({ registry: [["S05", "active"]], groups: [{ sc: "S05", key: "g1", st: "weird" }] });
-    const r2 = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify` }, fh.home);
+    // đơn vị lạ: bị chặn khỏi danh sách được thu → 0 nhóm
+    const qEnv2 = phatQuyen({ S05: { chay: true, donVi: [{ key: "g1", chay: false, ly_do: "trang-thai-la:don-vi" }] } });
+    const r2 = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify`, ...qEnv2 }, fh.home);
     assert.equal(r2.code, 0);
     assert.match(r2.out, /khong-con-nhom-active/);
     assert.equal(pv.hits.length, 0);
@@ -266,15 +288,13 @@ test("TV2b: cổng script bash S01/S02 — vong-doi CLI exit 3 → bỏ lượt 
 // 2610-13 vòng 3 (nửa dương AC-1): S05 active + nhóm active → CÓ lời gọi
 // tới nhà cung cấp giả, đúng CÁC nhóm active (bỏ paused/retired)
 test("TV2b (nửa dương): S05 active + nhóm active → lời gọi tới nhà cung cấp giả đúng nhóm active", async () => {
-  seed({ registry: [["S05", "active"]], groups: [
-    { sc: "S05", key: "nhom-a", st: "active" },
-    { sc: "S05", key: "nhom-b", st: "active" },
-    { sc: "S05", key: "nhom-c", st: "paused" },
-  ] });
+  const qEnv = phatQuyen({ S05: { chay: true, donVi: [
+    { key: "nhom-a", chay: true }, { key: "nhom-b", chay: true }, { key: "nhom-c", chay: false, ly_do: "nhom-paused" },
+  ] } });
   const pv = fakeProvider(); await pv.start();
   const fh = fakeHome();
   try {
-    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify` }, fh.home);
+    const r = await chay(S05, [], { DATABASE_URL: DB, APIFY_API: `${pv.addr()}/apify`, ...qEnv }, fh.home);
     assert.ok(pv.hits.length > 0, `phải có lời gọi nhà cung cấp (được ${pv.hits.length}; out: ${r.out.slice(0, 300)})`);
     // startRun POST chứa input với startUrls từ NHỮNG nhóm active
     const startRun = pv.hits.find((h) => h.includes("startUrls") || h.includes("url="));

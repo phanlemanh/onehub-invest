@@ -8,7 +8,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { writeFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -70,10 +70,20 @@ test("429 ở trang 2 → fetch đúng 10 lời (không thử lại), rc 3, snap
         if (m) { clearTimeout(bao); giai(Number(m[1])); }
       });
     });
+    // BT12 nấc 1: phát quyền S06 bật hai vùng (bước nạp quyền trước khi chạy —
+    // collect-chotot đọc tệp qua NGƯỜI ĐỌC, không đọc sổ)
+    const tepQuyen = join(snapRoot, "quyen-thu.json");
+    writeFileSync(tepQuyen, JSON.stringify({ schemaVersion: 1, phat_luc: new Date().toISOString(), nguon: { S06: {
+      chay: true, ly_do: "", don_vi: [
+        { khoa: "hanoi", chay: true, ly_do: "", tham_so: { region_v2: 12000, cityCode: "vn-hanoi" } },
+        { khoa: "hcmc", chay: true, ly_do: "", tham_so: { region_v2: 13000, cityCode: "vn-hcmc" } },
+      ],
+    } } }));
     const r = spawnSync("node", [SCRIPT, "--pages", "3"], {
       encoding: "utf8", timeout: 120_000,
       env: {
         ...process.env,
+        QUYEN_THU_TEP: tepQuyen,
         CHOTOT_API: `http://127.0.0.1:${cong}/v1/public/ad-listing`,
         CHOTOT_REGIONS: "hanoi,hcmc",
         CHOTOT_JITTER: "0",

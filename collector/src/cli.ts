@@ -1,10 +1,25 @@
 import { parseArgs } from "node:util";
+import { spawnSync } from "node:child_process";
 import { runCollector } from "./core/scheduler.js";
 import { COLLECTORS } from "./collectors/index.js";
 import { CITIES, cityById } from "./config/cities.js";
 import type { Collector } from "./core/types.js";
 
 const ROOT = new URL("..", import.meta.url).pathname;
+
+/** BT12 nấc 1: hỏi quyền thu của một nguồn qua người đọc tệp (contract/quyen-thu.mjs).
+ *  Mã sổ của nguồn: khóa sNN khớp thẳng, còn lại tra sổ nguồn lúc chạy (docBangTen —
+ *  một truy vấn chỉ đọc). Sổ không nối được hay nguồn không xác định mã → fail-closed.
+ *  Không đọc tệp quyền thật trong test — test gọi qua spawnSync với QUYEN_THU_TEP tạm. */
+function hoiQuyenThu(ma: string): { code: number; run: boolean; ly_do: string; tuoi_giay: number; json: string; ma: string } {
+  const duong = `${ROOT}contract/quyen-thu.mjs`;
+  const r = spawnSync(process.execPath, [duong, ma], { encoding: "utf8", timeout: 20_000 });
+  const json = (r.stdout ?? "").trim().split("\n").filter(Boolean).pop() ?? "{}";
+  let dong: { code?: number; run?: boolean; ly_do?: string; tuoi_giay?: number } = {};
+  try { dong = JSON.parse(json); } catch { /* hỏng coi như không đọc được */ }
+  const code = r.status ?? dong.code ?? 2;
+  return { code, run: dong.run === true, ly_do: String(dong.ly_do ?? ""), tuoi_giay: Number(dong.tuoi_giay ?? -1), json, ma };
+}
 
 function usage(): never {
   console.log(`one-invest-collector
@@ -58,6 +73,24 @@ if (command === "login") {
   const city = cityById(values.city ?? "");
   const collector = COLLECTORS.get(values.source ?? "");
   if (!city || !collector) usage();
+
+  // BT12 nấc 1 (claudedp-2612-4): cổng quyền thu qua tệp (contract/quyen-thu.mjs) —
+  // hỏi TRƯỚC mọi lượt thu theo trường `nguon` của bộ thu (không suy mã từ tên),
+  // chặn cả lệnh gõ tay cho nguồn không bật (Hỏi-3): không được thu → thoát 3;
+  // không đọc được quyền → thoát 1 (fail-closed). `nguon` null = bộ thu không phải
+  // nguồn trong sổ (bộ mẫu, ranh giới bản đồ, bộ giả) — không bị chặn.
+  if (collector.nguon !== null) {
+    const kqQuyen = hoiQuyenThu(collector.nguon);
+    if (kqQuyen.code === 3) {
+      console.log(`${kqQuyen.json} — nguồn ${kqQuyen.ma} không được thu (${kqQuyen.ly_do})`);
+      process.exit(3);
+    }
+    if (kqQuyen.code !== 0) {
+      console.error(`❌ quyen-thu ${kqQuyen.ma}: không đọc được quyền (${kqQuyen.ly_do}) — dừng (fail-closed)`);
+      process.exit(1);
+    }
+    if (kqQuyen.tuoi_giay >= 600) console.log(`quyền cũ ${kqQuyen.tuoi_giay} giây`);
+  }
 
   runCollector({
     city,

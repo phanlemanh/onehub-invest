@@ -7,7 +7,7 @@
 //   «trang 1 còn tin mới → lấy trang 2; trang 2 toàn tin đã có → dừng ở trang 2» (lấy nốt trang 3, nhả tin 9)
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
+import { writeFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import pg from "pg";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,6 +18,16 @@ import {
 import { readSnapshot } from "../import-chotot.mjs";
 
 const DB = process.env.DATABASE_URL ?? "";
+// BT12 nấc 1 (claudedp-2612-4): phát quyền mẫu trong tmp — mọi ca chayDoi không
+// truyền hoiQuyen sẽ qua NGƯỜI ĐỌC thật đọc tệp này (bật mặc định), không đụng
+// tệp quyền thật ở thư mục nhà, không cần DB.
+const GOC_QUYEN = mkdtempSync(join(tmpdir(), "s06-duoi-quyen-"));
+const TEP_QUYEN = join(GOC_QUYEN, "quyen-thu.json");
+writeFileSync(TEP_QUYEN, JSON.stringify({
+  schemaVersion: 1, phat_luc: new Date().toISOString(),
+  nguon: { S06: { chay: true, ly_do: "", don_vi: [{ khoa: "hcmc", chay: true, ly_do: "", tham_so: { region_v2: 13000, cityCode: "vn-hcmc" } }] } },
+}));
+process.env.QUYEN_THU_TEP = TEP_QUYEN;
 const tenDb = (() => { try { return decodeURIComponent(new URL(DB.replace(/^postgresql:/, "postgres:")).pathname.replace(/^\//, "")); } catch { return ""; } })();
 if (DB && !/^oneinvest_suite_[a-z0-9_]+$/.test(tenDb)) {
   console.error(`collect-s06-duoi: từ chối DB '${tenDb || "?"}' — ca DB chỉ chạy trên DB thử oneinvest_suite_*`);
@@ -369,6 +379,7 @@ test("một lượt: qua cổng rồi mới tra stg và gọi nguồn, ghi snaps
   try {
     const r = await chayDoi({
       vung: VUNG, feed: FEED, goc, motLan: true, moDb: d.mo,
+      hoiQuyen: async () => { thuTu.push("hoi quyen"); return { code: 0, run: true, ly_do: "", tuoi_giay: 0 }; },
       bao: (dong) => baoQua.push(dong),
       // bộ lấy trang THẬT, chỉ HTTP là giả — để kiểm cả việc báo số lần thử và mã HTTP vào nhật ký
       taoLayTrang: (x) => taoLayTrangS06({
@@ -384,7 +395,8 @@ test("một lượt: qua cổng rồi mới tra stg và gọi nguồn, ghi snaps
     assert.equal(r.ma, MA_THOAT.XONG);
     assert.equal(r.soPhien, 1);
     assert.equal(r.soLoiGoi, 2);
-    assert.deepEqual(thuTu.slice(0, 3), ["BEGIN READ ONLY", "SELECT code, status FROM", "SELECT status FROM source_groups"], "cổng vòng đời hỏi trước mọi lời gọi nguồn");
+    assert.ok(!thuTu.some((c) => /source_registry|source_groups/.test(c)), "không còn hỏi sổ nguồn để quyết thu");
+    assert.equal(thuTu[0], "hoi quyen", "hỏi quyền đứng trước mọi câu DB và lời gọi nguồn");
     assert.equal(thuTu.at(-1), "ROLLBACK", "phiên chỉ đọc được đóng gọn sau lượt");
     assert.ok(thuTu.indexOf("SELECT list_id FROM stg_chotot_ads") < thuTu.indexOf("nguon trang 2"), "trang sau chỉ lấy khi trang trước còn tin mới");
     const snap = readdirSync(join(goc, "snapshots", "hcmc"));
@@ -502,12 +514,30 @@ test("dry: không ghi snapshot nhưng vẫn ghi mốc và nhật ký (xem thử 
   } finally { rmSync(goc, { recursive: true, force: true }); }
 });
 
+test("--mot-lan + DB không mở được → mã LOI, nhật ký đúng một dòng phien dbLoi:1, có dòng «danh sách việc»", async () => {
+  const goc = gocTam();
+  try {
+    const r = await chayDoi({
+      vung: VUNG, feed: FEED, goc, motLan: true,
+      moDb: async () => { throw new Error("ECONNREFUSED"); },
+      hoiQuyen: async () => ({ code: 0, run: true, ly_do: "", tuoi_giay: 0 }),
+      taoLayTrang: () => async () => { throw new Error("không được gọi"); }, ...dongHo(),
+    });
+    assert.equal(r.ma, MA_THOAT.LOI);
+    const dong = docNhatKy(goc);
+    assert.equal(dong.length, 1, `đúng một dòng nhật ký (có ${dong.length})`);
+    assert.equal(dong[0].k, "phien");
+    assert.equal(dong[0].dbLoi, 1, "dòng phien phải mang dbLoi: 1");
+  } finally { rmSync(goc, { recursive: true, force: true }); }
+});
+
 test("cổng vòng đời đóng (nguồn tạm dừng) → 0 lời gọi nguồn, thoát mã 4", async () => {
   const goc = gocTam();
   let denCuaNguon = 0;
   try {
     const r = await chayDoi({
-      vung: VUNG, feed: FEED, goc, moDb: dbGia({ chay: false }).mo,
+      vung: VUNG, feed: FEED, goc,
+      hoiQuyen: async () => ({ code: 3, run: false, ly_do: "nguon-paused", tuoi_giay: 0 }),
       taoLayTrang: () => async () => { denCuaNguon++; return []; }, ...dongHo(),
     });
     assert.equal(r.ma, MA_THOAT.CONG_DONG);
@@ -525,6 +555,7 @@ test("DB không mở được → bỏ qua lượt đó, 0 lời gọi nguồn, 
     const r = await chayDoi({
       vung: VUNG, feed: FEED, goc, nhapPhut: 5, thoiGianPhut: 15,
       moDb: async () => { if (++moLan === 1) throw new Error("ECONNREFUSED"); return d.mo(); },
+      hoiQuyen: async () => ({ code: 0, run: true, ly_do: "", tuoi_giay: 0 }),
       taoLayTrang: () => async () => { denCuaNguon++; return []; }, ...dongHo(),
     });
     assert.equal(r.ma, MA_THOAT.XONG);
@@ -532,6 +563,7 @@ test("DB không mở được → bỏ qua lượt đó, 0 lời gọi nguồn, 
     const dong = docNhatKy(goc);
     assert.equal(dong.length, 3);
     assert.deepEqual(dong.map((x) => x.dbLoi ?? 0), [1, 0, 0]);
+    assert.equal(docTrangThai(goc).trangThai, "xong", "trangThai cuối phải là xong (nhịp sau chạy tốt không kẹt loi-db)");
   } finally { rmSync(goc, { recursive: true, force: true }); }
 });
 

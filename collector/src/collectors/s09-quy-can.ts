@@ -108,6 +108,8 @@ export const s09QuyCan: Collector = {
   id: "s09-danh-ba", // khớp bộ nạp import-s09-danh-ba (đòi đúng nguồn này)
   schemaVersion: 16, // kind quy-can thuộc DC v16
   description: "S09 — quỹ căn theo dự án (endpoint kênh S09, POST, trang từ 0)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S09",
   // Khoá một-bộ-một-lúc tự giữ trong collect() qua stateDir (như s10/s16).
   requestsPerSecond: 1 / NHAP_MS * 1000, // một lời mỗi ~3 s
   async collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: import("../core/types.js").CoverageReport }> {

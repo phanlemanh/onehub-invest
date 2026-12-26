@@ -29,6 +29,21 @@ const urlTren = (ten) => { const u = new URL(DB_ROOT); u.pathname = `/${ten}`; r
 // trên TOÀN máy — để pgrep thật thì ca đỏ oan lúc lượt nạp ngày thật của máy thu đang chạy (05:30, 14:00 VN; PL43 vòng 4).
 // Shim pgrep (luôn «không có lượt quét đủ») đặt trong thư mục tạm của ca, lên đầu PATH — cùng nếp scripts/thu-duoi-s06.test.mjs.
 // Nhánh nhường lượt với pgrep thật được đo riêng ở pipeline/scripts/thu-duoi-nhuong-luot.test.mjs.
+// BT12 nấc 1: cây giả có NGƯỜI ĐỌC thật + tệp quyền S06 bật đơn vị hcmc —
+// wrapper hỏi quyền đầu lượt và bước doc-vung qua người đọc, không đọc sổ.
+const quanhQuyen = async (root, home) => {
+  const fs = await import("node:fs/promises");
+  await fs.mkdir(join(root, "collector", "contract"), { recursive: true });
+  await fs.writeFile(join(root, "collector", "contract", "quyen-thu.mjs"), await fs.readFile(join(WORKTREE, "collector", "contract", "quyen-thu.mjs"), "utf8"));
+  await fs.mkdir(join(home, ".oneinvest"), { recursive: true });
+  await fs.writeFile(join(home, ".oneinvest", "quyen-thu.json"), JSON.stringify({
+    schemaVersion: 1, phat_luc: new Date().toISOString(),
+    nguon: { S06: { chay: true, ly_do: "", don_vi: [
+      { khoa: "hcmc", chay: true, ly_do: "", tham_so: { region_v2: 13000, cityCode: "vn-hcmc" } },
+    ] } },
+  }));
+};
+
 const pathCachLy = (home) => {
   const shim = join(home, "shim-pgrep");
   mkdirSync(shim, { recursive: true });
@@ -129,6 +144,7 @@ test("2611-27 đã hết khoảng nghỉ → xoá mốc, vòng chạy bình thư
     mkdirSync(join(root, "pipeline", "lib"), { recursive: true });
     const doc = async (d) => (await import("node:fs/promises")).readFile(d, "utf8");
     writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), await doc(join(WORKTREE, "scripts", "thu-duoi-s06.sh")));
+    await quanhQuyen(root, home);
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
@@ -180,6 +196,7 @@ test("snapshot đuôi đã nạp bị lượt quét đủ đè hết snapshot_id
     mkdirSync(join(root, "pipeline", "lib"), { recursive: true });
     const doc = async (duong) => (await import("node:fs/promises")).readFile(duong, "utf8");
     writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), await doc(join(WORKTREE, "scripts", "thu-duoi-s06.sh")));
+    await quanhQuyen(root, home);
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));
@@ -257,6 +274,7 @@ test("ZC27 một vòng thật sự tới bước chọn-nạp: wrapper gọi b�
     mkdirSync(join(root, "pipeline", "lib"), { recursive: true });
     const doc = async (duong) => (await import("node:fs/promises")).readFile(duong, "utf8");
     writeFileSync(join(root, "scripts", "thu-duoi-s06.sh"), await doc(join(WORKTREE, "scripts", "thu-duoi-s06.sh")));
+    await quanhQuyen(root, home);
     writeFileSync(join(root, "pipeline", "import-chotot.mjs"), await doc(join(WORKTREE, "pipeline", "import-chotot.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "vong-doi.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "vong-doi.mjs")));
     writeFileSync(join(root, "pipeline", "lib", "thu-duoi-moc.mjs"), await doc(join(WORKTREE, "pipeline", "lib", "thu-duoi-moc.mjs")));

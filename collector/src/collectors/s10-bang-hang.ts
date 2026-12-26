@@ -134,6 +134,8 @@ function traKhoa(stateDir: string): void {
 export const s10BangHang: Collector = {
   id: "s10-bang-hang",
   description: "S10 — bảng hàng hai loại khối (ego phiên đăng nhập, một snapshot/lượt)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S10",
   requestsPerSecond: 1 / 11, // nhịp 8–15 s
   async collect(ctx: CollectContext): Promise<{ items: RawItem[]; coverage: import("../core/types.js").CoverageReport }> {
     const base = BASE();

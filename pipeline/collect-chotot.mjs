@@ -23,48 +23,32 @@ const API = process.env.CHOTOT_API ?? "https://gateway.chotot.com/v1/public/ad-l
 const LIMIT = 50; // page nhỏ = request đều nhau theo nhịp người duyệt web
 
 
-// 2610-13 (TV2b): vùng chỉ từ DB qua luật vong-doi (source_groups.status,
-// nguồn sự thật từ 047) — KHÔNG còn FALLBACK_REGIONS. DB lỗi → NÉM (main
-// bắt → exit 1, fail-closed); nguồn/vùng không active bị isRunnable chặn.
-import { isRunnable, docTrangThai } from "./lib/vong-doi.mjs";
-async function loadRegions() {
-  const pg = (await import("pg")).default;
-  const c = new pg.Client({
-    connectionString:
-      process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest",
-  });
-  try {
-    await c.connect();
-    const src = (await c.query(`SELECT code, status FROM source_registry WHERE code = 'S06'`)).rows[0] ?? null;
-    const { rows } = await c.query(
-      `SELECT group_key, params, status FROM source_groups WHERE source_code = 'S06' ORDER BY id`,
-    );
-    // 2610-13 vòng 3: vùng active thiếu cả hai mã → in một dòng mã + params-hong
-    // (thay vì bỏ lặng lẽ — quản trị /ops/sources thấy ngay mà sửa)
-    // 0111-2: params.region = mã TỈNH (tham số `region` của API — hệ mã riêng:
-    // 12 HN · 13 HCM · 3 ĐN · 2 HP · 7 BD · 34 KH) được ƯU TIÊN; region_v2 (mã
-    // phường, tham số `region_v2`) giữ nguyên cho các vùng đã chạy — HN/HCM/ĐN
-    // không đổi hành vi.
-    const kq = [];
-    for (const r of rows) {
-      const quyet = isRunnable(src, { status: r.status });
-      if (!quyet.run) continue;
-      const regionTinh = r.params?.region;
-      const regionV2 = r.params?.region_v2;
-      if (!regionTinh && !regionV2) {
-        console.log(`S06 ${r.group_key} params-hong — thiếu region (tỉnh) hoặc region_v2 trong params`);
-        continue;
-      }
-      kq.push({
-        ...(regionTinh ? { region: regionTinh } : { region_v2: regionV2 }),
-        city: r.group_key,
-        cityCode: r.params.cityCode,
-      });
-    }
-    return kq;
-  } finally {
-    await c.end().catch(() => {});
+// BT12 nấc 1 (claudedp-2612-4): vùng S06 từ tệp quyền qua --don-vi-chay của
+// NGƯỜI ĐỌC — không còn đọc source_groups/source_registry để quyết thu (AC-9).
+// Đơn vị không được thu không có trong danh sách; thiếu tham số vùng → in một
+// dòng mã + params-hong như trước (thay vì bỏ lặng lẽ).
+import { hoiQuyen, hoiQuyenDonViChay, dongBoQua } from "./lib/hoi-quyen.mjs";
+function loadRegions() {
+  const q = hoiQuyenDonViChay("S06");
+  if (q.code !== 0) {
+    console.error(`S06 quyen-thu lỗi — dừng (fail-closed): ${q.ly_do || "không đọc được quyền"}`);
+    process.exit(1);
   }
+  const kq = [];
+  for (const d of q.ds ?? []) {
+    const regionTinh = d.tham_so?.region;
+    const regionV2 = d.tham_so?.region_v2;
+    if (!regionTinh && !regionV2) {
+      console.log(`S06 ${d.khoa} params-hong — thiếu region (tỉnh) hoặc region_v2 trong tham số`);
+      continue;
+    }
+    kq.push({
+      ...(regionTinh ? { region: regionTinh } : { region_v2: regionV2 }),
+      city: d.khoa,
+      cityCode: d.tham_so?.cityCode,
+    });
+  }
+  return kq;
 }
 // cg=1000 nhà đất | cg=1010 căn hộ; st=s bán | st=u thuê (type từng ad là
 // chân lý — feed chỉ quyết định page nào duyệt).
@@ -153,24 +137,17 @@ async function writeSnapshot(city, items, coverage) {
 
 async function main() {
   const startedAt = new Date().toISOString();
-  // 2610-13: cổng NGUỒN trước mọi lời gọi — từ chối → 0 lời gọi, thoát 0,
-  // một dòng mã + lý do; DB lỗi → thoát ≠0 (fail-closed).
+  // BT12 nấc 1 (claudedp-2612-4): cổng NGUỒN qua NGƯỜI ĐỌC tệp quyền (một tiến
+  // trình, không mở DB để hỏi quyền) — từ chối → 0 lời gọi, thoát 0, một dòng mã +
+  // lý do; không đọc được quyền → thoát ≠0 (fail-closed).
   {
-    const pg = (await import("pg")).default;
-    const c = new pg.Client({
-      connectionString:
-        process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest",
-    });
-    try {
-      await c.connect();
-      const kq = await docTrangThai(c, "S06");
-      await c.end();
-      if (!kq.run) {
-        console.log(`S06 ${kq.ly_do} — bỏ qua thu`);
+    const q = hoiQuyen("S06");
+    if (q.code !== 0) {
+      if (q.code === 3) {
+        console.log(dongBoQua("S06", q.json));
         return;
       }
-    } catch (e) {
-      console.error(`S06 vong-doi lỗi — dừng (fail-closed): ${e.message}`);
+      console.error(`S06 quyen-thu lỗi — dừng (fail-closed): ${q.ly_do}`);
       process.exit(1);
     }
   }
@@ -182,7 +159,7 @@ async function main() {
   if (process.env.CHOTOT_REGIONS) {
     REGIONS = REGIONS.filter((r) => process.env.CHOTOT_REGIONS.split(",").includes(r.city));
   }
-  console.log(`regions (source_groups): ${REGIONS.map((r) => r.city).join(", ")}`);
+  console.log(`regions (quyen-thu): ${REGIONS.map((r) => r.city).join(", ")}`);
   const failed = [];
   const notes = [];
   for (const region of REGIONS) {

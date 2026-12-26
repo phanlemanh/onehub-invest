@@ -26,7 +26,7 @@ import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises
 import { existsSync, realpathSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { docTrangThai } from "./lib/vong-doi.mjs";
+import { hoiQuyen } from "./lib/hoi-quyen.mjs";
 
 export const LUAT_DUNG = Object.freeze({
   TRANG_TOAN_DA_CO: "trang-toan-da-co",
@@ -338,6 +338,7 @@ export async function chayDoi({
   nhapPhut = 5, thoiGianPhut = 1440, toiDaLoi = 1000, toiDaTrang = 3,
   luatDung = LUAT_DUNG.TRANG_TOAN_DA_CO, motLan = false, dry = false,
   moDb, taoLayTrang,
+  hoiQuyen: hoiQuyenThu = hoiQuyen,
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
   bayGio = () => Date.now(),
   bao = () => {}, // nhận một dòng tóm tắt mỗi lượt
@@ -400,36 +401,49 @@ export async function chayDoi({
       const gocTrang = new Map(); // số trang → { luc, ads } để nhật ký giữ từng mục
       let maLuot = null;
       let r = null;
-      // (a) cổng vòng đời — ở đây chỉ có DB; lỗi DB → bỏ lượt, 0 lời gọi nguồn (fail-closed)
+      // (a) BT12 nấc 1: cổng vòng đời qua NGƯỜI ĐỌC tệp quyền theo đơn vị —
+      // không mở DB để hỏi quyền (AC-9). Mã 2 (không đọc được quyền) xét TRƯỚC:
+      // ném ra để lượt dừng ≠0, không nuốt thành «cổng đóng» (soát lần 1, điểm 3).
+      const cong = await hoiQuyenThu("S06", { donVi: vung.group_key });
+      if (cong.code === 2) throw new Error(`quyen-thu: ${cong.ly_do}`);
+      if (cong.code === 3 || !cong.run) maLuot = MA_THOAT.CONG_DONG;
       let db = null;
-      try {
-        db = await moDb();
-        const cong = await docTrangThai(db, "S06", vung.group_key);
-        if (!cong.run) maLuot = MA_THOAT.CONG_DONG;
-      } catch (e) {
-        rec.dbLoi = 1;
-        rec.loiDb = chiLoi(e);
-      }
-      if (maLuot === null && !rec.dbLoi) {
-        // (b) nguồn + stg. Lỗi có mã (mất kết nối DB giữa lượt) → bỏ lượt; lỗi khác là lỗi hệ thống → ném ra, dừng.
+      if (maLuot === null) {
+        // (b) nguồn + stg. Đọc hỏng DB (danh sách việc trong stg) → dòng «danh sách
+        // việc» + thoát ≠0 (điểm 4); lỗi khác ném ra như cũ.
+        // (b1) lỗi mở DB LUÔN là lỗi DB (có .code hay không — moDbChiDoc ném Error
+        // không mã); mọi lỗi DB: in dòng «danh sách việc», ghi phien dbLoi:1.
         try {
-          r = await thuDuoi({
-            moc: { daCo }, toiDaTrang, luatDung,
-            layTrang: async (so) => {
-              const luc = bayGio();
-              const ads = await layTrang(so);
-              gocTrang.set(so, { luc, ads });
-              return ads;
-            },
-            trongStg: taoTraStg(db),
-            taoItem,
-          });
+          db = await moDb();
         } catch (e) {
-          if (e?.code) {
-            rec.dbLoi = 1;
-            rec.loiDb = chiLoi(e);
-          } else {
-            throw e;
+          // chỉ đặt rec.dbLoi — trangThai không kẹt (soát lần 2, điểm b)
+          rec.dbLoi = 1;
+          rec.loiDb = chiLoi(e);
+          console.error(`S06 đuôi bỏ lượt ${vung.group_key}: không đọc được danh sách việc trong stg (${chiLoi(e)})`);
+        }
+        if (!rec.dbLoi) {
+          // (b2) thuDuoi: lỗi có mã → bỏ lượt (bản gốc); lỗi khác ném ra như bản gốc.
+          try {
+            r = await thuDuoi({
+              moc: { daCo }, toiDaTrang, luatDung,
+              layTrang: async (so) => {
+                const luc = bayGio();
+                const ads = await layTrang(so);
+                gocTrang.set(so, { luc, ads });
+                return ads;
+              },
+              trongStg: taoTraStg(db),
+              taoItem,
+            });
+          } catch (e) {
+            if (e?.code) {
+              rec.dbLoi = 1;
+              rec.loiDb = chiLoi(e);
+              console.error(`S06 đuôi bỏ lượt ${vung.group_key}: không đọc được danh sách việc trong stg (${chiLoi(e)})`);
+            } else {
+              if (db) await db.dong().catch(() => {});
+              throw e;
+            }
           }
         }
       }
@@ -441,6 +455,7 @@ export async function chayDoi({
         await ghi({ k: "cong-dong", luc: rec.batDau });
         break;
       }
+
       // Qua cổng rồi mới tính là một lượt — lượt dừng ở cổng không chiếm số lượt
       phien++;
       soPhienChay++;
@@ -509,7 +524,16 @@ export async function chayDoi({
         ma = maLuot;
         break;
       }
-      if (motLan) break;
+      // điểm b (soát lần 2): --mot-lan gặp lỗi DB → thoát LOI SAU khi ghi sổ phiên
+      // (dòng phien dbLoi:1 phải có trong nhật ký); nhiều nhịp: rec.dbLoi chỉ ghi ở
+      // nhịp lỗi, nhịp sau chạy tốt thì trangThai cuối ra «xong» như bản gốc.
+      if (motLan) {
+        if (rec.dbLoi) {
+          ma = MA_THOAT.LOI;
+          trangThai = "loi-db";
+        }
+        break;
+      }
       // nhịp: lượt kế bắt đầu đúng mỗi nhapPhut kể từ mốc bắt đầu (trễ hơn mốc thì chạy ngay, không dồn);
       // nhịp kế đã nằm ngoài thời gian đo thì dừng ngay, không ngủ nốt một nhịp
       if (i * nhapPhut >= thoiGianPhut) break;

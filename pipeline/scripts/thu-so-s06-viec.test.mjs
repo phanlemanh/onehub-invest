@@ -4,7 +4,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,12 @@ after(() => rmSync(GOC_TAM, { recursive: true, force: true }));
 
 function chay(thamSo, { url = DB_URL, base = "http://khong-dung.invalid" } = {}) {
   const env = { ...process.env, DATABASE_URL: url, S06_GOC: GOC_TAM };
+  // BT12 nấc 1: cổng quyền qua tệp — phát quyền mẫu trong tmp cho tiến trình con
+  const tepQuyen = join(GOC_TAM, "quyen-thu.json");
+  if (!existsSync(tepQuyen)) {
+    writeFileSync(tepQuyen, JSON.stringify({ schemaVersion: 1, phat_luc: new Date().toISOString(), nguon: { S06: { chay: true, ly_do: "", don_vi: [] } } }));
+  }
+  env.QUYEN_THU_TEP = tepQuyen;
   if (base) env.S06_WEB_BASE = base;
   else delete env.S06_WEB_BASE;
   return spawnSync(process.execPath, [TEP, ...thamSo], { env, encoding: "utf8", timeout: 60_000 });

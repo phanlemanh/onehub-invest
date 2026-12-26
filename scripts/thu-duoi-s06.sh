@@ -201,35 +201,50 @@ if pgrep -f "scripts/chotot-daily.sh" >/dev/null 2>&1; then
   exit 0
 fi
 
-# 3) cổng vòng đời nguồn S06 — như chotot-daily.sh: từ chối (3) → 0 lời gọi,
-#    thoát 0 kèm một dòng mã + lý do; lỗi khác → dừng fail-closed.
-VD_RC=0
-VD_KQ="$(node "$ROOT/pipeline/lib/vong-doi.mjs" S06)" || VD_RC=$?
-if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu đuôi S06"; exit 0; fi
-if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S06 lỗi — dừng (fail-closed)"; exit 1; fi
+# BT12 nấc 1 (claudedp-2612-4): cổng quyền thu qua tệp — NGƯỜI ĐỌC
+# collector/contract/quyen-thu.mjs (thay cổng đọc DB của đường ống).
+# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; không đọc được
+# quyền (exit 2) → dừng fail-closed; bản quyền trên 10 phút → một dòng «quyền cũ».
+QT_RC=0
+QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S06)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu đuôi S06"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S06 lỗi — dừng (fail-closed)"; exit 1; fi
+
 
 # 4) cắt mốc theo trần số id (an toàn: phần cắt là id cũ nhất — đã nằm trong
 #    stg; tin lọt kềnh chỉ bị thu lại, tốn lời gọi chứ không mất dữ liệu).
 buoc cat-moc node "$ROOT/pipeline/lib/thu-duoi-moc.mjs" "$GOC" "$MOC_TOIDA" \
   || echo "⚠️ cắt mốc lỗi — bỏ qua, vòng thu vẫn chạy"
 
-# 5) vùng chạy được từ DB — đúng truy vấn của chotot-daily.sh (fail-closed)
+# 5) BT12 nấc 1 (claudedp-2612-4): vùng chạy được từ TỆP QUYỀN qua --don-vi-chay
+# của NGƯỜI ĐỌC — không còn đọc source_registry/source_groups (AC-9); đầu ra của
+# --don-vi-chay không in ra log.
 # ZC36: bước chạy trong $(…) → tự đo giây ở ngoài; điều kiện dừng và mã thoát 1 như cũ.
 BD_BUOC=$(date +%s)
-CITIES="$(cd "$ROOT/pipeline" && node --input-type=module -e '
-  const pg = (await import("pg")).default;
-  const { isRunnable } = await import("./lib/vong-doi.mjs");
-  const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
-  try {
-    await c.connect();
-    const src = (await c.query("SELECT code, status FROM source_registry WHERE code = $1", ["S06"])).rows[0] ?? null;
-    const { rows } = await c.query("SELECT group_key, status FROM source_groups WHERE source_code = $1 ORDER BY id", ["S06"]);
-    await c.end();
-    console.log(rows.filter((r) => isRunnable(src, { status: r.status }).run).map((r) => r.group_key).join(" "));
-  } catch (e) { console.error("S06 vung-doc-loi: " + e.message); process.exit(1); }
+# Người đọc --don-vi-chay in JSON [{"khoa","tham_so"}] — đổi thành danh sách khoá
+# chữ trơn để vòng for đọc; JSON hỏng → thoát 1 (fail-closed); rỗng → thoát 0 như cũ.
+CITIES="$(node "$ROOT/collector/contract/quyen-thu.mjs" S06 --don-vi-chay)" && BUOC_RC=0 || BUOC_RC=$?
+if [ "$BUOC_RC" -eq 0 ]; then
+CITIES="$(printf '%s' "$CITIES" | node -e '
+  let s = "";
+  process.stdin.on("data", (c) => (s += c));
+  process.stdin.on("end", () => {
+    try {
+      const ds = JSON.parse(s);
+      if (!Array.isArray(ds)) process.exit(1);
+      console.log(ds.map((d) => d && d.khoa).filter(Boolean).join(" "));
+    } catch { process.exit(1); }
+  });
 ')" && BUOC_RC=0 || BUOC_RC=$?
+  [ "$BUOC_RC" -eq 0 ] || echo "❌ JSON vùng S06 từ người đọc hỏng — dừng (fail-closed)"
+else
+  echo "❌ đọc vùng S06 từ tệp quyền fail — dừng (fail-closed)"
+fi
+# LL 2612-15c: doc-vung ghi MÃ CHUNG của hai việc (hỏi --don-vi-chay + đổi JSON) —
+# JSON hỏng thoát 1 vẫn có dòng ghim mã ≠0 trong sổ giờ bước.
 buoc_ghi doc-vung "$BUOC_RC" "$(do_giay "$BD_BUOC")"
-[ "$BUOC_RC" -eq 0 ] || { echo "❌ đọc vùng S06 từ DB fail — dừng (fail-closed)"; exit 1; }
+[ "$BUOC_RC" -eq 0 ] || exit 1
+[ -z "$CITIES" ] && { echo "$(date -u +%FT%TZ) không có đơn vị S06 nào được thu — bỏ lượt"; exit 0; }
 # 5b) 2611-27 (1): lọc tập vùng — mặc định chỉ vùng đã đo; vùng ngoài tập bị bỏ
 #     CÓ DÒNG NHẬT KÝ, 0 lời gọi tới nguồn cho vùng đó.
 CHAY=""

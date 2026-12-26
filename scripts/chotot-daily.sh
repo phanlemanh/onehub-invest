@@ -7,12 +7,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 
-# 2610-13 vòng 3: cổng vòng đời S06 NGUỒN — DUY NHẤT qua vong-doi CLI.
-# Từ chối (exit 3) → 0 lời gọi, thoát 0, MỘT dòng mã + lý do; lỗi → dừng.
-VD_RC=0
-VD_KQ="$(node "$ROOT"/pipeline/lib/vong-doi.mjs S06)" || VD_RC=$?
-if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu S06"; exit 0; fi
-if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S06 lỗi — dừng (fail-closed)"; exit 1; fi
+# BT12 nấc 1 (claudedp-2612-4): cổng quyền thu qua tệp — NGƯỜI ĐỌC
+# collector/contract/quyen-thu.mjs (thay cổng đọc DB của đường ống).
+# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; không đọc được
+# quyền (exit 2) → dừng fail-closed; bản quyền trên 10 phút → một dòng «quyền cũ».
+QT_RC=0
+QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S06)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S06"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S06 lỗi — dừng (fail-closed)"; exit 1; fi
 
 node "$ROOT/pipeline/collect-chotot.mjs" || exit 1
 

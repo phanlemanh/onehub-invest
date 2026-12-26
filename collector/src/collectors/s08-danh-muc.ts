@@ -154,6 +154,8 @@ export async function fetchProjectDetail(
 export const s08DanhMuc: Collector = {
   id: "s08-danh-muc",
   description: "S08 inventory_unit quỹ căn OCP1-3 (REST+Bearer token local, chỉ đọc, 1 lần/tuần)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S08",
   requestsPerSecond: 0.3, // ~13 request/run — nhẹ hơn mọi nguồn hiện có
   async collect(ctx) {
     const { log, rateLimit } = ctx;

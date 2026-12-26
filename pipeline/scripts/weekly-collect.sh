@@ -36,8 +36,18 @@ if [ "${SKIP_COLLECT:-0}" != "1" ]; then
 
     # 2. Listing batches — lặp tới khi hết (mỗi batch 25, ~4 phút), tối đa 20 lô
     for i in $(seq 1 20); do
-      out=$(cd "$COLLECTOR_DIR" && npm run collect -- collect --city "$CITY" --source airbnb-listing 2>&1)
-      echo "$out" | grep -E "\[airbnb-listing" | tail -1
+      lo_rc=0
+      out=$(cd "$COLLECTOR_DIR" && npm run collect -- collect --city "$CITY" --source airbnb-listing 2>&1) || lo_rc=$?
+      # BT12 nấc 1 (claudedp-2612-4): tệp có set -euo pipefail — mọi ống grep phải
+      # chịu được «không khớp» (|| true), không thì lô bị chặn quyền làm chết cả tệp
+      # trước khi tới phép so mã 3. Cli in «nguồn ⟨S0x⟩ không được thu (⟨ly_do⟩)».
+      echo "$out" | grep -E "\[airbnb-listing" | tail -1 || true
+      if [ "$lo_rc" -eq 3 ]; then
+        echo "$out" | grep -E "không được thu" | tail -1 || true
+        echo "lô $i bị chặn quyền — dừng vòng lô, giữ bản thu các lô trước"
+        break
+      fi
+      if [ "$lo_rc" -ne 0 ]; then echo "$out" | tail -3; exit "$lo_rc"; fi
       if echo "$out" | grep -q "không còn việc"; then
         echo "hết listing cần fetch"
         break

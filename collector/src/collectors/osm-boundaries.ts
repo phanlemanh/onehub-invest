@@ -11,6 +11,8 @@ export const osmBoundaries: Collector = {
   id: "osm-boundaries",
   description:
     "OSM admin boundaries (Overpass) — quận/huyện level 6 theo tên thành phố; OSM_MODE=provinces → cấp tỉnh toàn quốc (level 4)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: null,
   requestsPerSecond: 0.2, // Overpass nhờ dùng tiết kiệm
   async collect(ctx) {
     const { city, rateLimit, log } = ctx;

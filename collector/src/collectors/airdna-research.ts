@@ -341,6 +341,8 @@ const monthlyBody = { filters: [], currency: "vnd", granularity: "monthly", peri
 export const airdnaResearch: Collector & { login(): Promise<void> } = {
   id: "airdna-research",
   description: "AirDNA Market Research v2 — active explorer API (market → submarket → listing)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S02",
   // 2511-s02: 5 giây giữa hai lời (chưa kể jitter 2–15 s của scheduler) — chậm hơn trước (0,3) để an toàn
   // cho tài khoản; lượt đêm chỉ mất thêm vài phút.
   requestsPerSecond: 0.2,

@@ -7,12 +7,14 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-# 2610-13 (TV2b): cổng vòng đời S02 — DUY NHẤT qua pipeline/lib/vong-doi.mjs.
-# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; lỗi (exit 2) → dừng.
-VD_RC=0
-VD_KQ="$(node "$ROOT"/pipeline/lib/vong-doi.mjs S02)" || VD_RC=$?
-if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu S02"; exit 0; fi
-if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S02 lỗi — dừng (fail-closed)"; exit 1; fi
+# BT12 nấc 1 (claudedp-2612-4): cổng quyền thu qua tệp — NGƯỜI ĐỌC
+# collector/contract/quyen-thu.mjs (thay cổng đọc DB của đường ống).
+# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; không đọc được
+# quyền (exit 2) → dừng fail-closed; bản quyền trên 10 phút → một dòng «quyền cũ».
+QT_RC=0
+QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S02)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S02"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S02 lỗi — dừng (fail-closed)"; exit 1; fi
 
 # ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
 # scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Tệp có set -e nên gọi kiểu
@@ -31,7 +33,14 @@ cd "$ROOT/collector"
 # dist có thể mất sau git clean — build nếu thiếu
 [ -f dist/cli.js ] || job_step s02-ngay dung npm run build || exit $?
 
-SLICE="$(job_step s02-ngay chon-vung node "$ROOT/pipeline/airdna-rotate.mjs")" || exit $?
+rc=0
+SLICE="$(job_step s02-ngay chon-vung node "$ROOT/pipeline/airdna-rotate.mjs")" || rc=$?
+if [ "$rc" -ne 0 ]; then
+  # BT12 nấc 1: qua cổng quyền rồi mà đọc hỏng DB (chọn vùng) → nói rõ việc bỏ là
+  # vì không đọc được «danh sách việc»; mã thoát của bước giữ nguyên như trước khi sửa.
+  echo "S02 bỏ lượt: không đọc được danh sách việc cần thu trong DB (airdna-rotate lỗi)"
+  exit "$rc"
+fi
 if [ -z "$SLICE" ]; then
   echo "$(date -Iseconds) rotation: không còn market nào cần thu"
   exit 0

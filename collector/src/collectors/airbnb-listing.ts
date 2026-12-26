@@ -89,6 +89,8 @@ export const airbnbListing: Collector = {
   id: "airbnb-listing",
   description:
     "Listing details + 12-month calendar (airbnb.com.vn /rooms, system Chrome headful, batch + resume)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: "S01",
   requestsPerSecond: 0.35, // trang listing nặng hơn search
   // DATA-CONTRACT v17 (claudedp-2112-28): bản ghi căn thêm khoá payload.pdpBookIt. Chỉ bộ thu chi tiết S01 ghi 17 —
   // khai ở đây, hằng mặc định của lõi (core/storage.ts) không đổi nên bộ thu danh sách S01 và nguồn khác vẫn ghi số cũ.

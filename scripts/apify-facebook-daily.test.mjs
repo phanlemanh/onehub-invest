@@ -24,6 +24,9 @@ const dungTruong = () => {
   mkdirSync(join(root, "scripts", "lib"), { recursive: true });
   mkdirSync(join(root, "pipeline", "logs"), { recursive: true });
   mkdirSync(join(root, "collector", "snapshots", "vn"), { recursive: true });
+  // BT12 nấc 1: người đọc thật vào cây tạm — cổng QT gọi đúng tệp trong cây
+  mkdirSync(join(root, "collector", "contract"), { recursive: true });
+  copyFileSync(join(REPO, "collector", "contract", "quyen-thu.mjs"), join(root, "collector", "contract", "quyen-thu.mjs"));
   copyFileSync(SCRIPT_SRC, join(root, "scripts", "apify-facebook-daily.sh"));
   copyFileSync(join(REPO, "scripts", "lib", "job-step.sh"), join(root, "scripts", "lib", "job-step.sh"));
   // bộ nạp + ba bước chế biến giả — chạy qua node, exit 0, không đụng gì
@@ -43,17 +46,24 @@ const boThuGia = (root, ma, inG = "") => {
   return tep;
 };
 
-const chay = (root, thuMjs) =>
-  spawnSync("bash", [join(root, "scripts", "apify-facebook-daily.sh")], {
+const chay = (root, thuMjs) => {
+  // BT12 nấc 1: phát quyền mẫu trước khi chạy — cổng QT đầu lượt đọc tệp này,
+  // không đụng tệp quyền thật ở thư mục nhà.
+  const tepQuyen = join(root, "quyen-thu.json");
+  writeFileSync(tepQuyen, JSON.stringify({ schemaVersion: 1, phat_luc: new Date().toISOString(), nguon: { S05: { chay: true, ly_do: "", don_vi: [] } } }));
+  return spawnSync("bash", [join(root, "scripts", "apify-facebook-daily.sh")], {
     encoding: "utf8",
     timeout: 60_000,
     env: {
       ...process.env,
+      QUYEN_THU_TEP: tepQuyen,
       S05_DAILY_ROOT: root,
       S05_DAILY_STATE: join(root, "pipeline", "logs", "apify-daily.state"),
       S05_COLLECTOR_MJS: thuMjs,
     },
+    encoding: "utf8",
   });
+};
 
 test("2112-15 ca 1 — bộ thu báo tạm dừng (42) → thoát 0 ngay, không tạo khoá, không đụng state", () => {
   const { root, state } = dungTruong();

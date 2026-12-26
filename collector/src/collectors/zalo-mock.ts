@@ -108,6 +108,8 @@ function rentLtPost(idx: number): { text: string; gt: GroundTruth } {
 export const zaloMock: Collector = {
   id: "zalo-mock",
   description: "MOCK tin rao Zalo — sinh giả lập để build yield feature (G1)",
+  // BT12 nấc 1: mã sổ cho cổng quyền thu — null nếu bộ thu không phải nguồn trong sổ.
+  nguon: null,
   requestsPerSecond: 100, // không rate-limit — local generation
   async collect(ctx): Promise<{ items: RawItem[]; coverage: CoverageReport }> {
     const { city, log } = ctx;

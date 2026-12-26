@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, utimesSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -29,13 +29,44 @@ function moiTruong() {
   const log = join(home, "calls.log");
   const shim = `#!/bin/bash
 log="${log}"
+NOD=${JSON.stringify(process.execPath)}
 argv="$*"
 case "$argv" in
-  *source_groups*)                 # truy vấn vùng (đặc trưng riêng — xếp trước, vì nó import vong-doi)
+  *source_groups*)                 # truy vấn vùng (cũ — vẫn giữ cho lối còn lại)
     echo "vung-query" >> "$log"
     echo "\${SHIM_CITIES-hanoi hcmc}"
     exit 0 ;;
+  *stg_chotot_ads*|*airbnb_snapshots*)   # 2611-21: chọn-nạp soát sổ nạp bền airbnb_snapshots
+    # Đặt TRƯỚC *"-e"*: lời tra-stg là `node --input-type=module -e '…airbnb_snapshots…'`
+    # — case bash lấy nhánh đầu khớp, để sau thì nhánh -e nuốt lời tra-stg (4 ca đỏ 2612).
+    city="\${@: -2:1}"; goc="\${@: -1}"   # node -e <nguồn> <city> <goc>
+    case ",\${SHIM_STG_LOI_VUNG-}," in *",\${city},"*) echo "S06 tra-stg-loi giả" >&2; exit 1 ;; esac # ZC30
+    moi="$(ls -1 "$goc/snapshots/$city" 2>/dev/null | sort | tail -1)"
+    [ -z "$moi" ] && exit 0
+    case ",\${SHIM_DA_NAP-}," in
+      *",$city,"*) exit 0 ;;        # vùng này coi như đã nạp → in rỗng
+    esac
+    echo "$goc/snapshots/$city/$moi"
+    exit 0 ;;
+  "-e "*)                          # BT12: khối đổi JSON→khoá của tệp bọc — exec node THẬT (LL 2612-15b).
+                                   # Neo đầu "-e " (LL 2612-15a): thư mục tạm có đuôi ngẫu nhiên sau gạch
+                                   # (…-eXyZ12) khớp nhầm *"-e"* cũ ~1/62 lượt; lời tra sổ bắt đầu
+                                   # --input-type=module nên không bao giờ khớp neo này.
+    exec "$NOD" "$@" ;;
+  *quyen-thu.mjs*--don-vi-chay*)   # BT12 nấc 1: liệt đơn vị — trả MẢNG JSON đúng khuôn người đọc in
+    echo "vung-query" >> "$log"
+    out='['; dau=1
+    for v in \${SHIM_CITIES-hanoi hcmc}; do
+      [ "$dau" = "0" ] && out="$out,"
+      out="$out{\"khoa\":\"$v\",\"tham_so\":{}}"; dau=0
+    done
+    echo "$out]"
+    exit "\${SHIM_VUNG_RC:-0}" ;;
   *vong-doi.mjs*)
+    echo "vong-doi" >> "$log"
+    echo "\${SHIM_VD_OUT:-}"
+    exit "\${SHIM_VD_RC:-0}" ;;
+  *quyen-thu.mjs*)                 # BT12 nấc 1: cổng quyền qua người đọc tệp — cùng hành vi, cùng nhãn
     echo "vong-doi" >> "$log"
     echo "\${SHIM_VD_OUT:-}"
     exit "\${SHIM_VD_RC:-0}" ;;
@@ -62,16 +93,6 @@ case "$argv" in
     [ "$rc" -ne 0 ] && exit "$rc"
     mkdir -p "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000"
     echo x > "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000/manifest.json"
-    exit 0 ;;
-  *stg_chotot_ads*|*airbnb_snapshots*)   # 2611-21: chọn-nạp soát sổ nạp bền airbnb_snapshots
-    city="\${@: -2:1}"; goc="\${@: -1}"   # node -e <nguồn> <city> <goc>
-    case ",\${SHIM_STG_LOI_VUNG-}," in *",\${city},"*) echo "S06 tra-stg-loi giả" >&2; exit 1 ;; esac # ZC30
-    moi="$(ls -1 "$goc/snapshots/$city" 2>/dev/null | sort | tail -1)"
-    [ -z "$moi" ] && exit 0
-    case ",\${SHIM_DA_NAP-}," in
-      *",$city,"*) exit 0 ;;        # vùng này coi như đã nạp → in rỗng
-    esac
-    echo "$goc/snapshots/$city/$moi"
     exit 0 ;;
   *import-chotot.mjs*)
     echo "import $(basename "$2")" >> "$log"
@@ -657,3 +678,88 @@ for (const kieu of ["gnu", "bsd"]) {
     } finally { con.kill("SIGKILL"); dung(t); }
   });
 }
+
+// BT12 nấc 1 (soát lần 3): chạy tệp bọc với NGƯỜI ĐỌC THẬT + tệp quyền tạm —
+// người đọc thật in JSON --don-vi-chay; wrapper phải đổi ra danh sách khoá.
+function cayNguoiDocThat(maHcmc) {
+  const S = mkdtempSync(join(tmpdir(), "qt-that-"));
+  const root = join(S, "repo");
+  mkdirSync(join(root, "scripts", "lib"), { recursive: true });
+  mkdirSync(join(root, "pipeline"), { recursive: true });
+  mkdirSync(join(root, "collector", "contract"), { recursive: true });
+  const home = join(S, "nha");
+  mkdirSync(join(home, ".oneinvest"), { recursive: true });
+  copyFileSync(join(import.meta.dirname, "thu-duoi-s06.sh"), join(root, "scripts", "thu-duoi-s06.sh"));
+  copyFileSync(join(import.meta.dirname, "..", "collector", "contract", "quyen-thu.mjs"), join(root, "collector", "contract", "quyen-thu.mjs"));
+  copyFileSync(join(import.meta.dirname, "lib", "job-step.sh"), join(root, "scripts", "lib", "job-step.sh"));
+  writeFileSync(join(home, ".oneinvest", "quyen-thu.json"), JSON.stringify({
+    schemaVersion: 1, phat_luc: new Date().toISOString(),
+    nguon: { S06: { chay: true, ly_do: "", don_vi: [
+      { khoa: "hcmc", chay: maHcmc !== false, ly_do: maHcmc === false ? "nhom-paused" : "", tham_so: { region_v2: 13000, cityCode: "vn-hcmc" } },
+    ] } },
+  }));
+  const log = join(S, "calls.log");
+  writeFileSync(log, "");
+  const shim = `#!/bin/bash
+log="${log}"
+NOD=${JSON.stringify(process.execPath)}
+argv="$*"
+case "$argv" in
+  *quyen-thu.mjs*)                 # NGƯỜI ĐỌC THẬT — chuyển tiếp sang node thật, đọc tệp quyền tạm qua HOME
+    exec "$NOD" "$@" ;;
+  *stg_chotot_ads*|*airbnb_snapshots*)   # chọn-nạp: cây không có snapshot nào → thoát 0, in rỗng
+    exit 0 ;;
+  "-e "*)                          # khối đổi JSON→khoá — exec node THẬT (LL 2612-15b); neo đầu "-e " (LL 2612-15a)
+    exec "$NOD" "$@" ;;
+  *collect-s06-duoi.mjs*)
+    echo "collect $3" >> "$log"
+    exit 0 ;;
+  *thu-duoi-moc.mjs*)
+    echo "moc-tran-200000" >> "$log"
+    echo "200000"
+    exit 0 ;;
+esac
+exit 0
+`;
+  const bin = join(S, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "node"), shim); chmodSync(join(bin, "node"), 0o755);
+  writeFileSync(join(bin, "pgrep"), "#!/bin/sh\nexit 1\n"); chmodSync(join(bin, "pgrep"), 0o755);
+  writeFileSync(join(bin, "sleep"), "#!/bin/bash\nexit 0\n"); chmodSync(join(bin, "sleep"), 0o755);
+  writeFileSync(join(root, "pipeline", "collect-s06-duoi.mjs"), "process.exit(0);\n");
+  return { S, root, home, bin, log, don: () => rmSync(S, { recursive: true, force: true }) };
+}
+
+function chayCay(cay) {
+  return spawnSync("bash", [join(cay.root, "scripts", "thu-duoi-s06.sh")], {
+    encoding: "utf8", timeout: 60_000,
+    env: { PATH: `${cay.bin}:/bin:/usr/bin`, HOME: cay.home, DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong", THU_DUOI_S06_GOC: join(cay.S, "goc") },
+  });
+}
+
+test("BT12 nấc 1: người đọc thật + tệp quyền tạm — hcmc bật → bộ thu giả gọi đúng một lần --vung hcmc", () => {
+  const cay = cayNguoiDocThat(true);
+  try {
+    const r = chayCay(cay);
+    assert.equal(r.status, 0, `thoát 0 (được ${r.status}); stderr: ${(r.stderr ?? "").slice(0, 200)}`);
+    const ds = readFileSync(cay.log, "utf8").split("\n").filter(Boolean);
+    assert.ok(ds.some((d) => d === "collect hcmc" || d === "collect --vung hcmc"), `bộ thu được gọi với hcmc (${ds.join(" | ")})`);
+    assert.equal(ds.filter((d) => d.startsWith("collect ")).length, 1, "đúng một lần gọi bộ thu");
+    assert.ok(!readFileSync(cay.log, "utf8").includes('"khoa"'), "không in khóa đơn vị ra log");
+  } finally {
+    cay.don();
+  }
+});
+
+test("BT12 nấc 1: người đọc thật + tệp quyền tạm — hcmc tắt → bộ thu KHÔNG được gọi", () => {
+  const cay = cayNguoiDocThat(false);
+  try {
+    const r = chayCay(cay);
+    assert.equal(r.status, 0);
+    const ds = readFileSync(cay.log, "utf8").split("\n").filter(Boolean);
+    assert.ok(!ds.some((d) => d.startsWith("collect ")), `bộ thu KHÔNG được gọi (${ds.join(" | ")})`);
+    assert.match((r.stdout ?? "") + (r.stderr ?? ""), /không có đơn vị S06 nào được thu|bỏ lượt/);
+  } finally {
+    cay.don();
+  }
+});

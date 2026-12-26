@@ -63,6 +63,10 @@ export type CollectContext = {
 export type Collector = {
   id: string;
   description: string;
+  /** BT12 nấc 1: mã sổ của nguồn (S0x) — cli.js hỏi quyền theo trường này.
+   *  `null` chỉ cho bộ thu không phải nguồn trong sổ (bộ mẫu, ranh giới bản đồ,
+   *  bộ giả) và không bị chặn. Không suy mã từ tên bộ thu. */
+  nguon: string | null;
   /** Tốc độ mặc định (request/giây) — tôn trọng nguồn, tránh bị chặn. */
   requestsPerSecond: number;
   /** schemaVersion của snapshot nguồn này (0112-2); không khai = 4 mặc định. */

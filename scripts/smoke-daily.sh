@@ -10,12 +10,14 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="$(mktemp -t smoke-daily)"
 
-# 2610-13 (TV2b): cổng vòng đời S01 — DUY NHẤT qua pipeline/lib/vong-doi.mjs.
-# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; lỗi (exit 2) → dừng.
-VD_RC=0
-VD_KQ="$(node "$ROOT"/pipeline/lib/vong-doi.mjs S01)" || VD_RC=$?
-if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu S01"; exit 0; fi
-if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S01 lỗi — dừng (fail-closed)"; exit 1; fi
+# BT12 nấc 1 (claudedp-2612-4): cổng quyền thu qua tệp — NGƯỜI ĐỌC
+# collector/contract/quyen-thu.mjs (thay cổng đọc DB của đường ống).
+# Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; không đọc được
+# quyền (exit 2) → dừng fail-closed; bản quyền trên 10 phút → một dòng «quyền cũ».
+QT_RC=0
+QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S01)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S01"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S01 lỗi — dừng (fail-closed)"; exit 1; fi
 
 # ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua
 # scripts/lib/job-step.sh; sổ lượt chạy (pipeline/so-luot-chay) đọc các dòng ấy. Thứ tự bước, điều kiện dừng, mã

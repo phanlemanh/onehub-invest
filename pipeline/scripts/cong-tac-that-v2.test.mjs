@@ -33,6 +33,11 @@ function fixture(script) {
   // vong-doi GIẢ: in một dòng JSON + thoát mã theo VONG_DOI_RC
   writeFileSync(join(root, "pipeline/lib/vong-doi.mjs"),
     `process.stdout.write(JSON.stringify({code:"X",run:process.env.VONG_DOI_RC!=="3",ly_do:process.env.VONG_DOI_RC==="3"?"nguon-paused":"chay"})+"\\n");process.exit(Number(process.env.VONG_DOI_RC));\n`);
+  // BT12 nấc 1: NGƯỜI ĐỌC GIẢ ở collector/contract/quyen-thu.mjs — script bọc gọi
+  // tệp này thay vong-doi; cùng hành vi in JSON + thoát mã theo QUYEN_THU_RC.
+  mkdirSync(join(root, "collector/contract"), { recursive: true });
+  writeFileSync(join(root, "collector/contract/quyen-thu.mjs"),
+    `process.stdout.write(JSON.stringify({code:Number(process.env.QUYEN_THU_RC),run:process.env.QUYEN_THU_RC!=="3",ly_do:process.env.QUYEN_THU_RC==="3"?"nguon-paused":"chay",tuoi_giay:0})+"\\n");process.exit(Number(process.env.QUYEN_THU_RC));\n`);
   const dest = join(root, script);
   mkdirSync(join(dest, ".."), { recursive: true });
   copyFileSync(join(REPO, script), dest);
@@ -57,7 +62,7 @@ function fixture(script) {
 const chay = (fx, rc, extraPatch) => {
   if (extraPatch) extraPatch(fx);
   const r = spawnSync("bash", [fx.dest], {
-    env: { ...process.env, VONG_DOI_RC: String(rc), PATH: process.env.PATH },
+    env: { ...process.env, QUYEN_THU_RC: String(rc), PATH: process.env.PATH },
     encoding: "utf8", timeout: 30_000,
   });
   return { code: r.status, out: (r.stdout + r.stderr) };
@@ -81,7 +86,7 @@ test("v2: vong-doi trả 2 (DB lỗi) → script THOÁT 1 rõ ràng với dòng 
     try {
       const r = chay(fx, 2);
       assert.equal(r.code, 1, `${script}: exit 1 (được ${r.code})`);
-      assert.match(r.out, /vong-doi .* lỗi — dừng \(fail-closed\)/, `${script}: dòng lỗi`);
+      assert.match(r.out, /quyen-thu .* lỗi — dừng \(fail-closed\)/, `${script}: dòng lỗi`);
     } finally { fx.cleanup(); }
   }
 });
@@ -131,7 +136,7 @@ test("v2: vong-doi trả 0 → script VƯỢT cổng sang bước kế (không c
       } else {
         assert.match(r.out, /\[vá-test\] đã qua cổng/, `${script}: script đi tiếp sau cổng`);
       }
-      assert.ok(!/vong-doi .* lỗi/.test(r.out), `${script}: không dừng ở cổng`);
+      assert.ok(!/quyen-thu .* lỗi/.test(r.out), `${script}: không dừng ở cổng`);
     } finally { fx.cleanup(); }
   }
 });

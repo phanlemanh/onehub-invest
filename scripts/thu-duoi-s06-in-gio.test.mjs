@@ -27,6 +27,7 @@ function moiTruong() {
   const log = join(home, "calls.log");
   const shim = `#!/bin/bash
 log="${log}"
+NOD=${JSON.stringify(process.execPath)}
 argv="$*"
 case "$argv" in
   *source_groups*)                 # truy vấn vùng (đặc trưng riêng — xếp trước, vì nó import vong-doi)
@@ -34,6 +35,32 @@ case "$argv" in
     echo "\${SHIM_CITIES-hanoi hcmc}"
     exit "\${SHIM_VUNG_RC:-0}" ;;          # ZC36: SHIM_VUNG_RC ≠ 0 → truy vấn vùng hỏng (mặc định 0 như trước)
   *vong-doi.mjs*)
+    echo "vong-doi" >> "$log"
+    echo "\${SHIM_VD_OUT:-}"
+    exit "\${SHIM_VD_RC:-0}" ;;
+  *stg_chotot_ads*|*airbnb_snapshots*)   # 2611-21: chọn-nạp — đặt TRƯỚC *"-e"* vì lời tra-stg cũng chứa -e
+    city="\${@: -2:1}"; goc="\${@: -1}"   # node -e <nguồn> <city> <goc>
+    case ",\${SHIM_STG_LOI_VUNG-}," in *",\${city},"*) echo "S06 tra-stg-loi giả" >&2; exit 1 ;; esac # ZC30
+    moi="$(ls -1 "$goc/snapshots/$city" 2>/dev/null | sort | tail -1)"
+    [ -z "$moi" ] && exit 0
+    case ",\${SHIM_DA_NAP-}," in
+      *",$city,"*) exit 0 ;;        # vùng này coi như đã nạp → in rỗng
+    esac
+    echo "$goc/snapshots/$city/$moi"
+    exit 0 ;;
+  "-e "*)                          # BT12: khối đổi JSON→khoá — exec node THẬT (LL 2612-15b); neo đầu "-e " tránh khớp đuôi ngẫu nhiên thư mục tạm (LL 2612-15a)
+    exec "$NOD" "$@" ;;
+  *quyen-thu.mjs*--don-vi-chay*)   # BT12 nấc 1: liệt đơn vị — trả MẢNG JSON đúng khuôn người đọc in
+    echo "doc-vung" >> "$log"
+    [ -n "\${SHIM_VUNG_OUT-}" ] && { echo "\${SHIM_VUNG_OUT}"; exit "\${SHIM_VUNG_RC:-0}"; }   # LL 2612-15b: ép chuỗi lạ cho ca JSON hỏng
+    out='['; dau=1
+    for v in \${SHIM_CITIES-hanoi hcmc}; do
+      [ "$dau" = "0" ] && out="$out,"
+      out="$out{\"khoa\":\"$v\",\"tham_so\":{}}"; dau=0
+    done
+    echo "$out]"
+    exit "\${SHIM_VUNG_RC:-0}" ;;
+  *quyen-thu.mjs*)                 # BT12 nấc 1: cổng quyền qua người đọc tệp — cùng hành vi, cùng nhãn
     echo "vong-doi" >> "$log"
     echo "\${SHIM_VD_OUT:-}"
     exit "\${SHIM_VD_RC:-0}" ;;
@@ -60,16 +87,6 @@ case "$argv" in
     [ "$rc" -ne 0 ] && exit "$rc"
     mkdir -p "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000"
     echo x > "$goc/snapshots/$city/\${city}__chotot-ads__20261125T060000/manifest.json"
-    exit 0 ;;
-  *stg_chotot_ads*|*airbnb_snapshots*)   # 2611-21: chọn-nạp soát sổ nạp bền airbnb_snapshots
-    city="\${@: -2:1}"; goc="\${@: -1}"   # node -e <nguồn> <city> <goc>
-    case ",\${SHIM_STG_LOI_VUNG-}," in *",\${city},"*) echo "S06 tra-stg-loi giả" >&2; exit 1 ;; esac # ZC30
-    moi="$(ls -1 "$goc/snapshots/$city" 2>/dev/null | sort | tail -1)"
-    [ -z "$moi" ] && exit 0
-    case ",\${SHIM_DA_NAP-}," in
-      *",$city,"*) exit 0 ;;        # vùng này coi như đã nạp → in rỗng
-    esac
-    echo "$goc/snapshots/$city/$moi"
     exit 0 ;;
   *import-chotot.mjs*)
     echo "import $(basename "$2")" >> "$log"
@@ -182,14 +199,28 @@ test("ZC36 transform cuối lượt lỗi → dòng transform mã 3 kèm JOB FAI
   dung(t);
 });
 
-test("ZC36 đọc vùng từ DB lỗi → dòng doc-vung mã 1 kèm JOB FAIL, thoát 1, không tới bước thu", () => {
+test("ZC36 đọc vùng từ tệp quyền lỗi → dòng doc-vung mã 1 kèm JOB FAIL, thoát 1, không tới bước thu", () => {
   const t = moiTruong();
   const kq = chay(t, { SHIM_VUNG_RC: 1, SHIM_CITIES: "" });
   assert.equal(kq.status, 1, kq.stderr);
   assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:1"]);
   assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước doc-vung mã 1"]);
-  assert.deepEqual(docLog(t), ["vong-doi", "moc-tran-200000", "vung-query"], "dừng trước bước thu");
-  assert.match(kq.stdout, /đọc vùng S06 từ DB fail/);
+  assert.deepEqual(docLog(t), ["vong-doi", "moc-tran-200000", "doc-vung"], "dừng trước bước thu (nhãn bước doc-vung)");
+  assert.match(kq.stdout, /đọc vùng S06 từ tệp quyền fail/);
+  kiemKhuon(kq);
+  dung(t);
+});
+
+// BT12 (LL 2612-15b/c): khối đổi JSON của tệp bọc chạy node thật trong ca này —
+// chuỗi không phải JSON → thoát 1 fail-closed, doc-vung ghi MÃ CHUNG 1, không lời gọi bộ thu.
+test("BT12 JSON vùng hỏng: người đọc in chuỗi không phải JSON → doc-vung mã 1, thoát 1, không tới bước thu", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_VUNG_OUT: "khong-phai-json" });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:1"], "doc-vung ghi mã chung của hai việc");
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước doc-vung mã 1"]);
+  assert.deepEqual(docLog(t), ["vong-doi", "moc-tran-200000", "doc-vung"], "không lời gọi bộ thu nào");
+  assert.match(kq.stdout, /JSON vùng S06 từ người đọc hỏng/);
   kiemKhuon(kq);
   dung(t);
 });
@@ -258,7 +289,7 @@ test("ZC36 nhịp KHÔNG có việc → thoát 0, không in dòng JOB nào dù c
     ["đang nghỉ sau bị chặn", "nghi", []],
     ["dừng hẳn", "dung-han", []],
     ["nhường lượt quét đủ", { PGREP_GIA_QUET_DU: "1" }, []],
-    ["không vùng", { SHIM_CITIES: "" }, ["vong-doi", "moc-tran-200000", "vung-query"]],
+    ["không vùng", { SHIM_CITIES: "" }, ["vong-doi", "moc-tran-200000", "doc-vung"]],
     ["thu 0, không có bản để nạp, transform 0", { SHIM_DA_NAP: "hcmc" }, null],
   ];
   for (const [ten, sua, loiGoi] of nhip) {

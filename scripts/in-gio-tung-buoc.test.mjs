@@ -27,6 +27,9 @@ step=""
 for a in "$@"; do case "$a" in *.mjs|*.js) step="$(basename "$a")"; step="\${step%.*}"; break;; esac; done
 [ -z "$step" ] && step=node
 case "$step" in *-rotate) step=rotate;; transform-*) step=transform;; import-*) step=import;; dq-*) step=dq;; esac
+# BT12 nấc 1: cổng quyền qua quyen-thu.mjs — nhãn giữ nguyên tên cũ; lời node -e
+# đọc tuổi của cổng không tính là một bước.
+[ "$step" = quyen-thu ] && step=vong-doi
 echo "node:$step" >> "$CALLS"
 code=0
 case "\${FAIL_STEP:-}" in "$step"|"$step":*) code="\${FAIL_STEP#*:}"; [ "$code" = "$FAIL_STEP" ] && code=1 ;; esac
