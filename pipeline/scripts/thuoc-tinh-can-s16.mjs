@@ -316,9 +316,9 @@ export function gopGiuCho(giuCho, daRut) {
 }
 
 export function inGiuCho({ tong, du_an, kieu }) {
-  const dong = (loai) => (x) => `  ${loai} | ${x.ten} | ${x.o} | ${x.khai} | ${x.rut}`;
+  const dong = (loai) => (x) => `  ${loai} ${x.ten} | ${x.o} | ${x.khai} | ${x.rut}`;
   return [`PHÒNG NGỦ GIỮ CHỖ: để trống ${tong.o} ô · nguồn có khai số ${tong.khai} · rút ${tong.rut} phát biểu`,
-    ...(tong.o ? ["  theo | tên | ô để trống | nguồn có khai số | phát biểu rút"] : []), ...du_an.map(dong("dự án")), ...kieu.map(dong("kiểu nhà"))].join("\n");
+    ...(tong.o ? ["  theo dự án, kiểu nhà | ô để trống | nguồn có khai số | phát biểu rút"] : []), ...du_an.map(dong("dự án")), ...kieu.map(dong("kiểu nhà"))].join("\n");
 }
 
 /** Số ô (căn × trường; căn hai hướng là một ô): nguồn có số, ghi, để trống. */

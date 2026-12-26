@@ -216,7 +216,7 @@ test("DA84-AC-6 chạy thử và --ghi cùng bộ số theo dự án; chạy th�
     du_an: [{ ten: "khu-mot", o: 90, khai: 90, rut: 90 }, { ten: "khu-hai", o: 40, khai: 40, rut: 40 }],
     kieu: [{ ten: "LOW_RISE · GARDEN", o: 120, khai: 120, rut: 120 }, { ten: "HIGH_RISE · SHOP", o: 10, khai: 10, rut: 10 }] });
   assert.match(thuKhong.ra, /để trống 130 ô · nguồn có khai số 130 · rút 130 phát biểu/);
-  assert.match(thuKhong.ra, /dự án \| khu-mot \| 90 \| 90 \| 90/);
+  assert.match(thuKhong.ra, /dự án khu-mot \| 90 \| 90 \| 90/);
   for (const [args, chu] of [[["--ghi"], /quá mức 100/], [["--ghi", "--du-kien-mat", "124"], /khai 124/], [["--ghi", "--du-kien-mat", "136"], /khai 136/]]) {
     const r = chay(S16, args);
     assert.deepEqual([r.ma, chu.test(r.loi), await bam()], [3, true, b], `${args.join(" ")}: ${r.loi}`);
