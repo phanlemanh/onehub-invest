@@ -328,7 +328,7 @@
         "BT8",
         "TT2",
         "PL22",
-        "PL31b",
+        "HT87",
         "HT68",
         "HT74",
         "ZC29"
@@ -3916,30 +3916,6 @@
       "ghi_chu": "Bên đọc đã có sẵn status và ten_soat ở app/src/lib/ops/quality-mot-can-nha.ts; theo mẫu khối «Làm giàu» cùng trang (lam-giau-bang.tsx). Không đổi pipeline. Căn cứ: _acceptance/do-mot-can-nha/review-findings.md, decisions.jsonl."
     },
     {
-      "ma": "PL31b",
-      "slug": "gia-model-gateway",
-      "hang": "T3",
-      "vai": "nen",
-      "tieu_chi": 6,
-      "dung_tren": [
-        "PL30"
-      ],
-      "phu": [
-        "PL31b"
-      ],
-      "dot": "mo-hinh-pipeline-0711",
-      "nhom": "nen-giu-nha",
-      "cau_giao": "Sổ cuộc gọi AI tính đúng tiền cho model gọi qua Vercel AI Gateway: ai_model_prices có giá ba model của bảng chọn PL30 (khoá khớp ai_calls.model «gateway:<mã>»), đồng bộ khi bảng chọn đổi giá, kèm tỉ giá USD→VND đã chốt",
-      "bat_khi": "Trang /ops/ai-calls và PL31 hiện chi phí khác 0 cho mọi lời gọi Gateway, khớp silver_labels.cost_usd trong sai số tỉ giá",
-      "vi_sao": "PL30 Ngoài-16 (Mạnh ký «mở hợp đồng mới» 07/11): ai_model_prices thiếu giá model Gateway nên ai_calls tính 0 USD; báo cáo số liệu ngày mục C4.",
-      "vung": [
-        "db/migrations",
-        "agent/config/**",
-        "pipeline/**"
-      ],
-      "ghi_chu": "Cần migration (seed) và một câu Hỏi cho Mạnh về tỉ giá cố định hay đổi đơn vị bảng (CHECK «VND/1M token»). Đi trước PL31. Bối cảnh (19/12; đợt mo-hinh-pipeline-0711 không có bản phạm vi): onehub-invest-tri-thuc:wiki/chu-de/mo-hinh-pipeline-mot-can-nha.md#ab7adc9c9461ebc62192c4f0fb261985a20f0907."
-    },
-    {
       "ma": "PL34",
       "slug": "doc-gop-hang-ngay",
       "hang": "T2",
@@ -3948,7 +3924,7 @@
       "dung_tren": [
         "PL30",
         "GN2",
-        "PL31b"
+        "HT87"
       ],
       "phu": [
         "PL34"
@@ -9142,6 +9118,33 @@
       ]
     },
     {
+      "ma": "HT87",
+      "slug": "tran-chung-tien-model",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT87",
+        "PL31b"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "BT9"
+      ],
+      "cau_giao": "Mọi việc gọi model xin tiền ở một chỗ, cộng theo ngày và tháng, và dừng khi chạm trần 20 USD một ngày hay 500 USD một tháng; đọc lần hai dừng trước, đọc lần một dừng sau cùng",
+      "bat_khi": "Đặt trần bằng 0 thì không đường nào trong kho gửi được yêu cầu tới nhà cung cấp; trang Cuộc gọi AI hiện tiền hôm nay và tháng này bằng USD, 0 nhóm chưa có giá",
+      "vi_sao": "Mạnh duyệt trần chung 23/12 («Duyệt trần chung»). Kho chỉ có trần theo lượt hay theo việc, không chỗ nào cộng tiền theo ngày và tháng.",
+      "vung": [
+        "agent/src/runtime/**",
+        "agent/config/**",
+        "pipeline/lib/ai-calls.mjs",
+        "app/src/components/ops/ai-calls/**",
+        "scripts/lib/canh-bao/**"
+      ],
+      "ghi_chu": "Gồm cả PL31b giá model Gateway: cùng migration 183, cùng bảng giá; giám sát đồng ý gộp 23/12."
+    },
+    {
       "ma": "ZC29",
       "slug": "job-step-gio-dong-ho",
       "dot": "tin-tuc-thoi-2411",
@@ -9926,6 +9929,30 @@
         "CONTEXT.md"
       ],
       "ghi_chu": "Giám sát cho mở 23/12. Làm đổi số trên cloud ở lượt đồng bộ kế, nên cần lời riêng của Mạnh ở Cổng Phạm vi. Theo mục 81: 519 căn shophouse thấp tầng để trống loại nhà. Ô để trống ghi nốt sau DA12."
+    },
+    {
+      "ma": "DA80",
+      "slug": "thuoc-tinh-can-theo-tung-ma",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA80"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "DA40"
+      ],
+      "cau_giao": "Lệnh ghi và ô «Chưa vào danh bạ» đọc lần thu mới nhất của từng mã căn, thay vì chỉ lần thu mới nhất của cả nguồn",
+      "bat_khi": "Trên máy thu: ô «Chưa vào danh bạ» của Ocean Park 1 từ 4 lên 821, Ocean Park 3 từ 470 lên 1.262, tổng năm trang có ô này từ 474 lên 2.083; lệnh DA77 chạy lại không rút số đã bù của căn đã rời bảng hàng S08",
+      "vi_sao": "Lần thu S16 27/11 chỉ có 3.046 căn mới, nên ô trên trang bỏ sót mã của lần thu 18/11; lệnh DA77 đọc S08 theo dự án nên chạy lại sẽ rút số vẫn đúng.",
+      "vung": [
+        "app/src/lib/ops/thuoc-tinh-can.ts",
+        "pipeline/scripts/thuoc-tinh-can-s16.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs"
+      ],
+      "ghi_chu": "Giám sát chốt phạm vi 23/12: sửa ô trên trang; lệnh S16 đọc theo từng mã; lệnh DA77 đọc S08 theo từng mã, S10 theo từng cặp dự án và loại khối, kèm trần số ô mới. Soạn tới Cổng Phạm vi 24/12; viết mã sau khi DA81 (ghi-thuoc-tinh-s16-con-thieu) vào main vì chung tệp lệnh S16 và lớp đọc của trang. Tổng 2.307 lên 12.421 ghi lúc đầu gồm cả dự án mà trang không hiện ô này."
     },
     {
       "dot": "luat-cau-truc-0212",

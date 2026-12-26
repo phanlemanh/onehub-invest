@@ -108,6 +108,7 @@ const MA_TRAN_TOKEN: [string, boolean][] = [
   ["Staging", false],
   ["S02", false],
   ["QR", false],
+  ["USD", false],
   ["L4b", false],
   ["Hà Nội", false],
   ["Hồ Chí Minh", false],

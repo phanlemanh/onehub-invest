@@ -3,6 +3,7 @@
 // Cách chạy: npx tsx scripts/judge-eval.ts [n]
 import pg from "pg";
 import { runAgent } from "../src/runtime/loop.js";
+import { dungVoiTran, laLoiTran } from "../src/runtime/tran-chung.js";
 import { apNguong, buildJudgeInput, judgeEntityAgent, lyDoChu, parseGiaiThich } from "../src/agents/judge-entity.js";
 import { queryPair } from "../src/tools/native.js";
 
@@ -33,6 +34,7 @@ async function main() {
       const result = await runAgent(judgeEntityAgent, buildJudgeInput(pair, kq));
       console.log(`  giải thích: ${parseGiaiThich(result.output) ?? `(sai khuôn) ${result.output.slice(0, 120)}`}`);
     } catch (e) {
+      if (laLoiTran(e)) throw e;
       console.log(`  giải thích LỖI: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
@@ -44,4 +46,8 @@ async function main() {
   await c.end();
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  const ma = dungVoiTran(e, "judge-eval", 4);
+  if (ma === null) console.error(e);
+  process.exit(ma ?? 1);
+});

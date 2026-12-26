@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import * as l from "../label-nhap-ghep.mjs";
+import { apNeuThieu183 } from "../lib/ap-183-neu-thieu.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SQL_052 = readFileSync(path.join(ROOT, "db/migrations/052_ai_calls.sql"), "utf8");
@@ -84,7 +85,8 @@ test("VNG-AC-4b + BT9 sổ ai_calls do cửa agent ghi trên bảng thật của
   await c.connect();
   const lt = `vng_bt9_${process.pid}`;
   const sv = await mayChuGia();
-  const env = { MODEL_AGENT_CAU_HINH: cauHinhThu(), ANTHROPIC_BASE_URL: sv.url, ANTHROPIC_API_KEY: "khoa-gia-vng", AI_GATEWAY_API_KEY: "" };
+  const env = { MODEL_AGENT_CAU_HINH: cauHinhThu(), ANTHROPIC_BASE_URL: sv.url, ANTHROPIC_API_KEY: "khoa-gia-vng", AI_GATEWAY_API_KEY: "", AI_SPEND_DATABASE_URL: URL_DB };
+  await apNeuThieu183(URL_DB);
   try {
     await c.query(`CREATE SCHEMA ${lt}`);
     await c.query(`SET search_path = ${lt}`);

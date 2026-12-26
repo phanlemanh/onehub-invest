@@ -1,0 +1,144 @@
+DA80 — đầu ra trọn của probes/may-thu.sh, chạy lại sau vòng 2 tại 15f42edd0 trên M5-2, 07:40–07:46 UTC 25/12/2026, vì khung chấm chỉ giữ hai dòng cuối. Bản chép DB máy thu chụp 03:15 giờ VN 25/12.
+
+== may-thu.sh
+may-thu: nguồn chép oneinvest_may_thu
+may-thu: DB nguồn 9 GB, ổ còn 164 GB
+dem-doc-lap.sql 0.8 s
+phần trang 56.5 s · dự án | số toà | «Chưa vào danh bạ» trước | sau | mốc | dòng lưới
+  grand-park | 72 | 0 | 0 | 0 | 37591
+  ocean-park | 88 | 4 | 821 | 821 | 32098
+  ocean-park-2 | 14 | 0 | 0 | 0 | 9876
+  ocean-park-3 | 7 | 470 | 1262 | 1262 | 2797
+  smart-city | 37 | 0 | 0 | 0 | 2546
+ok «Chưa vào danh bạ» của 5 dự án bằng SQL độc lập
+ok chiều đỏ: lớp đọc ở commit gốc thì phép so nêu ocean-park 4, SQL độc lập 821; ocean-park-3 470, SQL độc lập 1262
+ok các số khác của ô phủ và mọi dòng lưới giữ nguyên
+  giây grand-park: câu cũ 1.79 1.77 1.79 1.79 1.82 · câu mới 1.84 1.84 1.82 1.82 1.87
+  giây ocean-park: câu cũ 1.94 1.93 1.94 1.92 1.94 · câu mới 1.98 1.99 1.99 1.98 1.99
+ok hai dự án lớn nhất: câu mới không chậm hơn quá 0.5 giây
+ok chiều đỏ: chậm hơn 0,50 giây thì đạt, 0,51 giây thì đỏ nêu hai trung vị, nhanh hơn thì đạt
+lần thu mới nhất: S16 2026-11-27 · S08 2026-12-19 · S10 2026-12-21
+nền: bản chép đã có 730 dòng DA77, không ghi lại
+  lượt DA81 bằng lệnh bản mới, chạy thử: 22.8 s
+  chưa ghi DA81 mà dùng lệnh bản mới: 12311 ô mới, 0 ô đổi, 0 ô mất, 12482 dòng, giữ trống 2258 (số dự kiến cho ap.md)
+  DA81 --ghi: 2.1 s
+nền: ghi DA81 trên bản chép, thêm 12482
+  S16 bản DA81, chạy thử: 1.9 s
+  S16 bản mới --ghi: 22.4 s
+ok lệnh S16 bản mới --ghi: 0 ô mới, 0 ô đổi, 0 ô mất, xác nhận lại 0; băm giá trị mọi căn không đổi
+  mã S16 ở lần thu mới nhất 5369 trên 101167 (mốc 5369 trên 101167) · bỏ vì không giờ thu 0 · mã thứ hai của cùng căn 0
+ok «giữ trống» 2258 bằng số ô DA81 để trống 2258 (mốc 2258)
+ok «giữ giá trị cũ» của shophouse 3845, SQL độc lập 3845 (mốc 3845)
+  ocean-park-3 | khu-thap-tang | giữ trống 1594 | giữ giá trị cũ 0
+  ocean-park-2 | khu-thap-tang | giữ trống 145 | giữ giá trị cũ 0
+  ocean-park-2 | shophouse | giữ trống 166 | giữ giá trị cũ 2645
+  ocean-park-3 | shophouse | giữ trống 189 | giữ giá trị cũ 395
+  ocean-park | shophouse | giữ trống 13 | giữ giá trị cũ 480
+  grand-park | shophouse | giữ trống 151 | giữ giá trị cũ 325
+chụp bản chiếu, giá chủ đầu tư, view thuộc tính, nhóm lệch: 19.5 s; 310392 căn, 913 toà
+ok sáu câu của bản chiếu đều có dòng: can 310392 · toa 913 · ten 953 · ma 409253 · tin 151 · gia 11853
+dem-bu.sql 3.3 s
+ok số dự án S10 đã nối: 0 (khác 0 thì câu đếm phải thêm luật chờ DA12 của S10)
+  bù bản mới, xem trước: 2.1 s
+LẦN THU: nguồn | dự án đã nối / có trong bảng nạp | mới nhất
+  S08 | 14/171 | 2026-12-19
+  S10 | 0/37 | -
+DỰ ÁN: tên | mã S16 | có căn | chưa có căn | trùng khoá | mơ hồ toà | mã S10 | mã S08
+  global-gate | 3722 | 0 | 3721 | 0 | 1 | 0 | 0
+  global-gate-ha-long | 4343 | 0 | 4343 | 0 | 0 | 0 | 0
+  grand-park | 38063 | 37999 | 64 | 0 | 0 | 0 | 1596
+  green-paradise-can-gio | 2502 | 0 | 2502 | 0 | 0 | 0 | 0
+  hai-van-bay | 2345 | 0 | 2345 | 0 | 0 | 0 | 0
+  home-trang-cat | 2576 | 0 | 2576 | 0 | 0 | 0 | 0
+  ocean-park | 35022 | 34201 | 821 | 0 | 0 | 0 | 332
+  ocean-park-2 | 12600 | 12413 | 178 | 0 | 9 | 0 | 454
+  ocean-park-3 | 6053 | 4599 | 1426 | 0 | 28 | 0 | 530
+  royal-island | 7305 | 0 | 6465 | 0 | 840 | 0 | 0
+  sai-gon-park | 5070 | 0 | 5070 | 0 | 0 | 0 | 1228
+  smart-city | 22120 | 22119 | 0 | 0 | 1 | 0 | 4
+  star-city | 5346 | 0 | 5346 | 0 | 0 | 0 | 0
+  the-gallery-giang-vo | 199 | 0 | 199 | 0 | 0 | 0 | 21
+NHÓM SO VỚI S16: nguồn | dự án | nhà | trường | khớp/so được | tỉ lệ | phán
+  S08 | grand-park | thấp | direction_faces | 1/1 | 100.0% | thieu-mau
+  S08 | grand-park | thấp | living_area | 10/10 | 100.0% | thieu-mau
+  S08 | grand-park | thấp | lot_size_area | 10/10 | 100.0% | thieu-mau
+  S08 | grand-park | cao | bedrooms | 643/643 | 100.0% | dat
+  S08 | grand-park | cao | building_area_total | 1254/1269 | 98.8% | dat
+  S08 | grand-park | cao | direction_faces | 75/76 | 98.7% | dat
+  S08 | grand-park | cao | living_area | 1187/1299 | 91.4% | dat
+  S08 | ocean-park-2 | thấp | direction_faces | 83/93 | 89.2% | duoi-nguong
+  S08 | ocean-park-2 | thấp | living_area | 269/275 | 97.8% | dat
+  S08 | ocean-park-2 | thấp | lot_size_area | 273/275 | 99.3% | dat
+  S08 | ocean-park-3 | thấp | direction_faces | 377/407 | 92.6% | dat
+  S08 | ocean-park-3 | thấp | living_area | 237/416 | 57.0% | duoi-nguong
+  S08 | ocean-park-3 | thấp | lot_size_area | 415/417 | 99.5% | dat
+  S08 | ocean-park | cao | bedrooms | 49/49 | 100.0% | dat
+  S08 | ocean-park | cao | building_area_total | 47/50 | 94.0% | dat
+  S08 | ocean-park | cao | living_area | 127/149 | 85.2% | duoi-nguong
+Ô S16 TRỐNG: căn | dự án | trường | phán | nguồn | số ô
+  chờ căn | grand-park | direction_faces | thieu-mau | - | 11
+  chờ căn | grand-park | living_area | thieu-mau | - | 11
+  chờ căn | grand-park | lot_size_area | thieu-mau | - | 11
+  chờ căn | ocean-park-3 | direction_faces | dat | S08 | 9
+  chờ căn | sai-gon-park | direction_faces | thieu-mau | - | 1145
+  chờ căn | sai-gon-park | living_area | thieu-mau | - | 1145
+  chờ căn | sai-gon-park | lot_size_area | thieu-mau | - | 1145
+  chờ căn | the-gallery-giang-vo | direction_faces | thieu-mau | - | 21
+  chờ căn | the-gallery-giang-vo | living_area | thieu-mau | - | 21
+  chờ căn | the-gallery-giang-vo | lot_size_area | thieu-mau | - | 21
+  có căn | grand-park | bedrooms | dat | S08 | 514
+  có căn | grand-park | direction_faces | dat | S08 | 26
+  có căn | grand-park | direction_faces | thieu-mau | - | 9
+  có căn | ocean-park | bedrooms | dat | S08 | 30
+  có căn | ocean-park | living_area | duoi-nguong | - | 10
+  có căn | ocean-park-2 | direction_faces | duoi-nguong | - | 292
+  có căn | ocean-park-2 | living_area | dat | S08 | 110
+  có căn | ocean-park-2 | lot_size_area | dat | S08 | 110
+  có căn | smart-city | direction_faces | thieu-mau | - | 4
+  có căn | smart-city | living_area | thieu-mau | - | 4
+trùng hai nguồn (chỉ đếm, không tính là đạt): có căn 0 · chờ căn 0
+BỎ: nguồn | trường | lý do | số căn
+  S08 | bathrooms | trong | 3561
+  S08 | bedrooms | trong | 2325
+  S08 | building_area_total | trong | 245
+  S08 | direction_faces | huong-trong | 1467
+  S08 | living_area | trong | 111
+  S08 | lot_size_area | trong | 8
+GIỮ VÌ CĂN ĐÃ RỜI BẢNG HÀNG: nguồn | thấy lần cuối | số căn | số ô
+  S08 | 2026-10-24 | 2 | 3
+  S08 | 2026-11-01 | 3 | 4
+  S08 | 2026-11-07 | 8 | 10
+  S08 | 2026-11-14 | 3 | 6
+  S08 | 2026-11-21 | 5 | 8
+  S08 | 2026-11-28 | 5 | 7
+  S08 | 2026-12-05 | 3 | 5
+  S08 | 2026-12-12 | 13 | 24
+ô loại nhà Shophouse, TMDV của S10 ở nhà thấp tầng — giữ, chờ DA12: có căn 0 · chờ căn 0
+BÙ ĐƯỢC 790 ô · CHỜ CĂN 9 ô · đang có 730 phát biểu · cần thêm 67, rút 0
+Ô DỰ TÍNH NẾU GHI: mới 67 · đổi 0 · mất 0
+  dự án | trường | mới | đổi | mất
+  grand-park | bedrooms | 17 | 0 | 0
+  ocean-park-2 | living_area | 25 | 0 | 0
+  ocean-park-2 | lot_size_area | 25 | 0 | 0
+chỉ đối chiếu — không ghi (thêm --ghi để ghi)
+ok ô mới 67, SQL độc lập 67 ô của 42 căn (mốc 67 ô, 42 căn)
+ok căn đã rời bảng hàng: 2026-10-24 2 3 · 2026-11-01 3 4 · 2026-11-07 8 10 · 2026-11-14 3 6 · 2026-11-21 5 8 · 2026-11-28 5 7 · 2026-12-05 3 5 · 2026-12-12 13 24; SQL độc lập 2026-10-24 2 3 · 2026-11-01 3 4 · 2026-11-07 8 10 · 2026-11-14 3 6 · 2026-11-21 5 8 · 2026-11-28 5 7 · 2026-12-05 3 5 · 2026-12-12 13 24 (ngày, căn, ô)
+ok ô đổi 0, ô mất 0
+ok chiều đỏ: lệnh áp khai thừa 100 ô thì thoát 3, không ghi gì
+  bù bản mới --ghi: 3.3 s
+ok trong DB: 67 dòng, 67 ô, 42 căn
+ok dòng rút của lượt ghi: {}
+ok view thuộc tính có số mới
+ok bản chiếu lên cloud và giá chủ đầu tư trùng trước và sau
+ok chiều đỏ: bỏ lớp lọc số bù thì băm bản chiếu căn đổi
+ok nhóm lệch của phần soát diện tích danh mục 33 → 33 (mốc 32, tăng tối đa 30)
+  bù bản mới --ghi lần hai: 2.1 s
+ok --ghi lần hai: 0 dòng mới, 0 loại dòng rút trong DB
+ok chiều đỏ: câu lùi với lượt khác thì 0 dòng, view chưa về
+ok câu lùi rút 67 dòng, view thuộc tính về đúng băm trước khi ghi
+  bù bản mới, ghi lại sau khi lùi: 3.2 s
+ok ghi lại sau khi lùi: 67 dòng
+  bù ở commit gốc --ghi: 2.2 s
+ok chiều đỏ: lệnh ở commit gốc chạy sau lượt ghi mới thì phép xét nêu khong-con-can-cu 67
+may-thu: đạt · 67 ô bù mới · 42 căn
+== may-thu ma=0

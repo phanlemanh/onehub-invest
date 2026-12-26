@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { moAnthropic, moGateway, moMtplx, type MayAnthropic, type MayGia } from "./helpers/gateway-gia.js";
 import { datLaiDuong, runAgent, type AgentConfig } from "../src/runtime/loop.js";
 import { DUONG_CAU_HINH, LoiCauHinhModel, kiemCauHinhModel, modelCuaAgent, napCauHinhModel } from "../src/runtime/model-agent.js";
-import { modelGateway } from "../src/runtime/models.js";
+import { taoModelGateway } from "../src/runtime/goi-model.js";
 import { tuyChonGui } from "../src/enrich/doc-gop-s03/cau-hinh.js";
 import { enrichTextAgent } from "../src/agents/enrich-text.js";
 import { judgeEntityAgent } from "../src/agents/judge-entity.js";
@@ -18,6 +18,9 @@ import { docCo as docCoNhan } from "../scripts/nhan-bac-run.js";
 import { BACKENDS } from "../src/agents/nhan-bac-s03.js";
 import { VLM_MODELS } from "../src/agents/vlm-anh-s03.js";
 import { docCo as docCoAnh } from "../scripts/vlm-anh-run.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const AGENT = join(import.meta.dirname, "..");
 const HAIKU = "anthropic/claude-haiku-5.5";
@@ -142,7 +145,7 @@ test("MH1 AC-3 enrich-text và judge-entity gửi cờ zeroDataRetention, disall
 });
 test("chiều đỏ MH1 AC-3: lời gọi không qua tệp cấu hình (model tiêm thẳng) → đỏ «thiếu cờ không giữ dữ liệu»", async () => {
   const cauHinhRong: AgentConfig = { name: "khong-co-khoa", systemPrompt: "thử", tools: {}, budget: 1 };
-  await runAgent(cauHinhRong, "thử", {}, { model: modelGateway(HAIKU), recordCall: khongGhi });
+  await runAgent(cauHinhRong, "thử", {}, { model: taoModelGateway(HAIKU, { viec: "thu", soLanGui: 0 }), recordCall: khongGhi });
   assert.throws(() => kiemCo(gw.yeuCau), /MH1 AC-3 thiếu cờ không giữ dữ liệu/);
 });
 

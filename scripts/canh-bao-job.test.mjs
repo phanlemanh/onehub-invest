@@ -883,6 +883,7 @@ test("VH5-AC-6 thuần: ma trận 15 ô + 3 ô, và đêm 16/12 thật là lỗi
   const dg = CHI_MODEL["doc-gop-hang-ngay"].chu();
   assert.equal(xetChu(dg.replace(/mã 1/g, "mã 4"), { ma: 4, biDung: false, tron: true }).chiModel, false, "het-tien mã 4");
   assert.equal(xetChu(dg.replace(/mã 1/g, "mã 5"), { ma: 5, biDung: false, tron: true }).chiModel, false, "thiếu khoá mã 5");
+  assert.equal(xetChu(dg.replace(/mã 1/g, "mã 7"), { ma: 7, biDung: false, tron: true }).chiModel, false, "không xét được trần chung mã 7: hỏng thật, không phải model thoáng qua");
   assert.equal(xetChu(dg, { ma: 1, biDung: false, tron: false }).chiModel, false, "nhật ký không đọc trọn");
   // RF-1: hai bước con cùng hỏng mà chỉ một dấu model.
   assert.equal(xetChu(dg.replace(/moi loi goi hong \([^)]*\)\n/, ""), { ma: 1, biDung: false, tron: true }).chiModel, false, "RF-1");
