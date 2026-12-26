@@ -11,7 +11,7 @@ evals:
     executor: test
     cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/luat.sh
     paths: [pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16.test.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/luat*]
-    expected: "Bảng viết tay mọi mã kiểu nhà của ba lần thu × cao, thấp tầng, không rõ × phòng ngủ trống, 0, 1, 2, 3: chỉ nhà cao tầng có mã chứa BEDROOM hay STUDIO và số từ 1 trở lên mới ra phòng ngủ; mọi ô khác không có, và ô nào nguồn có số thì mang lý do giu-cho. Bảy trường còn lại so từng dòng với bản luật lấy từ commit gốc của nhánh: trùng hết. Chiều đỏ: bản sao luật bỏ điều kiện kiểu nhà thì dòng SHOP cao tầng đỏ; bỏ điều kiện cao tầng thì dòng thấp tầng mang mã TWO_BEDROOMS đỏ."
+    expected: "Bảng viết tay mọi mã kiểu nhà của ba lần thu × cao, thấp tầng, không rõ × phòng ngủ trống, 0, 1, 2, 3: chỉ nhà cao tầng có mã chứa BEDROOM hay STUDIO và số từ 1 trở lên mới ra phòng ngủ; mọi ô khác không có và mang lý do giu-cho, kể cả khi nguồn bỏ trống; căn hộ có mã nêu số phòng mà nguồn bỏ trống thì giữ lý do cũ (trong, bang-0). Bảy trường còn lại so từng dòng với bản luật lấy từ commit gốc của nhánh: trùng hết. Chiều đỏ: bản sao luật bỏ điều kiện kiểu nhà thì dòng SHOP cao tầng đỏ; bỏ điều kiện cao tầng thì dòng thấp tầng mang mã TWO_BEDROOMS đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -21,7 +21,7 @@ evals:
     long_running: 60
     cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/lib/muc-ghi-thuoc-tinh.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*, _acceptance/bo-phong-ngu-giu-cho/probes/dem-doc-lap.sql, _acceptance/bo-phong-ngu-giu-cho/ap.md]
-    expected: "Trên bản chép: chạy dem-doc-lap.sql (không gọi mã của lệnh), rồi chạy thử, --ghi có khai số, --ghi lần hai. Số dòng rút theo dự án và nhóm bằng số của SQL và lớn hơn 0, in cạnh số của ap.md; sau ghi còn 0 dòng phòng ngủ S16 sống ở hai nhóm; băm mọi dòng sống khác (phòng ngủ căn hộ, bảy trường kia, nguồn khác) trùng trước khi ghi; lần hai rút 0, thêm 0. Chiều đỏ: bản sao lệnh bỏ bước rút riêng thì số dòng còn sống lớn hơn 0 và probe thoát 1."
+    expected: "Trên bản chép: chạy dem-doc-lap.sql (không gọi mã của lệnh), rồi chạy thử, --ghi có khai số, --ghi lần hai. Số dòng rút theo dự án × cao thấp tầng × mã kiểu nhà bằng số của SQL và lớn hơn 0; tổng lệch ap.md quá 1% thì đỏ; sau ghi còn 0 dòng phòng ngủ S16 sống ở hai nhóm; băm mọi dòng sống khác (phòng ngủ căn hộ, bảy trường kia, nguồn khác) trùng trước khi ghi; lần hai rút 0, thêm 0. Chiều đỏ: bản sao lệnh bỏ bước rút riêng thì số dòng còn sống lớn hơn 0 và probe thoát 1."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -39,7 +39,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/db.sh DA84-AC-4
     paths: [pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu-cho.itest.mjs]
-    expected: "DB cấy 40 căn hộ khớp phòng ngủ S16 và S08, 40 nhà thấp tầng mà S16 ghi 1, S08 ghi 4, và 40 gian hàng mà S08 ghi 1. Lệnh bù không ghi phòng ngủ cho nhà thấp tầng và gian hàng, đếm chúng ở dòng giữ riêng; căn hộ S16 để trống có S08 ghi 2 thì vẫn được bù 2; ô đã bù ở căn hộ không bị rút. Chiều đỏ: bản sao lệnh không biết lý do giu-cho thì gian hàng được bù 1 từ S08, ca đỏ."
+    expected: "Ma trận viết tay {thấp tầng, gian hàng} × {S16 trống, S16 khai 1} × {S08 trống, 1, 4} × {chưa có, đã có dòng bù S08 ghi bằng lệnh trước vòng}, cộng 40 căn hộ và 40 nhà thấp tầng khớp phòng ngủ giữa S16 và S08 để nhóm so đủ mẫu ở cả hai loại nhà. Mọi ô của ma trận trống sau lệnh, đếm ở dòng giữ riêng, dòng bù cũ bị rút; căn hộ S16 để trống có S08 ghi 2 thì vẫn được bù 2; ô đã bù ở căn hộ không bị rút. Chiều đỏ: bản lệnh trước vòng, cùng dữ liệu, điền số S08 cho cả nhà thấp tầng lẫn gian hàng mà S16 bỏ trống."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -49,7 +49,7 @@ evals:
     long_running: 60
     cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
     paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, db/migrations/175_ban_chieu_tinh_san.sql, db/migrations/181_ban_chieu_bo_so_bu.sql, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*]
-    expected: "Cùng lượt với E2, sau lam_tuoi_ban_chieu(): số căn hai nhóm có phòng ngủ ở registry_units về 0 (trừ căn có số do người ghi, in riêng); băm tập toà, tập khoá căn, diện tích, WC, loại nhà của registry_units trùng trước; phòng ngủ của căn hộ trùng trước. Chiều đỏ: đo trước khi rút thì số ấy lớn hơn 0."
+    expected: "Cùng lượt với E2, sau lam_tuoi_ban_chieu(): số căn thuộc diện giữ chỗ có phòng ngủ ở registry_units về 0 (trừ căn có số do người ghi, in riêng); băm tập toà, tập khoá căn, diện tích, WC, loại nhà của registry_units trùng trước; phòng ngủ của căn hộ trùng trước. Chiều đỏ: đo trước khi rút thì số ấy lớn hơn 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-5
@@ -92,4 +92,32 @@ evals:
     cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu.sh quy-uoc
     paths: [docs/architecture/quy-uoc-thuoc-tinh-can.md, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu*]
     expected: "Quy ước có câu nêu phòng ngủ S16 chỉ dùng ở nhà cao tầng có mã kiểu nhà nêu số phòng, và bảng ví dụ trong đó chạy qua luật thật ra đúng cột kết quả. Chiều đỏ: sửa một ô kết quả của bảng trong bản tạm thì thoát 1 nêu dòng ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/db.sh DA84-AC-9
+    paths: [pipeline/sync-cloud.mjs, pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu-cho-dong-bo.itest.mjs]
+    expected: "Hai DB dùng một lần trong cùng cụm, không khoá cloud. Đồng bộ lần đầu bằng chính lệnh đồng bộ của kho: DB đích có phòng ngủ 1 ở nhà thấp tầng và gian hàng. Rút ở nguồn, dựng lại bản chiếu, đồng bộ lần hai: hai căn ấy trống trên DB đích, căn hộ vẫn 2, tập khoá căn trùng. Chiều đỏ: bỏ lượt đồng bộ thứ hai thì DB đích vẫn 1, phép so đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: test
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/app.sh DA84-AC-10
+    paths: [app/src/lib/ops/thuoc-tinh-can.ts, app/src/components/ops/registry/du-an-toa-grid.tsx, app/tests/thuoc-tinh-can-giu-cho.test.tsx]
+    expected: "Dữ liệu ghi và rút bằng lệnh thật; đọc bằng hàm đọc thật của trang, dựng lưới thật: ô pn-wc của nhà thấp tầng và gian hàng từ «1 · —» thành «— · —», căn hộ giữ «2 · 1». Tìm chỗ đọc registry_units, v_unit_thuoc_tinh trong app/src: chỉ nằm dưới lib/ops, và phép tìm ấy phải thấy ít nhất một chỗ. Chiều đỏ: dựng lưới trước khi rút thì ô nhà thấp tầng là «1 · —», phép so đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
+    paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/scripts/thuoc-tinh-can-s16.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*]
+    expected: "Cùng lượt với E2: chạy câu soát diện tích danh mục trước và sau khi rút, in số thẻ mỗi bên và số thẻ mở thêm, đóng lại; mở thêm quá 30 thì đỏ. Chiều đỏ: đặt trần âm một thì probe đỏ, chứng tỏ phép so có chạy."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

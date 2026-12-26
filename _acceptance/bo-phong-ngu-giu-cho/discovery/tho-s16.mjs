@@ -22,10 +22,11 @@ for (const p of thu.sort()) {
   if (it[0]?.kind !== "mngt-can-chi-tiet") continue;
   const a = it.map((i) => ({ ...i.payload, khu: `${i.meta?.duAn ?? i.payload.proj}/${i.meta?.toa ?? i.payload.tower ?? ""}`, du_an: String(i.meta?.duAn ?? i.payload.proj).replace(/^[a-z0-9]+-/, "") }));
   console.log(`\n### lần thu xong ${m.finishedAt.slice(0, 10)}: ${a.length} dòng`);
+  console.log(`cao hay thấp tầng nguồn khai: ${dem(a, (x) => x.heightType)}`);
   for (const [ten, xs] of [["thấp tầng", a.filter((x) => x.heightType === "LOW_RISE")], ["cao tầng, kiểu nhà nêu số phòng", a.filter((x) => x.heightType !== "LOW_RISE" && coSoPhong(x))], ["cao tầng, kiểu nhà không nêu số phòng", a.filter((x) => x.heightType !== "LOW_RISE" && !coSoPhong(x))]]) {
     console.log(`\n${ten}: ${xs.length} căn\n  phòng ngủ: ${dem(xs, (x) => x.bedroom)}\n  phòng tắm: ${dem(xs, (x) => x.bathroom)}\n  căn có 1 phòng ngủ: ${san(xs.filter((x) => x.bedroom === 1))}`);
     if (ten === "thấp tầng") {
       console.log(`  dự án và phòng ngủ: ${dem(xs, (x) => `${x.du_an}:${x.bedroom}`, 20)}\n  loại nhà và phòng ngủ: ${dem(xs, (x) => `${x.propertyType}:${x.bedroom}`, 24)}\n  hướng cửa: ${dem(xs, (x) => x.direction, 14)}\n  ${motHuong(xs)}\n  số tầng: ${dem(xs, (x) => x.floors)}`);
-    } else console.log(`  kiểu nhà và phòng ngủ: ${dem(xs, (x) => `${x.houseStyle}:${x.bedroom}`, 30)}\n  tầng: ${dem(xs, (x) => x.floorNumber, 5)}`);
+    } else console.log(`  kiểu nhà và phòng ngủ: ${dem(xs, (x) => `${x.houseStyle}:${x.bedroom}`, 30)}\n  tầng: ${dem(xs, (x) => x.floorNumber, 5)}\n  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: ${coSoPhong(xs[0] ?? {}) ? "" : dem(xs, (x) => `${x.propertyType}/${x.houseStyle || "-"}/${x.bedroom}/${x.floorNumber}/${x.du_an}`, 24)}\n  loại hình: ${dem(xs, (x) => x.propertyType)}`);
   }
 }

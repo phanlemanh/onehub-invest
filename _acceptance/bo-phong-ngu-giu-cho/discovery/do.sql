@@ -26,6 +26,8 @@ WITH m AS (SELECT DISTINCT ON (project_id, product_code) project_id, product_cod
 WITH :can SELECT can.nhom, o.source, CASE WHEN o.bedrooms IS NULL THEN 'tin không nói' WHEN o.bedrooms >= 6 THEN '6 trở lên' ELSE o.bedrooms::text END, count(*), count(DISTINCT can.u) FROM offer_unit ou JOIN can ON can.u = ou.unit_key JOIN sale_offers o USING (offer_id) WHERE can.nhom <> 'cao, kieu co so phong' GROUP BY 1, 2, 3 ORDER BY 1, 2, 4 DESC;
 \echo == 8. tin rao nhà (property_type house) ở các dự án có nhà thấp tầng S16: phòng ngủ tin nói
 WITH :can, da AS (SELECT DISTINCT a.id FROM asset_nodes a WHERE a.node_type = 'project' AND EXISTS (SELECT 1 FROM can WHERE can.nhom = 'thap' AND a.slug LIKE '%' || can.du_an)) SELECT CASE WHEN o.bedrooms IS NULL THEN 'tin không nói' WHEN o.bedrooms >= 6 THEN '6 trở lên' ELSE o.bedrooms::text END AS pn, count(*), round(percentile_cont(0.5) WITHIN GROUP (ORDER BY o.area_m2)::numeric) FROM offer_project p JOIN da ON da.id = p.project_node_id JOIN sale_offers o USING (offer_id) WHERE o.property_type = 'house' GROUP BY 1 ORDER BY 2 DESC;
+\echo == 8b. dòng sẽ rút theo mã kiểu nhà, và đang có trên bản chiếu lên cloud
+WITH :can SELECT can.nhom, coalesce(nullif(can.house_style, ''), 'trống'), count(*), count(r.bedrooms) FROM can LEFT JOIN registry_units r ON r.unit_key = can.u WHERE can.nhom <> 'cao, kieu co so phong' AND can.pn IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 3 DESC;
 \echo == 9. thẻ soát diện tích danh mục nhóm 1 phòng ngủ đang mở
 SELECT status, split_part(item_id, ':', 3), count(*) FROM review_queue WHERE item_type = 'data_quality' AND item_id LIKE 'dtsr-danh-muc:%' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 12;
 \echo == 10. lần thu mới nhất S08, S16

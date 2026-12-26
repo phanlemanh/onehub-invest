@@ -23,22 +23,26 @@ Việc rút làm đổi số trên cloud ở lượt đồng bộ kế, nên c�
 
 ## Criteria
 
-- AC-1: Given mọi mã kiểu nhà của ba lần thu S16, When quy một dòng thu ra phát biểu, Then phòng ngủ chỉ có khi nhà cao tầng và mã kiểu nhà nêu số phòng; nhà thấp tầng, gian hàng, mã trống, mã lạ đều để trống
-  với lý do `giu-cho`; mọi trường khác ra đúng như trước vòng.
-- AC-2: Given bản chép DB máy thu, When chạy lệnh S16 với `--ghi`, Then số dòng phòng ngủ bị rút theo dự án và nhóm bằng câu đếm SQL viết riêng; không dòng S16 nào của hai nhóm còn sống phòng ngủ;
+- AC-1: Given mọi mã kiểu nhà của ba lần thu S16, When quy một dòng thu ra phát biểu, Then phòng ngủ chỉ có khi nhà cao tầng và mã kiểu nhà nêu số phòng; mọi căn khác (nhà thấp tầng, gian hàng, mã trống, mã lạ, không rõ cao
+  thấp) đều để trống với lý do `giu-cho`, dù nguồn khai số hay bỏ trống; mọi trường khác ra đúng như trước vòng.
+- AC-2: Given bản chép DB máy thu, When chạy lệnh S16 với `--ghi`, Then số dòng phòng ngủ bị rút theo dự án, cao thấp tầng và mã kiểu nhà bằng câu đếm SQL viết riêng, tổng trong mức
+  1% của số ở `ap.md`; không dòng S16 nào của căn thuộc diện giữ chỗ còn sống phòng ngủ;
   phòng ngủ của căn hộ và mọi trường khác của mọi căn không đổi; chạy lần hai rút 0, thêm 0.
 - AC-3: Given căn đã rút, When có lần thu sau lại ghi 1 phòng ngủ, Then ô vẫn trống; When lần thu sau đổi mã kiểu nhà thành mã nêu số phòng, Then số được ghi; căn hộ vẫn theo lần thu sau như trước.
-- AC-4: Given S08 có số phòng ngủ cho căn thuộc diện để trống, When chạy lệnh bù, Then ô vẫn trống và được đếm vào nhóm giữ; ô phòng ngủ đã bù cho căn hộ không đổi.
-- AC-5: Given sau khi rút, When dựng lại bản chiếu lên cloud, Then không căn nào của hai nhóm có phòng ngủ từ S16; tập toà, tập căn, diện tích, loại nhà và phòng ngủ căn hộ trùng như trước; API trả
+- AC-4: Given S08 có số phòng ngủ cho căn thuộc diện giữ chỗ, dù S16 khai 1 hay bỏ trống, When chạy lệnh bù, Then ô vẫn trống và được đếm vào nhóm giữ, số bù S08 đã ghi trước đó ở ô ấy được rút; ô phòng ngủ đã bù cho căn hộ không đổi.
+- AC-5: Given sau khi rút, When dựng lại bản chiếu lên cloud, Then không căn nào thuộc diện giữ chỗ có phòng ngủ, trừ số người ghi tay; tập toà, tập căn, diện tích, loại nhà và phòng ngủ căn hộ trùng như trước; API trả
   `bedroomsTotal: null` cho căn mẫu của hai nhóm và số cũ cho căn hộ mẫu.
-- AC-6: Given chạy thử hay `--ghi`, When lệnh in, Then có số ô để trống vì số giữ chỗ và số dòng rút theo dự án; hai chế độ cùng bộ số; chạy thử không để lại dòng nào; không khai `--du-kien-mat` thì không ghi dòng nào, thoát 3;
+- AC-9: Given bản trên cloud đang có số 1, When chạy lượt đồng bộ kế (cross-layer), Then ô phòng ngủ của căn thuộc diện giữ chỗ trên DB đích thành trống, căn hộ giữ số, không căn nào mất khỏi DB đích.
+- AC-10: Given căn đã rút, When mở lưới căn của trang Danh bạ, Then cột «PN · WC» hiện «— · —», căn hộ hiện số như cũ; When chạy soát diện tích danh mục, Then số thẻ mở thêm không quá 30; cổng Invest không có chỗ nào đọc phòng ngủ
+  của căn danh bạ.
+- AC-6: Given chạy thử hay `--ghi`, When lệnh in, Then có số ô để trống vì số giữ chỗ và số dòng rút theo dự án; hai chế độ cùng bộ số; chạy thử không để lại dòng nào; không khai `--du-kien-mat`, hay khai lệch quá 1% (tối thiểu 5 ô), thì không ghi dòng nào, thoát 3;
   không in mã căn, tên nguồn thật hay tên lần thu.
 - AC-7: Given vòng xong, When đọc `ap.md`, Then đủ lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; câu lùi chạy trên bản chép dựng lại đúng giá trị và giờ thu của mọi ô đã rút; ghi lại sau khi lùi ra đúng bộ số đầu.
 - AC-8: Given người làm nguồn sau đọc quy ước, When mở `docs/architecture/quy-uoc-thuoc-tinh-can.md`, Then bảng nghĩa cột nói rõ khi nào phòng ngủ S16 được dùng, khớp với luật trong mã.
 
 ## Coverage
 
-- Trục loại nhà: thấp tầng | cao tầng có kiểu nêu số phòng | cao tầng kiểu không nêu số phòng | không rõ cao thấp [thước CE: 26 mã kiểu nhà của ba lần thu thô, bảng phủ ca §1]
+- Trục loại nhà: thấp tầng | cao tầng có kiểu nêu số phòng | cao tầng kiểu không nêu số phòng | không rõ cao thấp (0 căn ở ba lần thu, giữ trong test) [thước CE: mọi mã kiểu nhà của ba lần thu thô, bảng phủ ca §1]
 - Trục giá trị nguồn: trống | 1 | từ 2 [thước CE: phân bố thô, bảng phủ ca §1]
 - Trục dòng đang sống: chưa có | cùng giờ lần thu mới nhất | cũ hơn | của nguồn khác [thước CE: bảng phủ ca §3]
 - Trục chế độ chạy: chạy thử | ghi lần đầu | ghi lần hai | quá mức | lùi [thước CE: vòng đời lệnh]

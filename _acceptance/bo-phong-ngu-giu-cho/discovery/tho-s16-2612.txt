@@ -1,5 +1,6 @@
 
 ### lần thu xong 2026-11-18: 95798 dòng
+cao hay thấp tầng nguồn khai: HIGH_RISE=70806  LOW_RISE=24992
 
 thấp tầng: 24992 căn
   phòng ngủ: 1=18485  0=6507
@@ -17,6 +18,8 @@ cao tầng, kiểu nhà nêu số phòng: 69082 căn
   căn có 1 phòng ngủ: sàn nhỏ nhất 23.8, trung vị 42.9, lớn nhất 54.4
   kiểu nhà và phòng ngủ: TWO_BEDROOMS:2=14138  ONE_BEDROOM_1:1=13724  TWO_BEDROOMS_1_2_TOILET:2=10991  STUDIO:1=7351  THREE_BEDROOMS:3=6718  TWO_BEDROOMS_1_1_TOILET:2=4177  TWO_BEDROOMS_1_TOILET:2=2770  TWO_BEDROOMS:0=2477  ONE_BEDROOM:1=1862  STUDIO:0=1025  ONE_BEDROOM_1:0=1002  THREE_BEDROOMS:0=777  ONE_BEDROOM:0=727  TWO_BEDROOMS_2_2_TOILET:0=496  TWO_BEDROOMS_1_2_TOILET:0=297  TWO_BEDROOMS_2_2_TOILET:2=268  TWO_BEDROOMS_1:3=253  FOUR_BEDROOMS:4=28  FIVE_BEDROOMS:5=1
   tầng: 6=2555  9=2555  5=2550  8=2548  3=2511
+  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: 
+  loại hình: APARTMENT=68775  SHOP_HOUSE=306  UNDEF=1
 
 cao tầng, kiểu nhà không nêu số phòng: 1724 căn
   phòng ngủ: 1=1529  0=195
@@ -24,8 +27,11 @@ cao tầng, kiểu nhà không nêu số phòng: 1724 căn
   căn có 1 phòng ngủ: sàn nhỏ nhất 22.5, trung vị 62.1, lớn nhất 138.9
   kiểu nhà và phòng ngủ: SHOP:1=755  :1=352  SHOP_HOUSE:1=221  UNDEF:1=198  SHOP:0=156  :0=39  DETACHED_VILLA_SHOP:1=3
   tầng: 1=1698  2=26
+  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: UNDEF/SHOP/1/1/grand-park=502  UNDEF/-/1/1/ocean-park=352  UNDEF/UNDEF/1/1/ocean-park=196  UNDEF/SHOP/1/1/ocean-park=184  SHOP_HOUSE/SHOP_HOUSE/1/1/grand-park=146  PENT_HOUSE/SHOP/0/1/grand-park=85  UNDEF/SHOP/0/1/ocean-park=71  SHOP_HOUSE/SHOP/1/1/grand-park=44  UNDEF/-/0/1/ocean-park=39  UNDEF/SHOP_HOUSE/1/1/grand-park=30  SHOP_HOUSE/SHOP_HOUSE/1/2/smart-city=26  UNDEF/SHOP/1/1/smart-city=25  UNDEF/SHOP_HOUSE/1/1/smart-city=19  UNDEF/DETACHED_VILLA_SHOP/1/1/grand-park=3  UNDEF/UNDEF/1/1/grand-park=2
+  loại hình: UNDEF=1423  SHOP_HOUSE=216  PENT_HOUSE=85
 
 ### lần thu xong 2026-11-24: 511 dòng
+cao hay thấp tầng nguồn khai: LOW_RISE=371  HIGH_RISE=140
 
 thấp tầng: 371 căn
   phòng ngủ: 1=371
@@ -43,6 +49,8 @@ cao tầng, kiểu nhà nêu số phòng: 134 căn
   căn có 1 phòng ngủ: sàn nhỏ nhất 26.3, trung vị 43, lớn nhất 48.2
   kiểu nhà và phòng ngủ: ONE_BEDROOM_1:1=32  TWO_BEDROOMS_1_2_TOILET:2=29  TWO_BEDROOMS_1_1_TOILET:2=27  THREE_BEDROOMS:3=16  TWO_BEDROOMS_1_TOILET:2=12  STUDIO:1=11  TWO_BEDROOMS:2=7
   tầng: 2=11  8=10  5=8  20=8  21=7
+  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: 
+  loại hình: APARTMENT=128  SHOP_HOUSE=6
 
 cao tầng, kiểu nhà không nêu số phòng: 6 căn
   phòng ngủ: 1=5  0=1
@@ -50,8 +58,11 @@ cao tầng, kiểu nhà không nêu số phòng: 6 căn
   căn có 1 phòng ngủ: sàn nhỏ nhất 44.1, trung vị 65.4, lớn nhất 68.1
   kiểu nhà và phòng ngủ: :1=4  :0=1  SHOP:1=1
   tầng: 1=6
+  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: UNDEF/-/1/1/ocean-park=4  UNDEF/-/0/1/ocean-park=1  SHOP_HOUSE/SHOP/1/1/grand-park=1
+  loại hình: UNDEF=5  SHOP_HOUSE=1
 
 ### lần thu xong 2026-11-27: 5369 dòng
+cao hay thấp tầng nguồn khai: LOW_RISE=5229  HIGH_RISE=140
 
 thấp tầng: 5229 căn
   phòng ngủ: 1=3188  0=2041
@@ -69,6 +80,8 @@ cao tầng, kiểu nhà nêu số phòng: 134 căn
   căn có 1 phòng ngủ: sàn nhỏ nhất 26.3, trung vị 43, lớn nhất 48.2
   kiểu nhà và phòng ngủ: ONE_BEDROOM_1:1=32  TWO_BEDROOMS_1_2_TOILET:2=29  TWO_BEDROOMS_1_1_TOILET:2=27  THREE_BEDROOMS:3=16  TWO_BEDROOMS_1_TOILET:2=12  STUDIO:1=11  TWO_BEDROOMS:2=7
   tầng: 2=11  8=10  5=8  20=8  21=7
+  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: 
+  loại hình: APARTMENT=128  SHOP_HOUSE=6
 
 cao tầng, kiểu nhà không nêu số phòng: 6 căn
   phòng ngủ: 1=5  0=1
@@ -76,3 +89,5 @@ cao tầng, kiểu nhà không nêu số phòng: 6 căn
   căn có 1 phòng ngủ: sàn nhỏ nhất 44.1, trung vị 65.4, lớn nhất 68.1
   kiểu nhà và phòng ngủ: :1=4  :0=1  SHOP:1=1
   tầng: 1=6
+  loại hình × kiểu nhà × phòng ngủ × tầng × dự án: UNDEF/-/1/1/ocean-park=4  UNDEF/-/0/1/ocean-park=1  SHOP_HOUSE/SHOP/1/1/grand-park=1
+  loại hình: UNDEF=5  SHOP_HOUSE=1

@@ -12,6 +12,9 @@ Mục 1, 2 đếm thẳng trên bản thu thô S16 bằng `discovery/tho-s16.mjs
 
 Lần thu 24/11 (511 căn) và 27/11 (5.369 căn) cùng dạng: nhà thấp tầng và gian hàng chỉ có trống hoặc 1.
 
+Nhóm cao tầng không nêu số phòng: mọi căn ở tầng 1 (1.698) hoặc tầng 2 (26). Mã kiểu nhà của các căn ghi 1: gian hàng 755, trống 352, shophouse 221, không khai 198, gian hàng biệt thự 3. Loại hình nguồn khai: không
+khai 1.423, shophouse 216, penthouse 85 (85 căn này nguồn đã để trống phòng ngủ). Không căn nào khai là căn hộ. Nguồn khai cao hay thấp tầng ở cả 95.798 căn, nên nhóm «không rõ» là 0.
+
 Nhà thấp tầng theo dự án gần như một giá trị cho cả dự án: Ocean Park 2, Ocean Park 1, Grand Park toàn 1; Global Gate 2.680 căn ghi 1 và 1 căn trống; Royal Island, Hải Vân Bay toàn trống; Ocean Park 3 có
 3.057 căn ghi 1 và 560 căn trống. Mọi loại nhà đều vậy: liền kề 10.646 căn, shophouse 3.844, song lập 2.011, đơn lập 836, tứ lập 272.
 
