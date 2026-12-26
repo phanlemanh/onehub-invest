@@ -22,7 +22,7 @@ export const PROJECT_KEYS: readonly KhoaHopDong[] = [
   { key: "city", resource: "Building", ddField: "City", type: "string", lookup: "City", localValue: "tên phường/xã (ADR-0013 §4: địa chỉ VN chỉ còn phường/xã + tỉnh)", why: "phường của dự án: phường hồ sơ khai, không thì nút nằm trong đúng một phường" },
   { key: "stateOrProvince", resource: "Building", ddField: "StateOrProvince", type: "string", lookup: "StateOrProvince", localValue: "mã ISO 3166-2:VN (DD chỉ có bang Mỹ, Canada)", why: "tỉnh theo ISO 3166-2, vd VN-HN; null khi chưa xác định được đúng một tỉnh" },
   { key: "buildingCount", resource: "extension", type: "integer", why: "số toà của dự án có trong danh bạ VNRE — bằng meta.total của /v1/properties?project=; khác NumberOfBuildings (số toà chủ đầu tư công bố)" },
-  { key: "subzoneCount", resource: "extension", type: "integer", why: "số phân khu của dự án (hồ sơ dự án)" },
+  { key: "subzoneCount", resource: "extension", type: "integer", why: "số phân khu có tên riêng của dự án, không gồm cụm toà bên trong phân khu và khu theo loại hàng (thương mại dịch vụ, bãi xe); null khi chưa có thông tin" },
   { key: "unitCount", resource: "extension", type: "integer", why: "số căn đang dùng của dự án có trong danh bạ VNRE; 0 khi danh bạ chưa có căn nào của dự án" },
   { key: "builderName", resource: "Building", ddField: "BuilderName", type: "string", why: "chủ đầu tư" },
   { key: "legalStatus", resource: "extension", type: "string", why: "pháp lý công bố (chữ tự do, vd «Sở hữu lâu dài») — DD không có trường pháp lý" },

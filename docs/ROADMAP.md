@@ -1630,7 +1630,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Lời này KHÔNG phủ** (mỗi việc cần lời riêng của Mạnh ở cổng của nó): model trọng tài nhận chữ bài (luật 6); nâng bất kỳ
       ô nào lên nấc tự áp (luật 7, mục 61); trần tiền model cho bước đọc 24/7 *(23/12: đã có lời, mục 82)*; job nền mới và đổi lịch trên máy thu; luật rút
       tin; và mọi điều mục 77 đã ghi là không phủ, trừ việc cắt lượt. «Xoá» trong ý định lô đêm cắt thành «rút» (rời màn và
-      API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22.
+      API, không xoá khỏi kho). Đích «10 phút» của vòng phút là đề nghị, chốt ở Cổng Phạm vi của BT22 *(24/12: điểm cuối đã có lời,
+      mục 83)*.
 79. **Gom hàng tồn vào sáu mốc MSD; giải ba mốc «phần sau»; dọn mục chờ** (17/12). Việc: chưa có mã · tên ngắn «gom hàng
     vào sáu mốc MSD».
     - **Lời Mạnh** (gõ ở phiên rà sáu mốc, 17/12): «Từ MSD1 -> MSD6 Kiểm tra lại deliverable của từng mốc phân tích thời
@@ -1796,12 +1797,31 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       model anh đã duyệt, khoảng 1,9 USD mỗi ngày. Model lớn như Sonnet 5.6 khoảng 36 USD mỗi ngày, vượt trần vừa duyệt và phải sửa
       luật về model được đọc bài.» Câu hỏi không nêu tên; bảng tính ở tin 17:20 ghi model ấy là DeepSeek V4.1 Flash, phân xử khi Haiku
       5.5 và GLM-5.3 Flash đọc lệch nhau. Lời này chọn model, chưa mở BT25 và chưa cho ô nào tự quyết (luật 7, mục 61).
-    - **Hai lời này KHÔNG phủ:**
+    - **Bản model:** 23/12 lúc 17:36:16 (10:36:16Z), cùng phiên, ngay sau hai lời trên và không trả lời câu hỏi nào, Mạnh «dùng các
+      model mới nhất cùng giá». Phiên báo cáo hiểu là: giữ ba họ model của luật 6, mỗi họ dùng bản mới nhất có giá bằng hoặc thấp hơn
+      bản đang ghim. Tra cùng ngày: Haiku 5.5 và GLM-5.3 Flash đã là bản mới nhất cùng giá; DeepSeek V4.1 Flash có bản 1214, giá 0,25 và
+      1,00 USD mỗi triệu token vào và ra, thay bản 1017 giá 0,30 và 1,20. Việc đổi là BT32 đổi DeepSeek sang bản 1214, đo lại bộ 48 thẻ
+      trước. Vẫn ghim đúng mã, không để mã tự nhảy bản. Luật 6 không đổi chữ.
+    - **Đơn vị ghi sổ:** 24/12 lúc 17:47:36 (10:47:36Z), cùng phiên, Mạnh «PL31b ghi sổ theo USD», trả lời câu «PL31b giá model Gateway
+      ghi sổ theo USD hay đồng». Không cần tỉ giá USD sang đồng nữa. Giá bán, tiền nhà trên cổng vẫn là đồng.
+    - **Các lời này KHÔNG phủ:**
       - đổi lịch hay plist launchd (cần lời riêng);
-      - đơn vị tiền ghi sổ, USD hay đồng, của PL31b giá model Gateway: đã hỏi hai lần, Mạnh chưa trả lời;
       - model ngoài ba model đã duyệt để đọc tin (luật 6, mục 33).
     - **Thi hành:** HT87 trần chung tiền model. Lúc ghi mục này, trần trong mã còn đặt theo từng việc, từng lượt; chưa có chỗ nào cộng
       chung theo ngày và tháng, nên trần chung chưa tự chặn được cho tới khi HT87 chạy.
+
+83. **Đích 10 phút của vòng phút tính tới lúc tin hiện; PL22 xếp ngay sau HT85** (24/12). Việc: chưa có mã · tên ngắn «gói lộ
+    trình 25/12». Sửa vế «tin đã làm giàu» trong đích 10 phút của mục 78 và của `docs/plan/muc-tieu-tu-dong-hoa-1512.md`.
+    - **Lời Mạnh về đích:** 24/12 lúc 18:39:34 giờ Việt Nam (11:39:34Z), gõ ở phiên báo cáo đợt, «Lúc tin hiện», trả lời câu «Đích 10
+      phút của tin S03 tính tới lúc nào?», hai lựa chọn «Lúc tin hiện» và «Lúc làm giàu xong».
+    - **Nội dung:** điểm cuối của đích 10 phút ở MSD2 vòng phút là lúc tin S03 hiện được trên cổng Invest và API. Thời gian làm giàu báo
+      riêng.
+    - **Lời Mạnh về thứ tự:** 24/12 lúc 22:14:37 (15:14:37Z), cùng phiên, «Xếp PL22 ngay sau HT85», trả lời đề xuất xếp PL22 tin P1 đi
+      thẳng tới Invest ngay sau HT85 bật lại đồng bộ tăng dần. PL22 đứng trước các hàng chưa mở khác của cùng dãy.
+    - **Điểm đầu:** lúc bài vào máy, chung cho PL22 và BT22 thước vòng phút (giám sát thống nhất 24/12, không phải lời Mạnh).
+    - **Hai lời này KHÔNG phủ:** mở lại TT2 đọc gộp S03 liên tục (vẫn xếp lại) · phạm vi và kế hoạch của PL22 (hạng T3, còn Cổng Phạm vi và
+      Cổng 1.5) · bật thật đồng bộ tăng dần · đổi hẹn đồng bộ 15 phút xuống 2 phút · đổi nhịp nạp trên máy thu · mức p90 ≤ 30 phút (vẫn
+      là số đề nghị) · tin chỉ có ảnh (giữ ở máy thu, không hiện trên cổng).
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1926,8 +1946,9 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | P-C | Advisor chat trên app (dựa A6+M4) | ⬜ xa |
 | TR1 | Tin rao trên Invest: người bán lên cloud, API tin rao công khai, trang Bán và Cho thuê — `_acceptance/tin-rao-tren-invest` | 🔨 chờ Cổng Bằng chứng; sau ký: Mạnh bật tường lửa, gộp, chạy catch-up, sync |
 | PB37 | PB37 đổi không gian tên mã nhà: mã nhà (`buildings.upi`, `universalPropertyId` của data-api) sang `urn:vnre:upi:1:VN:<tỉnh>:<khoá toà>` — bộ đúc một hằng, migration 172 (đổi tại chỗ, dựng lại hai CHECK), data-api, tệp lùi, script chạy thử, hồ sơ áp, rào kho — `_acceptance/data-api-doi-khong-gian-ma-nha` (T3) | 🔨 đang viết mã, chờ S4; chưa áp máy thu/cloud |
-| PB41 | PB41 đường tìm dự án cho Inventory: sổ dự án từng công bố ở máy thu (migration 180, `pipeline/lam-tuoi-so-du-an.mjs`) → `sync-cloud` bảng `registry_projects` → `/v1/projects` có lọc tỉnh, tên khác, trạng thái, `updatedSince` và `meta.asOf` cho bên giữ bản sao; mã đã giao ra luôn tra được (`404 MERGED`, `404 RETIRED`); tài liệu bản 0.3.0 — `_acceptance/data-api-du-an-cho-inventory` (T3) | 🔨 mã xong, chờ S4. Đã làm 21/12 theo lời Mạnh: chặng A trên vnre.io, nâng DB bản mẫu, khoá thử cho Inventory, trả lời issue 822. Chưa áp máy thu/cloud |
+| PB41 | PB41 đường tìm dự án cho Inventory: sổ dự án từng công bố ở máy thu (migration 180, `pipeline/lam-tuoi-so-du-an.mjs`) → `sync-cloud` bảng `registry_projects` → `/v1/projects` có lọc tỉnh, tên khác, trạng thái, `updatedSince` và `meta.asOf` cho bên giữ bản sao; mã đã giao ra luôn tra được (`404 MERGED`, `404 RETIRED`); tài liệu bản 0.3.0 — `_acceptance/data-api-du-an-cho-inventory` (T3) | ✅ đã ký 23/12 (PR 843), áp đủ máy thu, cloud và data-api 23–24/12: sổ 706 dự án; kiểm bằng khoá thật trên 0.3.1 đạt 24/12, 706 mã ở cả hai cách đọc; đã trả lời issue 822 theo bản mới |
 | PB42 | PB42 gán dự án cho toà treo sâu: mỗi toà thuộc dự án gần nó nhất khi leo cây danh bạ, `/v1/properties` và sổ dự án dùng cùng một luật; `complexName` là tên phân khu, không bao giờ là cụm (mục 81); tài liệu bản 0.3.1 — `_acceptance/du-an-cho-toa-treo-sau` (T2) | ✅ Mạnh ký 24/12, gộp PR 857, đang chạy: data-api 0.3.1 ở vnre.io và bản mẫu từ 09:47, sổ dự án mới ở máy thu và cloud từ 10:55: 865 → 913 toà, 287.207 → 310.390 căn, chỉ dự án mã 1 và 16 đổi, đúng số chạy thử; số áp ở `ap.md` của hồ sơ |
+| DA83 | DA83 trả ra phân khu thay cụm: đầu ra cho người ngoài chỉ có phân khu có tên riêng, bỏ cụm toà (S1, R1) và khu theo loại hàng (TMDV, Parking zone); một luật dùng chung ở `/v1/properties`, `/v1/projects`, sổ dự án và cổng Invest (mục 81); tài liệu bản 0.3.2, mang cả PB43 số nhà không ra ngoài và PB44 đất trả nhóm Land — `_acceptance/phan-khu-thay-cum` | ✅ Mạnh ký 25/12, gộp PR 876, đang chạy: data-api 0.3.2 ở vnre.io và bản mẫu từ 18:03, sổ dự án mới ở máy thu từ 18:04 và cloud từ 18:23: số phân khu của dự án mã 1, 2, 3, 4, 16 thành 13, 12, 8, 8, 11; 33 toà thôi trả tên cụm hay loại hàng; tổng 706 dự án, 913 toà, 310.390 căn không đổi; máy thu và cloud bằng nhau, đúng số chạy thử |
 
 ### Track 5 — Vận hành
 | # | Việc | Trạng thái |
@@ -1964,6 +1985,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V30 | HT69 chặn tin ảnh lên cloud: tin S03 đọc từ bài chỉ có ảnh giữ cả dòng con lẫn ảnh ở máy thu — `media_public`, `offer_area_band` có bộ lọc, bộ dựng ảnh công khai và thước «tin có ảnh» bỏ qua tin này theo cùng một luật; hai phép soát trong `npm test` bắt bảng con mới quên lọc. Bản chép 20/12: 199 trong 7.823 dòng ảnh rời cloud ở lượt đồng bộ đầu sau gộp. 193 tệp cũ trên thùng: lệnh `pipeline/scripts/don-anh-tin-anh.mjs` (thùng thật chỉ trên DB máy thu; chỉ trả lời «không thấy tệp» đúng khuôn Storage mới tính là đã mất), chờ lời riêng của Mạnh. Phép quét lược đồ chạy thật trên CI (DB thử riêng của job `pipeline`) — `_acceptance/chan-tin-anh-len-cloud` (T3) | 🔄 vòng 2: sửa sau Cổng Bằng chứng |
 | V31 | HT11 thẻ S08 có số thật: migration 179 sửa dữ liệu hai dòng `source_registry` — S08 khai hai bảng nạp `stg_s08_inventory`, `stg_s08_project`, bỏ `reason` cũ, `note` mới; S07 `paused` kèm lý do và điều kiện thu lại (giữ nguyên khi đã có lần bật lại qua Ops hay có bản thu từ 05/12). Thẻ S08 trên `/ops/collections` hết cảnh báo «chưa khai bảng nạp» và hiện số; thẻ S07 «Tạm dừng», vẫn còn lần thu cuối. Không đổi cột, bộ đo, giao diện, sync-cloud — `_acceptance/so-nguon-s11-s08-dung-trang-thai` | 🔄 chưa gộp, chưa áp |
 | V32 | HT86 thước TT1 theo kịp chữ giữ chỗ: `pipeline/sql/460_thuoc-do-tre.sql` đếm cả tin S03 thiếu m² hiện nhờ dải diện tích (GC3), mốc «đủ trường» của tin ấy là muộn hơn giữa dữ kiện đầu tiên và dải đầu tiên (Mạnh duyệt 23/12); tập tin thước bằng đúng tập cổng. Ca DB của thước tự dựng DB riêng ở lượt chấm và CI GitHub, nơi khác thì từng ca bỏ qua có tên; ca canh `scripts/thuoc-dang-den-invest-noi-chay.test.mjs` đỏ khi một tệp `scripts/*.test.mjs` tự thoát mà không khai. Không đổi luật tin nào lên Invest — `_acceptance/thuoc-tt1-theo-chu-giu-cho` | 🔄 chưa gộp |
+| V33 | BT21 lệnh kiểm chuẩn đầu ra từng nguồn: lệnh chỉ đọc `scripts/chuan-dau-ra/chuan-dau-ra.mjs` in cho mỗi nguồn đang thu bốn ô (đúng khuôn theo bộ kiểm BT3, tươi theo sổ nguồn, đủ theo `pipeline/sql/470_chuan_dau_ra.sql`, nhịp và trần theo bản thu trên đĩa); mức Mạnh duyệt 24/12 nằm ở `scripts/chuan-dau-ra/muc-chuan.json`, đổi mức là một PR sửa tệp ấy, cần lời Mạnh. Ô thiếu mức hiện «chưa khai chuẩn», không bao giờ «đạt». Dòng cuối «được phán n/tổng · đạt cả bốn chuẩn m/tổng»; thước MSD1 đọc số thứ hai. Không migration, chưa gắn vào lịch chạy — `_acceptance/chuan-dau-ra-cua-nguon` | 🔄 chờ Cổng Bằng chứng |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |
