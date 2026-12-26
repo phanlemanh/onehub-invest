@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>355 việc"]
+  GB --> DG["Đã giao<br/>356 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>230 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
 ```
@@ -634,6 +634,7 @@ flowchart TD
 - Thước E4 của hồ sơ đã ký app-test-chiu-song-song đếm đúng ba ca LDR theo tên thay vì tổng ca xanh của tệp test, thước phạm vi E5 neo khoảng commit của nhánh gốc, rồi ghim lại hồ sơ ấy bằng làn máy (`thuoc-song-song-dem-theo-ten-ca`)
 - Ô «Chưa vào danh bạ» và hai lệnh ghi thuộc tính căn đọc lần thu mới nhất của từng mã căn; căn rời bảng hàng không mất số, lượt ghi bất ngờ bị chặn (`thuoc-tinh-can-theo-tung-ma`)
 - Thước «đăng tới Invest» đếm đủ tin S03 mà cổng đang hiện, và ca kiểm nó chạy thật ở CI (`thuoc-tt1-theo-chu-giu-cho`)
+- Máy thu ghi mốc lần thu gần nhất của S03 và S05 ra một tệp trên đĩa, kể cả lần kiểm không có bài mới, để phân biệt «nguồn vẫn đang được kiểm mà không có bài» với «bộ thu đã đứng» (`tin-hieu-lan-thu`)
 - Tin không thấy lại ở nguồn quá N ngày (nguồn vẫn đang thu) chuyển sang ngừng rao, giữ lại làm lịch sử; thấy lại thì về đang rao (`tin-ngung-rao-khong-thay-lai`)
 - Hai phép đếm của ca E4b đọc cùng một ảnh chụp DB — lượt nạp ghi chen giữa không làm đỏ giả, lệch thật một dòng vẫn đỏ (HT52) (`tin-rao-doi-chieu-mot-anh-chup`)
 - Tin rao bán và bước gán theo toạ độ chỉ gán vào phường hợp lệ — không vào khu vực lạc hay khu vực không phải phường OSM (`tin-rao-gan-khu-vuc-dung`) — đã giao — không đo, khai ở Cổng Đáng
