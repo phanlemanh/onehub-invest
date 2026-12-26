@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 15b3ec3ffcb4f871bd736c85a62ac63e7c801db1
-human_signoff:
+human_signoff: Mạnh 2026-12-26
 ---
 
 # Evidence Report: script-kiem-dung-tren-mac-mini
