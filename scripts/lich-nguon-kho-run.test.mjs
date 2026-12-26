@@ -7,6 +7,7 @@
 // của `ls` (ls trống thoát 2 trên Linux, 1 trên macOS — ZC36 đã đỏ CI vì ghim cứng).
 import test from "node:test";
 import { createServer } from "node:http";
+import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
 import { spawnSync, execSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from "node:fs";
@@ -213,6 +214,7 @@ case "$argv" in
     if [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
       mkdir -p "${kho}/\${SHIM_TEN_BAN_MOI}"
       printf '%s' '{"snapshotId":"\${SHIM_TEN_BAN_MOI}","city":"vn","finishedAt":"2026-12-26T02:10:00Z","counts":{"items":243},"schemaVersion":8}' > "${kho}/\${SHIM_TEN_BAN_MOI}/manifest.json"
+      echo '[{"meta":{"rows":0}},{"meta":{"rows":12}}]' | gzip > "${kho}/\${SHIM_TEN_BAN_MOI}/items-0001.json.gz"
     fi
     exit "\${SHIM_THU_CODE:-0}"
     ;;
@@ -252,6 +254,49 @@ test("S10: mọi bước lành — nạp đúng bộ nạp chung (không cờ m�
   assert.match(r.stderr, /JOB STEP \[s10-bang-hang\] bước thu mã 0/);
   assert.match(r.stderr, /JOB STEP \[s10-bang-hang\] bước nap mã 0/);
   rmSync(mt.goc, { recursive: true, force: true });
+});
+
+// Bộ thu S10 và SnapshotWriter thật; lệnh trình duyệt giả chạy chính script mà bộ thu gửi vào, chỉ thay trang và bỏ nhịp nghỉ.
+test("S10 bản rỗng: JSON lỗi, html trống, bảng đổi khuôn, chữ không phải JSON, không dự án nào → không nạp, thoát 65; một khối có hàng → nạp", async () => {
+  // Bộ thu nhập «../core/auth-fail.js» theo lối TypeScript; node chạy thẳng .ts không tự đổi đuôi.
+  const moc = registerHooks({ resolve: (ten, nc, tiep) => tiep(nc.parentURL?.includes("/collector/src/") && /^\.{1,2}\/.*\.js$/.test(ten) ? ten.replace(/\.js$/, ".ts") : ten, nc) });
+  const { s10BangHang } = await import("../collector/src/collectors/s10-bang-hang.ts");
+  const { SnapshotWriter } = await import("../collector/src/core/storage.ts");
+  moc.deregister();
+  const LOI = { status: 200, body: '{"code":500}' }, HANG = { status: 200, body: JSON.stringify({ html: '<tr class="p_row"> <td>A</td></tr>' }) };
+  const CA = [["JSON lỗi", [LOI], 2, 4, 0], ["500 kèm JSON", [{ status: 500, body: '{"code":500}' }], 2, 4, 0], ["html trống", [{ status: 200, body: '{"html":""}' }], 2, 4, 0],
+    ["bảng đổi khuôn", [{ status: 200, body: JSON.stringify({ html: '<tr class="hang"><td>A</td></tr>' }) }], 2, 4, 0], ["không phải JSON", [{ status: 200, body: "<html>bao tri</html>" }], 2, 0, 2],
+    ["không dự án nào", [LOI], 0, 0, 0], ["một khối có hàng", [LOI, HANG, LOI, LOI], 2, 4, 0]];
+  const ENV = ["S10_BANG_HANG_BASE", "S10_EGO_CMD", "S10_GIOI_HAN", "TRA_GIA", "SO_DU_AN"], cu = ENV.map((k) => process.env[k]);
+  for (const [ten, tra, soDuAn, item, hong] of CA) {
+    const mt = dungS10();
+    const ego = join(mt.goc, "ego-gia.mjs");
+    writeFileSync(ego, `#!${process.execPath}
+import { readFileSync, writeFileSync } from "node:fs";
+const tra = JSON.parse(process.env.TRA_GIA), hen = globalThis.setTimeout; let lan = 0;
+globalThis.setTimeout = (f) => hen(f, 0);
+const trang = { goto: async () => {}, waitForLoadState: async () => {}, fetch: async () => tra[lan++ % tra.length],
+  evaluate: async (f) => String(f).includes("Đăng xuất") || Array.from({ length: Number(process.env.SO_DU_AN) }, (_, i) => ({ id: String(i + 1), t: "Du an" })) };
+globalThis.taskSpace = async () => ({ page: () => trang, finish: async () => {} });
+writeFileSync("${mt.goc}/trong.mjs", readFileSync(0, "utf8"));
+await import("file://${mt.goc}/trong.mjs");
+`, { mode: 0o755 });
+    try {
+      ["http://goc.invalid", ego, "", JSON.stringify(tra), String(soDuAn)].forEach((v, i) => { process.env[ENV[i]] = v; });
+      const { items, coverage } = await s10BangHang.collect({ paths: { stateDir: mt.goc }, log() {} });
+      const ghi = new SnapshotWriter(join(mt.goc, "kho-thu"), "vn", s10BangHang.id, { schemaVersion: s10BangHang.schemaVersion });
+      await ghi.write(items);
+      assert.deepEqual((await ghi.finalize(coverage)).counts, { items: item, failed: hong }, `${ten}: bộ thu ghi bản`);
+      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
+      const r = chay(WRAPPER_S10, { S10_NODE: join(mt.goc, "node-that"), S10_CLI: "cli-gia", S10_KHO_SNAP: mt.kho, S10_NAP_SCRIPT: "bo-nap-gia", S10_ENV_TEP: mt.tepEnv,
+        S10_HASH_DB: mt.bam, S10_MARK_DIR: join(mt.goc, "mark"), S10_LOG: join(mt.goc, "wrapper.log") });
+      const coHang = tra.includes(HANG);
+      assert.deepEqual([r.thoat, existsSync(join(mt.goc, "nap"))], [coHang ? 0 : 65, coHang], `${ten}: ${r.stderr}`);
+    } finally {
+      ENV.forEach((k, i) => { if (cu[i] === undefined) delete process.env[k]; else process.env[k] = cu[i]; });
+      rmSync(mt.goc, { recursive: true, force: true });
+    }
+  }
 });
 
 test("S10: băm env lệch → thoát 1, không gọi gì", () => {

@@ -49,15 +49,12 @@ if [ "$HASH" != "$HASH_DB" ]; then
 fi
 set -a; . "$f"; set +a
 
-# Bản rỗng: trang đầu không ra dự án nào thì bộ thu vẫn thoát 0 với 0 item, và bộ nạp vẫn ghi một bản 0 dòng. Trước đây người gõ lệnh nạp nhìn
-# thấy, nay tệp bọc phải nói. Vài dự án hỏng là chuyện thường của lượt lành nên không tính.
+# Bản rỗng: bộ thu thoát 0 kể cả khi trang đầu không ra dự án nào, hay mọi trả lời là JSON lỗi hoặc bảng không có hàng, và bộ nạp vẫn ghi một
+# bản 0 dòng. Trước đây người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói: đòi ít nhất một lời gọi có hàng. Lượt lành có ba phần tư lời gọi 0
+# hàng và vài dự án hỏng nên không tính hai số ấy.
 nap_ban_moi() {
-  local ke so hong
-  ke="$(tr -d ' \n' < "$KHO_SNAP/$ban_sau/manifest.json")"
-  so="$(printf '%s' "$ke" | sed -nE 's/.*"counts":\{[^}]*"items":([0-9]+).*/\1/p')"
-  hong="$(printf '%s' "$ke" | sed -nE 's/.*"counts":\{[^}]*"failed":([0-9]+).*/\1/p')"
-  if [ "${so:-0}" = 0 ]; then
-    say "bản rỗng (${so:-không đọc được} item, ${hong:-0} hỏng) — không nạp"
+  if ! gzip -dc "$KHO_SNAP/$ban_sau"/items-*.json.gz 2>/dev/null | grep -E '"rows":[1-9]' >/dev/null; then
+    say "bản rỗng (không lời gọi nào ra hàng) — không nạp"
     return 65
   fi
   "$NODE" "$NAP_SCRIPT" "$KHO_SNAP/$ban_sau"

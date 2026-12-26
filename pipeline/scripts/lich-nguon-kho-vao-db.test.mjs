@@ -52,7 +52,8 @@ const NGUON = {
     rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null, meta: { soCanNhan: 0 } }], failed: 0 },
   },
   s10: {
-    lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 4, rong: { items: [], failed: 0 }, env: "S10_BASE=gia\n",
+    lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 4, env: "S10_BASE=gia\n",
+    rong: { items: [{ source: "s10-bang-hang", sourceId: "p9-bt177", kind: "stock_table", fetchedAt: "2026-12-26T00:00:00Z", payload: { code: 500 }, meta: { rows: 0 } }], failed: 0 },
     items: [{ source: "s10-bang-hang", sourceId: "p9-bt177", kind: "stock_table", fetchedAt: "2026-12-26T00:00:00Z",
       payload: { html: HTML_S10, cond: "x", order_by: "", total_record: 1, html_options_TCBG: "" },
       meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: 0, price_max: "999.000.000.000", area_min: 0, area_max: 100000 }, rows: 1 } }],
