@@ -58,7 +58,7 @@ const NGUON = {
       meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: 0, price_max: "999.000.000.000", area_min: 0, area_max: 100000 }, rows: 1 } }],
   },
 };
-/** Bộ thu giả: THU = ma:<n> thoát n · khong-ban-moi · hong-bam (băm trong tệp kê sai) · rong · khoa-la · lanh. */
+/** Bộ thu giả: THU = ma:<n> thoát n · co-ban:<n> ra bản lành rồi thoát n · khong-ban-moi · hong-bam (băm trong tệp kê sai) · rong · khoa-la · lanh. */
 const THU_GIA = `import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -73,6 +73,7 @@ if (kieu !== "khong-ban-moi") {
   writeFileSync(\`\${kho}/\${id}/manifest.json\`, JSON.stringify({ schemaVersion, snapshotId: id, city: "vn", source: nguon, startedAt: new Date().toISOString(),
     finishedAt: new Date().toISOString(), counts: { items: items.length, failed }, files: [{ name: "items-0001.json.gz", sha256, bytes: gz.length }] }, null, 2));
 }
+if (kieu === "co-ban") process.exit(Number(ma));
 `;
 
 function dungLich(ma, url, tepBoc) {
@@ -161,7 +162,7 @@ for (const ma of ["s09", "s10"]) {
   test(`LNK-2 ${lich}: thu hỏng, bản rỗng hay nạp hỏng thì thoát khác 0, DB không có bản dở, sổ gọi đúng bước và mã`, async () => {
     const { db, url } = await dungDb();
     const chay = dungLich(ma, url);
-    for (const [thu, thoat, buoc] of [["ma:7", 7, "thu"], ["hong-bam", 1, "nap"], ["rong", 65, "nap"], ...(ma === "s09" ? [["khoa-la", 1, "nap"]] : []), ["ma:45", 45, "thu"]]) {
+    for (const [thu, thoat, buoc] of [["ma:7", 7, "thu"], ["co-ban:7", 7, "thu"], ["hong-bam", 1, "nap"], ["rong", 65, "nap"], ...(ma === "s09" ? [["khoa-la", 1, "nap"]] : []), ["ma:45", 45, "thu"]]) {
       const r = chay(thu);
       assert.equal(r.ma, thoat, `${thu}: ${r.loi}`);
       assert.deepEqual(await vaoSo(db, lich, r.loi), [{ status: "failed", buoc, ma: thoat }], thu);

@@ -34,7 +34,7 @@ echo "$argv" >> "${goc}/loi-goi.argv"
 case "$argv" in
   *collect*--city*)
     echo "SHIM_THU_CODE=\${SHIM_THU_CODE:-0}" >> "${goc}/loi-goi.code"
-    if [ "\${SHIM_THU_CODE:-0}" = "0" ] && [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
+    if [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
       mkdir -p "${kho}/\${SHIM_TEN_BAN_MOI}"
       printf '%s' '{"snapshotId":"\${SHIM_TEN_BAN_MOI}","city":"vn","finishedAt":"2026-12-26T02:10:00Z","counts":{"items":42},"schemaVersion":16}' > "${kho}/\${SHIM_TEN_BAN_MOI}/manifest.json"
     fi
@@ -94,7 +94,8 @@ test("S09: mọi bước lành — thu ra bản mới → nạp đúng bộ nạ
   rmSync(mt.goc, { recursive: true, force: true });
 });
 
-test("S09: thu hỏng → KHÔNG nạp, wrapper truyền mã thu", () => {
+// Bộ thu ném lỗi giữa chừng vẫn chốt một bản có dữ liệu rồi mới thoát khác 0.
+test("S09: thu hỏng mà có bản mới → KHÔNG nạp, wrapper truyền mã thu", () => {
   const mt = dungMoiTruong("s09-hong", ENV_S09);
   const envDong = ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv"));
     writeFileSync(mt.tepEnv, envDong);
@@ -106,6 +107,7 @@ test("S09: thu hỏng → KHÔNG nạp, wrapper truyền mã thu", () => {
     S09_ENV_TEP: mt.tepEnv,
     S09_MARK_DIR: join(mt.goc, "mark"),
     S09_LOG: join(mt.goc, "wrapper.log"),
+    SHIM_TEN_BAN_MOI: TEN_MOI_S09,
     SHIM_THU_CODE: "1",
   };
   const r = chay(WRAPPER_S09, env);
@@ -137,7 +139,7 @@ test("S09: nạp hỏng → wrapper thoát khác 0 kèm dòng ghim bước nap h
 
 test("S09: lượt bỏ sớm (dừng-theo-ngày) → thoát 0, KHÔNG in dòng ghim nào", () => {
   const mt = dungMoiTruong("s09-bo-som", ENV_S09);
-  const ngay = new Date().toISOString().slice(0, 10);
+  const ngay = execSync("date +%F", { encoding: "utf8" }).trim(); // cùng cách tệp bọc tính ngày, đúng ở mọi múi giờ
   writeFileSync(join(mt.goc, "mark", `s09-dung-ngay-${ngay}`), ngay);
   const env = {
     S09_NODE: join(mt.goc, "node-shim"),
@@ -150,30 +152,6 @@ test("S09: lượt bỏ sớm (dừng-theo-ngày) → thoát 0, KHÔNG in dòng 
   const r = chay(WRAPPER_S09, env);
   assert.equal(r.thoat, 0, "bỏ sớm thoát 0");
   assert.ok(!r.stderr.includes("JOB STEP"), `bỏ sớm không in ghim:\n${r.stderr}`);
-  rmSync(mt.goc, { recursive: true, force: true });
-});
-
-test("S09: thư viện in giờ vắng → vẫn chạy đủ bước cùng mã thoát, không in ghim", () => {
-  const mt = dungMoiTruong("s09-vang-lib", ENV_S09);
-  // wrapper + MỌI thứ trong môi trường riêng KHÔNG có scripts/lib/job-step.sh
-  const wrapTam = join(mt.goc, "wrapper-ko-lib.sh");
-  writeFileSync(wrapTam, readFileSync(WRAPPER_S09, "utf8"));
-  const envDong = ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv"));
-    writeFileSync(mt.tepEnv, envDong);
-    const env = {
-    S09_NODE: join(mt.goc, "node-shim"),
-    S09_CLI: join(mt.goc, "cli-gia"),
-    S09_KHO_SNAP: mt.kho,
-    S09_NAP_SCRIPT: join(mt.goc, "bo-nap-gia"),
-    S09_ENV_TEP: mt.tepEnv,
-    S09_MARK_DIR: join(mt.goc, "mark"),
-    S09_LOG: join(mt.goc, "wrapper.log"),
-    SHIM_TEN_BAN_MOI: TEN_MOI_S09,
-  };
-  const r = chay(wrapTam, env);
-  assert.equal(r.thoat, 0, `vắng thư viện vẫn chạy đủ bước thoát 0:\n${r.stderr}`);
-  assert.ok(!r.stderr.includes("JOB STEP"), "vắng thư viện không in ghim");
-  assert.ok(mt.doc().includes("bo-nap-gia"), "vắng thư viện vẫn nạp đủ");
   rmSync(mt.goc, { recursive: true, force: true });
 });
 
@@ -192,7 +170,7 @@ echo "$argv" >> "${goc}/loi-goi.argv"
 case "$argv" in
   *collect*--city*)
     echo "SHIM_THU_CODE=\${SHIM_THU_CODE:-0}" >> "${goc}/loi-goi.code"
-    if [ "\${SHIM_THU_CODE:-0}" = "0" ] && [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
+    if [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
       mkdir -p "${kho}/\${SHIM_TEN_BAN_MOI}"
       printf '%s' '{"snapshotId":"\${SHIM_TEN_BAN_MOI}","city":"vn","finishedAt":"2026-12-26T02:10:00Z","counts":{"items":243},"schemaVersion":8}' > "${kho}/\${SHIM_TEN_BAN_MOI}/manifest.json"
     fi
@@ -253,19 +231,25 @@ test("S10: băm env lệch → thoát 1, không gọi gì", () => {
   rmSync(mt.goc, { recursive: true, force: true });
 });
 
-// ---- S06 thu số: chỉ thêm MỘT dòng ghim giờ bước thu ----
-
-const WRAPPER_S06 = fileURLToPath(new URL("./thu-so-s06-run.sh", import.meta.url));
-
-test("S06: chỉ thêm in giờ — wrapper cũ và mới cùng dãy mã thoát (chạy hai lệnh giả so)", () => {
-  // chứng khuôn: tệp có đúng MỘT lời gọi job_step_ghi với nhãn "thu" và không đổi các nhánh thoát
-  const s = readFileSync(WRAPPER_S06, "utf8");
-  const soGhim = (s.match(/job_step_ghi /g) ?? []).length;
-  assert.equal(soGhim, 1, "chỉ thêm đúng một lời gọi job_step_ghi");
-  assert.ok(s.includes('job_step_ghi "thu-so-s06" "thu" "$CODE" "$THU_GIAY"'), "ghim nhãn thu với mã CODE");
-  // các mã thoát cũ vẫn nguyên trong tệp
-  for (const ma of ["exit 64", "exit 3", "exit 1", "exit 0", "exit \"$CODE\""]) {
-    assert.ok(s.includes(ma), `giữ nguyên ${ma}`);
+// ---- Vắng thư viện in giờ ----
+// S06 đo ở probes/truoc-sau.mjs của hồ sơ lich-thu-ngoai-kho-vao-kho-va-so, cùng mọi cảnh của ba lịch.
+test("vắng thư viện in giờ: S09, S10 vẫn đủ bước, cùng mã thoát ở lượt lành, thu hỏng, nạp hỏng; không in dòng ghim", () => {
+  for (const [ten, wrapper, moi] of [["S09", WRAPPER_S09, TEN_MOI_S09], ["S10", WRAPPER_S10, TEN_MOI_S10]]) {
+    for (const [canh, shim, thoat, coNap] of [["lành", {}, 0, true], ["thu hỏng mà có bản mới", { SHIM_THU_CODE: "1" }, 1, false], ["nạp hỏng", { SHIM_NAP_CODE: "3" }, 3, true]]) {
+      const mt = ten === "S09" ? dungMoiTruong("s09-vang-lib", ENV_S09) : dungS10();
+      if (ten === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+      const boc = join(mt.goc, "wrapper-ko-lib.sh"); // thư mục cha không có scripts/lib/job-step.sh
+      writeFileSync(boc, readFileSync(wrapper, "utf8"));
+      const r = chay(boc, {
+        [`${ten}_NODE`]: join(mt.goc, "node-shim"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
+        [`${ten}_ENV_TEP`]: mt.tepEnv, [`${ten}_MARK_DIR`]: join(mt.goc, "mark"), [`${ten}_LOG`]: join(mt.goc, "wrapper.log"),
+        ...(ten === "S10" && { S10_HASH_DB: mt.bam }), SHIM_TEN_BAN_MOI: moi, ...shim,
+      });
+      assert.equal(r.thoat, thoat, `${ten} ${canh}: ${r.stderr}`);
+      assert.equal(mt.doc().includes("bo-nap-gia"), coNap, `${ten} ${canh}: bước nạp`);
+      assert.ok(!r.stderr.includes("JOB "), `${ten} ${canh}: không in dòng ghim`);
+      rmSync(mt.goc, { recursive: true, force: true });
+    }
   }
 });
 
