@@ -9,8 +9,8 @@ import { pathToFileURL } from "node:url";
 
 import { kiemSnapshot } from "../collector/contract/kiem.mjs";
 import { napDanhBaThuMuc } from "../pipeline/import-s09-danh-ba.mjs";
-import { docBoCanh, docKetQua, docNhip, kiemKhuon, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
-import { HERE, REPO, MUC_THAT, test, DB_URL, NOW, H, iso, truoc, TAM, db, TEN, SO, KHO_DIR, ghiBan, giongVn, ghiCanh, chen, banDb, nap, theGioi, themNguon, banPha, chay, kl, sach } from "./chuan-dau-ra/the-gioi-thu.mjs";
+import { chonBanKiem, docBoCanh, docKetQua, docNhip, kiemKhuon, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
+import { BANG_TEN, HERE, REPO, MUC_THAT, test, DB_URL, NOW, H, iso, truoc, TAM, db, TEN, SO, KHO_DIR, ghiBan, giongVn, ghiCanh, chen, banDb, nap, theGioi, themNguon, banPha, chay, kl, sach } from "./chuan-dau-ra/fixtures/the-gioi-thu.mjs";
 import * as xet from "./chuan-dau-ra/xet.mjs";
 
 let soTrang = 0;

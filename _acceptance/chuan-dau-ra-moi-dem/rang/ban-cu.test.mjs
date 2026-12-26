@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { REPO, TAM, SO, chay, db, ghiBan, test, theGioi, truoc } from "../../../scripts/chuan-dau-ra/the-gioi-thu.mjs";
+import { REPO, TAM, SO, chay, db, ghiBan, test, theGioi, truoc } from "../../../scripts/chuan-dau-ra/fixtures/the-gioi-thu.mjs";
 
 /** Cây chép có lệnh ở commit cũ; phần còn lại của kho là bản hiện tại, để chỉ khác đúng thư mục lệnh. */
 function cayCu() {

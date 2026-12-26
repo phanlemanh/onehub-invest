@@ -1,5 +1,5 @@
 // node --test scripts/chuan-dau-ra-moi-dem.test.mjs — C2 ghi chỉ số thu thập mỗi đêm (hồ sơ chuan-dau-ra-moi-dem).
-// Thế giới thử dùng chung với BT21 (chuan-dau-ra/the-gioi-thu.mjs), thêm bảng dq_check_results. Mỗi ca chạy trên CÂY CHÉP có pipeline/logs riêng, nên tệp
+// Thế giới thử dùng chung với BT21 (chuan-dau-ra/fixtures/the-gioi-thu.mjs), thêm bảng dq_check_results. Mỗi ca chạy trên CÂY CHÉP có pipeline/logs riêng, nên tệp
 // đếm lần thử thật không bị chạm; ca về lịch và về lần hỏng thay lệnh chuẩn đầu ra bằng lệnh giả ghi sổ mỗi lần bị gọi. Chiều đỏ phá một chỗ trên cây chép.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -10,7 +10,7 @@ import { test as testThuan } from "node:test";
 import { findSourceNames } from "../pipeline/lib/mask-source-names.mjs";
 import { docSoThu, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
 import { TEN_KIEM, chuoiNgay, dungDong, ngayTruoc } from "./chuan-dau-ra/dong-ngay.mjs";
-import { DB_URL, HERE, KHO_DIR, NOW, REPO, SO, TAM, TEN, chay, db, ghiBan, ghiCanh, giongVn, iso, pg, sach, test, theGioi, themNguon, truoc } from "./chuan-dau-ra/the-gioi-thu.mjs";
+import { DB_URL, HERE, KHO_DIR, NOW, REPO, SO, TAM, TEN, chay, db, ghiBan, iso, pg, sach, test, theGioi, themNguon, truoc } from "./chuan-dau-ra/fixtures/the-gioi-thu.mjs";
 import * as xet from "./chuan-dau-ra/xet.mjs";
 
 const BON = ["shape", "freshness", "completeness", "pacing"];

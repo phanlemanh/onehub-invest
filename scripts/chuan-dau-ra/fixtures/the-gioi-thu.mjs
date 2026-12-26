@@ -11,13 +11,13 @@ import { after, before, test as testGoc } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-import { HOP_DONG, khuonCua } from "../../collector/contract/hop-dong.mjs";
-import { dungDbRieng, noiDung } from "../lib/thuoc-dang-den-db-rieng.mjs";
+import { HOP_DONG, khuonCua } from "../../../collector/contract/hop-dong.mjs";
+import { dungDbRieng, noiDung } from "../../lib/thuoc-dang-den-db-rieng.mjs";
 
-export const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const REPO = path.resolve(HERE, "..");
 export const MUC_THAT = path.join(HERE, "chuan-dau-ra/muc-chuan.json");
-export const pg = createRequire(new URL("../../app/package.json", import.meta.url))("pg");
+export const pg = createRequire(new URL("../../../app/package.json", import.meta.url))("pg");
 // Chạy thật khi DATABASE_URL trỏ DB thử, và ở job scripts của GitHub (tự dựng DB riêng từ migration). Nơi khác từng ca bỏ qua có tên và lý do.
 export const NOI = noiDung();
 if (NOI.tuChoi) { console.error(`${path.basename(process.argv[1])}: từ chối — ${NOI.tuChoi}`); process.exit(2); }
