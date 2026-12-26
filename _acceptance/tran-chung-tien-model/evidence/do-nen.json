@@ -1,0 +1,1542 @@
+{
+ "gia": [
+  {
+   "model": "qwen3.8-27b-local",
+   "gia_vao": "0",
+   "gia_ra": "0",
+   "don_vi": "VND/1M token"
+  }
+ ],
+ "nhanh_ngay": [
+  {
+   "QUERY PLAN": [
+    {
+     "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Plain",
+      "Partial Mode": "Simple",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 2744.61,
+      "Total Cost": 2744.62,
+      "Plan Rows": 1,
+      "Plan Width": 8,
+      "Actual Startup Time": 6.121,
+      "Actual Total Time": 6.122,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Plans": [
+       {
+        "Node Type": "Result",
+        "Parent Relationship": "InitPlan",
+        "Subplan Name": "InitPlan 2",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 0.44,
+        "Total Cost": 0.45,
+        "Plan Rows": 1,
+        "Plan Width": 8,
+        "Actual Startup Time": 1.81,
+        "Actual Total Time": 1.811,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Plans": [
+         {
+          "Node Type": "Limit",
+          "Parent Relationship": "InitPlan",
+          "Subplan Name": "InitPlan 1",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.42,
+          "Total Cost": 0.44,
+          "Plan Rows": 1,
+          "Plan Width": 8,
+          "Actual Startup Time": 1.806,
+          "Actual Total Time": 1.807,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Plans": [
+           {
+            "Node Type": "Index Only Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Backward",
+            "Index Name": "ai_calls_at_idx",
+            "Relation Name": "ai_calls",
+            "Alias": "ai_calls_1",
+            "Startup Cost": 0.42,
+            "Total Cost": 3636.65,
+            "Plan Rows": 176015,
+            "Plan Width": 8,
+            "Actual Startup Time": 1.806,
+            "Actual Total Time": 1.806,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Heap Fetches": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "Node Type": "Index Scan",
+        "Parent Relationship": "Outer",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Scan Direction": "Forward",
+        "Index Name": "ai_calls_at_idx",
+        "Relation Name": "ai_calls",
+        "Alias": "ai_calls",
+        "Startup Cost": 0.42,
+        "Total Cost": 2597.48,
+        "Plan Rows": 58672,
+        "Plan Width": 4,
+        "Actual Startup Time": 2.223,
+        "Actual Total Time": 5.884,
+        "Actual Rows": 4105,
+        "Actual Loops": 1,
+        "Index Cond": "(at >= (InitPlan 2).col1)",
+        "Rows Removed by Index Recheck": 0
+       }
+      ]
+     },
+     "Planning Time": 1.457,
+     "Triggers": [],
+     "Execution Time": 6.168
+    }
+   ]
+  }
+ ],
+ "dau": [
+  {
+   "luc": "2026-12-23T10:37:14.657Z",
+   "goi_moi_nhat": "2026-12-22T19:05:54.565Z",
+   "goi_cu_nhat": "2026-10-30T17:04:33.613Z",
+   "dong": 176015
+  }
+ ],
+ "gio": [
+  {
+   "gio": 0,
+   "goi": 23354
+  },
+  {
+   "gio": 1,
+   "goi": 25184
+  },
+  {
+   "gio": 2,
+   "goi": 3431
+  },
+  {
+   "gio": 3,
+   "goi": 1176
+  },
+  {
+   "gio": 4,
+   "goi": 1
+  },
+  {
+   "gio": 13,
+   "goi": 1213
+  },
+  {
+   "gio": 14,
+   "goi": 1981
+  },
+  {
+   "gio": 15,
+   "goi": 1662
+  },
+  {
+   "gio": 16,
+   "goi": 1951
+  },
+  {
+   "gio": 17,
+   "goi": 2000
+  },
+  {
+   "gio": 18,
+   "goi": 38
+  },
+  {
+   "gio": 22,
+   "goi": 860
+  },
+  {
+   "gio": 23,
+   "goi": 572
+  }
+ ],
+ "loi_khong_token": [
+  {
+   "viec": "doc-gop-s03",
+   "lop": "GatewayInternalServerError",
+   "http": "",
+   "n": 9020,
+   "ms_max": 6390,
+   "den": "2026-11-15"
+  },
+  {
+   "viec": "nhan-bac-s03",
+   "lop": "GatewayInvalidRequestError",
+   "http": "",
+   "n": 61,
+   "ms_max": 649,
+   "den": "2026-11-01"
+  },
+  {
+   "viec": "enrich-text",
+   "lop": "AI_RetryError",
+   "http": "",
+   "n": 9,
+   "ms_max": 11267,
+   "den": "2026-11-19"
+  },
+  {
+   "viec": "vlm-anh-s03",
+   "lop": "AI_APICallError",
+   "http": "",
+   "n": 1,
+   "ms_max": 11218,
+   "den": "2026-11-02"
+  }
+ ],
+ "nhanh_thang": [
+  {
+   "QUERY PLAN": [
+    {
+     "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Plain",
+      "Partial Mode": "Simple",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 2744.61,
+      "Total Cost": 2744.62,
+      "Plan Rows": 1,
+      "Plan Width": 8,
+      "Actual Startup Time": 42.97,
+      "Actual Total Time": 42.971,
+      "Actual Rows": 1,
+      "Actual Loops": 1,
+      "Plans": [
+       {
+        "Node Type": "Result",
+        "Parent Relationship": "InitPlan",
+        "Subplan Name": "InitPlan 2",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Startup Cost": 0.44,
+        "Total Cost": 0.45,
+        "Plan Rows": 1,
+        "Plan Width": 8,
+        "Actual Startup Time": 2.031,
+        "Actual Total Time": 2.032,
+        "Actual Rows": 1,
+        "Actual Loops": 1,
+        "Plans": [
+         {
+          "Node Type": "Limit",
+          "Parent Relationship": "InitPlan",
+          "Subplan Name": "InitPlan 1",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Startup Cost": 0.42,
+          "Total Cost": 0.44,
+          "Plan Rows": 1,
+          "Plan Width": 8,
+          "Actual Startup Time": 2.029,
+          "Actual Total Time": 2.029,
+          "Actual Rows": 1,
+          "Actual Loops": 1,
+          "Plans": [
+           {
+            "Node Type": "Index Only Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Scan Direction": "Backward",
+            "Index Name": "ai_calls_at_idx",
+            "Relation Name": "ai_calls",
+            "Alias": "ai_calls_1",
+            "Startup Cost": 0.42,
+            "Total Cost": 3636.65,
+            "Plan Rows": 176015,
+            "Plan Width": 8,
+            "Actual Startup Time": 2.028,
+            "Actual Total Time": 2.029,
+            "Actual Rows": 1,
+            "Actual Loops": 1,
+            "Heap Fetches": 0
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "Node Type": "Index Scan",
+        "Parent Relationship": "Outer",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Scan Direction": "Forward",
+        "Index Name": "ai_calls_at_idx",
+        "Relation Name": "ai_calls",
+        "Alias": "ai_calls",
+        "Startup Cost": 0.42,
+        "Total Cost": 2597.48,
+        "Plan Rows": 58672,
+        "Plan Width": 4,
+        "Actual Startup Time": 2.437,
+        "Actual Total Time": 36.579,
+        "Actual Rows": 127837,
+        "Actual Loops": 1,
+        "Index Cond": "(at >= (InitPlan 2).col1)",
+        "Rows Removed by Index Recheck": 0
+       }
+      ]
+     },
+     "Planning Time": 1.354,
+     "Triggers": [],
+     "Execution Time": 43.016
+    }
+   ]
+  }
+ ],
+ "chong_gio": [
+  {
+   "goi_moi_phut_max": 46,
+   "phut_hai_viec": 26,
+   "phut": 4257
+  }
+ ],
+ "nhan": [
+  {
+   "ngay": "2026-12-23",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.029"
+  },
+  {
+   "ngay": "2026-12-23",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4065,
+   "usd": "5.787"
+  },
+  {
+   "ngay": "2026-12-22",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.029"
+  },
+  {
+   "ngay": "2026-12-22",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3844,
+   "usd": "5.464"
+  },
+  {
+   "ngay": "2026-12-21",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 17,
+   "usd": "0.025"
+  },
+  {
+   "ngay": "2026-12-21",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3237,
+   "usd": "4.667"
+  },
+  {
+   "ngay": "2026-12-20",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 16,
+   "usd": "0.023"
+  },
+  {
+   "ngay": "2026-12-20",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3917,
+   "usd": "5.747"
+  },
+  {
+   "ngay": "2026-12-19",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 19,
+   "usd": "0.025"
+  },
+  {
+   "ngay": "2026-12-19",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3851,
+   "usd": "5.510"
+  },
+  {
+   "ngay": "2026-12-18",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 18,
+   "usd": "0.027"
+  },
+  {
+   "ngay": "2026-12-18",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 7042,
+   "usd": "9.972"
+  },
+  {
+   "ngay": "2026-12-17",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.027"
+  },
+  {
+   "ngay": "2026-12-17",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 104,
+   "usd": "0.148"
+  },
+  {
+   "ngay": "2026-12-16",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 19,
+   "usd": "0.027"
+  },
+  {
+   "ngay": "2026-12-16",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3964,
+   "usd": "5.665"
+  },
+  {
+   "ngay": "2026-12-15",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.029"
+  },
+  {
+   "ngay": "2026-12-15",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3730,
+   "usd": "5.298"
+  },
+  {
+   "ngay": "2026-12-14",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 17,
+   "usd": "0.025"
+  },
+  {
+   "ngay": "2026-12-14",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3092,
+   "usd": "4.471"
+  },
+  {
+   "ngay": "2026-12-13",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.030"
+  },
+  {
+   "ngay": "2026-12-13",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3715,
+   "usd": "5.396"
+  },
+  {
+   "ngay": "2026-12-12",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 19,
+   "usd": "0.028"
+  },
+  {
+   "ngay": "2026-12-12",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3883,
+   "usd": "5.552"
+  },
+  {
+   "ngay": "2026-12-11",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.029"
+  },
+  {
+   "ngay": "2026-12-11",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4014,
+   "usd": "5.807"
+  },
+  {
+   "ngay": "2026-12-10",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 15,
+   "usd": "0.022"
+  },
+  {
+   "ngay": "2026-12-10",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4173,
+   "usd": "6.088"
+  },
+  {
+   "ngay": "2026-12-09",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 18,
+   "usd": "0.027"
+  },
+  {
+   "ngay": "2026-12-09",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3893,
+   "usd": "5.653"
+  },
+  {
+   "ngay": "2026-12-08",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 19,
+   "usd": "0.025"
+  },
+  {
+   "ngay": "2026-12-08",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4655,
+   "usd": "6.679"
+  },
+  {
+   "ngay": "2026-12-07",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.029"
+  },
+  {
+   "ngay": "2026-12-07",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 2764,
+   "usd": "3.967"
+  },
+  {
+   "ngay": "2026-12-06",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 15,
+   "usd": "0.023"
+  },
+  {
+   "ngay": "2026-12-06",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3859,
+   "usd": "5.563"
+  },
+  {
+   "ngay": "2026-12-05",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 18,
+   "usd": "0.025"
+  },
+  {
+   "ngay": "2026-12-05",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3809,
+   "usd": "5.471"
+  },
+  {
+   "ngay": "2026-12-04",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 14,
+   "usd": "0.018"
+  },
+  {
+   "ngay": "2026-12-04",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4223,
+   "usd": "6.079"
+  },
+  {
+   "ngay": "2026-12-03",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.030"
+  },
+  {
+   "ngay": "2026-12-03",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3540,
+   "usd": "5.195"
+  },
+  {
+   "ngay": "2026-12-02",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.029"
+  },
+  {
+   "ngay": "2026-12-02",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3754,
+   "usd": "5.435"
+  },
+  {
+   "ngay": "2026-12-01",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 15,
+   "usd": "0.022"
+  },
+  {
+   "ngay": "2026-12-01",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3498,
+   "usd": "4.953"
+  },
+  {
+   "ngay": "2026-11-30",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 14,
+   "usd": "0.022"
+  },
+  {
+   "ngay": "2026-11-30",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3203,
+   "usd": "4.641"
+  },
+  {
+   "ngay": "2026-11-29",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.028"
+  },
+  {
+   "ngay": "2026-11-29",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3229,
+   "usd": "4.704"
+  },
+  {
+   "ngay": "2026-11-28",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 18,
+   "usd": "0.026"
+  },
+  {
+   "ngay": "2026-11-28",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3963,
+   "usd": "5.634"
+  },
+  {
+   "ngay": "2026-11-27",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 20,
+   "usd": "0.030"
+  },
+  {
+   "ngay": "2026-11-27",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4414,
+   "usd": "6.327"
+  },
+  {
+   "ngay": "2026-11-26",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 15,
+   "usd": "0.021"
+  },
+  {
+   "ngay": "2026-11-26",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 5303,
+   "usd": "7.552"
+  },
+  {
+   "ngay": "2026-11-25",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 11,
+   "usd": "0.018"
+  },
+  {
+   "ngay": "2026-11-25",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 5731,
+   "usd": "8.058"
+  },
+  {
+   "ngay": "2026-11-24",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 17,
+   "usd": "0.025"
+  },
+  {
+   "ngay": "2026-11-23",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 11,
+   "usd": "0.015"
+  },
+  {
+   "ngay": "2026-11-23",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 1945,
+   "usd": "2.730"
+  },
+  {
+   "ngay": "2026-11-22",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 17,
+   "usd": "0.024"
+  },
+  {
+   "ngay": "2026-11-22",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 2911,
+   "usd": "4.106"
+  },
+  {
+   "ngay": "2026-11-21",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 14,
+   "usd": "0.020"
+  },
+  {
+   "ngay": "2026-11-21",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 2937,
+   "usd": "4.167"
+  },
+  {
+   "ngay": "2026-11-20",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 16,
+   "usd": "0.024"
+  },
+  {
+   "ngay": "2026-11-20",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3681,
+   "usd": "5.444"
+  },
+  {
+   "ngay": "2026-11-19",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 16,
+   "usd": "0.024"
+  },
+  {
+   "ngay": "2026-11-19",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 3471,
+   "usd": "5.026"
+  },
+  {
+   "ngay": "2026-11-18",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 17,
+   "usd": "0.026"
+  },
+  {
+   "ngay": "2026-11-18",
+   "dot": "pl20",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 2036,
+   "usd": "2.892"
+  },
+  {
+   "ngay": "2026-11-18",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 2708,
+   "usd": "3.878"
+  },
+  {
+   "ngay": "2026-11-17",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 16,
+   "usd": "0.024"
+  },
+  {
+   "ngay": "2026-11-17",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 4787,
+   "usd": "6.920"
+  },
+  {
+   "ngay": "2026-11-16",
+   "dot": "do1",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 17,
+   "usd": "0.024"
+  },
+  {
+   "ngay": "2026-11-16",
+   "dot": "pl34",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "dong": 2515,
+   "usd": "3.634"
+  }
+ ],
+ "viec_model": [
+  {
+   "viec": "doc-gop-s03",
+   "model": "anthropic:claude-haiku-5-5",
+   "khach": "pipeline",
+   "goi": 140616,
+   "loi": 22,
+   "thieu_token": 0,
+   "usd": "201.9295",
+   "usd_max": "0.00307",
+   "usd_tb": "0.001436",
+   "vao_max": 11354,
+   "ra_max": 5081,
+   "tu": "2026-11-15",
+   "den": "2026-12-22",
+   "co_gia": false
+  },
+  {
+   "viec": "doc-gop-s03",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "khach": "pipeline",
+   "goi": 17583,
+   "loi": 9022,
+   "thieu_token": 9020,
+   "usd": "12.4535",
+   "usd_max": "0.00282",
+   "usd_tb": "0.000708",
+   "vao_max": 9716,
+   "ra_max": 4050,
+   "tu": "2026-11-08",
+   "den": "2026-11-15",
+   "co_gia": false
+  },
+  {
+   "viec": "cong-anh-cong-khai",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "khach": "pipeline",
+   "goi": 10160,
+   "loi": 0,
+   "thieu_token": 0,
+   "usd": "0.8164",
+   "usd_max": "0.00014",
+   "usd_tb": "0.000080",
+   "vao_max": 674,
+   "ra_max": 148,
+   "tu": "2026-12-18",
+   "den": "2026-12-18",
+   "co_gia": false
+  },
+  {
+   "viec": "doc-toan-bo-s03",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "khach": "pipeline",
+   "goi": 5583,
+   "loi": 245,
+   "thieu_token": 0,
+   "usd": "2.1969",
+   "usd_max": "0.00094",
+   "usd_tb": "0.000393",
+   "vao_max": 2566,
+   "ra_max": 1720,
+   "tu": "2026-11-03",
+   "den": "2026-11-06",
+   "co_gia": false
+  },
+  {
+   "viec": "enrich-text",
+   "model": "qwen3.8-27b-local",
+   "khach": "pipeline",
+   "goi": 1299,
+   "loi": 9,
+   "thieu_token": 9,
+   "usd": null,
+   "usd_max": null,
+   "usd_tb": null,
+   "vao_max": 833,
+   "ra_max": 4096,
+   "tu": "2026-10-30",
+   "den": "2026-11-21",
+   "co_gia": true
+  },
+  {
+   "viec": "nhan-bac-s03",
+   "model": "mtplx:qwen3.8-27b-local",
+   "khach": "pipeline",
+   "goi": 183,
+   "loi": 22,
+   "thieu_token": 0,
+   "usd": null,
+   "usd_max": null,
+   "usd_tb": null,
+   "vao_max": 1600,
+   "ra_max": 400,
+   "tu": "2026-11-01",
+   "den": "2026-11-01",
+   "co_gia": false
+  },
+  {
+   "viec": "nhan-bac-s03",
+   "model": "gateway:anthropic/claude-haiku-5.5",
+   "khach": "pipeline",
+   "goi": 122,
+   "loi": 21,
+   "thieu_token": 0,
+   "usd": "0.0207",
+   "usd_max": "0.00041",
+   "usd_tb": "0.000169",
+   "vao_max": 2395,
+   "ra_max": 400,
+   "tu": "2026-11-01",
+   "den": "2026-11-01",
+   "co_gia": false
+  },
+  {
+   "viec": "label-nhap-ghep",
+   "model": "anthropic/claude-haiku-5.5",
+   "khach": "pipeline",
+   "goi": 117,
+   "loi": 2,
+   "thieu_token": 0,
+   "usd": "0.0781",
+   "usd_max": "0.00098",
+   "usd_tb": "0.000668",
+   "vao_max": 3362,
+   "ra_max": 1354,
+   "tu": "2026-12-12",
+   "den": "2026-12-12",
+   "co_gia": false
+  },
+  {
+   "viec": "doc-gop-s03",
+   "model": "gateway:zai/glm-5.3-flash",
+   "khach": "pipeline",
+   "goi": 105,
+   "loi": 5,
+   "thieu_token": 0,
+   "usd": "0.1302",
+   "usd_max": "0.00216",
+   "usd_tb": "0.001240",
+   "vao_max": 10648,
+   "ra_max": 2012,
+   "tu": "2026-11-30",
+   "den": "2026-11-30",
+   "co_gia": false
+  },
+  {
+   "viec": "nhan-bac-s03",
+   "model": "gateway:openai/gpt-6-luna-decisions",
+   "khach": "pipeline",
+   "goi": 61,
+   "loi": 0,
+   "thieu_token": 0,
+   "usd": null,
+   "usd_max": null,
+   "usd_tb": null,
+   "vao_max": 1520,
+   "ra_max": 0,
+   "tu": "2026-11-01",
+   "den": "2026-11-01",
+   "co_gia": false
+  },
+  {
+   "viec": "nhan-bac-s03",
+   "model": "gateway:openai/gpt-6-luna",
+   "khach": "pipeline",
+   "goi": 61,
+   "loi": 61,
+   "thieu_token": 61,
+   "usd": null,
+   "usd_max": null,
+   "usd_tb": null,
+   "vao_max": null,
+   "ra_max": null,
+   "tu": "2026-11-01",
+   "den": "2026-11-01",
+   "co_gia": false
+  },
+  {
+   "viec": "vlm-anh-s03",
+   "model": "mtplx:qwen3.8-27b-local",
+   "khach": "pipeline",
+   "goi": 54,
+   "loi": 1,
+   "thieu_token": 1,
+   "usd": null,
+   "usd_max": null,
+   "usd_tb": null,
+   "vao_max": 12255,
+   "ra_max": 104,
+   "tu": "2026-11-02",
+   "den": "2026-11-02",
+   "co_gia": false
+  },
+  {
+   "viec": "enrich-text",
+   "model": "anthropic:claude-haiku-5-5",
+   "khach": "pipeline",
+   "goi": 27,
+   "loi": 0,
+   "thieu_token": 0,
+   "usd": "0.0108",
+   "usd_max": "0.00078",
+   "usd_tb": "0.000401",
+   "vao_max": 908,
+   "ra_max": 1380,
+   "tu": "2026-11-25",
+   "den": "2026-12-22",
+   "co_gia": false
+  },
+  {
+   "viec": "gom-mu-s03",
+   "model": "anthropic:claude-haiku-5-5",
+   "khach": "pipeline",
+   "goi": 24,
+   "loi": 5,
+   "thieu_token": 0,
+   "usd": "0.0325",
+   "usd_max": "0.00277",
+   "usd_tb": "0.001356",
+   "vao_max": 7698,
+   "ra_max": 4000,
+   "tu": "2026-12-14",
+   "den": "2026-12-20",
+   "co_gia": false
+  },
+  {
+   "viec": "label-nhap-ghep",
+   "model": "anthropic:claude-haiku-5-5",
+   "khach": "pipeline",
+   "goi": 20,
+   "loi": 0,
+   "thieu_token": 0,
+   "usd": "0.0124",
+   "usd_max": "0.00074",
+   "usd_tb": "0.000618",
+   "vao_max": 3389,
+   "ra_max": 848,
+   "tu": "2026-12-20",
+   "den": "2026-12-20",
+   "co_gia": false
+  }
+ ],
+ "thang": [
+  {
+   "thang": "2026-10",
+   "goi": 49,
+   "usd": null
+  },
+  {
+   "thang": "2026-11",
+   "goi": 78257,
+   "usd": "91.12"
+  },
+  {
+   "thang": "2026-12",
+   "goi": 97709,
+   "usd": "126.56"
+  }
+ ],
+ "ngay": [
+  {
+   "ngay": "2026-12-23",
+   "goi": 4105,
+   "viec": 2,
+   "usd": "5.842",
+   "usd_doc_gop": "5.841",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-22",
+   "goi": 3886,
+   "viec": 2,
+   "usd": "5.520",
+   "usd_doc_gop": "5.520",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-21",
+   "goi": 3306,
+   "viec": 4,
+   "usd": "4.748",
+   "usd_doc_gop": "4.720",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-20",
+   "goi": 3951,
+   "viec": 2,
+   "usd": "5.794",
+   "usd_doc_gop": "5.794",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-19",
+   "goi": 3890,
+   "viec": 2,
+   "usd": "5.560",
+   "usd_doc_gop": "5.560",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-18",
+   "goi": 17239,
+   "viec": 3,
+   "usd": "10.842",
+   "usd_doc_gop": "10.025",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-17",
+   "goi": 124,
+   "viec": 1,
+   "usd": "0.175",
+   "usd_doc_gop": "0.175",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-16",
+   "goi": 4003,
+   "viec": 2,
+   "usd": "5.717",
+   "usd_doc_gop": "5.717",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-15",
+   "goi": 3769,
+   "viec": 3,
+   "usd": "5.353",
+   "usd_doc_gop": "5.336",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-14",
+   "goi": 3128,
+   "viec": 2,
+   "usd": "4.523",
+   "usd_doc_gop": "4.522",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-13",
+   "goi": 3736,
+   "viec": 2,
+   "usd": "5.425",
+   "usd_doc_gop": "5.425",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-12",
+   "goi": 4040,
+   "viec": 3,
+   "usd": "5.684",
+   "usd_doc_gop": "5.605",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-11",
+   "goi": 4041,
+   "viec": 2,
+   "usd": "5.846",
+   "usd_doc_gop": "5.845",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-10",
+   "goi": 4205,
+   "viec": 2,
+   "usd": "6.135",
+   "usd_doc_gop": "6.135",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-09",
+   "goi": 3930,
+   "viec": 2,
+   "usd": "5.709",
+   "usd_doc_gop": "5.709",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-08",
+   "goi": 4694,
+   "viec": 2,
+   "usd": "6.730",
+   "usd_doc_gop": "6.730",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-07",
+   "goi": 2805,
+   "viec": 2,
+   "usd": "4.025",
+   "usd_doc_gop": "4.025",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-06",
+   "goi": 3891,
+   "viec": 2,
+   "usd": "5.607",
+   "usd_doc_gop": "5.606",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-05",
+   "goi": 3848,
+   "viec": 2,
+   "usd": "5.525",
+   "usd_doc_gop": "5.524",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-04",
+   "goi": 4253,
+   "viec": 2,
+   "usd": "6.118",
+   "usd_doc_gop": "6.117",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-03",
+   "goi": 3561,
+   "viec": 2,
+   "usd": "5.225",
+   "usd_doc_gop": "5.225",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-02",
+   "goi": 3775,
+   "viec": 2,
+   "usd": "5.464",
+   "usd_doc_gop": "5.464",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-12-01",
+   "goi": 3529,
+   "viec": 2,
+   "usd": "4.997",
+   "usd_doc_gop": "4.996",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-30",
+   "goi": 3337,
+   "viec": 2,
+   "usd": "4.813",
+   "usd_doc_gop": "4.812",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-29",
+   "goi": 3271,
+   "viec": 2,
+   "usd": "4.764",
+   "usd_doc_gop": "4.763",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-28",
+   "goi": 4000,
+   "viec": 2,
+   "usd": "5.683",
+   "usd_doc_gop": "5.683",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-27",
+   "goi": 4436,
+   "viec": 2,
+   "usd": "6.357",
+   "usd_doc_gop": "6.356",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-26",
+   "goi": 5335,
+   "viec": 2,
+   "usd": "7.596",
+   "usd_doc_gop": "7.596",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-25",
+   "goi": 5753,
+   "viec": 1,
+   "usd": "8.092",
+   "usd_doc_gop": "8.092",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-24",
+   "goi": 17,
+   "viec": 1,
+   "usd": "0.025",
+   "usd_doc_gop": "0.025",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-23",
+   "goi": 1966,
+   "viec": 1,
+   "usd": "2.760",
+   "usd_doc_gop": "2.760",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-22",
+   "goi": 2995,
+   "viec": 2,
+   "usd": "4.153",
+   "usd_doc_gop": "4.153",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-21",
+   "goi": 3016,
+   "viec": 2,
+   "usd": "4.207",
+   "usd_doc_gop": "4.207",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-20",
+   "goi": 3765,
+   "viec": 2,
+   "usd": "5.496",
+   "usd_doc_gop": "5.496",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-19",
+   "goi": 3554,
+   "viec": 2,
+   "usd": "5.075",
+   "usd_doc_gop": "5.075",
+   "thieu_token": 6
+  },
+  {
+   "ngay": "2026-11-18",
+   "goi": 4814,
+   "viec": 2,
+   "usd": "6.800",
+   "usd_doc_gop": "6.800",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-17",
+   "goi": 4869,
+   "viec": 2,
+   "usd": "6.968",
+   "usd_doc_gop": "6.968",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-16",
+   "goi": 5602,
+   "viec": 2,
+   "usd": "3.657",
+   "usd_doc_gop": "3.657",
+   "thieu_token": 3022
+  },
+  {
+   "ngay": "2026-11-15",
+   "goi": 1863,
+   "viec": 2,
+   "usd": "0.000",
+   "usd_doc_gop": "0.000",
+   "thieu_token": 1813
+  },
+  {
+   "ngay": "2026-11-14",
+   "goi": 2623,
+   "viec": 2,
+   "usd": "0.000",
+   "usd_doc_gop": "0.000",
+   "thieu_token": 2573
+  },
+  {
+   "ngay": "2026-11-13",
+   "goi": 2641,
+   "viec": 2,
+   "usd": "1.441",
+   "usd_doc_gop": "1.441",
+   "thieu_token": 1614
+  },
+  {
+   "ngay": "2026-11-12",
+   "goi": 2625,
+   "viec": 2,
+   "usd": "3.749",
+   "usd_doc_gop": "3.749",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-11",
+   "goi": 2419,
+   "viec": 2,
+   "usd": "3.440",
+   "usd_doc_gop": "3.440",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-10",
+   "goi": 2757,
+   "viec": 2,
+   "usd": "3.772",
+   "usd_doc_gop": "3.772",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-09",
+   "goi": 67,
+   "viec": 2,
+   "usd": "0.023",
+   "usd_doc_gop": "0.023",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-08",
+   "goi": 68,
+   "viec": 2,
+   "usd": "0.029",
+   "usd_doc_gop": "0.029",
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-07",
+   "goi": 50,
+   "viec": 1,
+   "usd": null,
+   "usd_doc_gop": null,
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-06",
+   "goi": 347,
+   "viec": 2,
+   "usd": "0.109",
+   "usd_doc_gop": null,
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-05",
+   "goi": 1180,
+   "viec": 2,
+   "usd": "0.451",
+   "usd_doc_gop": null,
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-04",
+   "goi": 3512,
+   "viec": 2,
+   "usd": "1.367",
+   "usd_doc_gop": null,
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-03",
+   "goi": 794,
+   "viec": 2,
+   "usd": "0.269",
+   "usd_doc_gop": null,
+   "thieu_token": 0
+  },
+  {
+   "ngay": "2026-11-02",
+   "goi": 104,
+   "viec": 2,
+   "usd": null,
+   "usd_doc_gop": null,
+   "thieu_token": 1
+  },
+  {
+   "ngay": "2026-11-01",
+   "goi": 477,
+   "viec": 2,
+   "usd": "0.021",
+   "usd_doc_gop": null,
+   "thieu_token": 62
+  },
+  {
+   "ngay": "2026-10-31",
+   "goi": 49,
+   "viec": 1,
+   "usd": null,
+   "usd_doc_gop": null,
+   "thieu_token": 0
+  }
+ ]
+}

@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 
 import pg from "pg";
 
-import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, MODEL_DUOC_PHEP, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
+import { KET_LUAN, KET_QUA, khoaCongKhai, kiemCong, LoiDungLuot, MODEL_DUOC_PHEP, sha256, soatKhoaCongKhai, tenTep, thuNho } from "./lib/anh-cong-khai.mjs";
 import { KHOA_ANH_CONG_KHAI, taoDich } from "./lib/day-anh.mjs";
 import { chayMau, urlMau } from "./lib/anh-cong-khai-mau.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
@@ -27,6 +27,7 @@ import { gocAnh } from "./lib/vlm-anh.mjs";
 import { dieuKienTinAnh } from "./sync-cloud.mjs";
 
 export const TRAN_ANH_MOI_TIN = 3;
+const dbChinh = () => process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 
 /** Đường tệp của một `local_file` dưới gốc kho thô (khuôn của vlm-anh: thư mục thị trường = phần trước «__»). Ra ngoài gốc → null. */
 export function duongTep(goc, local) {
@@ -44,8 +45,10 @@ export function duongTep(goc, local) {
  * Một lượt dựng.
  * @param {import("pg").Client} client
  * @param {{ goc?: string, nguon?: string[], dich: {loai: string, day: Function}, goiModel: Function, model: string, runId: string,
- *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string, ngauNhien?: () => string }} o
+ *   offerIds?: string[]|null, khoaCongKhai?: (anh: object, sha: string) => string, ngauNhien?: () => string, nhanDung?: boolean }} o
  *   (`khoaCongKhai` chỉ để test tiêm khoá suy được — bản chạy dùng khoá ngẫu nhiên của lib; `ngauNhien` chỉ để test tiêm bộ sinh)
+ *   `nhanDung`: bên gọi đọc `dem.dung` (hết trần, hỏng cấu hình) và giữ phần đã xét. Không khai thì lỗi dừng ném ra như lỗi khác, để bên gọi
+ *   theo lô (buoc-3 của PB40) lùi lô, không đi tiếp qua tin chưa xét.
  */
 export async function dungAnhCongKhai(client, o) {
   // Model ngoài ba model bị từ chối trước mọi việc — kể cả lượt mà mọi ảnh đều dùng lại kết luận cũ (không gọi kiemCong).
@@ -96,7 +99,7 @@ export async function dungAnhCongKhai(client, o) {
        quote = EXCLUDED.quote, model = EXCLUDED.model, run_id = EXCLUDED.run_id, checked_at = now()`,
     [mediaKey, sha, d.ket_qua, d.lo_nguon ?? null, d.quote ?? null, d.model ?? null, d.run_id ?? o.runId]);
 
-  for (const [offerId, anh] of theoTin) {
+  luot: for (const [offerId, anh] of theoTin) {
     dem.tin++;
     let daXet = 0, xong = false, loiDay = false, loiTam = false, coTep = false, coNgoaiGoc = false;
     for (const a of anh) {
@@ -116,7 +119,13 @@ export async function dungAnhCongKhai(client, o) {
       let d = theoSha.get(sha);
       if (d) dem.dung_lai++;
       else {
-        d = await kiemCong(nho.webp, { goiModel: o.goiModel, model: o.model, runId: o.runId });
+        try {
+          d = await kiemCong(nho.webp, { goiModel: o.goiModel, model: o.model, runId: o.runId });
+        } catch (e) {
+          if (!(e instanceof LoiDungLuot) || !o.nhanDung) throw e;
+          dem.dung = e.message; dem.ma_dung = e.ma;
+          break luot;
+        }
         dem.goi_model++;
         if (d.ket_qua !== KET_QUA.loi_model) theoSha.set(sha, d);
       }
@@ -164,10 +173,12 @@ export async function dungAnhCongKhai(client, o) {
 export function goiModelQuaAgent(than, { dbUrl } = {}) {
   const ra = execFileSync("npx", ["tsx", "scripts/cong-anh-run.ts"], {
     cwd: join(fileURLToPath(new URL(".", import.meta.url)), "..", "agent"),
-    env: dbUrl ? { ...process.env, DATABASE_URL: dbUrl } : process.env,
+    // Lượt mẫu gọi nhà cung cấp thật nên tiền vẫn ghi ở DB máy thu, chỉ ai_calls sang DB của lượt.
+    env: dbUrl ? { ...process.env, AI_SPEND_DATABASE_URL: process.env.AI_SPEND_DATABASE_URL ?? dbChinh(), DATABASE_URL: dbUrl } : process.env,
     input: `${JSON.stringify({ id: "1", ...than })}\n`, encoding: "utf8", maxBuffer: 1 << 24, timeout: 180_000,
   });
   const dong = JSON.parse(ra.trim().split("\n").pop());
+  if (dong.lop) throw new LoiDungLuot(dong.lop, dong.thong_diep);
   if (dong.loi) throw new Error(dong.loi);
   return dong.tra;
 }
@@ -183,16 +194,17 @@ async function main() {
   }
   const loai = lay("dich") ?? "thu-muc";
   const dich = taoDich(loai === "supabase" ? { loai } : { loai, thuMuc: lay("thu-muc") ?? join(process.env.HOME ?? ".", "onehub-anh-cong-khai") });
-  const client = new pg.Client({ connectionString: process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest" });
+  const client = new pg.Client({ connectionString: dbChinh() });
   await client.connect();
   try {
     await client.query("BEGIN");
     const dem = await dungAnhCongKhai(client, {
       nguon: (lay("nguon") ?? "S03,S06").split(","), dich, goiModel: async (t) => goiModelQuaAgent(t),
-      model: lay("model") ?? "haiku", runId: `anh-cong-khai-${new Date().toISOString()}`,
+      nhanDung: true, model: lay("model") ?? "haiku", runId: `anh-cong-khai-${new Date().toISOString()}`,
     });
     await client.query("COMMIT");
     console.log(`anh-cong-khai: ${JSON.stringify(dem)}`);
+    if (dem.dung) { console.error(`JOB FAIL [anh-cong-khai] ${dem.dung}`); process.exitCode = dem.ma_dung; }
   } catch (e) {
     await client.query("ROLLBACK").catch(() => {});
     throw e;

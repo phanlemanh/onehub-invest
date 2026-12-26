@@ -10,6 +10,7 @@
     "scripts/assert-rut-thay.test.mjs",
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
     "scripts/chia-nua.test.mjs",
+    "scripts/pheu-s03-nhip-do.test.mjs",
     "scripts/tin-anh-luoc-do.test.mjs",
     "scripts/don-anh-tin-anh.test.mjs",
     "scripts/doi-khong-gian-upi-thu.test.mjs",
@@ -85,6 +86,8 @@
     "scripts/do-danh-ba-nguoi-cloud.test.mjs"
   ],
   "b": [
+    "scripts/ai-calls.test.mjs",
+    "scripts/tran-chung-pipeline.test.mjs",
     "parse.test.mjs",
     "scripts/cong-tac-gom-tin.test.mjs",
     "scripts/gom-bai-anh.test.mjs",
