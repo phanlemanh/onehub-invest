@@ -31,13 +31,14 @@ function moSoDem(ma) {
 
 /**
  * Mọi lời gọi ghi dòng JOB STEP của một tệp bọc, theo thứ tự trong tệp: [tác vụ, bước]. Trong thân hàm, lời gọi truyền tên qua biến là hàm
- * trung gian nên bỏ; ngoài thân hàm thì giữ, để tên lạ lộ ra ở phép so.
+ * trung gian nên bỏ; ngoài thân hàm thì giữ, để tên lạ lộ ra ở phép so. Tên viết trong nháy kép (tệp bọc của ZC37) là chính tên ấy.
  */
+const boNhay = (t) => t.replace(/^"([\w-]+)"$/, "$1");
 export function bocBuoc(chu) {
   const ma = moSoDem(chu.replace(/(^|\s)#.*$/gm, "$1"));
   const quaBien = new RegExp(`${GOI}"?\\$\\S*`, "gm");
   const sach = ma.replace(/^\w+\(\) \{.*\}$/gm, (h) => h.replace(quaBien, "")).replace(/^\w+\(\) \{\n[\s\S]*?^\}$/gm, (h) => h.replace(quaBien, ""));
-  return [...sach.matchAll(new RegExp(`${GOI}(["$]?[\\w$-]\\S*)[ \\t]+(\\S+)`, "gm"))].map((m) => [m[1], m[2]]);
+  return [...sach.matchAll(new RegExp(`${GOI}(["$]?[\\w$-]\\S*)[ \\t]+(\\S+)`, "gm"))].map((m) => [boNhay(m[1]), boNhay(m[2])]);
 }
 
 /** Phần của tệp bọc mà lượt 15 phút chạy: tới dòng thoát của lượt nhanh. */
@@ -77,7 +78,7 @@ export const MUC_THAT = MUC.map((m) => {
   const buoc = (ds) => ds && ds.map((b) => giai(b, chuThat));
   return {
     ...m, khai: m, ten: m.ten ?? m.schedule, job: giai(m.job, chuThat), steps: buoc(m.steps), oldSteps: buoc(m.oldSteps),
-    shortForms: m.shortForms?.map(buoc), label: giai(m.label, nhanThat),
+    shortForms: m.shortForms?.map(buoc), label: m.label.startsWith("sha256:") ? giai(m.label, nhanThat) : m.label,
   };
 });
 

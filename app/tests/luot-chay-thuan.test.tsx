@@ -83,14 +83,21 @@ test("LCO-AC-4 chú thích ô nét đứt có mặt đúng khi bảng có ô «c
 
 test("LCO-AC-4 mỗi lịch chưa đo một hàng kèm lý do; chú thích tách hai nhóm; «chưa ghi giờ» khác «không có lượt»", () => {
   const LY_DO = { "chua-ghi-gio": "Nhật ký chưa ghi giờ từng bước", "canh-rieng": "Chạy quá dày, có cảnh báo riêng", "khi-can": "Chỉ chạy khi cơ sở dữ liệu chưa lên", "lien-tuc": "Chạy liên tục, không chia lượt" }
-  // Bảng chia trang mười hàng: dựng từng nhóm chín lịch để thấy trọn mười ba.
+  // Bảng chia trang mười hàng: dựng từng nhóm chín lịch để thấy trọn mười.
   const hang = [chuaDo.slice(0, 9), chuaDo.slice(9)].flatMap((ds) => [...ve(so({ tacVu: [], chuaDo: ds })).split("<tbody")[1].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => chu(m[0])))
-  assert.equal(hang.length, 13)
+  assert.equal(hang.length, 10)
   for (const k of CHUA_DO) assert.ok(hang.some((h) => h.includes(k.ten) && h.includes("Chưa đo") && h.includes(LY_DO[k.lyDo])), `lịch «${k.ten}» phải có hàng «Chưa đo» kèm lý do`)
 
-  assert.deepEqual(lib.nguonThieuSo(so()), { chua: ["S09", "S10"], motPhan: ["S03", "S06"] })
-  const chuThich = chu(ve(so()))
-  assert.ok(chuThich.includes("Chưa đo tác vụ nào của S09, S10.") && chuThich.includes("Mới đo một phần: S03, S06."), "chú thích nêu riêng hai nhóm, không nêu S01, S02, S05, S08")
+  // Trước lượt đầu của ba lịch ZC37: S09, S10 chưa có lịch nào có sổ, S06 còn thiếu lịch thu số.
+  const cho = so()
+  const truoc = { ...cho, tacVu: cho.tacVu.map((t, i) => (["thu-so-s06", "s09-danh-ba", "s10-bang-hang"].includes(TAC_VU[i].id) ? { ...t, luot: [], coGioTu: null } : t)) }
+  assert.deepEqual(lib.nguonThieuSo(truoc), { chua: ["S09", "S10"], motPhan: ["S03", "S06"] })
+  const chuTruoc = chu(ve(truoc))
+  assert.ok(chuTruoc.includes("Chưa đo tác vụ nào của S09, S10.") && chuTruoc.includes("Mới đo một phần: S03, S06."), "chú thích nêu riêng hai nhóm, không nêu S01, S02, S05, S08")
+  // Mọi lịch có sổ đã có lượt: không còn nguồn nào «chưa đo», chỉ S03 còn hai lịch canh riêng.
+  assert.deepEqual(lib.nguonThieuSo(cho), { chua: [], motPhan: ["S03"] })
+  const chuThich = chu(ve(cho))
+  assert.ok(!chuThich.includes("Chưa đo tác vụ nào của") && chuThich.includes("Mới đo một phần: S03."), "chú thích bỏ nhóm «chưa đo tác vụ nào» khi nhóm ấy rỗng")
 
   const html = ve(so({ tacVu: [tacVu([luot("ok", 0)], { coGioTu: NOW - 2 * NGAY })], chuaDo: [] }))
   const nhan = /aria-label="Nạp mẫu, bảy ngày: ([^"]*)"/.exec(html)?.[1].split("; ")
