@@ -18,6 +18,8 @@ const MIEN = { ten: "chọn vùng cho bước nạp S06 quét đủ", khoi: /CIT
 export function soat(ten, noiDung, quetDu) {
   let s = boChuThich(noiDung);
   if (quetDu) s = s.replace(MIEN.khoi, "");
+  // Dòng báo lỗi của tệp bọc giữ chữ cũ vì ca đã ký của công tắc nguồn đòi đúng chữ ấy; đó là lời in, không phải lời gọi.
+  s = s.replace(/❌ vong-doi S\d\d lỗi — dừng \(fail-closed\)/g, "");
   const thay = [];
   if (/vong-doi/.test(s)) thay.push("gọi vong-doi");
   // Câu đọc sổ có cột status: cả câu SQL, không chỉ một dòng.
