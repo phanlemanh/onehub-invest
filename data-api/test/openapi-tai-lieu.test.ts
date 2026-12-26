@@ -522,3 +522,21 @@ test("PB42-tai-lieu/mo-ta: subdivisionName là dự án gần toà nhất, compl
   hong.components.schemas.PropertyBuilding.properties.complexName.description = "phân khu hay cụm";
   assert.deepEqual(soat(hong), ["PB42 mô tả complexName", "PB42 còn chữ «phân khu hay cụm»"]);
 });
+
+test("DA83-tai-lieu/mo-ta: subzoneCount là số phân khu có tên riêng, không gồm cụm và loại hàng; complexName cũng vậy", async () => {
+  const doc = await docQuaApp({});
+  const soat = (d: Doc): string[] => {
+    const loi: string[] = [];
+    const duAn = Object.values(d.components.schemas).filter((s: any) => s.properties?.subzoneCount) as any[];
+    if (duAn.length === 0) loi.push("DA83 /openapi.json không có subzoneCount");
+    for (const s of duAn) {
+      for (const x of ["không gồm cụm", "loại hàng"]) if (!String(s.properties.subzoneCount.description).includes(x)) loi.push(`DA83 mô tả subzoneCount thiếu «${x}»`);
+    }
+    if (!String(d.components.schemas.PropertyBuilding.properties.complexName?.description).includes("loại hàng")) loi.push("DA83 mô tả complexName thiếu «loại hàng»");
+    return loi;
+  };
+  assert.deepEqual(soat(doc), []);
+  const hong = chep(doc);
+  for (const s of Object.values(hong.components.schemas) as any[]) if (s.properties?.subzoneCount) delete s.properties.subzoneCount.description;
+  assert.ok(soat(hong).includes("DA83 mô tả subzoneCount thiếu «không gồm cụm»"), "DA83 chiều đỏ mô tả không đỏ");
+});

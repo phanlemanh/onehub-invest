@@ -35,7 +35,7 @@ export const BUILDING_KEYS: readonly KhoaHopDong[] = [
   { key: "universalPropertyId", resource: "Building", ddField: "UniversalPropertyId", type: "string", why: "UPI của toà" },
   { key: "buildingKey", resource: "Building", ddField: "BuildingKey", type: "string", why: "khoá mờ bld_… của danh bạ" },
   { key: "buildingName", resource: "Building", ddField: "BuildingName", type: "string", why: "tên toà, lấy từ nguồn có thứ tự ưu tiên cao nhất còn tên toà" },
-  { key: "complexName", resource: "Building", ddField: "ComplexName", type: "string", why: "phân khu của dự án ấy, không phải cụm; null khi toà không nằm trong phân khu nào" },
+  { key: "complexName", resource: "Building", ddField: "ComplexName", type: "string", why: "phân khu của dự án ấy, không phải cụm hay khu theo loại hàng (thương mại dịch vụ, bãi xe); null khi toà không nằm trong phân khu có tên riêng nào" },
   { key: "subdivisionName", resource: "Building", ddField: "SubdivisionName", type: "string", why: "tên dự án gần toà nhất" },
   { key: "projectId", resource: "extension", type: "integer", why: "id nút dự án của kho — khoá để gọi ?project=" },
   { key: "city", resource: "Building", ddField: "City", type: "string", lookup: "City", localValue: "tên phường/xã (ADR-0013 §4: địa chỉ VN chỉ còn phường/xã + tỉnh)", why: "phường của toà khi nút toà nằm trong đúng một phường" },
@@ -54,7 +54,7 @@ export const UNIT_KEYS: readonly KhoaHopDong[] = [
   { key: "livingAreaUnits", resource: "Property", ddField: "LivingAreaUnits", type: "string", lookup: "AreaUnits", why: "Square Meters khi có diện tích" },
   { key: "bedroomsTotal", resource: "Property", ddField: "BedroomsTotal", type: "integer", assertionField: "bedrooms", why: "số phòng ngủ" },
   { key: "bathroomsTotalInteger", resource: "Property", ddField: "BathroomsTotalInteger", type: "integer", assertionField: "bathrooms", why: "số WC" },
-  { key: "propertySubType", resource: "Property", ddField: "PropertySubType", type: "string", lookup: "PropertySubType", assertionField: "property_type", why: "loại căn theo bảng đổi của mappings.yaml" },
+  { key: "propertySubType", resource: "Property", ddField: "PropertySubType", type: "string", lookup: "PropertySubType", assertionField: "property_type", why: "loại căn theo RESO, vd Condominium; null khi RESO không có loại tương ứng hoặc chưa biết loại" },
 ];
 
 /** Thêm vào phần tử căn CHỈ ở `GET /v1/properties/lookup`: nhắc lại đúng chuỗi mã căn khách đã nhập. */
@@ -76,7 +76,7 @@ export const PROPERTY_SUB_TYPE: Readonly<Record<string, string | null>> = {
   apartment: "Condominium",
   house: null, // Townhouse hay Single Family Residence chưa phân biệt được (khung §7, chờ Q7)
   commercial: null,
-  land: "Unimproved Land",
+  land: null, // DD không có loại con nào cho đất ở, đất nền
   unknown: null,
   "": null,
 };

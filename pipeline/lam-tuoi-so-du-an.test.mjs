@@ -450,3 +450,57 @@ test("PB42-doi/chieu-do: thêm một toà treo thẳng vào dự án khác thì 
   const { doi } = await doiLuat([...TOA_THO, { building_key: "bld_x", nut: 2, iso: "VN-HN", can: 1 }]);
   assert.deepEqual(doi, [1, 2, 3], "dự án 2 phải lộ ra trong tập đổi");
 });
+
+// ── DA83 phan-khu-thay-cum AC-4 (E3): subzone_count là số phân khu trả ra, không phải số nút subzone ─────────────────────────────
+// Chạy: bash _acceptance/phan-khu-thay-cum/rang/chay.sh so
+// 1: hồ sơ ghi 5, còn hai tên (Sapphire, Ngọc Trai) sau khi bỏ cụm S1, loại hàng TMDV, nút nghỉ · 2: không hồ sơ, một tên · 3: hồ sơ ghi 0,
+// không nút phân khu · 4: không hồ sơ, không nút phân khu · 5: hồ sơ ghi 3, luật bỏ hết nút · 6: dự án đã nghỉ, sổ cũ ghi 4.
+const khu83 = (id, cha, ten, them = {}) => nut(id, { node_type: "subzone", parent_id: cha, name: ten, ...them });
+const NUT83 = [nut(1), nut(2), nut(3), nut(4), nut(5), nut(6),
+  khu83(101, 1, "Sapphire"), khu83(102, 101, "S1"), khu83(103, 1, "TMDV"), khu83(104, 1, "Khu Cũ", { nghi: true }), khu83(105, 1, "Ngọc Trai"),
+  khu83(201, 2, "Sao Biển"), khu83(501, 5, "S2"), khu83(502, 5, "Parking zone"), khu83(601, 6, "San Hô")];
+const HO_SO83 = new Map([[1, 5], [3, 0], [5, 3], [6, 4]].map(([id, n]) => [id, { ...HO_SO, subzone_count: n }]));
+const TOA83 = new Map([[2, { building_count: 1, unit_count: 1, iso: ["VN-HN"] }], [4, { building_count: 1, unit_count: 1, iso: ["VN-HN"] }]]);
+const vao83 = (them = {}) => dauVao({ nut: NUT83, hoSo: HO_SO83, toa: TOA83, ...them });
+/** Sổ tính bằng số cũ (số của hồ sơ, không hồ sơ thì rỗng), đi qua chính tinhSoDuAn với danh bạ bỏ hết nút phân khu. */
+const SO_CU83 = tinhSoDuAn(vao83({ nut: NUT83.filter((n) => n.node_type === "project") })).dong;
+const SAU83 = (ham = tinhSoDuAn) => ham(vao83({ soCu: SO_CU83, nut: NUT83.map((n) => (n.id === 6 ? { ...n, nghi: true } : n)), luc: T1 }));
+/** Số chờ của từng dự án, viết tay. */
+const CHO83 = [[1, 2], [2, 1], [3, 0], [4, null], [5, 0], [6, 4]];
+const lech83 = (kq) => CHO83.flatMap(([id, cho]) => {
+  const co = dongCua(kq, id).subzone_count;
+  return co === cho ? [] : [`dự án ${id}: có ${co}, chờ ${cho}`];
+});
+
+test("DA83-so/tien-de: sổ cũ mang số của hồ sơ, không hồ sơ thì rỗng", () => {
+  assert.deepEqual(SO_CU83.map((d) => d.subzone_count), [5, null, 0, null, 3, 4]);
+});
+
+test("DA83-so/co-phan-khu: số phân khu có tên thắng số của hồ sơ; không hồ sơ vẫn ra số đếm; luật bỏ hết thì là 0", () => {
+  const kq = SAU83();
+  assert.deepEqual([1, 2, 5].map((id) => dongCua(kq, id).subzone_count), [2, 1, 0]);
+});
+
+test("DA83-so/khong-phan-khu: không nút phân khu thì 0 giữ 0, rỗng giữ rỗng, dòng không vào tập đổi", () => {
+  const kq = SAU83();
+  assert.deepEqual([3, 4].map((id) => dongCua(kq, id).subzone_count), [0, null]);
+  for (const id of [3, 4]) assert.equal(kq.doi.includes(id), false, `dự án ${id} không đổi mà vào tập đổi`);
+});
+
+test("DA83-so/da-nghi: dự án đã nghỉ giữ số cuối của sổ, dù còn nút phân khu dưới nó", () => {
+  const d = dongCua(SAU83(), 6);
+  assert.deepEqual([d.status, d.subzone_count], ["retired", 4]);
+});
+
+test("DA83-so/dong-doi: dự án còn hoạt động chỉ khác subzone_count và giờ", () => {
+  const kq = SAU83();
+  assert.deepEqual(kq.doi, [1, 2, 5, 6]);
+  const cot = kq.dong.flatMap((d, i) => Object.keys(d).filter((k) => JSON.stringify(d[k]) !== JSON.stringify(SO_CU83[i][k])).map((k) => `${d.project_node_id}.${k}`));
+  assert.deepEqual(cot.sort(), [...[1, 2, 5].flatMap((id) => [`${id}.modified_at`, `${id}.subzone_count`]), "6.modified_at", "6.status"]);
+});
+
+test("DA83-so/chieu-do: bản sao đếm mọi nút subzone thì dự án 1 lệch, in hai số", async () => {
+  assert.deepEqual(lech83(SAU83()), []);
+  const pha = await banSaoPha("da83-dem-moi-nut", "tenPhanKhuCuaDuAn(phanKhu).length", "phanKhu.length");
+  assert.deepEqual(lech83(SAU83(pha)), ["dự án 1: có 5, chờ 2", "dự án 5: có 2, chờ 0"]);
+});

@@ -356,7 +356,7 @@ test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «ch�
   const dem = muc("s03-nap-dem")
   await nap(nhanh, [{ batDau: 0, gio: false }, { batDau: 0, gio: false }, { batDau: dau + 2 * NGAY + GIO }])
   await nap(dem, [{ batDau: dau + 4 * NGAY + GIO }])
-  const thu: Muc = { ten: "s02-ngay", schedule: "s02-ngay", job: "thu-hang-ngay-mau", source: "S02", steps: ["mot", "hai"], khai: null }
+  const thu: Muc = { ten: "s10-bang-hang", schedule: "s10-bang-hang", job: "thu-bang-hang-mau", source: "S10", steps: ["mot", "hai"], khai: null }
   await nap(thu, [{ batDau: nowMs - 3 * GIO }], { schedule: thu.schedule, job: thu.job, source: thu.source, steps: thu.steps })
   const { bayNgay, nguonThieuSo } = await import("../src/lib/luot-chay")
   const kiem = async (d: Doc) => {
@@ -368,15 +368,15 @@ test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «ch�
   }
   const so = await kiem(doc)
   assert.equal(cuaTen(so, "Nạp 15 phút").luot.length, 1, "hai lượt không giờ không vào ngày nào")
-  assert.deepEqual([cuaTen(so, "Thu hằng ngày").luot.length, cuaTen(so, "Thu hằng ngày").nguon], [1, "S02"], "lịch khai chưa đo mà có sổ thì hiện như đã đo")
-  assert.equal(so.chuaDo.length, 17, "lịch ấy rời danh sách chưa đo")
-  assert.ok(!nguonThieuSo(so).chua.includes("S02"), "mã nguồn rời chú thích «chưa đo»")
+  assert.deepEqual([cuaTen(so, "Thu bảng hàng").luot.length, cuaTen(so, "Thu bảng hàng").nguon], [1, "S10"], "lịch khai chưa đo mà có sổ thì hiện như đã đo")
+  assert.equal(so.chuaDo.length, 12, "lịch ấy rời danh sách chưa đo")
+  assert.ok(!nguonThieuSo(so).chua.includes("S10"), "mã nguồn rời chú thích «chưa đo»")
   const go = await dung({ ok: true, data: so })
-  const hang = chu(hangCua("Thu hằng ngày"))
-  assert.ok(hang.includes("S02") && hang.includes("Xong") && !hang.includes("Chưa đo"), `hàng trên màn phải như đã đo, có: ${hang}`)
-  assert.equal(chu(hangCua("Thu hằng ngày")?.querySelector("[data-so-luot]")), "1")
+  const hang = chu(hangCua("Thu bảng hàng"))
+  assert.ok(hang.includes("S10") && hang.includes("Xong") && !hang.includes("Chưa đo"), `hàng trên màn phải như đã đo, có: ${hang}`)
+  assert.equal(chu(hangCua("Thu bảng hàng")?.querySelector("[data-so-luot]")), "1")
   const chuThich = /Chưa đo tác vụ nào của ([^.]*)\./.exec(chu(document.querySelector("[data-luot-chay]")))?.[1]
-  assert.ok(chuThich && !chuThich.includes("S02"), `chú thích không còn S02, có: ${chuThich}`)
+  assert.ok(chuThich && !chuThich.includes("S10"), `chú thích không còn S10, có: ${chuThich}`)
   // Danh mục có tác vụ mà sổ chưa có dòng nào ghi giờ: «Chưa đo», không phải «không có lượt».
   await bam(tab("Chưa đo"), "tab «Chưa đo»")
   assert.ok(chu(hangCua("Thu và nạp")).includes("Chưa đo"), "tác vụ chưa có dòng nào trong sổ đứng ở tab «Chưa đo»")

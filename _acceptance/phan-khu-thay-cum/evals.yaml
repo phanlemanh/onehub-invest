@@ -1,0 +1,94 @@
+# DA83 phan-khu-thay-cum — lệnh riêng đi qua rang/chay.sh <chế độ>; chế độ có DB chỉ chạy trên M5 (DB của riêng lượt).
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+slug: phan-khu-thay-cum
+evals:
+  - id: E1
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh luat
+    expected: "exit 0, không DB: ma trận viết trước chín ô của bảng phủ, mỗi ô ít nhất một ca, số assert bằng số ca; ba bẫy có tên: 'cum-ten-rieng' (có dấu cụm, tên Park Hill Premium → giữ), 'r1-khong-dau' (không dấu cụm, tên R1 → bỏ), 'ten-gan-giong' (Rainbow, The Rainbow → giữ cả hai). Chiều đỏ cùng fixture: bản sao xét theo meta.s09_cum thay vì theo tên → 'cum-ten-rieng' và 'r1-khong-dau' đỏ, thông điệp in tên và 'chờ giữ' hay 'chờ bỏ'; bản sao gộp theo khoá bỏ «The» → 'ten-gan-giong' đỏ"
+    paths: [pipeline/lib/phan-khu-tra-ra.mjs, pipeline/lib/phan-khu-tra-ra.test.mjs]
+  - id: E2
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh ba-ban
+    expected: "exit 0, không DB: nạp ba tệp thật của app, data-api, pipeline, chạy trên 85 nút của evidence/do-nen.json (82 subzone, 3 building) cộng ca dựng, số assert bằng 85 cộng số ca dựng; ba danh sách mỗi dự án bằng nhau và bằng rang/ten-da-duyet.json từng tên (13, 12, 8, 8, 11 tên cho dự án 1, 2, 3, 4, 16); hàm một-nút của app và data-api so từng nút: 82 nút subzone ra cùng kết quả, 3 nút building ra tên ở app và rỗng ở data-api, viết trước. Chiều đỏ: lần lượt thay từng bản bằng bản sao thiếu 'Technopark' → đỏ, thông điệp gọi tên đúng bản lệch và dự án 1"
+    paths: [app/src/lib/phan-khu-tra-ra.ts, data-api/src/lib/phan-khu-tra-ra.ts, pipeline/lib/phan-khu-tra-ra.mjs, _acceptance/phan-khu-thay-cum/rang/ten-da-duyet.json]
+  - id: E3
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh so
+    expected: "exit 0, hàm thuần tinhSoDuAn: năm ca viết trước — có hồ sơ và có phân khu (số mới thắng số hồ sơ), không hồ sơ mà có phân khu (ra số đếm), có hồ sơ không phân khu (0 giữ 0), không hồ sơ không phân khu (rỗng giữ rỗng, dòng không vào doi), dự án đã nghỉ (giữ mô tả cuối); dòng đổi chỉ khác subzone_count và modified_at. Chiều đỏ: bản sao đếm mọi nút subzone → ca đầu đỏ in hai số"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lam-tuoi-so-du-an.test.mjs, pipeline/lib/phan-khu-tra-ra.mjs]
+  - id: E4
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh that
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt nhân từ bản chép DB máy thu (M5): gọi getPublicProject thật của app cho mọi dự án có trang; bốn dự án có phân khu ra đúng rang/ten-da-duyet.json, từng tên; mọi dự án khác ra danh sách rỗng; 0 tên dạng mã, 0 tên loại hàng, 0 tên nút nghỉ mà không còn nút sống cùng tên. Số dự án đã gọi in ra và phải ≥ 500. Chiều đỏ: chạy câu cũ trên cùng DB → đỏ in 25, 13, 11, 24"
+    paths: [app/src/lib/projects-public.ts, app/src/lib/phan-khu-tra-ra.ts]
+  - id: E5
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh that
+    long_running: 30
+    chay_rieng: true
+    expected: "cùng lượt với E4: dựng sổ bằng số cũ của view 164, làm tươi lại bằng mã của vòng (lamTuoiSoDuAn thật); tập dòng đổi đúng {1, 2, 3, 4, 16}, mỗi dòng chỉ khác subzone_count, modified_at; subzone_count của bốn dự án có trang bằng độ dài danh sách E4 vừa lấy (so quan hệ, không so hằng); dự án 3 là 8; gọi /v1/projects thật của data-api trên lược đồ cấy sổ 13 và hồ sơ 25 thì trả 13; soát mã app/src, data-api/src, pipeline: chỉ bước làm tươi sổ đọc subzone_count của bảng hồ sơ, đối chứng dương là một tệp mẫu có câu đọc cột ấy bị bắt; không có lối thoát 0 khi chưa dựng được sổ. Chiều đỏ: tắt luật ở bước sổ → đỏ in dự án 1 '25, chờ 13'; bản sao route đọc cột của hồ sơ → đỏ in '25, chờ 13'"
+    paths: [pipeline/lam-tuoi-so-du-an.mjs, pipeline/lib/phan-khu-tra-ra.mjs, data-api/src/routes/projects.ts]
+  - id: E6
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh api
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt (M5): (a) bộ nút và toà cấy trên lược đồ chỉ có bảng chiếu: toà ở TMDV, Parking zone, Nhà để xe, Technopark, R1 không dấu cụm → complexName null, projectId và subdivisionName của dự án; toà ở phân khu tên riêng giữ ba trường; gọi cả theo mã toà lẫn ?project=; (b) trên bảng chiếu dựng từ bản chép: đúng 33 toà đổi complexName so với câu của PB42, mọi toà khác bằng nhau từng trường. Chiều đỏ: dùng câu của PB42 không qua luật → ca 'tmdv' đỏ in 'TMDV, chờ null'"
+    paths: [data-api/src/routes/properties.ts, data-api/src/lib/du-an-gan-nhat.ts, data-api/src/lib/phan-khu-tra-ra.ts]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh tin
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt nhân từ bản chép (M5): (a) sáu tin cấy — ở cụm (Phân khu: The Sapphire), ở phân khu (tên nút), ở nút loại hàng có và không có chữ theo tin đăng (chữ ấy · bỏ dòng), ở toà dưới cụm (chữ theo tin đăng, như hôm nay), ở nút building (tên nút) — đi qua bộ nạp thật của trang tin và toaPhanKhuRows, ra đúng dòng viết trước; (b) mọi tin công khai có liên kết Danh bạ của bản chép, mọi mức gắn: 0 tin có tên dạng mã ở dòng «Phân khu» từ Danh bạ; in số tin từng mức, số tin gắn thẳng cụm và số tin gắn toà dưới cụm đều phải > 0; dòng «Toà» bằng từng tin trước và sau, dòng «Phân khu» của tin gắn toà bằng từng tin trước và sau. Chiều đỏ: câu cũ → ca 'cum' đỏ in 'S1, chờ The Sapphire', và vế (b) trên chính bản chép đỏ in số tin"
+    paths: [app/src/lib/offers-public.ts, app/src/lib/phan-khu-tra-ra.ts, app/src/components/listing/offer-body.tsx]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh tai-lieu
+    expected: "exit 0, không DB: /openapi.json do app Hono thật trả ra có mô tả subzoneCount chứa 'không gồm cụm'; trang nhật ký thay đổi dựng thật có mục phiên bản mới nêu cả subzoneCount và complexName; soát tên nguồn sạch. Chiều đỏ: bỏ dòng mô tả → đỏ gọi tên subzoneCount"
+    paths: [data-api/src/contract/project.ts, data-api/src/docs/tham-chieu.ts]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh khong-cham
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0: diff nhánh so merge-base với origin/main không có tệp dưới db/migrations/ và không dòng thêm nào mang INSERT, UPDATE, DELETE hay ALTER trên asset_nodes ngoài thư mục test; trên DB lượt của M5, băm nội dung asset_nodes trước và sau khi làm tươi sổ bằng nhau. Chiều đỏ: chạy lại phép soát trên một diff mẫu có 'UPDATE asset_nodes' → đỏ in đúng dòng"
+  - id: E10
+    criterion: AC-1
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    paths: [app/src/lib/projects-public.ts, app/src/lib/offers-public.ts, app/src/components/project/project-body.tsx, app/src/components/listing/offer-body.tsx]
+    steps:
+      - "Bản chạy: _acceptance/phan-khu-thay-cum/rang/man-hinh.sh trên Mac mini, DB là bản nhân của riêng lượt từ DB máy thu; ba địa chỉ trang ở url.txt của thư mục ra. KHÔNG tạo hay sửa tệp nào trong cây."
+      - "Trang dự án Ocean Park 1 ở 1280 px sáng → evidence/E10-step1.png; đếm tên ở dòng «Phân khu»"
+      - "Trang dự án Grand Park ở 1280 px sáng → evidence/E10-step2.png; đếm tên"
+      - "Trang dự án Ocean Park 1 ở 390 px tối → evidence/E10-step3.png; ghi scrollWidth và clientWidth của gốc trang bằng rang/be-rong.sh <địa chỉ> 390 844"
+      - "Trang tin của một tin gắn thẳng cụm S1 ở Ocean Park 1 → evidence/E10-step4.png"
+    expected: "Dòng «Phân khu»: 13 tên ở Ocean Park 1, 11 tên ở Grand Park, không có S1, S2, R1, TMDV, Parking zone, Technopark; trang tin ghi «Phân khu» The Sapphire; 390 px không cuộn ngang."
+    evidence_required: [run_id, verifier, verified_at, observed, screenshot]
+  - id: E11
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/phan-khu-thay-cum/rang/chay.sh hoi-quy
+    long_running: 75
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt (M5): các test sẵn có của những tệp bị sửa — app trang-du-an-invest, hien-toa-phan-khu-nguyen-van; pipeline so-du-an.itest, lam-tuoi-so-du-an; data-api projects, properties, properties-ban-chieu, toa-treo-sau — xanh; diff của các tệp test ấy không đổi giá trị kỳ vọng nào ngoài danh sách đóng trong chay.sh"
+    paths: [app/src/lib/projects-public.ts, app/src/lib/offers-public.ts, pipeline/lam-tuoi-so-du-an.mjs, data-api/src/routes/properties.ts]

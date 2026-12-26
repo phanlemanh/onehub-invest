@@ -1,0 +1,20 @@
+{
+  "ghi_chu": "15 trang của HT94. `nguon`: import = máy lần ra đường tới hàm nạp bảng tên; tay = khai tay kèm lý do. Các lượt mở ở luot.mjs.",
+  "trang": [
+    { "tep": "(app)/[country]/[market]/listings/rent/page.tsx", "nguon": "import" },
+    { "tep": "(app)/[country]/[market]/listings/sale/page.tsx", "nguon": "import" },
+    { "tep": "(app)/[country]/[market]/projects/[projectSlug]/page.tsx", "nguon": "import" },
+    { "tep": "(app)/listing/[id]/page.tsx", "nguon": "import" },
+    { "tep": "ops/collections/page.tsx", "nguon": "import" },
+    { "tep": "ops/data-flow/page.tsx", "nguon": "import" },
+    { "tep": "ops/deals/[offerId]/page.tsx", "nguon": "import" },
+    { "tep": "ops/deals/page.tsx", "nguon": "import" },
+    { "tep": "ops/labels/page.tsx", "nguon": "import" },
+    { "tep": "ops/people/[partyKey]/page.tsx", "nguon": "import" },
+    { "tep": "ops/people/page.tsx", "nguon": "import" },
+    { "tep": "ops/quality/page.tsx", "nguon": "import" },
+    { "tep": "ops/registry/[nodeId]/page.tsx", "nguon": "import" },
+    { "tep": "ops/registry/page.tsx", "nguon": "import" },
+    { "tep": "ops/page.tsx", "nguon": "tay", "ly_do": "đọc source_ids của sổ nguồn bằng câu riêng (lib/freshness.ts), không gọi hàm nạp" }
+  ]
+}

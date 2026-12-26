@@ -113,6 +113,12 @@ export const SQL_SO_CO_CO =
 export const SQL_SO_KHONG_CO =
   "SELECT code, real_name, coalesce(source_ids, '{}') AS ids, false AS match_whole FROM source_registry ORDER BY code"
 
+/** Một mục của sổ. `realName` không liệt kê được: ở `next dev` React gửi props của component máy chủ xuống trình duyệt, và mục này đi qua props
+ *  của các trang Người; bộ che đọc `e.realName` như thường, còn React, JSON, `{...e}` chỉ thấy mã (HT94). */
+function mucTen(code: string, realName: string, wholeOnly: boolean): SourceNameEntry {
+  return Object.defineProperty({ code, wholeOnly } as SourceNameEntry, "realName", { value: realName, enumerable: false })
+}
+
 export function entriesFromRows(rows: RegRow[]): SourceNameEntry[] {
   const out: SourceNameEntry[] = []
   const seen = new Set<string>()
@@ -122,7 +128,7 @@ export function entriesFromRows(rows: RegRow[]): SourceNameEntry[] {
       const k = `${r.code}\u0000${t}`
       if (seen.has(k)) continue
       seen.add(k)
-      out.push({ code: r.code, realName: t, wholeOnly: r.match_whole === true })
+      out.push(mucTen(r.code, t, r.match_whole === true))
     }
   }
   return out

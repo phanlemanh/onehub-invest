@@ -1,6 +1,6 @@
 // job.mjs — khai các job có sổ lượt chạy (BT5 so-luot-chay-s06). `steps` phải bằng dãy `job_run <job> <bước>` của tệp bọc, cùng thứ tự;
 // ca SLC-AC-7 đỏ khi lệch. Tệp bọc thêm bước thì sửa ở đây cùng PR. `log` tính từ gốc kho, dùng khi không thấy lịch đang cài.
-// Sáu mục của năm lịch khác ở job-theo-lich.mjs.
+// Mười một mục của mười lịch khác ở job-theo-lich.mjs.
 export const JOBS = [
   {
     schedule: "s06-ngay",

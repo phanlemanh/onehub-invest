@@ -27,14 +27,14 @@ const thuMuc = () => {
 
 // ---- Khai báo ----
 
-test("danh sách thật: 25 lịch, không trùng nhãn, 6 có sổ, 19 chưa in chia 12, 4, 3 theo làn; một lịch chạy liên tục", () => {
+test("danh sách thật: 24 lịch, không trùng nhãn, 11 có sổ, 13 chưa in chia 6, 4, 3 theo làn; một lịch chạy liên tục", () => {
   const coSo = [...new Set(MUC.map((m) => m.label))];
   const nhan = [...coSo, ...CHUA_IN.map((m) => m.label)];
-  assert.equal(nhan.length, 25);
-  assert.equal(new Set(nhan).size, 25);
-  assert.deepEqual([MUC.length, coSo.length, CHUA_IN.length], [7, 6, 19]);
+  assert.equal(nhan.length, 24);
+  assert.equal(new Set(nhan).size, 24);
+  assert.deepEqual([MUC.length, coSo.length, CHUA_IN.length], [12, 11, 13]);
   const lan = Object.groupBy(CHUA_IN, (m) => m.lane);
-  assert.deepEqual(Object.fromEntries(Object.entries(lan).map(([k, v]) => [k, v.length])), { ZCode: 12, Claude: 4, LL: 3 });
+  assert.deepEqual(Object.fromEntries(Object.entries(lan).map(([k, v]) => [k, v.length])), { ZCode: 6, Claude: 4, LL: 3 });
   assert.deepEqual(CHUA_IN.filter((m) => m.running).map((m) => m.schedule), ["collector-api"]);
   for (const m of [...MUC, ...CHUA_IN]) assert.match(m.label, /^(?:com\.oneinvest\.[\w-]+|sha256:[0-9a-f]{64})$/);
   for (const m of CHUA_IN) assert.ok(m.reason.length > 0, m.schedule);
@@ -48,7 +48,7 @@ test("tên khớp đúng chữ hoặc đúng băm; tên gần giống không kh�
   assert.deepEqual(giaiTen(["b1", khai], ["b1"]), ["b1", khai]);
 });
 
-test("bảy mục khớp đúng log do job_step thật in; tên gần giống bị bỏ qua", () => {
+test("mọi mục khớp đúng log do job_step thật in; tên gần giống bị bỏ qua", () => {
   const lenh = MUC_THAT.flatMap((m) => [...m.steps.map((b) => `job_step ${m.job} ${b} true`), `job_step ${m.job}-2 ${m.steps[0]} true`]).join("\n");
   const kq = spawnSync("bash", ["-c", `. "$1"\n${lenh}`, "sinh", JOB_STEP_SH], { env: { PATH: process.env.PATH } });
   assert.equal(kq.status, 0);
@@ -102,13 +102,13 @@ function kiemChuoi(chu, m) {
 }
 const phanCua = (m, chu) => (m.schedule === "s03-nap-15phut" ? phanLuotNhanh(chu) : chu);
 
-test("SLM-AC-7 chuỗi bước khai của cả bảy mục bằng dãy bước của tệp bọc, không mục nào bị bỏ sót", () => {
+test("SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của tệp bọc, không mục nào bị bỏ sót", () => {
   let so = 0;
   for (const m of MUC) {
     kiemChuoi(phanCua(m, tepBocCua(m).chu), m);
     so += 1;
   }
-  assert.equal(so, 7);
+  assert.equal(so, 12);
 });
 
 test("SLM-AC-7 chiều đỏ: bản sao tệp bọc thêm, bớt hay đổi chỗ một bước thì đỏ, gọi tên lịch", () => {
@@ -141,6 +141,33 @@ test("SLM-AC-4 dấu kết lượt: đủ chuỗi, dạng ngắn, chuỗi cũ; c
   assert.deepEqual(ket(gom(chuoi(["ha-bung-het-han"]), cs)), [false]);
   const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut");
   assert.deepEqual(ket(gom(chuoi(s3.oldSteps), s3)).at(-1), true);
+});
+
+test("ZC36 dấu kết lượt của năm lịch thu: đủ chuỗi và dạng ngắn thì xong; lượt đứt giữa chừng thì không", () => {
+  const cuoi = (ten, ds) => ket(gom(chuoi(ds), MUC_THAT.find((m) => m.schedule === ten))).at(-1);
+  // S02 hằng ngày: bản dựng thường đã có nên bước dựng không chạy. Chỉ có bước chọn vùng là lượt dở: bị giết lúc thu cũng để lại đúng dãy ấy.
+  assert.deepEqual([["dung", "chon-vung", "thu", "transform", "do-phu"], ["chon-vung", "thu", "transform", "do-phu"], ["chon-vung"], ["dung", "chon-vung"],
+    ["chon-vung", "thu"], ["dung"]].map((ds) => cuoi("s02-ngay", ds)), [true, true, false, false, false, false]);
+  assert.deepEqual([cuoi("collector", ["thu-tuan"]), cuoi("smoke", ["thu-br"])], [true, true]);
+  assert.deepEqual([["thu", "nap"], ["thu"]].map((ds) => cuoi("s08-danh-muc", ds)), [true, false]);
+  // Nhịp S06 thu đuôi có nạp luôn đủ sáu bước; nhịp lành không nạp không in dòng nào nên không cần dạng ngắn.
+  assert.deepEqual([["cat-moc", "doc-vung", "thu", "chon-nap", "nap", "transform"], ["cat-moc", "doc-vung", "thu"], ["cat-moc", "doc-vung"]]
+    .map((ds) => cuoi("thu-duoi-s06", ds)), [true, false, false]);
+});
+
+test("ZC36 sổ đệm của tệp thu đuôi: đọc ra đúng sáu bước; thêm, bỏ hay đổi tên một bước trong bản sao thì dãy đọc ra đổi theo", () => {
+  const { chu } = tepBocCua(MUC.find((m) => m.schedule === "thu-duoi-s06"));
+  const buoc = (c) => bocBuoc(c).map(([, b]) => b);
+  const dung = ["cat-moc", "doc-vung", "thu", "chon-nap", "nap", "transform"];
+  assert.deepEqual(buoc(chu), dung);
+  assert.deepEqual([...new Set(bocBuoc(chu).map(([j]) => j))], ["thu-duoi-s06"]);
+  const doi = (tu, thanh) => {
+    assert.ok(chu.includes(tu), tu);
+    return buoc(chu.replaceAll(tu, thanh));
+  };
+  assert.deepEqual(doi("buoc cat-moc node", "node"), dung.slice(1));
+  assert.deepEqual(doi("buoc_ghi chon-nap", "buoc_ghi chon-khac"), dung.with(3, "chon-khac"));
+  assert.deepEqual(doi("for CITY in $CITIES; do\n", "for CITY in $CITIES; do\n  buoc moi-them true\n"), dung.toSpliced(2, 0, "moi-them"));
 });
 
 test("SLM-AC-4 chuỗi cũ chỉ tính trước lần đầu bước mới xuất hiện, trong log hay trong sổ", () => {
@@ -223,13 +250,13 @@ test("SLM-AC-5 chiều đỏ: lịch lạ, lịch khai mà không cài, tệp kh
   assert.ok(!c.ra.includes(KIN));
 });
 
-test("SLM-AC-5 danh sách thật: cài đủ 25 lịch thì 6 trên 25, thoát 0", () => {
+test("SLM-AC-5 danh sách thật: cài đủ 24 lịch thì 11 trên 24, thoát 0", () => {
   // Nhãn băm không dựng ngược được, nên thế mỗi nhãn băm bằng một chữ và băm lại chữ ấy.
   const thay = new Map([...MUC, ...CHUA_IN].map((m, i) => [m.label, `com.oneinvest.the-${i}`]));
   const doi = (ds) => ds.map((m) => ({ ...m, label: `sha256:${bam(thay.get(m.label))}` }));
   const kq = doPhu([...thay.values()].map((label) => ({ label, log: null })), { MUC: doi(MUC), CHUA_IN: doi(CHUA_IN) });
   assert.equal(kq.ma, 0);
   const { ra, loi } = dongPhu(kq);
-  assert.deepEqual([ra[0], ra.length, loi], ["sổ phủ 6 trên 25 lịch · chưa đo 18 · chạy liên tục 1", 20, []]);
+  assert.deepEqual([ra[0], ra.length, loi], ["sổ phủ 11 trên 24 lịch · chưa đo 12 · chạy liên tục 1", 14, []]);
   assert.ok(readFileSync(path.join(GOC, "pipeline/so-luot-chay/nap.mjs"), "utf8").includes("{ MUC, CHUA_IN }"));
 });

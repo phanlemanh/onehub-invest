@@ -1,0 +1,1037 @@
+{
+ "cot": [
+  {
+   "table_name": "buildings",
+   "cot": [
+    "building_key",
+    "status",
+    "merged_into",
+    "region_node_id",
+    "upi",
+    "iso_region",
+    "catalog_tier",
+    "created_at"
+   ]
+  },
+  {
+   "table_name": "registry_units",
+   "cot": [
+    "unit_key",
+    "building_key",
+    "floor",
+    "status",
+    "merged_into",
+    "living_area",
+    "bedrooms",
+    "bathrooms",
+    "property_type"
+   ]
+  },
+  {
+   "table_name": "units",
+   "cot": [
+    "unit_key",
+    "status",
+    "merged_into",
+    "building_key",
+    "stack_key",
+    "floor",
+    "sub_id",
+    "catalog_tier",
+    "created_at"
+   ]
+  },
+  {
+   "table_name": "v_toa_nut_vung",
+   "cot": [
+    "building_key",
+    "region_node_id",
+    "region_node_id_goc",
+    "nguon"
+   ]
+  }
+ ],
+ "loai": [
+  {
+   "nut": 389,
+   "loai": "apartment",
+   "can": 7
+  },
+  {
+   "nut": 389,
+   "loai": "-",
+   "can": 1
+  },
+  {
+   "nut": 390,
+   "loai": "-",
+   "can": 7
+  },
+  {
+   "nut": 393,
+   "loai": "-",
+   "can": 1448
+  },
+  {
+   "nut": 396,
+   "loai": "-",
+   "can": 482
+  },
+  {
+   "nut": 399,
+   "loai": "-",
+   "can": 26
+  },
+  {
+   "nut": 406,
+   "loai": "-",
+   "can": 155
+  },
+  {
+   "nut": 411,
+   "loai": "-",
+   "can": 114
+  },
+  {
+   "nut": 419,
+   "loai": "-",
+   "can": 19
+  },
+  {
+   "nut": 425,
+   "loai": "-",
+   "can": 2
+  },
+  {
+   "nut": 428,
+   "loai": "-",
+   "can": 231
+  },
+  {
+   "nut": 432,
+   "loai": "-",
+   "can": 51
+  }
+ ],
+ "toa": [
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.01"
+   ],
+   "can": 511,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.02"
+   ],
+   "can": 584,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.03"
+   ],
+   "can": 776,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.05"
+   ],
+   "can": 559,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.06"
+   ],
+   "can": 765,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.07"
+   ],
+   "can": 734,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.08"
+   ],
+   "can": 780,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.09"
+   ],
+   "can": 776,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.10"
+   ],
+   "can": 544,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.11"
+   ],
+   "can": 556,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.12"
+   ],
+   "can": 571,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.15"
+   ],
+   "can": 545,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.16"
+   ],
+   "can": 760,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s09_cum",
+   "status": "active",
+   "ten_toa": [
+    "S2.17"
+   ],
+   "can": 49,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.18"
+   ],
+   "can": 568,
+   "dang_ma": null
+  },
+  {
+   "nut": 42,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.19"
+   ],
+   "can": 561,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S1.01"
+   ],
+   "can": 464,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S1.02",
+    "s1.02"
+   ],
+   "can": 729,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S1.03"
+   ],
+   "can": 463,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S1.05"
+   ],
+   "can": 464,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S1.06",
+    "s1.06"
+   ],
+   "can": 729,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S1.07",
+    "s1.07"
+   ],
+   "can": 723,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.01"
+   ],
+   "can": 485,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.02"
+   ],
+   "can": 684,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.03"
+   ],
+   "can": 491,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S2.05"
+   ],
+   "can": 729,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S3.01"
+   ],
+   "can": 470,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S3.02"
+   ],
+   "can": 719,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S3.03"
+   ],
+   "can": 462,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S3.05"
+   ],
+   "can": 729,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S5.01",
+    "s5.01"
+   ],
+   "can": 1023,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S5.02"
+   ],
+   "can": 476,
+   "dang_ma": null
+  },
+  {
+   "nut": 48,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "S5.03"
+   ],
+   "can": 710,
+   "dang_ma": null
+  },
+  {
+   "nut": 389,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "RAINBOW"
+   ],
+   "can": 8,
+   "dang_ma": null
+  },
+  {
+   "nut": 390,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "7LOCN"
+   ],
+   "can": 7,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "BH10ASP"
+   ],
+   "can": 98,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "BH9ASP2"
+   ],
+   "can": 96,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "BH9BSP(B6CC02)"
+   ],
+   "can": 19,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA01SP"
+   ],
+   "can": 26,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA08SP"
+   ],
+   "can": 41,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA08SP(B7CC02)"
+   ],
+   "can": 44,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA09SP1"
+   ],
+   "can": 128,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA09SP2"
+   ],
+   "can": 116,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA10SP"
+   ],
+   "can": 27,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA11SP"
+   ],
+   "can": 161,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HA16SP"
+   ],
+   "can": 130,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HD03SP"
+   ],
+   "can": 16,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HD09SP"
+   ],
+   "can": 61,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "HD5ASP"
+   ],
+   "can": 60,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SB01SP"
+   ],
+   "can": 43,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SB11ASP(B7CC01)"
+   ],
+   "can": 34,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SB11SP"
+   ],
+   "can": 60,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SB19ASP"
+   ],
+   "can": 48,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SB9ASP"
+   ],
+   "can": 48,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SB9ASP2"
+   ],
+   "can": 48,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SH09SP(B7CC03)"
+   ],
+   "can": 24,
+   "dang_ma": null
+  },
+  {
+   "nut": 393,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SH2ASP"
+   ],
+   "can": 120,
+   "dang_ma": null
+  },
+  {
+   "nut": 396,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "CCTP01"
+   ],
+   "can": 20,
+   "dang_ma": null
+  },
+  {
+   "nut": 396,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "CCTP02"
+   ],
+   "can": 380,
+   "dang_ma": null
+  },
+  {
+   "nut": 396,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "CCTP11"
+   ],
+   "can": 70,
+   "dang_ma": null
+  },
+  {
+   "nut": 396,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "SHOPCCTP02"
+   ],
+   "can": 12,
+   "dang_ma": null
+  },
+  {
+   "nut": 399,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "TECHNOPARK"
+   ],
+   "can": 26,
+   "dang_ma": null
+  },
+  {
+   "nut": 406,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "THEKTOWN"
+   ],
+   "can": 155,
+   "dang_ma": null
+  },
+  {
+   "nut": 411,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "KTOWN"
+   ],
+   "can": 114,
+   "dang_ma": null
+  },
+  {
+   "nut": 419,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "CC09"
+   ],
+   "can": 19,
+   "dang_ma": null
+  },
+  {
+   "nut": 425,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "R1.01"
+   ],
+   "can": 2,
+   "dang_ma": null
+  },
+  {
+   "nut": 428,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "PZ3"
+   ],
+   "can": 57,
+   "dang_ma": null
+  },
+  {
+   "nut": 428,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "PZ4"
+   ],
+   "can": 174,
+   "dang_ma": null
+  },
+  {
+   "nut": 432,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "F1CC01"
+   ],
+   "can": 29,
+   "dang_ma": null
+  },
+  {
+   "nut": 432,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "F3CC02"
+   ],
+   "can": 14,
+   "dang_ma": null
+  },
+  {
+   "nut": 432,
+   "nguon": "s16_phan_khu",
+   "status": "active",
+   "ten_toa": [
+    "F5CC01"
+   ],
+   "can": 8,
+   "dang_ma": null
+  }
+ ],
+ "tin_cong_khai": [
+  {
+   "nut": 21,
+   "name": "Lumiere Boulevard",
+   "source": "S03",
+   "tin": 424,
+   "moi_45_ngay": 351
+  },
+  {
+   "nut": 23,
+   "name": "The Beverly",
+   "source": "S03",
+   "tin": 70,
+   "moi_45_ngay": 58
+  },
+  {
+   "nut": 27,
+   "name": "The Paris",
+   "source": "S03",
+   "tin": 10,
+   "moi_45_ngay": 10
+  },
+  {
+   "nut": 28,
+   "name": "The Zurich",
+   "source": "S03",
+   "tin": 1,
+   "moi_45_ngay": 1
+  },
+  {
+   "nut": 29,
+   "name": "The Beverly",
+   "source": "S03",
+   "tin": 17,
+   "moi_45_ngay": 13
+  },
+  {
+   "nut": 30,
+   "name": "The Pavilion",
+   "source": "S03",
+   "tin": 17,
+   "moi_45_ngay": 14
+  },
+  {
+   "nut": 33,
+   "name": "The London",
+   "source": "S03",
+   "tin": 12,
+   "moi_45_ngay": 10
+  },
+  {
+   "nut": 35,
+   "name": "San Hô",
+   "source": "S03",
+   "tin": 3,
+   "moi_45_ngay": 3
+  },
+  {
+   "nut": 36,
+   "name": "Sao Biển",
+   "source": "S03",
+   "tin": 2,
+   "moi_45_ngay": 2
+  },
+  {
+   "nut": 37,
+   "name": "Hải Âu",
+   "source": "S03",
+   "tin": 2,
+   "moi_45_ngay": 2
+  },
+  {
+   "nut": 40,
+   "name": "R1",
+   "source": "S03",
+   "tin": 43,
+   "moi_45_ngay": 35
+  },
+  {
+   "nut": 41,
+   "name": "S1",
+   "source": "S03",
+   "tin": 122,
+   "moi_45_ngay": 99
+  },
+  {
+   "nut": 42,
+   "name": "S2",
+   "source": "S03",
+   "tin": 206,
+   "moi_45_ngay": 179
+  },
+  {
+   "nut": 43,
+   "name": "The Glory Heights",
+   "source": "S03",
+   "tin": 161,
+   "moi_45_ngay": 136
+  },
+  {
+   "nut": 45,
+   "name": "The Opus One",
+   "source": "S03",
+   "tin": 7,
+   "moi_45_ngay": 3
+  },
+  {
+   "nut": 48,
+   "name": "The Rainbow",
+   "source": "S03",
+   "tin": 46,
+   "moi_45_ngay": 42
+  },
+  {
+   "nut": 49,
+   "name": "S1",
+   "source": "S03",
+   "tin": 139,
+   "moi_45_ngay": 103
+  },
+  {
+   "nut": 50,
+   "name": "S10",
+   "source": "S03",
+   "tin": 244,
+   "moi_45_ngay": 186
+  },
+  {
+   "nut": 51,
+   "name": "S2",
+   "source": "S03",
+   "tin": 107,
+   "moi_45_ngay": 95
+  },
+  {
+   "nut": 52,
+   "name": "S3",
+   "source": "S03",
+   "tin": 133,
+   "moi_45_ngay": 108
+  },
+  {
+   "nut": 53,
+   "name": "S5",
+   "source": "S03",
+   "tin": 231,
+   "moi_45_ngay": 171
+  },
+  {
+   "nut": 54,
+   "name": "S6",
+   "source": "S03",
+   "tin": 164,
+   "moi_45_ngay": 130
+  },
+  {
+   "nut": 55,
+   "name": "S7",
+   "source": "S03",
+   "tin": 139,
+   "moi_45_ngay": 105
+  },
+  {
+   "nut": 56,
+   "name": "S8",
+   "source": "S03",
+   "tin": 59,
+   "moi_45_ngay": 50
+  },
+  {
+   "nut": 57,
+   "name": "S9",
+   "source": "S03",
+   "tin": 108,
+   "moi_45_ngay": 80
+  },
+  {
+   "nut": 383,
+   "name": "The Manhattan",
+   "source": "S03",
+   "tin": 1,
+   "moi_45_ngay": 1
+  },
+  {
+   "nut": 387,
+   "name": "The Beverly Solari",
+   "source": "S03",
+   "tin": 32,
+   "moi_45_ngay": 28
+  },
+  {
+   "nut": 389,
+   "name": "Rainbow",
+   "source": "S03",
+   "tin": 20,
+   "moi_45_ngay": 19
+  },
+  {
+   "nut": 425,
+   "name": "R1",
+   "source": "S03",
+   "tin": 1,
+   "moi_45_ngay": 0
+  }
+ ]
+}

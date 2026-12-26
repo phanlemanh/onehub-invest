@@ -1,0 +1,116 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+feature_slug: ghi-thuoc-tinh-s16-con-thieu
+# db.sh, app.sh: cụm PostGIS dùng một lần từ migration (db-thu.sh --chay-trong). may-thu.sh: bản chép DB máy thu của riêng lượt, xoá khi xong.
+# Mọi probe bỏ khoá cloud khỏi môi trường. Không eval nào chạm DB dùng chung hay in mã căn, tên nguồn thật.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dem-doc-lap.sql, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
+    expected: "Bản chép DB máy thu, áp 181 và chạy lệnh ghi DA77 trước. Chạy dem-doc-lap.sql (không gọi mã của lệnh), rồi chạy thử, --ghi, --ghi lần hai. Dòng ghi từng trường, ô giữ từng lý do và từng dự án bằng số của SQL; số căn phải lớn hơn 0 và in cạnh mốc 3.046 · 12.482 · 1.739 · 519; lần hai thêm 0 rút 0; lệnh đối chiếu DA77 in thêm 0, rút 0; băm v_s16_gia_cdt trùng trước và sau; thẻ soát diện tích danh mục tăng không quá 30, in số; in thời gian chạy thử và --ghi. Chiều đỏ trên cùng bản chép: bản sao lệnh bỏ luật shophouse thì ô loại nhà ghi thừa đúng số shophouse của SQL và đỏ nêu số."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/dem-doc-lap.sql, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
+    expected: "Cùng lượt với E1, dữ liệu thật: tập toà, tập tên toà, tập mã, tập khoá căn, số tin theo toà của bản chiếu băm trùng trước và sau --ghi; v_toa_l4 bằng trước; số căn đổi giá trị bằng số của SQL (mốc 2.766); số ô đang có mà đổi hay mất là 0. Chiều đỏ: bản sao lệnh bỏ bước giữ khu thấp tầng thì v_toa_l4 tăng 4 và đỏ «toà rời bản chiếu»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/may-thu*, _acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md]
+    expected: "Cùng lượt với E1: rút nguyên câu lùi từ ap.md, thay run_id của lượt vừa ghi và chạy; băm v_unit_thuoc_tinh và v_chieu_units bằng trước khi ghi, dòng của DA77 còn nguyên; --ghi lại ra đúng số dòng và băm của lượt đầu. Chiều đỏ: câu lùi với run_id khác rút 0 dòng thì phép so băm đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-2
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs, db/migrations/173_danh_ba_len_cloud.sql, db/migrations/175_ban_chieu_tinh_san.sql, db/migrations/181_ban_chieu_bo_so_bu.sql]
+    expected: "DB cấy hai toà ở bản chiếu có nhà thấp tầng, một toà căn hộ, một toà đã ngoài bản chiếu. Sau --ghi và lam_tuoi_ban_chieu(): tập toà và tập khoá căn của registry_buildings, registry_units trùng như trước; sàn, phòng ngủ của căn bị giữ có mặt trong registry_units và property_type của chúng là NULL. Chiều đỏ: ghi bằng bản sao lệnh bỏ bước giữ thì hai toà rời bản chiếu và ca đỏ nêu số toà."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-3
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
+    expected: "Ma trận 12 mã loại nhà và UNDEF × cao, thấp tầng × ba chỗ đứng của toà, kết quả mong đợi viết tay từ bảng phủ ca §1: năm mã shophouse thấp tầng (gồm SHOP_VILLA) giữ ở cả ba chỗ đứng; bốn mã nhà thấp tầng giữ khi toà ở bản chiếu, ghi house khi toà đã ngoài; SHOP_HOUSE cao tầng và COMMERCIAL_SERVICE thấp tầng ghi commercial. Một toà ở bản chiếu có đủ nhà thấp tầng, shophouse và COMMERCIAL_SERVICE: ba kết quả khác nhau, lý do in ra đúng, mỗi ô một lý do. Mọi ô khác của căn bị giữ có đúng giá trị nguồn. Chiều đỏ: bản sao lệnh giữ cả shophouse cao tầng thì ca đỏ nêu mã."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-4
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs, pipeline/tests/thuoc-tinh-can-s16-rut.itest.mjs, pipeline/tests/thuoc-tinh-can-s16.itest.mjs]
+    expected: "Căn shophouse thấp tầng đã có commercial từ lần thu 1 (chèn đúng khuôn dòng DA40): lần thu 2 đổi diện tích thì diện tích theo lần 2, commercial còn sống, cùng id dòng cũ. Căn hộ ở cùng lần thu đổi loại nhà thì theo lần 2. Căn thành mơ hồ toà vẫn bị rút trọn, kể cả ô loại nhà. Các ca DA40, DA48 sẵn có xanh. Chiều đỏ: bản sao lệnh không loại ô giữ khỏi bước rút thì commercial mất và ca đỏ «mất loại nhà cũ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-5
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
+    expected: "Chạy thử rồi --ghi trên DB cấy: dòng giữ của mỗi khu, mỗi dự án có số ô, lý do và chữ «ghi nốt sau DA12 và DA80»; ô ghi cộng ô giữ bằng số ô nguồn có số; hai lượt in cùng bộ số; băm field_assertions không đổi sau chạy thử; --json có đúng tập khoá căn bị giữ kèm lý do; đầu ra không chứa mã căn, tên lần thu, tên nguồn đã cấy. Chiều đỏ: bản sao lệnh bỏ phần in ô giữ thì phép cộng đỏ nêu số ô thiếu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-6
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
+    expected: "Sau lượt ghi đầu, DB cấy chuyển mỗi nhà thành một toà một căn và v_toa_l4 của DB thử được thay bằng bản chỉ loại toà có từ hai căn; chạy lại lệnh thì mọi ô khu thấp tầng có house, tập toà của bản chiếu không mất toà nào, shophouse thấp tầng vẫn trống và vẫn được in. Chiều đỏ: chuyển toà mà giữ nguyên v_toa_l4 thì ô vẫn bị giữ và lệnh vẫn in lý do (không ghi nhầm khi mới xong nửa việc)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/db.sh DA81-AC-7
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu.itest.mjs]
+    expected: "v_toa_l4 của DB thử được thay bằng bản loại toà theo diện tích đất, nên giữ ô loại nhà không đủ: --ghi thoát khác 0, thông điệp «huỷ: còn <n> toà rời danh bạ lên cloud», băm field_assertions (cả dòng đã rút) không đổi. Chiều đỏ: bản sao lệnh bỏ chốt cuối thì thoát 0 và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/app.sh DA81-AC-8
+    paths: [app/src/lib/ops/thuoc-tinh-can.ts, app/src/components/ops/registry/du-an-toa-grid.tsx, app/tests/thuoc-tinh-can.test.tsx, app/tests/thuoc-tinh-can-rut.test.tsx, CONTEXT.md]
+    expected: "Dữ liệu ghi bằng lệnh thật: căn bị giữ có nhãn «Chưa chốt loại hình», căn UNDEF hiện «—», căn có loại nhà hiện nhãn cũ, căn chưa có thuộc tính hiện «Chưa có thuộc tính», căn chỉ có số bù của nguồn khác và S16 không khai loại thì «—»; HTML của lưới dựng thật có đúng số nhãn mỗi loại; ô phủ không đổi; CONTEXT.md có nhãn. Các ca DA40, DA48, DA67 sẵn có xanh. Chiều đỏ: lớp đọc trả trạng thái chờ theo «loại nhà trống» mà không xét S16 thì căn UNDEF hiện nhãn và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    paths: [app/src/lib/ops/thuoc-tinh-can.ts, app/src/components/ops/registry/du-an-toa-grid.tsx]
+    steps: "Chạy ở nền bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/ui-chay.sh rồi chờ dòng «ui-chay: sẵn sàng»: dev server của worktree ở cổng riêng :3463 trên cụm DB dùng một lần, dữ liệu giả (thuộc tính ghi bằng lệnh thật), không chạm DB :5433; đăng nhập bằng tài khoản thử ops-test@local.test trong .claude/ops-test-account.json; chụp xong thì dừng tiến trình nền ấy. Bước 1: mở /ops/registry, bấm Khu Mẫu Beta, mở toà BL1, chụp evidence/E9-step1.png (1280 sáng). Bước 2: cùng màn, nền tối, evidence/E9-step2.png. Bước 3: khổ 390, evidence/E9-step3.png. Ảnh che email ở thanh bên. Không tạo hay sửa tệp nào khác trong cây."
+    expected: "Bước 1, 2: cột Loại hình hiện «Chưa chốt loại hình» ở căn bị giữ, «—» ở căn S16 không khai, nhãn cũ ở căn đã có loại nhà; chữ không tràn cột. Bước 3: cột Loại hình ẩn như trước, trang không cuộn ngang."
+    evidence_required: [screenshot, observed, verifier, verified_at]
+  - id: E10
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/ghi-thuoc-tinh-s16-con-thieu/probes/tai-lieu.sh
+    paths: [_acceptance/ghi-thuoc-tinh-s16-con-thieu/ap.md, pipeline/scripts/thuoc-tinh-can-s16.mjs]
+    expected: "ap.md đủ năm mục không trống; lệnh áp có --ghi --db-that; câu lùi lọc theo run_id và đúng nguồn S16; mục kiểm sau có số căn từng dự án, v_toa_l4 và số căn ở bản chiếu; không nêu tên nguồn thật hay tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục. Vế lùi đo ở E12."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -41,29 +41,38 @@ export const THEO_LICH = [
     ],
   },
   { schedule: "so-luot-chay", ten: "so-luot-chay", label: "com.oneinvest.so-luot-chay", job: "so-luot-chay", source: null, steps: ["nap"] },
+  {
+    // Bản dựng thường đã có nên bước dựng không chạy. Vòng xoay hết thị trường thì tệp bọc dừng sau chon-vung: không khai thành dạng ngắn, vì lượt
+    // bị giết giữa lúc thu cũng để lại đúng dãy ấy; ca này hiện «dở» (0 trong 65 lượt tới 23/12).
+    schedule: "s02-ngay", ten: "s02-ngay", label: "sha256:fd666e773997209b2b3558cc92df0c424d975dd43bafcf7dd6c6550e290cda19", job: "s02-ngay", source: "S02",
+    steps: ["dung", "chon-vung", "thu", "transform", "do-phu"],
+    shortForms: [["chon-vung", "thu", "transform", "do-phu"]],
+  },
+  { schedule: "collector", ten: "collector", label: "com.oneinvest.collector", job: "collector", source: "S01", steps: ["thu-tuan"] },
+  { schedule: "smoke", ten: "smoke", label: "com.oneinvest.smoke", job: "smoke", source: "S01", steps: ["thu-br"] },
+  { schedule: "s08-danh-muc", ten: "s08-danh-muc", label: "com.oneinvest.s08-danh-muc", job: "s08-danh-muc", source: "S08", steps: ["thu", "nap"] },
+  {
+    // Nhịp không có việc không in dòng nào, nên sổ chỉ đếm nhịp có nạp hoặc có lỗi. Dãy này đúng cho MỘT vùng (mặc định của tệp bọc): mở thêm
+    // vùng thì ba bước thu, chon-nap, nap lặp theo vùng và sổ tách mỗi vùng thành một lượt.
+    schedule: "thu-duoi-s06", ten: "thu-duoi-s06", label: "com.oneinvest.thu-duoi-s06", job: "thu-duoi-s06", source: "S06",
+    steps: ["cat-moc", "doc-vung", "thu", "chon-nap", "nap", "transform"],
+  },
 ];
 
-/** Bảy mục của sáu lịch có sổ. */
+/** Mười hai mục của mười một lịch có sổ. */
 export const MUC = [...JOBS, ...THEO_LICH];
 
-const CHUA_BOC = "tệp bọc chưa in giờ từng bước";
 const NGOAI_KHO = "tệp bọc nằm ngoài kho, chưa in giờ từng bước";
 // Không đưa vào sổ: nổ quá dày hoặc không có lượt. Bảng job ở scripts/lib/canh-bao/job.mjs canh kết cục của chúng.
 const QUA_LAUNCHD = "theo dõi qua launchd";
 
 /** Lịch chưa đo: lý do và làn phải sửa. `running`: chạy liên tục, không có «lượt» để đếm. */
 export const CHUA_IN = [
-  { schedule: "s02-ngay", label: "sha256:fd666e773997209b2b3558cc92df0c424d975dd43bafcf7dd6c6550e290cda19", reason: CHUA_BOC, lane: "ZCode" },
-  { schedule: "collector", label: "com.oneinvest.collector", reason: CHUA_BOC, lane: "ZCode" },
-  { schedule: "smoke", label: "com.oneinvest.smoke", reason: CHUA_BOC, lane: "ZCode" },
-  { schedule: "thu-duoi-s06", label: "com.oneinvest.thu-duoi-s06", reason: CHUA_BOC, lane: "ZCode" },
-  { schedule: "s08-danh-muc", label: "com.oneinvest.s08-danh-muc", reason: CHUA_BOC, lane: "ZCode" },
   { schedule: "s03-nhip", label: "sha256:4ec49f9c5bce601e280c0ab1866793a1d7318182236a9a688c5fea17784bd847", reason: `${QUA_LAUNCHD}, nổ 15 phút một lần`, lane: "ZCode" },
   { schedule: "s03-canh", label: "sha256:49c4f53d65e2c15d78d5b2734fe6d849b1664b0d15610b0b3b65d9e237ed4ca4", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "ZCode" },
   { schedule: "thu-so-s06", label: "com.oneinvest.thu-so-s06", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", reason: NGOAI_KHO, lane: "ZCode" },
-  { schedule: "s16-thuoc-tinh", label: "com.oneinvest.s16-thuoc-tinh", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "collector-api", label: "com.oneinvest.collector-api", reason: `${QUA_LAUNCHD}, tiến trình thường trực, không có lượt`, lane: "ZCode", running: true },
   { schedule: "canh-bao-day", label: "com.oneinvest.canh-bao-day", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "Claude" },
   { schedule: "colima-tu-len", label: "com.oneinvest.colima-tu-len", reason: `${QUA_LAUNCHD}, chạy lúc DB chưa lên`, lane: "Claude" },

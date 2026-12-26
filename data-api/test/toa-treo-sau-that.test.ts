@@ -89,19 +89,21 @@ test("PB42-chieu-that/loc-bang-so: ?project= của hai dự án trả số toà 
 });
 
 test("PB42-chieu-that/ten-phan-khu: toà ở cụm mang tên phân khu chứa cụm, không toà nào mang tên cụm", { skip }, async (t) => {
-  const { pool, cum, goiToa, moi } = await dung();
-  const { chayLuatCu } = await import("./luat-du-an-cu.js");
-  const mangTenCum = (m: Map<string, PhanTu>) => cum.filter((x) => m.get(x.k)!.complexName === x.ten).length;
-  t.diagnostic(`${cum.length} toà, ${new Set(cum.map((x) => x.ten_cha)).size} phân khu, ${mangTenCum(moi)} toà mang tên cụm`);
+  const { pool, cum, moi } = await dung();
+  const { tenSubzoneGan } = await import("./luat-du-an-cu.js");
+  const mangTenCum = (ten: (k: string) => string | null | undefined) => cum.filter((x) => ten(x.k) === x.ten).length;
+  const tenMoi = (k: string) => moi.get(k)!.complexName;
+  t.diagnostic(`${cum.length} toà, ${new Set(cum.map((x) => x.ten_cha)).size} phân khu, ${mangTenCum(tenMoi)} toà mang tên cụm`);
   assert.deepEqual(cum.filter((x) => moi.get(x.k)!.complexName !== x.ten_cha).map((x) => x.k), [], "PB42-AC-1 toà không mang tên phân khu cha của cụm");
-  assert.equal(mangTenCum(moi), 0, "PB42-AC-1 còn toà mang tên cụm");
-  assert.equal(mangTenCum(await chayLuatCu(pool, "subzone-gan", () => goiToa(cum))), cum.length, "PB42-AC-1 chiều đỏ: luật subzone gần nhất phải ra tên cụm ở mọi toà");
+  assert.equal(mangTenCum(tenMoi), 0, "PB42-AC-1 còn toà mang tên cụm");
+  const gan = await tenSubzoneGan(pool, cum.map((x) => x.k));
+  assert.equal(mangTenCum((k) => gan.get(k)), cum.length, "PB42-AC-1 chiều đỏ: luật subzone gần nhất phải ra tên cụm ở mọi toà");
 });
 
 test("PB42-chieu-that/chieu-do: luật hai cấp thiếu đúng số toà treo sâu", { skip }, async (t) => {
   const { pool, toa, cum, building, goiToa } = await dung();
   const { chayLuatCu } = await import("./luat-du-an-cu.js");
-  const cu = coDuAn(await chayLuatCu(pool, "hai-cap", () => goiToa(toa)));
+  const cu = coDuAn(await chayLuatCu(pool, () => goiToa(toa)));
   t.diagnostic(`luật hai cấp: ${cu} toà có dự án trên ${toa.length}`);
   assert.equal(toa.length - cu, cum.length + building.length, "PB42-AC-7 chiều đỏ không thiếu đúng số toà treo sâu");
 });

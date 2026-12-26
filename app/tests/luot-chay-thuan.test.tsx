@@ -83,14 +83,14 @@ test("LCO-AC-4 chú thích ô nét đứt có mặt đúng khi bảng có ô «c
 
 test("LCO-AC-4 mỗi lịch chưa đo một hàng kèm lý do; chú thích tách hai nhóm; «chưa ghi giờ» khác «không có lượt»", () => {
   const LY_DO = { "chua-ghi-gio": "Nhật ký chưa ghi giờ từng bước", "canh-rieng": "Chạy quá dày, có cảnh báo riêng", "khi-can": "Chỉ chạy khi cơ sở dữ liệu chưa lên", "lien-tuc": "Chạy liên tục, không chia lượt" }
-  // Bảng chia trang mười hàng: dựng từng nhóm chín lịch để thấy trọn mười tám.
+  // Bảng chia trang mười hàng: dựng từng nhóm chín lịch để thấy trọn mười ba.
   const hang = [chuaDo.slice(0, 9), chuaDo.slice(9)].flatMap((ds) => [...ve(so({ tacVu: [], chuaDo: ds })).split("<tbody")[1].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => chu(m[0])))
-  assert.equal(hang.length, 18)
+  assert.equal(hang.length, 13)
   for (const k of CHUA_DO) assert.ok(hang.some((h) => h.includes(k.ten) && h.includes("Chưa đo") && h.includes(LY_DO[k.lyDo])), `lịch «${k.ten}» phải có hàng «Chưa đo» kèm lý do`)
 
-  assert.deepEqual(lib.nguonThieuSo(so()), { chua: ["S01", "S02", "S08", "S09", "S10"], motPhan: ["S03", "S06"] })
+  assert.deepEqual(lib.nguonThieuSo(so()), { chua: ["S09", "S10"], motPhan: ["S03", "S06"] })
   const chuThich = chu(ve(so()))
-  assert.ok(chuThich.includes("Chưa đo tác vụ nào của S01, S02, S08, S09, S10.") && chuThich.includes("Mới đo một phần: S03, S06."), "chú thích nêu riêng hai nhóm, không nêu S05")
+  assert.ok(chuThich.includes("Chưa đo tác vụ nào của S09, S10.") && chuThich.includes("Mới đo một phần: S03, S06."), "chú thích nêu riêng hai nhóm, không nêu S01, S02, S05, S08")
 
   const html = ve(so({ tacVu: [tacVu([luot("ok", 0)], { coGioTu: NOW - 2 * NGAY })], chuaDo: [] }))
   const nhan = /aria-label="Nạp mẫu, bảy ngày: ([^"]*)"/.exec(html)?.[1].split("; ")
@@ -98,8 +98,6 @@ test("LCO-AC-4 mỗi lịch chưa đo một hàng kèm lý do; chú thích tách
 })
 
 type Muc = { schedule: string; job: string; source: string | null; steps: string[] }
-/** Lịch đã gỡ khỏi máy, dòng khai của pipeline sẽ bỏ ở ZC36. */
-const NGOAI_LE = new Set(["s16-thuoc-tinh"])
 /** Một bên ghi chữ thường, bên kia ghi băm của chính chữ ấy thì vẫn là một tên. */
 const bam = (c: string) => (c.startsWith("sha256:") ? c : `sha256:${createHash("sha256").update(c).digest("hex")}`)
 const cung = (a: string, b: string) => bam(a) === bam(b)
@@ -115,7 +113,7 @@ function lech(muc: Muc[], chuaIn: { schedule: string }[]): string[] {
   }
   for (const t of TAC_VU) if (!muc.some((m) => cung(m.schedule, t.schedule) && cung(m.job, t.job))) ra.push(`${t.schedule}: app có, bên ghi không`)
   const khai = new Set(CHUA_DO.map((k) => k.schedule))
-  for (const c of chuaIn) if (!khai.has(c.schedule) && !NGOAI_LE.has(c.schedule)) ra.push(`${c.schedule}: chưa đo, app thiếu`)
+  for (const c of chuaIn) if (!khai.has(c.schedule)) ra.push(`${c.schedule}: chưa đo, app thiếu`)
   for (const k of khai) if (!chuaIn.some((c) => c.schedule === k)) ra.push(`${k}: app khai chưa đo, bên ghi không`)
   return ra
 }
@@ -141,7 +139,7 @@ test("LCO-AC-6 danh mục app khớp danh mục bên ghi sổ; thêm, bớt, đ�
     assert.deepEqual(thay({ job: "ten-moi" }), [`${m.schedule}: bên ghi có, app thiếu`, `${m.schedule}: app có, bên ghi không`])
     for (const k of m.steps.keys()) assert.deepEqual(thay({ steps: m.steps.map((b, n) => (n === k ? "ten-moi" : b)) }), [`${m.schedule}: bước ${k + 1} lệch`])
   }
-  for (const c of chuaIn.filter((x) => !NGOAI_LE.has(x.schedule))) assert.deepEqual(lech(muc, chuaIn.filter((x) => x !== c)), [`${c.schedule}: app khai chưa đo, bên ghi không`])
+  for (const c of chuaIn) assert.deepEqual(lech(muc, chuaIn.filter((x) => x !== c)), [`${c.schedule}: app khai chưa đo, bên ghi không`])
 })
 
 test("LCO-AC-6 bộ quét chữ của cổng Ops đọc đủ nhãn trong hai tệp lib của vùng, không đọc khoá của sổ", () => {

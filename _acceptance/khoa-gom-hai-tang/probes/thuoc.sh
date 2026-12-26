@@ -44,7 +44,7 @@ const s=JSON.stringify(p,null,1)+"\n";fs.writeFileSync(process.argv[3]+"/payload
 ID="$(tail -1 "$RA/cay.txt")"
 # Sửa vòng 1 (AC-9): bước cấy hỏng (source_registry không có real_name S03, payload không đọc được) thì chiều đỏ 3 CHƯA được chứng —
 # không chấm, đỏ. Bản cũ để ID rỗng, `grep -qF ""` khớp mọi dòng nên báo «đạt» giả.
-if [ $CAYRC -ne 0 ] || [ -z "$ID" ] || [ ! -s "$RA/mau3/payload.json" ]; then tail -3 "$RA/cay-loi.txt"; echo "ĐỎ: chiều đỏ 3 không cấy được tên nguồn (mã $CAYRC, ID «$ID») — thước quét tên nguồn chưa được chứng"; RC=1
+if [ $CAYRC -ne 0 ] || [ -z "$ID" ] || [ ! -s "$RA/mau3/payload.json" ]; then tail -3 "$RA/cay-loi.txt"; echo "ĐỎ: chiều đỏ 3 không cấy được tên nguồn (mã $CAYRC, ID «${ID}») — thước quét tên nguồn chưa được chứng"; RC=1
 elif CHAM "$RA/mau3" > "$RA/d3.txt" 2>&1; then echo "ĐỎ: thước mù — payload có tên nguồn mà vẫn xanh"; RC=1
 else grep -F "payload còn tên nguồn thật ở" "$RA/d3.txt" | grep -qF "$ID" && echo "đạt: tên nguồn cấy bị bắt ở $ID" || { tail -3 "$RA/d3.txt"; echo "ĐỎ: chiều đỏ 3 không ghim $ID"; RC=1; }; fi
 [ $RC = 0 ] && echo "XANH: thuoc" || echo "ĐỎ: thuoc"

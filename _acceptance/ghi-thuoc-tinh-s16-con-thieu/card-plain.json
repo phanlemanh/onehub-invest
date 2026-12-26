@@ -1,0 +1,128 @@
+{
+ "feature_plain": "3.046 căn S16 đang trống trong danh bạ có diện tích, phòng ngủ, hướng; không căn nào rời danh bạ trên cloud. Mọi số ở đây vừa được chấm lại trên bản chép dữ liệu máy thu ở máy M5 (bản chép dựng 23/12, trước lượt ghi của DA77, nên lượt chấm chạy lại lượt ghi ấy trước). Ký ở đây chưa ghi gì: gộp xong tôi chạy thử trên máy thu, so số rồi mới ghi.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ ghi số cho 3.046 căn đã thu từ 27/11, và số ghi được phải bằng số một phép đếm viết riêng ra."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ nguyên mọi toà và mọi căn đang có trên cloud: 2.766 căn có thêm số, không căn nào rời, không số cũ nào đổi."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ để trống loại hình ở đúng hai nhóm: 1.739 nhà trong bốn khu thấp tầng, và 519 shophouse có đất riêng (gồm 16 căn kiểu song lập, đơn lập mà anh chưa chốt nhóm). Diện tích, phòng ngủ, hướng vẫn được ghi. 430 căn nguồn khai dịch vụ thương mại thì ghi là mặt bằng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ loại hình đã ghi từ tháng 11 khi S16 được thu lại, không xoá mất."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ báo mỗi khu, mỗi dự án còn để trống bao nhiêu căn, vì sao, và ghi nốt bằng cách nào."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ tự ghi nốt loại hình của bốn khu khi chạy lại sau lúc khu được tách thành từng nhà (DA12) và lệnh đọc được theo từng mã căn (DA80)."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ dừng và không ghi gì nếu vẫn còn toà nào sắp rời cloud."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ hiện «Chưa chốt loại hình» trên trang Danh bạ ở căn nguồn có khai mà mình chưa ghi; căn nguồn không khai vẫn là dấu gạch."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có tờ hướng dẫn ghi lên máy thu đủ năm phần; cách rút lại, và ghi lại sau khi rút, đều được chạy thử trên bản chép. Duyệt ở đây chưa phải lời ghi thật: lệnh ghi chỉ chạy sau khi anh ký Cổng Bằng chứng."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Chưa tách bốn khu thành từng nhà. Việc đó là hàng DA12 nhà thấp tầng mỗi nhà một toà."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Chưa đổi loại hình của 3.845 căn shophouse đã ghi là mặt bằng từ tháng 11. Đổi sau DA12, theo lời anh 23/12."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa sửa ô «Chưa vào danh bạ» trên trang. Việc đó là hàng DA80 đọc lần thu mới nhất từng mã."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Chưa tạo căn mới cho 2.323 mã đã thu mà danh bạ chưa có."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Chưa ghi nốt 2.258 ô loại hình để trống. Đó là một lượt riêng, sau DA12 và DA80."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không đổi cách đồng bộ, không đổi cấu trúc dữ liệu, không đổi câu trả lời của API."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ sáu nhóm loại hình mà S16 khai, kể cả nhóm không khai."
+  },
+  {
+   "i": 1,
+   "p": "Đủ ba vị trí của toà: ở cloud và sẽ rời nếu ghi, ở cloud và không rời, đã ở ngoài cloud."
+  },
+  {
+   "i": 2,
+   "p": "Đủ hai trạng thái: ô chưa từng có số, và ô đã có số từ lần thu trước."
+  },
+  {
+   "i": 3,
+   "p": "Đủ sáu lúc chạy lệnh: chạy thử, ghi lần đầu, ghi lần hai, sau DA12, bị dừng giữa chừng, rút lại."
+  },
+  {
+   "i": 4,
+   "p": "Đủ năm nơi đang đọc số này: trang Danh bạ, cloud và API, bước soát diện tích, lệnh bù của DA77, giá chủ đầu tư."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hai lý do để trống bị chồng ở bốn khu. Đã chốt: shophouse xét trước, mỗi căn một lý do; đếm lại thì các con số giữ nguyên."
+  },
+  {
+   "i": 1,
+   "p": "Chạy lại sau DA12 có thể bỏ sót căn nếu S16 thu thêm một lần. Đã buộc DA80 đọc lần thu mới nhất từng mã phải xong trước lượt ghi nốt."
+  },
+  {
+   "i": 2,
+   "p": "Lo danh sách toà trên cloud bị cũ lúc đem so. Đã tra: danh sách ấy đọc trực tiếp nên không cũ được; không cần sửa."
+  },
+  {
+   "i": 3,
+   "p": "Số đo lấy trước khi DA77 ghi, mà ghi thật thì sau DA77. Phép đo nay chạy đúng thứ tự thật."
+  },
+  {
+   "i": 4,
+   "p": "430 căn dịch vụ thương mại được ghi là mặt bằng mà chưa nói lý do. Đã thêm lý do và nêu ở thẻ."
+  },
+  {
+   "i": 5,
+   "p": "Câu hỏi cho anh gộp hai chuyện và thiếu cái giá từng lối. Đã tách thành hai câu, ghi rõ DA12 chưa có ngày."
+  },
+  {
+   "i": 6,
+   "p": "Chưa đo rút rồi ghi lại. Đã thêm phép đo; cách rút không dựng lại số cũ bị thay, hôm nay không có số nào như vậy."
+  },
+  {
+   "i": 7,
+   "p": "Lượt chạy thử cũng ghi rồi huỷ, không còn thuần đọc. Trên máy thu nó phải giữ khoá máy như lượt ghi."
+  },
+  {
+   "i": 8,
+   "p": "Hai phần chỉ được đo gộp ở một phép đo khác. Đã tách riêng, và đặt trần 30 thẻ soát tăng thêm."
+  }
+ ],
+ "scope_plain": "Những việc để lại sau, đúng như anh đã duyệt ở Cổng Phạm vi:"
+}

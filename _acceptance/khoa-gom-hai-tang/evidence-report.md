@@ -7,7 +7,7 @@ reason: "PASS theo lời Mạnh 19/12 («Cho đổi sang PASS»): kit ra BLOCKED
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e
+verified_commit: db4fb00ec9c9cca1561fba3611858896fbd7dfe6
 human_signoff: Mạnh 2026-12-19
 ---
 
@@ -220,3 +220,7 @@ Round 8: E7, E10 chạy lại và xanh; các eval còn lại mang từ round 7 (
 ### Re-pin lần 1 — 2026-12-19, do hoá cũ do lấy main 89f032924 (NG3 chạm app/src/**, paths của E11a–c); GS phán 19/12; lượt hai, trần 265′ sau lượt 165′ vượt trần
 run_id: repin-20261219T183055Z-70963
 sha: ecd12e8d7f9c4236a97dfbd22773134bcb2fe01e · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-24, do lấy main 1f4b312d6 đã có GT17; thước GT5 đã sửa ở HT89; chạy trên M5
+run_id: repin-20261224T153055Z-86481
+sha: db4fb00ec9c9cca1561fba3611858896fbd7dfe6 · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E11a (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E11b (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E11c (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh), E11d (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/khoa-gom-hai-tang/probes/cong-tac.sh)

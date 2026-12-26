@@ -4,7 +4,8 @@ import type { Context } from "hono";
 import { pool } from "../db/client.js";
 import { BUILDING_KEY_NAMES, PROPERTY_SUB_TYPE, UNIT_KEY_NAMES, truongCua } from "../contract/property.js";
 import { BANG_PROPERTIES } from "../contract/ban-chieu.js";
-import { SQL_DU_AN_GAN_NHAT, SQL_TOA_CUA_DU_AN } from "../lib/du-an-gan-nhat.js";
+import { SQL_DU_AN_GAN_NHAT, SQL_NUT_DUOI_DU_AN, SQL_TOA_CUA_DU_AN } from "../lib/du-an-gan-nhat.js";
+import { phanKhuCuaNut, type NutPhanKhu } from "../lib/phan-khu-tra-ra.js";
 
 /**
  * GET /v1/properties… — Property (danh bạ nhà): toà và căn của danh bạ vật thể (ADR-0016), PB6.
@@ -125,7 +126,7 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
         WHERE b.building_key = ANY($1)`,
       [keys],
     ),
-    // PB42: dự án và phân khu theo luật «dự án gần toà nhất» (L11) — một chỗ viết ở lib/du-an-gan-nhat.ts.
+    // PB42: dự án theo luật «dự án gần toà nhất» (L11) — một chỗ viết ở lib/du-an-gan-nhat.ts.
     pool.query(SQL_DU_AN_GAN_NHAT, [keys]),
     pool.query(
       `SELECT building_key, count(*)::int AS n FROM registry_units WHERE status = 'active' AND building_key = ANY($1) GROUP BY 1`,
@@ -139,6 +140,14 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   const demCua = new Map(dem.rows.map((r) => [String(r.building_key), Number(r.n)]));
   const duAnCua = new Map(duAnQ.rows.map((r) => [String(r.building_key), r]));
   const tin = new Map(tinQ.rows.map((r) => [String(r.building_key), Number(r.n)]));
+
+  // DA83: các nút dưới những dự án ấy, một câu cho cả danh sách — luật tên phân khu cần thấy cụm và bí danh cùng dự án.
+  const maDuAn = [...new Set(duAnQ.rows.flatMap((r) => (r.du_an_id == null ? [] : [String(r.du_an_id)])))];
+  const nutCua = new Map<string, NutPhanKhu[]>(maDuAn.map((id) => [id, []]));
+  if (maDuAn.length) {
+    const { rows } = await pool.query<NutPhanKhu & { du_an_id: string }>(SQL_NUT_DUOI_DU_AN, [maDuAn]);
+    for (const n of rows) nutCua.get(String(n.du_an_id))!.push(n);
+  }
 
   // Phường: nút toà nằm trong đúng một phường thì lấy tên phường.
   const moiKhu = [...new Set(toa.rows.flatMap((r) => (Array.isArray(r.area_ids) ? (r.area_ids as string[]) : [])))];
@@ -155,10 +164,10 @@ async function phanTuToa(keys: string[]): Promise<Map<string, Json>> {
   for (const r of toa.rows) {
     const k = String(r.building_key);
     const buildingName = r.building_name == null ? null : String(r.building_name);
-    // Dự án / phân khu theo ADR-0013 §2 và L11: dự án gần toà nhất → SubdivisionName, phân khu của dự án ấy (không phải cụm) → ComplexName.
+    // Dự án / phân khu theo ADR-0013 §2 và L11: dự án gần toà nhất → SubdivisionName, phân khu có tên riêng của dự án ấy → ComplexName.
     const g = duAnCua.get(k);
     const du_an = g?.du_an_id != null ? { id: Number(g.du_an_id), name: String(g.du_an_ten) } : null;
-    const complexName = g?.complex_name != null ? String(g.complex_name) : null;
+    const complexName = g?.du_an_id != null ? phanKhuCuaNut(g.nut_vung, nutCua.get(String(g.du_an_id))!) : null;
     const phuong = (Array.isArray(r.area_ids) ? (r.area_ids as string[]) : []).filter((a) => tenPhuong.has(a));
     ra.set(k, {
       universalPropertyId: String(r.upi),

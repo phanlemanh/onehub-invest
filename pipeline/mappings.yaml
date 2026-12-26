@@ -524,7 +524,7 @@ enums:
     values:
       - { code: apartment, label_vi: Căn hộ, dd_lookup: Condominium }
       - { code: house, label_vi: Nhà riêng, dd_lookup: Townhouse }
-      - { code: land, label_vi: Đất, dd_lookup: UnimprovedLand }
+      - { code: land, label_vi: Đất, dd_lookup: "Land (PropertyType)" }
       - { code: room, label_vi: Phòng, local: true, rationale: "phòng trọ — DD PropertySubType 31 giá trị không có (migration 025, category Chợ Tốt 1050)" }
       - { code: commercial, label_vi: Mặt bằng, dd_lookup: "CommercialSale / CommercialLease (PropertyType)" }
       - { code: unknown, label_vi: Chưa rõ, local: true, rationale: "«chưa biết» — chưa có phát biểu nào; không gửi ra API (ADR-0013 §8)" }
@@ -1226,7 +1226,7 @@ api_extensions:
       apartment: "Condominium"
       house: null        # Townhouse hay Single Family Residence chưa phân biệt được (khung §7, chờ Q7)
       commercial: null   # DD tách Commercial ở PropertyType, không có SubType chung
-      land: "Unimproved Land"
+      land: null         # DD không có loại con nào cho đất ở, đất nền; Unimproved Land là đất thương mại chưa xây (PB44)
       unknown: null      # «chưa biết» không gửi ra API (ADR-0013 §8)
       "": null
   project:  # DN4 danh-ba-len-cloud — danh bạ dự án /v1/projects; dự án = nút project của danh bạ (ADR-0013 §2: SubdivisionName)
