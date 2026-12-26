@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// lan-nhanh-s03.mjs — PL22 duong-theo-tung-tin: lượt nhanh của tin S03, đối soát đêm và công tắc. Chỉ chạm máy thu.
+// lan-nhanh-s03.mjs — PL22 duong-theo-tung-tin: lượt nhanh của tin S03, đối soát đêm, đẩy riêng và công tắc. Chỉ lệnh `day` gọi cloud.
 //   node pipeline/lan-nhanh-s03.mjs luot                     dựng tin trên MỌI bài như transform-zalo, chỉ ghi phần đổi
 //   node pipeline/lan-nhanh-s03.mjs doi-soat                 lượt đêm: ghi phần đổi rồi ghi trọn trên cùng kết quả tính, in số tin khác
+//   node pipeline/lan-nhanh-s03.mjs day                      đẩy tin S03 vừa đổi lên cloud, chỉ khi công tắc là day; còn lại in một dòng rồi thoát 0
 //   node pipeline/lan-nhanh-s03.mjs che-do                   in tat | nap | day (đọc hỏng thì in tat)
 //   node pipeline/lan-nhanh-s03.mjs xem                      công tắc, ai đổi lúc nào, mốc phân xử
 //   node pipeline/lan-nhanh-s03.mjs bat --toi nap|day --ly-do "<vì sao>"   (đổi lịch nạp và bật đẩy cloud: mỗi việc cần lời riêng của Mạnh)
@@ -23,7 +24,7 @@ import { buocSauNap, runTransformZalo } from "./transform-zalo.mjs";
 
 export const CONG_TAC = "s03:lan-nhanh";
 export const CHE_DO = Object.freeze(["tat", "nap", "day"]);
-const LENH = ["luot", "doi-soat", "che-do", "xem", "bat", "tat"];
+const LENH = ["luot", "doi-soat", "day", "che-do", "xem", "bat", "tat"];
 
 /** Người gõ sai hay máy chưa đủ điều kiện: in một dòng, thoát 2, chưa ghi gì. */
 export class Dung extends Error {}
@@ -145,6 +146,36 @@ export async function doiSoat(client, { log = console.log } = {}) {
   return { ...r, khac: ra.khac };
 }
 
+/** Trần cứng của cả tiến trình đẩy: lời gọi mạng treo thì tiến trình tự dừng để nhả khoá, trước khi lượt đồng bộ thường hết 180 giây chờ. */
+export const TRAN_CUNG_S = 150;
+
+/**
+ * Đẩy tin S03 vừa đổi lên cloud (AC-4, AC-5, AC-6). Mã đồng bộ chỉ nạp khi công tắc là `day`, nên lượt nhanh thường không chạm tới nó.
+ * @returns {Promise<number>} mã thoát
+ */
+export async function day(client, { dbUrl, log = console.log, err = console.error, tranCungS = TRAN_CUNG_S }) {
+  const cheDo = await docCheDo(client);
+  if (cheDo !== "day") {
+    log(`đẩy riêng: công tắc đang ở ${cheDo}, không đẩy`);
+    return 0;
+  }
+  const hen = setTimeout(() => {
+    err(`ĐẨY RIÊNG HỎNG [tran] ${new Date().toISOString()}: quá ${tranCungS} s, dừng tiến trình để nhả khoá`);
+    process.exit(1);
+  }, tranCungS * 1000);
+  let local;
+  try {
+    const { localTypes, moDuongCloud, runRieng } = await import("./sync-cloud.mjs");
+    const cloud = await moDuongCloud();
+    local = new pg.Client({ connectionString: dbUrl, types: localTypes });
+    await local.connect();
+    return await runRieng({ local, ...cloud, out: log, err });
+  } finally {
+    clearTimeout(hen);
+    await local?.end().catch(() => {});
+  }
+}
+
 async function xem(client, log) {
   const { rows } = await client.query("SELECT detail, at FROM ops_audit WHERE action = $1 ORDER BY id DESC LIMIT 1", [CONG_TAC]);
   log(`công tắc: ${await docCheDo(client)}${rows[0] ? ` · đổi lúc ${rows[0].at.toISOString()} · ${rows[0].detail?.ly_do ?? ""}` : " · chưa ai đổi"}`);
@@ -165,6 +196,7 @@ export async function chayLenh(argv, { dbUrl, tepCauHinh, docTep, log = console.
     await client.connect();
     if (l.lenh === "luot") await luot(client, { log });
     else if (l.lenh === "doi-soat") await doiSoat(client, { log });
+    else if (l.lenh === "day") return await day(client, { dbUrl, log, err });
     else if (l.lenh === "che-do") log(await docCheDo(client));
     else if (l.lenh === "xem") await xem(client, log);
     else {
