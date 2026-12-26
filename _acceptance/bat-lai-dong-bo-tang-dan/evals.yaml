@@ -114,6 +114,7 @@ evals:
   - id: E13
     criterion: AC-11
     executor: script
+    chay_rieng: true
     long_running: 20
     cmd: node --test scripts/canh-bao-job.test.mjs
     paths: [scripts/lib/canh-bao/**, scripts/canh-bao-job.test.mjs, scripts/cloud-sync-hong.test.mjs, pipeline/lib/chan-xoa-cloud.mjs, pipeline/sync-cloud.mjs]
