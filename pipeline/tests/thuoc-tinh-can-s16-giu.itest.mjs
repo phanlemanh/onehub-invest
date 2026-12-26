@@ -194,7 +194,7 @@ test("DA81-AC-3 ma trận mã loại nhà × cao, thấp tầng × chỗ đứng
   await c.query(`ALTER TABLE field_assertions DISABLE TRIGGER USER`); await c.query(`TRUNCATE field_assertions`); await c.query(`ALTER TABLE field_assertions ENABLE TRIGGER USER`);
   await cu(CAM, "house");
   await voiBanPha({ tep: LIB, doi: [['if (cao === "LOW_RISE" && SHOPHOUSE_S16', "if (SHOPHOUSE_S16"]] }, async (tep) => {
-    const sai = await kiem(ok(["--ghi", "--json", "--du-kien-moi", String(70 * 5 + 38 - 12)], tep)); // thiếu bốn mã shophouse cao tầng × ba toà
+    const sai = await kiem(ok(["--ghi", "--json", "--du-kien-moi", String(35 * 5 + 35 * 4 + 38 - 12)], tep)); // thiếu bốn mã shophouse cao tầng × ba toà
     assert.ok(sai.some((x) => x.startsWith("SHOP_HOUSE cao tầng")), `DA81-AC-3 giữ cả shophouse cao tầng mà ma trận không nêu mã: ${sai.join("; ")}`);
   });
 });
@@ -222,7 +222,7 @@ test("DA81-AC-4 loại hình có từ lần thu trước còn nguyên dòng khi 
   assert.deepEqual(await loai("ZT-A"), ["commercial"], "DA81-AC-4 căn không thuộc diện giữ phải đổi theo lần thu sau");
   assert.deepEqual(await song("ZT-M"), {}, "DA81-AC-4 căn thành mơ hồ toà phải bị rút trọn, kể cả loại hình");
   assert.match(r.ra, /giữ trống 0 \| giữ giá trị cũ 1/, "DA81-AC-4 đầu ra không nói ô đang giữ giá trị cũ");
-  assert.equal(r.json.rut, 12, "DA81-AC-4 số dòng lần trước bị rút: năm của ZT-S (loại hình ở lại), bảy của ZT-A");
+  assert.equal(r.json.rut, 11, "DA81-AC-4 số dòng lần trước bị rút: bốn của ZT-S (loại hình ở lại, phòng ngủ nhà thấp tầng không được ghi), bảy của ZT-A");
   await donSach();
   await voiBanPha({ doi: [["AND NOT EXISTS (SELECT 1 FROM unnest($4::text[], $5::text[]) AS g(s, f) WHERE g.s = subject_key AND g.f = field)", "AND $4::text[] IS NOT NULL AND $5::text[] IS NOT NULL"]] }, async (tep) => {
     const p = await hai(tep);
@@ -233,8 +233,8 @@ test("DA81-AC-4 loại hình có từ lần thu trước còn nguyên dòng khi 
 test("DA81-AC-5 chạy thử và --ghi in cùng bộ số, mỗi khu và mỗi dự án một dòng; ô ghi cộng ô giữ bằng ô nguồn; không lộ mã, tên nguồn", async () => {
   const ds = await boChung();
   // Đếm ô nguồn có số bằng SQL trên bảng nạp, không qua lệnh: căn hai hướng là một ô, UNDEF không phải số.
-  const oNguon = (await q(`SELECT sum((area_using > 0)::int + (area_building > 0)::int + (bedroom > 0)::int + (bathroom > 0)::int + 1 + (property_type NOT IN ('', 'UNDEF'))::int)::int AS n FROM stg_s16_can_chi_tiet`))[0].n;
-  assert.equal(oNguon, ds.length * 6 - 1, "DA81-AC-5 tiền đề: mọi ô có số, trừ loại nhà của căn UNDEF");
+  const oNguon = (await q(`SELECT sum((area_using > 0)::int + (area_building > 0)::int + (bedroom > 0 AND height_type = 'HIGH_RISE')::int + (bathroom > 0)::int + 1 + (property_type NOT IN ('', 'UNDEF'))::int)::int AS n FROM stg_s16_can_chi_tiet`))[0].n;
+  assert.equal(oNguon, ds.length * 6 - 1 - ds.filter((x) => !x.cao).length, "DA81-AC-5 tiền đề: mọi ô có số, trừ loại nhà của căn UNDEF và phòng ngủ giữ chỗ của nhà thấp tầng");
   const cong = (ra) => {
     const dong = ra.split("\n");
     const dau = dong.find((l) => l.startsWith("du_an | ")).split(" | "), tong = dong.find((l) => l.startsWith("TONG | ")).split(" | ");

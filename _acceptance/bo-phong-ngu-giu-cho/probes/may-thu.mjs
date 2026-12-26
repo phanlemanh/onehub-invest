@@ -70,6 +70,7 @@ ghiNen("lệnh bù trước vòng", BU);
 // ---- Mốc trước ----
 let t = Date.now();
 await c.query(`CREATE TEMP TABLE do_gc AS WITH ${DO.split(/^-- <GC>.*$/m)[1].split(/^-- <\/GC>/m)[0]} SELECT * FROM giu_cho`);
+await c.query(`CREATE TEMP TABLE do_can AS WITH ${DO.split(/^-- <GC>.*$/m)[1].split(/^-- <\/GC>/m)[0]} SELECT unit_key FROM can_moi`);
 await c.query("CREATE UNIQUE INDEX ON do_gc (unit_key)");
 await c.query("ANALYZE do_gc");
 const CUA_GC = `f.resource_name = 'Unit' AND f.field = 'bedrooms' AND f.method = 'source_field' AND f.evidence ->> 'nguon' = 'S16' AND f.subject_key IN (SELECT unit_key FROM do_gc)`;
@@ -116,6 +117,7 @@ kiem(g.tong.rut === dl.tong && !saiDa.length && !saiKieu.length, `lệnh in rút
 const demRut = async (run) => Object.fromEntries((await q(`SELECT g.du_an || '|' || g.cao || '|' || g.kieu AS k, count(*)::int AS n FROM field_assertions f JOIN do_gc g ON g.unit_key = f.subject_key WHERE f.retract_reason = $1 GROUP BY 1`, [`so-giu-cho:${run}`])).map((x) => [x.k, x.n]));
 const saiDb = lech(await demRut(ghi.json.run_id), dl.o);
 kiem(!saiDb.length, `dòng rút trong DB theo dự án × cao thấp tầng × mã kiểu nhà bằng SQL độc lập${saiDb.map((x) => ` · ${x}`).join("")}`);
+console.log(`  dòng phòng ngủ S16 còn sống ở căn mà không lần thu có giờ nào chứa mã (lệnh không xét): ${await mot("SELECT count(*)::int FROM field_assertions f WHERE f.retracted_at IS NULL AND f.resource_name = 'Unit' AND f.field = 'bedrooms' AND f.method = 'source_field' AND f.evidence ->> 'nguon' = 'S16' AND f.subject_key NOT IN (SELECT unit_key FROM do_can)")}`);
 kiem((await songGc()) === 0, `còn ${await songGc()} dòng phòng ngủ S16 sống ở căn giữ chỗ`);
 kiem((await bamKhac()) === khacTruoc && ghi.json.dong_moi.tong === 0, "mọi dòng sống khác giữ nguyên, không thêm dòng nào");
 const ghi2 = lenh("--ghi lần hai", GOC, S16, "--ghi").json;
@@ -138,10 +140,14 @@ kiem((await pnKhac("registry_units")) === (await pnKhac("do_truoc")), "phòng ng
 
 // ---- Soát diện tích danh mục ----
 const nhomSau = await nhomCua();
-const them = [...nhomSau].filter((k) => !nhomTruoc.has(k)).length, dong = [...nhomTruoc].filter((k) => !nhomSau.has(k)).length;
+const moThem = (truoc, sau) => [...sau].filter((k) => !truoc.has(k)).length;
+const them = moThem(nhomTruoc, nhomSau), dong = [...nhomTruoc].filter((k) => !nhomSau.has(k)).length;
 const quaTran = (n, tran) => n > tran;
+kiem(nhomTruoc.size > 0, `câu soát diện tích danh mục có ra thẻ: ${nhomTruoc.size}`);
 kiem(!quaTran(them, TRAN_THE), `soát diện tích danh mục: ${nhomTruoc.size} → ${nhomSau.size} thẻ, mở thêm ${them}, đóng lại ${dong}, trần mở thêm ${TRAN_THE}`);
 kiem(quaTran(them, -1) && !quaTran(TRAN_THE, TRAN_THE) && quaTran(TRAN_THE + 1, TRAN_THE), "chiều đỏ: trần âm một thì đỏ; mở thêm đúng 30 thì đạt, 31 thì đỏ");
+const gia = (n) => new Set([...nhomTruoc, ...Array.from({ length: n }, (_, i) => `gia|${i}`)]);
+kiem(!quaTran(moThem(nhomTruoc, gia(TRAN_THE)), TRAN_THE) && quaTran(moThem(nhomTruoc, gia(TRAN_THE + 1)), TRAN_THE), "chiều đỏ: cấy 30 thẻ lạ vào tập sau thì đạt, cấy 31 thẻ thì phép so hai tập đỏ");
 
 // ---- Lùi bằng câu của ap.md, rồi rút lại ----
 const LUI = cauLui(ap);

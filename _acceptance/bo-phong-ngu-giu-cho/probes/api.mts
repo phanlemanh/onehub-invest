@@ -1,4 +1,4 @@
-// api.ts — E6 (AC-5), chạy trong api.sh trên DB dùng một lần: gọi route thật /v1/properties/:upi/units/:unitKey trước và sau khi lệnh S16 thật rút số
+// api.mts — E6 (AC-5), chạy trong api.sh trên DB dùng một lần: gọi route thật /v1/properties/:upi/units/:unitKey trước và sau khi lệnh S16 thật rút số
 // phòng ngủ giữ chỗ. DB route đọc là lược đồ chỉ có bảng chiếu, như cloud (data-api/test/ban-chieu-db.ts).
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";

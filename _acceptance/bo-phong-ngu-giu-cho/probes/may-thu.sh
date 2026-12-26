@@ -5,6 +5,8 @@
 set -uo pipefail
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$GOC" || exit 2
+# Bỏ khoá cloud khỏi môi trường của mọi lệnh dưới đây; HOME giữ nguyên vì docker cần, còn lệnh S16 và lệnh bù chạy với HOME không có (may-thu.mjs).
+while IFS= read -r b; do unset "$b"; done < <(env | sed -nE 's/^((SUPABASE|CLOUD|VERCEL)_[A-Za-z0-9_]*)=.*/\1/p')
 DX=(docker exec -i -e PGPASSWORD=oneinvest one-invest-db)
 TEP="${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}"; VAI=""
 [ -f "$TEP" ] && VAI=$(sed -n 's/^VAI=//p' "$TEP" | tail -1 | tr -d "\"' ")

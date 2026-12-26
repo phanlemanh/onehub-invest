@@ -64,8 +64,8 @@ async function them16(du, ma, x, snap = SNAP.S16) {
 let dem = 0;
 const them10 = (ten, ma, x, snap = SNAP.S10, luc = T10) => c.query(`INSERT INTO stg_s10_stock (stock_id, source_id, project_id, block_type, unit_number, property_sub_type_raw, lot_size_m2, building_area_m2, direction_faces_raw, snapshot_id, captured_at, raw_row)
     VALUES ($1, $1, $2, 178, $3, $4, $5, $6, $7, $8, $9, '-')`, [`k${++dem}`, `t${ten}`, ma, x.loai ?? null, x.dat ?? null, x.san ?? null, x.huong ?? null, snap, luc]);
-const them08 = (ten, ma, x, snap = SNAP.S08, luc = T08) => c.query(`INSERT INTO stg_s08_inventory (source_id, snapshot_id, project_id, project_type, state, product_code, land_area, construction_area, carpet_area, base_direction_name, number_of_room, payload, fetched_at)
-    VALUES ($1, $2, $3, $4, 'notSold', $5, $6, $7, $7, $8, $9, '{}', $10)`, [`k${++dem}`, snap, `e${ten}`, x.cao ? "high_rise" : "low_rise", ma, x.dat ?? null, x.san ?? null, x.huong ?? null, x.pn ?? null, luc]);
+const them08 = (ten, ma, x, snap = SNAP.S08, luc = T08) => c.query(`INSERT INTO stg_s08_inventory (source_id, snapshot_id, project_id, project_type, state, product_code, land_area, construction_area, base_direction_name, number_of_room, payload, fetched_at)
+    VALUES ($1, $2, $3, $4, 'notSold', $5, $6, $7, $8, $9, jsonb_build_object('carpet_area', $11::numeric), $10)`, [`k${++dem}`, snap, `e${ten}`, x.cao ? "high_rise" : "low_rise", ma, x.dat ?? null, x.san ?? null, x.huong ?? null, x.pn ?? null, luc, x.tt ?? null]);
 const day = (n, ham) => Array.from({ length: n }, (_, i) => ham(i));
 const chay = async (opts, optsGhi) => { const kq = await tinh(c, opts); const kh = keHoach(kq); const r = await ghi(c, kh, "thu", optsGhi); return { kq, kh, r }; };
 const moi = () => q(`SELECT subject_key, field, value, evidence_tier, method, rule_id, evidence, observed_at FROM field_assertions WHERE rule_id LIKE 'ttc-%' AND retracted_at IS NULL ORDER BY subject_key, field, value`);
@@ -272,8 +272,8 @@ async function banChieu() {
 }
 /** Dự án cho bản chiếu, cao tầng vì nhà thấp tầng không có phòng ngủ S16 (DA84): S08 bù diện tích và phòng ngủ ở căn trống; toà có thật trong registry_buildings. */
 const duAnChieu = () => [
-  ...day(30, (i) => ({ ma: `ZA1-${100 + i}`, s16: { cao: true, san: 200, pn: 3 }, s08: { cao: true, san: 200, pn: 3 } })),
-  ...day(5, (i) => ({ ma: `ZA2-${100 + i}`, s08: { cao: true, san: 180, pn: 2 } })),
+  ...day(30, (i) => ({ ma: `ZA1-${100 + i}`, s16: { cao: true, san: 200, pn: 3 }, s08: { cao: true, tt: 200, pn: 3 } })),
+  ...day(5, (i) => ({ ma: `ZA2-${100 + i}`, s08: { cao: true, tt: 180, pn: 2 } })),
 ];
 /** Ghi số bù bằng đường thật, thêm một phát biểu loại nhà của luật S10 (hôm nay S10 chưa nối dự án nào nên phải cấy) → bản chiếu trước, sau. */
 async function chieuQuaGhi() {

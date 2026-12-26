@@ -57,6 +57,9 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost
 
 Số in ra phải bằng số dòng lượt ghi đã rút. Lượt dựng lại bản chiếu kế tiếp đưa số cũ trở lại cloud. Sau khi lùi, đừng chạy lại lệnh S16 bản này: nó sẽ rút lại.
 
+- Căn đã có sẵn một dòng sống cùng giá trị thì câu bỏ qua dòng ấy, nên số in ra có thể nhỏ hơn; đó không phải lỗi lùi.
+- Dòng chèn lại mang mã dòng mới. Căn có số người ghi trùng đúng giờ thu thì sau khi lùi nên mở `/ops/registry` xem lại, vì hai dòng cùng giờ xếp theo mã dòng.
+
 ## 5. Lệnh kiểm sau
 
 ```bash

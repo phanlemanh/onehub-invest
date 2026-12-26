@@ -1,5 +1,5 @@
 // giu-cho-cay.mjs — bộ cấy chung của hồ sơ bo-phong-ngu-giu-cho (DA84) cho ba phép đo đầu-cuối: đồng bộ (tests/…-dong-bo.itest.mjs), app
-// (app/tests/thuoc-tinh-can-giu-cho.test.tsx), API (_acceptance/bo-phong-ngu-giu-cho/probes/api.ts). Chỉ chạy trên DB thử. Mọi mã là chữ bịa.
+// (app/tests/thuoc-tinh-can-giu-cho.test.tsx), API (_acceptance/bo-phong-ngu-giu-cho/probes/api.mts). Chỉ chạy trên DB thử. Mọi mã là chữ bịa.
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

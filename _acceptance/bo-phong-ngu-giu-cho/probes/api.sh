@@ -4,4 +4,4 @@ set -euo pipefail
 cd "$(dirname "$0")/../../../data-api"
 source ../_acceptance/bo-phong-ngu-giu-cho/probes/khong-cloud.sh
 trap 'rm -rf "$NHA_TRONG"' EXIT
-bash ../db/db-thu.sh oneinvest_suite_da84_api --chay-trong "${KHONG_CLOUD[@]}" node --import tsx ../_acceptance/bo-phong-ngu-giu-cho/probes/api.ts
+bash ../db/db-thu.sh oneinvest_suite_da84_api --chay-trong "${KHONG_CLOUD[@]}" node --import tsx ../_acceptance/bo-phong-ngu-giu-cho/probes/api.mts

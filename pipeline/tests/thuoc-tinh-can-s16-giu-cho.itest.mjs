@@ -46,7 +46,7 @@ const khoa = (tien) => `${tien}_${String(8400000 + ++so).padStart(26, "0")}`;
 const unit = new Map();
 async function duAn(ten) {
   const du = `${D}-${ten}`;
-  const nut = (await q(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta) VALUES ('project', $1, $1, '{}', '{}', 'SubdivisionName', '{}') RETURNING id`, [`da84-${ten}`]))[0].id;
+  const nut = (await q(`INSERT INTO asset_nodes (node_type, name, slug, aliases, area_ids, dd_field, meta) VALUES ('project', $1, $1, '{}', '{}', 'SubdivisionName', '{}') ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name RETURNING id`, [`da84-${ten}`]))[0].id;
   await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status) VALUES ('S16', $1, $2, 'noi')`, [du, nut]);
   await c.query(`INSERT INTO s08_project_links (project_id, asset_node_id, status) VALUES ($1, $2, 'noi')`, [`e-${ten}`, nut]);
   const toa = [khoa("bld"), khoa("bld")];
@@ -96,7 +96,8 @@ before(async () => {
 });
 const donSach = async () => {
   await c.query(`ALTER TABLE field_assertions DISABLE TRIGGER USER; TRUNCATE field_assertions, stg_s16_can_chi_tiet, stg_s16_can, stg_s08_inventory; ALTER TABLE field_assertions ENABLE TRIGGER USER`);
-  await c.query(`DELETE FROM project_links; DELETE FROM s08_project_links; DELETE FROM registry_aliases WHERE kind = 'ma_nguon' AND source = 'S16'; DELETE FROM airbnb_snapshots WHERE source IN ('S16', 'S08')`);
+  // registry_aliases chỉ thêm (055): mở trigger đúng lúc dọn, như với field_assertions.
+  await c.query(`DELETE FROM project_links; DELETE FROM s08_project_links; ALTER TABLE registry_aliases DISABLE TRIGGER USER; DELETE FROM registry_aliases WHERE kind = 'ma_nguon' AND source = 'S16'; ALTER TABLE registry_aliases ENABLE TRIGGER USER; DELETE FROM airbnb_snapshots WHERE source IN ('S16', 'S08')`);
   unit.clear();
 };
 beforeEach(donSach);
@@ -147,7 +148,7 @@ test("DA84-AC-3 đọc đích danh một lần thu cũ thì không rút dòng c�
 
 // ---- AC-4 ----
 /** 24 ô: loại nhà × S16 × S08 × đã có dòng bù chưa. */
-const O_BU = ["thap", "shop"].flatMap((nha) => [null, 1].flatMap((s16) => [null, 1, 4].flatMap((s08) => [false, true].map((daCo) => ({ nha, s16, s08, daCo, ma: `ZM-${nha}-${s16 ?? "x"}-${s08 ?? "x"}-${daCo ? "c" : "k"}` })))));
+const O_BU = ["thap", "shop"].flatMap((nha) => [null, 1].flatMap((s16) => [null, 1, 4].flatMap((s08) => [false, true].map((daCo) => ({ nha, s16, s08, daCo, ma: `ZM-${nha}-${s16 ?? "x"}-${s08 ?? "x"}-${daCo ? "c" : "k"}`.toUpperCase() })))));
 async function maTranBu() {
   const d = await duAn("bu");
   const nen = [...day(40, (i) => ({ ma: `ZA-${100 + i}`, cao: true, kieu: "TWO_BEDROOMS", pn: 2 })), ...day(40, (i) => ({ ma: `ZB-${100 + i}`, ...THAP }))];
@@ -204,7 +205,7 @@ async function motTramBaMuoi() {
 }
 const CAM = [/ZK[ASBHX]-\d/, /__lan__/, new RegExp(TEN_NGUON, "i"), /bld_/];
 const loSoat = (r) => CAM.filter((re) => re.test(r.tho) || re.test(r.loi)).map(String);
-const phanSo = (r) => ({ ...r.json, ghi: null, run_id: null, rut_mo_ho: null });
+const phanSo = (r) => ({ ...r.json, ghi: null, run_id: null, rut_mo_ho: null, chan: null });
 
 test("DA84-AC-6 chạy thử và --ghi cùng bộ số theo dự án; chạy thử không để lại dòng nào; không khai hay khai lệch thì không ghi, thoát 3; không in mã căn, tên lần thu, tên nguồn", async () => {
   await motTramBaMuoi();
