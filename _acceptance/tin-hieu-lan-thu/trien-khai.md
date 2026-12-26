@@ -2,6 +2,23 @@
 
 Chỉ áp khi Mạnh cho lời riêng. Gộp PR chưa đồng nghĩa đang chạy.
 
+Mạnh cho áp lúc 06:57 ngày 26/12/2026 (giờ VN), nguyên văn: «Cho áp ZC7 chiều 26/12, gồm khởi động lại dịch vụ nhận bài; chấp nhận
+hạn chế phễu S03 tới khi có HT102».
+
+## Số chạy thử
+
+Dựng ở thư mục tạm từ đầu nhánh 32946a18b, 06:59 ngày 26/12, không đụng `dist` đang chạy:
+
+- Dựng 1 giây. So với bản đang chạy (dựng 11/12), ngoài `dist/test` đúng ba tệp khác: `api/server.js` và `core/lan-thu.js` (mới) của
+  ZC7; bộ thu chi tiết S01 (`*-listing.js`) của ZC34, đã gộp mà chưa dựng.
+- Bốn tệp test của ZC7 trên bản dựng ấy: 22/22 đạt.
+- Mốc so trước khi áp: ngày 25/12 (giờ UTC) cả khung 07:00–20:00 giờ VN mỗi giờ 57–61 bản thu qua dịch vụ nhận bài.
+- Lượt nạp S03 15 phút một lần, mỗi lượt chạy 7–8 phút từ mốc :00, :15, :30, :45. Khe để khởi động lại: phút 10–14 sau mốc.
+
+Đầu nhánh đổi sau khi lấy main lần cuối thì dựng thử lại và sửa số ở mục này.
+
+## Lệnh và kiểm
+
 | Tệp | Có hiệu lực khi nào |
 |---|---|
 | `collector/scripts/zalo-heartbeat.sh` | nhịp kế (15 phút) sau `git pull` ở checkout chính |
@@ -9,7 +26,7 @@ Chỉ áp khi Mạnh cho lời riêng. Gộp PR chưa đồng nghĩa đang chạ
 
 Giữa hai mốc ấy script mới gọi máy chủ cũ: lời gọi rỗng bị trả 400, log nhịp thêm một dòng `beat lan-thu 400` mỗi 15 phút, không ảnh hưởng thu tin.
 
-Lệnh áp (ZV làm theo lời giao, checkout chính, ngoài giờ nạp S03 và ngoài các lượt S01, S02 đang đọc `dist`):
+Lệnh áp (ZV làm theo lời giao, checkout chính, ngoài giờ nạp S03 và ngoài các lượt S01, S02 đang đọc `dist`; dòng `cp` là sao lưu):
 
 ```bash
 cd ~/dev/onehub-invest && git pull --ff-only origin main
