@@ -1,7 +1,8 @@
 // soan.mjs — nội dung issue chỉ từ KHUÔN ĐÓNG (AC-4): mã điều kiện, tên điều kiện, mã S0x, giờ VN + UTC, ngưỡng, lý do
 // heartbeat, tín hiệu (từ vựng cố định), dòng runbook. Không bao giờ chép dòng log thô.
+import { BANG_CLOUD } from "./bang-cloud.mjs";
 import { NGUONG } from "./dieu-kien.mjs";
-import { BANG_JOB, BUOC_MODEL, TEN_JOB } from "./job.mjs";
+import { BANG_JOB, BUOC_MODEL, TEN_CHAN_XOA, TEN_JOB } from "./job.mjs";
 
 export const TEN_DIEU_KIEN = Object.freeze({
   s03: "Kênh S03 đứt",
@@ -40,6 +41,8 @@ export const TU_TIN_HIEU = Object.freeze([
   "DEADLOCK",
   "DONG-BO-CLOUD",
   "BUOC-MODEL",
+  // HT85: đồng bộ cloud dừng vì một bảng mất quá nửa số khoá.
+  "CHAN-XOA",
 ]);
 
 // VH5: khoá job-fail:<tên> của bảng job — tên chỉ lấy từ TEN_JOB (không bao giờ từ nhật ký hay nhãn launchd).
@@ -51,11 +54,19 @@ const DOC_NHAT_KY = new Set(BANG_JOB.filter((j) => j.nhatKy).map((j) => j.ten));
 /** Ngưỡng của một tên job VH5, bằng chữ. */
 export function nguongJob(t) {
   if (BUOC_MODEL.includes(t)) return `hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ`;
+  if (t === TEN_CHAN_XOA) return "một lượt đồng bộ cloud dừng vì một bảng mất quá nửa số khoá";
   const j = BANG_JOB.find((x) => x.ten === t);
   return `${j.nguong} lượt đỏ liền${DOC_NHAT_KY.has(t) ? ", hoặc một lượt có deadlock" : ""}${t === "cloud-sync" ? ", hoặc thước Đồng bộ cloud đỏ" : ""}`;
 }
 const maThoat = (j) =>
   j.biDung ? `bị hệ thống dừng${Number.isInteger(j.tinHieu) ? ` (tín hiệu ${j.tinHieu})` : ""}` : Number.isInteger(j.ma) ? String(j.ma) : "chưa có";
+/** HT85: hai dòng cho mỗi bảng bị chặn. Tên chỉ lấy từ danh sách đóng; tên lạ thì không có lệnh mở để chép. */
+const dongBangChan = ({ bang, xoa }) =>
+  !Number.isInteger(xoa) || xoa < 0
+    ? []
+    : BANG_CLOUD.includes(bang)
+      ? [`Bảng bị chặn: ${bang}, ${xoa} khoá`, `Lệnh mở: node scripts/cloud-sync-kieu.mjs mo-chan --bang ${bang} --xoa ${xoa} --ly-do "<vì sao>"`]
+      : [`Bảng bị chặn: bảng khác, ${xoa} khoá`];
 export const RUNBOOK = "docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6";
 /** VH5: mục «Job hỏng» của runbook bộ đẩy — bảng tên trong issue → job → việc cần làm. */
 export const RUNBOOK_JOB = "docs/ops/canh-bao-day.md §Job hỏng";
@@ -79,6 +90,8 @@ export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^Ngưỡng: (?:${nguongVH5})$`),
   /^Mã thoát: (?:-?\d+|bị hệ thống dừng(?: \(tín hiệu \d+\))?|chưa có)$/,
   /^Lượt đỏ liền: \d+$/,
+  new RegExp(String.raw`^Bảng bị chặn: (?:${BANG_CLOUD.join("|")}|bảng khác), \d+ khoá$`),
+  new RegExp(String.raw`^Lệnh mở: node scripts/cloud-sync-kieu\.mjs mo-chan --bang (?:${BANG_CLOUD.join("|")}) --xoa \d+ --ly-do "<vì sao>"$`),
   new RegExp(String.raw`^Đỏ từ: \d{2}:\d{2} \d{2}/\d{2}/\d{4} giờ VN \(${RE_ISO}\)$`),
   new RegExp(String.raw`^canh-bao-khoa: ${RE_KHOA}$`),
   new RegExp(String.raw`^Việc: (?:${Object.values(VIEC_CHU).map((s) => s.replace(/[()]/g, "\\$&")).join("|")})$`),
@@ -135,6 +148,7 @@ function soanJob(viec, tj) {
     `Ngưỡng: ${nguongJob(tj)}`,
     ...(coSo ? [`Mã thoát: ${maThoat(j)}`, `Lượt đỏ liền: ${Number.isInteger(j.lien) && j.lien >= 0 ? j.lien : 0}`] : []),
     ...(coSo && j.tu && !Number.isNaN(new Date(j.tu).getTime()) ? [`Đỏ từ: ${gioVN(j.tu)} giờ VN (${new Date(j.tu).toISOString()})`] : []),
+    ...(coSo && tj === TEN_CHAN_XOA ? (Array.isArray(j.chan) ? j.chan : []).flatMap(dongBangChan) : []),
     `Tín hiệu: ${tinHieu.length ? tinHieu.join(", ") : "—"}`,
     `Runbook: ${RUNBOOK_JOB}`,
   ].join("\n");

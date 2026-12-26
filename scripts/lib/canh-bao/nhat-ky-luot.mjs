@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { closeSync, fstatSync, openSync, readdirSync, readSync } from "node:fs";
 import path from "node:path";
 
+import { BANG_CLOUD } from "./bang-cloud.mjs";
 import { BUOC_MODEL } from "./job.mjs";
 
 const MB = 1024 * 1024;
@@ -146,11 +147,21 @@ const mauSoatLoiModel = (luot) => {
 };
 const dem = (chu, s) => chu.split(s).length - 1;
 
+// HT85: hai dòng của bộ đồng bộ — `dongChan` ở pipeline/lib/chan-xoa-cloud.mjs và dòng lượt xong. Đổi chữ ở đó là vỡ ở đây (có ca so).
+const RE_CHAN_XOA = /^ {2}CHẶN XOÁ (\S+): (\d{1,9}) khoá trên \d+; mở: /;
+const RE_SYNC_XONG = /^sync xong \d{4}-/m;
+/** Bảng bị chặn xoá trong lượt; tên ngoài danh sách đóng thành null (không chép chữ lạ của nhật ký). */
+const docChanXoa = (luot) =>
+  luot.split("\n").flatMap((l) => {
+    const m = l.match(RE_CHAN_XOA);
+    return m ? [{ bang: BANG_CLOUD.includes(m[1]) ? m[1] : null, xoa: Number(m[2]) }] : [];
+  });
+
 /**
  * Xét chữ của một lượt.
  * @param {string} luot
  * @param {{ma:number|null, biDung:boolean, tron:boolean}} o
- * @returns {{deadlock:boolean, chiModel:boolean, buocHong:{buoc:string,ma:number}[], buocXanh:string[]}}
+ * @returns {{deadlock:boolean, chiModel:boolean, buocHong:{buoc:string,ma:number}[], buocXanh:string[], chanXoa:{bang:string|null,xoa:number}[], coSyncXong:boolean}}
  */
 export function xetChu(luot, { ma, biDung, tron }) {
   const hong = new Map();
@@ -189,5 +200,5 @@ export function xetChu(luot, { ma, biDung, tron }) {
     tron === true &&
     ma !== null &&
     buocHong.some((b) => b.ma === ma);
-  return { deadlock, chiModel, buocHong, buocXanh: [...xanh].filter((b) => !hong.has(b)) };
+  return { deadlock, chiModel, buocHong, buocXanh: [...xanh].filter((b) => !hong.has(b)), chanXoa: docChanXoa(luot), coSyncXong: RE_SYNC_XONG.test(luot) };
 }
