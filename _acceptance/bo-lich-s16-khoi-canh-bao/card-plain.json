@@ -1,0 +1,71 @@
+{
+ "feature_plain": "Bộ cảnh báo thôi theo dõi lịch thu thuộc tính S16 đã gỡ khỏi máy thu từ 24/12, nên nhật ký hết dòng báo sai mỗi 5 phút.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ theo dõi 19 lịch còn lại y như cũ: cùng ngưỡng, cùng thứ tự, chỉ bớt lịch S16."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ nhắc trong nhật ký ở mỗi lượt nếu lịch S16 chạy lại mà chưa ai khai lại. Sổ tay vận hành có sẵn dòng cần thêm; thêm xong thì S16 hỏng là báo như trước."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chỉ sửa bảng lịch, hai tệp kiểm và sổ tay vận hành; không tệp nào khác."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG còn dòng nào nhắc lịch S16 khi chạy thử trên máy thu; đủ 19 lịch đọc được, không gửi gì ra ngoài."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không bật lại, không gỡ thêm lịch thu S16 nào."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa chỗ khai S16 ở hợp đồng thu và ở sổ lượt chạy trên Ops."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không nới ngưỡng hay trần của lịch nào."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Ba cảnh của lịch S16: không có ở máy, chạy lại chưa khai, chạy lại đã khai (AC-2, AC-3)."
+  },
+  {
+   "i": 1,
+   "p": "Lịch S16 và cả 19 lịch còn lại, so với bảng viết tay (AC-1, AC-2)."
+  },
+  {
+   "i": 2,
+   "p": "Bốn tệp được sửa, mọi tệp khác giữ nguyên (AC-4)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Phép đo có thể xanh khi không ca nào chạy. Đã sửa: đếm số ca đã chạy, thiếu là đỏ."
+  },
+  {
+   "i": 1,
+   "p": "Việc đụng tới hai hồ sơ đã ký chưa được hỏi. Đã sửa: thành câu hỏi thứ hai trên thẻ này."
+  },
+  {
+   "i": 2,
+   "p": "Lượt chạy thử trên máy thu có thể đỏ oan khi S16 chạy lại. Đã sửa: khi ấy ghi «không đo được», không ghi trượt."
+  },
+  {
+   "i": 3,
+   "p": "Sửa thêm sau khi chốt có thể lọt. Đã sửa: trước khi gộp, máy xét tới tận đầu nhánh."
+  },
+  {
+   "i": 4,
+   "p": "Một tiêu chí viết chặt quá, cấm cả việc thêm ca kiểm. Đã sửa chữ."
+  }
+ ]
+}
