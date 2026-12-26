@@ -50,12 +50,12 @@ fi
 set -a; . "$f"; set +a
 
 # Bản rỗng: bộ thu thoát 0 và bộ nạp nhận bản cả khi nguồn trả lỗi, trả rỗng hay đổi khuôn, nên không lời nào đọc ra hàng mà lượt vẫn báo xong. Trước đây
-# người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói. Luật ở pipeline/kiem-ban-kho.mjs; hỏng một phần vẫn nạp.
+# người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói. Luật ở pipeline/kiem-ban-kho.mjs; vài dự án hỏng vẫn nạp.
 nap_ban_moi() {
   "$NODE" "$ROOT/pipeline/kiem-ban-kho.mjs" s10 "$KHO_SNAP/$ban_sau"
   local ma=$?
   if [ "$ma" -ne 0 ]; then
-    say "bản rỗng hay không đọc được (mã $ma) — không nạp"
+    say "bản rỗng, đổi khuôn hay không đọc được (mã $ma) — không nạp; kiểm nguồn trước, đừng nạp tay"
     return "$ma"
   fi
   "$NODE" "$NAP_SCRIPT" "$KHO_SNAP/$ban_sau"
@@ -94,7 +94,7 @@ if [ "$CODE" -eq 0 ] && [ -n "$NAP_SCRIPT" ]; then
     fi
     say "bộ nạp xong · mã $NAP_CODE"
     if [ "$NAP_CODE" -ne 0 ]; then
-      say "nạp hỏng — lượt thoát khác 0, bản thu giữ nguyên để nạp lại"
+      [ "$NAP_CODE" -eq 65 ] || say "nạp hỏng — lượt thoát khác 0, bản thu giữ nguyên để nạp lại"
       exit "$NAP_CODE"
     fi
   else

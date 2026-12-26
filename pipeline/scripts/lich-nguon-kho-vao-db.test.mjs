@@ -41,7 +41,7 @@ const o = (s) => `<td class="text-left"> ${s} </td>`;
 const HTML_S10 = `<tr class="p_row"> <td class="text-center"><a data-url="/index.php?act=load_stock_popover&stock_id=71&stock_type=177">A-01</a></td> ${o("Khu Gia")} ${o("Dãy A")} ${o("Liền kề")}
   ${o("100 m")} ${o("333.3 m")} ${o("Thô")} ${o("ĐB")} <td> </td> <!-- <td> 15561000000 tỷ </td> --> <td> </td> <td> </td> <td> </td> ${o("6/10/2026")} ${"<td> </td> ".repeat(15)}</tr>`;
 // Khuôn đúng như lượt theo lịch ra: S09 v16 kind quy-can (bộ nạp bỏ khoá tầng A, ném khi gặp khoá chưa xếp), S10 v4.
-const CAN_S09 = { id: "gia-can-1", block_name: "Khu Gia", floor_number: "12", project_name: "Dự án Gia", galleries: ["gia"] };
+const CAN_S09 = { id: "gia-can-1", property_code: "A-01", min_selling_price: 1500000000, block_name: "Khu Gia", floor_number: "12", project_name: "Dự án Gia", galleries: ["gia"] };
 const quyCan = (can, vo = { code: 200, meta: { total: 1 } }) => [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "quy-can", fetchedAt: "2026-12-26T00:00:00Z",
   payload: { ...vo, data: [can] }, meta: { duAnId: "gia-1", trang: 0, size: 200, soCanNhan: 1, tongNguon: vo.meta.total ?? 0, loi: null } }];
 const NGUON = {
@@ -52,7 +52,8 @@ const NGUON = {
     // Mọi lời gọi trả 404: bộ thu S09 vẫn ghi item, payload trống, failed 0 (khuôn do bộ thu thật ghi: scripts/lich-nguon-kho-run.test.mjs).
     rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null, meta: { duAnId: "gia-1", trang: 0, soCanNhan: 0, tongNguon: 0 } }], failed: 0 },
     // Nguồn đổi vỏ trả lời mà căn vẫn đủ: bộ nạp nhận, view quỹ căn (130) bỏ cả bản.
-    khac: { "mat-tong": quyCan(CAN_S09, { code: 200, meta: { tong_moi: 1 } }), "mat-ma-200": quyCan(CAN_S09, { meta: { total: 1 } }) },
+    khac: { "mat-tong": quyCan(CAN_S09, { code: 200, meta: { tong_moi: 1 } }), "mat-ma-200": quyCan(CAN_S09, { meta: { total: 1 } }),
+      "gia-la-chu": quyCan({ ...CAN_S09, min_selling_price: "1,5 tỷ" }) },
   },
   s10: {
     lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 4, env: "S10_BASE=gia\n",

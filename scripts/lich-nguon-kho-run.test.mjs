@@ -14,6 +14,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
 
 import { findSourceNames, sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
 
@@ -28,7 +29,8 @@ const TEP_KIEM = fileURLToPath(new URL("../pipeline/kiem-ban-kho.mjs", import.me
 const o = (s) => `<td> ${s} </td>`;
 /** Một hàng bảng 177: 29 ô, mã căn và tham số mã ở ô đầu. */
 const hangS10 = (soO = 29, ma = "stock_id=71") => `<tr class="p_row"> <td><a data-url="/x?act=y&${ma}&stock_type=177">A-01</a></td> ${o("Khu").repeat(soO - 1)}</tr>`;
-const BAN_S09 = JSON.stringify([{ kind: "quy-can", meta: { duAnId: "gia", trang: 0, tongNguon: 1 }, payload: { code: 200, data: [{ id: "a" }], meta: { total: 1 } } }]);
+const CAN = { id: "a", property_code: "A-01", min_selling_price: 1 };
+const BAN_S09 = JSON.stringify([{ kind: "quy-can", meta: { duAnId: "gia", trang: 0, tongNguon: 1 }, payload: { code: 200, data: [CAN], meta: { total: 1 } } }]);
 const BAN_S10 = JSON.stringify([{ kind: "stock_table", payload: { html: hangS10() },
   meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" } } }]);
 
@@ -171,13 +173,14 @@ test("S09: lượt bỏ sớm (dừng-theo-ngày) → thoát 0, KHÔNG in dòng 
 
 // ---- Bản rỗng do chính bộ thu ghi ----
 // Bộ thu S09 và SnapshotWriter thật (TypeScript, node 24 chạy thẳng) hỏi một máy chủ giả rồi chốt bản; tệp bọc đọc đúng bản ấy.
-test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời không căn, vỏ đổi (mất tổng, mất mã 200), căn mất id → không nạp, thoát 65; có căn ở một dự án → nạp", async () => {
+test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời không căn, vỏ đổi (mất tổng, mất mã 200), căn mất id hay giá → không nạp, thoát 65; có căn ở một dự án → nạp", async () => {
   const { s09QuyCan } = await import("../collector/src/collectors/s09-quy-can.ts");
   const { SnapshotWriter } = await import("../collector/src/core/storage.ts");
-  const can = JSON.stringify({ code: 200, data: [{ id: "a" }], meta: { total: 1 } });
+  const can = JSON.stringify({ code: 200, data: [CAN], meta: { total: 1 } });
   const CA = [["400", 400, '{"code":400}', 0], ["404", 404, "<html>khong co</html>", 0], ["200 không phải JSON", 200, "<html>bao tri</html>", 0], ["503", 503, "loi", 2],
-    ["200 không căn", 200, '{"code":200,"data":[],"meta":{"total":0}}', 0], ["vỏ đổi, mất tổng", 200, '{"code":200,"data":[{"id":"a"}],"meta":{"tong_moi":1}}', 0],
-    ["vỏ đổi, mất mã 200", 200, '{"data":[{"id":"a"}],"meta":{"total":1}}', 0], ["căn mất id", 200, '{"code":200,"data":[{"ma_moi":"a"}],"meta":{"total":1}}', 0], ["một dự án có căn", 200, can, 0]];
+    ["200 không căn", 200, '{"code":200,"data":[],"meta":{"total":0}}', 0], ["vỏ đổi, mất tổng", 200, JSON.stringify({ code: 200, data: [CAN], meta: { tong_moi: 1 } }), 0],
+    ["vỏ đổi, mất mã 200", 200, JSON.stringify({ data: [CAN], meta: { total: 1 } }), 0], ["căn mất id", 200, JSON.stringify({ code: 200, data: [{ ...CAN, id: undefined }], meta: { total: 1 } }), 0],
+    ["căn mất giá", 200, JSON.stringify({ code: 200, data: [{ ...CAN, min_selling_price: undefined }], meta: { total: 1 } }), 0], ["một dự án có căn", 200, can, 0]];
   const ENV = ["S09_CHANNEL_BASE", "S09_QUY_CAN_DU_AN", "S09_EP_INVENTORIES", "S09_EP_BODY_MAU"], cu = ENV.map((k) => process.env[k]);
   for (const [ten, status, than, hong] of CA) {
     const mt = dungMoiTruong("s09-rong", ENV_S09);
@@ -205,6 +208,41 @@ test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời kh�
       ENV.forEach((k, i) => { if (cu[i] === undefined) delete process.env[k]; else process.env[k] = cu[i]; });
       rmSync(mt.goc, { recursive: true, force: true });
     }
+  }
+});
+
+// Từng vế của luật, trên bản dựng tay; hai ca trên đã chứng khuôn bản và đường từ bộ thu qua tệp bọc.
+test("luật bản rỗng: từng vế của S09 và S10, cả chiều từ chối lẫn chiều không từ chối oan", async () => {
+  const { lyDoRong } = await import("../pipeline/kiem-ban-kho.mjs");
+  const trang = (duAnId, data, tong, soTrang = 0) => ({ kind: "quy-can", meta: { duAnId, trang: soTrang, tongNguon: tong }, payload: { code: 200, data, meta: {} } });
+  const n = (so, sua = {}) => Array.from({ length: so }, (_, i) => ({ ...CAN, id: `c${i}`, ...sua }));
+  const bang = (bt, html, sua = {}) => ({ kind: "stock_table", payload: { html }, meta: { request: { ...JSON.parse(BAN_S10)[0].meta.request, block_type: bt, ...sua } } });
+  const H177 = hangS10(), H178 = hangS10(16), LECH = hangS10(30);
+  const CA = [
+    ["s09", "hai trang, trang sau không có tổng", [trang("1", n(1), 2), trang("1", [{ ...CAN, id: "b" }], 0, 1)], null],
+    ["s09", "một dự án đủ, một dự án hụt", [trang("1", n(2), 2), trang("2", n(1), 9)], null],
+    ["s09", "một nửa số căn không giá", [trang("1", [...n(1), { ...CAN, id: "b", min_selling_price: null }], 2)], null],
+    ["s09", "giá là chuỗi số", [trang("1", n(1, { min_selling_price: "1500000000" }), 1)], null],
+    ["s09", "hụt căn", [trang("1", n(4), 5)], "không dự án nào đủ căn"],
+    ["s09", "đủ số dòng nhờ căn trùng", [trang("1", [CAN, CAN], 2)], "không dự án nào đủ căn"],
+    ["s09", "chỉ trang sau có tổng", [trang("1", n(1), 0), trang("1", [], 1, 1)], "không dự án nào đủ căn"],
+    ["s09", "giá là chữ", [trang("1", n(3), 3), trang("2", n(1, { max_unit_price: "1,5 tỷ" }), 1)], "có giá hay diện tích không phải số"],
+    ["s09", "diện tích là chuỗi rỗng", [trang("1", n(1, { min_area: "" }), 1)], "có giá hay diện tích không phải số"],
+    ["s09", "quá nửa mất mã căn", [trang("1", [...n(1), { ...CAN, id: "b", property_code: null }, { ...CAN, id: "c", property_code: undefined }], 3)], "quá nửa số căn không có mã căn"],
+    ["s09", "quá nửa mất giá", [trang("1", [...n(1), { ...CAN, id: "b", min_selling_price: null }, { ...CAN, id: "c", min_selling_price: undefined }], 3)], "quá nửa số căn không có giá bán"],
+    ["s10", "hai loại bảng đều lành", [bang("177", H177), bang("178", H178)], null],
+    ["s10", "chỉ một loại bảng có hàng", [bang("177", H177), bang("178", "")], null],
+    ["s10", "một nửa số hàng lệch", [bang("177", H177 + LECH)], null],
+    ["s10", "một loại bảng đổi khuôn", [bang("177", LECH), bang("178", H178.repeat(50))], "quá nửa số hàng của bảng 177 không bóc ra mã căn"],
+    ["s10", "chỉ một hàng còn đúng khuôn", [bang("177", H177 + LECH.repeat(50))], "quá nửa số hàng của bảng 177 không bóc ra mã căn"],
+    ["s10", "lời gọi thiếu bộ lọc", [bang("177", H177, { area_max: undefined })], "không lời gọi nào ra hàng"],
+    ["s10", "không item nào", [], "không có dữ liệu"],
+  ];
+  for (const [nguon, ten, items, doi] of CA) {
+    const tam = mkdtempSync(join(tmpdir(), "luat-rong-"));
+    writeFileSync(join(tam, "items-0001.json.gz"), gzipSync(JSON.stringify(items)));
+    assert.equal(lyDoRong(nguon, tam), doi, `${nguon} ${ten}`);
+    rmSync(tam, { recursive: true, force: true });
   }
 });
 
