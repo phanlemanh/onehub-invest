@@ -3,8 +3,8 @@
 # Sửa mã sau CUOI thì phải ghi lại CUOI: chưa gộp mà còn commit mã mới hơn là đỏ.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
-GOC=61d2edf740480a24739a4da1a020f1e9e95bbcb0
-CUOI=5d43ab52bea68db577c6cb0ad957fb32fabb3519
+GOC=9cfc1e675b535bb5fc941ff6ce42bd235abd73e7
+CUOI=12dfa67fbe0b4d657c78a3d2a76eb0fb0a8ec4e2
 MA=(app agent collector data-api db pipeline scripts tools)
 BOC=(scripts/s09-danh-ba-run.sh scripts/s10-bang-hang-run.sh scripts/thu-so-s06-run.sh)
 MONG="app/src/lib/luot-chay-danh-muc.ts
@@ -24,13 +24,23 @@ scripts/s10-bang-hang-run.sh
 scripts/thu-so-s06-run.sh"
 for s in $GOC $CUOI; do git cat-file -e "$s^{commit}" 2>/dev/null || { echo "ZC37-AC-5 vắng sha $s" >&2; exit 2; }; done
 kiem() { [ "$1" = "$MONG" ] || { echo "ZC37-AC-5 vòng đổi tệp ngoài phạm vi:"; diff <(echo "$MONG") <(echo "$1"); return 1; }; }
-# GOC là main df5dabcc1 cộng nhánh BT33 (ed615b97e), thứ nhánh đã lấy trước CUOI: phép so ra đúng phần của vòng, gồm cả chỗ gỡ xung đột.
+# GOC là main 39f0e333a cộng nhánh BT33 (ed615b97e), thứ nhánh đã lấy trước CUOI: phép so ra đúng phần của vòng, gồm cả chỗ gỡ xung đột.
 THAT="$(git diff --name-only $GOC $CUOI -- "${MA[@]}" | LC_ALL=C sort -u)"
 kiem "$THAT" || exit 1
 kiem "$THAT"$'\nscripts/lib/job-step.sh' >/dev/null && { echo "ZC37-AC-5 chiều đỏ lọt: tệp ngoài phạm vi" >&2; exit 1; }
 if ! git merge-base --is-ancestor $CUOI origin/main 2>/dev/null; then
   MOI="$(git log --first-parent --no-merges --format=%h $CUOI..HEAD -- "${MA[@]}")"
   [ -z "$MOI" ] || { echo "ZC37-AC-5 còn commit mã sau CUOI: $MOI"; exit 1; }
+  # Commit gộp sau CUOI: chỉ được là kết quả git tự ra, không kèm sửa tay ở mã.
+  sua_tay() { git log --first-parent --merges --remerge-diff --name-only --format= "$1..$2" -- "${MA[@]}" | sort -u; }
+  TAY="$(sua_tay $CUOI HEAD)" || exit 2
+  [ -z "$TAY" ] || { echo "ZC37-AC-5 commit gộp sau CUOI mang sửa tay: $TAY"; exit 1; }
+  # Chiều đỏ: lấy một commit gộp của chính nhánh, đổi job-step.sh trong cây gộp thì phải bị gọi tên.
+  G=be8043cd84950f23f368ab347f102e1a2ea31e9e
+  I="$(mktemp -u)"
+  C="$(export GIT_INDEX_FILE="$I"; git read-tree $G && git update-index --cacheinfo "100644,$(git rev-parse $G:AGENTS.md),scripts/lib/job-step.sh" &&
+    git -c user.name=thu -c user.email=thu@vi-du.invalid commit-tree "$(git write-tree)" -p $G^1 -p $G^2 -m thu)"; rm -f "$I"
+  [ "$(sua_tay $G^1 "$C")" = scripts/lib/job-step.sh ] || { echo "ZC37-AC-5 chiều đỏ lọt: sửa tay trong commit gộp" >&2; exit 1; }
 fi
 # Địa chỉ DB máy thu (localhost) là chỗ duy nhất được có dạng địa chỉ; dòng rào của S06 so khuôn «^https://[» không phải địa chỉ.
 dia_chi() { grep -nE 'https?://[A-Za-z0-9]|[A-Za-z0-9-]+\.(com|vn|net|org|io)([^A-Za-z0-9.]|$)|(TOKEN|SECRET|PASSWORD|COOKIE)="?[^$"[:space:]]' "$@"; }

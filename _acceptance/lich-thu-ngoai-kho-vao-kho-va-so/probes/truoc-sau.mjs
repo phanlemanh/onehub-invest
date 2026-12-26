@@ -33,7 +33,7 @@ case "$*" in *import-*) v=nap; m=\${NAP:-0};; *) v=thu; m=\${THU:-0};; esac
 echo "$v $*" >> "$SO"
 if [ $v = thu ] && [ "\${BAN:-0}" = 1 ]; then
   d="$HOME/dev/onehub-invest/collector/snapshots/vn/vn__\${LICH}__2026-12-26T010000001"; mkdir -p "$d"; echo '{"counts":{"items":2,"failed":0}}' > "$d/manifest.json"
-  echo '[{"meta":{"soCanNhan":3}}]' | gzip > "$d/items-0001.json.gz"
+  echo '[{"meta":{"soCanNhan":3,"rows":3}}]' | gzip > "$d/items-0001.json.gz"
 fi
 [ -n "\${IN:-}" ] && echo "$IN"
 exit "$m"

@@ -42,8 +42,7 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
   thu mới; mỗi bước đã chạy in đúng một dòng `JOB STEP`, lượt bỏ sớm thì không in dòng nào. Vắng thư viện in giờ thì lượt vẫn chạy đủ bước.
 - AC-2: Given lịch S09 hoặc S10 chạy như launchd gọi, When bước thu ra một bản mới, Then trong chính lượt ấy bản mới vào DB bằng bộ nạp thật,
   không ai gõ lệnh, kể cả khi không ai đặt `DATABASE_URL`. Nạp hỏng thì tệp bọc thoát khác 0, DB không có bản dở, bản thu còn nguyên trên đĩa.
-  Bản rỗng (S10 không có
-  item nào; S09 không lời gọi nào ra căn, dù nguồn trả lỗi hay trả chữ lạ) thì không nạp, thoát 65. Không có bản mới thì không nạp gì.
+  Bản rỗng (S10 không lời gọi nào ra hàng, S09 không lời gọi nào ra căn, dù nguồn trả lỗi hay trả chữ lạ) thì không nạp, thoát 65. Không có bản mới thì không nạp gì.
 - AC-3: Given khai báo của sổ, When so với tệp bọc và nạp dòng ghim do tệp bọc thật in ra, Then sổ phủ 14 trên 24 lịch; chuỗi bước của mọi mục
   bằng dãy bước đọc từ tệp bọc; trạng thái lượt khớp mã thoát: thoát 0 đủ bước ra «ok», bước hỏng ra «failed» kèm bước và mã, lượt bỏ sớm
   không có trong sổ. Ca lệch có tên ở bảng «Khi sổ không khớp mã thoát».
