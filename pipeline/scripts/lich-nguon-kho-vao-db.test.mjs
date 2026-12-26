@@ -42,14 +42,17 @@ const HTML_S10 = `<tr class="p_row"> <td class="text-center"><a data-url="/index
   ${o("100 m")} ${o("333.3 m")} ${o("Thô")} ${o("ĐB")} <td> </td> <!-- <td> 15561000000 tỷ </td> --> <td> </td> <td> </td> <td> </td> ${o("6/10/2026")} ${"<td> </td> ".repeat(15)}</tr>`;
 // Khuôn đúng như lượt theo lịch ra: S09 v16 kind quy-can (bộ nạp bỏ khoá tầng A, ném khi gặp khoá chưa xếp), S10 v4.
 const CAN_S09 = { id: "gia-can-1", block_name: "Khu Gia", floor_number: "12", project_name: "Dự án Gia", galleries: ["gia"] };
-const quyCan = (can) => [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "quy-can", payload: { code: 200, data: [can], meta: {} }, meta: { soCanNhan: 1 }, fetchedAt: "2026-12-26T00:00:00Z" }];
+const quyCan = (can, vo = { code: 200, meta: { total: 1 } }) => [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "quy-can", fetchedAt: "2026-12-26T00:00:00Z",
+  payload: { ...vo, data: [can] }, meta: { duAnId: "gia-1", trang: 0, size: 200, soCanNhan: 1, tongNguon: vo.meta.total ?? 0, loi: null } }];
 const NGUON = {
   s09: {
     lich: "s09-danh-ba", bang: "stg_s09_danh_ba", schemaVersion: 16,
     env: "S09_CHANNEL_BASE=x\nS09_EP_INVENTORIES=y\nS09_EP_BODY_MAU=z\nS09_QUY_CAN_DU_AN=<TAM>/du-an.tsv\n",
     items: quyCan(CAN_S09), laKhoa: quyCan({ ...CAN_S09, khoa_moi_cua_nguon: 1 }),
     // Mọi lời gọi trả 404: bộ thu S09 vẫn ghi item, payload trống, failed 0 (khuôn do bộ thu thật ghi: scripts/lich-nguon-kho-run.test.mjs).
-    rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null, meta: { soCanNhan: 0 } }], failed: 0 },
+    rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null, meta: { duAnId: "gia-1", trang: 0, soCanNhan: 0, tongNguon: 0 } }], failed: 0 },
+    // Nguồn đổi vỏ trả lời mà căn vẫn đủ: bộ nạp nhận, view quỹ căn (130) bỏ cả bản.
+    khac: { "mat-tong": quyCan(CAN_S09, { code: 200, meta: { tong_moi: 1 } }), "mat-ma-200": quyCan(CAN_S09, { meta: { total: 1 } }) },
   },
   s10: {
     lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 4, env: "S10_BASE=gia\n",
@@ -59,7 +62,11 @@ const NGUON = {
       meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: 0, price_max: "999.000.000.000", area_min: 0, area_max: 100000 }, rows: 1 } }],
   },
 };
-/** Bộ thu giả: THU = ma:<n> thoát n · co-ban:<n> ra bản lành rồi thoát n · khong-ban-moi · hong-bam (băm trong tệp kê sai) · rong · khoa-la · lanh. */
+// Bảng đổi khuôn bên trong hàng: bộ thu vẫn đếm có hàng, bộ nạp ghi 0 dòng hay toàn dòng trống rồi thoát 0.
+const doiBang = (tu, den) => NGUON.s10.items.map((it) => ({ ...it, payload: { ...it.payload, html: it.payload.html.replace(tu, den) } }));
+NGUON.s10.khac = { "mat-ma-can": doiBang("stock_id=", "ma="), "them-cot": doiBang("</tr>", "<td> </td></tr>") };
+/** Bộ thu giả: THU = ma:<n> thoát n · co-ban:<n> ra bản lành rồi thoát n · khong-ban-moi · hong-bam (băm trong tệp kê sai) · rong · khoa-la ·
+ *  thieu-tep (có tệp kê, không có tệp dữ liệu) · một khoá của NGUON[…].khac · lanh. */
 const THU_GIA = `import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
@@ -69,7 +76,7 @@ if (kieu !== "khong-ban-moi") {
   const { nguon, items, failed, schemaVersion, kho, ban } = JSON.parse(process.env.GIA);
   const id = \`vn__\${nguon}__\${ban}\`, gz = gzipSync(JSON.stringify(items));
   mkdirSync(\`\${kho}/\${id}\`, { recursive: true });
-  writeFileSync(\`\${kho}/\${id}/items-0001.json.gz\`, gz);
+  if (kieu !== "thieu-tep") writeFileSync(\`\${kho}/\${id}/items-0001.json.gz\`, gz);
   const sha256 = kieu === "hong-bam" ? "0".repeat(64) : createHash("sha256").update(gz).digest("hex");
   writeFileSync(\`\${kho}/\${id}/manifest.json\`, JSON.stringify({ schemaVersion, snapshotId: id, city: "vn", source: nguon, startedAt: new Date().toISOString(),
     finishedAt: new Date().toISOString(), counts: { items: items.length, failed }, files: [{ name: "items-0001.json.gz", sha256, bytes: gz.length }] }, null, 2));
@@ -89,7 +96,7 @@ function dungLich(ma, url, tepBoc) {
   let ban = 0;
   return (thu) => {
     ban += 1;
-    const { items, failed } = thu === "rong" ? n.rong : { items: thu === "khoa-la" ? n.laKhoa : n.items, failed: 0 };
+    const { items, failed } = thu === "rong" ? n.rong : { items: thu === "khoa-la" ? n.laKhoa : n.khac[thu] ?? n.items, failed: 0 };
     const r = spawnSync("/bin/bash", [tepBoc ?? path.join(GOC, `scripts/${n.lich}-run.sh`)], {
       encoding: "utf8", timeout: 60_000,
       env: {
@@ -163,7 +170,8 @@ for (const ma of ["s09", "s10"]) {
   test(`LNK-2 ${lich}: thu hỏng, bản rỗng hay nạp hỏng thì thoát khác 0, DB không có bản dở, sổ gọi đúng bước và mã`, async () => {
     const { db, url } = await dungDb();
     const chay = dungLich(ma, url);
-    for (const [thu, thoat, buoc] of [["ma:7", 7, "thu"], ["co-ban:7", 7, "thu"], ["hong-bam", 1, "nap"], ["rong", 65, "nap"], ...(ma === "s09" ? [["khoa-la", 1, "nap"]] : []), ["ma:45", 45, "thu"]]) {
+    for (const [thu, thoat, buoc] of [["ma:7", 7, "thu"], ["co-ban:7", 7, "thu"], ["hong-bam", 1, "nap"], ["rong", 65, "nap"], ["thieu-tep", 65, "nap"],
+      ...Object.keys(NGUON[ma].khac).map((k) => [k, 65, "nap"]), ...(ma === "s09" ? [["khoa-la", 1, "nap"]] : []), ["ma:45", 45, "thu"]]) {
       const r = chay(thu);
       assert.equal(r.ma, thoat, `${thu}: ${r.loi}`);
       assert.deepEqual(await vaoSo(db, lich, r.loi), [{ status: "failed", buoc, ma: thoat }], thu);
@@ -184,7 +192,7 @@ for (const ma of ["s09", "s10"]) {
     const chu = doc(`scripts/${lich}-run.sh`), tu = '      exit "$NAP_CODE"';
     assert.equal(chu.split(tu).length, 2, "bản phá: không thấy đúng một chỗ thoát theo mã nạp");
     const boc = path.join(tam, "scripts/boc.sh");
-    writeFileSync(boc, chu.replace(tu, "      exit 0").replace('"$ROOT/pipeline/import', `"${GOC}/pipeline/import`));
+    writeFileSync(boc, chu.replace(tu, "      exit 0").replaceAll("$ROOT/pipeline/", `${GOC}/pipeline/`));
     const r = dungLich(ma, url, boc)("hong-bam");
     const [so] = await vaoSo(db, lich, r.loi);
     assert.deepEqual([r.ma, so.status], [0, "failed"], "bản phá phải lộ: thoát 0 mà sổ ghi hỏng");

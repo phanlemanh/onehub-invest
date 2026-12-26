@@ -49,13 +49,14 @@ if [ "$HASH" != "$HASH_DB" ]; then
 fi
 set -a; . "$f"; set +a
 
-# Bản rỗng: bộ thu thoát 0 kể cả khi trang đầu không ra dự án nào, hay mọi trả lời là JSON lỗi hoặc bảng không có hàng, và bộ nạp vẫn ghi một
-# bản 0 dòng. Trước đây người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói: đòi ít nhất một lời gọi có hàng. Lượt lành có ba phần tư lời gọi 0
-# hàng và vài dự án hỏng nên không tính hai số ấy.
+# Bản rỗng: bộ thu thoát 0 và bộ nạp nhận bản cả khi nguồn trả lỗi, trả rỗng hay đổi khuôn, nên không lời nào đọc ra hàng mà lượt vẫn báo xong. Trước đây
+# người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói. Luật ở pipeline/kiem-ban-kho.mjs; hỏng một phần vẫn nạp.
 nap_ban_moi() {
-  if ! gzip -dc "$KHO_SNAP/$ban_sau"/items-*.json.gz 2>/dev/null | grep -E '"rows":[1-9]' >/dev/null; then
-    say "bản rỗng (không lời gọi nào ra hàng) — không nạp"
-    return 65
+  "$NODE" "$ROOT/pipeline/kiem-ban-kho.mjs" s10 "$KHO_SNAP/$ban_sau"
+  local ma=$?
+  if [ "$ma" -ne 0 ]; then
+    say "bản rỗng hay không đọc được (mã $ma) — không nạp"
+    return "$ma"
   fi
   "$NODE" "$NAP_SCRIPT" "$KHO_SNAP/$ban_sau"
 }

@@ -10,7 +10,7 @@ import { createServer } from "node:http";
 import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
 import { spawnSync, execSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,6 +22,16 @@ const WRAPPER_S10 = fileURLToPath(new URL("./s10-bang-hang-run.sh", import.meta.
 const BASH = "/bin/bash";
 const b16 = (tep) => execSync(`/usr/bin/shasum -a 256 '${tep}' | cut -c1-16`, { encoding: "utf8" }).trim();
 
+// Mọi lệnh node giả đều để phép kiểm bản rỗng chạy thật; phép ấy đọc bản thu nên bản giả phải đúng khuôn bộ thu ghi.
+const KIEM_THAT = `case "$*" in *kiem-ban-kho.mjs*) exec "${process.execPath}" "$@" ;; esac`;
+const TEP_KIEM = fileURLToPath(new URL("../pipeline/kiem-ban-kho.mjs", import.meta.url));
+const o = (s) => `<td> ${s} </td>`;
+/** Một hàng bảng 177: 29 ô, mã căn và tham số mã ở ô đầu. */
+const hangS10 = (soO = 29, ma = "stock_id=71") => `<tr class="p_row"> <td><a data-url="/x?act=y&${ma}&stock_type=177">A-01</a></td> ${o("Khu").repeat(soO - 1)}</tr>`;
+const BAN_S09 = JSON.stringify([{ kind: "quy-can", meta: { duAnId: "gia", trang: 0, tongNguon: 1 }, payload: { code: 200, data: [{ id: "a" }], meta: { total: 1 } } }]);
+const BAN_S10 = JSON.stringify([{ kind: "stock_table", payload: { html: hangS10() },
+  meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" } } }]);
+
 // dựng môi trường test: node-shim + cli-gia + kho snapshot + tệp env + bộ nạp giả + mark
 function dungMoiTruong(nguon, envDong) {
   const goc = mkdtempSync(join(tmpdir(), `lich-nguon-kho-${nguon}-`));
@@ -32,6 +42,7 @@ function dungMoiTruong(nguon, envDong) {
   // shim node: argv[1] là CLI (thu) hoặc NAP_SCRIPT (nạp) — đáp theo biến SHIM_*
   writeFileSync(join(goc, "node-shim"), `#!/bin/bash
 argv="$*"
+${KIEM_THAT}
 echo "$argv" >> "${goc}/loi-goi.argv"
 case "$argv" in
   *collect*--city*)
@@ -39,7 +50,7 @@ case "$argv" in
     if [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
       mkdir -p "${kho}/\${SHIM_TEN_BAN_MOI}"
       printf '%s' '{"snapshotId":"\${SHIM_TEN_BAN_MOI}","city":"vn","finishedAt":"2026-12-26T02:10:00Z","counts":{"items":42},"schemaVersion":16}' > "${kho}/\${SHIM_TEN_BAN_MOI}/manifest.json"
-      echo '[{"meta":{"soCanNhan":42}}]' | gzip > "${kho}/\${SHIM_TEN_BAN_MOI}/items-0001.json.gz"
+      echo '${BAN_S09}' | gzip > "${kho}/\${SHIM_TEN_BAN_MOI}/items-0001.json.gz"
     fi
     exit "\${SHIM_THU_CODE:-0}"
     ;;
@@ -160,12 +171,13 @@ test("S09: lượt bỏ sớm (dừng-theo-ngày) → thoát 0, KHÔNG in dòng 
 
 // ---- Bản rỗng do chính bộ thu ghi ----
 // Bộ thu S09 và SnapshotWriter thật (TypeScript, node 24 chạy thẳng) hỏi một máy chủ giả rồi chốt bản; tệp bọc đọc đúng bản ấy.
-test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời không căn → không nạp, thoát 65; có căn ở một dự án → nạp", async () => {
+test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời không căn, vỏ đổi (mất tổng, mất mã 200), căn mất id → không nạp, thoát 65; có căn ở một dự án → nạp", async () => {
   const { s09QuyCan } = await import("../collector/src/collectors/s09-quy-can.ts");
   const { SnapshotWriter } = await import("../collector/src/core/storage.ts");
   const can = JSON.stringify({ code: 200, data: [{ id: "a" }], meta: { total: 1 } });
   const CA = [["400", 400, '{"code":400}', 0], ["404", 404, "<html>khong co</html>", 0], ["200 không phải JSON", 200, "<html>bao tri</html>", 0], ["503", 503, "loi", 2],
-    ["200 không căn", 200, '{"code":200,"data":[],"meta":{"total":0}}', 0], ["một dự án có căn", 200, can, 0]];
+    ["200 không căn", 200, '{"code":200,"data":[],"meta":{"total":0}}', 0], ["vỏ đổi, mất tổng", 200, '{"code":200,"data":[{"id":"a"}],"meta":{"tong_moi":1}}', 0],
+    ["vỏ đổi, mất mã 200", 200, '{"data":[{"id":"a"}],"meta":{"total":1}}', 0], ["căn mất id", 200, '{"code":200,"data":[{"ma_moi":"a"}],"meta":{"total":1}}', 0], ["một dự án có căn", 200, can, 0]];
   const ENV = ["S09_CHANNEL_BASE", "S09_QUY_CAN_DU_AN", "S09_EP_INVENTORIES", "S09_EP_BODY_MAU"], cu = ENV.map((k) => process.env[k]);
   for (const [ten, status, than, hong] of CA) {
     const mt = dungMoiTruong("s09-rong", ENV_S09);
@@ -183,7 +195,7 @@ test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời kh�
       const ke = await ghi.finalize(coverage);
       assert.deepEqual([ke.counts, lan], [{ items: 2, failed: hong }, 2], `${ten}: bộ thu ghi bản`);
       // Lệnh thu giả chỉ chuyển bản đã chốt vào kho rồi thoát 0, như bộ thu thật.
-      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
+      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\n${KIEM_THAT}\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
       const r = chay(WRAPPER_S09, { S09_NODE: join(mt.goc, "node-that"), S09_CLI: "cli-gia", S09_KHO_SNAP: mt.kho, S09_NAP_SCRIPT: "bo-nap-gia", S09_ENV_TEP: mt.tepEnv,
         S09_MARK_DIR: join(mt.goc, "mark"), S09_LOG: join(mt.goc, "wrapper.log") });
       const coCan = than === can;
@@ -207,6 +219,7 @@ function dungS10() {
   mkdirSync(join(goc, "mark"), { recursive: true });
   writeFileSync(join(goc, "node-shim"), `#!/bin/bash
 argv="$*"
+${KIEM_THAT}
 echo "$argv" >> "${goc}/loi-goi.argv"
 case "$argv" in
   *collect*--city*)
@@ -214,7 +227,7 @@ case "$argv" in
     if [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
       mkdir -p "${kho}/\${SHIM_TEN_BAN_MOI}"
       printf '%s' '{"snapshotId":"\${SHIM_TEN_BAN_MOI}","city":"vn","finishedAt":"2026-12-26T02:10:00Z","counts":{"items":243},"schemaVersion":8}' > "${kho}/\${SHIM_TEN_BAN_MOI}/manifest.json"
-      echo '[{"meta":{"rows":0}},{"meta":{"rows":12}}]' | gzip > "${kho}/\${SHIM_TEN_BAN_MOI}/items-0001.json.gz"
+      echo '${BAN_S10}' | gzip > "${kho}/\${SHIM_TEN_BAN_MOI}/items-0001.json.gz"
     fi
     exit "\${SHIM_THU_CODE:-0}"
     ;;
@@ -257,16 +270,18 @@ test("S10: mọi bước lành — nạp đúng bộ nạp chung (không cờ m�
 });
 
 // Bộ thu S10 và SnapshotWriter thật; lệnh trình duyệt giả chạy chính script mà bộ thu gửi vào, chỉ thay trang và bỏ nhịp nghỉ.
-test("S10 bản rỗng: JSON lỗi, html trống, bảng đổi khuôn, chữ không phải JSON, không dự án nào → không nạp, thoát 65; một khối có hàng → nạp", async () => {
+test("S10 bản rỗng: 404, JSON lỗi, html trống, bảng đổi khuôn ngoài hay trong hàng, chữ không phải JSON, không dự án nào → không nạp, thoát 65; một khối có hàng → nạp", async () => {
   // Bộ thu nhập «../core/auth-fail.js» theo lối TypeScript; node chạy thẳng .ts không tự đổi đuôi.
   const moc = registerHooks({ resolve: (ten, nc, tiep) => tiep(nc.parentURL?.includes("/collector/src/") && /^\.{1,2}\/.*\.js$/.test(ten) ? ten.replace(/\.js$/, ".ts") : ten, nc) });
   const { s10BangHang } = await import("../collector/src/collectors/s10-bang-hang.ts");
   const { SnapshotWriter } = await import("../collector/src/core/storage.ts");
   moc.deregister();
-  const LOI = { status: 200, body: '{"code":500}' }, HANG = { status: 200, body: JSON.stringify({ html: '<tr class="p_row"> <td>A</td></tr>' }) };
+  const LOI = { status: 200, body: '{"code":500}' }, bang = (html) => ({ status: 200, body: JSON.stringify({ html }) }), HANG = bang(hangS10());
   const CA = [["JSON lỗi", [LOI], 2, 4, 0], ["500 kèm JSON", [{ status: 500, body: '{"code":500}' }], 2, 4, 0], ["html trống", [{ status: 200, body: '{"html":""}' }], 2, 4, 0],
-    ["bảng đổi khuôn", [{ status: 200, body: JSON.stringify({ html: '<tr class="hang"><td>A</td></tr>' }) }], 2, 4, 0], ["không phải JSON", [{ status: 200, body: "<html>bao tri</html>" }], 2, 0, 2],
-    ["không dự án nào", [LOI], 0, 0, 0], ["một khối có hàng", [LOI, HANG, LOI, LOI], 2, 4, 0]];
+    ["bảng đổi lớp của hàng", [bang(hangS10().replace("p_row", "hang"))], 2, 4, 0],
+    ["hàng mất tham số mã căn", [bang(hangS10(29, "ma=71"))], 2, 4, 0], ["hàng thêm một cột", [bang(hangS10(30))], 2, 4, 0], ["404 kèm JSON", [{ status: 404, body: '{"code":404}' }], 2, 4, 0],
+    ["404 trang HTML", [{ status: 404, body: "<html>khong co</html>" }], 2, 0, 2], ["không phải JSON", [{ status: 200, body: "<html>bao tri</html>" }], 2, 0, 2],
+    ["không dự án nào", [LOI], 0, 0, 0], ["một khối có hàng", [HANG, LOI, LOI, LOI], 2, 4, 0]];
   const ENV = ["S10_BANG_HANG_BASE", "S10_EGO_CMD", "S10_GIOI_HAN", "TRA_GIA", "SO_DU_AN"], cu = ENV.map((k) => process.env[k]);
   for (const [ten, tra, soDuAn, item, hong] of CA) {
     const mt = dungS10();
@@ -287,7 +302,7 @@ await import("file://${mt.goc}/trong.mjs");
       const ghi = new SnapshotWriter(join(mt.goc, "kho-thu"), "vn", s10BangHang.id, { schemaVersion: s10BangHang.schemaVersion });
       await ghi.write(items);
       assert.deepEqual((await ghi.finalize(coverage)).counts, { items: item, failed: hong }, `${ten}: bộ thu ghi bản`);
-      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
+      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\n${KIEM_THAT}\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
       const r = chay(WRAPPER_S10, { S10_NODE: join(mt.goc, "node-that"), S10_CLI: "cli-gia", S10_KHO_SNAP: mt.kho, S10_NAP_SCRIPT: "bo-nap-gia", S10_ENV_TEP: mt.tepEnv,
         S10_HASH_DB: mt.bam, S10_MARK_DIR: join(mt.goc, "mark"), S10_LOG: join(mt.goc, "wrapper.log") });
       const coHang = tra.includes(HANG);
@@ -323,7 +338,10 @@ test("vắng thư viện in giờ: S09, S10 vẫn đủ bước, cùng mã thoá
     for (const [canh, shim, thoat, coNap] of [["lành", {}, 0, true], ["thu hỏng mà có bản mới", { SHIM_THU_CODE: "1" }, 1, false], ["nạp hỏng", { SHIM_NAP_CODE: "3" }, 3, true]]) {
       const mt = ten === "S09" ? dungMoiTruong("s09-vang-lib", ENV_S09) : dungS10();
       if (ten === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
-      const boc = join(mt.goc, "wrapper-ko-lib.sh"); // thư mục cha không có scripts/lib/job-step.sh
+      // Cây giả có phép kiểm bản rỗng mà không có scripts/lib/job-step.sh.
+      const boc = join(mt.goc, "scripts/wrapper-ko-lib.sh");
+      for (const d of ["scripts", "pipeline"]) mkdirSync(join(mt.goc, d));
+      symlinkSync(TEP_KIEM, join(mt.goc, "pipeline/kiem-ban-kho.mjs"));
       writeFileSync(boc, readFileSync(wrapper, "utf8"));
       const r = chay(boc, {
         [`${ten}_NODE`]: join(mt.goc, "node-shim"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
@@ -357,7 +375,7 @@ test("bước nạp nhận DATABASE_URL: lịch không đặt thì dùng DB máy
     const mt = ten === "S09" ? dungMoiTruong("s09-db", ENV_S09) : dungS10();
     if (ten === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
     const ghi = join(mt.goc, "db-nap");
-    writeFileSync(join(mt.goc, "node-db"), `#!/bin/bash\ncase "$*" in *collect*) ;; *) echo "\${DATABASE_URL:-}" >> "${ghi}" ;; esac\nexec "${join(mt.goc, "node-shim")}" "$@"\n`, { mode: 0o755 });
+    writeFileSync(join(mt.goc, "node-db"), `#!/bin/bash\ncase "$*" in *collect*) ;; *kiem-ban-kho*) ;; *) echo "\${DATABASE_URL:-}" >> "${ghi}" ;; esac\nexec "${join(mt.goc, "node-shim")}" "$@"\n`, { mode: 0o755 });
     const env = {
       [`${ten}_NODE`]: join(mt.goc, "node-db"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
       [`${ten}_ENV_TEP`]: mt.tepEnv, [`${ten}_MARK_DIR`]: join(mt.goc, "mark"), [`${ten}_LOG`]: join(mt.goc, "wrapper.log"),

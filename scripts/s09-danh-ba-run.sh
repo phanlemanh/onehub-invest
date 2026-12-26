@@ -50,13 +50,14 @@ if [ ! -f "$S09_QUY_CAN_DU_AN" ]; then
   exit 1
 fi
 
-# Bản rỗng: bộ thu ghi item cho mọi lời gọi rồi thoát 0, kể cả khi không lời nào ra căn (5xx, 4xx, trả lời không phải JSON). counts.failed chỉ đếm
-# 5xx và lỗi mạng nên không dùng được; đọc số căn nhận mà bộ thu ghi ở từng item. Trước đây người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói.
-# Hỏng một phần vẫn nạp: view đọc tự bỏ dự án thu thiếu.
+# Bản rỗng: bộ thu thoát 0 và bộ nạp nhận bản cả khi nguồn trả lỗi, trả rỗng hay đổi khuôn, nên không lời nào đọc ra căn mà lượt vẫn báo xong. Trước đây
+# người gõ lệnh nạp nhìn thấy, nay tệp bọc phải nói. Luật ở pipeline/kiem-ban-kho.mjs; hỏng một phần vẫn nạp.
 nap_ban_moi() {
-  if ! gzip -dc "$KHO_SNAP/$ban_sau"/items-*.json.gz 2>/dev/null | grep -E '"soCanNhan":[1-9]' >/dev/null; then
-    say "bản rỗng (không lời gọi nào ra căn) — không nạp"
-    return 65
+  "$NODE" "$ROOT/pipeline/kiem-ban-kho.mjs" s09 "$KHO_SNAP/$ban_sau"
+  local ma=$?
+  if [ "$ma" -ne 0 ]; then
+    say "bản rỗng hay không đọc được (mã $ma) — không nạp"
+    return "$ma"
   fi
   "$NODE" "$NAP_SCRIPT" "$NAP_CO" "$KHO_SNAP/$ban_sau"
 }
