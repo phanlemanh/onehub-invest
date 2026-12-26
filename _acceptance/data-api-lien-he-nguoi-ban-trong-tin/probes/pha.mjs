@@ -39,13 +39,13 @@ const O = [
       [LH, "  return { memberFullName: ten, memberPreferredPhone: so,", "  return { goc: r.goc, memberFullName: ten, memberPreferredPhone: so,"],
       [LH, "export type ListAgent = { memberFullName", "export type ListAgent = { goc?: unknown; memberFullName"]],
     ca: ["PB18-AC-5"], mong: ["PB18 lộ trường cấm"] },
-  { o: "s02-lot", sua: [[RT, "const dieuKienNguon = (ds: readonly string[], cot = \"o.source\") => `${cot} = ANY(ARRAY[${ds.map((s) => `'${s}'`).join(\", \")}]::text[])`;", "const dieuKienNguon = (ds: readonly string[], cot = \"o.source\") => (ds.length && cot ? \"true\" : \"true\");"]],
+  { o: "s02-lot", sua: [[RT, "const dieuKienNguon = (ds: readonly string[]) => `o.source <> ALL(ARRAY[${ds.map((s) => `'${s}'`).join(\", \")}]::text[])`;", "const dieuKienNguon = (ds: readonly string[]) => (ds.length ? \"true\" : \"true\");"]],
     ca: ["PB18-AC-5"], mong: ["PB18 lộ trường cấm"] },
   { o: "sai-can-cu", sua: [[LH, '(r.seller_phone_inferred === true ? "linked" : "posted")', '"posted"']], ca: ["PB18-AC-4"], mong: ["PB18 phoneBasis sai: linked"] },
   { o: "khong-khoa-khach", sua: [[LH, "    await c.query(\"SELECT pg_advisory_xact_lock(hashtextextended('lh:' || $1, 15))\", [clientId]);\n", ""]],
     ca: ["PB18-AC-3"], mong: ["PB18 hạn mức liên hệ sai: dong-thoi"] },
-  { o: "bo-tran-chi-tiet", sua: [[RT, "  const data = await dungTrang(rows, quyen.media);\n  await ganLienHe(c, rows, data, NGUON_HIEN.ban);\n  return c.json({ data: data[0] });",
-      "  const data = await dungTrang(rows, quyen.media);\n  await ganLienHe(c, rows, data, NGUON_HIEN.ban);\n  { const b = (await import(\"../lib/lien-he.js\")); const q = await pool.query(\"SELECT seller_name, seller_phone, seller_phone_inferred FROM sale_offers WHERE offer_id = $1\", [rows[0].k]); const kb = b.khoiLienHe(q.rows[0] ?? {}); if (kb && c.get(\"apiKey\")?.layers.includes(\"L3\")) data[0].listAgent = kb; }\n  return c.json({ data: data[0] });"]],
+  { o: "bo-tran-chi-tiet", sua: [[RT, "  const data = await dungTrang(rows);\n  await ganLienHe(c, rows, data, NGUON_HIEN);\n  return c.json({ data: data[0] });",
+      "  const data = await dungTrang(rows);\n  await ganLienHe(c, rows, data, NGUON_HIEN);\n  { const b = (await import(\"../lib/lien-he.js\")); const q = await pool.query(\"SELECT seller_name, seller_phone, seller_phone_inferred FROM sale_offers WHERE offer_id = $1\", [rows[0].k]); const kb = b.khoiLienHe(q.rows[0] ?? {}); if (kb && c.get(\"apiKey\")?.layers.includes(\"L3\")) data[0].listAgent = kb; }\n  return c.json({ data: data[0] });"]],
     ca: ["PB18-AC-3"], mong: ["PB18 hạn mức liên hệ sai: chi-tiet"] },
 ];
 

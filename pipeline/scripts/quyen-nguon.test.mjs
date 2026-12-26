@@ -164,7 +164,7 @@ test("BT11-AC-9 mỗi cặp công khai đúng một nhóm: lọc theo sổ, chư
 test("BT11-AC-9 tắt lần lượt mọi cặp: chưa lọc, hay còn số tổng hợp tính từ nó, thì --check đỏ nêu đường; còn lại xanh", () => {
   let n = 0, nSuy = 0;
   for (const d of DANG_MO) {
-    const suy = DUONG_SUY.find((s) => ten(s) === ten(d));
+    const suy = DUONG_SUY.filter((s) => ten(s) === ten(d));
     const k = kho(tat(d));
     const w = chay(k, "--write");
     assert.equal(w.status, 0, `${ten(d)}: ${w.stderr}`);
@@ -172,10 +172,10 @@ test("BT11-AC-9 tắt lần lượt mọi cặp: chưa lọc, hay còn số tổ
     if (d.nhom === "chua-loc") {
       assert.equal(c.status, 1, ten(d));
       assert.ok(c.stderr.includes(`${ten(d)}: sổ đã tắt nhưng đường này chưa lọc theo sổ — sửa «${d.duong}»`), c.stderr);
-    } else if (suy) {
+    } else if (suy.length) {
       nSuy++;
       assert.equal(c.status, 1, ten(d));
-      assert.ok(c.stderr.includes(`${ten(d)}: sổ đã tắt nhưng số tổng hợp còn tính nguồn này — sửa ${suy.duong} ở ${suy.tep.join(", ")}`), c.stderr);
+      for (const x of suy) assert.ok(c.stderr.includes(`${ten(d)}: sổ đã tắt nhưng số tổng hợp còn tính nguồn này — sửa ${x.duong} ở ${x.tep.join(", ")}`), c.stderr);
     } else assert.equal(c.status, 0, `${ten(d)}: ${c.stderr}`);
     n++;
   }
@@ -193,10 +193,38 @@ test("BT11-AC-9 số tổng hợp chưa hỏi sổ đều khai trong DUONG_SUY; 
   const route = readdirSync(join(GOC, "data-api/src/routes")).map((f) => `data-api/src/routes/${f}`);
   assert.ok(route.some((p) => DOC_TIN.test(doc(p)) && HOI_SO.test(doc(p))), "không route nào hỏi sổ — phép đo rỗng");
   const that = chuaHoi([...route, "pipeline/sql/500_asset_stats.sql", "pipeline/xep-hang-gia.mjs"]);
-  assert.deepEqual(that, suyTep(DUONG_SUY));
+  const theoTep = DUONG_SUY.filter((s) => !s.view);
+  assert.deepEqual(that, suyTep(theoTep));
   assert.deepEqual(DUONG_SUY.filter((s) => DUONG_DOC.find((d) => ten(d) === ten(s))?.nhom !== "loc"), [], "chỉ khai số tổng hợp cho cặp lọc theo sổ");
-  for (const s of DUONG_SUY) assert.notDeepEqual(suyTep(DUONG_SUY.filter((x) => x.duong !== s.duong)), that, `bỏ «${s.duong}» mà không đỏ`);
+  for (const s of theoTep) assert.notDeepEqual(suyTep(theoTep.filter((x) => x.duong !== s.duong)), that, `bỏ «${s.duong}» mà không đỏ`);
   console.log(`BT11-AC-9 số tổng hợp chưa hỏi sổ: ${that.join(", ")}`);
+});
+
+/** View có GROUP BY và đọc tin rao, kể cả qua view khác — định nghĩa mới nhất trong migration. */
+function viewSoTin(migration) {
+  const view = new Map();
+  for (const chu of migration) for (const m of chu.replace(/--[^\n]*/g, "").matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?(?:MATERIALIZED\s+)?VIEW\s+(?:IF\s+NOT\s+EXISTS\s+)?(\w+)([\s\S]*?);/gi)) view.set(m[1], m[2]);
+  const tin = new Set(["listings", "sale_offers"]);
+  for (let truoc = -1; truoc !== tin.size;) {
+    truoc = tin.size;
+    for (const [t, than] of view) if ([...than.matchAll(/\b(?:FROM|JOIN)\s+(\w+)/gi)].some((m) => tin.has(m[1]))) tin.add(t);
+  }
+  return [...tin].filter((t) => /GROUP\s+BY/i.test(view.get(t) ?? ""));
+}
+/** Cặp «view · mặt» mà mã của mặt công khai đọc. */
+const viewCongKhai = (ds, tep) => [...new Set(ds.flatMap((v) => tep.filter((p) => new RegExp(`\\b(?:FROM|JOIN)\\s+${v}\\b`).test(doc(p))).map((p) => `${v} · ${p.startsWith("data-api/") ? "api" : "portal"}`)))].sort();
+
+test("BT11-AC-9 view gộp số từ tin rao mà mặt công khai đọc đều khai trong DUONG_SUY", () => {
+  const sql = readdirSync(join(GOC, "db/migrations")).filter((f) => /^\d+_.*\.sql$/.test(f)).sort().map((f) => doc(`db/migrations/${f}`));
+  const tep = [...["routes", "lib"].flatMap((d) => readdirSync(join(GOC, "data-api/src", d)).filter((f) => f.endsWith(".ts")).map((f) => `data-api/src/${d}/${f}`)), "app/src/lib/offers-public.ts", "app/src/lib/projects-public.ts", "app/src/lib/queries.ts"];
+  const that = viewCongKhai(viewSoTin(sql), tep), khai = (suy) => [...new Set(suy.filter((s) => s.view).map((s) => `${s.view} · ${s.mat}`))].sort();
+  assert.ok(that.length > 0, "không view nào — phép đo rỗng");
+  assert.deepEqual(that, khai(DUONG_SUY));
+  for (const v of new Set(DUONG_SUY.map((s) => s.view).filter(Boolean))) assert.notDeepEqual(khai(DUONG_SUY.filter((s) => s.view !== v)), that, `bỏ «${v}» mà không đỏ`);
+  // Nguồn tắt được cả mặt thì mỗi view phải khai đủ mọi nguồn đang có tin ở mặt ấy, trừ tin ngắn hạn (bảng khác).
+  for (const v of that) assert.deepEqual(DUONG_SUY.filter((s) => `${s.view} · ${s.mat}` === v).map((s) => s.code), ["S03", "S05", "S06"], v);
+  assert.deepEqual(viewSoTin(["CREATE VIEW a AS SELECT 1 FROM sale_offers;", "CREATE OR REPLACE VIEW b AS SELECT count(*) FROM a GROUP BY x;", "CREATE VIEW c AS SELECT 1 FROM areas GROUP BY y;"]), ["b"]);
+  console.log(`BT11-AC-9 view gộp số từ tin ở mặt công khai: ${that.join(", ")}`);
 });
 
 test("BT11-AC-9 chiều đỏ của bảng: bỏ một dòng, khai hai lần, mở ô mới chưa có đường đọc", () => {
