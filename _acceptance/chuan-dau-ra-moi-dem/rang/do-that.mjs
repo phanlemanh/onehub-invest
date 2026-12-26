@@ -1,6 +1,6 @@
 // do-that.mjs — E12 (AC-10): chạy bước đo trên máy thu thật mà không ghi, đối chiếu với lệnh chuẩn đầu ra cùng giờ mốc và với số đếm riêng từ đĩa.
 // CHỈ ĐỌC, cần khoá s4. Hai lệnh chạy trong hộp cấm ghi tệp và cấm nối ra ngoài. Không in tên nguồn, mã tin hay tên thư mục.
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { homedir, tmpdir } from "node:os";
@@ -27,6 +27,71 @@ const MOI = KHO.flatMap(([kenh, k]) => readdirSync(k).filter((tp) => !tp.startsW
 const BAN = MOI.filter(({ x, d }) => { const s = statSync(d); return !x.endsWith(".partial") && s.isDirectory() && s.mtimeMs <= now - 600e3; });
 const dauKho = () => { let n = 0, max = 0; for (const { d } of BAN) for (const f of readdirSync(d)) { n++; max = Math.max(max, statSync(path.join(d, f)).mtimeMs); } return `${BAN.length} bản, ${n} tệp, giờ sửa lớn nhất ${new Date(max).toISOString()}`; };
 
+const goCua = (j, code) => j.sources.find((s) => s.code === code).cells;
+/** Các số in trong chữ của một ô, đứng riêng: «30» không tính là có in số 0. */
+const soTrongChu = (y) => new Set(([...y.reasons, y.note].join(" ").match(/\d+(?:\.\d{3})*(?:,\d+)?/g) ?? []).map((x) => Number(x.replaceAll(".", "").replace(",", "."))));
+const coIn = (x) => x.chu.has(x.n) || x.chu.has(Math.round(x.n * 10) / 10);
+
+// ---------- đường so riêng cho số không in trong chữ (lời Mạnh duyệt 27/12) ----------
+// Không nhập hàm nào của scripts/chuan-dau-ra hay scripts/lib/freshness.mjs. Trả { ten, n }, hay null khi không có đường so (là đỏ).
+const DA_KY = execFileSync("git", ["show", "1f98ef2bb:scripts/chuan-dau-ra/xet.mjs"], { encoding: "utf8" });
+const PHUT_IM = Number(/CANH_IM_PHUT = (\d+);/.exec(DA_KY)[1]), KHUON_TRAN = Number(/bản lệch khuôn, mức (\d+) /.exec(DA_KY)[1]);
+const AN_HAN = 12; // giờ ân hạn cộng vào nhịp của mã hai ngưỡng (HT48, docs của migration 140)
+const BANG_NAP = { S01: null, S06: "stg_chotot_ads", S08: "stg_s08_inventory", S09: "stg_s09_danh_ba", S10: "stg_s10_stock" };
+let SO_NGUON = null; const nho = new Map();
+const motLan = (k, f) => { if (!nho.has(k)) nho.set(k, f()); return nho.get(k); };
+const soNguon = async (code) => (SO_NGUON ??= (await c.query("SELECT code, source_ids, cadence_hours, slo_hours FROM source_registry WHERE status = 'active'")).rows).find((r) => r.code === code);
+
+/** Tuổi theo thành phố: { <thành phố>: { moi, cu } } tính bằng giờ tròn xuống. */
+async function tuoi(code) {
+  const s = await soNguon(code), GIO = (x) => `floor(extract(epoch FROM $1::timestamptz - ${x}) / 3600)::int`;
+  const moc = new Date(now).toISOString();
+  if (code === "S02") return (await c.query(`SELECT country_code tp, ${GIO("max(captured_at)")} moi, ${GIO("min(captured_at)")} cu FROM airdna_markets GROUP BY 1`, [moc])).rows;
+  const tu = code === "S03"
+    ? "s.snapshot_id IN (SELECT p.snapshot_id FROM stg_zalo_posts p WHERE p.agent_id = ANY($2)) OR s.source = ANY($2)"
+    : BANG_NAP[code] === undefined ? null : `s.source = ANY($2)${BANG_NAP[code] ? ` AND s.snapshot_id IN (SELECT snapshot_id FROM ${BANG_NAP[code]})` : ""}`;
+  if (!tu) return null;
+  return (await c.query(`SELECT regexp_replace(s.city, '^vn-(.)', '\\1') tp, ${GIO("max(s.collected_at)")} moi FROM airbnb_snapshots s WHERE ${tu} GROUP BY 1`, [moc, s.source_ids])).rows;
+}
+
+/** Số bản hỏng khuôn: chạy lại bộ kiểm BT3 trên bản mới nhất của từng loại, từng thành phố, và mọi bản trong 24 giờ. */
+async function banHong(code) {
+  const s = await soNguon(code), ten = new Set(s.source_ids), han = Math.max(s.cadence_hours ?? 0, s.slo_hours ?? 0) + 24;
+  const ban = MOI.flatMap((b) => {
+    const p = b.x.split("__"), g = /^(\d{4})-?(\d\d)-?(\d\d)T(\d\d)-?(\d\d)-?(\d\d)/.exec(p.at(-1));
+    if (!g || b.x.endsWith(".partial") || !(ten.has(p[1]) || p[1].toUpperCase().startsWith(`${code}-`))) return [];
+    const luc = Date.UTC(+g[1], g[2] - 1, +g[3], +g[4], +g[5], +g[6]);
+    return luc <= now && existsSync(path.join(b.d, "manifest.json")) ? [{ d: b.d, luc, loai: `${b.kenh} ${p[1]}`, noi: `${b.kenh} ${p[0]} ${p[1]}` }] : [];
+  }).sort((x, y) => y.luc - x.luc);
+  const chon = new Set(ban.filter((b) => now - b.luc <= 24 * H).map((b) => b.d));
+  for (const [cot, hanGio] of [["loai", Infinity], ["noi", han]]) { const thay = new Set(); for (const b of ban) if (!thay.has(b[cot])) { thay.add(b[cot]); if (now - b.luc <= hanGio * H) chon.add(b.d); } }
+  const ds = [...chon]; let i = 0, hongKhuon = 0;
+  const e = { ...env, ZK_SNAPSHOT_ROOT: path.join(REPO, "collector/snapshots"), PGOPTIONS: "-c default_transaction_read_only=on" };
+  await Promise.all(Array.from({ length: 4 }, async () => { while (i < ds.length) { const d = ds[i++]; const ma = await new Promise((x) => spawn(process.execPath, ["collector/contract/kiem.mjs", d], { env: e, stdio: "ignore" }).on("close", x)); if (ma !== 0) hongKhuon++; } }));
+  console.log(`      ${code}: chạy lại bộ kiểm khuôn trên ${ds.length} bản, ${hongKhuon} bản không đạt`);
+  return ds.length ? hongKhuon : null;
+}
+
+/** Số phút từ dòng cuối của nhật ký bộ canh tới giờ mốc; dòng cuối phải là dòng «ok». */
+function phutIm() {
+  const b = new Date(now + 7 * H).toISOString().slice(0, 19);
+  const [luc, chu] = execFileSync("awk", ["-v", `b=${b}`, "substr($1,1,19)<=b {x=$1; y=$2} END {print x, y}", path.join(GOC, "pipeline/logs/zalo-watchdog.log")], { encoding: "utf8" }).trim().split(" ");
+  const phut = (now - Date.parse(luc)) / 60e3;
+  return chu !== "ok" || Number.isNaN(phut) ? null : phut <= PHUT_IM ? Math.floor(phut) : Math.ceil(phut);
+}
+
+async function duongRieng({ code, m, t }) {
+  if (m.measure === "bad_snapshots") return t === "limit" ? { ten: "mức BT21 đã ký", n: KHUON_TRAN } : { ten: "bộ kiểm khuôn", n: await motLan(`khuon ${code}`, () => banHong(code)) };
+  if (m.measure === "watchdog.silent_minutes") return t === "limit" ? { ten: "mức BT21 đã ký", n: PHUT_IM } : { ten: "nhật ký bộ canh", n: motLan("im", phutIm) };
+  if (m.measure === "newest_age_hours" || m.measure === "oldest_age_hours") {
+    const s = await soNguon(code), cu = m.measure === "oldest_age_hours";
+    if (t === "limit") return { ten: "mức ở sổ nguồn", n: cu ? s.slo_hours : s.slo_hours === null ? s.cadence_hours : s.cadence_hours + AN_HAN };
+    const r = (await motLan(`tuoi ${code}`, () => tuoi(code)))?.find((x) => x.tp === m.key);
+    return r ? { ten: "tuổi bằng SQL", n: cu ? r.cu : r.moi } : null;
+  }
+  return null;
+}
+
 const pg = createRequire(path.join(REPO, "app/package.json"))("pg");
 const c = new pg.Client({ connectionString: DB, options: "-c default_transaction_read_only=on -c statement_timeout=30000" });
 await c.connect();
@@ -42,25 +107,22 @@ try {
   const dong = thu.stdout.trim().split("\n").map((l) => JSON.parse(l)), j = JSON.parse(goc.stdout);
   const active = (await c.query("SELECT code FROM source_registry WHERE status = 'active' ORDER BY 1")).rows.map((x) => x.code);
   xet("mỗi nguồn đang thu một dòng", dong.map((d) => d.entity).join() === active.join(), `${dong.length} và ${active.length}`);
-  let o = 0; const lech = [], khongThay = [];
-  const vn = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
-  for (const d of dong) for (const k of O) {
-    const [x, y] = [d.detail.cells[k], j.sources.find((s) => s.code === d.entity).cells[k]];
-    o++; if (x.verdict !== y.verdict) lech.push(`${d.entity}/${k}`);
-    // mọi số khác null phải đọc được trong chữ của chính ô ấy ở lệnh gốc; hàng tươi đạt gộp nhiều thành phố chỉ in thành phố cũ nhất
-    const chu = [...y.reasons, y.note].join(" ").replaceAll(/(\d)\.(?=\d{3}(?!\d))/g, "$1");
-    const thay = (n) => n === null || chu.includes(vn.format(n).replaceAll(".", "")) || chu.includes(String(n));
-    const dungKhan = x.measures.some((m) => m.measure === "watchdog.max_emergency_stops_7d" && m.verdict === "lech");
-    for (const m of x.measures) {
-      if (m.measure === "watchdog.silent_minutes" && dungKhan) continue;
-      if (m.verdict === "dat" && x.measures.some((z) => z !== m && z.measure === m.measure && (z.verdict !== "dat" || z.value > m.value))) continue;
-      if (x.verdict !== "dat" && m.verdict === "dat" && k === "freshness") continue; // chữ của ô lệch chỉ nêu phần lệch
-      if (k === "freshness" && m.measure === "newest_age_hours" && x.measures.some((z) => z.measure === "oldest_age_hours")) continue; // chữ của nguồn hai ngưỡng chỉ nêu phần quyết định
-      for (const n of [m.value, m.limit]) if (!thay(n)) khongThay.push(`${d.entity}/${k}/${m.measure}=${n}`);
-    }
+  const o = active.length * O.length, lech = [];
+  for (const d of dong) for (const k of O) if (d.detail.cells[k].verdict !== goCua(j, d.entity)[k].verdict) lech.push(`${d.entity}/${k}`);
+  xet("kết luận trùng lệnh chuẩn đầu ra", dong.length * O.length === o && !lech.length, `${o} ô, lệch ${lech.length} ${lech.join(" ")}`);
+  const so = dong.flatMap((d) => O.flatMap((k) => d.detail.cells[k].measures.flatMap((m) => ["value", "limit"].filter((t) => m[t] !== null)
+    .map((t) => ({ code: d.entity, k, m, t, n: m[t], chu: soTrongChu(goCua(j, d.entity)[k]) })))));
+  const khongIn = so.filter((x) => !coIn(x)), sai = [], theo = {};
+  for (const x of khongIn) {
+    const r = await duongRieng(x); x.rieng = r?.n;
+    if (r) theo[r.ten] = (theo[r.ten] ?? 0) + 1;
+    if (!r || r.n !== x.n) sai.push(`${x.code}/${x.k}/${x.m.measure}${x.m.key ? `[${x.m.key}]` : ""}.${x.t}=${x.n}, ${r ? `tính riêng ${r.n}` : "không có đường so"}`);
   }
-  xet("kết luận trùng lệnh chuẩn đầu ra", o === active.length * 4 && !lech.length, `${o} ô, lệch ${lech.length} ${lech.join(" ")}`);
-  xet("số có cấu trúc đọc được trong chữ của ô", !khongThay.length, khongThay.join(" ") || "đủ");
+  xet("số có in khớp chữ, số không in bằng số tính riêng", so.length > 0 && !sai.length, `${so.length} số, ${so.length - khongIn.length} có in, ${khongIn.length} không in (${Object.entries(theo).map(([t, n]) => `${t} ${n}`).join(", ")}); sai ${sai.length}${sai.map((x) => `\n        ${x}`).join("")}`);
+  // Chiều đỏ: cấy sai từng số một (cộng một tỉ) rồi xét lại đúng như trên. Số nào lọt là phép đo đang miễn số ấy.
+  let lot = 0;
+  for (const x of so) { const y = { ...x, n: x.n + 1e9 }; if (coIn(y) || (await duongRieng(y))?.n === y.n) lot++; }
+  xet("cấy sai từng số thì đều bị bắt", lot === 0, `${so.length - lot} trên ${so.length}`);
 
   // Số thu hôm qua đếm riêng: ngày theo giờ bắt đầu trong tệp mô tả (không có thì giờ trong tên thư mục), kể cả bản còn tên tạm; mục trong tệp mô tả
   const ngay = (ms) => new Date(ms + 7 * H).toISOString().slice(0, 10), homQua = ngay(now - 24 * H);
