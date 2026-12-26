@@ -19,6 +19,9 @@ import { FILL } from "../../pipeline/sync-cloud.mjs";
 import { demNhan, dichPhieu, docPhieu, ghiPhieu, kiemLoThat, napTapDoc, NHAN_TRONG, ROOT, rutMau } from "../../pipeline/lib/vlm-anh.mjs";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { docDongAnh, inDem } from "../../pipeline/vlm-anh-s03.mjs";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 type Phan = { text?: string; status?: number; cost?: string };
 const tra = (x: Record<string, unknown> = {}) => ({ text: JSON.stringify({ loai_anh: "bang-gia", lo_nguon: false, price_vnd: null, property_type: null, bedrooms_total: null, living_area_m2: null, unit_number: null, building_name: null, subdivision_name: null, quote: "", ...x }) });

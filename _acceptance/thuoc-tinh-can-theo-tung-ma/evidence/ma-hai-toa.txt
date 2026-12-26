@@ -1,0 +1,5 @@
+DA80 — đo thêm cho mục Ngoài-1 và Ngoài-4 (mã ở hai toà trong cùng một lần thu), chỉ đọc bản chép DB máy thu chụp 03:15 giờ VN 25/12/2026, trên M5-2, tại 15f42edd0.
+tung_hai_toa: mã có hai toà trong ít nhất một lần thu; cu_ma_nay_ro: trong đó lần thu mới nhất chỉ còn một toà. cu, moi: kết quả hàm tinh() của lệnh bù với câu xét mọi lần thu (cu) và chỉ lần thu mới nhất (moi).
+đếm mã S16: {"tong":101167,"tung_hai_toa":0,"cu_ma_nay_ro":0}
+cu nhom=16 o=4649 bo=6 du_an=14 o_nguon=14532 mo_ho=0 du_an_cua=111331 lan_thu=2 song=730 da_co=438096
+moi nhom=16 o=4649 bo=6 du_an=14 o_nguon=14532 mo_ho=0 du_an_cua=111331 lan_thu=2 song=730 da_co=438096

@@ -1,0 +1,7 @@
+8572 tên × 25 khuôn = 214300; đã so 214300, ra xã 134128, LỆCH 0, trái giá trị viết trước 0
+bản hỏng «bỏ soát hết tên»: lệch 25520
+bản hỏng «lấy tên ngắn nhất»: lệch 20706
+bản hỏng «không nhường khi hai xã cùng độ dài»: lệch 11620
+bản hỏng «dừng ở chỗ đầu tiên có tên khớp»: lệch 21348
+bản hỏng «xét một nửa ký tự kề»: lệch 8502
+bản hỏng «bỏ soát chữ đứng trước tiền tố»: lệch 25626

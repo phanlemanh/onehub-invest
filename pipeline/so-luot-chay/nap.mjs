@@ -19,7 +19,7 @@ import { parseArgs } from "node:util";
 import pg from "pg";
 
 import { docLog } from "./doc.mjs";
-import { ganLuot } from "./gom.mjs";
+import { coDauKet, ganLuot, hetDay } from "./gom.mjs";
 import { CHUA_IN, MUC } from "./job-theo-lich.mjs";
 import { JOBS } from "./job.mjs";
 import { kiem, phanTram } from "./kiem.mjs";
@@ -40,10 +40,22 @@ const CHEN_BUOC = `INSERT INTO job_step_runs
   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17) ON CONFLICT DO NOTHING`;
 const CHEN_LOI = `INSERT INTO job_step_rejects (job, log_file, line_head, line_hash, repeat_no, schedule) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT DO NOTHING`;
 // Lấy dòng cuối TRƯỚC rồi mới gom bước của lượt ấy: gom cho mọi dòng rồi mới xếp thì log 17 nghìn dòng mất hơn nửa phút.
-const LUOT_CUOI = `SELECT c.run_key, c.ended_at, x.step_no, x.steps
-  FROM (SELECT schedule, job, run_key, ended_at FROM job_step_runs WHERE schedule = $1 AND job = $2 ORDER BY id DESC LIMIT 1) c
+const LUOT_CUOI = `SELECT c.id, c.run_key, c.step, c.ended_at, c.ends_run, c.line_hash, c.repeat_no, x.step_no, x.steps
+  FROM (SELECT * FROM job_step_runs WHERE schedule = $1 AND job = $2 ORDER BY id DESC LIMIT 1) c
   CROSS JOIN LATERAL (SELECT max(step_no) AS step_no, array_agg(step ORDER BY id) AS steps FROM job_step_runs
     WHERE schedule = c.schedule AND job = c.job AND run_key = c.run_key) x`;
+
+/**
+ * Dòng cuối của sổ đã kết lượt chưa, tính lại theo log đang có và ghi lại khi khác: dòng dấu có thể tới sau lần nạp đã ghi bước ấy, và bản mã
+ * trước BT33 bật ô này không cần dấu. Dòng không còn trong log, ô trống, hay bước chưa khai thì không có gì để tính lại.
+ */
+async function ketCuoi(client, cuoi, rows, { dauKet, ...dang }) {
+  const dong = rows.find((r) => khoaDong(r) === `${cuoi.line_hash}#${cuoi.repeat_no}`);
+  if (!dong || cuoi.ends_run === null || !dang.steps.includes(cuoi.step)) return Boolean(cuoi.ends_run);
+  const ket = hetDay({ day: cuoi.steps.filter((s) => dang.steps.includes(s)) }, dang, coDauKet(dong, dauKet));
+  if (ket !== cuoi.ends_run) await client.query("UPDATE job_step_runs SET ends_run = $2 WHERE id = $1", [cuoi.id, ket]);
+  return ket;
+}
 
 /** Lỗi biết trước, in đúng câu và thoát đúng mã, không kèm vết lỗi. */
 class LoiBiet extends Error {
@@ -85,13 +97,14 @@ export async function napJob(client, khai, { log, thu = false, cungLog = [khai.j
     const oldSteps = giai(khai.oldSteps);
     const daNap = new Set(daCo.map(khoaDong));
     const [cuoi] = (await client.query(LUOT_CUOI, [schedule, job])).rows;
+    const dang = { steps, oldSteps, shortForms: khai.shortForms?.map(giai), dauKet: khai.dauKet };
+    const daCoBuocMoi = Boolean(oldSteps) && daCo.some((r) => steps.includes(r.step) && !oldSteps.includes(r.step));
+    const ket = cuoi && await ketCuoi(client, cuoi, rows, { ...dang, conChuoiCu: Boolean(oldSteps) && !daCoBuocMoi });
     const moi = ganLuot(rows.filter((r) => !daNap.has(khoaDong(r))), {
-      steps,
-      oldSteps,
-      shortForms: khai.shortForms?.map(giai),
-      cuoi: cuoi ? { runKey: cuoi.run_key, stepNo: cuoi.step_no, endedAt: cuoi.ended_at, steps: cuoi.steps } : null,
+      ...dang,
+      cuoi: cuoi ? { runKey: cuoi.run_key, stepNo: cuoi.step_no, endedAt: cuoi.ended_at, steps: cuoi.steps, ket } : null,
       daCo: new Set(daCo.map((r) => r.run_key)),
-      daCoBuocMoi: Boolean(oldSteps) && daCo.some((r) => steps.includes(r.step) && !oldSteps.includes(r.step)),
+      daCoBuocMoi,
     });
     const ten = path.basename(log);
     const buocLa = new Set();

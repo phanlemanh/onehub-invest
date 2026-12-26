@@ -20,6 +20,7 @@ const DB_URL = chotDbThu({ ten: "so-luot-chay-moi-job.test", khiThieu: "bo-qua" 
 const doc = (tep) => readFileSync(path.join(GOC, tep), "utf8");
 const sql178 = () => doc("db/migrations/178_so_luot_chay.sql");
 const sql182 = () => doc("db/migrations/182_so_luot_chay_theo_lich.sql");
+const sql186 = () => doc("db/migrations/186_luot_ngan_hien_xong_ngay.sql");
 const sqlLui = () => doc("db/migrations/lui/lui-182.sql");
 /** Gốc của vòng: mã nạp của BT5, đã ở main. */
 const SHA_GOC = "284b1ff4d";
@@ -33,7 +34,7 @@ after(async () => {
   for (const f of donDep) await f();
 });
 
-async function schemaRieng(ten, sql = [sql178(), sql182()]) {
+async function schemaRieng(ten, sql = [sql178(), sql182(), sql186()]) {
   const schema = `slm_${ten}_${process.pid}_${++stt}`;
   const url = `${DB_URL}${DB_URL.includes("?") ? "&" : "?"}options=-c%20search_path%3D${schema}`;
   const client = new pg.Client({ connectionString: url });
@@ -263,7 +264,7 @@ test("SLM-AC-2 log do job_step THẬT in cho mọi mục: từng ô bằng giá 
       const r = so[i];
       assert.deepEqual([r.source_code, r.step, r.step_no, r.steps_expected, r.exit_code, r.duration_seconds, r.fast_run, iso(r.ended_at.getTime()), r.log_file, r.line_hash, r.ends_run],
         [m.source, buoc, i + 1, m.steps.length, Number(ma), Number(giay), false, luc, `${m.schedule}.log`, createHash("sha256").update(l).digest("hex"),
-          i === m.steps.length - 1 || (m.schedule === "cloud-sync" && i === 3)], `${m.ten} dòng ${i}`);
+          i === m.steps.length - 1], `${m.ten} dòng ${i}`);
       assert.equal(r.started_at.getTime(), r.ended_at.getTime() - Number(giay) * 1000);
       tong += 1;
     });
@@ -388,9 +389,10 @@ const bo = (ds, b) => ds.filter((x) => x !== b);
  */
 const DANG = {
   "đủ chuỗi nay": (m) => ({ buoc: m.steps, doi: ["ok", "ok"] }),
-  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: ["open", "ok"] },
-  "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["open", "ok"] },
-  "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "ok"] },
+  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: ["ok", "ok"] },
+  "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["ok", "ok"] },
+  // Đoạn đầu của chuỗi dài hơn và nhật ký không có dòng tệp bọc in lúc bỏ bước đo: lượt đang chạy hoặc đã chết (BT33).
+  "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "incomplete"] },
   "mới xong bước đầu": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, 1), doi: ["open", "incomplete"] } : null),
   "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", "incomplete"] } : null),
   "thiếu bước giữa": (m) => (m.steps.length > 2 ? { buoc: bo(m.steps, m.steps[1]), doi: ["open", "incomplete"] } : null),
@@ -455,13 +457,13 @@ test("SLM-AC-4 ma trận 12 mục × 9 dạng × 2 tuổi: nạp trọn và nạ
   assert.equal(so, 12 * 9);
 });
 
-test("SLM-AC-4 lượt có lượt mới hơn thì hết open ngay: dạng ngắn thành ok, lượt cụt thành incomplete", async () => {
+test("SLM-AC-4 lượt có lượt mới hơn thì hết open ngay: dạng ngắn đã kết là ok, lượt cụt thành incomplete", async () => {
   const { client } = await schemaRieng("moihon");
   const cs = mucCua("cloud-sync");
   const log = path.join(thuMucTam(), "mau.log");
   const nay = Date.now();
   writeFileSync(log, [cs.shortForms[1], cs.steps.slice(0, 1), cs.steps.slice(0, 5), cs.shortForms[0], cs.shortForms[0], cs.steps.slice(0, 2)]
-    .map((buoc, i) => luot(cs, { buoc, xong: nay - (60 - i * 12) * PHUT })).join(""));
+    .map((buoc, i) => luot(cs, { buoc, xong: nay - (60 - i * 12) * PHUT }) + (i === 0 ? "bước đo: lượt đo khác đang chạy, bỏ trong lượt này\n" : "")).join(""));
   await napJob(client, cs.khai, { log });
   // Lượt thứ tư đứng sau lượt cụt năm bước nên tách được: sync-cloud quay lại bước 2.
   assert.deepEqual((await cacLuot(client)).map((r) => [r.steps_seen, r.status]), [[4, "ok"], [1, "incomplete"], [5, "incomplete"], [1, "ok"], [1, "ok"], [2, "open"]]);

@@ -1,7 +1,7 @@
 # Bộ đẩy cảnh báo (VH1, VH1b) — runbook
 
 Bộ đẩy `scripts/canh-bao-day.mjs` chạy mỗi 5′ trên máy thu (launchd `com.oneinvest.canh-bao-day`). Mỗi lượt nó đọc log của làn
-thu, xét bảng điều kiện (S03 đứng, Postgres không nghe, facts cũ, model hỏng, AUTH FAIL, job hỏng), rồi gửi `repository_dispatch`
+thu, xét bảng điều kiện (S03 đứng, Postgres không nghe, facts cũ, model hỏng, tiền model gần trần, AUTH FAIL, job hỏng), rồi gửi `repository_dispatch`
 tới kho riêng tư `phanlemanh/onehub-canh-bao` — kho chỉ để nhận cảnh báo (VH17). Workflow ở kho đó mở, nhắc, đóng issue nhãn
 `canh-bao`, mỗi khoá một issue. Bộ đẩy từ chối gửi tới kho điều phối (thoát 4, dòng «kho điều phối bị cấm»): token gửi dispatch có
 quyền ghi nội dung kho đích, nên kho đích chỉ được là kho không chứa gì khác. Bộ đẩy không gửi gì qua Zalo, OpenClaw hay kênh chat
@@ -136,6 +136,9 @@ Chép hai tệp vào bản sao, không commit, không đẩy. Người vận hà
 kích bởi `repository_dispatch` loại `canh-bao`, quyền `issues: write` + `contents: read`, chỉ dùng `GITHUB_TOKEN` của lượt chạy.
 Lùi: xoá hai tệp đó trong kho riêng tư.
 
+Bộ xử lý ở kho nhận có danh sách khoá riêng. Thêm loại cảnh báo mới thì chép và đẩy lại hai tệp **trước khi** kéo `main` về máy thu:
+khoá lạ làm workflow thoát 1, không mở issue, trong khi bộ đẩy ở máy thu đã ghi là đã gửi.
+
 ## Đọc log
 
 - `canh-bao-boc: lượt xong mã N` — mỗi lượt đúng một dòng, kể cả lượt không có việc; khoảng cách giữa hai dòng liền nhau là
@@ -162,6 +165,18 @@ sang kho nhận. Thứ tự đầy đủ, số đo và cách lùi: `_acceptance/
 5. Mạnh thu hồi token cũ; `--kiem-thu-hoi` trên tệp cũ trả 401; Mạnh xoá tệp cũ.
 6. Người vận hành xoá `.github/workflows/canh-bao.yml` và `.github/canh-bao/xu-ly.mjs` khỏi `phanlemanh/onehub-coord`, đóng tay issue
    `canh-bao` còn mở ở đó sau khi issue mới đã có ở kho nhận.
+
+## Tiền model
+
+HT87. Bộ đẩy đọc sổ `ai_spend` ở DB máy thu, trần ở `agent/config/tran-chung.json` (20 USD một ngày, 500 USD một tháng, giờ Việt Nam).
+
+| Khoá | Khi nào mở | Việc cần làm |
+|---|---|---|
+| `tran-tien-80-ngay`, `tran-tien-80-thang` | tổng từ 80% trần của kỳ | mở `/ops/ai-calls` xem việc nào tiêu nhiều; chưa việc nào dừng vì cảnh báo này |
+| `tran-tien-dung-ngay`, `tran-tien-dung-thang` | có lời gọi bị từ chối vì trần | dòng «Nhóm đã dừng» nêu nhóm: đọc lần hai dừng trước, rồi việc khác, cuối cùng đọc lần một. Bài chưa đọc được đọc bù khi sang kỳ mới; không cần làm gì trừ khi muốn đổi trần, việc ấy cần lời của Mạnh |
+
+Issue tự đóng sau hai lượt bộ đẩy của ngày hay tháng mới. Đã có issue «chạm trần» thì không mở thêm issue 80% của cùng kỳ. Không đọc
+được `ai_spend` thì có dòng `WARN … «ai_spend»` và issue đang mở giữ nguyên.
 
 ## Job hỏng
 
@@ -190,7 +205,7 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như dòng `sao-luu-ssd` |
 | `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như dòng `sao-luu-ssd` |
 | `colima-tu-len` | tự gỡ và bật lại DB sau khi đăng nhập (HT73), một lượt mỗi phiên | 1 | việc tự gỡ đã thôi, DB có thể còn chết: đọc `pipeline/logs/colima-tu-len.log` rồi làm mục «DB không lên sau khi máy khởi động lại» của `docs/ops/runtime-map.md`; bước khởi động lại colima ở đó cần lời của Mạnh. DB đã lên rồi thì xem «Đóng issue» bên dưới |
-| `so-luot-chay` | nạp sổ lượt chạy mỗi 15′ (BT5) | 2 lượt liền | đọc `pipeline/logs/so-luot-chay.log`: mã 1 là lỗi khác, thường là DB không nối được; mã 2 là thiếu nhật ký nguồn hoặc chưa áp migration 178; mã 3 là có dòng nhật ký không đọc được hay bước lạ. Báo phiên giám sát |
+| `so-luot-chay` | nạp sổ lượt chạy mỗi 15′ (BT5) | 2 lượt liền | đọc `pipeline/logs/so-luot-chay.log`: mã 1 là lỗi khác, thường là DB không nối được; mã 2 là thiếu nhật ký nguồn hoặc chưa áp migration 178; mã 3 là có dòng nhật ký không đọc được hay bước lạ. Mã 20, 21 chỉ là hàng việc bóng (BT7) hỏng hay quá 20 giây: sổ đã nạp xong, không mất gì; tắt bóng bằng cách xoá tệp `~/.config/onehub/hang-viec-bong.on`, lượt sau hết đỏ. Báo phiên giám sát |
 | `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
 | `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
 | `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |
