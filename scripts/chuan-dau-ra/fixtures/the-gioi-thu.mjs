@@ -20,7 +20,7 @@ export const MUC_THAT = path.join(HERE, "chuan-dau-ra/muc-chuan.json");
 export const pg = createRequire(new URL("../../../app/package.json", import.meta.url))("pg");
 // Chạy thật khi DATABASE_URL trỏ DB thử, và ở job scripts của GitHub (tự dựng DB riêng từ migration). Nơi khác từng ca bỏ qua có tên và lý do.
 export const NOI = noiDung();
-if (NOI.tuChoi) { console.error(`${path.basename(process.argv[1])}: từ chối — ${NOI.tuChoi}`); process.exit(2); }
+if (NOI.tuChoi) { console.error(`test chuẩn đầu ra: từ chối — ${NOI.tuChoi}`); process.exit(2); }
 export const test = (ten, fn) => testGoc(ten, { skip: NOI.boQua ?? false }, fn);
 export let DB_URL = process.env.DATABASE_URL;
 let RIENG = null;
