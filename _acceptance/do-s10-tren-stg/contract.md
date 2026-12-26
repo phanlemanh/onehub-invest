@@ -5,7 +5,7 @@ slug: do-s10-tren-stg
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, api]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-do-s10-tren-stg-design.md
@@ -99,3 +99,9 @@ Quét tay theo bảng phủ ca của thiết kế mục 3 (một câu SQL, ba b�
 - Không có bước áp lên DB: không migration, không ghi dữ liệu. Sau gộp, kéo main ở checkout chính là CLI và khối ops-facts (cloud `/ops` đọc
   khối này) dùng câu đo mới. `/ops` ở máy thu chỉ đổi khi app chạy bản mới. Kiểm sau gộp: hàng S10 của `check-freshness --json` bằng cột
   `moi_nhat_ban_moi` của `rang/dem-may-thu.sql`.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu lượt tự thử chốt chặn lộ tên nguồn bị ngắt giữa chừng, bản mã cố ý làm lộ tên nguồn thật có thể nằm lại trong bản làm việc và bị lưu nhầm vào kho. Người dùng cổng không bị ảnh hưởng nếu bản đó không được lưu và đưa lên. — `_acceptance/do-s10-tren-stg/rang/cay-tang-a.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Người dùng không thấy gì khác. Về sau nếu phép kiểm này bị sửa nhẹ đi, hồ sơ có thể không báo rằng bằng chứng cũ cần chấm lại. — `_acceptance/do-s10-tren-stg/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu công cụ tự thử bị ngắt giữa chừng, bản mã làm lộ tên nguồn thật có thể còn lại trong bản làm việc và bị lưu nhầm; lượt chạy sau cũng không nói rõ là tệp đang ở trạng thái đó. — `_acceptance/do-s10-tren-stg/rang/cay-tang-a.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Công cụ tự thử có thể báo là đã bắt được việc lộ tên nguồn thật trong khi thực ra phép thử đỏ vì một lý do khác. Người đọc hồ sơ có thể tin chốt chặn mạnh hơn mức đã được chứng minh. — `_acceptance/do-s10-tren-stg/rang/cay-tang-a.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Trên bộ dữ liệu mẫu, một nguồn đang đo không được so trước và sau thay đổi; nó chỉ được so khi phép kiểm chạy trên dữ liệu thật. Nếu độ tươi của nguồn đó đổi ngoài ý muốn, bộ mẫu một mình sẽ không báo. — `scripts/check-freshness.test.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Phép kiểm dùng một bản thu viết tay, khác với bản bộ thu thật tạo ra. Nếu bộ thu đổi cách ghi lượt không có căn, phép kiểm vẫn xanh và không cảnh báo trước. — `scripts/check-freshness.test.mjs`
