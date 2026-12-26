@@ -298,6 +298,12 @@ nêu đường + mã `S0x`, không bao giờ in tên.
   áp `change_request_applies` (một lệnh tối đa một lần), báo kết quả ngay qua `push-ops-facts.mjs --chi-lenh` → `ingest`.
   Cloud không gọi vào máy thu.
 - **Phanh**: tạo tệp `~/.oneinvest/ops-apply.dung` → bộ áp thoát 0, không kéo, không áp. Chỉ người ngồi máy thu tạo được.
+  Phanh không dừng việc phát quyền thu (dòng dưới).
+- **Phát quyền thu** (`_acceptance/quyen-thu-qua-hop-dong-doc/`, BT12): đầu mỗi lượt, trước khi xem phanh, và một lần nữa sau khi áp lệnh,
+  bộ áp ghi `~/.oneinvest/quyen-thu.json` (0600, đổi tên nguyên tử) từ `source_registry`, `source_groups`. Khối thu đọc tệp này
+  để biết nguồn nào được thu, không mở DB. DB chết hay sổ trống thì tệp cũ giữ nguyên, nhật ký có dòng `phát quyền thu hỏng (<lý do>)`; bản
+  quyền quá hạn thì khối thu dừng. Phát tay: `node pipeline/lib/quyen-thu/phat.mjs` (thoát 0 đã phát, 1 giữ tệp cũ). Khoá đơn vị S05 trong
+  tệp là địa chỉ nhóm: không chép tệp ra khỏi máy thu, không in ra nhật ký.
 - Ba bước triển khai, mỗi bước một lời của Mạnh: (1) áp 091 lên DB máy thu (sao lưu trước) rồi lên Supabase; (2) cấp
   token từ máy thu qua Management API, token ghi thẳng vào `cloud.env`, không in ra:
   `node scripts/cap-token-may.mjs --name may-thu-1 --scope ops:pull --qua-mgmt --ghi-cloud-env` (`cloud.env` đã có
