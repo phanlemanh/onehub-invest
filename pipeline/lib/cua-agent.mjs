@@ -32,7 +32,7 @@ export function doiSoCua({ viec, tranUsd, maxTokens }) {
 /**
  * Mở cửa cho một việc, chờ dòng sẵn sàng. Trả `{ model, tranUsd, goi, dong }`:
  * - `goi({ system, input, max_tokens?, trace?, kieu_ra? })` → dòng trả của cửa nguyên vẹn: `{ ok: true, text, finish, model,
- *   duong, usage: { in, out }, loi_ra }` hay `{ ok: false, lop, loi }` (lop: het-tien | khoa | het-tran | cau-hinh | han-muc |
+ *   duong, usage: { in, out }, loi_ra }` hay `{ ok: false, lop, loi }` (lop: het-tien | khoa | het-tran | het-tran-chung | tran-khong-doc-duoc | cau-hinh | han-muc |
  *   may-chu | het-gio | mang | khac | chet). Không ném khi lời gọi lỗi — người gọi quyết dừng hay đi tiếp theo `lop`.
  * - `dong()` đóng stdin, chờ tiến trình thoát, trả số USD cửa đã chi (null khi không có dòng kết).
  * @param {{ viec: string, root?: string, tranUsd?: number, maxTokens?: number, chay?: (root: string, doiSo: string[]) => import("node:child_process").ChildProcess }} o

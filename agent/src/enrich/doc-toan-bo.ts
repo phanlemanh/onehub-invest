@@ -1,7 +1,7 @@
 // doc-toan-bo.ts — hồ sơ s03-llm-doc-toan-bo: LLM đọc toàn bộ chữ S03 ở lớp đề xuất. Hai pha: đọc (tốn tiền, có trần, nhãn vào
 // silver_labels) rồi quyết (0 USD, luật xác định cho từng tin). File này KHÔNG có câu UPDATE sale_offers nào; mọi áp qua
 // apply_enrichment; giá, diện tích chỉ so, không bao giờ ghi (luật 7).
-import { generateText, type LanguageModel } from "ai";
+import type { LanguageModel } from "ai";
 import type pg from "pg";
 import type { ContextResult } from "../agents/context-resolver.js";
 import { chayLo, chiPhi, GIA, parseReply, stripPII, TEN_MODEL, thamSoGhi, type Bai, type DongNhan, type Nhan } from "../agents/nhan-bac-s03.js";
@@ -10,7 +10,9 @@ import { textHash } from "../../../pipeline/lib/eval-labels.mjs";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { testMarker } from "../../../pipeline/lib/test-posts.mjs";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
-import { getModel } from "../runtime/models.js";
+import { sinhChu, taoModelGateway } from "../runtime/goi-model.js";
+import { GATEWAY_MODEL } from "../runtime/models.js";
+import { laLoiTran } from "../runtime/tran-chung.js";
 import { KIND, LISTING_INTENT, PROPERTY_TYPE } from "../vocab.generated.js";
 import { kiemTrichLoai, trichCoThat } from "./luat-trich-dan.js";
 import { ganLo, truongDangDung } from "./ghi-tam/lo.js";
@@ -21,7 +23,7 @@ export const PROMPT_VERSION = "dtb-s03-v1";
 /** Đổi bảng trong luat-trich-dan.ts thì tăng số này: dòng mẫu đạt của luật cũ không mở được luật mới (s03-noi-luat-trich-dan AC-6). */
 export const LUAT_VERSION = "trich-v2";
 /** Model mặc định của lượt; không có cờ đổi (Hỏi-2). */
-export const modelMacDinh = () => getModel("haiku");
+export const modelMacDinh = () => taoModelGateway(GATEWAY_MODEL.haiku, { viec: VIEC, soLanGui: 2 });
 export const VIEC = "doc-toan-bo-s03";
 /** Trần token ra, tính cả token suy nghĩ của model: đo 03/11 suy nghĩ 470–690 token, JSON chỉ khoảng 150, trần 600 cắt 241/383 bài. */
 export const MAX_TOKEN_RA = 2000;
@@ -82,7 +84,7 @@ export function docTraLoi(raw: string, chuDaGat: string) {
   return { ...p, quote_ok: p.quote === null ? null : trichCoThat(p.quote, chuDaGat), probabilities: them as DocThem | null };
 }
 
-/** Hỏi Haiku về một chữ ĐÃ GẠT. Không ném lỗi: lỗi thành nhãn unknown + error_kind, vẫn ghi ai_calls. */
+/** Hỏi Haiku về một chữ ĐÃ GẠT. Chỉ ném lỗi của lớp trần chung; lỗi khác thành nhãn unknown + error_kind, vẫn ghi ai_calls. */
 export async function hoiDoc(
   chuDaGat: string,
   o: { languageModel?: LanguageModel; recordCall?: RecordCall; trace?: string | null } = {},
@@ -91,7 +93,7 @@ export async function hoiDoc(
   let usage: { inputTokens?: number; outputTokens?: number } | undefined;
   let nhan: Nhan;
   try {
-    const r = await generateText({
+    const r = await sinhChu({
       model: o.languageModel ?? modelMacDinh(), system: SYSTEM, prompt: chuDaGat, temperature: 0, maxOutputTokens: MAX_TOKEN_RA,
     });
     usage = r.usage;
@@ -101,6 +103,7 @@ export async function hoiDoc(
       latency_ms: Date.now() - t0, cost_usd: chiPhi(r.providerMetadata),
     };
   } catch (e) {
+    if (laLoiTran(e)) throw e;
     nhan = {
       model: TEN_MODEL.haiku, listing_intent: LISTING_INTENT.unknown, kind: null, probability: null, probabilities: null,
       quote: null, quote_ok: null, json_ok: false, error_kind: tenLop(e), latency_ms: Date.now() - t0, cost_usd: null,
@@ -192,7 +195,7 @@ export type TinDoc = {
   post_id: string | null; text: string | null; group_name: string | null; snapshot_id: string | null; agent_id: string | null;
 };
 export type TomTat = {
-  tin: number; khongChu: number; daDoc: number; conLai: number; tongUsd: number; dungTran: boolean;
+  tin: number; khongChu: number; daDoc: number; conLai: number; tongUsd: number; dungTran: boolean; tranChung?: string;
   deXuat: number; daAp: number; theMoi: number; tinChoThe: number; loi: Record<string, number>; loiGhi: string[];
 };
 
@@ -286,7 +289,7 @@ export async function chayLuot(o: {
     ghi: o.thu ? null : async (d: DongNhan) => (d.error_kind && d.error_kind !== "json-hong" ? 0 : (await c.query(SQL_GHI_DOC, thamSoGhi(d))).rowCount ?? 0),
   });
   // Chỉ nhãn đọc được mới là đã đọc: lỗi gọi và JSON hỏng vẫn còn lại, lượt sau đọc lại.
-  kq.daDoc = lo.nhan.filter((d) => !d.error_kind).length; kq.conLai = bai.size - kq.daDoc; kq.tongUsd = lo.tongUsd; kq.dungTran = lo.dungTran; kq.loi = lo.loi;
+  kq.daDoc = lo.nhan.filter((d) => !d.error_kind).length; kq.conLai = bai.size - kq.daDoc; kq.tongUsd = lo.tongUsd; kq.dungTran = lo.dungTran; if (lo.tranChung) kq.tranChung = lo.tranChung; kq.loi = lo.loi;
   for (const d of lo.nhan) if (!d.error_kind) nhan.set(khoaNhan(d.post_id, d.text_hash), d);
 
   // Pha quyết: 0 USD. Tin đã xử với cùng chữ thì bỏ qua: thẻ đã duyệt không mọc lại (Focus 1).
@@ -503,7 +506,7 @@ export const SO_CA_TOI_THIEU = 100;
 /** Nhánh số phòng phải tự đạt: gộp với nhánh cũ thì nhánh mới đúng 59% vẫn qua (gap-probe P0). */
 export const SO_CA_TOI_THIEU_NHANH_MOI = 30;
 export type NhanMau = { post_id: string; property_type: string | null };
-export type KetMau = { n: number; ap: number; dung: number; canDuoi: number | null; tiLeAp: number; the: number; usd: number; dat: boolean; thieuChu: number; chuaDoc: number; apMoi: number; dungMoi: number; canDuoiMoi: number | null };
+export type KetMau = { n: number; ap: number; dung: number; canDuoi: number | null; tiLeAp: number; the: number; usd: number; dat: boolean; thieuChu: number; chuaDoc: number; apMoi: number; dungMoi: number; canDuoiMoi: number | null; tranChung?: string };
 
 /** Đọc tệp nhãn dạng [[post_id, {property_type, …}], …] — chỉ giữ khoá bài và loại hình. */
 export function docTepNhan(noiDung: string): NhanMau[] {
@@ -570,6 +573,7 @@ export async function doMau(o: {
     && apMoi >= SO_CA_TOI_THIEU_NHANH_MOI && canDuoiMoi !== null && canDuoiMoi >= o.nguong;
   const kq: KetMau = {
     n: coBai.length, ap, dung, canDuoi, tiLeAp: coBai.length ? ap / coBai.length : 0, the, usd: lo.tongUsd, dat, thieuChu: chon.length - coBai.length, chuaDoc, apMoi, dungMoi, canDuoiMoi,
+    ...(lo.tranChung ? { tranChung: lo.tranChung } : {}),
   };
   if (!o.thu) {
     await c.query(`INSERT INTO ops_audit (actor, action, detail) VALUES ($1, 'doc-toan-bo:mau', $2)`,

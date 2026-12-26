@@ -15,6 +15,7 @@ export const NGUONG = Object.freeze({
   l6KhongUpPhut: 60,
   nhacGio: 6,
   hoiLuotLien: 2,
+  tienTiLe: 0.8, // bằng bao_o của agent/config/tran-chung.json (test so)
 });
 
 /** Khoá điều kiện khi khoá lượt của chính bộ đẩy hỏng (VH1c canh-bao-day-khong-cam AC-2). */
@@ -39,15 +40,16 @@ export function laGioNgayVN(d) {
  * @property {Map<string, Date>} authFail
  * @property {Map<string, {moi: boolean, okSau: boolean}>} jobFail
  * @property {{goi: number, loi: number}|null} aiCalls
+ * @property {{ngayUsd: number, ngayTran: number, thangUsd: number, thangTran: number, dungNgay: string[], dungThang: string[]}|null} [aiSpend]  HT87: tiền model và nhóm đã bị từ chối trong kỳ
  * @property {string[]} vang
  * @property {{loi: string|null}} [khoaLuot]  lỗi mở khoá lượt khác «đã có lượt khác» (mã hệ thống), null khi lấy được khoá
  */
 
 /**
  * Xét bảng điều kiện. `dangMo`: khoá đang mở (trễ hồi cho model-hong, job-fail).
- * @returns {{do: Map<string, {nguon: string|null, tinHieu: string[], reason?: string}>, warn: string[]}}
+ * @returns {{do: Map<string, {nguon: string|null, tinHieu: string[], reason?: string, tien?: {chi: number, tran: number, dung: string[]}}>, warn: string[]}}
  */
-export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null } = {}) {
+export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null, tiLeTien = NGUONG.tienTiLe } = {}) {
   const ra = new Map();
   const warn = [];
   const phut = (d) => (bayGio.getTime() - d.getTime()) / 60000;
@@ -88,6 +90,17 @@ export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null 
     if (mo || giu) ra.set("model-hong", { nguon: null, tinHieu: ["ai_calls"] });
   }
 
+  // tran-tien-… (HT87) — tổng tới 80% trần của kỳ; có lời bị từ chối thì «chạm trần» thay cho 80%, trừ khi việc 80% đang mở. Sang kỳ
+  // mới tổng và danh sách từ chối về 0 nên tự hồi.
+  if (t.aiSpend) {
+    const s = t.aiSpend;
+    for (const [ky, chi, tran, dung] of [["ngay", s.ngayUsd, s.ngayTran, s.dungNgay], ["thang", s.thangUsd, s.thangTran, s.dungThang]]) {
+      const v = { nguon: null, tinHieu: ["ai_spend"], tien: { chi, tran, dung } };
+      if (dung.length) ra.set(`tran-tien-dung-${ky}`, v);
+      if (chi >= tran * tiLeTien - 1e-9 && (!dung.length || dangMo.has(`tran-tien-80-${ky}`))) ra.set(`tran-tien-80-${ky}`, v);
+    }
+  }
+
   // auth-fail-S0x — dòng AUTH FAIL [S0x] trong 26 giờ gần nhất, mỗi mã nguồn một khoá.
   for (const [ma, luc] of t.authFail ?? []) {
     if (luc <= bayGio && phut(luc) < NGUONG.authHoiGio * 60) ra.set(`auth-fail-${ma}`, { nguon: ma, tinHieu: ["AUTH-FAIL"] });
@@ -112,5 +125,6 @@ export function xet(t, bayGio, { jobBat = [], dangMo = new Set(), phaThu = null 
   if (vang.has("alerts") || vang.has("watchdog")) khongXet.add("l5b-db");
   if (vang.has("cloud-sync")) khongXet.add("facts-cu");
   if (vang.has("ai_calls")) khongXet.add("model-hong");
+  if (vang.has("ai_spend")) for (const k of ["80-ngay", "80-thang", "dung-ngay", "dung-thang"]) khongXet.add(`tran-tien-${k}`);
   return { do: ra, warn, khongXet };
 }

@@ -5,6 +5,7 @@ import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, s
 import { createRequire } from "node:module";
 import path from "node:path";
 
+import { docTienTran } from "../../../pipeline/lib/ai-calls.mjs";
 import { KHUON_AUTH_FAIL } from "./dieu-kien.mjs";
 
 export const DUOI_BYTE = 2 * 1024 * 1024;
@@ -79,28 +80,34 @@ export function NGUON_MAC_DINH(goc, home) {
   };
 }
 
-/** Đếm lời gọi model 60′ gần nhất trên bảng ai_calls (chỉ đọc, trần 5 s). `pg` mượn của app/ (bẫy kỹ thuật 6). */
-export async function docAiCallsPg(databaseUrl, goc) {
+/** Chạy `hoi(client)` trên một kết nối chỉ đọc, trần 5 s. `pg` mượn của app/ (bẫy kỹ thuật 6). */
+async function chiDoc(databaseUrl, goc, hoi) {
   const pg = createRequire(path.join(goc, "app/package.json"))("pg");
   const c = new pg.Client({ connectionString: databaseUrl, connectionTimeoutMillis: 5000, statement_timeout: 5000 });
   await c.connect();
   try {
     await c.query("SET default_transaction_read_only = on");
-    const { rows } = await c.query(
-      "SELECT count(*)::int AS goi, (count(*) FILTER (WHERE NOT ok))::int AS loi FROM ai_calls WHERE at > now() - interval '60 minutes'",
-    );
-    return { goi: rows[0].goi, loi: rows[0].loi };
+    return await hoi(c);
   } finally {
     await c.end().catch(() => {});
   }
 }
+/** Đếm lời gọi model 60′ gần nhất trên bảng ai_calls. */
+export const docAiCallsPg = (databaseUrl, goc) => chiDoc(databaseUrl, goc, async (c) => {
+  const { rows } = await c.query(
+    "SELECT count(*)::int AS goi, (count(*) FILTER (WHERE NOT ok))::int AS loi FROM ai_calls WHERE at > now() - interval '60 minutes'",
+  );
+  return { goi: rows[0].goi, loi: rows[0].loi };
+});
+/** HT87: tiền model của ngày và tháng chứa `luc`, trần, và nhóm đã bị từ chối, trên bảng ai_spend. */
+export const docAiSpendPg = (databaseUrl, goc, luc) => chiDoc(databaseUrl, goc, (c) => docTienTran(c, luc));
 
 /**
  * Đọc mọi nguồn → tín hiệu. Dòng có giờ sau `bayGio` bị bỏ (phát lại theo đồng hồ giả).
  * `vachNuoc`: byte đã đọc của từng log job (dòng JOB FAIL không có giờ — «mới» = sau vạch). Lần đầu gặp tệp: đặt vạch ở
  * cuối, không coi quá khứ là mới. Tệp ngắn hơn vạch (xoay/cắt) → vạch về 0.
  */
-export async function docTinHieu(nguon, { bayGio, vachNuoc = {}, docAiCalls, duoiByte = DUOI_BYTE } = {}) {
+export async function docTinHieu(nguon, { bayGio, vachNuoc = {}, docAiCalls, docAiSpend, duoiByte = DUOI_BYTE } = {}) {
   const vang = [];
   const doc = (ten, tep) => {
     if (!tep || !existsSync(tep)) {
@@ -239,5 +246,14 @@ export async function docTinHieu(nguon, { bayGio, vachNuoc = {}, docAiCalls, duo
     }
   }
 
-  return { tinHieu: { heartbeat, l6, coSong, l5b, factsCuoi, authFail, jobFail, aiCalls, vang }, vachNuocMoi };
+  let aiSpend = null;
+  if (docAiSpend) {
+    try {
+      aiSpend = await docAiSpend();
+    } catch {
+      vang.push("ai_spend");
+    }
+  }
+
+  return { tinHieu: { heartbeat, l6, coSong, l5b, factsCuoi, authFail, jobFail, aiCalls, aiSpend, vang }, vachNuocMoi };
 }

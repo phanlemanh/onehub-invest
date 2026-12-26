@@ -23,6 +23,7 @@ import { enrichTextAgent, buildEnrichInput, parseEnrichOutput } from "../src/age
 import { runEnrich, type GiaoDich, type LlmFn } from "../src/enrich/run.js";
 import { dongChuyenThe, dongTongKetLuot, maThoat } from "../src/enrich/tong-ket.js";
 import { runAgent } from "../src/runtime/loop.js";
+import { dungVoiTran, laLoiTran } from "../src/runtime/tran-chung.js";
 import { LoiCauHinhModel, LoiThieuKhoa, khoaThieuAgent, modelCuaAgent, taoTran, tranTuArgv, uocTokenVao, type Tran } from "../src/runtime/model-agent.js";
 
 const DB_URL =
@@ -41,7 +42,7 @@ const taoLlm = (gateway: string, tran: Tran): LlmFn => async (text, ctx) => {
     tran.ghi(r.usage.inputTokens ?? uocTokenVao(vao), r.usage.outputTokens);
     return { result: parseEnrichOutput(r.output), model: r.model, tracePath: r.tracePath, prompt: vao };
   } catch (e) {
-    if (e instanceof LoiCauHinhModel || e instanceof LoiThieuKhoa) throw e;
+    if (e instanceof LoiCauHinhModel || e instanceof LoiThieuKhoa || laLoiTran(e)) throw e;
     tran.ghi(uocTokenVao(vao), 0);
     console.log(`  ✗ LLM: ${e instanceof Error ? e.message.slice(0, 80) : "?"}`);
     return { result: null, model: gateway, tracePath: null, loi: e instanceof Error ? e.name : "Error", prompt: vao };
@@ -106,6 +107,8 @@ async function main() {
 }
 
 main().catch((e) => {
+  const ma = dungVoiTran(e, "enrich-run", 4);
+  if (ma !== null) process.exit(ma);
   if (e instanceof LoiThieuKhoa) {
     console.error(e.message);
     process.exit(5);

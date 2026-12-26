@@ -1,0 +1,15 @@
+commit e3140689b1e87ab66206dc051ee835afa2174042 · chụp lúc 2026-12-24T09:14:08.219Z
+tệp sửa dở: 0
+từ ai_spend: hôm nay 4.13 USD, tháng này 130.69 USD
+⚠ Missing `origin` header from a forwarded Server Actions request.
+E10-step1 1280x900: mã 0 .acceptance-runs/tran-chung-tien-model/anh/E10-step1.png tầng A: đã che 0
+bề rộng: khung 1280, vùng cuộn 1040, nội dung 1040
+⚠ Missing `origin` header from a forwarded Server Actions request.
+E10-step2 390x844: mã 0 .acceptance-runs/tran-chung-tien-model/anh/E10-step2.png tầng A: đã che 0
+bề rộng: khung 390, vùng cuộn 390, nội dung 390
+⚠ Missing `origin` header from a forwarded Server Actions request.
+E10-step4-chi-phi 1920x900: mã 0 .acceptance-runs/tran-chung-tien-model/anh/E10-step4-chi-phi.png tầng A: đã che 0
+bề rộng: khung 1920, vùng cuộn 1680, nội dung 1680
+⚠ Missing `origin` header from a forwarded Server Actions request.
+E10-step3-chieu-do 1920x900: mã 0 .acceptance-runs/tran-chung-tien-model/anh/E10-step3-chieu-do.png tầng A: đã che 0
+bề rộng: khung 1920, vùng cuộn 1680, nội dung 1680
