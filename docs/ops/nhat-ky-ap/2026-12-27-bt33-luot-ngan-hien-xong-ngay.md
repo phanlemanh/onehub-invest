@@ -1,7 +1,7 @@
 # 27/12/2026 — áp BT33 lượt ngắn hiện «Xong» ngay lên máy thu
 
 Hồ sơ `_acceptance/luot-ngan-hien-xong-ngay` (lệnh, số chạy thử, cách lùi: `ap-may-thu.md`). Lời cho phép: chữ ký Cổng Bằng chứng của Mạnh ngày 26/12.
-Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mini 01:54:17–01:55:35. Áp xong, chờ Mạnh quyết câu chữ của mục 5 (xem dưới).
+Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mini 01:54:17–01:55:35. Áp xong; mục 5 chờ kết quả kiểm lại hai lịch (xem dưới).
 
 | Lúc (giờ VN) | Việc | Kết quả |
 |---|---|---|
@@ -28,6 +28,8 @@ Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mi
   `thu-duoi-s06`) là lượt mới vào sổ ở lần nạp này.
 - **Mục 5 chưa đủ chữ.** Hồ sơ đòi «100% hoặc chờ nạp ở mọi mục». `kiem.mjs` trả mã 1 khi nhật ký không có dòng nào để so; ZC36 khai hai lịch ấy vào sổ ngày 24/12 và từ đó chưa lịch nào có lượt. 186 không liên quan. Giám sát
   phán giữ 186, không ghi mục 5 là đạt; câu chữ của hồ sơ do Mạnh quyết.
+- **Mạnh quyết về mục 5** (27/12, ghi lúc 06:53, «Đồng ý» trả lời câu «Bước kiểm sau khi áp BT33: tính là đạt khi hai lịch còn lại kiểm ra 100%?»): mục 5 đạt khi `s08-danh-muc` và `collector` đều kiểm ra 100% ở
+  bảng cuối tệp; tới lúc đó vẫn là chưa đạt. Hồ sơ đã ký giữ nguyên.
 - **Không chạy tay Đồng bộ máy chủ.** Lời cho phép là «sau mục 5», mà mục 5 chưa đủ chữ; lượt theo lịch 02:02 đã cho thấy màn đổi.
 - **Chưa thấy trên dữ liệu thật:** một lượt Đồng bộ máy chủ kết sớm (một hay bốn bước). Lượt 02:02 chạy đủ 11 bước.
 - **Ghi DB máy thu ngoài hồ sơ áp, không giữ khoá (sai luật).** Để chụp ảnh, phiên áp đọc bảng `users` rồi lúc 02:23:27 tạo một tài khoản thử `ops-bt33-chup@local.test` (vai `ops`), đăng nhập một phiên, và xoá trước
