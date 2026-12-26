@@ -41,7 +41,8 @@ Cùng một tên cột mang nghĩa khác nhau ở nhà cao tầng và thấp t�
 <!-- /NGHIA-COT -->
 
 - **Phòng ngủ của S16 chỉ dùng ở nhà cao tầng có mã kiểu nhà nêu số phòng** (`house_style` chứa `BEDROOM` hay `STUDIO`; hàng DA84, chốt 2026-12-26). Ở nhà thấp tầng và gian hàng tầng trệt, nguồn
-  ghi 1 hay bỏ trống theo cả khu: trong 24.992 nhà thấp tầng không căn nào có từ hai phòng ngủ, căn nhỏ nhất đã rộng 169 m² sàn. Số ấy là số giữ chỗ nên ô để trống, và không nguồn nào điền thay. Ví dụ:
+  ghi 1 hay bỏ trống theo cả khu: trong 24.992 nhà thấp tầng của lần thu 18/11 không căn nào có từ hai phòng ngủ, và căn nhỏ nhất mang số 1 đã rộng 169 m² sàn. Số ấy là số giữ chỗ nên ô để trống, và không nguồn nào điền thay: cột `number_of_room` của S08 ở nhà thấp tầng
+  chỉ được đọc để đếm số ô bỏ qua, không ghi vào căn. Ví dụ:
 
 <!-- PHONG-NGU-S16: probe tai-lieu.sh của hồ sơ bo-phong-ngu-giu-cho chạy từng dòng qua luật thật -->
 | Cao hay thấp | Mã kiểu nhà | Nguồn ghi | Phòng ngủ của căn |

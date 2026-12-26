@@ -8,7 +8,7 @@ Lượt này chỉ rút số, không thêm số nào. Bản chiếu lên cloud �
 
 ## 1. Lệnh áp
 
-Sao lưu theo mục 3 trước. Rồi chạy thử, và so khối «PHÒNG NGỦ GIỮ CHỖ» với bảng ở mục 2:
+Sao lưu theo mục 3 trước. Rồi chạy thử, và so khối «PHÒNG NGỦ GIỮ CHỖ» với bảng thứ hai ở mục 2, từng cột một:
 
 ```bash
 node pipeline/scripts/thuoc-tinh-can-s16.mjs
