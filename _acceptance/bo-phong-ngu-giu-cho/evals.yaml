@@ -1,0 +1,95 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# app_ui: long_running 60 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+feature_slug: bo-phong-ngu-giu-cho
+# db.sh: cụm PostGIS dùng một lần từ migration (db-thu.sh --chay-trong). may-thu.sh: bản chép DB máy thu của riêng lượt, xoá khi xong; bản chép cũ hơn
+# lượt áp DA81 nên probe chạy lệnh S16 bản trước vòng để dựng lại hiện trạng rồi mới đo. Mọi probe bỏ khoá cloud khỏi môi trường.
+# Không eval nào chạm DB dùng chung hay in mã căn, tên nguồn thật.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/luat.sh
+    paths: [pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16.test.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/luat*]
+    expected: "Bảng viết tay mọi mã kiểu nhà của ba lần thu × cao, thấp tầng, không rõ × phòng ngủ trống, 0, 1, 2, 3: chỉ nhà cao tầng có mã chứa BEDROOM hay STUDIO và số từ 1 trở lên mới ra phòng ngủ; mọi ô khác không có, và ô nào nguồn có số thì mang lý do giu-cho. Bảy trường còn lại so từng dòng với bản luật lấy từ commit gốc của nhánh: trùng hết. Chiều đỏ: bản sao luật bỏ điều kiện kiểu nhà thì dòng SHOP cao tầng đỏ; bỏ điều kiện cao tầng thì dòng thấp tầng mang mã TWO_BEDROOMS đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/lib/muc-ghi-thuoc-tinh.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*, _acceptance/bo-phong-ngu-giu-cho/probes/dem-doc-lap.sql, _acceptance/bo-phong-ngu-giu-cho/ap.md]
+    expected: "Trên bản chép: chạy dem-doc-lap.sql (không gọi mã của lệnh), rồi chạy thử, --ghi có khai số, --ghi lần hai. Số dòng rút theo dự án và nhóm bằng số của SQL và lớn hơn 0, in cạnh số của ap.md; sau ghi còn 0 dòng phòng ngủ S16 sống ở hai nhóm; băm mọi dòng sống khác (phòng ngủ căn hộ, bảy trường kia, nguồn khác) trùng trước khi ghi; lần hai rút 0, thêm 0. Chiều đỏ: bản sao lệnh bỏ bước rút riêng thì số dòng còn sống lớn hơn 0 và probe thoát 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/db.sh DA84-AC-3
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu-cho.itest.mjs]
+    expected: "DB cấy hai lần thu. Nhà thấp tầng có dòng phòng ngủ cùng giờ lần thu mới nhất, và một căn có dòng cũ hơn: cả hai bị rút, lần thu sau ghi 1 nữa vẫn trống. Căn đổi mã SHOP thành TWO_BEDROOMS ở lần thu sau thì có 2. Căn chỉ có ở lần thu cũ cũng bị rút. Căn hộ đổi 1 thành 2 thì ra 2. Căn có số phòng do người ghi (hitl) thì số ấy còn nguyên. Chiều đỏ: bản sao lệnh chỉ rút dòng cũ hơn lần thu mới nhất thì căn cùng giờ còn sống, ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/db.sh DA84-AC-4
+    paths: [pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs, pipeline/lib/thuoc-tinh-can-chuan.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu-cho.itest.mjs]
+    expected: "DB cấy 40 căn hộ khớp phòng ngủ S16 và S08, 40 nhà thấp tầng mà S16 ghi 1, S08 ghi 4, và 40 gian hàng mà S08 ghi 1. Lệnh bù không ghi phòng ngủ cho nhà thấp tầng và gian hàng, đếm chúng ở dòng giữ riêng; căn hộ S16 để trống có S08 ghi 2 thì vẫn được bù 2; ô đã bù ở căn hộ không bị rút. Chiều đỏ: bản sao lệnh không biết lý do giu-cho thì gian hàng được bù 1 từ S08, ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, db/migrations/175_ban_chieu_tinh_san.sql, db/migrations/181_ban_chieu_bo_so_bu.sql, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*]
+    expected: "Cùng lượt với E2, sau lam_tuoi_ban_chieu(): số căn hai nhóm có phòng ngủ ở registry_units về 0 (trừ căn có số do người ghi, in riêng); băm tập toà, tập khoá căn, diện tích, WC, loại nhà của registry_units trùng trước; phòng ngủ của căn hộ trùng trước. Chiều đỏ: đo trước khi rút thì số ấy lớn hơn 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/api.sh
+    paths: [data-api/src/routes/properties.ts, pipeline/scripts/thuoc-tinh-can-s16.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/api*]
+    expected: "Gọi route thật của data-api trên DB cấy, trước và sau khi rút: nhà thấp tầng và gian hàng bedroomsTotal từ 1 thành null, căn hộ hai phòng vẫn 2, các trường khác của ba căn không đổi, mã trả 200. Chiều đỏ: chạy bước so sau mà không rút thì đỏ ở nhà thấp tầng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/db.sh DA84-AC-6
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, pipeline/lib/thuoc-tinh-can-s16.mjs, pipeline/tests/thuoc-tinh-can-s16-giu-cho.itest.mjs]
+    expected: "DB cấy có 130 dòng phải rút. Chạy thử và --ghi in cùng số ô để trống và số dòng rút theo dự án; băm field_assertions không đổi sau chạy thử; --ghi không khai số thì thoát 3, không dòng nào đổi; khai lệch quá mức cũng thoát 3; khai đúng thì ghi. Đầu ra không chứa mã căn, tên lần thu, tên nguồn thật đã cấy. Chiều đỏ: bản sao lệnh in mã căn thì ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
+    paths: [pipeline/scripts/thuoc-tinh-can-s16.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*, _acceptance/bo-phong-ngu-giu-cho/ap.md]
+    expected: "Cùng lượt với E2: rút nguyên câu lùi từ ap.md, thay run_id của lượt vừa ghi và chạy trong giao dịch của ap.md: tập (căn, trường, giá trị, giờ thu, lớp, phương pháp) của dòng sống trùng trước khi ghi; chạy lại lệnh ra đúng số dòng rút của lượt đầu. Chiều đỏ: câu lùi với run_id khác chèn 0 dòng thì phép so đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu.sh ap
+    paths: [_acceptance/bo-phong-ngu-giu-cho/ap.md, pipeline/scripts/thuoc-tinh-can-s16.mjs]
+    expected: "ap.md đủ năm mục không trống: lệnh áp, số chạy thử, sao lưu trước, cách lùi, kiểm sau; lệnh áp có --ghi --db-that và --du-kien-mat bằng số ở mục chạy thử; câu lùi lọc theo run_id; không nêu tên nguồn thật, tên lần thu. Chiều đỏ: xoá mục cách lùi trong bản tạm thì thoát 1 nêu tên mục."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu.sh quy-uoc
+    paths: [docs/architecture/quy-uoc-thuoc-tinh-can.md, pipeline/lib/thuoc-tinh-can-s16.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu*]
+    expected: "Quy ước có câu nêu phòng ngủ S16 chỉ dùng ở nhà cao tầng có mã kiểu nhà nêu số phòng, và bảng ví dụ trong đó chạy qua luật thật ra đúng cột kết quả. Chiều đỏ: sửa một ô kết quả của bảng trong bản tạm thì thoát 1 nêu dòng ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
