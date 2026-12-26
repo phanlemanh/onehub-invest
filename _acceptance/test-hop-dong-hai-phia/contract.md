@@ -5,7 +5,7 @@ slug: test-hop-dong-hai-phia
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-25
 lo_trinh_ma: BT4

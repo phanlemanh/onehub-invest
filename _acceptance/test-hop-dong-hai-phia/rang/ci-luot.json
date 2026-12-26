@@ -1,7 +1,27 @@
 {
   "_ghi_chu": "Bốn lượt CI thật trên nhánh ci-probe/**, đẩy lên rồi xoá. luot: mã lượt ci-test; main: đầu main lúc đẩy; ten: chữ nhật ký đỏ phải nêu.",
-  "sach": null,
-  "bo_ghi_hong": null,
-  "khuon_cu_bi_sua": null,
-  "bo_nap_hong": null
+  "sach": {
+    "luot": 51917312426
+  },
+  "bo_ghi_hong": {
+    "luot": 51917312074,
+    "ten": [
+      "bên thu · S08 danh mục",
+      "state"
+    ]
+  },
+  "khuon_cu_bi_sua": {
+    "luot": 51917314104,
+    "ten": [
+      "s10-bang-hang@4/project_tree/meta.from"
+    ],
+    "main": "298b7c6066dfccb15d3b00c6b573ce0f2678e351"
+  },
+  "bo_nap_hong": {
+    "luot": 51917311812,
+    "ten": [
+      "s09-danh-ba@16",
+      "chưa hỗ trợ"
+    ]
+  }
 }
