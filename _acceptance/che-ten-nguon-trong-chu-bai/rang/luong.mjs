@@ -129,7 +129,7 @@ function mo(l, goc, { anh = {}, luu = false } = {}) {
         g.buoc[b.ten] = await v.innerText();
         if (b.oNhap) g.buoc[b.ten] += "\\n" + (await v.evaluate((e) => [...e.querySelectorAll("input[id^=nhan-]")].map((i) => i.id.slice(5) + "=" + i.value).join("\\n")));
         if (anh[b.ten]) {
-          await v.scrollIntoViewIfNeeded();
+          await (b.nhin ? page.locator(b.nhin).last() : v).scrollIntoViewIfNeeded();
           await page.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (/@local\\.test/.test(w.currentNode.data)) w.currentNode.data = "tài khoản thử"; });
           await page.screenshot({ path: anh[b.ten] });
         }

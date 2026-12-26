@@ -377,7 +377,8 @@ test("HT95-AC-6 tên nhóm ở trang Thu thập hiện mã sau khi ghép; số q
   writeFileSync(path.join(NHA, ".openclaw/bin/openclaw"), `#!/bin/sh\ncase "$*" in *"--account thu-1"*) echo '│ group:1 │ ${A} │'; echo '│ group:2 │ ${K1} │';; *"--account thu-2"*) echo '│ group:3 │ ${K2} │';; esac\n`, { mode: 0o755 })
   for (const tk of ["default", "thu-1", "thu-2"]) await za.listZaloGroupDirectory(tk, true)
 
-  const KY = [["Chợ S90", 0, 5, 5, "thu-2"], ["Hội S90 Bảy", 3, 4, 4, "thu-1"], ["Hội S91 Kép", 1, 1, 1, "thu-2"], ["Hội S91 Kép", 2, 2, 2, "thu-1"]]
+  // Nhóm chỉ có trong nhật ký xưa nay không được gán tài khoản (tài khoản lấy từ danh bạ, trước bước ghép nhật ký): vòng này giữ nguyên.
+  const KY = [["Chợ S90", 0, 5, 5, null], ["Hội S90 Bảy", 3, 4, 4, "thu-1"], ["Hội S91 Kép", 1, 1, 1, "thu-2"], ["Hội S91 Kép", 2, 2, 2, "thu-1"]]
   const cua = (["thu", "kepA"] as const).map(ma)
   const kiem = async (url: string) => {
     const rows = await ((await import(url)) as Cq).getZaloGroups()
