@@ -18,7 +18,7 @@ const YAML = (await import(pathToFileURL(createRequire(path.join(GOC, "pipeline/
 const TSX = pathToFileURL(createRequire(path.join(GOC, "app/package.json")).resolve("tsx")).href;
 
 const DUONG = ["AGENTS.md", "CONTEXT.md", "docs/ROADMAP.md", "agent/src", "app/src", "app/package.json", "app/tsconfig.json",
-  "data-api/src", "data-api/package.json", "data-api/tsconfig.json", "pipeline", "scripts", "db"];
+  "data-api/src", "data-api/test", "data-api/package.json", "data-api/tsconfig.json", "pipeline", "scripts", "db"];
 const SINH = ["pipeline/lib/vocab.generated.mjs", "agent/src/vocab.generated.ts", "app/src/lib/vocab.generated.ts", "data-api/src/contract/vocab.generated.ts"];
 
 const tam = [];

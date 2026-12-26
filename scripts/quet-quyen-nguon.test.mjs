@@ -50,6 +50,21 @@ test("BT11-AC-8 bốn dạng ghi cứng, ở lối ra và ở tệp nạp: đỏ
   assert.equal(n, 8);
 });
 
+test("BT11-AC-8 viết tay lại danh sách nguồn ẩn vào chính tệp lối ra của cổng, API: đỏ đúng tệp ấy", () => {
+  const RA = {
+    "app/src/lib/offers-public.ts": ['sourcesAllowed("listings", "portal")', '["S03", "S05", "S06"]'],
+    "data-api/src/routes/listings.ts": ["taoListingsRoute(SOURCE_RIGHTS)", 'taoListingsRoute(["S02", "S08"])'],
+  };
+  for (const [p, [a, b]] of Object.entries(RA)) {
+    const chu = readFileSync(path.join(GOC, p), "utf8");
+    assert.equal(chu.split(a).length, 2, `${p}: không còn chỗ đọc sổ để cấy`);
+    const sau = CHO.filter((c) => c.path !== p).concat(quetChu(p, chu.replace(a, () => b)));
+    assert.deepEqual(doiChieu(sau, MIEN).la.map((c) => c.path), [p]);
+    // Thêm một danh sách mà không đụng chỗ đọc sổ cũng đỏ.
+    assert.deepEqual(doiChieu([...CHO.filter((c) => c.path !== p), ...quetChu(p, `${chu}\nconst x = ["S02", "S08"];\n`)], MIEN).la.map((c) => c.path), [p]);
+  }
+});
+
 test("BT11-AC-8 chọn đúng một nguồn: đỏ ở lối ra, bỏ qua ở tệp nạp; kiểm khuôn mã và chú thích không tính", () => {
   const mot = 'if (o.source === "S03") f();';
   assert.equal(quetChu(LOI_RA, mot).length, 1);

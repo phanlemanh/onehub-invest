@@ -4,10 +4,10 @@ import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import YAML from "yaml";
 import { capCongKhai, docQuyen, DUONG_DOC, DUONG_SUY, GIA_TRI, kiemCanCu, kiemDuongDoc, LOAI, MA_BAT_BUOC } from "../lib/quyen-nguon.mjs";
 import { SOURCE_RIGHTS, sourcesAllowed } from "../lib/vocab.generated.mjs";
@@ -293,4 +293,37 @@ test("BT11-AC-1 kho tạm không có AGENTS.md: nói rõ không tra căn cứ, k
   assert.match(r.stdout, /không tra căn cứ quyền nguồn/);
   assert.ok(existsSync(join(GOC, "AGENTS.md")), "kho thật phải có AGENTS.md");
   assert.equal(GIA_TRI.length, 4);
+});
+
+test("BT11-AC-8 lệnh đo tin S03 lấy nguồn được hiện từ sổ: đổi quyền thì đổi theo, ghi cứng thì đỏ, danh sách rỗng thì dừng", () => {
+  const TEP = "pipeline/scripts/do-s03-len-cong.mjs";
+  /** Bản sao đủ để chạy bộ đọc luật hiện tin của cổng; không nối DB. Trả danh sách nguồn, dòng điều kiện nguồn, lời ném khi rỗng. */
+  const doc1 = (sua, suaTep = (s) => s) => {
+    const d = kho(sua);
+    cpSync(join(GOC, "pipeline"), join(d, "pipeline"), { recursive: true, filter: (f) => !/[/\\](node_modules|mappings\.yaml)$/.test(f) });
+    cpSync(join(GOC, "db/migrations"), join(d, "db/migrations"), { recursive: true });
+    symlinkSync(join(GOC, "pipeline", "node_modules"), join(d, "pipeline", "node_modules"));
+    for (const p of ["app/src/lib/offers-public.ts", "app/src/lib/offers-filters.ts"]) cpSync(join(GOC, p), join(d, p));
+    const w = chay(d, "--write");
+    assert.equal(w.status, 0, w.stderr);
+    writeFileSync(join(d, TEP), suaTep(readFileSync(join(d, TEP), "utf8")));
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", `const m = await import(${JSON.stringify(pathToFileURL(join(d, TEP)).href)});
+      let nem = ""; try { m.nguonHien([]); } catch (e) { nem = e.message; }
+      console.log("KQ " + JSON.stringify([m.nguonHien(), m.dieuKienVisible().filter((x) => x.includes("source")), nem]));`],
+    { cwd: join(d, "pipeline"), encoding: "utf8", env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/bt11" } });
+    const dong = r.stdout.split("\n").find((l) => l.startsWith("KQ "));
+    assert.ok(dong, r.stderr.slice(-800));
+    return JSON.parse(dong.slice(3));
+  };
+  const dung = (ds) => { const q = ds.map((s) => `'${s}'`).join(", "); return [q, [`o.source = ANY(ARRAY[${q}]::text[])`], "SL1: không nguồn nào được hiện tin ở cổng"]; };
+  const goc = sourcesAllowed("listings", "portal");
+  assert.ok(goc.includes("S06") && !goc.includes("S02") && !goc.includes("S08"));
+  assert.deepEqual(doc1(), dung(goc));
+  const tat = (so) => { muc(so, "S06").listings = ["calibration"]; delete muc(so, "S06").basis.listings; };
+  assert.deepEqual(doc1(tat), dung(goc.filter((s) => s !== "S06")));
+  // Chiều đỏ: ghi cứng danh sách hiện nay thì tắt S06 mà lệnh vẫn đếm S06.
+  const A = 'nguonHien(ds = sourcesAllowed("listings", "portal"))';
+  const cung = doc1(tat, (s) => { assert.equal(s.split(A).length, 2); return s.replace(A, `nguonHien(ds = ${JSON.stringify(goc)})`); });
+  assert.deepEqual(cung, dung(goc));
+  assert.notDeepEqual(cung, dung(goc.filter((s) => s !== "S06")));
 });

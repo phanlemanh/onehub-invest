@@ -13,13 +13,14 @@ case "${1:-}" in
   chua-loc) ca 5 node --test --test-reporter=spec --test-name-pattern='^BT11-AC-9 ' pipeline/scripts/quyen-nguon.test.mjs ;;
   that) exec bash db/db-thu.sh oneinvest_suite_bt11_that --chay node $H/that.mjs ;;
   soat-ten) exec bash db/db-thu.sh oneinvest_suite_bt11_ten --chay node $H/soat-ten.mjs ;;
-  quet) ca 7 node --test --test-reporter=spec --test-name-pattern='^BT11-AC-8 ' scripts/quet-quyen-nguon.test.mjs ;;
+  quet) ca 9 node --test --test-reporter=spec --test-name-pattern='^BT11-AC-8 ' scripts/quet-quyen-nguon.test.mjs pipeline/scripts/quyen-nguon.test.mjs ;;
   cong) trong cong node $H/cong.mjs ;;
   api) trong api node $H/api.mjs ;;
+  pha-api) trong phaapi node $H/pha-api.mjs ;;
   anh) trong anh node $H/anh.mjs ;;
   chua-khai) trong chuakhai node $H/chua-khai.mjs ;;
   thu-thap) node $H/thu-thap.mjs
     ca 1 bash db/db-thu.sh oneinvest_suite_bt11_thuthap --chay-trong bash -c 'cd app && node --import tsx --test --test-reporter=spec tests/collections-khong-so-s02.test.tsx' ;;
   trang) ca 6 bash db/db-thu.sh oneinvest_suite_bt11_trang --chay-trong bash -c 'cd app && node --import tsx --test --test-reporter=spec --test-name-pattern="^BT11-AC-7 " tests/quyen-nguon.test.tsx' ;;
-  *) echo "dùng: chay.sh so|chua-loc|cong|api|chua-khai|thu-thap|trang|quet|anh|that|soat-ten" >&2; exit 2 ;;
+  *) echo "dùng: chay.sh so|chua-loc|cong|api|pha-api|chua-khai|thu-thap|trang|quet|anh|that|soat-ten" >&2; exit 2 ;;
 esac

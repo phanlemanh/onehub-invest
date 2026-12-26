@@ -89,8 +89,8 @@ evals:
     criterion: AC-8
     executor: script
     cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh quet
-    paths: [scripts/quet-quyen-nguon.mjs, scripts/quet-quyen-nguon.test.mjs, app/src/**, data-api/src/**, pipeline/*.mjs, pipeline/lib/**, pipeline/sql/**, db/migrations/**, agent/src/**, .github/workflows/ci-test.yml]
-    expected: "exit 0. In ba số: chỗ khai quyền ngoài sổ = 0; chỗ của BT11b = đúng danh sách ghim (view 164, 173, 181; sync-cloud; s16-soat); chỗ có mã nguồn vì lý do khác, mỗi chỗ có lý do. Đối chứng dương: chạy bộ quét trên mã trước vòng phải nêu đủ các chỗ Q1–Q8 của thiết kế §4. Chiều đỏ: cấy lần lượt bốn dạng ghi cứng (so khác một mã, ALL với danh sách, danh sách JS hai mã, IN trong SQL) vào bản sao → đỏ, nêu tệp:dòng. Miễn không lý do hoặc miễn không còn khớp → đỏ. Test có trong CI."
+    paths: [scripts/quet-quyen-nguon.mjs, scripts/quet-quyen-nguon.test.mjs, pipeline/scripts/quyen-nguon.test.mjs, pipeline/scripts/do-s03-len-cong.mjs, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh, app/src/**, data-api/src/**, pipeline/*.mjs, pipeline/lib/**, pipeline/sql/**, db/migrations/**, agent/src/**, .github/workflows/ci-test.yml]
+    expected: "exit 0. In ba số: chỗ khai quyền ngoài sổ = 0; chỗ của BT11b = đúng danh sách ghim (view 164, 173, 181; sync-cloud; s16-soat); chỗ có mã nguồn vì lý do khác, mỗi chỗ có lý do. Đối chứng dương: chạy bộ quét trên mã trước vòng phải nêu đủ các chỗ Q1–Q8 của thiết kế §4. Chiều đỏ: cấy lần lượt bốn dạng ghi cứng (so khác một mã, ALL với danh sách, danh sách JS hai mã, IN trong SQL) vào bản sao → đỏ, nêu tệp:dòng. Miễn không lý do hoặc miễn không còn khớp → đỏ. Viết tay lại danh sách vào chính tệp lối ra của cổng và của API → đỏ đúng tệp. Lệnh đo tin S03 lấy nguồn từ sổ: tắt S06 thì lệnh bỏ S06, ghi cứng danh sách thì ca đỏ, danh sách rỗng thì dừng có tên. Test có trong CI."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-9
@@ -122,4 +122,14 @@ evals:
     chay_rieng: true
     paths: [app/src/components/ops/collections/**, app/src/lib/source-rights.ts, app/src/lib/vocab.generated.ts, app/tests/collections-khong-so-s02.test.tsx, app/tests/quyen-nguon.test.tsx, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
     expected: "exit 0. Dựng trang Thu thập trên cùng dữ liệu cấy ở mã trước và sau vòng, hai cảnh máy thu và máy chủ: chữ hiện giống hệt nhau; số S02 cấy (777) vắng ở cả bốn chỗ Q7 và ở dữ liệu gửi xuống trình duyệt, số S06 cấy (555) có mặt. Bản sao đổi S06.listings thành calibration: 555 biến mất ở đúng các chỗ ấy. Test sẵn có collections-khong-so-s02 vẫn xanh, số ca > 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E14
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh pha-api
+    chay_rieng: true
+    long_running: 20
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/src/contract/vocab.generated.ts, data-api/test/nguon-an-dong.test.ts, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0; «E14 đủ 4 ô». Mã gốc xanh. Bỏ chốt đóng của route → ca PB10-AC-2 đỏ ở đủ mười hai kiểu sổ hỏng. Bộ kiểm nhận sổ hỏng → ca PB10-AC-1 đỏ ở đủ mười hai kiểu. Bỏ điều kiện nguồn → ca PB10-AC-4 đỏ đúng bốn chỗ: S02 và S08 ở đường không lọc loại, S02 ở bán, S08 ở thuê dài hạn. Phá trên bản sao, không đụng cây làm việc."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
