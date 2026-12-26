@@ -58,7 +58,7 @@ Gõ tay: `moi-dem.mjs --thu` in các dòng sẽ ghi mà không ghi; `--ghi-lai` 
 
 ```
 { "version": 1, "day": "2026-12-27", "measured_at": "<ISO>", "cells": { "shape": Ô, "freshness": Ô, "completeness": Ô, "pacing": Ô },
-  "volume": { "day": "2026-12-26", "channels": [ { "channel": "scan" | "tail" | "seller", "runs", "items", "snapshots" } ] } }
+  "volume": { "day": "2026-12-26", "channels": [ { "channel": "scan" | "tail" | "seller", "runs", "items", "snapshots", "unreadable" } ] } }
 Ô = { "verdict", "measures": [Đo], "reasons": [chữ], "note": chữ }
 Đo = { "measure", "key", "value", "limit", "bound": "min" | "max", "unit": "count" | "percent" | "hours" | "minutes", "verdict",
        "as_of", "numerator", "denominator" }
@@ -79,7 +79,8 @@ Gõ tay: `moi-dem.mjs --thu` in các dòng sẽ ghi mà không ghi; `--ghi-lai` 
   thì `limit` giữ số, `verdict` vẫn «chưa khai».
 - Kết luận của ô bằng kết luận gộp của các phần theo luật `gopKetLuan` sẵn có.
 - `volume` là số thu của ngày trọn gần nhất, không có kết luận: các thước đều gộp nhiều ngày nên một ngày tụt số bị che. S06 có ba kênh, mọi nguồn khác
-  chỉ `scan`. Ngày không có bản nào là 0; có bản mà không đọc được tệp mô tả thì `items` là null.
+  chỉ `scan`. Ngày không có bản nào là 0. `items` là tổng của các bản đọc được, `unreadable` là số bản không đọc được tệp mô tả;
+  `items` chỉ null khi có bản mà không bản nào đọc được. Một bản ngắt giữa chừng không xoá số của cả ngày.
 - `as_of` là giờ của lượt thu mà thước nói tới; thước theo cửa sổ thì null. `numerator`, `denominator` là null khi không phải tỉ lệ.
 - FX xác nhận khuôn này 26/12 cho BT34. Tách số theo lịch thu ở S01 và S09 không làm; BT34 ghi thành giới hạn.
 - Tên khoá và mã kết luận lấy đúng JSON của BT21. Không thêm cột, không migration, không khái niệm RESO mới.
