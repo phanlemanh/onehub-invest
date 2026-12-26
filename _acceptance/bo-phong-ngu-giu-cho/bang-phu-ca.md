@@ -20,7 +20,7 @@ Nhà thấp tầng theo dự án gần như một giá trị cho cả dự án: 
 | Trường | Nhà thấp tầng | Gian hàng tầng trệt | Kết luận |
 |---|---|---|---|
 | Phòng tắm | trống ở cả 24.992 căn | trống ở cả 1.724 căn | chưa từng ghi, không phải sửa |
-| Hướng | đủ tám hướng và ô hai hướng; 7.613 căn trống; không khu nào từ 20 căn trở lên chỉ có một hướng | hướng ban công | số thật |
+| Hướng | đủ tám hướng và ô hai hướng; 7.613 căn trống; 57 khu có từ 20 căn khai hướng, không khu nào chỉ một hướng | hướng ban công | số thật |
 | Số tầng của căn nhà | trống ở mọi căn | trống | không đọc |
 | Diện tích sàn, đất | thay đổi theo căn | thay đổi theo căn | số thật |
 
