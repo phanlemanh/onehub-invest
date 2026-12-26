@@ -2,10 +2,7 @@
 
 Áp trong **một buổi, hai chặng**: chặng một bật gom hai tầng, kiểm đúng mới sang chặng hai bật đổi giá. Áp sau khi PR gộp, từ `main` ở checkout chính.
 
-**ĐÃ ÁP 26/12, 22:08–22:29 giờ VN, cả hai chặng, kiểm XANH.** Số thật cạnh số mong đợi: `docs/ops/nhat-ky-ap/2026-12-26-gt17-bat-doi-gia-cung-can.md`.
-Hai công tắc đang BẬT; mục 2 và 3 còn dùng để lùi. Lời cho phiên áp chạy `docker exec` và ghi DB `oneinvest` trên Mac mini chỉ có giá trị tối 26/12.
-
-**Trạng thái hồ sơ trước buổi áp: số ở mục 5 đo lại lúc 03:14–03:42 ngày 26/12 trên bản chép chụp 02:52 cùng ngày; dùng được cho buổi áp bắt đầu trước 02:52 ngày 27/12. Quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
+**Trạng thái hồ sơ: số ở mục 5 đo lại lúc 03:14–03:42 ngày 26/12 trên bản chép chụp 02:52 cùng ngày; dùng được cho buổi áp bắt đầu trước 02:52 ngày 27/12. Quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
 
 **Buổi áp 25/12 đã chạy chặng một rồi lùi:** Căn giá tốt ra 733, lệch +2,02% so với mong đợi, quá ngưỡng 2%. Nguyên nhân đã tìm ra và không phải lỗi (mục 5, «Vì sao 25/12 vượt ngưỡng»).
 Sau khi lùi, hai công tắc tắt, bốn cột của 176 còn nguyên.
