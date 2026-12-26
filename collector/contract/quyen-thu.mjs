@@ -56,7 +56,7 @@ export function docQuyen(noiDung, { nguon, donVi, now = Date.now() } = {}) {
   const quyenHong = () => ({ code: 2, run: false, ly_do: "quyen-hong", tuoi_giay: -1 });
   if (!m.nguon || typeof m.nguon !== "object" || Array.isArray(m.nguon)) return quyenHong();
   const n = m.nguon[nguon ?? ""];
-  if (n !== undefined && (typeof n !== "object" || Array.isArray(n))) return quyenHong();
+  if (n !== undefined && (n === null || typeof n !== "object" || Array.isArray(n))) return quyenHong();
   if (!n || typeof n !== "object") return { code: 3, run: false, ly_do: "nguon-khong-co", tuoi_giay };
   if (typeof n.chay !== "boolean") return quyenHong();
   if (n.don_vi !== undefined && !Array.isArray(n.don_vi)) return quyenHong();

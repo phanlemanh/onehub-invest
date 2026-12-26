@@ -227,6 +227,7 @@ test("QT-16 tệp sai khuôn từng dòng (mục 1) → mã 2 quyen-hong, hỏi 
     ["nguon không phải đối tượng (chuỗi)", ["S01"], (q) => { q.nguon = "S01"; }],
     ["nguon là mảng", ["S01"], (q) => { q.nguon = []; }],
     ["nguồn có mặt không phải đối tượng", ["S01"], (q) => { q.nguon.S01 = "chay"; }],
+    ["nguồn có mặt là null", ["S01"], (q) => { q.nguon.S01 = null; }],
     ["chay không phải boolean (chuỗi)", ["S01"], (q) => { q.nguon.S01.chay = "true"; }],
     ["chay vắng", ["S01"], (q) => { delete q.nguon.S01.chay; }],
     ["don_vi không phải mảng", ["S05", "--don-vi", "nhom-mau-1"], (q) => { q.nguon.S05.don_vi = "nhóm"; }],
