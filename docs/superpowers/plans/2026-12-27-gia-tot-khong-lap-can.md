@@ -1,6 +1,6 @@
 # GT19 căn giá tốt không lặp căn: kế hoạch thi công
 
-> **BẢN NHÁP, soạn trước khi có duyệt.** Chưa viết mã. Cổng Phạm vi chưa ký thì ba lựa chọn Hỏi-1, Hỏi-2, Hỏi-3 dưới đây mới là khuyến nghị; Mạnh chọn khác thì sửa bản này trước khi trình Cổng 1.5.
+> Mạnh duyệt Cổng Phạm vi 27/12, nhận cả ba khuyến nghị: mức chữ 0,8 · Ops trước, Invest là hàng sau · chuẩn bị cả cột trên Supabase. Chờ Cổng 1.5 (duyệt kế hoạch này) mới viết mã.
 >
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -24,7 +24,7 @@ nhà đã nối, rồi mã nhóm, rồi mã tin. Sheet có thêm mục liệt k�
 
 ## Global Constraints
 
-- Migration số **189**, giám sát cấp 26/12: `db/migrations/189_ma_nhom_cung_can.sql`, tệp lùi `db/migrations/lui/lui-189.sql`. Chỉ viết sau khi Mạnh duyệt Cổng Phạm vi và Cổng 1.5.
+- Migration số **189**, giám sát cấp 26/12: `db/migrations/189_ma_nhom_cung_can.sql`, tệp lùi `db/migrations/lui/lui-189.sql`. Chỉ viết sau khi Mạnh duyệt Cổng 1.5.
 - Không áp lên DB máy thu và không chạm cloud trong vòng này. Cột trên cloud chỉ là tệp chuẩn bị, chạy khi có lời riêng.
 - Ngưỡng, chép từ hợp đồng: giá lệch ≤5%, diện tích ≤3%, chữ giống ≥0,8. Hằng số sống ở một chỗ, `NGUONG` của `nhom-cung-can.mjs`.
 - Không sửa: `pipeline/sync-cloud.mjs`, `pipeline/lib/dvhc.mjs`, `pipeline/lib/so-bam-cloud.mjs`, `pipeline/transform-zalo.mjs`, `pipeline/sql/42*.sql`, `app/src/lib/offers-public.ts`, hai công tắc gom tin. Chỉ gọi lại hàm có sẵn.
