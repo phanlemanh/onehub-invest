@@ -178,7 +178,7 @@ async function chayThu(d, laKhoiThu) {
   // TMPDIR riêng: bộ thu S10, S16 đặt tên tệp tạm theo mili giây, bốn bản chép chạy cùng lúc có thể ghi chung một tệp.
   const nha = join(d, "nha"), tmp = join(d, "tmp");
   for (const x of [nha, tmp]) mkdirSync(x, { recursive: true });
-  const env = { ...process.env, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong_noi", HOME: nha, TMPDIR: tmp };
+  const env = { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/khong_noi", HOME: nha, TMPDIR: tmp };
   if (laKhoiThu) {
     const t = await chay(join(d, "collector/node_modules/.bin/tsc"), [], { cwd: join(d, "collector") });
     if (t.ma !== 0) return { ma: -1, chu: t.chu };

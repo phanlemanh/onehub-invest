@@ -131,7 +131,7 @@ async function ghiMot(d, b) {
   const ra = tam("bt4-ra-"), so = join(ra, "ghi.jsonl"), nha = join(ra, "nha"), tmp = join(ra, "tmp");
   for (const d of [nha, tmp]) mkdirSync(d);
   // TMPDIR riêng: bộ thu S10, S16 đặt tên tệp tạm theo mili giây, hai lượt khởi cùng lúc sẽ ghi chung một tệp.
-  const env = { ...process.env, BT4_GHI: so, HOME: nha, TMPDIR: tmp, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong_noi", NODE_OPTIONS: `--import ${pathToFileURL(MOC_NEN).href}` };
+  const env = { ...process.env, BT4_GHI: so, HOME: nha, TMPDIR: tmp, DATABASE_URL: "postgres://127.0.0.1:1/khong_noi", NODE_OPTIONS: `--import ${pathToFileURL(MOC_NEN).href}` };
   const r = b.thuMuc === "pipeline" ? await chay(process.execPath, [laiS06, d, b.nhan, join(ra, "ban")], { cwd: join(d, "pipeline"), env })
     : await chay(process.execPath, ["--test", "--test-concurrency=1", `--test-name-pattern=^bên thu · ${b.nhan}$`, ...TEST_THU.map((t) => `dist/test/${t.split("/").pop().replace(".ts", ".js")}`)], { cwd: join(d, "collector"), env });
   return { r, khoi: existsSync(so) ? readFileSync(so, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [] };

@@ -6,7 +6,7 @@ NK=$(mktemp -t bt4-ben-thu)
 NHA=$(mktemp -d -t bt4-nha)
 trap 'rm -rf "$NK" "$NHA"' EXIT
 # Test bên thu không cần DB hay phiên: cổng đóng và thư mục nhà trống, để một ca lỡ gọi thì đỏ chứ không chạm DB máy thu.
-thuan() { env DATABASE_URL=postgres://khong:khong@127.0.0.1:1/khong_noi HOME="$NHA" node --test "$@"; }
+thuan() { env DATABASE_URL=postgres://127.0.0.1:1/khong_noi HOME="$NHA" node --test "$@"; }
 shopt -s nullglob
 s06=(pipeline/tests/hop-dong-thu-ghi-s06*.test.mjs)
 thu=(collector/src/test/hop-dong-*.test.ts)
