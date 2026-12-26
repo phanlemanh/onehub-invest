@@ -5,9 +5,9 @@ slug: bo-lich-s16-khoi-canh-bao
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-bo-lich-s16-khoi-canh-bao-design.md
 lo_trinh_ma: HT93
 ---
