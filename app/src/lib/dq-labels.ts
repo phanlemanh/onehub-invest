@@ -44,6 +44,7 @@ const TEN_KIEM: Record<string, string> = {
   "the-duyet:do-day": "Thẻ ghép căn: độ đầy trường",
   // pipeline/do-lam-giau.mjs (DO3) — có khối «Làm giàu» riêng, bảng chung loại do3-* (dq-checks.ts)
   "scorecard:chuan-dau-ra": "Chuẩn đầu ra của nguồn", // scripts/chuan-dau-ra/moi-dem.mjs (C2)
+  "scorecard:so-thu-cu": "Số thu theo ngày, phần dựng lại", // scripts/so-thu-cu.mjs (BT34) — vẽ ở khối riêng, bảng chung loại
   "do3-thay-doi": "Làm giàu: thay đổi theo ngày",
   "do3-kiem-nguoc": "Làm giàu: kiểm ngược tuần",
   // pipeline/do-mot-can-nha.mjs (DO2) — có khối «Một Căn Nhà» riêng, bảng chung loại do2-* (dq-checks.ts)
