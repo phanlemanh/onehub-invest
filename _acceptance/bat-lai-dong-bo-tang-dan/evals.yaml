@@ -3,6 +3,8 @@ feature_slug: bat-lai-dong-bo-tang-dan
 # db.sh: cụm PostGIS dùng một lần dựng từ migration (db-thu.sh --chay-trong), DB lượt đóng vai máy thu và một DB đóng vai cloud (bộ thử HT47, HT10).
 # may-thu.sh: bản chép DB máy thu trên M5 và một DB đóng vai cloud, xoá khi xong. Mọi probe bỏ khoá cloud khỏi môi trường; không eval nào gọi cloud thật,
 # đọc tệp cấu hình thật hay in tên nguồn thật.
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running (chú thích, không đổi phép đo).
+# app_ui: để tới 60 phút cho lệnh suite app_ui khi máy chấm tải cao (chú thích, không đổi phép đo).
 evals:
   - id: E1
     criterion: AC-1
@@ -71,8 +73,8 @@ evals:
   - id: E8
     criterion: AC-8
     executor: script
-    cmd: node --test pipeline/lib/cot-cam-cloud.test.mjs pipeline/sync-cloud-danh-ba-nguoi.test.mjs pipeline/scripts/do-danh-ba-nguoi-cloud.test.mjs
-    paths: [pipeline/lib/cot-cam-cloud.mjs, pipeline/lib/cot-cam-cloud.test.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs]
+    cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/cot-cam.sh
+    paths: [pipeline/lib/cot-cam-cloud.mjs, pipeline/lib/cot-cam-cloud.test.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs, _acceptance/bat-lai-dong-bo-tang-dan/probes/cot-cam.sh]
     expected: "Lần theo mọi câu import của do-danh-ba-nguoi-cloud.mjs, kể cả bắc cầu: không tới sync-cloud.mjs khi chỉ đếm dòng. Mẫu tên cột cấm khai đúng một chỗ; sync-cloud xuất lại cùng đối tượng. Ma trận NG5-AC-4 sẵn có xanh. Chiều đỏ: thêm lại câu import cũ trong cây tạm thì đỏ nêu đường import."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
