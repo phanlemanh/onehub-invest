@@ -29,7 +29,7 @@ const moi = Object.fromEntries(Object.entries(TEP).map(([k, t]) => [k, doc(t)]))
 
 // Lệnh node giả: ghi vai kèm đối số; THU = mã thoát của bước thu, BAN=1 thì ra một bản thu hoàn tất kể cả khi thu hỏng, NAP = mã thoát của bộ nạp.
 const BAN_LANH = JSON.stringify([
-  { kind: "quy-can", meta: { duAnId: "gia", trang: 0, tongNguon: 1 }, payload: { code: 200, data: [{ id: "a" }], meta: { total: 1 } } },
+  { kind: "quy-can", meta: { duAnId: "gia", trang: 0, tongNguon: 1 }, payload: { code: 200, data: [{ id: "a", property_code: "A-01", min_selling_price: 1 }], meta: { total: 1 } } },
   { kind: "stock_table", payload: { html: `<tr class="p_row"> <td><a data-url="/x?act=y&stock_id=71&stock_type=177">A-01</a></td> ${"<td> Khu </td> ".repeat(28)}</tr>` },
     meta: { request: { project_id: "9", block_type: "177", block_id: "0", block_is_project: "", price_min: "0", price_max: "999.000.000.000", area_min: "0", area_max: "100000" } } }]);
 const NODE = `#!/bin/bash

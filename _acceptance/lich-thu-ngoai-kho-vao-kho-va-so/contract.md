@@ -42,8 +42,9 @@ commit `c2788acae`; phần sổ, phần Ops và sửa lỗi ráp do LL viết.
   thu mới; mỗi bước đã chạy in đúng một dòng `JOB STEP`, lượt bỏ sớm thì không in dòng nào. Vắng thư viện in giờ thì lượt vẫn chạy đủ bước.
 - AC-2: Given lịch S09 hoặc S10 chạy như launchd gọi, When bước thu ra một bản mới, Then trong chính lượt ấy bản mới vào DB bằng bộ nạp thật,
   không ai gõ lệnh, kể cả khi không ai đặt `DATABASE_URL`. Nạp hỏng thì tệp bọc thoát khác 0, DB không có bản dở, bản thu còn nguyên trên đĩa.
-  Bản rỗng thì không nạp, thoát 65, sổ ghi hỏng: S10 không dòng nào bóc ra mã căn, S09
-  không dự án nào đủ căn theo tổng nguồn công bố, dù nguồn trả lỗi, trả rỗng hay đổi khuôn; thiếu tệp dữ liệu cũng vậy. Không có bản mới thì không nạp gì.
+  Bản rỗng thì không nạp, thoát 65, sổ ghi hỏng: S09 không dự án nào đủ căn theo tổng nguồn
+  công bố, quá nửa số căn mất mã căn hay giá bán, hoặc có giá, diện tích không phải số; S10 không có hàng, hoặc một loại bảng có quá nửa số hàng
+  không bóc ra mã căn; hay thiếu tệp dữ liệu. Không có bản mới thì không nạp gì.
 - AC-3: Given khai báo của sổ, When so với tệp bọc và nạp dòng ghim do tệp bọc thật in ra, Then sổ phủ 14 trên 24 lịch; chuỗi bước của mọi mục
   bằng dãy bước đọc từ tệp bọc; trạng thái lượt khớp mã thoát: thoát 0 đủ bước ra «ok», bước hỏng ra «failed» kèm bước và mã, lượt bỏ sớm
   không có trong sổ. Ca lệch có tên ở bảng «Khi sổ không khớp mã thoát».
@@ -74,7 +75,7 @@ nhau: khoá của bộ thu ném lỗi, tệp bọc thoát 1 và sổ ghi hỏng,
 |---|---|---|---|
 | 403, 429 | thoát 45, không nạp (E5) | thoát 45, không nạp (E5) | thoát 2, dấu dừng ngày (E2) |
 | 404, 5xx, chữ không phải JSON, JSON lỗi, trả rỗng ở mọi lời gọi | thoát 65 (E2, E5) | thoát 65 (E2, E5) | ngoài phạm vi, vì luật thu S06 không đổi: ZC40 |
-| Đổi khuôn | khoá lạ: thoát 1 (E5); mất tổng, mất mã 200, căn mất mã: thoát 65 (E2, E5) | đổi lớp của hàng, mất mã căn, thêm cột: thoát 65 (E2, E5) | ngoài phạm vi, vì luật thu S06 không đổi: ZC40 |
+| Đổi khuôn | khoá lạ: thoát 1 (E5); mất tổng, mất mã 200, giá thành chữ: thoát 65 (E2, E5); căn mất id, mất mã căn, mất giá: thoát 65 (E2) | mất mã căn, thêm cột: thoát 65 (E2, E5); đổi lớp của hàng, một loại bảng đổi khuôn: thoát 65 (E2) | ngoài phạm vi, vì luật thu S06 không đổi: ZC40 |
 | Đứt giữa chừng | thoát khác 0 thì không nạp (E1, E5) | thoát khác 0 thì không nạp (E1, E5); trình duyệt thoát 0 khi chưa xong: ngoài phạm vi, vì lỗi của bộ thu: ZC39 | tín hiệu dừng, quá giờ: thoát 130, 2 (E2) |
 | Có tệp kê, thiếu tệp dữ liệu | thoát 65 (E5) | thoát 65 (E5) | không áp dụng |
 
@@ -96,7 +97,8 @@ Ai đọc đầu ra này phía sau: sổ lượt chạy và trang Thu thập đ�
 - Đổi luật thu, trần tin hay ngưỡng captcha của S06 thu số.
 - Bản thu tụt mạnh mà chưa rỗng (vd một nửa dự án hỏng): vẫn nạp, vì lượt lành cũng có vài dự án hỏng. Lệnh chuẩn đầu ra từng nguồn (BT21) đo
   việc này.
-- Nguồn đổi khuôn ở một phần (vd một trong hai loại bảng của S10): vẫn nạp phần đọc được, cùng lý do và cùng chỗ đo như trên.
+- Nguồn đổi khuôn mà quá nửa số căn vẫn đọc ra mã căn (S09 cả giá): vẫn nạp. Trường khác (hướng, trạng thái, giá của S10) đổi thì bước này không
+  hỏi, và chưa có phép đo nào khác. S10 đổi thứ tự cột mà giữ nguyên số ô cũng vậy: bộ bóc đọc theo vị trí ô.
 - ZC39 «S10 báo xong khi thử dở»: trình duyệt của S10 dừng giữa chừng mà vẫn thoát 0 thì bộ thu coi bản dở là đủ, và lịch nạp bản ấy. Chưa thấy
   xảy ra; lần đứt 14/12 trình duyệt thoát 1 nên không lọt.
 - ZC40 «S06 thu số hỏng phải báo»: trang S06 trả 404, 500, rỗng hay đổi nút thì mỗi tin thành «không có nút», cả lượt không lấy được số nào mà vẫn
