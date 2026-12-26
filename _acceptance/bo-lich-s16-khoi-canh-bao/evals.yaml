@@ -6,7 +6,7 @@ evals:
     executor: script
     cmd: bash _acceptance/bo-lich-s16-khoi-canh-bao/rang/ca.sh bang
     paths: ["scripts/lib/canh-bao/job.mjs", "scripts/canh-bao-job.test.mjs", "scripts/canh-bao-bo-lich-s16.test.mjs", "_acceptance/bo-lich-s16-khoi-canh-bao/rang/**"]
-    expected: "Chạy các ca VH5-AC-3, VH5-AC-4, HT93-AC-1 và đếm ca đã chạy theo tiền tố: thiếu một tiền tố là đỏ, 0 bỏ qua. VH5-AC-3 so bảng job từng dòng với bảng viết tay 19 dòng. HT93-AC-1 giữ riêng danh sách viết tay 20 dòng trước khi sửa, bỏ S16, rồi so bằng nhau với bảng thật; chiều đỏ trong cùng ca: thêm lại dòng S16, hoặc đổi ngưỡng một job, thì phép so báo lệch và gọi tên job. Chiều đỏ của bộ đếm: tiền tố không có ca nào thì thoát 1 với «không ca nào chạy»."
+    expected: "Chạy các ca VH5-AC-3, VH5-AC-4, VH5-AC-8, «VH5-AC-9 chuỗi trích», HT93-AC-1 và đếm ca đã chạy theo tiền tố: thiếu một tiền tố là đỏ, 0 bỏ qua. VH5-AC-3 so bảng job từng dòng với bảng viết tay 19 dòng. HT93-AC-1 giữ riêng danh sách viết tay 20 dòng trước khi sửa, bỏ S16, rồi so bằng nhau với bảng thật; chiều đỏ trong cùng ca: thêm lại dòng S16, hoặc đổi ngưỡng một job, thì phép so báo lệch và gọi tên job. Chiều đỏ của bộ đếm: tiền tố không có ca nào thì thoát 1 với «không ca nào chạy»."
   - id: E2
     criterion: AC-2
     executor: script

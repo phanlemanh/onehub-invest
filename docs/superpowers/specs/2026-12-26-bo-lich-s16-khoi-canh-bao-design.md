@@ -12,7 +12,7 @@ s16-thuoc-tinh không đo được», và lượt khô của VH5 trên máy thu 
 | Tệp | Sửa |
 |---|---|
 | `scripts/lib/canh-bao/job.mjs` | bỏ hai dòng: dòng S16 của `BANG_JOB` và chú thích mã 40 ngay trên nó; không thêm dòng nào |
-| `scripts/canh-bao-job.test.mjs` | bỏ dòng S16 của bảng viết tay và của ca «mã không tính»; ca «23 nhãn chụp 21/12» khai S16 là nhãn đã gỡ |
+| `scripts/canh-bao-job.test.mjs` | bỏ dòng S16 của bảng viết tay và của ca «mã không tính»; hai ca đọc bản chụp cũ («23 nhãn chụp 21/12», «chuỗi trích» 14 ngày) khai S16 là job đã gỡ, giữ nguyên số của lúc chụp |
 | `scripts/canh-bao-bo-lich-s16.test.mjs` | tệp mới, ca `HT93-AC-1` và `HT93-AC-3` |
 | `docs/ops/canh-bao-day.md` | bỏ dòng S16 của bảng; thêm mục «Bật lại một lịch đã bỏ» |
 
