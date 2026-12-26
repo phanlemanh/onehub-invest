@@ -34,8 +34,15 @@ nguyên tử. `pipeline/ops-apply.mjs` gọi nó trước chỗ kiểm phanh và
 ## Thứ tự giao
 
 Lưới trước gộp đòi hồ sơ đã qua Cổng Bằng chứng cho mọi PR chạm mã, và phép đo E5–E11 cần cả hai phía. Vì vậy cả vòng là **một PR**: nhánh làn thu
-gộp vào nhánh này, chấm trọn, ký, gộp một lần. Thứ tự «tệp quyền tươi trước, khối thu đọc sau» giữ bằng bước áp: ngay sau khi checkout chính kéo
-`main`, chạy tay bước phát một lần rồi mới dựng lại `collector/dist`. Lượt thu dày nhất cách nhau 5 phút; hở tối đa là vài giây giữa hai lệnh.
+gộp vào nhánh này, chấm trọn, ký, gộp một lần. Hợp đồng viết «phía đường ống gộp trước»; làm một PR là khác chữ ấy, nên ghi sổ và đặt ở đầu thẻ
+Cổng Bằng chứng để Mạnh quyết. Ý «tệp quyền tươi trước, khối thu đọc sau» giữ bằng thứ tự áp (giám sát phán 26/12), đúng năm bước:
+
+1. Giám sát gộp PR trên GitHub, **chưa kéo** `main` về checkout chính.
+2. Phiên BT12 chạy `node pipeline/lib/quyen-thu/phat.mjs` từ worktree đứng đúng commit đã gộp.
+3. Kiểm tệp `~/.oneinvest/quyen-thu.json` tươi, đủ mọi nguồn trong sổ (17 ở lần đếm lúc lập hợp đồng), từng nguồn khớp `vong-doi.mjs`. Lệch thì dừng, không kéo.
+4. Giám sát kéo `main`: các tệp bọc và bốn tệp thu ở `pipeline/` có hiệu lực ngay lúc này, tệp quyền đã có sẵn.
+5. Dựng lại `collector/dist`.
+
 Phụ thuộc: ZC37 lịch nguồn kho vào kho phải vào main trước Task 5.
 
 ---
@@ -158,6 +165,7 @@ test("QT-CLOUD-LOI cloud 503 và thiếu token: thoát 2 như cũ, tệp quyền
 `independent: false` · phục vụ E1–E11
 
 - [ ] Lấy main có ZC37, gộp nhánh làn thu (merge, không rebase), chạy E1–E11 trên M5.
-- [ ] Viết `ap-may-thu.md`: lệnh áp (kéo main → `node pipeline/lib/quyen-thu/phat.mjs` → dựng `collector/dist`), số chạy thử, sao lưu (không ghi DB; bản
+- [ ] Viết `ap-may-thu.md`: lệnh áp (năm bước ở «Thứ tự giao»), số chạy thử, sao lưu (không ghi DB; bản
   `dist` cũ), cách lùi, lệnh kiểm sau (so 17 nguồn với `vong-doi.mjs`; nhật ký lượt kế từng nguồn).
 - [ ] `status: implemented`, chạy lượt chấm S4 theo khoá của đợt.
+- [ ] Thẻ Cổng Bằng chứng: mục đầu là «một PR thay vì hai, khác chữ hợp đồng» kèm năm bước áp.
