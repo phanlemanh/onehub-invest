@@ -111,6 +111,16 @@ export function oBacGiam(truoc, sau, { nguongPct = 2, toiThieu = 50, giamToiThie
  */
 export const KIEM_NGOAI_Q1 = new Set(["kho-luot-thu"]);
 
+/** Kiểm của C2 (scripts/chuan-dau-ra/dong-ngay.mjs). */
+export const KIEM_CHUAN_DAU_RA = "scorecard:chuan-dau-ra";
+
+/**
+ * Dòng chuẩn đầu ra đếm theo sổ nguồn chứ không theo dòng đã ghi: nguồn đang thu mà không có dòng nào trong 26 giờ là đỏ, vì không có số là không biết
+ * chứ không phải đạt; dòng của nguồn đã tạm dừng thì bỏ. `chuan`: mỗi nguồn đang thu một dòng { code, status }, `status` null khi chưa có dòng.
+ */
+export const theoNguonDangThu = (dq, chuan) => [...dq.filter((r) => r.check_name !== KIEM_CHUAN_DAU_RA),
+  ...chuan.map((r) => ({ check_name: KIEM_CHUAN_DAU_RA, entity: r.code, status: r.status ?? "fail" }))];
+
 /** Dòng kiểm đỏ tính vào Q1, từ trạng thái mới nhất của mỗi (kiểm, đối tượng). */
 export const dongDoQ1 = (rows) =>
   rows.filter((r) => r.status === "fail" && !KIEM_NGOAI_Q1.has(r.check_name)).map((r) => ({ nhan: `${r.check_name}:${r.entity}` }));

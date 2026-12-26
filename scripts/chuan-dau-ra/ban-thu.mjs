@@ -193,6 +193,19 @@ export function docNhip(ds, { now }) {
   return { days };
 }
 
+/** Số thu của ngày VN trọn gần nhất: { day, runs, items, snapshots, unreadable }. Cùng cách đếm lượt và ngày với docNhip; khác ở chỗ bản không đọc
+ *  được số mục thì đếm vào `unreadable` chứ không thành 0 mục, và `items` null khi có bản mà không bản nào đọc được. */
+export function docSoThu(ds, { now }) {
+  const day = ngayVn(now - NGAY_MS);
+  const docDuoc = (b) => {
+    try { return Number.isInteger(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8")).counts?.items); } catch { return false; }
+  };
+  const { days } = docNhip(ds, { now });
+  const d = days.find((x) => x.day === day);
+  const hong = docNhip(ds.filter((b) => now - b.at < 3 * NGAY_MS && !docDuoc(b)), { now }).days.find((x) => x.day === day).snapshots;
+  return { day, runs: d.runs, items: d.snapshots && d.snapshots === hong ? null : d.items, snapshots: d.snapshots, unreadable: hong };
+}
+
 const RE_DONG = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)) (.*)$/;
 /** Dòng nhật ký có giờ; dòng không giờ (lý do xuống dòng) mang giờ của dòng trước. */
 function docDong(tep, now) {

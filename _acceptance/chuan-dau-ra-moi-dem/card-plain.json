@@ -1,0 +1,151 @@
+{
+ "feature_plain": "Mỗi ngày một lần, từ 11:00 sáng (Hỏi-1), máy tự kiểm từng nguồn đang thu theo bốn chuẩn (đúng khuôn, tươi, đủ, nhịp và trần) và lưu lại số đo cùng mức phải có. Từ đó đếm được nguồn nào đạt mấy ngày liền, và biểu đồ theo ngày trên Ops (BT34) có số để vẽ. Hàng nền: riêng vòng này chưa có biểu đồ.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ lưu mỗi ngày đúng một dòng cho mỗi nguồn đang thu, hôm nay là 7 nguồn. Kết luận bốn chuẩn trùng với lệnh kiểm BT21 chạy cùng giờ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ lưu cả số đo lẫn mức ở dạng số, kèm số thu được của ngày hôm trước. Không có số thì để trống, không ghi thành 0."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ thay số của hôm nay khi đo lại, không nhân đôi. Số của ngày khác giữ nguyên."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ ghi nguồn lệch chuẩn là không đạt và đưa vào báo cáo buổi sáng (Hỏi-2). Tác vụ nền vẫn chạy bình thường."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ đo một lần mỗi ngày, từ 11:00 (Hỏi-1); hôm nay đã có số thì bỏ qua. Các bước đo đang chạy giữ nguyên kết quả, kể cả khi bước mới hỏng."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có một lệnh in từng nguồn đạt mấy ngày liền, đứt ở ngày nào, vì sao; dòng cuối nói bao nhiêu nguồn đã đạt 7 ngày liền."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ hiện kết quả mới nhất ở bảng «Kiểm chất lượng» trên Ops bằng câu tiếng Việt: chuẩn nào lệch, đo được bao nhiêu, mức bao nhiêu. Chỉ có mã nguồn, không có tên thật."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ thử trên máy thu thật mà không ghi gì, xong trong 120 giây, đủ cả 7 nguồn."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG ghi số nào khi không đo được. Máy thử lại sau một giờ, tối đa ba lần; hỏng cả ngày thì báo cáo sáng hôm sau báo đỏ."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG tính nguồn đang tạm dừng, và nguồn ấy không làm đứt chuỗi ngày của nguồn khác."
+  },
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG vẽ biểu đồ ở vòng này; đó là việc của BT34 biểu đồ số thu theo ngày."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG dựng lại số của những ngày trước ngày bắt đầu chạy. BT34 tự đếm lại số thu của ngày cũ từ bản thu đang giữ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG sửa S02 và S09 cho đạt chuẩn. Hai nguồn ấy đang lệch và mỗi nguồn có việc riêng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "KHÔNG tách số thu theo từng lịch của S01 và S09."
+  },
+  {
+   "id": "OOS-5",
+   "p": "KHÔNG làm các chỉ số còn lại của câu C2 cũ. Chúng ở C2b, mở khi vòng này chạy đủ bảy ngày."
+  },
+  {
+   "id": "OOS-6",
+   "p": "KHÔNG đổi mức chuẩn anh đã duyệt ở BT21."
+  },
+  {
+   "id": "OOS-7",
+   "p": "KHÔNG thêm lịch chạy mới, không đổi bảng dữ liệu, không sửa đường đẩy lên cloud."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Trạng thái nguồn (AC-1, AC-8): 7 đang thu, 4 tạm dừng, 5 nháp, 1 đã xong; đếm từ sổ nguồn máy thu 26/12."
+  },
+  {
+   "i": 1,
+   "p": "Kết luận của từng chuẩn (AC-2, AC-4, AC-7): đạt, lệch, chưa khai mức, không đo được. Sáng 26/12 có 26 ô đạt và 2 ô lệch; hai loại kia thử bằng dữ liệu giả."
+  },
+  {
+   "i": 2,
+   "p": "Lệnh kiểm hỏng kiểu gì (AC-4, AC-5): thoát lỗi, bị ngắt, quá giờ, trả số dở, thiếu nguồn; mỗi kiểu một ca thử."
+  },
+  {
+   "i": 3,
+   "p": "Lúc nào trong ngày (AC-3, AC-5, AC-6): trước giờ đo, lần đầu, đã có số, thử lại, hết ba lần, đo lại bằng tay, hai lượt cùng lúc, qua nửa đêm."
+  },
+  {
+   "i": 4,
+   "p": "Ai đọc số này (AC-2, AC-4, AC-9): bảng Kiểm chất lượng, báo cáo buổi sáng, bản đẩy lên cloud, biểu đồ BT34."
+  },
+  {
+   "i": 5,
+   "p": "Đối chiếu ngành: đo chất lượng dịch vụ theo cửa sổ ngày như Google SRE."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hỏng cả ngày thì không ai được báo, và báo cáo sáng trông tốt lên. Đã sửa: báo cáo báo đỏ từng nguồn không có số."
+  },
+  {
+   "i": 1,
+   "p": "Máy tự quyết đưa nguồn lệch vào báo cáo dù từng có lần giám sát bỏ một kiểm tương tự. Đã chuyển thành Hỏi-2."
+  },
+  {
+   "i": 2,
+   "p": "Chuẩn chưa có mức không có chỗ ghi nên có thể trông như đạt. Đã sửa: luôn có dòng nói chưa khai mức."
+  },
+  {
+   "i": 3,
+   "p": "Số đã cũ hoặc bộ canh S03 im sẽ bị xoá mất. Đã sửa: giữ số và ghi rõ là không đo được."
+  },
+  {
+   "i": 4,
+   "p": "Phép thử chưa có cách giả giờ và giả lệnh hỏng nên có thể thử nhầm bản thật. Đã sửa trong thiết kế."
+  },
+  {
+   "i": 5,
+   "p": "Tuổi dữ liệu S02 dùng một tên cho hai cách tính, biểu đồ sẽ trông tươi lên đúng ngày bộ thu chết. Đã tách thành hai số."
+  },
+  {
+   "i": 6,
+   "p": "Đo sát nửa đêm có thể làm mất số của hai ngày. Đã sửa: ngày tính theo giờ bắt đầu đo."
+  },
+  {
+   "i": 7,
+   "p": "Bộ đếm số lần thử hỏng có thể làm máy thử lại 56 lần một ngày. Đã sửa: không ghi được bộ đếm thì không đo."
+  },
+  {
+   "i": 8,
+   "p": "Nguồn vừa tạm dừng vẫn bị báo cáo gọi tên. Đã sửa; riêng bảng trên Ops còn hiện dòng cũ tới bảy ngày."
+  },
+  {
+   "i": 9,
+   "p": "Bảng bị khoá có thể làm đứng cả đường đẩy lên cloud. Đã sửa: tối đa 180 giây rồi bỏ."
+  },
+  {
+   "i": 10,
+   "p": "Thử trên kho đang ghi có thể báo hỏng giả. Đã sửa: chỉ so các bản thu đã xong trước đó 10 phút."
+  },
+  {
+   "i": 11,
+   "p": "Phép so với nhánh chính có thể báo hỏng khi người khác sửa. Đã sửa: so với điểm tách nhánh."
+  }
+ ]
+}
