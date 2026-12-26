@@ -91,13 +91,15 @@ export const PROBES: Record<string, { sql: string; args: (ids: string[], others:
           WHERE s.source = ANY($1) GROUP BY s.city`,
     args: (ids) => [ids],
   },
-  // S10, S11 chưa có bảng stg (bộ nạp làn ZCode chưa có): đo ở mức bản thu, như S01 — bản thu nào của nguồn
-  // cũng là một lần thu. Có bảng stg thì siết về join như S06, S08.
+  // FR1: chỉ bản thu có dòng ở bảng căn mới tính là một lần thu. Không đo theo `stg_tables` của sổ: ở đó còn bảng tên dự án
+  // (stg_s10_project), bộ nạp ghi cả khi bản thu không có căn nào — lượt thu hỏng sẽ lại hiện tươi.
   S10: {
-    sql: `SELECT city, max(collected_at) AS last FROM airbnb_snapshots
-          WHERE source = ANY($1) GROUP BY city`,
+    sql: `SELECT s.city, max(s.collected_at) AS last
+          FROM stg_s10_stock k JOIN airbnb_snapshots s USING (snapshot_id)
+          WHERE s.source = ANY($1) GROUP BY s.city`,
     args: (ids) => [ids],
   },
+  // S11 chưa có bảng stg: đo ở mức bản thu, như S01. Có bảng stg thì siết về join như S06, S08, S10.
   S11: {
     sql: `SELECT city, max(collected_at) AS last FROM airbnb_snapshots
           WHERE source = ANY($1) GROUP BY city`,

@@ -5,7 +5,7 @@ slug: luot-ngan-hien-xong-ngay
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm db/migrations/** (view job_runs)
 surfaces: [cli, ui]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-25-luot-ngan-hien-xong-ngay-design.md
 approved_by: Mạnh
 approved_at: 2026-12-25
@@ -72,3 +72,12 @@ Bảng phủ ca có số thật và người đọc phía sau: design doc §5.
 - Số migration 186 là dự kiến, giám sát cấp số thật trước khi viết mã.
 - Lượt một bước hiện «Xong» khi hai việc làm tươi phía sau, không in giờ, có thể còn chạy; dài nhất từng đo 1.001 giây. Trạng thái không bị rút lại.
 - Thứ tự áp bắt buộc: mã mới, nạp một lần, rồi view; lùi thì ngược lại (design doc §7).
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-26:
+  - Ngoài-1: bộ kiểm có thể thỉnh thoảng báo đỏ oan khi một ca khác đang đặt tệp tạm trong mã nguồn; chạy lại là qua.
+  - Ngoài-2: công cụ đo hoặc khuôn nhật ký thay đổi thì kết quả nghiệm thu cũ chưa bị coi là cũ.
+  - Ngoài-3: nhãn đi kèm ảnh nghiệm thu không cho biết công cụ dựng dữ liệu và chụp ảnh có bị sửa mà chưa lưu vào kho hay không.
+  - Ngoài-7: sổ được nạp đúng lúc lượt sắp kết và dòng cuối là bước chưa khai thì lượt đã xong có thể hiện dở dang mãi.
+  - Ngoài-8: một ca thử bị đổi tên hay xoá thì phần kiểm ấy biến mất mà vẫn báo đạt.
+  - Ngoài-9: nới lỏng bộ đo của hồ sơ này thì không ai được nhắc đo lại.
+  - Ngoài-10: phép kiểm sau khi áp chưa từng thử với ca sai; người áp phải đối chiếu tay các lượt đang chạy lúc áp.
+  - Ngoài-11: cùng gốc với Ngoài-8, ở các lệnh lọc ca thử thuần.
