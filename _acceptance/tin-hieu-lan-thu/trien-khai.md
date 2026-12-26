@@ -15,7 +15,8 @@ Dựng ở thư mục tạm từ đầu nhánh 32946a18b, 06:59 ngày 26/12, kh�
 - Mốc so trước khi áp: ngày 25/12 (giờ UTC) cả khung 07:00–20:00 giờ VN mỗi giờ 57–61 bản thu qua dịch vụ nhận bài.
 - Lượt nạp S03 15 phút một lần, mỗi lượt chạy 7–8 phút từ mốc :00, :15, :30, :45. Khe để khởi động lại: phút 10–14 sau mốc.
 
-Đầu nhánh đổi sau khi lấy main lần cuối thì dựng thử lại và sửa số ở mục này.
+Dựng thử lại 14:24 ngày 26/12 sau khi lấy main 298b7c606 (đầu nhánh d51a9f88c): `collector/` không đổi, vẫn đúng ba tệp khác ấy.
+Không chạy lại 22 ca trên máy thu, vì máy đang dành cho lượt ghim HT87; CI của PR chạy chúng.
 
 ## Lệnh và kiểm
 
