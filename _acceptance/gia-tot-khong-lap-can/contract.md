@@ -30,26 +30,31 @@ Source input: lời giao của giám sát 26/12; số nền 23/12 trong `_accept
 
 - **AC-1** (dấu nhận ra cùng căn) Given hai tin bán S03 mang nhãn giá tốt, cùng dự án (cả hai chưa có dự án thì cùng phường), cùng loại nhà, số phòng ngủ không khác,
   giá lệch không quá 5%, diện tích lệch không quá 3%, When xét, Then là cùng căn khi có ít nhất một dấu: chung mã căn đầy đủ · chung mã hàng · chữ bài giống từ 0,8.
-  Không dấu nào thì là hai căn. Mỗi dấu, mỗi biên (5%, 3%, 0,8) một ca. Chiều đỏ: bản sao bỏ một dấu, hay dời một biên, thì đỏ đúng ca, thông điệp ghim tên ca.
+  Không dấu nào thì là hai căn. Mã hàng chỉ nhận đúng dạng một chữ và 5–6 số; ngày tháng, mã căn viết liền, số điện thoại, giá tiền
+  không bao giờ thành mã hàng. Mỗi dấu, mỗi biên (5%, 3%, 0,8), mỗi dạng dễ nhầm một ca. Chiều đỏ: bản sao bỏ một dấu, hay dời một biên, thì đỏ đúng ca, thông điệp ghim tên ca.
 - **AC-2** (dấu loại thắng dấu nhận) Given hai tin có đủ dấu nhận, When hai tin trái nhau ở một trong: mã căn · toà · trục · tầng · phân khu · hướng nhà ghi trong chữ · mã hàng,
-  Then không bao giờ chung nhóm, kể cả qua một tin thứ ba: tin chỉ vào nhóm khi hợp với **mọi** tin đang ở trong nhóm. Thiếu trường ở một bên thì không phải là trái nhau.
+  Then không bao giờ chung nhóm, kể cả qua một tin thứ ba: tin chỉ vào nhóm khi hợp với **mọi** tin đang ở trong nhóm,
+  kể cả về loại nhà, số phòng ngủ, giá và diện tích. Thiếu trường ở một bên thì không phải là trái nhau.
   Chiều đỏ: bỏ từng dấu loại, và thay «hợp với mọi tin» bằng «hợp với một tin», thì đỏ đúng ca.
 - **AC-3** (số trên màn, dữ liệu thật) (cross-layer) Given bản chép DB máy thu mới, When chạy bước xếp hạng rồi đếm bằng câu của màn, Then số dòng bán S03 giảm còn
-  75,6% số tin, lệch không quá 3 điểm (đo 26/12: 718 → 543); 0 nhóm có cặp trái nhau ở bảy dấu loại, đếm bằng phép đếm viết riêng, không dùng lại hàm gom. Lệnh in tin, dòng, nhóm, cỡ nhóm, số người mỗi nhóm.
+  75,6% số tin, lệch không quá 3 điểm (đo 26/12: 718 → 543); 0 cặp trong mọi nhóm trái nhau ở bảy dấu loại, loại nhà, phòng ngủ, giá quá 5% hay diện tích quá 3%, đếm bằng phép đếm viết riêng, không dùng lại hàm gom.
+  Lệnh in tin, dòng, nhóm, cỡ nhóm, số người mỗi nhóm, số tin có mã hàng, số mã hàng, nhóm lớn nhất theo mã, và số dòng còn lặp ước tính trong 100 dòng đầu.
   Chiều đỏ: cấy hai tin trái mã căn vào một nhóm thì lệnh thoát 1, ghim mã tin.
-- **AC-4** (đọc tay trước khi áp) Given mọi nhóm trên bản chép ấy (khoảng 94), When hai người đọc độc lập mỗi nhóm một cặp lấy ngẫu nhiên, Then cận trên Wilson 95% của tỉ lệ cặp **không** cùng căn
-  không quá 10%, theo người đọc chặt hơn; «chưa chắc» tính là sai. Quá thì không trình Cổng Bằng chứng với mức ấy. Bảng đọc chỉ có mã tin và phân loại, không có chữ bài.
+- **AC-4** (đọc tay trước khi áp) Given mọi nhóm trên bản chép ấy (khoảng 94), When hai trợ lý trong phiên đọc độc lập, không thấy kết quả của nhau, mỗi người so **từng** tin của nhóm với tin đại diện,
+  Then cận trên Wilson 95% của tỉ lệ nhóm có tin lạ không quá 10%, theo người đọc chặt hơn; «chưa chắc» tính là sai (94 nhóm thì nhiều nhất 3 nhóm sai). Tỉ lệ của nhóm chỉ dựa vào chữ giống in riêng.
+  Quá ngưỡng thì dừng, không trình ký; hỏi Mạnh có lùi về chỉ gom theo mã không (613 dòng trên số đo 26/12, khi ấy ngưỡng AC-3 đổi theo). Bảng đọc ghi ai đọc, chỉ có mã tin và phân loại, không có chữ bài.
 - **AC-5** (ghi ở bước xếp hạng) (cross-layer) Given bước `xep-hang-gia`, When chạy, Then mỗi tin trong nhóm mang cùng một mã nhóm ở bảng `offer_price_rank`, tin đứng một mình để trống; chạy hai lần liền thì 0 mã đổi.
   Phần gom hỏng thì bước vẫn ghi hạng như cũ, để trống mã nhóm, in một dòng cảnh báo, thoát 0. Phần gom thêm không quá 10 giây trên bản chép. Chiều đỏ: cho phần gom ném lỗi ở bản sao không có bọc thì bảng hạng mất dòng, ca đỏ.
 - **AC-6** (một căn một dòng) (cross-layer) Given nhóm ba tin của hai người, When mở `/ops/deals`, Then danh sách có một dòng ghi «3 tin · 2 người rao», là tin thấy sau cùng; tổng số, số trên từng tab, số cạnh từng lựa chọn lọc,
   cây vị trí, «Căn cùng tiêu chí» và danh sách theo toà cùng đếm nhóm ấy là một căn. Căn S06 nhiều tin giữ như cũ. Chiều đỏ: đổi một câu đếm về mã tin thì đỏ, ghim tên câu.
-- **AC-7** (không giấu tin nào) (cross-layer) Given dòng có từ hai tin, When mở sheet, Then mục «Tin cùng căn» liệt kê từng tin: người rao, giá, ngày thấy, nút mở trang tin; tin đang xem được đánh dấu.
-  Vai không được xem liên hệ thì không thấy tên. Căn một tin thì không có mục này. Tải lỗi thì hiện lỗi kèm «Thử lại». Chiều đỏ: cắt một tin khỏi câu đọc thì đỏ, ghim số tin.
+- **AC-7** (không giấu tin nào) (cross-layer) Given dòng có từ hai tin, của S03 hay của S06, When mở sheet, Then mục «Tin cùng căn» liệt kê từng tin: người rao, giá, ngày thấy, nút mở trang tin; tin đang xem được đánh dấu.
+  Vai không được xem liên hệ thì không thấy tên. Câu «Máy gom theo mã hoặc chữ bài giống nhau» chỉ hiện ở nhóm S03, không hiện ở căn S06 đã nối nhà. Căn một tin thì không có mục này. Tải lỗi thì hiện lỗi kèm «Thử lại». Chiều đỏ: cắt một tin khỏi câu đọc thì đỏ, ghim số tin.
 - **AC-8** (không đụng thứ khác) (cross-layer) Given bản chép trước và sau bước xếp hạng mới, When so, Then mọi cột có sẵn của `offer_price_rank` bằng nhau (hạng, trung vị, số căn của nhóm, nhãn); `property_offers`, `sale_offers`,
   bậc dữ liệu, số thẻ Căn giá tốt trên cổng Invest và hai công tắc gom tin không đổi. Chiều đỏ: đổi một hạng ở bản sao thì lệnh thoát 1.
 - **AC-9** (DB chưa có cột) (cross-layer) Given DB chưa có cột mã nhóm, kể cả cloud trước khi thêm cột, When mở màn và chạy bước xếp hạng, Then chạy như hôm nay, không lỗi. Cloud có cột thì lượt đẩy tự mang cột sang, không sửa `sync-cloud.mjs`;
   giá trị chỉ là mã tin, không tên nguồn, không chữ bài. Chiều đỏ: câu đọc cột không kiểm trước thì đỏ trên DB thiếu cột.
-- **AC-10** (lùi) (cross-layer) Given màn đang gom, When xoá trắng cột mã nhóm hoặc áp tệp lùi, Then số dòng về đúng số tin (718 trên bản đo 26/12), không cần triển khai lại app; áp lại rồi chạy bước xếp hạng thì về đúng số nhóm.
+- **AC-10** (lùi) (cross-layer) Given màn đang gom, When áp tệp lùi (bỏ cột), Then số dòng về đúng số tin (718 trên bản đo 26/12), không cần triển khai lại app, và **vẫn** như thế sau khi bước xếp hạng chạy thêm một lượt.
+  Áp lại migration rồi xếp hạng thì về đúng số nhóm. Xoá trắng cột chỉ là cách lùi tạm: lượt xếp hạng kế sẽ điền lại; hồ sơ áp ghi rõ điều này.
 
 ## Coverage
 
@@ -70,8 +75,9 @@ Hàng này xong khi số trên dữ liệu thật đổi, không xong ở lúc g
 | Trên `/ops/deals`, mục Bán | Hôm nay | Sau |
 |---|---|---|
 | Dòng của tin S03 | 718 | **543** (bớt 175) |
-| Số căn khác nhau trong 100 dòng S03 đầu bảng | 69 | 100 |
-| Dòng của mọi nguồn | 7.413 | 7.238 |
+| Số căn khác nhau trong 100 dòng S03 đầu bảng (ước tính theo luật rộng hơn, chữ giống từ 0,3 đến 0,5) | 66–68 | 91–94 |
+| Dòng của mọi nguồn, Ops bản cloud | 7.411 | 7.236 |
+| Dòng của mọi nguồn, Ops máy thu (thêm 142 dòng S03 «Giá tốt · suy ra», không gom) | 7.553 | 7.378 |
 | Dòng ghi nhiều người cùng rao (S03) | 0 | 82 |
 
 Lệnh đo sau áp: câu của màn (`dealsNheSql`) chạy qua `probes/dem-man.mjs`, viết ở bước dựng, chỉ đọc. Số trôi theo ngày nên ngưỡng tính theo tỉ lệ (AC-3).
@@ -91,8 +97,8 @@ Lệnh đo sau áp: câu của màn (`dealsNheSql`) chạy qua `probes/dem-man.m
 
 ## Notes
 
-- Hỏi-1: mức chữ giống để coi là chép bài của nhau. Khuyến nghị: 0,8, còn 543 dòng. Ở mức ấy đọc tay 40 cặp đều đúng; so chéo thì 0/146 cặp khác mã hàng, 0/13 cặp trái trục. Lối khác: 0,5, còn 488 dòng, nhưng đọc tay 30 cặp ở dải 0,5–0,8
-  có 1 cặp sai, 2 cặp chưa chắc, và 8 trong 35 cặp so được trục bị trái nhau.
+- Hỏi-1: mức chữ giống để coi là chép bài của nhau. Khuyến nghị: 0,8, còn 543 dòng. Phiên thợ đọc 40 cặp ở mức này (chữ ≥0,8 hoặc chung mã căn), cả 40 cùng căn; đọc thêm 8 mã hàng mà chữ dưới 0,8, cả 8 cùng căn. So chéo: 0/146 cặp khác mã hàng, 0/13 cặp trái trục.
+  Giới hạn: một người đọc, nhiều cặp chung nhóm, nên mức sai thật có thể tới khoảng 9–12%; AC-4 đo lại chặt hơn trước khi trình ký. Lối khác: 0,5, còn 488 dòng, nhưng ở dải 0,5–0,8 đọc 30 cặp có 1 sai, 2 chưa chắc, và 8 trong 22 cặp so được trục bị trái nhau.
 - Hỏi-2: chỉ đổi màn Ops ở vòng này, cổng Invest là hàng sau. Khuyến nghị: Ops trước, để đội nhìn nhóm thật vài ngày trước khi người mua thấy. Lối khác: làm cả hai, thì vòng dài thêm và cách gom «+N tin tương tự» đã ký ở CG7 phải sửa.
 - Hỏi-3: chuẩn bị cả cột trên Supabase để màn Ops bản cloud cũng gom. Khuyến nghị: có, một cột để trống được, xoá là về như cũ; lời áp vẫn hỏi riêng ở Cổng Bằng chứng. Lối khác: chỉ máy thu, thì mở Ops từ xa vẫn thấy 718 dòng.
 - Đứng trên GT17 (đã áp 26/12). Số migration xin giám sát ở bước kế hoạch.

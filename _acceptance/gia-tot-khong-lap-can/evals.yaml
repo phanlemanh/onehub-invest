@@ -8,14 +8,14 @@ evals:
     cmd: cd pipeline && node --test --test-name-pattern=GT19-AC-1 scripts/nhom-cung-can.test.mjs
     paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/scripts/nhom-cung-can.test.mjs", "pipeline/lib/gom-tin-ma.mjs", "pipeline/lib/gom-tin-hai-tang.mjs"]
     expected: >
-      exit 0; mỗi dấu nhận và mỗi biên (giá 5%, diện tích 3%, chữ 0,8) một ca ngay dưới và một ca ngay trên biên, số ca lớn hơn 0. Chiều đỏ: bản sao bỏ một dấu hoặc dời một biên thì đỏ đúng ca, ghim tên ca.
+      exit 0; mỗi dấu nhận và mỗi biên (giá 5%, diện tích 3%, chữ 0,8) một ca ngay dưới và một ca ngay trên biên, số ca lớn hơn 0. Bốn ca âm của mã hàng, chữ bài khác hẳn nhau: ngày tháng viết liền, mã căn viết liền, đoạn số điện thoại, giá tiền đều không gom; đối chứng dương là một mã hàng giả đúng dạng thì gom. Chiều đỏ: bản sao bỏ một dấu hoặc dời một biên thì đỏ đúng ca, ghim tên ca.
   - id: E2
     criterion: AC-2
     executor: test
     cmd: cd pipeline && node --test --test-name-pattern=GT19-AC-2 scripts/nhom-cung-can.test.mjs
     paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/scripts/nhom-cung-can.test.mjs", "pipeline/lib/gom-tin-ma.mjs", "pipeline/lib/gom-tin-phan-khu.mjs"]
     expected: >
-      exit 0; bảy dấu loại mỗi dấu hai ca: hai bên trái nhau thì tách, một bên thiếu thì vẫn gom; ca bắc cầu A–B–C với A trái C không cho ba tin một nhóm, bất kể thứ tự đưa vào. Chiều đỏ: tám bản sao đột biến, mỗi bản đỏ đúng ca của mình.
+      exit 0; bảy dấu loại mỗi dấu hai ca: hai bên trái nhau thì tách, một bên thiếu thì vẫn gom; ca bắc cầu A–B–C với A trái C không cho ba tin một nhóm, bất kể thứ tự đưa vào; thêm bốn ca bắc cầu khác: phòng ngủ thiếu ở tin giữa, phân khu thiếu ở tin giữa, giá 100–104–108, diện tích 100–102,5–105. Chiều đỏ: bảy bản sao bỏ từng dấu loại và một bản chỉ đòi hợp với một tin, mỗi bản đỏ đúng ca của mình, ghim tên ca.
   - id: E3
     criterion: AC-3
     executor: script
@@ -25,14 +25,14 @@ evals:
     layer: backend-effect
     paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/xep-hang-gia.mjs", "app/src/lib/deals.ts", "_acceptance/gia-tot-khong-lap-can/probes/**"]
     expected: >
-      Trên bản chép: in số tin và số dòng bán S03 theo câu của màn; dòng/tin nằm trong 72,6–78,6%; phép đếm viết riêng thấy 0 cặp trái nhau trong mọi nhóm; số nhóm lớn hơn 0. Chiều đỏ: cấy hai tin trái mã căn vào một nhóm thì thoát 1, ghim hai mã tin.
+      Trên bản chép: in số tin và số dòng bán S03 theo câu của màn; dòng/tin nằm trong 72,6–78,6%; phép đếm viết riêng thấy 0 cặp trái nhau trong mọi nhóm ở bảy dấu loại, loại nhà, dự án, phòng ngủ, giá 5%, diện tích 3%; số nhóm lớn hơn 0; in số tin có mã hàng, số mã, nhóm lớn nhất theo mã (cạnh nền 148, 48, 9) và số dòng còn lặp ước tính trong 100 dòng đầu. Chiều đỏ: cấy hai tin trái mã căn vào một nhóm thì thoát 1, ghim hai mã tin.
   - id: E4
     criterion: AC-4
     executor: script
     cmd: node _acceptance/gia-tot-khong-lap-can/probes/doc-tay.mjs --kiem
     paths: ["_acceptance/gia-tot-khong-lap-can/doc-tay.tsv", "_acceptance/gia-tot-khong-lap-can/probes/doc-tay.mjs", "pipeline/lib/nhom-cung-can.mjs"]
     expected: >
-      Đọc doc-tay.tsv (mã nhóm, hai mã tin, phân loại của hai người đọc): đủ mọi nhóm của lượt E3, không nhóm nào thiếu phân loại; cận trên Wilson 95% của tỉ lệ sai cộng chưa chắc, theo người chặt hơn, không quá 10%; in hai tỉ lệ và số nhóm. Chiều đỏ: đổi 10 dòng thành sai, hoặc bớt một nhóm, thì thoát 1.
+      Đọc doc-tay.tsv (mã nhóm, mã tin đại diện, mã tin so, phân loại của hai người đọc, danh tính hai người đọc): đủ mọi tin của mọi nhóm của lượt E3, hai danh tính khác nhau; nhóm có một tin sai hay chưa chắc là nhóm sai; cận trên Wilson 95% của tỉ lệ nhóm sai, theo người chặt hơn, không quá 10%; in tỉ lệ từng người, tỉ lệ riêng của nhóm chỉ dựa vào chữ. Chiều đỏ ở đúng biên: 94 nhóm có 3 nhóm sai thì đạt, 4 nhóm sai thì thoát 1; bớt một tin hoặc trùng danh tính thì thoát 1.
   - id: E5
     criterion: AC-5
     executor: script
@@ -65,14 +65,14 @@ evals:
     layer: backend-effect
     paths: ["app/src/lib/deals.ts", "app/src/components/ops/deal-sheet.tsx", "app/src/components/ops/deal-cung-can.tsx", "app/tests/deals-tin-cung-can.test.tsx"]
     expected: >
-      exit 0; mục liệt kê đủ ba tin với người rao, giá, ngày thấy, đường mở; vai không xem liên hệ nhận dữ liệu không có tên; căn một tin không có mục; đọc hỏng thì có lỗi và nút «Thử lại». Chiều đỏ: câu đọc bỏ một tin thì đỏ, ghim 2 thay vì 3.
+      exit 0; mục liệt kê đủ ba tin với người rao, giá, ngày thấy, đường mở; vai không xem liên hệ nhận dữ liệu không có tên; căn một tin không có mục; đọc hỏng thì có lỗi và nút «Thử lại»; căn S06 nối nhà có hai tin thì đủ hai tin và không có câu «Máy gom theo mã hoặc chữ bài». Chiều đỏ: câu đọc bỏ một tin thì đỏ, ghim 2 thay vì 3.
   - id: E9
     criterion: AC-7
     executor: ui-check
     layer: ui-observed
     paths: ["app/src/components/ops/deal-sheet.tsx", "app/src/components/ops/deal-cung-can.tsx"]
     expected: >
-      Bấm dòng «3 tin · 2 người rao»: sheet có mục «Tin cùng căn» ba dòng, dòng đang xem được đánh dấu, bấm một dòng khác mở đúng tin ấy; dùng được bằng bàn phím; chụp ở 1440 và 375, nền sáng và tối.
+      Bấm dòng «3 tin · 2 người rao»: sheet có mục «Tin cùng căn» ba dòng, dòng đang xem được đánh dấu, bấm một dòng khác mở đúng tin ấy; mở thêm một căn S06 hai tin, đủ hai dòng, không có câu «Máy gom»; dùng được bằng bàn phím; chụp ở 1440 và 375, nền sáng và tối.
   - id: E10
     criterion: AC-8
     executor: script
@@ -82,7 +82,7 @@ evals:
     layer: backend-effect
     paths: ["pipeline/xep-hang-gia.mjs", "pipeline/lib/nhom-cung-can.mjs", "pipeline/sql/42*.sql", "app/src/lib/offers-public.ts"]
     expected: >
-      Trên một bản chép, xếp hạng bằng mã origin/main rồi bằng mã đang chấm: mọi cột có sẵn trừ computed_at, run_id bằng nhau hai chiều; property_offers, sale_offers, số đơn vị mỗi bậc, số thẻ Căn giá tốt của câu cổng Invest, dòng công tắc gom tin bằng nhau. Chiều đỏ: đổi một hạng ở bản sao thì thoát 1, ghim mã tin.
+      Trên một bản chép, xếp hạng bằng mã ở gốc nhánh (merge-base với origin/main, in sha) rồi bằng mã đang chấm: mọi cột có sẵn trừ computed_at, run_id bằng nhau hai chiều; property_offers, sale_offers, số đơn vị mỗi bậc, số thẻ Căn giá tốt của câu cổng Invest, dòng công tắc gom tin bằng nhau. Chiều đỏ: đổi một hạng ở bản sao thì thoát 1, ghim mã tin.
   - id: E11
     criterion: AC-9
     executor: script
@@ -91,7 +91,7 @@ evals:
     layer: backend-effect
     paths: ["app/src/lib/deals.ts", "pipeline/xep-hang-gia.mjs", "db/migrations/*_ma_nhom_cung_can.sql"]
     expected: >
-      DB thử chưa có cột: bước xếp hạng thoát 0 kèm một dòng nói chưa có cột, mọi câu của màn chạy, số dòng bằng số tin. Có cột: kế hoạch đẩy của sync-cloud (chạy khô) có cột ấy khi cloud giả có cột và bỏ qua kèm cảnh báo khi không; tệp sync-cloud.mjs bằng origin/main; mọi giá trị khớp mẫu mã tin.
+      DB thử chưa có cột: bước xếp hạng thoát 0 kèm một dòng nói chưa có cột, mọi câu của màn chạy, số dòng bằng số tin. Có cột: kế hoạch đẩy của sync-cloud (chạy khô) có cột ấy khi cloud giả có cột và bỏ qua kèm cảnh báo khi không; diff của nhánh so với merge-base không có sync-cloud.mjs; mọi giá trị khớp mẫu mã tin.
       Chiều đỏ: bản sao đọc cột không kiểm trước thì đỏ trên DB thiếu cột.
   - id: E12
     criterion: AC-10
@@ -102,4 +102,4 @@ evals:
     layer: backend-effect
     paths: ["db/migrations/*_ma_nhom_cung_can.sql", "db/migrations/lui/*_ma_nhom_cung_can.sql", "app/src/lib/deals.ts", "pipeline/xep-hang-gia.mjs"]
     expected: >
-      Gom → xoá trắng cột → số dòng bằng số tin; áp tệp lùi → như vậy, màn không lỗi; áp lại migration hai lần rồi xếp hạng → mã nhóm bằng lần đầu. Chiều đỏ: bỏ bước xếp hạng cuối thì so số nhóm đỏ.
+      Gom → áp tệp lùi → số dòng bằng số tin, màn không lỗi → chạy lại xếp hạng → số dòng vẫn bằng số tin; áp lại migration hai lần rồi xếp hạng → mã nhóm bằng lần đầu. Chiều đỏ: thay tệp lùi bằng lệnh xoá trắng cột thì sau lượt xếp hạng kế số dòng tụt lại, ca đỏ, ghim hai số.

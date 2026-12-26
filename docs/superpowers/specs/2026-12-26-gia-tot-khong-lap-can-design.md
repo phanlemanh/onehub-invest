@@ -21,9 +21,9 @@ Xét từng cặp tin bán S03 mang nhãn giá tốt, cùng dự án (cả hai c
 
 1. **Loại** nếu trái nhau ở mã căn, toà, trục, tầng, phân khu, hướng nhà ghi trong chữ, hoặc mã hàng. Thiếu ở một bên không phải là trái.
 2. **Nhận** nếu chung mã căn đầy đủ (bốn lớp `MA_DAY_DU` của GT6), chung mã hàng, hoặc chữ bài giống ≥0,8 (`doGiong`).
-3. **Gom** cặp mạnh trước (mã, rồi chữ giống giảm dần). Hai nhóm chỉ nhập khi **mọi** cặp giữa chúng đều hợp ở bước 1 và ở ngưỡng giá, diện tích.
+3. **Gom** cặp mạnh trước (mã, rồi chữ giống giảm dần). Hai nhóm chỉ nhập khi **mọi** cặp giữa chúng đều hợp ở bước 1 và ở loại nhà, phòng ngủ, giá, diện tích. Trên số đo 26/12: 0 cặp trái trong 94 nhóm.
 
-**Mã hàng** là dạng một chữ và 5–6 số mà sàn môi giới gắn vào bài. 148/718 tin có, 48 mã, không tin nào mang hai mã. Mã này độc lập với chữ còn lại nên dùng để thử lại mức chữ giống:
+**Mã hàng** là dạng một chữ và 5–6 số mà sàn môi giới gắn vào bài. 148/718 tin có, 48 mã, không tin nào mang hai mã, không mã nào giống ngày tháng, một mã nhiều nhất 9 tin. Mã này độc lập với chữ còn lại nên dùng để thử lại mức chữ giống:
 
 | Chữ giống | Cặp không trái ở trường cũ | Khác mã hàng / so được | Trái hướng / so được |
 |---|---|---|---|
@@ -60,13 +60,16 @@ Kết quả: 94 nhóm, 269 tin. Cỡ nhóm 2: 47 · 3: 32 · 4: 8 · 5: 1 · 6: 
 | Cùng giá, diện tích, phòng ngủ | 336 | Cao: chỉ ba con số tròn, nhóm lớn nhất 11 tin | Không |
 | Chỉ mã căn đầy đủ | 706 | Thấp nhất, nhưng bỏ sót gần hết | Không |
 | Mã căn hoặc mã hàng | 613 | Rất thấp | Là đường lùi nếu AC-4 không đạt |
-| **Mã, hoặc chữ ≥0,8** | **543** | Thấp: đọc tay 40/40 đúng, 0/13 cặp trái trục | **Đề xuất** |
+| **Mã, hoặc chữ ≥0,8** | **543** | Thấp: đọc tay 40/40 đúng, 0/13 cặp trái trục; cận trên của mức sai khoảng 9–12% | **Đề xuất** |
 | Mã, hoặc chữ ≥0,7 | 524 | 1/17 cặp trái trục | Không |
-| Mã, hoặc chữ ≥0,5 | 488 | 8/35 cặp trái trục; đọc tay dải này 1/30 sai, 2/30 chưa chắc | Lối khác của Hỏi-1 |
+| Mã, hoặc chữ ≥0,5 | 488 | 8/35 cặp trái trục, tất cả nằm ở dải 0,5–0,8 (8/22); đọc tay dải này 1/30 sai, 2/30 chưa chắc | Lối khác của Hỏi-1 |
 | Mã, hoặc chữ ≥0,3 | 463 | 12/42 cặp trái trục | Không |
 
-«Trái trục» tính trên cặp mà cả hai tin có trục và mọi trường khác hợp: khi không có trục thì luật sẽ gộp nhầm những cặp như vậy. Mẫu đọc tay do phiên thợ đọc một mình, lấy ngẫu nhiên từ 250 cặp mức chặt và 155 cặp dải giữa;
-nhiều cặp thuộc cùng một nhóm nên chưa phải 40 căn độc lập. Vì vậy AC-4 đọc lại theo nhóm, hai người.
+«Trái trục» tính trên cặp mà cả hai tin có trục và mọi trường khác hợp: khi không có trục thì luật sẽ gộp nhầm những cặp như vậy. Mẫu đọc tay do phiên thợ đọc một mình, trước khi thêm dấu mã hàng: 40 cặp ngẫu nhiên từ 250 cặp chung mã căn hoặc chữ ≥0,8,
+30 cặp từ 155 cặp dải 0,5–0,8. Mã hàng nối thêm 62 cặp mà chữ dưới 0,8 (nên bảng §3 có 312 cặp gom và 110 cặp dải giữa); 62 cặp ấy thuộc 8 mã, đọc mỗi mã một cặp, 8/8 cùng căn.
+Nhiều cặp thuộc cùng một nhóm nên chưa phải 40 căn độc lập. Vì vậy AC-4 đọc lại mọi tin của mọi nhóm, hai người đọc độc lập. 48 trong 94 nhóm chỉ dựa vào chữ giống, nên in tỉ lệ riêng.
+
+Sau khi gom vẫn còn lặp: theo luật rộng (chữ ≥0,5 hoặc ≥0,3), 100 dòng S03 đầu bảng hôm nay có 66–68 căn, sau gom có 91–94.
 
 ## 5. Đặt ở đâu
 
@@ -74,7 +77,7 @@ nhiều cặp thuộc cùng một nhóm nên chưa phải 40 căn độc lập. 
 (tra lại ở bước kế hoạch theo ADR-0011).
 
 - Mọi câu của màn đã nối bảng này, nên khoá căn chỉ đổi ở một chỗ: `property_id`, rồi mã nhóm, rồi mã tin. Tổng, tab, ô lọc, cây vị trí đi theo.
-- Bảng được xoá rồi ghi lại trong một giao dịch, nên mã nhóm luôn cùng tuổi với hạng, và lùi chỉ là xoá trắng cột.
+- Bảng được xoá rồi ghi lại trong một giao dịch, nên mã nhóm luôn cùng tuổi với hạng. Lùi là bỏ cột: thiếu cột thì bước xếp hạng và màn chạy như hôm nay. Xoá trắng chỉ giữ được tới lượt xếp hạng kế.
 - Bảng đã lên cloud. Lượt đẩy tự bỏ cột cloud chưa có và tự mang khi cloud có, nên không sửa `sync-cloud.mjs` mà PL22 «đường nhanh theo từng tin» đang giữ.
 - Phần gom chạy khoảng 2 giây trên máy thu cho 718 tin.
 
@@ -112,7 +115,7 @@ Luật nằm ở `pipeline/lib/nhom-cung-can.mjs`, hàm thuần, không gọi mo
 ### 4. Hành vi
 
 - Mục nằm trong tab «Chi tiết», sau phần giá. Sắp theo giá tăng dần, cùng giá thì tin mới thấy trước. Phím Tab đi qua từng tin, Enter mở.
-- Chữ giải thích một câu: «Máy gom theo mã hoặc chữ bài giống nhau, chưa ai gọi xác minh».
+- Căn S06 nhiều tin cũng có mục này. Riêng nhóm S03 có chữ giải thích một câu: «Máy gom theo mã hoặc chữ bài giống nhau, chưa ai gọi xác minh».
 
 ### 5. Xuất xứ component
 
