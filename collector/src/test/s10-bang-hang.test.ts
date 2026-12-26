@@ -337,3 +337,170 @@ test("s10 chặn tại bt sau: dự án dở vẫn có dòng tổng kết trư�
   assert.equal(dongTongKet11.rows, 4, "rows tổng kết = tổng số hàng các bt thành công (2+2)");
   await rm(thu, { recursive: true, force: true });
 });
+
+// — ZC39 (claudedp-2612-36, hồ sơ s10-bao-xong-khi-thu-do): thoát 0 mà chưa đi hết
+// danh sách là dừng giữa chừng — collect() THẬT với ego giả; JSONL do script con THẬT
+// (sinhScriptTrong) chạy trong vm trang giả sinh ra; nhịp nghỉ 8–15 s thay bằng hẹn giờ
+// giả ở môi trường chạy giả (không sửa script). Ca ngắt giữa vòng thoát 0 mà KHÔNG có
+// dòng báo xong: hẹn giờ giả ném EXIT:0 tại nhịp thứ N — đúng cách chạy dở thật.
+
+const EGO_SCRIPT_CON_GIA = `#!/usr/bin/env node
+// ego giả ZC39: đọc script con từ stdin, chạy trong vm trang giả, thoát mã như trình duyệt.
+const SO_DU_AN = Number(process.env.EG_SO_DU_AN ?? "120");
+const NGAT_NHIP = Number(process.env.EG_NGAT_NHIP ?? "0"); // >0: EXIT:0 tại nhịp hẹn giờ thứ N
+const HONG_DAU = Number(process.env.EG_HONG_DAU ?? "0");   // N dự án đầu hỏng (body không phải JSON)
+let script = "";
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (c) => (script += c));
+process.stdin.on("end", async () => {
+  let soLgoi = 0;
+  let demNhip = 0;
+  const page = {
+    async goto() {},
+    async waitForLoadState() {},
+    async evaluate(fnOrSrc) {
+      const src = typeof fnOrSrc === "function" ? fnOrSrc.toString() : String(fnOrSrc);
+      if (src.includes("querySelectorAll")) return Array.from({ length: SO_DU_AN }, (_, i) => ({ id: String(100 + i), t: "D" + i }));
+      if (src.includes("Đăng xuất")) return true;
+      return null;
+    },
+    async fetch() {
+      soLgoi++;
+      if (soLgoi <= HONG_DAU * 2) return { status: 200, body: "khong-phai-json" };
+      return { status: 200, body: JSON.stringify({ html: '<div class="p_row"></div>', total_record: 1 }) };
+    },
+  };
+  const taskSpace = async () => ({ page: () => page, finish: async () => {} });
+  const fsGia = await import("node:fs/promises");
+  const vm = (await import("node:module")).createRequire(import.meta.url)("node:vm");
+  const ctxGia = {
+    taskSpace, console, fsGia, URLSearchParams, clearTimeout,
+    setTimeout: (cb, ms, ...a) => {
+      demNhip++;
+      if (NGAT_NHIP > 0 && demNhip >= NGAT_NHIP) throw Object.assign(new Error("EXIT:0"), { EXIT: 0 });
+      return setTimeout(cb, 0, ...a);
+    },
+    process: { exit: (ma) => { throw Object.assign(new Error("EXIT:" + ma), { EXIT: ma }); } },
+  };
+  ctxGia.globalThis = ctxGia;
+  const scriptChay = script.replace('await import("node:fs/promises")', "fsGia").replaceAll('import("node:fs")', 'fsGia');
+  try {
+    await new vm.Script("(async () => {\\n" + scriptChay + "\\n})()", { filename: "s10-script-con.js" }).runInContext(vm.createContext(ctxGia));
+    process.exit(0);
+  } catch (e) {
+    if (e && e.EXIT !== undefined) process.exit(e.EXIT);
+    console.error(String(e && e.stack || e)); process.exit(1);
+  }
+});
+`;
+
+// ego giả gõ JSONL đúng khuôn script sinh (project_tree + item + dòng báo xong dem lệch) —
+// script thật nguyên văn không thể tự ghi «xong dem < project_tree» khi thoát 0: ca này
+// kiểm logic outer (docKetQua hai số + điều kiện ném), JSONL đi đúng đường docKetQua.
+const EGO_JSONL_LECH = (dem: number) => `#!/bin/sh
+cat >> "$S10_OUT_JSONL" <<'J'
+{"project_tree":120}
+{"source":"s10-bang-hang","sourceId":"p100-bt177","kind":"stock_table","fetchedAt":"2026-12-27T00:00:00Z","payload":{"a":1}}
+{"source":"s10-bang-hang","sourceId":"p100-bt178","kind":"stock_table","fetchedAt":"2026-12-27T00:00:01Z","payload":{"a":2}}
+{"xong":true,"dem":${dem}}
+J
+exit 0
+`;
+
+async function collectZc39(thu: string, ego: string, envThem: Record<string, string> = {}) {
+  for (const [k, v] of Object.entries(envThem)) process.env[k] = v; // ego đọc env lúc spawn — đặt trước collect
+  process.env.S10_BANG_HANG_BASE = "https://base-fake";
+  const gia = join(thu, "ego-gia-zc39");
+  await ghi(gia, ego, { mode: 0o755 });
+  process.env.S10_EGO_CMD = gia;
+  const { s10BangHang } = await import(GOC.href);
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  return { s10BangHang, ctx };
+}
+
+function donZc39(envThem: Record<string, string>) {
+  delete process.env.S10_BANG_HANG_BASE;
+  delete process.env.S10_EGO_CMD;
+  for (const k of Object.keys(envThem)) delete process.env[k];
+}
+
+test("ZC39 AC-1: script thật bị ngắt giữa vòng, thoát 0, không dòng báo xong → ném «dừng giữa chừng» kèm số bảng đã thu > 0", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-ngat-"));
+  const envThem = { EG_SO_DU_AN: "120", EG_NGAT_NHIP: "3" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
+  try {
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) => {
+      const tin = String(e?.message ?? "");
+      if (!tin.startsWith("DO-DANG: dừng giữa chừng")) return false;
+      const m = /số bảng đã thu (\d+)/.exec(tin);
+      return m !== null && Number(m[1]) > 0 && Array.isArray(e?.items) && e.items.length === Number(m![1]);
+    }, "phải ném DO-DANG kèm số bảng đã thu > 0");
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-1: báo xong 1 trên 120 → ném DO-DANG duyệt 1/120", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-1tren120-"));
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_JSONL_LECH(1));
+  try {
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) =>
+      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt 1\/120/.test(String(e?.message)) && Array.isArray(e?.items) && e.items.length === 2,
+    );
+  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-1: báo xong 119 trên 120 → ném DO-DANG duyệt 119/120", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-119tren120-"));
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_JSONL_LECH(119));
+  try {
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) =>
+      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt 119\/120/.test(String(e?.message)),
+    );
+  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-2: báo xong 120 trên 120 (script thật chạy hết) → không ném, 240 bảng", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-du120-"));
+  const envThem = { EG_SO_DU_AN: "120" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
+  try {
+    const r = await s10BangHang.collect(ctx);
+    assert.equal(r.items.length, 240, "120 dự án × 2 khối");
+    assert.equal(r.coverage.failed, 0);
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-2: 120 trên 120, 4 dự án hỏng → không ném, coverage failed = 4", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-4hong-"));
+  const envThem = { EG_SO_DU_AN: "120", EG_HONG_DAU: "4" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
+  try {
+    const r = await s10BangHang.collect(ctx);
+    assert.equal(r.items.length, 232, "4 dự án hỏng mất 8 bảng");
+    assert.equal(r.coverage.failed, 4, "4 dự án hỏng vào coverage.failed");
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-2: trần 5 dự án, duyệt đủ 5 → không ném (lượt đúng trần không tính dở)", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-tran5-"));
+  const envThem = { EG_SO_DU_AN: "120", S10_GIOI_HAN: "5" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
+  try {
+    const r = await s10BangHang.collect(ctx);
+    assert.equal(r.items.length, 10, "5 dự án × 2 khối (danh sách đã cắt trần)");
+    assert.equal(r.coverage.failed, 0);
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-2: thoát 0 không có tệp kết quả → vẫn ném (mã khác 0 như trước vòng, lý do đọc tệp)", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-khong-tep-"));
+  process.env.S10_BANG_HANG_BASE = "https://base-fake";
+  process.env.S10_EGO_CMD = "true";
+  const { s10BangHang } = await import(GOC.href);
+  const ctx: any = { city: { id: "vn", name: "VN", country: "vn", center: [0, 0] }, checkpoint: { get: () => undefined, set: () => {}, save: async () => {} }, rateLimit: { take: async () => {} }, log: () => {}, paths: { snapshotRoot: thu, stateDir: thu } };
+  try {
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) => {
+      const tin = String(e?.message ?? "");
+      return !tin.startsWith("DO-DANG") && tin.length > 0; // ném lỗi đọc tệp như cũ, không phải DO-DANG
+    });
+  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+});
