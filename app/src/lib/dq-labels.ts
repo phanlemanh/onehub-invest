@@ -168,9 +168,9 @@ const TRUONG_F1: Record<string, string> = {
   phuong: "phường",
 }
 
-/** Chi tiết kiểm → câu tiếng Việt. `check` chỉ dùng để phân biệt khuôn trùng hình. */
 /** Bốn ô chuẩn đầu ra và kết luận của ô, chép từ scripts/chuan-dau-ra/xet.mjs (app không nhập mã ngoài app/). */
-const O_CHUAN: [string, string][] = [["shape", "đúng khuôn"], ["freshness", "tươi"], ["completeness", "đủ"], ["pacing", "nhịp và trần"]]
+const O_CHUAN: Record<string, string> = { shape: "đúng khuôn", freshness: "tươi", completeness: "đủ", pacing: "nhịp và trần" }
+const DO_TUOI: Record<string, string> = { newest_age_hours: "lần thu mới nhất", oldest_age_hours: "phần cũ nhất" }
 const KET_LUAN_CHUAN: Record<string, string> = { lech: "lệch", "chua-khai": "chưa khai chuẩn", "khong-do-duoc": "không đo được" }
 type DoChuan = { measure: string; value: number | null; limit: number | null; verdict: string }
 
@@ -179,15 +179,15 @@ function lyDoChuan(o: string, c: { measures: DoChuan[]; reasons: string[] }): st
   if (o !== "freshness") return (o === "shape" ? c.reasons.slice(0, 1) : c.reasons).map((r) => r.replace(/ \([a-z]+(?:_[a-z0-9]+)+\)/g, "")).join("; ")
   const gio = (v: number | null) => (v === null ? "chưa có số" : `${so(String(v))} giờ`)
   const xau = c.measures.filter((x) => x.verdict !== "dat").sort((a, b) => (b.value ?? Infinity) - (a.value ?? Infinity))
-  const dau = ["newest_age_hours", "oldest_age_hours"].flatMap((m) => xau.find((x) => x.measure === m) ?? [])
-  return dau.map((x) => `${x.measure === "oldest_age_hours" ? "phần cũ nhất" : "lần thu mới nhất"} ${gio(x.value)}, hạn ${gio(x.limit)}`).join("; ")
+  const dau = Object.keys(DO_TUOI).flatMap((m) => xau.find((x) => x.measure === m) ?? [])
+  return dau.map((x) => `${DO_TUOI[x.measure]} ${gio(x.value)}, hạn ${gio(x.limit)}`).join("; ")
 }
 
 /** C2: JSON của một dòng `scorecard:chuan-dau-ra` → một câu; null khi sai khuôn. */
 function chuanDauRa(d: string): string | null {
   try {
     const j = JSON.parse(d) as { cells: Record<string, { verdict: string; measures: DoChuan[]; reasons: string[] }> }
-    const hong = O_CHUAN.filter(([o]) => j.cells[o].verdict !== "dat")
+    const hong = Object.entries(O_CHUAN).filter(([o]) => j.cells[o].verdict !== "dat")
     if (hong.length === 0) return "Đạt cả bốn chuẩn: đúng khuôn, tươi, đủ, nhịp và trần"
     if (hong.some(([o]) => !Object.hasOwn(KET_LUAN_CHUAN, j.cells[o].verdict))) return null
     return hong.map(([o, ten]) => `Ô «${ten}» ${KET_LUAN_CHUAN[j.cells[o].verdict]}: ${lyDoChuan(o, j.cells[o])}`).join(" · ")
@@ -196,6 +196,7 @@ function chuanDauRa(d: string): string | null {
   }
 }
 
+/** Chi tiết kiểm → câu tiếng Việt. `check` chỉ dùng để phân biệt khuôn trùng hình. */
 export function dqDetail(check: string, detail: string | null): DqText {
   if (detail === null || detail === "") return { text: "—", known: true }
   const d = detail.trim()
