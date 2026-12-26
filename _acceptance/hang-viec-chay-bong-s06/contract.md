@@ -5,7 +5,7 @@ slug: hang-viec-chay-bong-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: migration 185 chạm db/migrations/** (lộ trình ghi T2)
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-24-hang-viec-chay-bong-s06-design.md
 approved_by: Mạnh
 approved_at: 2026-12-24
