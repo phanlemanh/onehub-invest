@@ -1,5 +1,7 @@
 schema_version: 1
 feature_slug: do-xa-cu-nhanh
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# app_ui: long_running 60 phút, bộ test giao diện chạy trên bản dựng thật
 # may-thu.sh: bản chép DB máy thu trên M5, xoá khi xong; bỏ khoá cloud khỏi môi trường; chỉ in số đếm và giây.
 # Hàm cũ chép nguyên văn từ sha f173b6062 vào tệp test, kèm băm; băm lệch bản ở sha ấy thì phép đo đỏ.
 evals:
@@ -67,12 +69,13 @@ evals:
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-6
-    executor: test
+    executor: script
     layer: backend-effect
     chay_rieng: true
-    cmd: config:executors.test.px1_cu
-    paths: [pipeline/lib/dvhc.mjs]
-    expected: "PX1 AC-10 đạt: mã mới chạy trên DB chưa áp danh bạ, kết quả gán khu vực bằng mã nhánh chính; danh sách tên vắng thì hàm ra null."
+    long_running: 45
+    cmd: bash _acceptance/do-xa-cu-nhanh/probes/px1-cu.sh
+    paths: [pipeline/lib/dvhc.mjs, _acceptance/do-xa-cu-nhanh/probes/px1-cu*]
+    expected: "Thoát 0. Bộ thử px1_cu của PX1 chạy trên cùng bản chép DB từ ba cây: mã f173b6062, mã của vòng, mã của vòng cấy hàm dò hỏng. Đủ 7 ca, không ca nào bị bỏ; hai cây đầu cho cùng kết quả từng ca, cùng lời lỗi. Ca đỏ sẵn chỉ được là ca «gán S06, S03» với đúng lỗi gỡ tin vượt trần, in rõ là nợ có sẵn của PX1; ca đỏ khác thì đỏ. Cây cấy hỏng phải ra kết quả khác vì đúng lỗi đã cấy. Tệp test của PX1 không đổi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-6

@@ -36,7 +36,9 @@ Máy thu chậm hơn M5, ước bớt khoảng 80 tới 130 giây mỗi lượt;
   cố ý làm hỏng đều bị bắt.
 - AC-4 (cross-layer): Given cùng một bản chép, When dựng tin bằng hàm cũ rồi bằng hàm mới, Then mọi tin S03 và mọi phát biểu trường bằng nhau, chỉ trừ giờ ghi và nhật ký xuất xứ; phép so ấy đỏ khi một bài bị gắn sai khu vực.
 - AC-5: Given hai lượt cũ và hai lượt mới xen kẽ trên cùng máy, When đo giây, Then hàm mới tốn không quá 5 giây một lượt và cả lượt dựng tin nhanh hơn ít nhất 60 giây (đo nháp 83); in tải máy cạnh từng số.
-- AC-6 (cross-layer): Given tám phép kiểm đã ký của PX1 danh bạ phường xã toàn quốc có khai tệp `pipeline/lib/dvhc.mjs`, When chạy lại trên mã mới, Then sáu phép kiểm bằng test đạt, không sửa câu kiểm nào; hai phép đo trên bản chép DB in đúng bằng bản chạy từ mã trước vòng.
+- AC-6 (cross-layer): Given tám phép kiểm đã ký của PX1 danh bạ phường xã toàn quốc có khai tệp `pipeline/lib/dvhc.mjs`, When chạy lại trên mã mới, không sửa câu kiểm nào, Then sáu phép (E1–E4, E7, E8 của PX1) đạt.
+  Hai phép còn lại, bộ thử `px1_cu` (E10) và thước `px1_do` (E9), đã đỏ sẵn từ trước vòng, nên chạy trên cả hai cây, mã trước vòng và mã mới, cùng một bản chép DB: kết quả phải giống nhau từng ca, từng dòng, chỗ đỏ sẵn được in ra gọi đúng tên,
+  ca đỏ nào khác thì không đạt; cây cấy hàm dò hỏng phải cho kết quả khác. (Mạnh duyệt đổi lời 26/12: trước đó `px1_cu` phải đạt.)
 - AC-7 (cross-layer): Given vòng xong, When đọc `ap.md`, Then có lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; nói rõ gộp là áp và thời điểm được gộp. Có lệnh kiểm sau, chỉ đọc: chụp khu vực của mọi tin S03 ngay trước khi kéo main, so lại sau lượt nạp đầu,
   tin nào đổi thì chạy cả hai hàm trên chữ các bài của nó; hai hàm khác nhau ở một bài là lùi. Lệnh ấy đã chạy trên bản chép: không đổi gì ra 0, cấy một tin đổi vì hàm sai thì đỏ, tin đổi vì việc khác thì không đỏ.
 

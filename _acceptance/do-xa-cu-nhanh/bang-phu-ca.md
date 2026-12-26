@@ -37,6 +37,6 @@ Số đếm từ bản chép DB máy thu trên M5, chụp ngày 25/12; đo bằn
 
 | Hồ sơ | Chạm thế nào | Cách giữ |
 |---|---|---|
-| PX1 danh bạ phường xã toàn quốc | 8 phép khai tệp `pipeline/lib/dvhc.mjs` | AC-6: E1–E4 của PX1 bằng `px1_db`, E7 và E8 bằng `px1_thuan`, E10 bằng `px1_cu`, E9 bằng `px1_do` chạy trên hai cây |
+| PX1 danh bạ phường xã toàn quốc | 8 phép khai tệp `pipeline/lib/dvhc.mjs` | AC-6: E1–E4 của PX1 bằng `px1_db`, E7 và E8 bằng `px1_thuan`, E10 bằng `px1_cu` và E9 bằng `px1_do`, mỗi phép chạy trên hai cây (Mạnh duyệt 26/12) |
 | DV1 nút dự án trỏ xã mới | có nhắc tệp trong chữ, không khai trong phạm vi | không chạm |
 | Các hồ sơ khai `pipeline/**` | mọi thay đổi trong pipeline đều chạm | đã gộp từ trước, lưới trước gộp chỉ xét hồ sơ có tệp trong PR |
