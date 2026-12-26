@@ -32,7 +32,7 @@ Cờ vàng 2: chấm kín không còn kín hoàn toàn. Tin mời chốt ngưỡ
 
 | Người | Điểm/nhận xét kín | Sẽ gửi cho khách nào, khi nào |
 |---|---|---|
-| Mạnh | chờ | chờ |
+| Mạnh | điểm: chờ. Nhận xét (2026-12-26T01:13:14.742Z, nguyên văn): «Tôi nhìn trên ops và có biểu đồ mới dùng được. Mục đích là tôi phải có cảm nhận số đó đúng hay sai diễn biến theo thời gian, nếu chỉ nhìn vào báo cáo này tôi không thể biết đúng hay sai. Đơn giản Đọc số thì nhìn theo số.» | chờ |
 
 ## Thảo luận sau khi đã chấm
 
