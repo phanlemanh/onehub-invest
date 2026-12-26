@@ -40,7 +40,7 @@ async function datSo(doi = {}, donVi = {}) {
     await c.query("INSERT INTO source_groups (source_code, group_key, name, status, reason, params) VALUES ($1, $2, 'thử', $3, $4, $5)", [ma, k, st, st === "active" ? null : "bàn thử", JSON.stringify(p)]);
   }
 }
-/** Việc mà S02 và S06 thu số lấy từ DB. */
+/** Một việc giả cho các lối lấy danh sách việc từ DB. */
 async function moiViec() {
   await c.query("INSERT INTO airdna_markets (airdna_id, name, country_code) VALUES ('1', 'thử', 'vn') ON CONFLICT DO NOTHING");
   await c.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('ban-thu', 'hanoi', 'gia', '{}') ON CONFLICT DO NOTHING");
