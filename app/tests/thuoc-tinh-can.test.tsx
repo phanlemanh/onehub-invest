@@ -256,6 +256,40 @@ test("DA81-AC-8 S16 có khai loại hình mà danh bạ chưa ghi → chờ ch�
   assert.deepEqual(pha.phu, dung.phu, "DA81-AC-8 ô phủ đổi theo trạng thái chờ")
 })
 
+test("DA80-AC-1 «Chưa vào danh bạ» xét lần thu mới nhất của từng mã; căn chỉ có ở lần cũ vẫn hiện «Chưa chốt loại hình»; chỉ xét lần mới nhất của cả nguồn thì đỏ", async () => {
+  await db.query("BEGIN")
+  try {
+    const doc = async (l: typeof Lop) => {
+      const kq = await l.docThuocTinhDuAn([B1, B2], db)
+      if (!kq.thuocTinh.ok || !kq.phu.ok || kq.phu.data.trangThai !== "co") return assert.fail("DA80-AC-1 đọc lỗi")
+      const { chuaVaoDanhBa: so, ...phu } = kq.phu.data
+      return { so, phu, luoi: kq.thuocTinh.data }
+    }
+    const truoc = await doc(lop)
+    // Lần 1 (18/11, dựng sẵn): QA5 một toà, QA6 hai toà, QA8 mơ hồ. Lần 2: QA6 còn một toà, QA9 một toà, QA10. Lần 3: QA9 thành hai toà, qa10 viết thường.
+    const LAN = [["2", "2026-11-25T01:00:00Z", [["T1", "QA6"], ["T1", "QA9"], ["T1", "QA10"]]], ["3", "2026-11-30T01:00:00Z", [["T1", "QA9"], ["T2", "QA9"], ["T1", "qa10"]]]] as const
+    for (const [n, luc, dong] of LAN) {
+      await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [`q__ttca__${n}`, luc])
+      for (const [i, [toa, ma]] of dong.entries()) {
+        await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type) VALUES ($1, $2, $3, $4, $5, 'HIGH_RISE', 'APARTMENT')`, [`q__ttca__${n}`, DA, toa, ma, i])
+      }
+    }
+    // Đếm độc lập: mã ở lần thu sau cùng có nó, tính bằng NOT EXISTS thay cho hàm cửa sổ của lớp đọc
+    const n = (await db.query(`WITH m AS (SELECT upper(btrim(c.ma_can)) AS ma, c.toa, s.collected_at AS luc FROM stg_s16_can_chi_tiet c JOIN airbnb_snapshots s USING (snapshot_id) WHERE c.du_an = $1)
+      SELECT count(*)::int n FROM (SELECT ma FROM m WHERE NOT EXISTS (SELECT 1 FROM m x WHERE x.ma = m.ma AND x.luc > m.luc) GROUP BY ma HAVING count(DISTINCT toa) = 1) k
+       WHERE NOT EXISTS (SELECT 1 FROM registry_aliases a WHERE a.value = $1 || '/' || k.ma AND a.object_key LIKE 'unt%')
+         AND NOT EXISTS (SELECT 1 FROM v_s16_can v WHERE v.mo_ho AND v.du_an = $1 AND v.ma_can = k.ma)`, [DA])).rows[0].n
+    assert.equal(n, 3, "DA80-AC-1 fixture đổi: QA5, QA6, QA10")
+    const kiem = (so: number) => assert.equal(so, n, `DA80-AC-1 thiếu ${n - so} mã chỉ có ở lần thu cũ`)
+    const sau = await doc(lop)
+    kiem(sau.so)
+    assert.deepEqual([sau.luoi, sau.phu], [truoc.luoi, truoc.phu], "DA80-AC-1 lưới hay số khác của ô phủ đổi theo")
+    assert.equal(sau.luoi.get(can(2))!.loaiHinhCho, true, "DA80-AC-1 căn chỉ có ở lần cũ mất nhãn chờ chốt")
+    const cu = await doc(await lopPha("PARTITION BY x.du_an, upper(btrim(x.ma_can)) ORDER BY", "ORDER BY"))
+    assert.throws(() => kiem(cu.so), /thiếu 2 mã/, "DA80-AC-1 chỉ xét lần thu mới nhất của cả nguồn mà phép đo không đỏ")
+  } finally { await db.query("ROLLBACK") }
+})
+
 // ---- Mức màn (TTC-AC-9, AC-10): render tĩnh component thật với dữ liệu lớp đọc trả về ----
 const ttMau = (o: Partial<Lop.ThuocTinhCan> = {}): Lop.ThuocTinhCan => ({ unitKey: can(1), thongThuy: 68.5, timTuong: 74.9, datDat: null, phongNgu: 2, wc: 1,
   huong: ["northeast", "northwest"], loaiHinh: "apartment", loaiHinhCho: false, giaCdt: 2_000_000_000, giaM2ThongThuy: 29_197_080, nguon: ["S16"], lanThu: "2026-11-18T01:00:00.000Z", ...o })

@@ -1,0 +1,57 @@
+== luat A: lan | o | them | rut mat | rut doi gia tri | nhom doi phan
+2026-10-24 | 595 | - | - | - | 
+2026-11-01 | 928 | 354 | 21 | 2 | grand-park/cao/living_area duoi-nguong→dat 1155/1279
+2026-11-07 | 942 | 24 | 10 | 0 | 
+2026-11-14 | 712 | 10 | 240 | 0 | ocean-park-2/thap/direction_faces dat→duoi-nguong 68/76
+2026-11-21 | 712 | 12 | 12 | 1 | 
+2026-11-28 | 717 | 15 | 10 | 2 | 
+2026-12-05 | 736 | 36 | 17 | 0 | grand-park/cao/direction_faces thieu-mau→dat 33/33
+2026-12-12 | 741 | 14 | 9 | 2 | 
+2026-12-19 | 723 | 6 | 24 | 0 | 
+  o: [["grand-park bedrooms",497],["grand-park direction_faces",26],["ocean-park bedrooms",30],["ocean-park-2 living_area",85],["ocean-park-2 lot_size_area",85]]
+  o theo lan thay cuoi: [["2026-12-19",723]]
+  nhom: grand-park/cao/living_area 1152/1264 dat; grand-park/cao/building_area_total 1219/1234 dat; grand-park/cao/bedrooms 629/629 dat; grand-park/cao/direction_faces 73/74 dat; ocean-park/cao/living_area 127/149 duoi-nguong; ocean-park/cao/building_area_total 47/50 dat; ocean-park/cao/bedrooms 49/49 dat; ocean-park-2/thap/living_area 210/216 dat; ocean-park-2/thap/lot_size_area 215/216 dat; ocean-park-2/thap/direction_faces 59/68 duoi-nguong; ocean-park-3/thap/living_area 204/329 duoi-nguong; ocean-park-3/thap/lot_size_area 328/330 dat; ocean-park-3/thap/direction_faces 298/322 dat
+  o duoi nguong: [["ocean-park living_area",10],["ocean-park-2 direction_faces",233]]
+== luat B: lan | o | them | rut mat | rut doi gia tri | nhom doi phan
+2026-10-24 | 595 | - | - | - | 
+2026-11-01 | 949 | 354 | 0 | 2 | grand-park/cao/living_area duoi-nguong→dat 1158/1282
+2026-11-07 | 961 | 12 | 0 | 0 | 
+2026-11-14 | 984 | 23 | 0 | 0 | 
+2026-11-21 | 747 | 6 | 243 | 1 | ocean-park-2/thap/direction_faces dat→duoi-nguong 79/88
+2026-11-28 | 754 | 7 | 0 | 2 | 
+2026-12-05 | 786 | 32 | 0 | 1 | grand-park/cao/direction_faces thieu-mau→dat 35/35
+2026-12-12 | 790 | 4 | 0 | 3 | 
+2026-12-19 | 790 | 0 | 0 | 1 | 
+  o: [["grand-park bedrooms",514],["grand-park direction_faces",26],["ocean-park bedrooms",30],["ocean-park-2 living_area",110],["ocean-park-2 lot_size_area",110]]
+  o theo lan thay cuoi: [["2026-10-24",3],["2026-11-01",4],["2026-11-07",10],["2026-11-14",6],["2026-11-21",8],["2026-11-28",7],["2026-12-05",5],["2026-12-12",24],["2026-12-19",723]]
+  nhom: grand-park/cao/living_area 1187/1299 dat; grand-park/cao/building_area_total 1254/1269 dat; grand-park/cao/bedrooms 643/643 dat; grand-park/cao/direction_faces 75/76 dat; ocean-park/cao/living_area 127/149 duoi-nguong; ocean-park/cao/building_area_total 47/50 dat; ocean-park/cao/bedrooms 49/49 dat; ocean-park-2/thap/living_area 269/275 dat; ocean-park-2/thap/lot_size_area 273/275 dat; ocean-park-2/thap/direction_faces 83/93 duoi-nguong; ocean-park-3/thap/living_area 237/416 duoi-nguong; ocean-park-3/thap/lot_size_area 415/417 dat; ocean-park-3/thap/direction_faces 377/407 dat
+  o duoi nguong: [["ocean-park living_area",10],["ocean-park-2 direction_faces",292]]
+== luat C: lan | o | them | rut mat | rut doi gia tri | nhom doi phan
+2026-10-24 | 595 | - | - | - | 
+2026-11-01 | 949 | 354 | 0 | 2 | grand-park/cao/living_area duoi-nguong→dat 1158/1282
+2026-11-07 | 961 | 12 | 0 | 0 | 
+2026-11-14 | 984 | 23 | 0 | 0 | 
+2026-11-21 | 747 | 6 | 243 | 1 | ocean-park-2/thap/direction_faces dat→duoi-nguong 79/88
+2026-11-28 | 754 | 7 | 0 | 2 | 
+2026-12-05 | 786 | 32 | 0 | 1 | grand-park/cao/direction_faces thieu-mau→dat 35/35
+2026-12-12 | 790 | 4 | 0 | 3 | 
+2026-12-19 | 790 | 0 | 0 | 1 | 
+  o: [["grand-park bedrooms",514],["grand-park direction_faces",26],["ocean-park bedrooms",30],["ocean-park-2 living_area",110],["ocean-park-2 lot_size_area",110]]
+  o theo lan thay cuoi: [["2026-10-24",3],["2026-11-01",4],["2026-11-07",10],["2026-11-14",6],["2026-11-21",8],["2026-11-28",7],["2026-12-05",5],["2026-12-12",24],["2026-12-19",723]]
+  nhom: grand-park/cao/living_area 1187/1299 dat; grand-park/cao/building_area_total 1254/1269 dat; grand-park/cao/bedrooms 643/643 dat; grand-park/cao/direction_faces 75/76 dat; ocean-park/cao/living_area 127/149 duoi-nguong; ocean-park/cao/building_area_total 47/50 dat; ocean-park/cao/bedrooms 49/49 dat; ocean-park-2/thap/living_area 269/275 dat; ocean-park-2/thap/lot_size_area 273/275 dat; ocean-park-2/thap/direction_faces 83/93 duoi-nguong; ocean-park-3/thap/living_area 237/416 duoi-nguong; ocean-park-3/thap/lot_size_area 415/417 dat; ocean-park-3/thap/direction_faces 377/407 dat
+  o duoi nguong: [["ocean-park living_area",10],["ocean-park-2 direction_faces",292]]
+chạy lại theo luật B sau lượt ghi theo luật A: thêm 67, rút mất 0, đổi giá trị 0
+chạy lại theo luật C sau lượt ghi theo luật A: thêm 67, rút mất 0, đổi giá trị 0
+== vong doi ma (du an da noi): ma | thay >1 lan | roi ban moi nhat | roi roi quay lai 4165 4012 785 306
+{"project_type":{"cap":25673,"sua":0,"thanhTrong":0,"thanhCo":0,"quayLai":0},"land_area":{"cap":25673,"sua":15,"thanhTrong":0,"thanhCo":0,"quayLai":2},"construction_area":{"cap":25673,"sua":97,"thanhTrong":0,"thanhCo":0,"quayLai":2},"base_direction_name":{"cap":25673,"sua":3,"thanhTrong":0,"thanhCo":0,"quayLai":0},"number_of_room":{"cap":25673,"sua":0,"thanhTrong":0,"thanhCo":0,"quayLai":0},"number_of_wc":{"cap":25673,"sua":0,"thanhTrong":0,"thanhCo":0,"quayLai":0},"carpet_area":{"cap":25673,"sua":48,"thanhTrong":0,"thanhCo":0,"quayLai":6},"built_up_area":{"cap":25673,"sua":16,"thanhTrong":0,"thanhCo":0,"quayLai":0}}
+== du an tut qua nua so ma | lan sau co lai 1 0
+== ô «Chưa vào danh bạ»: dự án | số toà | câu hôm nay, câu theo từng mã, dự án trên 40 toà đo hai lượt
+grand-park | 72 | cu=0 (2.0s, 37591 dong, co_tt 37591) | moi=0 (2.0s, 37591 dong, co_tt 37591) | cu=0 (1.9s, 37591 dong, co_tt 37591) | moi=0 (1.9s, 37591 dong, co_tt 37591)
+ocean-park | 88 | cu=4 (2.0s, 32098 dong, co_tt 32097) | moi=821 (2.1s, 32098 dong, co_tt 32097) | cu=4 (2.0s, 32098 dong, co_tt 32097) | moi=821 (2.1s, 32098 dong, co_tt 32097)
+ocean-park-2 | 14 | cu=0 (2.0s, 9791 dong, co_tt 9791) | moi=0 (2.5s, 9791 dong, co_tt 9791)
+ocean-park-3 | 7 | cu=470 (2.2s, 2797 dong, co_tt 2797) | moi=1262 (2.2s, 2797 dong, co_tt 2797)
+smart-city | 37 | cu=0 (2.1s, 2546 dong, co_tt 2546) | moi=0 (2.1s, 2546 dong, co_tt 2546)
+== đếm độc lập (dem-doc-lap.sql)
+  1 ô ocean-park | 4 | 821
+  1 ô ocean-park-3 | 470 | 1262
+  2 mã S08 từng thấy | còn ở bảng hàng | đã rời | 20414 | 16819 | 3595
