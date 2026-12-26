@@ -26,7 +26,8 @@ Vì sao: Mạnh nêu 15/12: tự lập lịch thu «với tiêu chuẩn đầu r
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu» khi hết timebox
-- Timebox: …
+- Câu hỏi phép đo trả lời: đã đạt «Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu» chưa?
+- Kết quả nào là SỐNG: Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu
+- Kết quả nào là CHẾT: chưa đạt «Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu» khi hết timebox
+- Timebox: hết ngày 27/12/2026 (giờ VN)
+- Chốt: Mạnh, 2026-12-26T00:02:00Z, nguyên văn «BT21 ngưỡng: giữ nguyên văn; thời hạn: 27/12/2026; chốt hay sửa: chốt». Chữ ngưỡng viết khi mở ô, trước khi có mã, và không đổi chữ nào. Số đo thật trên máy thu (2026-12-25T21:13:10Z) có TRƯỚC lời chốt này; số tổng đã trình Mạnh trong tin mời chốt.
