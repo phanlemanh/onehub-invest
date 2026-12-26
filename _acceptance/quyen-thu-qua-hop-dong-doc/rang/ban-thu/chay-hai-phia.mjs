@@ -100,6 +100,7 @@ const EV = {
     let noi = 0;
     const cong = net.createServer((s) => { noi++; s.destroy(); });
     await new Promise((r) => cong.listen(0, "127.0.0.1", r));
+    cong.unref(); // cổng đếm không được giữ tiến trình sống khi phép đo đã xong
     const tep = path.join(tam, "quyen-thu.json");
     // Chạy bất đồng bộ: cổng đếm nằm trong chính tiến trình này, spawnSync thì nó không nhận được kết nối.
     const doc = (doiSo, nguoiDoc = NGUOI_DOC) => new Promise((xong) => {
