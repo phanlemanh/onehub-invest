@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { dungVoiTran } from "../src/runtime/tran-chung.js";
 import {
   CAU_HOI, chamPhieu, chayLo, daDocTuDong, hoiTuTep, PROMPT_SHA, PROMPT_VERSION, SQL_GHI_ANH, TEN_MODEL, thamSoGhiAnh, VLM_MODELS,
   type BaiDoc, type BangCham, type DongAnh, type HangPhieu, type HoiOpts, type VlmModel,
@@ -105,7 +106,7 @@ export async function chayLenh(argv: string[], dep: Dep = {}): Promise<number> {
     const hang: HangPhieu[] = (await readFile(co.gold, "utf8")).split("\n").filter(Boolean).map((l) => JSON.parse(l));
     const b = await chamPhieu({ model: co.model, hang, tranUsd: co.tranUsd, hoi });
     log(inCham(co.model, b));
-    if (b.dungTran) { log(`dừng: ảnh kế sẽ vượt trần ${co.tranUsd} USD`); return 4; }
+    if (b.dungTran) { log(b.tranChung ?? `dừng: ảnh kế sẽ vượt trần ${co.tranUsd} USD`); return 4; }
     return 0;
   }
   const c = dep.client ?? new pg.Client({ connectionString: DB_URL, application_name: "vlm-anh-run" });
@@ -129,7 +130,7 @@ export async function chayLenh(argv: string[], dep: Dep = {}): Promise<number> {
       await writeFile(join(TRACES, `${runId.replace(/[:.]/g, "-")}.jsonl`), kq.dong.map(dongTrace).join("\n") + "\n");
     }
     log(`đã xử ${kq.dong.length} bài · ${kq.soGoi} lần gọi · ghi ${kq.daGhi} · lỗi ${JSON.stringify(kq.loi)} · ${kq.tongUsd.toFixed(4)} USD · ${((Date.now() - t0) / 1000).toFixed(1)} giây`);
-    if (kq.dungTran) { log(`dừng: ảnh kế sẽ vượt trần ${co.tranUsd} USD`); return 4; }
+    if (kq.dungTran) { log(kq.tranChung ?? `dừng: ảnh kế sẽ vượt trần ${co.tranUsd} USD`); return 4; }
     return 0;
   } finally {
     if (!dep.client) await c.end();
@@ -138,4 +139,8 @@ export async function chayLenh(argv: string[], dep: Dep = {}): Promise<number> {
 
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) (globalThis as { AI_SDK_LOG_WARNINGS?: boolean }).AI_SDK_LOG_WARNINGS = false;
-if (isMain) chayLenh(process.argv.slice(2)).then((m) => { process.exitCode = m; }).catch((e) => { console.error(e instanceof Error ? e.name : e); process.exit(1); });
+if (isMain) chayLenh(process.argv.slice(2)).then((m) => { process.exitCode = m; }).catch((e) => {
+  const ma = dungVoiTran(e, "vlm-anh-run", 4);
+  if (ma === null) console.error(e instanceof Error ? e.name : e);
+  process.exit(ma ?? 1);
+});

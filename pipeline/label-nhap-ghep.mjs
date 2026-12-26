@@ -89,8 +89,8 @@ export class LoiCua extends Error {
 export function loiTuCua(d) {
   if (d.lop === "het-tien") return new LoiHetTien(d.loi);
   if (d.lop === "khoa") return new LoiKhoa(d.loi);
-  if (d.lop === "het-tran") return new LoiHetTran(d.loi);
-  if (d.lop === "cau-hinh") return new LoiCua("cau-hinh", d.loi);
+  if (d.lop === "het-tran" || d.lop === "het-tran-chung") return new LoiHetTran(d.loi);
+  if (d.lop === "cau-hinh" || d.lop === "tran-khong-doc-duoc") return new LoiCua(d.lop, d.loi);
   return new Error(`label-nhap-ghep: lời gọi lỗi (${d.lop ?? "khac"})`);
 }
 
@@ -213,7 +213,7 @@ export async function nhapLat(c, { lat, tacTu, gioiHan = Infinity, lamLai = fals
       if (e?.het_tien) { kq.het_tien = true; break; } // hết tiền: mọi lời gọi sau cũng hỏng — dừng cả lát
       if (e?.het_tran) { kq.het_tran = true; break; } // hết trần tiền của lượt: cửa không gửi lời kế — dừng cả lát
       if (e?.lop_dung === "khoa") { kq.khoa_sai = true; break; } // khoá sai, hết đường: dừng cả lát, không bắn tiếp
-      if (e?.lop_dung === "cau-hinh" || e?.lop_dung === "chet") { kq.cua_hong = e.lop_dung; break; } // cửa không dùng được
+      if (["cau-hinh", "chet", "tran-khong-doc-duoc"].includes(e?.lop_dung)) { kq.cua_hong = e.lop_dung; break; } // cửa không dùng được
       continue;
     }
     const { draft, bo } = draftTuTraLoi(traLoi, r.text ?? "");
@@ -271,7 +271,7 @@ async function main() {
     if (kq.het_tien) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error("JOB FAIL [label-nhap-ghep] het-tien"); process.exitCode = 4; }
     else if (kq.het_tran) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error("JOB FAIL [label-nhap-ghep] het-tran"); process.exitCode = 4; }
     else if (kq.khoa_sai) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error("JOB FAIL [label-nhap-ghep] khoa"); process.exitCode = 1; }
-    else if (kq.cua_hong) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error(`JOB FAIL [label-nhap-ghep] cua-${kq.cua_hong}`); process.exitCode = 1; }
+    else if (kq.cua_hong) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); console.error(`JOB FAIL [label-nhap-ghep] cua-${kq.cua_hong}`); process.exitCode = kq.cua_hong === "tran-khong-doc-duoc" ? 7 : 1; }
     else if (kq.loi) { console.error(`lỗi gọi cuối: ${kq.loi_cuoi}`); process.exitCode = 1; }
   } finally {
     const chi = tacTu ? await tacTu.dong() : null;

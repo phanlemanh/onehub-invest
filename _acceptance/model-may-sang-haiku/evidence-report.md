@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8275b089fc12a9a116123c97431ed6f34b9d1316
+verified_commit: 083c0180fdc25e92425009b4e5e849b115f645ef
 human_signoff: Mạnh 2026-11-23
 ---
 
@@ -205,3 +205,7 @@ none — mọi eval nhiều lần chạy đều đồng nhất (không eval nào
 Round 1: REJECT — E9a, E9d và năm lỗ đo trong hợp đồng; trả về triển khai (commit c8506475c sửa phép đo AC-8, AC-4, AC-10, EC-AC-3).
 Round 2: PASS — E1–E4, E6–E8, E9b–E9d chạy xanh; trần tiền judge-run (t5) chưa được đo, ghi vào hợp đồng; commit 8275b089f thêm phép đo chamMotLuot cho AC-5.
 Round 3: PASS — chạy lại E5, E10, E9a và các lệnh suite trên commit 8275b089f; các eval còn lại mang từ round 2 vì delta không chạm paths của chúng.
+
+### Re-pin lần 1 — 2026-12-25, do HT87 trần chung tiền model đổi tệp trong phạm vi bằng chứng; E1 chạy với ảnh giả, Mạnh đồng ý 25/12
+run_id: repin-20261225T101254Z-78504
+sha: 083c0180fdc25e92425009b4e5e849b115f645ef · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E2b (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8 (khoá làn đổi môi trường chạy eval so pin cũ), E10 (khoá làn đổi môi trường chạy eval so pin cũ), E9a (khoá làn đổi môi trường chạy eval so pin cũ), E9b (khoá làn đổi môi trường chạy eval so pin cũ), E9c (khoá làn đổi môi trường chạy eval so pin cũ), E9d (khoá làn đổi môi trường chạy eval so pin cũ)

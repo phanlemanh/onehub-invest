@@ -14,7 +14,7 @@ export const laKhoCam = (kho) => String(kho ?? "").trim().toLowerCase() === KHO_
 export const NHAN = "canh-bao";
 export const GOI_TIN_PHIEN_BAN = 1;
 const VIEC = new Set(["mo", "nhac", "dong"]);
-const RE_KHOA = /^(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong)$/;
+const RE_KHOA = /^(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang))$/;
 
 export class LoiGui extends Error {}
 
