@@ -50,6 +50,10 @@ TRUC_TIEN="${THU_SO_S06_TRUC_TIEN:-1}" # 1: chữ của bộ thu ra thẳng stdo
 CHO_THU="${THU_SO_S06_CHO_THU:-75}"    # sau khi chuyển INT/TERM: chờ bộ thu bấy nhiêu giây rồi KILL (dài hơn 25+20+10 s của bộ thu)
 TREO_PHUT="${THU_SO_S06_TREO_PHUT:-75}" # lượt trước còn sống quá bấy nhiêu phút → nghi treo
 
+# ZC37: in giờ bước thu bằng dòng ghim JOB STEP — thư viện vắng thì chạy như thường,
+# không đổi thứ tự bước, điều kiện dừng, mã thoát
+bash -n "$ROOT/scripts/lib/job-step.sh" 2>/dev/null && . "$ROOT/scripts/lib/job-step.sh" || true
+
 say() { echo "$(date '+%Y-%m-%dT%H:%M:%S%z') [wrapper] $*" >> "$LOG"; }
 la_so_nguyen() { case "$1" in ''|*[!0-9]*) return 1 ;; *) return 0 ;; esac; }
 # số nguyên không dấu, tối đa N chữ số — bắt theo ĐỘ DÀI rồi mới so (xem mục 1 ở đầu tệp)
@@ -175,6 +179,7 @@ XUAT="$TMP_DIR/xuat"
 : > "$XUAT"
 mkfifo "$ONG"
 export S06_WEB_BASE="$GIA_TRI" S06_NGUONG_CAPTCHA="$NGUONG" S06_TU_WRAPPER=1
+THU_T0="$(date +%s)"
 node "$SCRIPT" --minutes 60 --threads 2 --limit "$TRAN_TIN" > "$ONG" 2>&1 &
 CON_PID=$!
 if [ "$TRUC_TIEN" = "1" ]; then tee "$XUAT" < "$ONG" & else cat > "$XUAT" < "$ONG" & fi
@@ -233,6 +238,13 @@ if [ -n "$LY_DO" ]; then
     CODE=5
     say "KHÔNG ghi được dấu dừng ngày $NGAY ($LY_DO) — lượt sau VẪN SẼ CHẠY; thoát 5. Kiểm thư mục dấu rồi ghi tay tệp dấu của ngày $NGAY."
   fi
+fi
+# ZC37: MỘT dòng ghim giờ bước thu (bộ thu chạy nền — tự đo giây rồi gọi job_step_ghi,
+# khuôn thu-duoi-s06.sh); thư viện vắng thì không in, mọi mã thoát giữ nguyên
+if [ "$(type -t job_step_ghi)" = "function" ]; then
+  THU_GIAY=$(( $(date +%s) - THU_T0 ))
+  [ "$THU_GIAY" -lt 0 ] && THU_GIAY=0
+  job_step_ghi "thu-so-s06" "thu" "$CODE" "$THU_GIAY"
 fi
 say "kết thúc lượt · mã $CODE"
 exit "$CODE"
