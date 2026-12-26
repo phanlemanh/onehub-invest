@@ -9,6 +9,7 @@ const PHUT = 60_000;
 /** Manifest không đọc được mà vừa sửa: bộ thu có thể đang ghi dở, coi như chưa có. */
 export const CHO_GHI_DO = 5 * PHUT;
 const GAN_DAY = 7 * 24 * 60 * PHUT;
+const LUOT_GAN = 7;
 
 const lietKe = (d) => {
   try {
@@ -30,7 +31,7 @@ function docManifest(chu) {
   const [startedAt, finishedAt] = [new Date(m?.startedAt ?? NaN), new Date(m?.finishedAt ?? NaN)];
   if (Number.isNaN(startedAt.getTime()) || Number.isNaN(finishedAt.getTime())) return null;
   const ghiChu = Array.isArray(m.coverage?.notes) ? m.coverage.notes : [];
-  return { key: String(m.startedAt), startedAt, finishedAt, ghiChu: [...new Set(ghiChu.map((x) => String(x).split(/\s/)[0]))] };
+  return { key: String(m.startedAt), startedAt, finishedAt, muc: ghiChu.map((x) => String(x).split(/\s/)[0]) };
 }
 
 /** Mọi snapshot của chuỗi trên đĩa: `{ snap, hong }`. Đọc trọn thư mục, không cắt theo ngày. */
@@ -46,7 +47,8 @@ export function docSnap(snapRoot, chuoi) {
       const f = path.join(snapRoot, vung, id, "manifest.json");
       try {
         const m = docManifest(readFileSync(f, "utf8"));
-        if (m) snap.push({ id, vung, ...m });
+        // soMuc: số mục đã thu xong của chính vùng này; bản dở lúc bị chặn có ít mục hơn.
+        if (m) snap.push({ id, vung, key: m.key, startedAt: m.startedAt, finishedAt: m.finishedAt, ghiChu: [...new Set(m.muc)], soMuc: m.muc.filter((v) => v === vung).length });
         else hong.push({ id, at: statSync(f).mtime });
       } catch (e) {
         if (e.code !== "ENOENT") throw e; // chưa có manifest
@@ -66,7 +68,7 @@ export function gomDot({ snap, hong }, now) {
   }
   const dot = [...theoKhoa].map(([key, ds]) => {
     ds.sort((a, b) => a.finishedAt - b.finishedAt);
-    return { key, startedAt: ds[0].startedAt, snap: ds.map(({ id, vung, finishedAt }) => ({ id, vung, finishedAt })), ghiChu: ds.at(-1).ghiChu };
+    return { key, startedAt: ds[0].startedAt, snap: ds.map(({ id, vung, soMuc, finishedAt }) => ({ id, vung, soMuc, finishedAt })), ghiChu: ds.at(-1).ghiChu };
   });
   dot.sort((a, b) => a.startedAt - b.startedAt);
   return { dot, hong: hong.filter((h) => now - h.at >= CHO_GHI_DO) };
@@ -75,15 +77,19 @@ export function gomDot({ snap, hong }, now) {
 export const docDot = (snapRoot, chuoi, now) => gomDot(docSnap(snapRoot, chuoi), now);
 
 /**
- * Vùng có snapshot trong 7 ngày trước giờ `truoc`: vùng thường có dữ liệu. Vùng chỉ mới được thu thử cũng tính, để lượt hằng ngày kế chờ nó.
- * Rỗng khi 7 ngày ấy không có lượt hằng ngày nào: chỉ vài đợt thu thử thì không biết vùng nào thường có dữ liệu.
- * @param boQua  khoá các đợt đã quyết bỏ qua · dsVung  vùng đang chạy; đợt bị bỏ qua mà thu hơn nửa số ấy vẫn là một lượt hằng ngày, thiếu vùng vì bộ thu bỏ
+ * Vùng thường có dữ liệu trước giờ `truoc`: có snapshot trong 7 ngày, hay từ lượt hằng ngày thứ bảy tính ngược lại khi các lượt ấy trải dài hơn (nguồn vừa nghỉ thu lâu).
+ * Lượt hằng ngày nhận bằng chính manifest: thu từ nửa số vùng trở lên, không phải đợt thu số. Mọi snapshot trong quãng đều tính, kể cả thu thử, để vùng vừa bật được chờ.
+ * Rỗng khi chưa có lượt hằng ngày nào: không biết vùng nào thường có dữ liệu.
  */
-export function vungGanDay(dot, truoc, { boQua = new Set(), dsVung = [] } = {}) {
-  const trong = (s) => s.finishedAt < truoc && truoc - s.finishedAt <= GAN_DAY;
-  const nhieuVung = (d) => 2 * new Set([...d.ghiChu, ...d.snap.map((s) => s.vung)].filter((v) => dsVung.includes(v))).size > dsVung.length;
-  const gan = dot.filter((d) => d.snap.some(trong));
-  const coLuot = gan.some((d) => !boQua.has(d.key) || nhieuVung(d));
-  if (!coLuot) return new Set();
-  return new Set(gan.flatMap((d) => d.snap.filter(trong).map((s) => s.vung)));
+export function vungGanDay(dot, truoc, { dsVung, vungBiet }) {
+  const laLuot = (d) => {
+    const co = new Set([...d.ghiChu, ...d.snap.map((s) => s.vung)].filter((v) => dsVung.includes(v)));
+    return d.ghiChu.every((v) => vungBiet.has(v)) && 2 * co.size >= dsVung.length;
+  };
+  const luot = dot.filter((d) => d.startedAt < truoc && laLuot(d)).map((d) => d.startedAt);
+  if (luot.length === 0) return new Set();
+  const tu = Math.min(truoc - GAN_DAY, luot.at(-LUOT_GAN) ?? luot[0]);
+  const vung = new Set();
+  for (const d of dot) for (const s of d.snap) if (s.finishedAt >= tu && s.finishedAt < truoc) vung.add(s.vung);
+  return vung;
 }

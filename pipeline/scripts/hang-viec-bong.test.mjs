@@ -12,7 +12,7 @@ import pg from "pg";
 
 import { chotDbThu } from "../lib/db-thu-chot.mjs";
 import { CHUOI } from "../hang-viec/chuoi.mjs";
-import { doiChieu, tachDoan } from "../hang-viec/doi-chieu.mjs";
+import { doiChieu, ganChan, tachDoan } from "../hang-viec/doi-chieu.mjs";
 import { CLOUD_ALLOW, FILL } from "../sync-cloud.mjs";
 import { BC, BO_THU, BUOC_NAP, CHU, DS, GAN, LOAI, MOC, NAM, NHIP, NGAY7, O_BAO, O_SO, PHUT, T0, TEP_GOI, chuLuot, dungQuang, ghiLuot, ghiSnap, idCua, lap, luc, soTu } from "./hang-viec-bong-mau.mjs";
 import { JOB_STEP_SH } from "./so-luot-chay-log-that.mjs";
@@ -341,7 +341,8 @@ async function inLog(m, chu, { hong = false } = {}) {
     n += 1;
     if (hong && n === 2) return `echo 'JOB STEP [${b[1]}] bước ${b[2]} mã'`;
     const gon = d.endsWith("\n") ? "" : " | tr -d '\\n'";
-    return `{ job_step ${b[1]} ${b[2]} sh -c 'exit ${b[3]}' 2>&1 | grep '^JOB STEP'; }${gon}`;
+    // Dòng do job_step in; chỉ giờ kết bước là đặt lại cho đúng giờ của ca, vì đồng hồ của ca không phải đồng hồ máy.
+    return `{ job_step ${b[1]} ${b[2]} sh -c 'exit ${b[3]}' 2>&1 | grep '^JOB STEP' | sed 's/ luc [^ ]*/ luc ${/ luc (\S+)/.exec(d)[1]}/'; }${gon}`;
   });
   const kq = await chayLenh("bash", ["-c", `. "$1"\nexec >>"$2" 2>&1\n${lenh.join("\n")}\nexit 0`, "in-log", JOB_STEP_SH, m.log], {});
   assert.equal(kq.ma, 0, kq.ra);
@@ -360,7 +361,8 @@ async function motO([ca, chu, { cu = [], now = 100, db, dot, thu = NAM }, dung],
   ghiLuot(m.snap, homQua(NAM), { bat: -1440 });
   for (const id of cu) ghiSnap(m.snap, id.split("__")[0], { bat: -701, xong: -700 });
   await m.nhip(MOC);
-  ghiLuot(m.snap, thu, { bat: 0 });
+  if (dot && dot.snap[0].soMuc === 0) ghiSnap(m.snap, "v1", { xong: 9, chu: [] });
+  else ghiLuot(m.snap, thu, { bat: 0 });
   await inLog(m, chu, { hong: db === "hong" });
   if (db !== "chua-nap") assert.equal((await napSo(m)).ma, db === "hong" ? 3 : 0, ca);
   // Có bản cũ của vùng sáu thì nó là vùng thường có dữ liệu: bóng chờ đủ 60 phút.
@@ -381,8 +383,7 @@ test("HVB-AC-5 mỗi cách lệnh cũ kết thúc cho đúng một kết quả, 
     n += 1;
   });
   assert.equal(n, O_DB.length, "có ô không được thử");
-  // Giờ kết bước do job_step thật ghi nên không đặt được ở phút tuỳ ý; vùng thường có dữ liệu thì bóng đã chờ nó.
-  assert.deepEqual(O_SO.filter((o) => !O_DB.includes(o)).map(([ca]) => ca), ["vùng thường có dữ liệu tới sau quyết định", "quá 3 giờ sau snapshot cuối nhưng bước vừa xong chưa quá 3 giờ"], "ô chỉ thử được ở bộ thuần");
+  assert.deepEqual(O_SO.filter((o) => !O_DB.includes(o)).map(([ca]) => ca), ["vùng thường có dữ liệu tới sau quyết định"], "ô chỉ thử được ở bộ thuần");
   assert.deepEqual([...new Set(O_DB.map((o) => o[3]))].sort(), ["khong-ro", "match", "nap-hong", "nap-lai-ban-cu", "ngoai-lich", null, "vung-moi"].sort());
 });
 
@@ -428,7 +429,7 @@ async function dungBao(ds, { now = NGAY7, matSo = false, moc = [{ at: luc(MOC), 
   for (const x of moc) await m.nhip(x.at, "--dat-moc", x.reason);
   const [doan, soLuot] = [tachDoan(Buffer.from(q.chu), CHUOI), soTu(q.chu)];
   for (const b of q.batches) {
-    const kq = b.ep ?? (b.decision === "run" && !b.cho ? doiChieu(b, { dot: q.dot.find((d) => d.key === b.key), doan, so: soLuot, gioXong: q.gioXong, ganDay: GAN, now: luc(now) }) : null);
+    const kq = b.ep ?? (b.decision === "run" && !b.cho ? doiChieu(b, { dot: q.dot.find((d) => d.key === b.key), doan, biChan: ganChan(q.dot, doan), so: soLuot, gioXong: q.gioXong, ganDay: GAN, now: luc(now) }) : null);
     await m.client.query(`INSERT INTO work_batches (chain, source_code, batch_key, started_at, snapshots, regions, decision, reason, rule_version, eligible_at, decided_at, result, mismatch_reason, trace, compared_at)
       VALUES ($1, 'S06', $2, $3, $4, $5, $6, $7, 1, $8, $9, $10, $11, $12, $13)`, [CHUOI.chain, b.key, b.startedAt, b.snapshots, b.regions, b.decision, b.decision === "skip" ? b.reason : null, b.eligibleAt, b.decidedAt,
       kq?.result ?? null, kq?.reason ?? null, kq && JSON.stringify(kq.trace), kq && luc(now)]);

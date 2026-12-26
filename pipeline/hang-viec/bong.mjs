@@ -22,7 +22,7 @@ import { docLog } from "../so-luot-chay/doc.mjs";
 import { docLich, logCua } from "../so-luot-chay/lich.mjs";
 import { baoCao } from "./bao-cao.mjs";
 import { CHUOI } from "./chuoi.mjs";
-import { NAP, doiChieu, tachDoan } from "./doi-chieu.mjs";
+import { NAP, doiChieu, ganChan, tachDoan } from "./doi-chieu.mjs";
 import { docSnap, gomDot, vungGanDay } from "./dot.mjs";
 import { phatLai } from "./phat-lai.mjs";
 import { quyetDot, quyetHong } from "./quyet.mjs";
@@ -77,8 +77,6 @@ async function docDaGhi(client) {
   };
 }
 
-const daBoQua = (batches) => new Set(batches.filter((b) => b.decision === "skip").map((b) => b.key));
-
 /** Băm dòng bước → bước trong sổ lượt chạy; dòng sổ không đọc được thì `step` là null. */
 async function docSo(client) {
   const { rows } = await client.query(`SELECT line_hash, step, exit_code, ended_at FROM job_step_runs WHERE schedule = $1
@@ -100,17 +98,18 @@ async function ghiDot(client, { key, startedAt = null, snapshots = [], q, now })
 const ghiMoc = (client, lyDo, now) => ghiDot(client, { key: `mốc ${now.toISOString()}`, startedAt: now, q: { decision: "marker", reason: lyDo }, now });
 
 /** So các quyết định cũ với log và sổ, điền kết quả của lượt đã đóng. Trả câu in của từng đợt đã so và số đợt còn chờ. */
-async function soCu(client, { batches, dot, tho, log, now }) {
+async function soCu(client, { batches, dot, tho, vung, log, now }) {
   const cho = batches.filter((b) => b.decision === "run" && b.result === null);
   if (cho.length === 0) return { ra: [], conCho: 0 };
   const doan = tachDoan(docBufLog(log), CHUOI);
+  const biChan = ganChan(dot, doan);
   const so = await docSo(client);
   const gioXong = new Map(tho.snap.map((s) => [s.id, s.finishedAt]));
   const buoc = Map.groupBy((await client.query("SELECT batch_id, step, snapshot_id FROM work_items WHERE batch_id = ANY($1) ORDER BY batch_id, step_no", [cho.map((b) => b.id)])).rows, (r) => r.batch_id);
   const ra = [];
   for (const b of cho) {
     const d = dot.find((x) => x.key === b.key);
-    const kq = d && doiChieu({ ...b, steps: buoc.get(b.id).map((r) => ({ step: r.step, snapshotId: r.snapshot_id })) }, { dot: d, doan, so, gioXong, ganDay: vungGanDay(dot, d.startedAt, { boQua: daBoQua(batches), dsVung: b.regions }), now });
+    const kq = d && doiChieu({ ...b, steps: buoc.get(b.id).map((r) => ({ step: r.step, snapshotId: r.snapshot_id })) }, { dot: d, doan, biChan, so, gioXong, ganDay: vungGanDay(dot, d.startedAt, { ...vung, dsVung: b.regions }), now });
     if (!kq) continue;
     await client.query("UPDATE work_batches SET result = $2, mismatch_reason = $3, trace = $4, compared_at = $5 WHERE id = $1", [b.id, kq.result, kq.reason, JSON.stringify(kq.trace), now]);
     ra.push(`đợt ${gio(b.startedAt)}: ${kq.result === "match" ? "khớp lệnh cũ" : `lệch, ${kq.reason}`}`);
@@ -121,13 +120,11 @@ async function soCu(client, { batches, dot, tho, log, now }) {
 /** Quyết mọi đợt sau mốc chưa có dòng, theo thứ tự giờ thu. */
 async function quyetMoi(client, { batches, moc, dot, hong, vung, now }) {
   const daCo = new Set(batches.map((b) => b.key));
-  const boQua = daBoQua(batches);
   const ra = [];
   let conCho = 0;
   for (const d of dot) {
     if (d.startedAt <= moc.at || daCo.has(d.key)) continue;
-    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, { boQua, dsVung: vung.dsVung }), now });
-    if (q.decision === "skip") boQua.add(d.key);
+    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, vung), now });
     if (q.decision === "wait") {
       conCho += 1;
       continue;
@@ -155,11 +152,11 @@ async function motNhip(client, { snap, log, now, thu }) {
   const vung = await docVung(client);
   if (moc.length === 0) {
     const d = dot.at(-1);
-    return ["chưa có mốc đo", d ? `đợt gần nhất ${gio(d.startedAt)}, dự kiến: ${chuQuyet(quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt), now }))}` : "không thấy snapshot nào"];
+    return ["chưa có mốc đo", d ? `đợt gần nhất ${gio(d.startedAt)}, dự kiến: ${chuQuyet(quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, vung), now }))}` : "không thấy snapshot nào"];
   }
   // Log vắng thì vẫn quyết: quyết định không cần log. Báo lỗi sau khi đã ghi.
   let loiLog = null;
-  const cu = await soCu(client, { batches, dot, tho, log, now }).catch((e) => {
+  const cu = await soCu(client, { batches, dot, tho, vung, log, now }).catch((e) => {
     if (!(e instanceof LoiBiet)) throw e;
     loiLog = e;
     return { ra: [], conCho: 0 };
@@ -179,7 +176,7 @@ async function lapBaoCao(client, { snap, log, dongHo }) {
   const vung = await docVung(client);
   const gioDu = new Map();
   for (const d of moc.length > 0 ? dot.filter((x) => x.startedAt > moc[0].at) : []) {
-    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, { boQua: daBoQua(batches), dsVung: vung.dsVung }), now });
+    const q = quyetDot(d, { ...vung, ganDay: vungGanDay(dot, d.startedAt, vung), now });
     if (q.decision !== "wait") gioDu.set(d.key, q.eligibleAt);
   }
   return baoCao({ moc, dot, batches, doan, so: await docSo(client), gioDu, now });

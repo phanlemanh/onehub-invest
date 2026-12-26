@@ -1,7 +1,7 @@
 // phat-lai.mjs — BT7: chạy lại luật trên snapshot và log cũ, như thể bóng đã bật từ đầu. Thuần hàm, không DB.
 // Danh sách vùng từng lúc lấy từ dòng liệt vùng của lệnh cũ, vì source_groups không giữ lịch sử: phép này không chứng phần đọc danh sách từ DB.
 import { gomDot, vungGanDay } from "./dot.mjs";
-import { HET_CHO, doiChieu, tachDoan } from "./doi-chieu.mjs";
+import { HET_CHO, doiChieu, ganChan, tachDoan } from "./doi-chieu.mjs";
 import { quyetDot } from "./quyet.mjs";
 
 const PHUT = 60_000;
@@ -23,11 +23,11 @@ export function phatLai({ tho, buf, so, chuoi, pha = 0, dsCoDinh = null }) {
   for (const d of doan) dem.runsByRegions[d.regions.length] = (dem.runsByRegions[d.regions.length] ?? 0) + 1;
 
   let dsVung = doan[0]?.regions ?? [];
-  const boQua = new Set();
+  const biChan = ganChan(dot, doan);
   for (const d of dot) {
     const luot = d.snap.map((s) => cua.get(s.id)).find(Boolean);
     if (luot) dsVung = luot.regions;
-    const ganDay = vungGanDay(dot, d.startedAt, { boQua, dsVung: dsCoDinh ?? dsVung });
+    const ganDay = vungGanDay(dot, d.startedAt, { dsVung: dsCoDinh ?? dsVung, vungBiet });
     const vao = { dsVung: dsCoDinh ?? dsVung, vungBiet, ganDay };
     // Mỗi nhịp chỉ thấy snapshot đã xong ở giờ ấy.
     let t = Math.ceil((d.startedAt - pha * PHUT) / NHIP) * NHIP + pha * PHUT;
@@ -38,7 +38,6 @@ export function phatLai({ tho, buf, so, chuoi, pha = 0, dsCoDinh = null }) {
       if (q && q.decision !== "wait") break;
     }
     if (q?.decision !== "run") {
-      boQua.add(d.key);
       if (luot) dem.missed += 1;
       else dem.skipped += 1;
       continue;
@@ -53,7 +52,7 @@ export function phatLai({ tho, buf, so, chuoi, pha = 0, dsCoDinh = null }) {
       else dem.unclear += 1;
       continue;
     }
-    const kq = doiChieu({ snapshots: q.snap, regions: q.regions, steps: q.steps, startedAt: d.startedAt, decidedAt: new Date(t) }, { dot: d, doan, so, gioXong, ganDay, now: new Date(t + 2 * HET_CHO) });
+    const kq = doiChieu({ snapshots: q.snap, regions: q.regions, steps: q.steps, startedAt: d.startedAt, decidedAt: new Date(t) }, { dot: d, doan, biChan, so, gioXong, ganDay, now: new Date(t + 2 * HET_CHO) });
     if (kq?.result === "match") {
       dem.loadMatch += 1;
       dem.stepMatch += 1;
