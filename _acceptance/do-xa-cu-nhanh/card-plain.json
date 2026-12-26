@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mỗi lượt nạp tin S03 dựng tin xong sớm hơn: trên M5 từ 228 xuống 145 giây, mà mọi tin và nơi gắn khu vực giữ nguyên. Máy thu ước bớt khoảng 80 tới 130 giây mỗi lượt.",
+ "feature_plain": "Mỗi lượt nạp tin S03 dựng tin xong sớm hơn: trên M5 từ 254 xuống 169 giây, mà mọi tin và nơi gắn khu vực giữ nguyên. Máy thu ước bớt khoảng 80 tới 130 giây mỗi lượt, đo thật sau khi gộp.",
  "will_do": [
   {
    "id": "AC-1",
@@ -80,5 +80,6 @@
    "i": 4,
    "p": "Hai con số nói mạnh hơn số đo. Đã sửa, và lấy mốc so sánh sau buổi áp GT17 bật đổi giá cùng căn."
   }
- ]
+ ],
+ "analyst_plain": "Hai phép kiểm cũ của PX1 danh bạ phường xã đạt cả ở mã trước vòng lẫn mã mới. Đúng ý: chúng chứng việc cũ không hỏng, không chứng phần nhanh hơn."
 }

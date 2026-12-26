@@ -5,7 +5,7 @@ slug: do-xa-cu-nhanh
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-25
 design_doc: docs/superpowers/specs/2026-12-25-do-xa-cu-nhanh-design.md
@@ -63,3 +63,8 @@ Máy thu chậm hơn M5, ước bớt khoảng 80 tới 130 giây mỗi lượt;
 - Phần giây hàng này rút không tính vào số của PL22.
 - Hồ sơ đã ký khai `pipeline/lib/dvhc.mjs` trong phạm vi bằng chứng: PX1 danh bạ phường xã toàn quốc (8 phép). Hồ sơ DV1 nút dự án trỏ xã mới có nêu tệp này trong chữ nhưng không khai trong phạm vi.
 - Giới hạn đã biết: CI không chạy `pipeline/lib/do-xa-cu.test.mjs`. Lệnh `npm test` của pipeline không gồm thư mục `lib/`, tệp test của PX1 (`dvhc.test.mjs`) cũng vậy. Phép kiểm này chạy ở lượt chấm và khi ghim lại hồ sơ.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu phần dựng tin liên quan bị đổi trước hoặc sau khi gộp, kết quả nghiệm thu cũ vẫn được coi là còn đúng dù đã đo trên mã khác. Người vận hành có thể gộp mà không biết cần đo lại. — `_acceptance/do-xa-cu-nhanh/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Phép kiểm sau gộp không soi lại một số bài thu trong khoảng giữa lần chép dữ liệu thử và lúc chụp, dù tờ áp nói đã soi. Một tin bị sai phường ở nhóm bài này có thể không bị báo. — `_acceptance/do-xa-cu-nhanh/probes/sau-gop.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Với bài viết bằng kiểu chữ trang trí, phép so cũ và mới chưa thử đúng dạng chữ mà hệ thống thật sự đọc. Nếu hai cách dò lệch nhau ở các bài này thì nghiệm thu không phát hiện. — `_acceptance/do-xa-cu-nhanh/probes/may-thu.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Phép thử chưa bảo vệ trường hợp lượt dựng tin đang chạy dở khi mã mới về máy. Nếu phần loại lượt này hỏng về sau, người áp có thể được báo đạt dựa trên lượt chạy bằng mã cũ. — `_acceptance/do-xa-cu-nhanh/probes/may-thu.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nghiệm thu chỉ xác nhận một phần dữ liệu không bị lệnh kiểm sau gộp thay đổi. Nếu về sau lệnh lỡ ghi vào chỗ khác, phép thử không báo. — `_acceptance/do-xa-cu-nhanh/probes/may-thu.mjs`
