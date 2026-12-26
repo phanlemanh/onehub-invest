@@ -87,7 +87,7 @@ evals:
     executor: test
     cmd: node --test collector/contract/luat/che-ten.test.mjs
     paths: ["collector/contract/**"]
-    expected: "exit 0; tên giả dạng s16-xyz ngoài bảng, tệp mô tả hỏng: lệnh kiểm và lệnh kiểm kho in 0 lần tên ấy. should-NOT-fire: s16-thuoc-tinh, s09-danh-ba và khoá không thu s07-danh-muc vẫn hiện nguyên trong dòng của chúng. Chiều đỏ: hàm che ở a37af9331 để lọt tên ấy."
+    expected: "exit 0; tên giả dạng s16-xyz ngoài bảng, tệp mô tả hỏng theo hai kiểu (không phải JSON, không có quyền đọc): lệnh kiểm và lệnh kiểm kho in 0 lần tên ấy. should-NOT-fire: s16-thuoc-tinh, s09-danh-ba và khoá không thu s07-danh-muc vẫn hiện nguyên trong dòng của chúng. Chiều đỏ: hàm che ở a37af9331 để lọt tên ấy; lệnh kiểm kho ở a37af9331 in tên ấy khi tệp mô tả không có quyền đọc, lệnh mới che đúng chỗ đó. Lệnh kiểm một bản thu không có chiều đỏ riêng: tệp mô tả hỏng không đưa tên tới chỗ in."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-8
