@@ -5,7 +5,7 @@ slug: lich-thu-ngoai-kho-vao-kho-va-so
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: implemented
+status: approved
 veto_state: mo
 veto_opened_at: 2026-12-26T00:42:23Z
 approved_by:

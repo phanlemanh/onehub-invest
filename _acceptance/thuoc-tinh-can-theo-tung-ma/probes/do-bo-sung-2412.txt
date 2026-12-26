@@ -1,0 +1,15 @@
+== 1 lệnh bù, khoá CHUAN: ô 790 [["grand-park bedrooms",514],["grand-park direction_faces",26],["ocean-park bedrooms",30],["ocean-park-2 living_area",110],["ocean-park-2 lot_size_area",110]]
+   bỏ: [{"nguon":"S08","field":"direction_faces","ly_do":"huong-trong","n":1467},{"nguon":"S08","field":"bedrooms","ly_do":"trong","n":2325},{"nguon":"S08","field":"bathrooms","ly_do":"trong","n":3561},{"nguon":"S08","field":"living_area","ly_do":"trong","n":111},{"nguon":"S08","field":"building_area_total","ly_do":"trong","n":245},{"nguon":"S08","field":"lot_size_area","ly_do":"trong","n":8}]
+   giữ vì đã rời: ô 67, căn 42 [["2026-10-24",3],["2026-11-01",4],["2026-11-07",10],["2026-11-14",6],["2026-11-21",8],["2026-11-28",7],["2026-12-05",5],["2026-12-12",24]]
+   mã đã chuẩn hoá 4165 · viết hơn một kiểu 0 · hơn một mã dự án nguồn 0 · đã rời 785
+   (6.9 giây)
+== 1 lệnh bù, khoá THO: ô 790 [["grand-park bedrooms",514],["grand-park direction_faces",26],["ocean-park bedrooms",30],["ocean-park-2 living_area",110],["ocean-park-2 lot_size_area",110]]
+   bỏ: [{"nguon":"S08","field":"direction_faces","ly_do":"huong-trong","n":1467},{"nguon":"S08","field":"bedrooms","ly_do":"trong","n":2325},{"nguon":"S08","field":"bathrooms","ly_do":"trong","n":3561},{"nguon":"S08","field":"living_area","ly_do":"trong","n":111},{"nguon":"S08","field":"building_area_total","ly_do":"trong","n":245},{"nguon":"S08","field":"lot_size_area","ly_do":"trong","n":8}]
+   giữ vì đã rời: ô 67, căn 42 [["2026-10-24",3],["2026-11-01",4],["2026-11-07",10],["2026-11-14",6],["2026-11-21",8],["2026-11-28",7],["2026-12-05",5],["2026-12-12",24]]
+   (7.4 giây)
+== 2 S16: lần thu · số mã 2026-11-27 5369 · 2026-11-24 511 · 2026-11-18 95798 · không giờ 5369 · tổng mã 101167 · chỉ ở lần không giờ 0
+   căn có số theo từng mã 87868 · căn mang hai mã 0 · căn chưa có gì 3046 · ô {"moi":14569,"doi":0,"xacNhan":424046,"mat":0,"moiLanCu":0}
+   (5.5 giây)
+== 3 soát diện tích danh mục: nhóm lệch 32
+   (22.8 giây)
+   khoá chuẩn so với mã thô: thêm 0, mất 0, đổi 0
