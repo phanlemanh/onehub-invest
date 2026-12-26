@@ -1,5 +1,5 @@
 /**
- * BT6b xem lượt chạy trên Ops: đọc sổ lượt chạy (view job_runs, migration 182) thành dữ liệu cho vùng «Lượt chạy 7 ngày». Chỉ gọi ở máy thu:
+ * BT6b xem lượt chạy trên Ops: đọc sổ lượt chạy (view job_runs, migration 182, 186) thành dữ liệu cho vùng «Lượt chạy 7 ngày». Chỉ gọi ở máy thu:
  * sổ không có trên máy chủ. Tên lịch, tác vụ, bước trong sổ có thể mang tên nguồn thật, nên câu SQL chỉ trả băm của tên, và
  * ở đây băm đổi sang nhãn; `id`, `khoa` là số thứ tự. Tên thô không rời DB: `next dev` đẩy cả giá trị trung gian của lượt dựng xuống trình duyệt.
  */
@@ -20,7 +20,7 @@ const DANH_MUC: DanhMuc = { tacVu: TAC_VU, chuaDo: CHUA_DO }
 type DongMoc = { schedule: string; job: string; source_code: string | null; tu: Date | null; nap: Date }
 type DongLuot = {
   schedule: string; job: string; started_at: Date; ended_at: Date; status: KetQuaLuot
-  steps_seen: number; steps_expected: number; failed_step: string | null; failed_exit_code: number | null; last_step: string; step_no: number; ends_run: boolean
+  steps_seen: number; steps_expected: number; failed_step: string | null; failed_exit_code: number | null; last_step: string; step_no: number
 }
 
 const bamSql = (cot: string) => `'sha256:' || encode(sha256(convert_to(${cot}, 'UTF8')), 'hex')`
@@ -30,12 +30,12 @@ const MOC_SQL = `SELECT ${bamSql("s.schedule")} AS schedule, ${bamSql("s.job")} 
 // Gom số thứ tự bước một lần rồi nối: sổ không có chỉ mục theo lượt, tra riêng từng lượt mất 38 giây ở cỡ 90 ngày.
 const LUOT_SQL = `WITH luot AS MATERIALIZED (SELECT * FROM job_runs WHERE started_at >= $1),
   buoc AS (
-    SELECT DISTINCT ON (schedule, job, run_key, step) schedule, job, run_key, step, COALESCE(step_no, vi_tri)::integer AS step_no, ends_run
+    SELECT DISTINCT ON (schedule, job, run_key, step) schedule, job, run_key, step, COALESCE(step_no, vi_tri)::integer AS step_no
       FROM (SELECT *, row_number() OVER (PARTITION BY schedule, job, run_key ORDER BY id) AS vi_tri
               FROM job_step_runs WHERE started_at >= $1 OR started_at IS NULL) d
      ORDER BY schedule, job, run_key, step, (exit_code <> 0) DESC, id)
   SELECT ${bamSql("l.schedule")} AS schedule, ${bamSql("l.job")} AS job, l.started_at, l.ended_at, l.status, l.steps_seen, l.steps_expected,
-         ${bamSql("l.failed_step")} AS failed_step, l.failed_exit_code, ${bamSql("l.last_step")} AS last_step, b.step_no, b.ends_run
+         ${bamSql("l.failed_step")} AS failed_step, l.failed_exit_code, ${bamSql("l.last_step")} AS last_step, b.step_no
     FROM luot l
     LEFT JOIN buoc b ON b.schedule = l.schedule AND b.job = l.job AND b.run_key = l.run_key AND b.step = COALESCE(l.failed_step, l.last_step)
    ORDER BY l.started_at DESC, l.run_key DESC`
@@ -74,7 +74,7 @@ function doiLuot(r: DongLuot, khoa: string, buoc: readonly BuocKhai[]): LuotChay
     ketQua: r.status,
     buoc: xau === null ? null : { so: r.step_no, tong: Math.max(r.steps_expected, r.step_no), ten: buoc.find(([k]) => khop(xau, k))?.[1] ?? null },
     ma: r.status === "failed" ? r.failed_exit_code : null,
-    chay: (r.status === "ok" || r.status === "open") && r.steps_seen < r.steps_expected ? { so: r.steps_seen, tong: r.steps_expected, coTheXong: r.status === "open" && r.ends_run } : null,
+    chay: (r.status === "ok" || r.status === "open") && r.steps_seen < r.steps_expected ? { so: r.steps_seen, tong: r.steps_expected } : null,
   }
 }
 
