@@ -68,11 +68,11 @@ index e933111cf..fb64b02b4 100644
 </pre></details>
 <h2 style="margin:24px 0 8px;font-size:20px">Điều cần biết trước khi ký</h2>
 <ul>
-<li><b>Chữ ký không bật tính năng.</b> Bật thật là một lời riêng của anh, sau khi mã đã vào nhánh chính. Riêng lớp chặn xoá quá nửa một bảng có hiệu lực ngay khi gộp.</li>
+<li><b>Chữ ký này KHÔNG bật đồng bộ tăng dần.</b> Bật thật là một lời riêng của anh, sau khi mã đã vào nhánh chính. Riêng lớp chặn xoá quá nửa một bảng có hiệu lực ngay khi gộp.</li>
 <li><b>Chưa chạy bộ kiểm tự động trên GitHub.</b> Phải đợi HT87 vào nhánh chính, rồi HT85 lấy bản mới, chạy bộ kiểm ấy và chấm lại trước khi gộp. Có ca đỏ phải sửa mã thì tôi báo anh.</li>
 <li><b>Chưa đo trên cloud thật</b> và chưa đo độ trễ mạng. Lượt bật đầu tiên phải đo lại.</li>
 <li><b>Bước chạy thử trên mã cũ để đối chiếu đã tắt</b>, vì lúc chấm không giữ khoá Mac mini. Chiều đỏ dựa vào các ca thử ngược có sẵn trong từng phép đo. Dòng «mang sang từ vòng trước» ở phần dưới là câu khuôn của bộ dựng thẻ, không đúng: chưa có lần đối chiếu nào.</li>
-<li><b>Ca «đổi từng cột»</b> in là đủ 38 bảng, nhưng bỏ qua bảng không có khoá ở máy thu, tới năm bảng danh bạ (Ngoài-4). Phép đo trên bản chép có so trọn cả năm bảng ấy hai phía và thấy bằng nhau, nhưng không đổi dữ liệu của chúng.</li>
+<li><b>Ca thử «đổi từng cột» (E2) bỏ lặng năm bảng danh bạ</b> mà vẫn in là đủ 38 bảng (Ngoài-4, mức vừa). Năm bảng: danh sách dự án (<code>registry_projects</code>), danh sách toà (<code>registry_buildings</code>), nối tin với danh bạ (<code>offer_registry_link</code>), dải diện tích của tin (<code>offer_area_band</code>), hồ sơ công khai của dự án (<code>project_public_profiles</code>). Ở máy thu chúng là khung nhìn tính từ bảng khác, không có khoá, nên ca thử bỏ qua. Tên rút từ mã, chưa in ra từ một lượt chạy. Phép đo trên bản chép có so cả năm bảng ấy hai phía và thấy bằng nhau, nhưng không đổi dữ liệu của chúng. Không sửa trước lượt ghim: sửa bây giờ là đổi phép đo ngay trên bản anh ký. Máy khuyên ghi thành giới hạn đã biết.</li>
 <li><b>Lượt chép trọn với phép miễn HT64</b> cho bảng dải diện tích chưa đo riêng; mới đo ở lượt chỉ gửi phần đổi.</li>
 <li><b>Báo động đồng bộ có thể mở tới 24 giờ</b> sau lượt bị chặn cuối, nếu hai lượt bị chặn khi tính năng đã bật.</li>
 <li><b>Phép đo thời gian trên bản chép</b> chỉ chạy được trước khi gộp, vì nó cần mã cũ trên nhánh chính để so. Sau khi gộp, chạy lại sẽ báo lỗi chứ không báo đạt.</li>
