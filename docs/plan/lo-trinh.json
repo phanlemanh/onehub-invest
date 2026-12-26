@@ -9928,6 +9928,34 @@
       "ghi_chu": "Giám sát cho mở 23/12. Làm đổi số trên cloud ở lượt đồng bộ kế, nên cần lời riêng của Mạnh ở Cổng Phạm vi. Theo mục 81: 519 căn shophouse thấp tầng để trống loại nhà. Ô để trống ghi nốt sau DA12."
     },
     {
+      "ma": "DA84",
+      "slug": "bo-phong-ngu-giu-cho",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA84"
+      ],
+      "hang": "T2",
+      "vai": "Khách API và người vận hành",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "DA80"
+      ],
+      "cau_giao": "Bỏ phòng ngủ giữ chỗ S16: danh bạ và API thôi nói nhà thấp tầng và gian hàng tầng trệt có một phòng ngủ khi nguồn chỉ ghi số giữ chỗ",
+      "bat_khi": "Trên DB máy thu: số dòng phòng ngủ S16 của nhà thấp tầng từ 17.920 về 0; bedroomsTotal của các căn ấy ở API từ 1 thành null sau lượt đồng bộ kế; phòng ngủ của căn hộ không đổi",
+      "vi_sao": "Lần thu 18/11 có 24.992 nhà thấp tầng, nguồn chỉ ghi 1 hoặc bỏ trống phòng ngủ, trong khi căn nhỏ nhất ghi 1 đã rộng 169 m² sàn. Số sai đã lên cloud và API đang trả cho khách.",
+      "vung": [
+        "pipeline/lib/thuoc-tinh-can-s16.mjs",
+        "pipeline/scripts/thuoc-tinh-can-s16.mjs",
+        "pipeline/lib/thuoc-tinh-can-chuan.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs",
+        "pipeline/tests/thuoc-tinh-can-s16*",
+        "app/tests/thuoc-tinh-can-giu-cho.test.tsx",
+        "docs/architecture/quy-uoc-thuoc-tinh-can.md"
+      ],
+      "ghi_chu": "Giám sát cho mở 26/12, ưu tiên cao, sau lượt áp DA81. Viết mã sau khi DA80 vào main vì chung tệp lệnh S16 và lệnh bù. Rút số và đưa lên cloud cần chữ ký Cổng Bằng chứng."
+    },
+    {
       "dot": "luat-cau-truc-0212",
       "nhom": "df-dong-chay",
       "ma": "LC19",

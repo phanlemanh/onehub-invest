@@ -19,7 +19,9 @@ Số ấy đang nằm trong danh bạ, đã lên cloud và API đang trả cho k
 **Ô nào đổi trên màn:** API căn, `bedroomsTotal` của nhà thấp tầng S16 từ `1` thành `null` (17.920 căn trong danh bạ máy thu, đo 26/12); trang dự án của Danh bạ (`/ops/registry/[nodeId]`, máy thu), cột «PN · WC» của cùng các căn từ «1 · —»
 thành «— · —». Lệnh đo: `probes/dem-doc-lap.sql`.
 
-Việc rút làm đổi số trên cloud ở lượt đồng bộ kế, nên cần lời riêng của Mạnh (Hỏi-2).
+17.920 đếm trên DB máy thu sáng 26/12, ngay sau lượt áp DA81: 15.144 căn ghi từ trước và 2.776 căn ghi trong lượt ấy. Số chính xác sẽ rút, gồm cả gian hàng, lấy từ lượt chạy thử và nằm trong `ap.md`.
+
+Duyệt phạm vi chưa phủ việc rút số trên máy thu và đưa thay đổi lên cloud; hai việc ấy theo chữ ký Cổng Bằng chứng.
 
 ## Criteria
 

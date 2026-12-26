@@ -1,6 +1,7 @@
 # Bảng phủ ca — DA84
 
-Mục 1, 2 đếm thẳng trên bản thu thô S16 bằng `discovery/tho-s16.mjs` (số in ra ở `discovery/tho-s16-2612.txt`), không chạm DB. Mục 3 đếm trên DB máy thu bằng `discovery/do.sql`, chỉ đọc, khi giữ khoá.
+Mục 1, 2 đếm thẳng trên bản thu thô S16 bằng `discovery/tho-s16.mjs` (số in ra ở `discovery/tho-s16-2612.txt`), không chạm DB. Mục 3: hai số nhà thấp tầng đếm trên DB máy thu sáng 26/12, sau lượt áp
+DA81. Hai dòng «chưa đếm» lấy bằng `discovery/do.sql`, chỉ đọc, trong lượt khoá áp DA80; số chính xác sẽ rút có ở lượt chạy thử trước khi áp.
 
 ## 1. Nhóm nhà × số phòng ngủ nguồn khai (lần thu 18/11, 95.798 căn)
 
@@ -33,8 +34,8 @@ Nhà thấp tầng theo dự án gần như một giá trị cho cả dự án: 
 |---|---:|---|
 | Nhà thấp tầng, ghi trước 26/12 | 15.144 | rút |
 | Nhà thấp tầng, ghi trong lượt DA81 sáng 26/12 | 2.776 | rút |
-| Gian hàng tầng trệt | CHỜ ĐO | rút, theo Hỏi-1 |
-| Phòng ngủ của nguồn khác ở hai nhóm | CHỜ ĐO | giữ số người ghi; số bù S08 nếu có thì rút |
+| Gian hàng tầng trệt | chưa đếm; bản thu thô có 1.529 căn ghi 1 | rút, theo Hỏi-1 |
+| Phòng ngủ của nguồn khác ở hai nhóm | chưa đếm | giữ số người ghi; số bù S08 nếu có thì rút |
 
 ## 4. Ai đọc đầu ra này phía sau
 

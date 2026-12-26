@@ -1,0 +1,108 @@
+{
+ "feature_plain": "Danh bạ đang ghi 17.920 nhà thấp tầng có một phòng ngủ (đếm trên máy thu sáng 26/12). Trang Danh bạ hiện số ấy, và API công khai trả số ấy cho những căn đã lên cloud; cổng Invest không đọc. Đó là số giữ chỗ của nguồn S16: trong 24.992 nhà nó khai ngày 18/11, không nhà nào có từ hai phòng, mà nhà nhỏ nhất ghi 1 đã rộng 169 m² sàn. Việc này để trống các ô ấy. Duyệt ở đây chưa rút số nào: việc rút và đưa lên cloud chờ anh ký Cổng Bằng chứng.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chỉ nhận phòng ngủ S16 ở căn hộ có mã kiểu nhà nêu số phòng; căn khác để trống. Diện tích, hướng, loại nhà vẫn ghi như cũ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ rút đúng các số giữ chỗ đã ghi. Phòng ngủ căn hộ và mọi số khác giữ nguyên."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ không ghi lại số giữ chỗ khi S16 được thu thêm. Nguồn sửa thành kiểu nhà có số phòng thì số mới vẫn vào."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ không lấy số của S08 điền thay vào các ô này, vì chưa có gì chứng minh S08 đúng ở nhà thấp tầng. Số người ghi tay vẫn giữ."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ có lượt chạy thử in số sẽ rút theo dự án. Lệnh thật dừng lại nếu số lệch quá 1% so với tờ áp."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có tờ áp đủ số chạy thử, sao lưu, cách lùi và cách kiểm sau. Cách lùi được chạy thử trước."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ ghi vào quy ước khi nào được dùng phòng ngủ S16, để lần nối nguồn sau không lặp lại."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ chứng minh lượt đồng bộ thay được số 1 trên cloud bằng ô trống, thử trên một bản tạm."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG để API trả một phòng ngủ cho nhà thấp tầng và gian hàng nữa, mà trả ô trống; cũng không làm căn hay toà nào mất khỏi danh bạ trên cloud."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ KHÔNG để trang Danh bạ hiện số phòng ngủ ở các căn này, mà hiện dấu gạch. Căn hộ hiện như cũ."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không tìm số phòng ngủ thật của nhà thấp tầng: chưa nguồn nào chứng minh được."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi cách ghi studio là một phòng ngủ, căn 2+1 là ba phòng ngủ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đụng phòng ngủ của tin rao, trang Lợi suất và phần khớp tin vào căn."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đổi khuôn trả lời của API và không đổi cấu trúc dữ liệu."
+  }
+ ],
+ "scope_plain": "Nhà thấp tầng thật sự một phòng ngủ thì mất một số đúng; nguồn không cho cách nào tách ra.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Loại nhà: thấp tầng, căn hộ, gian hàng. Đã đếm mọi mã kiểu nhà trong ba lần thu."
+  },
+  {
+   "i": 1,
+   "p": "Số nguồn khai: trống, 1, từ 2 trở lên."
+  },
+  {
+   "i": 2,
+   "p": "Số đang có trong danh bạ: chưa có, vừa ghi, ghi từ trước, do nguồn khác ghi."
+  },
+  {
+   "i": 3,
+   "p": "Cách chạy: chạy thử, ghi, ghi lại, vượt mức, lùi."
+  },
+  {
+   "i": 4,
+   "p": "Nơi đọc số này: API, trang Danh bạ, soát diện tích, lệnh bù. Đã kiểm cổng Invest không đọc."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hồ sơ nói hai kiểu về nhà mà S16 bỏ trống. Đã thống nhất: để trống, không nguồn nào điền thay."
+  },
+  {
+   "i": 1,
+   "p": "Chưa rõ tổng số sẽ rút. Thẻ ghi 17.920 nhà đếm sáng 26/12; gian hàng chưa đếm trong danh bạ, tổng đúng có ở Cổng Bằng chứng."
+  },
+  {
+   "i": 2,
+   "p": "Chưa ai đo đoạn lên cloud. Đã thêm một tiêu chí và phép thử đồng bộ thật sang bản tạm."
+  },
+  {
+   "i": 3,
+   "p": "Căn có mã kiểu nhà trống có thể là căn hộ. Đã đếm: mọi căn nằm tầng 1, 2 và không căn nào khai là căn hộ."
+  },
+  {
+   "i": 4,
+   "p": "Lời hứa về trang Danh bạ chưa có phép đo. Đã thêm phép thử dựng trang thật trước và sau."
+  }
+ ]
+}

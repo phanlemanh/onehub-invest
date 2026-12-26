@@ -119,5 +119,5 @@ evals:
     long_running: 60
     cmd: bash _acceptance/bo-phong-ngu-giu-cho/probes/may-thu.sh
     paths: [pipeline/lib/dien-tich-suy-ra.mjs, pipeline/scripts/thuoc-tinh-can-s16.mjs, _acceptance/bo-phong-ngu-giu-cho/probes/may-thu*]
-    expected: "Cùng lượt với E2: chạy câu soát diện tích danh mục trước và sau khi rút, in số thẻ mỗi bên và số thẻ mở thêm, đóng lại; mở thêm quá 30 thì đỏ. Chiều đỏ: đặt trần âm một thì probe đỏ, chứng tỏ phép so có chạy."
+    expected: "Cùng lượt với E2: chạy câu soát diện tích danh mục trước và sau khi rút, in số thẻ mỗi bên và số thẻ mở thêm, đóng lại; mở thêm quá 30 thì đỏ; mở thêm đúng 30 thì KHÔNG đỏ. Chiều đỏ: đặt trần âm một thì probe đỏ, chứng tỏ phép so có chạy."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
