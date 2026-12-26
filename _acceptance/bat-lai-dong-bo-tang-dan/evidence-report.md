@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 424766f2821469cfc2d4b29124bdb68ea03b3589
+verified_commit: cd4d411c3ab4f5fe97952f80b19b424952610e53
 human_signoff:
 ---
 
@@ -231,3 +231,7 @@ none — không eval nào chạy nhiều lần có kết quả lẫn.
 ## Iterations
 
 Round 1: không eval nào hỏng; E1–E13 và chín lệnh suite đạt.
+
+### Re-pin lần 1 — 2026-12-26, do lấy main mới; sửa ca thử của hai hồ sơ khác theo sổ băm rỗng; git tắt bảo trì nền trong làn
+run_id: repin-20261226T200655Z-22560
+sha: cd4d411c3ab4f5fe97952f80b19b424952610e53 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E12 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs), E13 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bat-lai-dong-bo-tang-dan/probes/may-thu.mjs)
