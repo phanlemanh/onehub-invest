@@ -102,7 +102,9 @@ async function soCu(client, { batches, dot, tho, vung, log, now }) {
   const cho = batches.filter((b) => b.decision === "run" && b.result === null);
   if (cho.length === 0) return { ra: [], conCho: 0 };
   const doan = tachDoan(docBufLog(log), CHUOI);
-  const biChan = ganChan(dot, doan);
+  // Đợt đã chốt «ngoài lịch» không phải lượt nào của lệnh cũ, nên không giữ chỗ của lượt bị chặn tới sau.
+  const ngoaiLich = new Set(batches.filter((b) => b.mismatchReason === "ngoai-lich").map((b) => b.key));
+  const biChan = ganChan(dot.filter((d) => !ngoaiLich.has(d.key)), doan);
   const so = await docSo(client);
   const gioXong = new Map(tho.snap.map((s) => [s.id, s.finishedAt]));
   const buoc = Map.groupBy((await client.query("SELECT batch_id, step, snapshot_id FROM work_items WHERE batch_id = ANY($1) ORDER BY batch_id, step_no", [cho.map((b) => b.id)])).rows, (r) => r.batch_id);

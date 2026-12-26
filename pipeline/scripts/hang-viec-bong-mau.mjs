@@ -65,11 +65,11 @@ if (!DONG_DUNG) throw new Error("không rút được dòng dừng của bước
 for (const x of ["`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`", "`  ${region.city} ${feed.note}: ${feedCount} ads`", "`page ${page}: HTTP ${res.status}`"]) {
   if (!readFileSync(path.join(GOC, BO_THU), "utf8").includes(x)) throw new Error(`bộ thu đổi dòng log: ${x}`);
 }
-/** Chữ log của một lượt lệnh cũ. `chan`: [vùng, trang] mà nguồn chặn ở mục đầu của vùng ấy; `ok`: bản có dòng `manifest ok`, theo thứ tự; `dung`: tệp bọc dừng vì có vùng nạp hỏng; `buoc`: dòng bước chế biến. */
+/** Chữ log của một lượt lệnh cũ. `chan`: [vùng, trang, số tin của từng mục đã xong] khi nguồn chặn ở mục kế của vùng ấy; `ok`: bản có dòng `manifest ok`, theo thứ tự; `dung`: tệp bọc dừng vì có vùng nạp hỏng; `buoc`: dòng bước chế biến. */
 export const chuLuot = ({ ds = DS, snap, ok = snap, chan = null, dung = false, buoc = BC.map((b, i) => dongBuoc(b, { xong: 60 + i })) }) => [
   `regions (source_groups): ${ds.join(", ")}`,
   ...snap.map((id) => `✅ ${id.split("__")[0]}: 20 ads → ${id}`),
-  ...(chan ? [`⛔ ${chan[0]}/mục một: page ${chan[1]}: HTTP 429 — DỪNG CẢ LƯỢT`] : []),
+  ...(chan ? [...(chan[2] ?? []).map((n, i) => `  ${chan[0]} mục ${i}: ${n} ads`), `⛔ ${chan[0]}/mục kế: page ${chan[1]}: HTTP 429 — DỪNG CẢ LƯỢT`] : []),
   ...ok.map((id) => `manifest ok: ${id} — 20 items`),
   ...(dung ? [DONG_DUNG] : []),
   ...buoc,
@@ -155,6 +155,7 @@ export const MOC = -30;
  * khop · nap-hong · hong-khi-ghi · nap-lai · khong-ro · bo-sot (không có dòng) · bo-qua (dòng skip) · muon · cho-so · cho-quyet (thiếu vùng cuối, bóng còn chờ) · dang-thu · mat-log
  * Lượt không ra snapshot: khong-snap (dừng ngay) · khong-snap-nap (lệnh cũ nạp lại bản cũ rồi chạy đủ bước) · khong-snap-hong (nạp lại bản cũ rồi hỏng)
  * Lệnh cũ làm khác thường: chan-dau (nguồn chặn ở vùng đầu, log không có tên snapshot) · khong-liet (không dòng liệt vùng, vẫn chế biến) · chet (nạp đủ rồi chết trước bước chế biến) · dong-som (so ra nạp hỏng ở giờ thứ ba, sau đó mới nạp và chế biến)
+ * chong (hai lượt: lượt sau mở khi lượt trước sắp chế biến, năm bước của lượt trước rơi vào đoạn của lượt sau)
  * Thiếu bằng chứng: mat-dia, mat-dia-hong (có trong log, không còn trên đĩa, không có dòng; bản hỏng thì không bước nào) · lech-mat-log (đã so ra lệch, log không còn) · bo-sot-mat-log (không có dòng, log không còn)
  */
 /** Kết quả đã ghi từ trước, không tính lại từ log lúc này. */
@@ -165,6 +166,19 @@ export function dungQuang(ds, { tu = 0 } = {}) {
   ds.forEach((loai, i) => {
     const bat = tu + i * NHIP;
     const buoc = BC.map((b, k) => dongBuoc(b, { xong: bat + 60 + k }));
+    if (loai === "chong") {
+      const [a, b] = [dotCua(NAM.map(([v, x]) => [v, bat + x]), bat), dotCua(NAM.map(([v, x]) => [v, bat + 58 + x]), bat + 58)];
+      const [idA, idB] = [a, b].map((d) => d.snap.map((s) => s.id));
+      const [dau, ...con] = chuLuot({ snap: idB, buoc: BC.map((x, k) => dongBuoc(x, { xong: bat + 120 + k })) }).split(/(?<=\n)/);
+      chu.push(chuLuot({ snap: idA, buoc: [] }) + dau + buoc.map((x) => `${x}\n`).join("") + con.join(""));
+      for (const [d, ids, tre] of [[a, idA, 0], [b, idB, 58]]) {
+        dot.push(d);
+        for (const s of d.snap) gioXong.set(s.id, s.finishedAt);
+        gioDu.set(d.key, luc(bat + tre + 50));
+        batches.push({ ...qd(ids, { bat: bat + tre, quyetLuc: bat + tre + 51 }), decision: "run", eligibleAt: luc(bat + tre + 50), result: null });
+      }
+      return undefined;
+    }
     if (loai === "khong-liet") return chu.push(buoc.map((x) => `${x}\n`).join(""));
     const khongSnap = { "khong-snap": { buoc: [] }, "khong-snap-nap": { ok: [CU], buoc }, "khong-snap-hong": { ok: [CU], dung: true, buoc: [] } }[loai];
     if (khongSnap) return chu.push(chuLuot({ snap: [], ...khongSnap }));
@@ -227,6 +241,7 @@ export const O_BAO = [
   ["không in dòng liệt vùng mà vẫn chế biến", [...lap(14), "khong-liet"], { now: 8 * 1440 }, 1, { luot: 15, chayTron: 15, khop: 14, lech: 1 }],
   ["chết giữa lúc thu, rồi khớp, rồi không in dòng liệt vùng", [...lap(14), "nap-hong", "khop", "khong-liet"], { now: 9 * 1440 }, 1, { luot: 17, khop: 15, hong: 1, lech: 1, khongRo: 0 }],
   ["nạp đủ rồi chết, lượt sau không in dòng liệt vùng", [...lap(14), "chet", "khong-liet"], { now: 9 * 1440 }, 1, { khop: 14, khongRo: 1 }],
+  ["hai lượt chồng nhau", [...lap(14), "chong"], { now: 9 * 1440 }, 1, { luot: 16, khop: 14, lech: 0, khongRo: 2, khongSnap: 0 }],
   ["log rỗng", lap(14, "mat-log"), {}, 4, { luot: 0, khop: 0 }],
   ["không lượt nào", [], {}, 4, { luot: 0, khop: 0 }],
   ["sổ lượt chạy không còn dòng bước nào", lap(14), { matSo: true }, 4, { khop: 0, choSo: 14 }],

@@ -44,6 +44,9 @@ function tinh({ tu, den = null, dot, batches, doan, so, gioDu, now }) {
       luot.get(d.key).doan.push(x);
     }
     if (cuaDoan[i].length > 0) continue;
+    // Hai lượt chồng nhau: bước của lượt trước rơi vào đoạn của lượt sau, trước cả khi lượt sau thu xong; năm bước kế là của chính lượt sau, không phải một lượt nữa.
+    const buocTruoc = i > 0 && x.regions.length === 0 ? doan[i - 1].stepHashes.map((h) => so.get(h)?.endedAt).find(Boolean) : undefined;
+    if (cuaDoan[i - 1]?.some((d) => buocTruoc < d.snap.at(-1).finishedAt)) continue;
     const truoc = gioDoan.slice(0, i).findLast(Boolean);
     // Không rõ giờ thì tính vào quãng này trừ khi chắc chắn nằm ngoài: thà gọi tên thừa còn hơn giấu.
     if ((gioDoan[i] ?? gioDoan.slice(i + 1).find(Boolean) ?? now) <= tu) continue;

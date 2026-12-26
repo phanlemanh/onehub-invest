@@ -275,7 +275,7 @@ test("HVB-AC-3 bộ thu thật bị chặn 429 giữa lượt, và vùng tắt g
   };
   const chanDau = async () => {
     const m = await mayThu("chandau");
-    const { ma, cuoi } = await thuThat(m, DS3, { loi: (v, lan) => (lan > 1 ? 429 : 200) });
+    const { ma, cuoi } = await thuThat(m, DS3, { loi: (v, lan) => (lan > 4 ? 429 : 200) }); // hai mục xong, chặn ở trang đầu của mục ba
     assert.equal(ma, 3, "bộ thu phải dừng cả lượt");
     await m.nhip(sau(cuoi, 61));
     const [d] = await m.dot();
@@ -408,6 +408,22 @@ test("HVB-AC-5 một lượt chạy tiếp dần: giữa thu, giữa nạp, gi�
   assert.equal(await ketQua(m), null, "kết luận sớm: giữa chế biến");
   await them(13, 16, 90);
   assert.equal(await ketQua(m), "match");
+});
+
+test("HVB-AC-5 thu tay bị chặn rồi lượt lịch cũng bị chặn: đợt đã chốt ngoài lịch không giữ chỗ của lượt lịch", async () => {
+  const m = await dungMay("haichan");
+  ghiLuot(m.snap, homQua(NAM), { bat: -1440 });
+  await inLog(m, chuLuot({ snap: NAM.map(([v, x]) => idCua(v, x - 1440)), buoc: [] }));
+  await m.nhip(MOC);
+  ghiSnap(m.snap, "v1", { bat: 0, xong: 9, chu: [] });
+  await m.nhip(75);
+  await m.nhip(200);
+  assert.equal(await ketQua(m), "ngoai-lich");
+  ghiSnap(m.snap, "v1", { bat: 300, xong: 309, chu: [] });
+  await inLog(m, chuLuot({ snap: [], buoc: [], chan: ["v1", 3] }));
+  await m.nhip(375);
+  await m.nhip(500);
+  assert.equal(await ketQua(m, luc(300)), "nap-hong", "lượt lịch bị chặn mất khỏi số đếm");
 });
 
 test("HVB-AC-5 chiều đỏ: bỏ luật đóng lượt thì kết luận sớm", async () => {

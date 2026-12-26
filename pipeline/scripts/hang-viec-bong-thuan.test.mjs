@@ -302,6 +302,18 @@ function kiemKhongTuDau(luat) {
 }
 test("đợt không bắt đầu từ vùng đầu danh sách: lần nào cũng bỏ qua, kể cả sau quãng nghỉ dài hay khi vùng đầu vừa bật lại", () => kiemKhongTuDau(MAT_DU));
 
+/** Hơn nửa danh sách luôn rỗng: đủ bảy lượt đều đặn thì chỉ chờ thêm 5 phút; mới sáu đợt thì chưa biết, chờ đủ 60 phút. */
+function kiemPhanLonRong(luat) {
+  const q = (n) => {
+    const dot = cachDeu(n, V("v1", "v2"));
+    const d = dot.at(-1);
+    return luat.quyetDot(d, { dsVung: DS, vungBiet: BIET, ganDay: luat.vungGanDay(dot, d.startedAt, { dsVung: DS, vungBiet: BIET }), now: new Date(+d.snap.at(-1).finishedAt + 6 * PHUT) });
+  };
+  assert.deepEqual([q(8).decision, q(8).missing], ["run", []], "vùng luôn rỗng làm chờ thừa");
+  assert.equal(q(7).decision, "wait", "vài đợt thu thử bị coi là lượt hằng ngày");
+}
+test("phần lớn danh sách luôn rỗng: vẫn chỉ chờ thêm 5 phút khi đã đủ bảy lượt trước đó", () => kiemPhanLonRong(MAT_DU));
+
 test("đúng nửa số vùng có dữ liệu vẫn là lượt hằng ngày: vùng lâu không có dữ liệu thôi được chờ", () => {
   const ds = ["v1", "v2", "v3", "v4"];
   const dot = [...cachDeu(8, V("v1", "v2", "v3")), ...cachDeu(20, V("v1", "v2"), 8 * 720)];
@@ -349,9 +361,11 @@ test("chiều đỏ của luật chờ, vùng thiếu, vùng mới và thứ t�
   }
   const gan = [
     ["Math.min(truoc - GAN_DAY, luot.at(-LUOT_GAN) ?? luot[0])", "truoc - GAN_DAY", kiemNghiDai, /quyết sớm sau quãng nghỉ/],
-    ["2 * co.size >= dsVung.length", "true", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu tay vùng đầu tám lần/],
-    ["d.ghiChu.every((v) => vungBiet.has(v)) && ", "", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu số người bán/],
-    ["for (const d of dot) for", "for (const d of dot.filter(laLuot)) for", kiemVungThu, /quyết sớm/],
+    ["size >= n)", "size >= 0)", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu tay vùng đầu tám lần/],
+    [" && d.ghiChu.every((v) => vungBiet.has(v))", "", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu số người bán/],
+    ["if (luot.length === 0) {", "if (false) {", kiemPhanLonRong, /vùng luôn rỗng làm chờ thừa/],
+    ["if (luot.length < LUOT_GAN) return new Set();", "", kiemPhanLonRong, /vài đợt thu thử bị coi là lượt hằng ngày/],
+    ["for (const d of dot) for", "for (const d of dot.filter((x) => 2 * x.snap.length >= dsVung.length)) for", kiemVungThu, /quyết sớm/],
   ];
   for (const [cu, moi, kiem, chu] of gan) {
     const luat = await banPha({ "dot.mjs": [cu, moi] });
@@ -387,16 +401,34 @@ test("đối chiếu: đọc log thật khuôn, bỏ snapshot loại khác, đo�
   assert.deepEqual(doan[0].stepHashes, [...soTu(chu).keys()], "băm dòng bước giống bộ nạp sổ");
 });
 
-test("lượt bị chặn nhận đúng một bản dở của nó: không nhận đợt thu số, thu tay trọn vùng, bản dở thứ hai, hay bản của lượt khác", () => {
+function kiemGanChan({ ganChan, tachDoan }) {
   const mot = (bat, soMuc, ghiChu) => {
     const d = dotCua([["v1", bat + 9]], bat);
     return { ...d, ghiChu, snap: [{ ...d.snap[0], soMuc }] };
   };
   const [truoc, sau] = [dotCua(NAM), dotCua(NAM.map(([v, x]) => [v, 1440 + x]), 1440)];
-  const [ten, chu] = [(d) => d.snap.map((s) => s.id), (trang) => chuLuot({ snap: ten(truoc) }) + chuLuot({ snap: [], buoc: [], chan: ["v1", trang] }) + chuLuot({ snap: ten(sau) })];
+  const [ten, chu] = [(d) => d.snap.map((s) => s.id), (trang, muc) => chuLuot({ snap: ten(truoc) }) + chuLuot({ snap: [], buoc: [], chan: ["v1", trang, muc] }) + chuLuot({ snap: ten(sau) })];
   const dot = [mot(-100, 0, []), truoc, mot(300, 0, ["seller-phone"]), mot(400, 2, ["v1"]), mot(720, 0, []), mot(900, 0, []), sau, mot(2000, 0, [])];
   assert.deepEqual([...ganChan(dot, tachDoan(Buffer.from(chu(3)), CHUOI))], [dot[4].key]);
   assert.deepEqual([...ganChan(dot, tachDoan(Buffer.from(chu(1)), CHUOI))], [], "chặn ở trang đầu thì không có bản dở nào");
+  // Chặn ở mục sau: bản dở mang đúng số mục đã xong; các mục trước đều 0 tin thì cũng không có bản nào.
+  const haiMuc = [truoc, mot(300, 0, []), mot(400, 2, ["v1"]), sau];
+  assert.deepEqual([...ganChan(haiMuc, tachDoan(Buffer.from(chu(1, [20, 0])), CHUOI))], [haiMuc[2].key], "chặn ở mục ba: nhận sai bản dở");
+  assert.deepEqual([...ganChan(haiMuc, tachDoan(Buffer.from(chu(1, [0, 0])), CHUOI))], [], "hai mục đầu 0 tin mà vẫn nhận bản dở");
+  assert.deepEqual([...ganChan([truoc, sau, mot(2000, 0, [])], tachDoan(Buffer.from(chu(3)), CHUOI))], [], "bản dở sau lượt kế không phải của lượt bị chặn");
+}
+test("lượt bị chặn nhận đúng một bản dở của nó: không nhận đợt thu số, thu tay trọn vùng, bản dở thứ hai, hay bản của lượt khác", () => kiemGanChan({ ganChan, tachDoan }));
+
+test("bản dở của lượt bị chặn, chiều đỏ: bỏ đếm mục đã xong, bỏ phép xét có tin, bỏ hai đầu mốc giờ", async () => {
+  for (const [doi, chu] of [
+    [["if (xongMuc) d.muc.push", "if (false) d.muc.push"], /chặn ở mục ba/],
+    [[" || cua.some(([, n]) => n > 0)", ""], /chặn ở mục ba/],
+    [["cua.some(([, n]) => n > 0)", "cua.length > 0"], /hai mục đầu 0 tin/],
+    [[" && !(sau <= d.startedAt)", ""], /bản dở sau lượt kế/],
+  ]) {
+    const luat = await banPha({ "doi-chieu.mjs": doi });
+    assert.throws(() => kiemGanChan(luat), chu);
+  }
 });
 
 test("đối chiếu, chiều đỏ: bỏ luật đóng lượt, bỏ phép so bước, bỏ phép nhận chồng nhau, bỏ dòng dừng của tệp bọc", async () => {

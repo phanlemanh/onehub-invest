@@ -66,9 +66,9 @@ trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợ
 6. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
 
 **Vùng thường có dữ liệu** là vùng có snapshot trong 7 ngày trước đợt, hay trong bảy lượt hằng ngày gần nhất khi bảy lượt ấy trải dài hơn 7 ngày (nguồn vừa nghỉ thu lâu). Lượt hằng ngày nhận bằng chính
-manifest: thu từ nửa số vùng đang chạy trở lên, không phải đợt thu số. Mọi snapshot trong quãng ấy đều tính, kể cả của đợt thu thử, nên vùng vừa bật đã thu thử một lần được lượt kế chờ. Chưa có lượt hằng ngày
+manifest: thu từ nửa số vùng đang chạy trở lên, không phải đợt thu số. Danh sách mà hơn nửa luôn rỗng thì không lượt nào đạt nửa danh sách: khi ấy so với nửa số vùng từng có snapshot, và phải lặp đủ bảy đợt như thế. Mọi snapshot trong quãng ấy đều tính, kể cả của đợt thu thử, nên vùng vừa bật đã thu thử một lần được lượt kế chờ. Chưa có lượt hằng ngày
 nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu, chờ đủ 60 phút. Giới hạn: vùng mới hẳn mà lần đầu thu lâu hơn 5 phút thì bóng có thể quyết trước nó, đối chiếu ra «vùng mới»;
-vùng được bật LẠI giữa lượt thu, hay vùng đang bật mà bộ thu bỏ vì thiếu tham số, làm đợt ấy bị bỏ qua, lệnh cũ vẫn chạy nên báo cáo ra «bỏ sót». Cả hai đều làm báo cáo đỏ, không im lặng. Vùng giữa danh sách
+vùng được bật LẠI giữa lượt thu (hay bật lại khi bóng đang nghỉ, trước khi nó quyết các đợt cũ), hay vùng đang bật mà bộ thu bỏ vì thiếu tham số, làm đợt ấy bị bỏ qua, lệnh cũ vẫn chạy nên báo cáo ra «bỏ sót». Cả hai đều làm báo cáo đỏ, không im lặng. Vùng giữa danh sách
 thiếu tham số thì bóng tự hồi sau 7 ngày; vùng đầu thì phải sửa tham số. Đĩa chưa từng có lượt hằng ngày nào mà đã có đợt lọc từ nửa số vùng thì lượt đầu tiên có thể bị quyết sớm; máy thu đã có hơn trăm lượt nên không gặp.
 
 Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
@@ -94,7 +94,7 @@ cần một dấu vết:
 
 | Lý do | Dấu vết |
 |---|---|
-| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: log có dòng chặn «⛔ …» và không có tên snapshot, đợt là bản dở của đúng vùng ấy với đúng số mục đã xong; mỗi lượt bị chặn nhận một đợt sớm nhất |
+| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: log có dòng chặn «⛔ …» và không có tên snapshot, đợt là bản dở của đúng vùng ấy với đúng số mục đã xong; mỗi lượt bị chặn nhận một đợt sớm nhất, trừ đợt đã chốt «ngoài lịch» |
 | `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
 | `vung-moi` | snapshot tới sau quyết định, của vùng không phải vùng thường có dữ liệu; phần còn lại khớp |
 | `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |
