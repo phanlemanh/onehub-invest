@@ -3,10 +3,10 @@ schema_version: 1
 slug: bieu-do-chuan-dau-ra-theo-ngay
 feature: Người vận hành mở Ops và thấy mỗi nguồn đang thu một đường số thu theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào, để tự biết số đúng hay sai
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2026-12-26T13:29:57Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive
@@ -26,7 +26,7 @@ Vì sao: Mạnh ở phiên nghiệm thu BT21, 26/12 08:13:14: «Tôi nhìn trên
 
 ## Ngưỡng chết / ngưỡng UAT
 
-- Câu hỏi phép đo trả lời: [đề xuất] đã đạt «Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi» chưa?
-- Kết quả nào là SỐNG: [đề xuất] Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi
-- Kết quả nào là CHẾT: [đề xuất] chưa đạt «Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi» khi hết timebox
-- Timebox: [đề xuất] 10/01/2027
+- Câu hỏi phép đo trả lời: đã đạt «Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi» chưa?
+- Kết quả nào là SỐNG: Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi
+- Kết quả nào là CHẾT: chưa đạt «Trên Ops máy thu: số nguồn đang thu có đường số theo ngày kèm mức phải có từ 0 lên mọi nguồn đang thu; mỗi điểm trùng dòng C2 lưu của ngày ấy; ngày không có số hiện là trống, không vẽ thành 0; ngày lệch có dấu và tên chuẩn; Mạnh nhìn bản mẫu ở Cổng Phạm vi» khi hết timebox
+- Timebox: 10/01/2027
