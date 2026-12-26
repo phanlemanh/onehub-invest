@@ -1,0 +1,92 @@
+Output format is unaligned.
+Field separator is " | ".
+Timing is on.
+BEGIN
+Time: 0.258 ms
+SET
+Time: 0.131 ms
+SET
+Time: 0.239 ms
+== 1. dòng phòng ngủ S16 đang sống, theo nhóm và giá trị
+cao, kieu co so phong | 2 | 32176
+cao, kieu co so phong | 1 | 22851
+cao, kieu co so phong | 3 | 6951
+cao, kieu co so phong | trống | 6097
+cao, kieu co so phong | 4 | 28
+cao, kieu co so phong | 5 | 1
+cao, kieu khong so phong | 1 | 1534
+cao, kieu khong so phong | trống | 176
+thap | 1 | 17920
+thap | trống | 134
+Time: 743.403 ms
+== 2. cùng số ấy theo dự án, chỉ hai nhóm sẽ để trống
+cao, kieu khong so phong | grand-park | 1 | 728
+cao, kieu khong so phong | grand-park | trống | 85
+cao, kieu khong so phong | ocean-park | 1 | 736
+cao, kieu khong so phong | ocean-park | trống | 91
+cao, kieu khong so phong | smart-city | 1 | 70
+thap | grand-park | 1 | 923
+thap | ocean-park | 1 | 2002
+thap | ocean-park-2 | 1 | 10396
+thap | ocean-park-2 | trống | 134
+thap | ocean-park-3 | 1 | 4599
+Time: 628.710 ms
+== 3. dòng S16 phòng ngủ đang sống mà không nối được về một dòng thu (sót nếu chỉ rút theo lần thu)
+0
+Time: 661.340 ms
+== 4. bên chiếu lên cloud: căn hai nhóm có phòng ngủ ở registry_units
+cao, kieu khong so phong | 1710 | 1529 | 1 | 1
+thap | 3025 | 395 | 1 | 1
+Time: 665.220 ms
+== 5. phòng ngủ của nguồn khác, đang sống, ở căn hai nhóm: luật, nguồn, giá trị
+Time: 839.582 ms
+== 6. S08 khai phòng ngủ của nhà thấp tầng, mọi dự án (lần thu mới nhất từng mã)
+high_rise | 2 | 5778 | 84
+high_rise | 1 | 3821 | 56
+high_rise |  | 3647 | 73
+high_rise | 3 | 2799 | 75
+high_rise | 4 | 215 | 20
+high_rise | 5 | 15 | 3
+high_rise | 0 | 4 | 1
+high_rise | 7 | 3 | 1
+high_rise | 6 | 1 | 1
+low_rise |  | 10399 | 74
+Time: 297.150 ms
+== 7. tin rao gắn đúng căn thấp tầng: phòng ngủ tin nói, cạnh số S16
+Time: 2635.037 ms (00:02.635)
+== 8. tin rao nhà (property_type house) ở các dự án có nhà thấp tầng S16: phòng ngủ tin nói
+tin không nói | 158 | 120
+2 | 23 | 72
+3 | 15 | 97
+1 | 11 | 47
+6 trở lên | 3 | 322
+4 | 2 | 205
+Time: 6172.271 ms (00:06.172)
+== 8b. dòng sẽ rút theo mã kiểu nhà, và đang có trên bản chiếu lên cloud
+cao, kieu khong so phong | SHOP | 756 | 755
+cao, kieu khong so phong | trống | 356 | 352
+cao, kieu khong so phong | SHOP_HOUSE | 221 | 221
+cao, kieu khong so phong | UNDEF | 198 | 198
+cao, kieu khong so phong | DETACHED_VILLA_SHOP | 3 | 3
+thap | ROW_HOUSE | 9869 | 0
+thap | SHOP_HOUSE | 4128 | 2
+thap | SEMI_DETACHED_VILLA | 1481 | 0
+thap | trống | 1067 | 224
+thap | DETACHED_VILLA | 557 | 0
+thap | QUADRUPLE_DETACHED_VILLA | 390 | 0
+thap | UNDEF | 203 | 169
+thap | SEMI_DETACHED_VILLA_SHOP | 186 | 0
+thap | DETACHED_VILLA_SHOP | 32 | 0
+thap | COMMERCIAL_SERVICE | 7 | 0
+Time: 657.622 ms
+== 9. thẻ soát diện tích danh mục nhóm 1 phòng ngủ đang mở
+pending | 1 | 13
+pending | 2 | 13
+pending | 3 | 2
+Time: 1.835 ms
+== 10. lần thu mới nhất S08, S16
+S16 | 2026-11-27 19:47:50+00
+S08 | 2026-12-19 23:30:05.127+00
+Time: 109.326 ms
+ROLLBACK
+Time: 0.256 ms

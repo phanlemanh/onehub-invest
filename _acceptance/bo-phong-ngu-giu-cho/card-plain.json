@@ -1,5 +1,5 @@
 {
- "feature_plain": "Danh bạ đang ghi 17.920 nhà thấp tầng có một phòng ngủ (đếm trên máy thu sáng 26/12). Trang Danh bạ hiện số ấy, và API công khai trả số ấy cho những căn đã lên cloud; cổng Invest không đọc. Đó là số giữ chỗ của nguồn S16: trong 24.992 nhà nó khai ngày 18/11, không nhà nào có từ hai phòng, mà nhà nhỏ nhất ghi 1 đã rộng 169 m² sàn. Việc này để trống các ô ấy. Duyệt ở đây chưa rút số nào: việc rút và đưa lên cloud chờ anh ký Cổng Bằng chứng.",
+ "feature_plain": "Danh bạ đang ghi 17.920 nhà thấp tầng và 1.534 gian hàng tầng trệt có một phòng ngủ (đếm trên máy thu ngày 26/12). Trang Danh bạ hiện số ấy, và API công khai trả số ấy cho những căn đã lên cloud; cổng Invest không đọc. Đó là số giữ chỗ của nguồn S16: trong 24.992 nhà nó khai ngày 18/11, không nhà nào có từ hai phòng, mà nhà nhỏ nhất ghi 1 đã rộng 169 m² sàn. Việc này để trống các ô ấy. Duyệt ở đây chưa rút số nào: việc rút và đưa lên cloud chờ anh ký Cổng Bằng chứng.",
  "will_do": [
   {
    "id": "AC-1",
@@ -90,7 +90,7 @@
   },
   {
    "i": 1,
-   "p": "Chưa rõ tổng số sẽ rút. Thẻ ghi 17.920 nhà đếm sáng 26/12; gian hàng chưa đếm trong danh bạ, tổng đúng có ở Cổng Bằng chứng."
+   "p": "Chưa rõ tổng số sẽ rút. Đã đếm trên máy thu ngày 26/12: 17.920 nhà thấp tầng và 1.534 gian hàng, tổng 19.454; số chạy thử có ở Cổng Bằng chứng."
   },
   {
    "i": 2,

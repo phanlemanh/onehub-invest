@@ -16,10 +16,10 @@ design_doc: docs/superpowers/specs/2026-12-26-bo-phong-ngu-giu-cho-design.md
 S16 ghi «1 phòng ngủ» cho mọi nhà thấp tầng và gian hàng tầng trệt mà nó có điền số. Trong 24.992 nhà thấp tầng thu được, không căn nào có từ hai phòng ngủ, trong khi căn nhỏ nhất đã rộng 169 m² sàn.
 Số ấy đang nằm trong danh bạ, đã lên cloud và API đang trả cho khách. Hàng này thôi ghi số giữ chỗ và rút các dòng đã ghi.
 
-**Ô nào đổi trên màn:** API căn, `bedroomsTotal` của nhà thấp tầng S16 từ `1` thành `null` (17.920 căn trong danh bạ máy thu, đo 26/12); trang dự án của Danh bạ (`/ops/registry/[nodeId]`, máy thu), cột «PN · WC» của cùng các căn từ «1 · —»
+**Ô nào đổi trên màn:** API căn, `bedroomsTotal` của nhà thấp tầng và gian hàng S16 từ `1` thành `null` (17.920 nhà thấp tầng và 1.534 gian hàng trong danh bạ máy thu, đo 26/12); trang dự án của Danh bạ (`/ops/registry/[nodeId]`, máy thu), cột «PN · WC» của cùng các căn từ «1 · —»
 thành «— · —». Lệnh đo: `probes/dem-doc-lap.sql`.
 
-17.920 đếm trên DB máy thu sáng 26/12, ngay sau lượt áp DA81: 15.144 căn ghi từ trước và 2.776 căn ghi trong lượt ấy. Số chính xác sẽ rút, gồm cả gian hàng, lấy từ lượt chạy thử và nằm trong `ap.md`.
+17.920 đếm trên DB máy thu sáng 26/12, ngay sau lượt áp DA81: 15.144 căn ghi từ trước và 2.776 căn ghi trong lượt ấy. Gian hàng đếm lúc 13:51 cùng ngày: 1.534 căn; tổng hai nhóm 19.454 (`discovery/do-2612.txt`). Số chính xác sẽ rút lấy từ lượt chạy thử và nằm trong `ap.md`.
 
 Duyệt phạm vi chưa phủ việc rút số trên máy thu và đưa thay đổi lên cloud; hai việc ấy theo chữ ký Cổng Bằng chứng.
 
