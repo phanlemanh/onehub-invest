@@ -302,17 +302,11 @@ function kiemKhongTuDau(luat) {
 }
 test("đợt không bắt đầu từ vùng đầu danh sách: lần nào cũng bỏ qua, kể cả sau quãng nghỉ dài hay khi vùng đầu vừa bật lại", () => kiemKhongTuDau(MAT_DU));
 
-/** Hơn nửa danh sách luôn rỗng: đủ bảy lượt đều đặn thì chỉ chờ thêm 5 phút; mới sáu đợt thì chưa biết, chờ đủ 60 phút. */
-function kiemPhanLonRong(luat) {
-  const q = (n) => {
-    const dot = cachDeu(n, V("v1", "v2"));
-    const d = dot.at(-1);
-    return luat.quyetDot(d, { dsVung: DS, vungBiet: BIET, ganDay: luat.vungGanDay(dot, d.startedAt, { dsVung: DS, vungBiet: BIET }), now: new Date(+d.snap.at(-1).finishedAt + 6 * PHUT) });
-  };
-  assert.deepEqual([q(8).decision, q(8).missing], ["run", []], "vùng luôn rỗng làm chờ thừa");
-  assert.equal(q(7).decision, "wait", "vài đợt thu thử bị coi là lượt hằng ngày");
-}
-test("phần lớn danh sách luôn rỗng: vẫn chỉ chờ thêm 5 phút khi đã đủ bảy lượt trước đó", () => kiemPhanLonRong(MAT_DU));
+test("hơn nửa danh sách luôn rỗng: không nhận ra lượt hằng ngày nên chờ đủ 60 phút, không quyết sớm (giới hạn đã khai)", () => {
+  const dot = cachDeu(20, V("v1", "v2"));
+  assert.equal(quyetNoi(MAT_DU, dot, { cho: 59 }).at(-1), "wait");
+  assert.equal(quyetNoi(MAT_DU, dot, { cho: 61 }).at(-1), "run");
+});
 
 test("đúng nửa số vùng có dữ liệu vẫn là lượt hằng ngày: vùng lâu không có dữ liệu thôi được chờ", () => {
   const ds = ["v1", "v2", "v3", "v4"];
@@ -361,11 +355,9 @@ test("chiều đỏ của luật chờ, vùng thiếu, vùng mới và thứ t�
   }
   const gan = [
     ["Math.min(truoc - GAN_DAY, luot.at(-LUOT_GAN) ?? luot[0])", "truoc - GAN_DAY", kiemNghiDai, /quyết sớm sau quãng nghỉ/],
-    ["size >= n)", "size >= 0)", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu tay vùng đầu tám lần/],
-    [" && d.ghiChu.every((v) => vungBiet.has(v))", "", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu số người bán/],
-    ["if (luot.length === 0) {", "if (false) {", kiemPhanLonRong, /vùng luôn rỗng làm chờ thừa/],
-    ["if (luot.length < LUOT_GAN) return new Set();", "", kiemPhanLonRong, /vài đợt thu thử bị coi là lượt hằng ngày/],
-    ["for (const d of dot) for", "for (const d of dot.filter((x) => 2 * x.snap.length >= dsVung.length)) for", kiemVungThu, /quyết sớm/],
+    ["2 * co.size >= dsVung.length", "true", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu tay vùng đầu tám lần/],
+    ["d.ghiChu.every((v) => vungBiet.has(v)) && ", "", kiemNghiDai, /quyết sớm sau quãng nghỉ: thu số người bán/],
+    ["for (const d of dot) for", "for (const d of dot.filter(laLuot)) for", kiemVungThu, /quyết sớm/],
   ];
   for (const [cu, moi, kiem, chu] of gan) {
     const luat = await banPha({ "dot.mjs": [cu, moi] });

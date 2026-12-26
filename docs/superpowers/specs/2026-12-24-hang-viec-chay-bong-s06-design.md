@@ -21,7 +21,7 @@ không ghi bước nạp từng vùng, vì tệp bọc không in `JOB STEP` cho 
 | Lượt có sổ, đủ năm bước chế biến, mọi mã 0 | 73 trên 73 | đối chiếu bước chế biến |
 | Lượt có sổ, thiếu bước | 0 trên 73 | ca cấy, chưa có ca thật |
 | Lượt có sổ, lỗi giữa | 0 trên 73 | ca cấy, chưa có ca thật |
-| Hai lượt của lệnh hằng ngày chồng nhau | 0; launchd không mở lượt thứ hai khi lượt đầu còn chạy | ca cấy, chưa có ca thật |
+| Hai lượt của lệnh hằng ngày chồng nhau | 0; launchd không mở lượt thứ hai khi lượt đầu còn chạy | ca cấy, chưa có ca thật; báo cáo mã 1, gọi tên cả hai lượt, có thể đếm thừa một lượt |
 | Khung giờ lịch không có snapshot mới | 0 từ 12/11 tới 23/12 | báo cáo đếm số lượt trong log, không đếm số đợt |
 | Đợt thu tay, không có trong log (ba đợt đủ vùng, một đợt chỉ có vùng đầu) | 4 | quyết định «chạy», đối chiếu «lệch: ngoài lịch» |
 | Đợt chỉ có một vùng, không phải vùng đầu danh sách (thu thử 24–25/11, một lượt lọc vùng) | 234 | quyết định «bỏ qua» |
@@ -66,10 +66,10 @@ trọn đợt trước rồi mới cắt theo `startedAt`, nên không có đợ
 6. Còn vùng thường có dữ liệu mà chưa thấy: chờ; quá 60 phút không có thêm snapshot thì chạy phần đã có, ghi tên vùng thiếu.
 
 **Vùng thường có dữ liệu** là vùng có snapshot trong 7 ngày trước đợt, hay trong bảy lượt hằng ngày gần nhất khi bảy lượt ấy trải dài hơn 7 ngày (nguồn vừa nghỉ thu lâu). Lượt hằng ngày nhận bằng chính
-manifest: thu từ nửa số vùng đang chạy trở lên, không phải đợt thu số. Danh sách mà hơn nửa luôn rỗng thì không lượt nào đạt nửa danh sách: khi ấy so với nửa số vùng từng có snapshot, và phải lặp đủ bảy đợt như thế. Mọi snapshot trong quãng ấy đều tính, kể cả của đợt thu thử, nên vùng vừa bật đã thu thử một lần được lượt kế chờ. Chưa có lượt hằng ngày
+manifest: thu từ nửa số vùng đang chạy trở lên, không phải đợt thu số. Mọi snapshot trong quãng ấy đều tính, kể cả của đợt thu thử, nên vùng vừa bật đã thu thử một lần được lượt kế chờ. Chưa có lượt hằng ngày
 nào thì không biết vùng nào mới hay luôn rỗng: coi mọi vùng là thường có dữ liệu, chờ đủ 60 phút. Giới hạn: vùng mới hẳn mà lần đầu thu lâu hơn 5 phút thì bóng có thể quyết trước nó, đối chiếu ra «vùng mới»;
 vùng được bật LẠI giữa lượt thu (hay bật lại khi bóng đang nghỉ, trước khi nó quyết các đợt cũ), hay vùng đang bật mà bộ thu bỏ vì thiếu tham số, làm đợt ấy bị bỏ qua, lệnh cũ vẫn chạy nên báo cáo ra «bỏ sót». Cả hai đều làm báo cáo đỏ, không im lặng. Vùng giữa danh sách
-thiếu tham số thì bóng tự hồi sau 7 ngày; vùng đầu thì phải sửa tham số. Đĩa chưa từng có lượt hằng ngày nào mà đã có đợt lọc từ nửa số vùng thì lượt đầu tiên có thể bị quyết sớm; máy thu đã có hơn trăm lượt nên không gặp.
+thiếu tham số thì bóng tự hồi sau 7 ngày; vùng đầu thì phải sửa tham số. Danh sách mà hơn nửa luôn rỗng (hôm nay 1 trên 6) thì không lượt nào được nhận là lượt hằng ngày, nên mọi lượt chờ đủ 60 phút thay vì 5 và ghi các vùng rỗng là vùng thiếu; báo cáo không đỏ vì chuyện này, nên trước khi bật thêm từ năm vùng một lúc phải xem lại luật này. Đĩa chưa từng có lượt hằng ngày nào mà đã có đợt lọc từ nửa số vùng thì lượt đầu tiên có thể bị quyết sớm; máy thu đã có hơn trăm lượt nên không gặp.
 
 Dãy bước: nạp từng vùng có snapshot, theo thứ tự danh sách vùng, rồi năm bước chế biến. Danh sách vùng đọc từ `source_groups` qua luật `vong-doi`, đúng truy
 vấn lệnh cũ dùng. Hai đợt chưa quyết cùng lúc thì quyết theo thứ tự `startedAt`, mỗi đợt một quyết định.
@@ -94,7 +94,7 @@ cần một dấu vết:
 
 | Lý do | Dấu vết |
 |---|---|
-| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: log có dòng chặn «⛔ …» và không có tên snapshot, đợt là bản dở của đúng vùng ấy với đúng số mục đã xong; mỗi lượt bị chặn nhận một đợt sớm nhất, trừ đợt đã chốt «ngoài lịch» |
+| `nap-hong` | lượt không có bước chế biến nào, và thiếu dòng «manifest ok» của ít nhất một vùng hoặc tệp bọc in dòng dừng vì nạp hỏng (dòng «manifest ok» in trước khi ghi DB); cả khi nguồn chặn ngay ở vùng đầu: log có dòng chặn «⛔ …» và không có tên snapshot, đợt là bản dở của đúng vùng ấy với đúng số mục đã xong; mỗi lượt bị chặn nhận một đợt sớm nhất, trừ đợt đã chốt «ngoài lịch»; giới hạn: thu tay cũng bị chặn, trước mốc đo hay dưới 3 giờ trước lượt lịch, thì hai đợt có thể đổi nhãn cho nhau |
 | `nap-lai-ban-cu` | vùng thiếu snapshot mới, lệnh cũ nạp lại bản cũ hơn đợt; phần còn lại khớp |
 | `vung-moi` | snapshot tới sau quyết định, của vùng không phải vùng thường có dữ liệu; phần còn lại khớp |
 | `ngoai-lich` | không đoạn log nào chứa snapshot của đợt, sau 3 giờ kể từ snapshot cuối |

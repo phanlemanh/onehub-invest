@@ -82,15 +82,12 @@ export const docDot = (snapRoot, chuoi, now) => gomDot(docSnap(snapRoot, chuoi),
  * Rỗng khi chưa có lượt hằng ngày nào: không biết vùng nào thường có dữ liệu.
  */
 export function vungGanDay(dot, truoc, { dsVung, vungBiet }) {
-  const cu = dot.filter((d) => d.startedAt < truoc && d.ghiChu.every((v) => vungBiet.has(v)));
-  const tuNua = (n) => cu.filter((d) => 2 * new Set([...d.ghiChu, ...d.snap.map((s) => s.vung)].filter((v) => dsVung.includes(v))).size >= n).map((d) => d.startedAt);
-  let luot = tuNua(dsVung.length);
-  if (luot.length === 0) {
-    // Hơn nửa danh sách luôn rỗng thì không lượt nào đạt nửa danh sách: so với các vùng từng có snapshot, và phải lặp đủ bảy lượt để không nhầm vài đợt thu thử.
-    const tungCo = new Set(cu.flatMap((d) => d.snap.map((s) => s.vung)));
-    luot = tuNua(dsVung.filter((v) => tungCo.has(v)).length);
-    if (luot.length < LUOT_GAN) return new Set();
-  }
+  const laLuot = (d) => {
+    const co = new Set([...d.ghiChu, ...d.snap.map((s) => s.vung)].filter((v) => dsVung.includes(v)));
+    return d.ghiChu.every((v) => vungBiet.has(v)) && 2 * co.size >= dsVung.length;
+  };
+  const luot = dot.filter((d) => d.startedAt < truoc && laLuot(d)).map((d) => d.startedAt);
+  if (luot.length === 0) return new Set();
   const tu = Math.min(truoc - GAN_DAY, luot.at(-LUOT_GAN) ?? luot[0]);
   const vung = new Set();
   for (const d of dot) for (const s of d.snap) if (s.finishedAt >= tu && s.finishedAt < truoc) vung.add(s.vung);

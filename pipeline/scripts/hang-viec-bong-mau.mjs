@@ -241,7 +241,7 @@ export const O_BAO = [
   ["không in dòng liệt vùng mà vẫn chế biến", [...lap(14), "khong-liet"], { now: 8 * 1440 }, 1, { luot: 15, chayTron: 15, khop: 14, lech: 1 }],
   ["chết giữa lúc thu, rồi khớp, rồi không in dòng liệt vùng", [...lap(14), "nap-hong", "khop", "khong-liet"], { now: 9 * 1440 }, 1, { luot: 17, khop: 15, hong: 1, lech: 1, khongRo: 0 }],
   ["nạp đủ rồi chết, lượt sau không in dòng liệt vùng", [...lap(14), "chet", "khong-liet"], { now: 9 * 1440 }, 1, { khop: 14, khongRo: 1 }],
-  ["hai lượt chồng nhau", [...lap(14), "chong"], { now: 9 * 1440 }, 1, { luot: 16, khop: 14, lech: 0, khongRo: 2, khongSnap: 0 }],
+  ["hai lượt chồng nhau, đếm thừa một nhưng không bao giờ mã 0", [...lap(14), "chong"], { now: 9 * 1440 }, 1, { luot: 17, khop: 14, lech: 1, khongRo: 2, khongSnap: 1 }],
   ["log rỗng", lap(14, "mat-log"), {}, 4, { luot: 0, khop: 0 }],
   ["không lượt nào", [], {}, 4, { luot: 0, khop: 0 }],
   ["sổ lượt chạy không còn dòng bước nào", lap(14), { matSo: true }, 4, { khop: 0, choSo: 14 }],
