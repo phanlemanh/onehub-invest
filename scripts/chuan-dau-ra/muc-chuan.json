@@ -1,0 +1,61 @@
+{
+  "S01": {
+    "completeness": [
+      { "measure": "listings_seen_35d", "kind": "floor", "min": 1000, "approved": "1.000 căn: Mạnh 31/10/2026; cửa sổ 35 ngày: Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "scan", "max_runs_per_day": 2, "max_items_per_day": 600, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ]
+  },
+  "S02": {
+    "completeness": [
+      { "measure": "markets_updated_8d", "kind": "floor", "min": 36, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "scan", "max_runs_per_day": 2, "max_items_per_day": 600, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ]
+  },
+  "S03": {
+    "completeness": [
+      { "measure": "new_offers_per_day_7d", "kind": "floor", "min": 200, "approved": "Mạnh 31/10/2026; Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "watchdog", "max_emergency_stops_7d": 0, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21 (luật 8)" }
+    ]
+  },
+  "S06": {
+    "completeness": [
+      { "measure": "regions_36h", "kind": "floor", "min": 5, "approved": "Mạnh 31/10/2026" },
+      { "measure": "sale_ads_36h", "kind": "floor", "min": 25000, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "scan", "max_runs_per_day": 2, "max_items_per_day": 150000, "approved": "2 lượt: Mạnh 31/10/2026; 150.000 mục: Mạnh 24/12/2026, Cổng Phạm vi BT21" },
+      { "channel": "tail", "max_snapshots_per_day": 288, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" },
+      { "channel": "seller", "max_items_per_day": 840, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ]
+  },
+  "S08": {
+    "completeness": [
+      { "measure": "units_per_run", "kind": "recent_best", "min": 95, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "scan", "max_days_per_week": 1, "approved": "Mạnh 24/10/2026 (luật 5)" }
+    ]
+  },
+  "S09": {
+    "completeness": [
+      { "measure": "units_vs_published", "kind": "published_total", "min": 100, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "scan", "max_days_per_week": 2, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ]
+  },
+  "S10": {
+    "completeness": [
+      { "measure": "projects_per_run", "kind": "recent_best", "min": 95, "approved": "Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ],
+    "pacing": [
+      { "channel": "scan", "max_days_per_week": 1, "approved": "Mạnh 12/11/2026; Mạnh 24/12/2026, Cổng Phạm vi BT21" }
+    ]
+  }
+}
