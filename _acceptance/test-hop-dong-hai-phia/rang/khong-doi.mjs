@@ -49,14 +49,19 @@ for (const t of napDoi) if (boChu(docO(MOC.goc, t)) !== boChu(docO(MOC.cuoi, t))
 
 // ---- 3. Không lượt thu, bước nạp, plist hay tệp lịch nào gọi lệnh của khuôn; test không trỏ vào dữ liệu thật
 const GOI = /chi-them\.mjs|contract\/(kiem|luat|mau)|mau\/dung\.mjs|lib\/hop-dong-thu/;
+// Lệnh kiểm chuẩn đầu ra của BT21 là lệnh chạy tay, chỉ đọc, gọi kiem.mjs: miễn đúng tệp ấy, nhưng ai ngoài thư mục đó gọi nó thì là gọi vòng.
+const GOI_VONG = /chuan-dau-ra\/(chuan-dau-ra|ban-thu)/, KIEM_TAY = "scripts/chuan-dau-ra/";
+const pham = (t, s) => (GOI.test(s) && t !== `${KIEM_TAY}ban-thu.mjs`) || (GOI_VONG.test(s) && !t.startsWith(KIEM_TAY));
 const DUOC_GOI = /^(collector\/contract\/|pipeline\/lib\/hop-dong-thu\/|scripts\/(check-ci-test|ci-test-[a-z]+|suite-neu-doi)\.mjs$|scripts\/ranh-gioi)/;
 let soat = 0;
 for (const t of dsTep("ls-files", "collector", "pipeline", "scripts", "agent", "data-api").filter((x) => /\.(ts|mjs|cjs|js|sh|plist|json)$/.test(x) && !laTest(x) && !DUOC_GOI.test(x))) {
   soat++;
   const s = readFileSync(join(GOC, t), "utf8");
-  if (GOI.test(/package\.json$/.test(t) ? JSON.stringify({ ...JSON.parse(s).scripts, test: "", check: "" }) : s)) loi.push(`mã chạy thật gọi lệnh của khuôn: ${goiTen(t)}`);
+  if (pham(t, /package\.json$/.test(t) ? JSON.stringify({ ...JSON.parse(s).scripts, test: "", check: "" }) : s)) loi.push(`mã chạy thật gọi lệnh của khuôn: ${goiTen(t)}`);
 }
 console.log(`soát lời gọi lệnh kiểm: ${soat} tệp chạy thật`);
+for (const [t, s] of [["scripts/thu-daily.sh", "node collector/contract/kiem.mjs ."], ["scripts/thu-daily.sh", "node scripts/chuan-dau-ra/chuan-dau-ra.mjs"], ["scripts/chuan-dau-ra/xet.mjs", 'import "../../collector/contract/kiem.mjs"']])
+  if (pham(t, s)) console.log(`chiều đỏ, ${t} gọi «${s.match(/[\w-]+\.mjs/)[0]}»: bị bắt`); else loi.push(`chiều đỏ không cắn: ${t}`);
 const testMoi = dsTep("diff", "--name-only", "--diff-filter=A", MOC.goc, MOC.cuoi, "--", "collector", "pipeline").filter(laTest);
 for (const t of testMoi) if (/collector\/snapshots|\.oneinvest|localhost:5433|127\.0\.0\.1:5433/.test(docO(MOC.cuoi, t).replace(/^\s*(\/\/|\*).*$/gm, ""))) loi.push(`test trỏ vào dữ liệu thật: ${t}`);
 console.log(`test mới: ${testMoi.length} tệp, không tệp nào được trỏ vào kho bản thu hay DB máy thu`);
