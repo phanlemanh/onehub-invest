@@ -5,7 +5,7 @@ slug: luot-ngan-hien-xong-ngay
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm db/migrations/** (view job_runs)
 surfaces: [cli, ui]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-25-luot-ngan-hien-xong-ngay-design.md
 approved_by: Mạnh
 approved_at: 2026-12-25

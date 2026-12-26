@@ -1,34 +1,34 @@
 ---
 schema_version: 2
 feature_slug: luot-ngan-hien-xong-ngay
-verdict: REJECT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 8e649faa78489135bd08e1660c28d65cbd6c58cb
+verified_commit: e0b26d3113d535fcdb396ea29654347eaf07990c
 human_signoff:
 ---
 
 # Evidence Report: luot-ngan-hien-xong-ngay
 
-Round 1 bị REJECT vì lệnh suite hồi quy `app_ui` (`cd app && npm test`) không đạt. Lệnh này không gắn eval nào, nên `failed_evals` để trống. Cả tám eval đều đạt.
+Round 2: tám eval đều đạt và chín lệnh suite hồi quy đều đạt. E5 và E7 cùng các lệnh suite chạy lại ở round này. E1, E2, E3, E4, E6 và E8 mang sang từ round 1.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
-| E1 | AC-1 | test | PASS |
-| E2 | AC-2 | test | PASS |
-| E3 | AC-3 | test | PASS |
-| E4 | AC-4 | script | PASS |
+| E1 | AC-1 | test | PASS (mang từ vòng 1) |
+| E2 | AC-2 | test | PASS (mang từ vòng 1) |
+| E3 | AC-3 | test | PASS (mang từ vòng 1) |
+| E4 | AC-4 | script | PASS (mang từ vòng 1) |
 | E5 | AC-4 | test | PASS |
-| E6 | AC-5 | test | PASS |
+| E6 | AC-5 | test | PASS (mang từ vòng 1) |
 | E7 | AC-6 | test | PASS |
-| E8 | AC-6 | ui-check | PASS |
+| E8 | AC-6 | ui-check | PASS (mang từ vòng 1) |
 
 ## Evidence
 
-Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4-args.json`. Kết quả máy không ghi giờ kết thúc riêng cho từng lệnh.
+Nguồn của `verified_at` cho phần chạy ở round này: mốc `generated_at` của lượt chấm trong `s4-args.json`. Kết quả máy không ghi giờ kết thúc riêng cho từng lệnh. Khối mang sang giữ nguyên `run_id` và `verified_at` của round 1.
 
 - eval: E1
   run_id: minted-luot-ngan-hien-xong-ngay-E1-r1
@@ -36,10 +36,9 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
   verified_at: 2026-12-26T02:03:39Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-2 phu-2
-
-    __EXIT=0
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E2
   run_id: minted-luot-ngan-hien-xong-ngay-E2-r1
@@ -47,10 +46,9 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
   verified_at: 2026-12-26T02:03:39Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-2 phu-2
-
-    __EXIT=0
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E3
   run_id: minted-luot-ngan-hien-xong-ngay-E3-r1
@@ -58,10 +56,9 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
   verified_at: 2026-12-26T02:03:39Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-2 phu-2
-
-    __EXIT=0
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E4
   run_id: minted-luot-ngan-hien-xong-ngay-E4-r1
@@ -69,17 +66,16 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
   verified_at: 2026-12-26T02:03:39Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-2 phu-2
-
-    __EXIT=0
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E5
-  run_id: minted-luot-ngan-hien-xong-ngay-E5-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
@@ -91,17 +87,16 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
   verified_at: 2026-12-26T02:03:39Z
+  carried_from_round: 1
   output: |
-    may-phu-xuat-xu: M5-2 phu-2
-
-    __EXIT=0
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 - eval: E7
-  run_id: minted-luot-ngan-hien-xong-ngay-E7-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
@@ -113,6 +108,7 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
   baseline: n-a
   verifier: config:executors.design.ui_check
   verified_at: 2026-12-26T02:03:39Z
+  carried_from_round: 1
   screenshot: evidence/E8-step1.png
   observed: |
     ban-chay.json: sha=8e649faa78489135bd08e1660c28d65cbd6c58cb, may=OMRE-MANHPL-M5.local, luc=2026-12-26T02:03:05.667Z, vai=ops.
@@ -123,71 +119,54 @@ Nguồn của `verified_at`: mốc `generated_at` của lượt chấm trong `s4
     step5 (375 tối, đã vuốt ngang): cột Lượt gần nhất hiện; Đồng bộ máy chủ «Xong», «chạy 1/11 bước»; Nạp đêm «Đang chạy», «đã chạy 2/8 bướ» (ký tự cuối bị mép cuộn cắt). Không có «có thể đã xong».
   network_observed: n-a (driver)
   output: |
-    PASS: chữ đọc được ở nền tối (step3-5).
-    Frame đã lưu (thư mục .acceptance-runs/luot-ngan-hien-xong-ngay/s4-ui/20261226020339/): E8-step1.png, E8-step2.png, E8-step3.png, E8-step4.png, E8-step5.png. Ảnh chép từ bản chụp M5, không chụp mới.
-    Ghi chú, không làm trượt: ở step5 vị trí vuốt ngang còn cắt vài ký tự cuối («đã chạy 2/8 bướ», giờ và thời lượng); chữ đủ có trong khung[].bang. Ở step4 (375 px) ngăn chỉ thấy cột Bắt đầu và Kết quả, cột Thời lượng nằm ngoài khung nhìn.
+    carry-forward tu round 1 — delta khong cham paths cua eval
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-lint-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
-  exit_code: 1
-  verified_at: 2026-12-26T02:03:39Z
+  run_id: bkdb4agsg
+  exit_code: 0
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-test_a-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-test_b-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: r1-l13-1-20261226020339
+  run_id: r2-l8-1-20261226052103
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-test_lint_rules-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
+  verified_at: 2026-12-26T05:21:03Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-luot-ngan-hien-xong-ngay-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-26T02:03:39Z
-
-#### Lỗi của lệnh `app_ui`
-
-Đoạn cuối đầu ra có một ca hỏng vì mở tệp không còn tồn tại:
-
-    errno: -2, code: 'ENOENT', syscall: 'open',
-    path: '/Users/manhphan/dev/worktrees-2.noindex/may-phu-onehub-invest/app/src/app/ops/collections/.vh3-mut-11741-17-page.tsx'
-
-Đoạn đầu ra nhận được không có tên ca hỏng. Nguyên nhân dưới đây là suy luận từ việc đọc mã, chưa được chạy lại để xác nhận:
-
-- `app/tests/kenh-s03-tren-cloud.test.tsx` (dòng 163–171) ghi tệp đột biến tạm `.vh3-mut-*.tsx` vào `app/src` rồi xoá.
-- `app/tests/luot-chay-thuan.test.tsx` (dòng 156–159, ca BT33 thêm) liệt kê mọi tệp `.ts`, `.tsx` trong `app/src` rồi đọc từng tệp. Bản cùng tên ở checkout `main` không có phép quét này.
-- Hai tệp thử chạy song song thì tệp tạm có thể bị xoá giữa lúc liệt kê và lúc đọc. E7 chạy riêng ca này nên không gặp.
-
-Hướng sửa gợi ý: phép quét bỏ qua tệp ẩn (`.vh3-mut-*`), rồi chạy lại trọn `cd app && npm test`.
+  verified_at: 2026-12-26T05:21:03Z
 
 ## Known limits
 
@@ -195,19 +174,14 @@ Hướng sửa gợi ý: phép quét bỏ qua tệp ẩn (`.vh3-mut-*`), rồi c
 
 ## Analyst
 
-none — không eval nào được ghi là xanh trên cả nhánh lẫn baseline. Tuy vậy không eval nào đo được baseline (tất cả `n-a`), nên lượt này không chứng minh được eval nào red trên mã cũ.
+carried tu round 1 — baseline khong do lai round nay
+
+none — round 1 không ghi eval nào xanh trên cả nhánh lẫn baseline. Không eval nào đo được baseline (tất cả `n-a`), nên hồ sơ không chứng minh được eval nào red trên mã cũ bằng phép đo A/B.
 
 ### Baseline khong do
 
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh mot-buoc: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh bon-buoc: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh buoc-la: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh log-that: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh bo-thu-cu: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh migration: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh chu-man: bo qua baseline: tep _acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d — eval moi, chay tren code cu khong phan biet gi
-
-E8 (ui-check) cũng mang `n-a`; kết quả máy không kèm lý do cho eval này.
+- E1 đến E7: round 1 bỏ qua baseline vì tệp `_acceptance/luot-ngan-hien-xong-ngay/rang/chay.sh` có ở cây đang kiểm nhưng chưa có ở merge-base 1f98ef2bb8aa506a2356f2871dea171237f6592d. Đây là eval mới, chạy trên mã cũ không phân biệt được gì.
+- E8 (ui-check): mang `n-a`; kết quả máy không kèm lý do.
 
 ## Variance
 
@@ -216,3 +190,4 @@ none — không eval nào chạy nhiều lần, không có tín hiệu phương 
 ## Iterations
 
 Round 1: E1–E8 đạt; lệnh suite hồi quy `app_ui` không đạt (mở tệp tạm `.vh3-mut-*` đã bị xoá) nên REJECT. Trả về bước hiện thực.
+Round 2: sau commit 6b8897a6f (phép quét chữ bỏ tệp ẩn tạm), E5, E7 và chín lệnh suite chạy lại đều đạt, gồm `app_ui`. E1–E4, E6, E8 mang sang từ round 1.
