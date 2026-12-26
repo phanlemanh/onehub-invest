@@ -26,7 +26,7 @@ import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises
 import { existsSync, realpathSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { hoiQuyen } from "./lib/hoi-quyen.mjs";
+import { hoiQuyen, hoiQuyenDonViChay } from "./lib/hoi-quyen.mjs";
 
 export const LUAT_DUNG = Object.freeze({
   TRANG_TOAN_DA_CO: "trang-toan-da-co",
@@ -798,21 +798,31 @@ async function main(argv) {
   const m = /^(\d{4})\/([su])$/.exec(o.muc ?? "");
   if (!m) throw new Error("--muc phải dạng <cg>/<st>, ví dụ 1000/u");
   const feed = { cg: Number(m[1]), st: m[2] };
-  // Mã vùng chỉ lấy từ DB (source_groups), không tin đối số — cùng nguồn sự thật với collect-chotot.mjs
-  const db = await moDbChiDoc(DB_URL);
-  let params;
-  try {
-    params = (await db.query(`SELECT params FROM source_groups WHERE source_code = $1 AND group_key = $2`, ["S06", o.vung])).rows[0]?.params;
-  } finally {
-    await db.dong();
+  // Mã vùng chỉ lấy từ TỆP QUYỀN qua --don-vi-chay của người đọc (BT12 2612-25),
+  // cùng nguồn sự thật với collect-chotot.mjs — KHÔNG mở DB để hỏi (DB chết phải
+  // để chayDoi nói đúng chỗ hỏng «danh sách việc», không che bằng lỗi kết nối sớm).
+  const q = hoiQuyenDonViChay("S06");
+  if (q.code !== 0) {
+    console.error(`S06 quyen-thu lỗi — dừng (fail-closed): ${q.ly_do || "không đọc được quyền"}`);
+    return 1;
   }
-  if (!params || (params.region === undefined && params.region_v2 === undefined)) {
-    console.error(`S06 vung-khong-ro — không có vùng đang chạy với group_key đã cho, hoặc thiếu region/region_v2 trong params`);
+  const donVi = (q.ds ?? []).find((d) => d && d.khoa === o.vung);
+  if (!donVi) {
+    // Vùng không trong danh sách được thu — hỏi đúng lý do nguồn/đơn vị; kết quả
+    // y như cổng trong chayDoi đóng (CONG_DONG, 0 lời gọi nguồn).
+    const cong = hoiQuyen("S06", { donVi: o.vung });
+    console.error(`S06 ${o.vung} không được thu — ${cong.ly_do || "không có trong tệp quyền"} (cổng đóng)`);
+    return MA_THOAT.CONG_DONG;
+  }
+  const regionTinh = donVi.tham_so?.region;
+  const regionV2 = donVi.tham_so?.region_v2;
+  if (!regionTinh && !regionV2) {
+    console.error(`S06 vung-khong-ro — vùng có trong tệp quyền nhưng thiếu region (tỉnh) hoặc region_v2 trong tham_so`);
     return 2;
   }
   const vung = {
-    group_key: o.vung, cityCode: params.cityCode,
-    ...(params.region !== undefined ? { region: params.region } : { region_v2: params.region_v2 }),
+    group_key: o.vung, cityCode: donVi.tham_so?.cityCode,
+    ...(regionTinh ? { region: regionTinh } : { region_v2: regionV2 }), // xét có giá trị như loadRegions — region null thì lấy region_v2
   };
   // Chốt cứng: quá thời gian đo 10 phút mà vòng lặp chưa tự dừng thì buộc dừng, không để tiến trình treo
   const canhGio = setTimeout(() => {
