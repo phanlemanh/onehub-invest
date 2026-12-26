@@ -112,7 +112,7 @@ before(async () => {
   pool = (await import("../src/lib/db")).pool as unknown as pg.Pool
   await c.query("UPDATE source_registry SET real_name = NULL, source_ids = '{}', match_whole = false")
   for (const [code, t] of Object.values(TEN)) await chen("source_registry", { code, label_vi: "Nguồn thử", real_name: t })
-  await chen("airbnb_snapshots", { snapshot_id: "ht95-snap", city: "vn", source: "ht95-thu", manifest: "{}" })
+  for (const id of ["ht95-snap", "ht95-zalo-agent"]) await chen("airbnb_snapshots", { snapshot_id: id, city: "vn", source: "ht95-thu", manifest: "{}" })
   await chen("areas", { id: "ht95-t", region_type: "market", name: "Tỉnh thử", country_code: "vn" })
   await chen("areas", { id: "ht95-a", parent_id: "ht95-t", region_type: "submarket", name: "Phường thử", country_code: "vn" })
   nguoi = await taoNguoi(c, "ops")
@@ -357,7 +357,8 @@ test("HT95-AC-5 toà, tầng, đường, khu vực hiện mã ở năm đường
 type Cq = typeof import("../src/lib/collections-queries")
 const cqThat = pathToFileURL(path.join(APP, CQ)).href
 
-test("HT95-AC-6 tên nhóm ở trang Thu thập hiện mã sau khi ghép; số qua cổng, tài khoản, hai nhóm trùng tên giữ nguyên", async () => {
+test("HT95-AC-6 tên nhóm ở trang Thu thập hiện mã sau khi ghép; số qua cổng, tài khoản, hai nhóm trùng tên giữ nguyên", async (t) => {
+  t.after(() => c.query("UPDATE source_registry SET source_ids = '{}'")) // dọn cả khi ca đỏ: AC-7 cần sổ rỗng thật
   const za = await import("../src/lib/zalo-admin")
   assert.ok(Object.values(za.zaloAdminPaths()).slice(0, 2).every((p) => p.startsWith(NHA)), "đường openclaw phải nằm trong nhà thử")
   // Hai cách viết của một nguồn: hai nhóm khác nhau che ra cùng một tên.
@@ -388,7 +389,6 @@ test("HT95-AC-6 tên nhóm ở trang Thu thập hiện mã sau khi ghép; số q
   await assert.rejects(kiem(chep(CQ, [], khongChe())), /tên nhóm chưa che/, "chiều đỏ không đỏ: hàm che trả nguyên chữ")
   const truocGhep = chep(CQ, [["  for (const r of postRows.rows) {\n", "  const soTruoc = await docSourceNameEntriesVoi(pool);\n  for (const r of postRows.rows) {\n    r.group_name = cheChu(r.group_name, soTruoc);\n"]])
   await assert.rejects(kiem(truocGhep), /số hay tài khoản của nhóm lệch/, "chiều đỏ không đỏ: che trước khi ghép")
-  await c.query("UPDATE source_registry SET source_ids = '{}'")
 })
 
 // ---- AC-7 ----

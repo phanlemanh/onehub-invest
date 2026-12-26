@@ -480,6 +480,11 @@ describe("ON4-AC-5 số cũ mờ (đổi khuôn sau lượt 2)", () => {
 })
 
 describe("ON4-AC-6 máy thu", () => {
+  // Máy thu luôn có sổ tên nguồn; sổ rỗng thì trang bỏ trống tên nhóm (HT95). Một dòng tên giả, không trùng nhóm nào.
+  const dungBangMayThu = async () => {
+    for (const t of RAW_LOCAL.filter((x) => !CLOUD_SYNCED.includes(x))) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
+    await admin.query(`INSERT INTO "${S_CLOUD}".source_registry (code, label_vi, real_name) VALUES ('S98', 'Nguồn thử', 'Zolmekon')`)
+  }
   async function spyHeartbeat(render: () => Promise<string>) {
     const { pool } = await import("../src/lib/db")
     const seen: string[] = []
@@ -502,7 +507,7 @@ describe("ON4-AC-6 máy thu", () => {
   })
   test("ON4-AC-6 DB máy thu đủ bảng: bảng nhóm đo trực tiếp, N theo readZaloAllowlist mới, B = «—», chân bảng liệt mã nhóm rút gọn, 0 truy vấn ops_heartbeat", async () => {
     ready()
-    for (const t of RAW_LOCAL.filter((x) => !CLOUD_SYNCED.includes(x))) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
+    await dungBangMayThu()
     try {
       // Người xem vai Vận hành (dinh-danh-tai-khoan-thu-theo-vai): trang chạy ngoài request không có phiên → bị che; bản sao
       // page.tsx tiêm người vai ops để đo đúng cái Vận hành thấy ở máy thu.
@@ -525,7 +530,7 @@ describe("ON4-AC-6 máy thu", () => {
   })
   test("ON4-AC-6 máy thu không đọc được cấu hình OpenClaw → mô tả «—», không «0 nhóm»", async () => {
     ready()
-    for (const t of RAW_LOCAL.filter((x) => !CLOUD_SYNCED.includes(x))) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
+    await dungBangMayThu()
     try {
       const h = await withHome(() => renderCollections(undefined, { cloud: false }), { cfg: null })
       const t = text(table(h))
@@ -537,7 +542,7 @@ describe("ON4-AC-6 máy thu", () => {
   })
   test("ON4-AC-6 bản sao đọc cấu hình hỏng thành danh sách rỗng → bắt («0 nhóm»)", async () => {
     ready()
-    for (const t of RAW_LOCAL.filter((x) => !CLOUD_SYNCED.includes(x))) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
+    await dungBangMayThu()
     const m = mutantChain({ rel: "src/lib/collections-queries.ts", fn: (s) => s.replace("enabled: true }));\n  } catch {\n    return null;", "enabled: true }));\n  } catch {\n    return [];") }, [{ rel: "src/components/ops/collections/collections-content.tsx", spec: "@/lib/collections-queries" }, { rel: "src/app/ops/collections/page.tsx", spec: "@/components/ops/collections/collections-content" }])
     try {
       const h = await withHome(() => renderCollections(m.path, { cloud: false }), { cfg: null })
@@ -549,7 +554,7 @@ describe("ON4-AC-6 máy thu", () => {
   })
   test("ON4-AC-6 máy thu không đọc được nhật ký cổng → cột đọc từ nhật ký «—», cột từ DB vẫn có số", async () => {
     ready()
-    for (const t of RAW_LOCAL.filter((x) => !CLOUD_SYNCED.includes(x))) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
+    await dungBangMayThu()
     await admin.query(`INSERT INTO "${S_CLOUD}".stg_zalo_posts (post_id, snapshot_id, text, group_name, captured_at) VALUES ('on4-d', 'zalo-agent-on4', 'x', 'Nhóm D', now() - interval '1 hour')`)
     try {
       const h = await withHome(() => renderCollections(undefined, { cloud: false }), { log: false })
@@ -565,7 +570,7 @@ describe("ON4-AC-6 máy thu", () => {
   })
   test("ON4-AC-6 bản sao đọc nhật ký hỏng thành rỗng → bắt (số 0)", async () => {
     ready()
-    for (const t of RAW_LOCAL.filter((x) => !CLOUD_SYNCED.includes(x))) await admin.query(`CREATE TABLE "${S_CLOUD}".${t} (LIKE public.${t} INCLUDING ALL)`)
+    await dungBangMayThu()
     await admin.query(`INSERT INTO "${S_CLOUD}".stg_zalo_posts (post_id, snapshot_id, text, group_name, captured_at) VALUES ('on4-d', 'zalo-agent-on4', 'x', 'Nhóm D', now() - interval '1 hour')`)
     const m = mutantChain({ rel: "src/lib/collections-queries.ts", fn: (s) => s.replace('"utf8").catch(\n      () => null,\n    ),', '"utf8").catch(\n      () => "",\n    ),') }, [{ rel: "src/components/ops/collections/collections-content.tsx", spec: "@/lib/collections-queries" }, { rel: "src/app/ops/collections/page.tsx", spec: "@/components/ops/collections/collections-content" }])
     try {

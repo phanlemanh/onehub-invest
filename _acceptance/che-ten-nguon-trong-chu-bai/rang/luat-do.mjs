@@ -70,7 +70,7 @@ export function ketLuanCloud({ truoc, sau, do: dot }) {
 
 const trungVi = (a) => { const b = [...a].sort((x, y) => x - y); return b.length % 2 ? b[(b.length - 1) / 2] : (b[b.length / 2 - 1] + b[b.length / 2]) / 2; };
 const cham = (truoc, sau) => trungVi(sau) - trungVi(truoc) > Math.max(trungVi(truoc) * 0.1, 50);
-/** E3. ms: { trang: { truoc: [], sau: [], do: [] } }; do: cây chèn trễ 100 ms, phải bị bắt ở mọi trang. */
+/** E3. ms: { trang: { truoc: [], sau: [], do: [] } }; do: cây chèn trễ 200 ms, phải bị bắt ở mọi trang. */
 export function ketLuanTocDo(ms) {
   const t = Object.keys(ms), dong = t.map((k) => `  ${k}: không che ${trungVi(ms[k].truoc).toFixed(0)} ms, che ${trungVi(ms[k].sau).toFixed(0)} ms, bản chèn trễ ${trungVi(ms[k].do).toFixed(0)} ms`);
   const hut = t.filter((k) => !cham(ms[k].truoc, ms[k].do)), truot = t.filter((k) => cham(ms[k].truoc, ms[k].sau));

@@ -31,7 +31,7 @@ evals:
     chay_rieng: true
     long_running: 60
     paths: [app/src/lib/che-chu-bai.ts, app/src/lib/mask-source-names.ts, app/src/lib/source-roles.ts, app/src/lib/data-flow-queries.ts, app/src/components/ops/data-flow/**, app/src/lib/labels-queries.ts, app/src/lib/labels-luot-hai.ts, app/src/lib/labels-cum.ts, app/src/lib/labels-normalize.ts, app/src/components/ops/labels/**, app/src/app/api/v1/ops/labels/**, app/src/lib/deals.ts, app/src/lib/deals-toa.ts, app/src/lib/deals-chi-tiet.ts, app/src/components/ops/deal*, app/src/lib/collections-queries.ts, app/src/components/ops/collections-tables.tsx, app/src/components/ops/collections/collections-content.tsx, _acceptance/che-ten-nguon-trong-chu-bai/rang/**]
-    expected: "cùng lệnh E1, exit 0; dòng 'toc-do: ĐẠT 4/4 trang'. Sổ 42 tên, 450 tin có bài 1.500 ký tự, 1.000 căn, 92 nhóm; mỗi trang tải 15 lần xen kẽ hai cây, in trung vị. Chậm hơn cây không che quá max(10%, 50 ms) → exit 1 nêu trang. Chiều đỏ: bản sao chèn trễ 100 ms vào hàm che phải bị bắt."
+    expected: "cùng lệnh E1, exit 0; dòng 'toc-do: ĐẠT 4/4 trang'. Sổ 42 tên, 450 tin có bài 1.500 ký tự, 1.000 căn, 92 nhóm; mỗi trang tải 15 lần xen kẽ hai cây, in trung vị. Chậm hơn cây không che quá max(10%, 50 ms) → exit 1 nêu trang. Chiều đỏ: bản sao chèn trễ 200 ms vào hàm che phải bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-2

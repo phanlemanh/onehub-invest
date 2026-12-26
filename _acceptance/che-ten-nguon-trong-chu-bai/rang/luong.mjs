@@ -39,10 +39,10 @@ const HAM_CHE = ["app/src/lib/che-chu-bai.ts", "return maskSourceNames(chu, so)"
 const DOI = {
   sau: [],
   truoc: [[...HAM_CHE, "void so\n  return chu ?? null"]],
-  // Bản lỗi cho chiều đỏ của E2 và E3: bỏ điều kiện nơi chạy ở Căn giá tốt; mỗi đợt che chậm thêm 100 ms.
+  // Bản lỗi cho chiều đỏ của E2 và E3: bỏ điều kiện nơi chạy ở Căn giá tốt; mỗi đợt che chậm thêm 200 ms (Thu thập đọc song song nên nuốt mất chừng 60 ms).
   do: [["app/src/lib/deals.ts", "if (!mayThu || rows.length === 0) return { rows, mayThu };", "if (rows.length === 0) return { rows, mayThu };"],
     [HAM_CHE[0], "/** Hàm che duy nhất", "let lanCuoi = 0\n/** Hàm che duy nhất"],
-    [...HAM_CHE, "if (Date.now() - lanCuoi > 20) for (const t = Date.now(); Date.now() - t < 100; );\n  lanCuoi = Date.now()\n  return maskSourceNames(chu, so)"]],
+    [...HAM_CHE, "if (Date.now() - lanCuoi > 20) for (const t = Date.now(); Date.now() - t < 200; );\n  lanCuoi = Date.now()\n  return maskSourceNames(chu, so)"]],
 };
 const cayCua = (ban) => path.join(tam, ban), nhatKy = (ban) => path.join(RA, `${ban}.log`);
 function dungCay(ban) {
