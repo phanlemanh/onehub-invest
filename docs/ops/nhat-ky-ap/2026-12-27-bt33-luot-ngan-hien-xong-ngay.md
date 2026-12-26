@@ -30,7 +30,9 @@ Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mi
   phán giữ 186, không ghi mục 5 là đạt; câu chữ của hồ sơ do Mạnh quyết.
 - **Không chạy tay Đồng bộ máy chủ.** Lời cho phép là «sau mục 5», mà mục 5 chưa đủ chữ; lượt theo lịch 02:02 đã cho thấy màn đổi.
 - **Chưa thấy trên dữ liệu thật:** một lượt Đồng bộ máy chủ kết sớm (một hay bốn bước). Lượt 02:02 chạy đủ 11 bước.
-- **Tài khoản thử:** tạo `ops-bt33-chup@local.test` (vai `ops`) trên DB máy thu để chụp ảnh, xoá ngay sau khi chụp cùng phiên của nó.
+- **Ghi DB máy thu ngoài hồ sơ áp, không giữ khoá (sai luật).** Để chụp ảnh, phiên áp đọc bảng `users` rồi lúc 02:23:27 tạo một tài khoản thử `ops-bt33-chup@local.test` (vai `ops`), đăng nhập một phiên, và xoá trước
+  02:23:46: 1 tài khoản, 1 phiên. Lúc ấy khoá `s4` đang ở dãy P1B (02:21:44–02:24:10). Hồ sơ áp không có bước này. Số dòng `users` trước khi tạo không được ghi lại.
+- **Đọc DB máy thu không giữ khoá (sai luật).** Từ 01:56 tới 02:21:59 một lệnh nền đọc `job_runs` mỗi 45 giây để chờ lượt theo lịch; từ 02:22 tới 02:23 máy chủ thử đọc DB để vẽ trang chụp ảnh.
 
 ## Kiểm lại `--kiem`
 
@@ -38,3 +40,5 @@ Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mi
 |---|---|---|
 | s08-danh-muc | sau lượt theo lịch 06:30 ngày 27/12 | chưa chạy |
 | collector | sau lượt theo lịch tối 27/12 (19:30 cộng trễ ngẫu nhiên) | chưa chạy |
+
+Mỗi lần kiểm xin khoá `s4` của Mac mini (`ap-luot-ngan-hien-xong-ngay`), xếp sau các việc đang chờ, xong thì nhả. Lần đầu kèm một câu chỉ đọc: tài khoản `ops-bt33-chup@local.test` không còn, và số dòng `users`.
