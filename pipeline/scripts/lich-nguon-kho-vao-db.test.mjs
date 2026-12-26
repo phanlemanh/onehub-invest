@@ -42,14 +42,14 @@ const HTML_S10 = `<tr class="p_row"> <td class="text-center"><a data-url="/index
   ${o("100 m")} ${o("333.3 m")} ${o("Thô")} ${o("ĐB")} <td> </td> <!-- <td> 15561000000 tỷ </td> --> <td> </td> <td> </td> <td> </td> ${o("6/10/2026")} ${"<td> </td> ".repeat(15)}</tr>`;
 // Khuôn đúng như lượt theo lịch ra: S09 v16 kind quy-can (bộ nạp bỏ khoá tầng A, ném khi gặp khoá chưa xếp), S10 v4.
 const CAN_S09 = { id: "gia-can-1", block_name: "Khu Gia", floor_number: "12", project_name: "Dự án Gia", galleries: ["gia"] };
-const quyCan = (can) => [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "quy-can", payload: { code: 200, data: [can], meta: {} }, meta: {}, fetchedAt: "2026-12-26T00:00:00Z" }];
+const quyCan = (can) => [{ source: "s09-danh-ba", sourceId: "gia-1", kind: "quy-can", payload: { code: 200, data: [can], meta: {} }, meta: { soCanNhan: 1 }, fetchedAt: "2026-12-26T00:00:00Z" }];
 const NGUON = {
   s09: {
     lich: "s09-danh-ba", bang: "stg_s09_danh_ba", schemaVersion: 16,
     env: "S09_CHANNEL_BASE=x\nS09_EP_INVENTORIES=y\nS09_EP_BODY_MAU=z\nS09_QUY_CAN_DU_AN=<TAM>/du-an.tsv\n",
     items: quyCan(CAN_S09), laKhoa: quyCan({ ...CAN_S09, khoa_moi_cua_nguon: 1 }),
-    // Mọi lời gọi hỏng: bộ thu S09 vẫn ghi item, payload trống, và đếm hết vào failed.
-    rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null }], failed: 1 },
+    // Mọi lời gọi trả 404: bộ thu S09 vẫn ghi item, payload trống, failed 0 (khuôn do bộ thu thật ghi: scripts/lich-nguon-kho-run.test.mjs).
+    rong: { items: [{ ...quyCan(CAN_S09)[0], payload: null, meta: { soCanNhan: 0 } }], failed: 0 },
   },
   s10: {
     lich: "s10-bang-hang", bang: "stg_s10_stock", schemaVersion: 4, rong: { items: [], failed: 0 }, env: "S10_BASE=gia\n",

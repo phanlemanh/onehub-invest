@@ -56,8 +56,8 @@ nap_ban_moi() {
   ke="$(tr -d ' \n' < "$KHO_SNAP/$ban_sau/manifest.json")"
   so="$(printf '%s' "$ke" | sed -nE 's/.*"counts":\{[^}]*"items":([0-9]+).*/\1/p')"
   hong="$(printf '%s' "$ke" | sed -nE 's/.*"counts":\{[^}]*"failed":([0-9]+).*/\1/p')"
-  if [ "$so" = 0 ]; then
-    say "bản rỗng ($so item, ${hong:-0} hỏng) — không nạp"
+  if [ "${so:-0}" = 0 ]; then
+    say "bản rỗng (${so:-không đọc được} item, ${hong:-0} hỏng) — không nạp"
     return 65
   fi
   "$NODE" "$NAP_SCRIPT" "$KHO_SNAP/$ban_sau"

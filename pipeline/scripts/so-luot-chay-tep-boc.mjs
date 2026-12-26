@@ -73,12 +73,15 @@ const giai = (khai, trong) => {
   return chu;
 };
 
+/** Lịch có tệp .plist chỉ ở máy thu: nhãn chép từ ~/Library/LaunchAgents ngày 26/12. Mọi nhãn khác phải có tệp lịch trong kho. */
+const NHAN_NGOAI_KHO = ["com.oneinvest.thu-so-s06", "com.oneinvest.s09-danh-ba", "com.oneinvest.s10-bang-hang"];
+
 /** Mọi mục với tên thật, rút lúc chạy: `job`, `steps`, `oldSteps`, `shortForms`, `label` đều là chữ có trong log và tệp lịch. */
 export const MUC_THAT = MUC.map((m) => {
   const buoc = (ds) => ds && ds.map((b) => giai(b, chuThat));
   return {
     ...m, khai: m, ten: m.ten ?? m.schedule, job: giai(m.job, chuThat), steps: buoc(m.steps), oldSteps: buoc(m.oldSteps),
-    shortForms: m.shortForms?.map(buoc), label: m.label.startsWith("sha256:") ? giai(m.label, nhanThat) : m.label,
+    shortForms: m.shortForms?.map(buoc), label: giai(m.label, [...nhanThat, ...NHAN_NGOAI_KHO]),
   };
 });
 

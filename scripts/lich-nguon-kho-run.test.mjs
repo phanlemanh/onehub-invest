@@ -6,6 +6,7 @@
 // băm env lệch không gọi gì. Chạy được trên macOS lẫn Linux: tệp bọc không ghim mã thoát
 // của `ls` (ls trống thoát 2 trên Linux, 1 trên macOS — ZC36 đã đỏ CI vì ghim cứng).
 import test from "node:test";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { spawnSync, execSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync } from "node:fs";
@@ -37,6 +38,7 @@ case "$argv" in
     if [ -n "\${SHIM_TEN_BAN_MOI:-}" ]; then
       mkdir -p "${kho}/\${SHIM_TEN_BAN_MOI}"
       printf '%s' '{"snapshotId":"\${SHIM_TEN_BAN_MOI}","city":"vn","finishedAt":"2026-12-26T02:10:00Z","counts":{"items":42},"schemaVersion":16}' > "${kho}/\${SHIM_TEN_BAN_MOI}/manifest.json"
+      echo '[{"meta":{"soCanNhan":42}}]' | gzip > "${kho}/\${SHIM_TEN_BAN_MOI}/items-0001.json.gz"
     fi
     exit "\${SHIM_THU_CODE:-0}"
     ;;
@@ -87,7 +89,7 @@ test("S09: mọi bước lành — thu ra bản mới → nạp đúng bộ nạ
   const goi = mt.doc();
   assert.ok(goi.includes("collect --city vn --source s09-danh-ba"), `phải gọi bộ thu: ${goi}`);
   assert.ok(goi.includes("bo-nap-gia"), `phải gọi bộ nạp sau thu: ${goi}`);
-  assert.ok(goi.includes(join(mt.kho, TEN_MOI_S09)), `bộ nạp phải nhận đúng đường bản mới:\n${goi}`);
+  assert.equal(goi.trimEnd().split("\n").at(-1), `${join(mt.goc, "bo-nap-gia")} --may-thu ${join(mt.kho, TEN_MOI_S09)}`, "thiếu cờ --may-thu thì bộ nạp từ chối DB máy thu");
   assert.ok(goi.indexOf("-danh-ba") < goi.indexOf("bo-nap-gia"), "thứ tự: thu trước, nạp sau");
   assert.match(r.stderr, /JOB STEP \[s09-danh-ba\] bước thu mã 0/);
   assert.match(r.stderr, /JOB STEP \[s09-danh-ba\] bước nap mã 0/);
@@ -155,6 +157,44 @@ test("S09: lượt bỏ sớm (dừng-theo-ngày) → thoát 0, KHÔNG in dòng 
   rmSync(mt.goc, { recursive: true, force: true });
 });
 
+// ---- Bản rỗng do chính bộ thu ghi ----
+// Bộ thu S09 và SnapshotWriter thật (TypeScript, node 24 chạy thẳng) hỏi một máy chủ giả rồi chốt bản; tệp bọc đọc đúng bản ấy.
+test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời không căn → không nạp, thoát 65; có căn ở một dự án → nạp", async () => {
+  const { s09QuyCan } = await import("../collector/src/collectors/s09-quy-can.ts");
+  const { SnapshotWriter } = await import("../collector/src/core/storage.ts");
+  const can = JSON.stringify({ code: 200, data: [{ id: "a" }], meta: { total: 1 } });
+  const CA = [["400", 400, '{"code":400}', 0], ["404", 404, "<html>khong co</html>", 0], ["200 không phải JSON", 200, "<html>bao tri</html>", 0], ["503", 503, "loi", 2],
+    ["200 không căn", 200, '{"code":200,"data":[],"meta":{"total":0}}', 0], ["một dự án có căn", 200, can, 0]];
+  const ENV = ["S09_CHANNEL_BASE", "S09_QUY_CAN_DU_AN", "S09_EP_INVENTORIES", "S09_EP_BODY_MAU"], cu = ENV.map((k) => process.env[k]);
+  for (const [ten, status, than, hong] of CA) {
+    const mt = dungMoiTruong("s09-rong", ENV_S09);
+    const tsv = join(mt.goc, "du-an.tsv");
+    writeFileSync(tsv, "id\tten\nda-1\tMot\nda-2\tHai\n");
+    writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", tsv));
+    let lan = 0;
+    const may = createServer((_, tl) => { lan += 1; tl.statusCode = status; tl.end(than === can && lan > 1 ? '{"code":404}' : than); });
+    await new Promise((x) => may.listen(0, "127.0.0.1", x));
+    try {
+      [`http://127.0.0.1:${may.address().port}`, tsv, "/ep", '{"id":<id>}'].forEach((v, i) => { process.env[ENV[i]] = v; });
+      const { items, coverage } = await s09QuyCan.collect({ paths: { stateDir: mt.goc }, log() {}, rateLimit: { take: async () => {} } });
+      const ghi = new SnapshotWriter(join(mt.goc, "kho-thu"), "vn", s09QuyCan.id, { schemaVersion: s09QuyCan.schemaVersion });
+      await ghi.write(items);
+      const ke = await ghi.finalize(coverage);
+      assert.deepEqual([ke.counts, lan], [{ items: 2, failed: hong }, 2], `${ten}: bộ thu ghi bản`);
+      // Lệnh thu giả chỉ chuyển bản đã chốt vào kho rồi thoát 0, như bộ thu thật.
+      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
+      const r = chay(WRAPPER_S09, { S09_NODE: join(mt.goc, "node-that"), S09_CLI: "cli-gia", S09_KHO_SNAP: mt.kho, S09_NAP_SCRIPT: "bo-nap-gia", S09_ENV_TEP: mt.tepEnv,
+        S09_MARK_DIR: join(mt.goc, "mark"), S09_LOG: join(mt.goc, "wrapper.log") });
+      const coCan = than === can;
+      assert.deepEqual([r.thoat, existsSync(join(mt.goc, "nap"))], [coCan ? 0 : 65, coCan], `${ten}: ${r.stderr}`);
+    } finally {
+      may.close();
+      ENV.forEach((k, i) => { if (cu[i] === undefined) delete process.env[k]; else process.env[k] = cu[i]; });
+      rmSync(mt.goc, { recursive: true, force: true });
+    }
+  }
+});
+
 // ---- S10 ----
 
 const TEN_MOI_S10 = "vn__s10-bang-hang__2026-12-26T021000000";
@@ -208,7 +248,7 @@ test("S10: mọi bước lành — nạp đúng bộ nạp chung (không cờ m�
   const goi = mt.doc();
   assert.ok(goi.includes("collect --city vn --source s10-bang-hang"), `phải gọi bộ thu: ${goi}`);
   assert.ok(goi.includes("bo-nap-gia"), `phải gọi bộ nạp sau thu: ${goi}`);
-  assert.ok(goi.includes(join(mt.kho, TEN_MOI_S10)), `bộ nạp nhận đúng đường bản mới: ${goi}`);
+  assert.equal(goi.trimEnd().split("\n").at(-1), `${join(mt.goc, "bo-nap-gia")} ${join(mt.kho, TEN_MOI_S10)}`);
   assert.match(r.stderr, /JOB STEP \[s10-bang-hang\] bước thu mã 0/);
   assert.match(r.stderr, /JOB STEP \[s10-bang-hang\] bước nap mã 0/);
   rmSync(mt.goc, { recursive: true, force: true });
@@ -287,13 +327,14 @@ test("bước nạp nhận DATABASE_URL: lịch không đặt thì dùng DB máy
   }
 });
 
-test("ba tệp bọc không mang tên nguồn thật ở mã lẫn chú thích", () => {
+// Kho chỉ có tên thật của S01–S06; tên của S09, S10 cố ý nằm ngoài kho nên lượt quét ấy chạy tay ở máy thu (Notes của hợp đồng).
+test("ba tệp bọc không mang tên nguồn nào mà kho biết (S01–S06), ở mã lẫn chú thích", () => {
   const ds = sourceRegistrySeeds();
   // Tên tệp có sẵn của bộ nạp chung (pipeline/import-<nguồn>.mjs) là chỗ duy nhất được phép.
   const soat = (chu) => [...new Set(findSourceNames(chu.replace(/pipeline\/import-[a-z0-9-]+\.mjs/g, ""), ds).map((x) => x.code))];
   for (const w of ["s09-danh-ba-run.sh", "s10-bang-hang-run.sh", "thu-so-s06-run.sh"]) {
     const chu = readFileSync(fileURLToPath(new URL(`./${w}`, import.meta.url)), "utf8");
     assert.deepEqual(soat(chu), [], `${w}: gọi nguồn bằng mã S0x`);
-    assert.ok(soat(`${chu}\n# ghi chú ${ds[1].realName}`).length > 0, `${w}: chiều đỏ, cấy một tên thật phải bị bắt`);
+    for (const d of ds) assert.ok(soat(`${chu}\n# ghi chú ${d.realName}`).length > 0, `${w}: chiều đỏ, cấy tên ${d.code} phải bị bắt`);
   }
 });
