@@ -69,7 +69,7 @@ cùng khoá, hay một mã ở hai toà, thì không bù. Mã trùng trong một
 3. **Ngưỡng**: mỗi nhóm so (nguồn × dự án × cao hay thấp × trường) phải có ít nhất 30 căn so được với S16 và khớp ít nhất 90%. Diện tích lệch tới 0,5 m² là khớp.
    S10 trùng S08 không thay được S16.
 4. Hai nguồn cùng đạt và khớp nhau thì lấy nguồn có tỉ lệ cao hơn, bằng nhau thì S08. Lệch nhau thì không ghi.
-5. Chạy lại lệnh là cập nhật: S16 có số, nhóm tụt ngưỡng hay nguồn đổi số thì phát biểu cũ được rút, có lý do.
+5. Chạy lại lệnh là cập nhật: S16 có số, nhóm tụt ngưỡng hay nguồn đổi số thì phát biểu cũ được rút, có lý do (mục 7).
 6. **Số bù chỉ ở máy thu.** Bản chiếu danh bạ lên cloud (`registry_units`, `registry_buildings`) bỏ mọi phát biểu có `rule_id` bắt đầu bằng `ttc-` (migration
    181); lệnh ghi từ chối khi chưa có lớp lọc ấy. Nguồn thêm sau dùng cùng tiền tố thì mặc định cũng ở lại máy thu. Đưa số bù lên cloud là việc riêng, cần
    lời của Mạnh.
@@ -87,3 +87,28 @@ cùng khoá, hay một mã ở hai toà, thì không bù. Mã trùng trong một
 
 - Độ khớp đo hai nguồn nói giống nhau, không đo số thật ngoài đời.
 - Màn hiện danh sách nguồn của cả căn, chưa ghi nguồn cho từng ô.
+
+## 7. Nhiều lần thu, và mức mỗi lượt ghi
+
+Chốt phạm vi 2026-12-24 (hàng DA80). Mỗi lần thu chỉ có một phần số mã, nên không đọc «lần thu mới nhất» của cả nguồn hay cả dự án.
+
+**Mỗi mã căn lấy lần thu mới nhất có mã đó**, riêng từng nguồn, khoá mã theo mục 3. Chọn lần thu trước, rồi mới gộp dòng trùng mã trong cùng lần thu ấy. Lần thu không có giờ thu đứng sau mọi lần có giờ.
+
+Căn rời bảng hàng khác với nguồn sửa số:
+
+| Điều thấy ở nguồn | Hiểu là | Lệnh làm gì | Lý do in ra |
+|---|---|---|---|
+| Mã không còn ở lần thu mới nhất của dự án (S10: của dự án và loại khối) | căn rời bảng hàng | giữ số đã bù, đếm theo ngày thấy lần cuối | `GIỮ VÌ CĂN ĐÃ RỜI BẢNG HÀNG` |
+| Mã còn, số khác lần trước | nguồn sửa số | rút số cũ, ghi số mới | `gia-tri-nguon-doi` |
+| Mã còn, ô thành trống | nguồn bỏ số | rút số cũ | `nguon-bo-trong` |
+| S16 đã có số | số gốc thắng | rút số bù | `s16-da-co-so` |
+| Nhóm so tụt dưới 90% hay dưới 30 căn | nguồn hết đáng tin ở nhóm ấy | rút cả nhóm | `nhom-khong-dat` |
+
+Dòng rút ngoài bảng mang `khong-con-can-cu`, in kèm nguyên nhân: `trung-khac-so` (mã trùng khác số trong cùng lần thu), `chu-la` (chữ không đọc được), `mo-ho` (mã S16 trùng khoá hay ở hai toà), `mat-lien-ket` (mã hay dự án
+nguồn không còn nối), `cao-thap-doi` (nhà đổi giữa cao tầng và thấp tầng, hoặc không còn rõ), `hai-nguon-lech` (S08 và S10 cùng đạt mà cho hai số khác nhau). Thấy một dòng như vậy thì báo giám sát trước khi ghi.
+
+**Mức mỗi lượt ghi**, đếm theo ô chứ không theo dòng: hơn 100 ô mới, hoặc ô đổi cộng ô mất hơn 100, thì lệnh không ghi dòng nào và thoát 3. Lượt lớn có chủ ý thì khai `--du-kien-moi`, `--du-kien-doi`, `--du-kien-mat`; loại đã
+khai chỉ được lệch 1% hay 5 ô, lấy số lớn hơn, cả thiếu lẫn thừa. Loại không khai vẫn theo mức 100. Số khai lấy từ `ap.md` của hồ sơ đã ký, không chép từ lượt chạy thử ngay trước đó.
+
+**S10 sau khi DA79 nối dự án**: ô loại nhà từ nhãn Shophouse, TMDV ở nhà thấp tầng không được ghi, lệnh đếm là «giữ, chờ DA12»; số loại nhà cũ chỉ ở lại khi nguồn vẫn ghi đúng nhãn ấy, nhãn đổi thì rút với `gia-tri-nguon-doi`. Làm vậy vì shophouse có đất riêng là nhà phố và mã đổi sau DA12 (ROADMAP §3 mục 81). Các ô khác của S10 vẫn
+ghi được. Căn mà S16 khai là shophouse thấp tầng (DA81 để trống) thì không nguồn nào điền thay loại nhà, dù nguồn ấy ghi nhãn khác. Luật này thay lời cấm `--ghi` cho S10 trong `ap.md` của DA77. Dự án S10 đầu tiên được nối thì đo lại cách đọc theo từng mã trước khi ghi.
