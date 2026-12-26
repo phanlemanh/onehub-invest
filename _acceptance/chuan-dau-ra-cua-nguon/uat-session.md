@@ -3,10 +3,10 @@ schema_version: 1
 slug: chuan-dau-ra-cua-nguon
 feature: "Lệnh kiểm chuẩn đầu ra in cho từng nguồn đang thu bốn ô đạt hay không: đúng khuôn theo hợp đồng thu, tươi trong hạn, đủ so với vũ trụ đã khai, trong nhịp và trần đã duyệt; ngưỡng đọc từ sổ nguồn"
 owner: phanlemanh
-stage: scheduled
-verdict:
-decided_by:
-decided_at:
+stage: held
+verdict: iterate
+decided_by: Mạnh
+decided_at: 2026-12-26T01:16:14Z
 ---
 
 # Phiên nghiệm thu: BT21 lệnh kiểm chuẩn đầu ra từng nguồn
@@ -32,19 +32,26 @@ Cờ vàng 2: chấm kín không còn kín hoàn toàn. Tin mời chốt ngưỡ
 
 | Người | Điểm/nhận xét kín | Sẽ gửi cho khách nào, khi nào |
 |---|---|---|
-| Mạnh | điểm: chờ. Nhận xét (2026-12-26T01:13:14.742Z, nguyên văn): «Tôi nhìn trên ops và có biểu đồ mới dùng được. Mục đích là tôi phải có cảm nhận số đó đúng hay sai diễn biến theo thời gian, nếu chỉ nhìn vào báo cáo này tôi không thể biết đúng hay sai. Đơn giản Đọc số thì nhìn theo số.» | chờ |
+| Mạnh | Không cho điểm số. Nhận xét (2026-12-26T01:13:14.742Z, nguyên văn): «Tôi nhìn trên ops và có biểu đồ mới dùng được. Mục đích là tôi phải có cảm nhận số đó đúng hay sai diễn biến theo thời gian, nếu chỉ nhìn vào báo cáo này tôi không thể biết đúng hay sai. Đơn giản Đọc số thì nhìn theo số.» | Không trả lời |
 
 ## Thảo luận sau khi đã chấm
 
-Chưa có.
+Không có thảo luận chung: phiên chỉ có một người dự. Trước nhận xét trên, Mạnh hỏi «Ý là tôi nhìn trên local ops?»; bảng BT21 chỉ in ra terminal, chưa có trên Ops.
 
 ## Số đo thật đặt cạnh ngưỡng
 
-Điền sau khi Mạnh chấm.
+Đo trên máy thu lúc 2026-12-25T21:13:10Z, chỉ đọc: `scripts/chuan-dau-ra/chuan-dau-ra.mjs`, mã thoát 1 vì có nguồn lệch (đúng thiết kế).
 
 | Thước | Ngưỡng đã khai | Số đo được | SỐNG/CHẾT |
 |---|---|---|---|
+| Nguồn đang thu có đủ bốn ô | mọi nguồn đang thu, từ 0 | 7/7 | SỐNG |
+| Cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn | đủ từng chuẩn | E1–E9 mã 0 ở lượt ghim 26/12; lượt thật cũng nêu đúng ô lệch của S02 (tươi) và S09 (đúng khuôn) | SỐNG |
+| Đầu ra chỉ mang mã S0x | 0 tên thật | bảng của lượt đo chỉ có mã S0x | SỐNG |
+| Người vận hành nhìn vào mà biết số đúng hay sai | Không khai ở Cổng Đáng | Không có thước; nhận xét của Mạnh: «không thể biết đúng hay sai» | CHƯA ĐO |
 
 ## Quyết định Cổng Giá trị
 
-- **verdict** để trống, chờ Mạnh.
+- **verdict = iterate.** Mạnh gõ «BT21 quyết: lặp thêm». Mọi ngưỡng đã khai đều SỐNG, nhưng ngưỡng chỉ đo lệnh phán được hay không, không đo việc người vận hành dùng được: một con số ở một thời điểm không cho
+  biết nó bình thường hay bất thường.
+- Bước kế: lệnh BT21 giữ nguyên trên `main`. Mở vòng kế bằng `/feature-loop:feature-loop <mô tả>`, hồ sơ mới: kết quả bốn ô và số của từng nguồn lưu theo ngày, vẽ biểu đồ theo thời gian trên Ops kèm mức phải có,
+  để người vận hành thấy số diễn biến ra sao và tự phán đúng hay sai. Hàng ấy chờ giám sát xếp vào lộ trình.

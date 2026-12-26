@@ -31,3 +31,4 @@ Vì sao: Mạnh nêu 15/12: tự lập lịch thu «với tiêu chuẩn đầu r
 - Kết quả nào là CHẾT: chưa đạt «Trên máy thu: mỗi nguồn đang thu có đủ bốn ô; cấy một nguồn lệch từng chuẩn thì lệnh đỏ kèm tên chuẩn; đầu ra chỉ mang mã S0x; số nguồn có đủ bốn ô từ 0 lên mọi nguồn đang thu» khi hết timebox
 - Timebox: hết ngày 27/12/2026 (giờ VN)
 - Chốt: Mạnh, 2026-12-26T00:02:00Z, nguyên văn «BT21 ngưỡng: giữ nguyên văn; thời hạn: 27/12/2026; chốt hay sửa: chốt». Chữ ngưỡng viết khi mở ô, trước khi có mã, và không đổi chữ nào. Số đo thật trên máy thu (2026-12-25T21:13:10Z) có TRƯỚC lời chốt này; số tổng đã trình Mạnh trong tin mời chốt.
+- Kết quả phiên nghiệm thu: `iterate`, Mạnh, 2026-12-26T01:16:14Z. Ngưỡng SỐNG (7/7 nguồn đủ bốn ô), nhưng bảng chữ chưa dùng được: Mạnh cần biểu đồ theo thời gian trên Ops để biết số đúng hay sai. Chi tiết ở `uat-session.md`.
