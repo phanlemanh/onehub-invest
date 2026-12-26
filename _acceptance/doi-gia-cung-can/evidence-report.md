@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: ea3e363eb2e7b49f46c37881b0d2a4d622e455c5
+verified_commit: 0b577b7dc98b537b8cd5eea23bcd3f4471f7498c
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -209,3 +209,7 @@ none — mọi eval chạy một lần, xác định (runs 1), không có pass_r
 Round 3: bằng chứng bị trả về dù mọi phép đo đạt, vì bốn điểm phép đo trong hợp đồng. Siết mã dạng tên toà chỉ gộp khi cùng tầng, siết bốn phép đo, mở vòng 4 theo lời Mạnh.
 Round 4: mọi eval E1 đến E11 và tám lệnh suite đạt trên commit 79f7ddddb; còn một lỗi trong hợp đồng ở AC-3 (nhánh toà + trục không đòi mọi bài ghi tầng). Người quyết ở Cổng Bằng chứng trả về sửa và mở vòng 5, vượt trần ba vòng.
 Round 5: nhánh toà + trục đã đòi mọi bài ghi tầng; mọi eval E1 đến E11 và tám lệnh suite đạt trên commit ea3e363eb. Hai lần chạy dở dang trước đó không có kết luận và không tính là một vòng (sổ quyết định, ngày 22/12). Còn 5 mục trong hợp đồng ở AC-1, AC-4, AC-9 chờ người quyết.
+
+### Re-pin lần 1 — 2026-12-24, do GT17 bật đổi giá cùng căn đổi mã lịch sử giá; đổi đường chuẩn E1, chờ DB nguồn, sửa cú pháp đột biến E5
+run_id: repin-20261224T113048Z-17419
+sha: 0b577b7dc98b537b8cd5eea23bcd3f4471f7498c · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/doi-gia-cung-can/probes/cong-tac.sh)

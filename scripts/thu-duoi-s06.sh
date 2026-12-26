@@ -19,10 +19,21 @@
 # vòng đời từ chối / không vùng) · 1 lỗi hệ thống/DB/nạp · 3 bị chặn nguồn ·
 # 4 cổng vòng đời đóng · 5 vượt trần lỗi (3/4/5 nhiễm nguyên trạng từ bộ thu) ·
 # 7 quá hạn chờ bộ thu (đã dừng tiến trình con) · 8 lượt trước còn sống quá ngưỡng (ZC27).
+#
+# ZC36 (claudedp-2312-4): in giờ từng bước bằng dòng ghim JOB STEP của scripts/lib/job-step.sh; sổ lượt chạy
+# (pipeline/so-luot-chay) đọc các dòng ấy. Dòng ghim ghi vào SỔ ĐỆM đúng lúc bước xong, rồi in ra stderr (= log
+# launchd) MỘT lần ở lối thoát: nhịp KHÔNG có việc — thoát sớm (khoá bận, nhường lượt, nghỉ, dừng hẳn, cổng đóng,
+# không vùng), hoặc thu 0 + không có bản để nạp + transform 0 — không in dòng nào; nhịp có nạp, có bước hỏng hoặc
+# thoát ≠ 0 thì in đủ các bước đã chạy. Bộ thu chạy nền dưới hạn chờ cứng nên không bọc bằng job_step được: wrapper
+# tự đo giây rồi gọi job_step_ghi. Cổng vòng đời không ghim (như các tệp bọc khác). Thứ tự bước, điều kiện dừng,
+# mã thoát và chữ in ra không đổi.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
+# ZC36: in giờ không được làm hỏng lượt thu: thiếu (hoặc không nạp được) thư viện thì lượt chạy như thường,
+# nhịp có việc in một dòng cảnh báo thay cho các dòng ghim (xem xuat_ghim).
+bash -n "$ROOT/scripts/lib/job-step.sh" 2>/dev/null && . "$ROOT/scripts/lib/job-step.sh" || true
 
 GOC="${THU_DUOI_S06_GOC:-$ROOT/state/thu-duoi-s06}"
 # ZC27 (thu-duoi-s06-wrapper-mot-phien, sự cố 28/11: bộ thu chạy mặc định 1440 phút, vòng đứng ở bước thu 24 giờ):
@@ -106,7 +117,36 @@ if ! mkdir "$KHOA" 2>/dev/null; then
   mkdir "$KHOA" 2>/dev/null || exit 0
 fi
 echo "$$" > "$KHOA/pid"
-trap 'rm -rf "$KHOA"' EXIT
+# ZC36: sổ đệm dòng ghim + ba hàm ghi. Đặt trước trap EXIT vì trap gọi xuat_ghim. Ghi vào BIẾN chứ không ghi tệp,
+# và mọi lệnh ghi đều chạy ở shell chính (hai bước trong $(…) tự đo giây ở ngoài), nên không cần tệp đệm.
+TAC_VU=thu-duoi-s06 # tên tác vụ trong dòng ghim — không tên nguồn thật
+GHIM=""              # các dòng JOB STEP / JOB FAIL của lượt này, theo thứ tự bước chạy
+CO_LOI=0             # 1 khi có một bước mã ≠ 0
+buoc_ghi() { # <nhãn> <mã> <giây> — một dòng JOB STEP qua job_step_ghi của thư viện, thêm JOB FAIL khi mã ≠ 0 (như job_step), vào sổ đệm
+  GHIM="$GHIM$(job_step_ghi "$TAC_VU" "$1" "$2" "$3" 2>&1)"$'\n' # vắng thư viện: chữ rác ở đây không bao giờ in ra
+  [ "$2" -eq 0 ] || { GHIM="$GHIM"'JOB FAIL ['"$TAC_VU"'] bước '"$1"' mã '"$2"$'\n'; CO_LOI=1; }
+  return 0
+}
+buoc() { # <nhãn> <lệnh…> — như job_step: chạy lệnh, ghi dòng ghim vào sổ đệm, trả ĐÚNG mã của lệnh; đầu ra của lệnh không đổi
+  local nhan="$1" t0 rc giay; shift
+  t0=$(date +%s)
+  "$@"; rc=$?
+  giay=$(( $(date +%s) - t0 )); [ "$giay" -ge 0 ] || giay=0 # đồng hồ lùi giữa bước → báo 0, không báo âm (như job_step)
+  buoc_ghi "$nhan" "$rc" "$giay"
+  return "$rc"
+}
+do_giay() { # <giây bắt đầu (epoch)> → số giây đã trôi, không âm — cho bước chạy trong $(…) hoặc chạy nền, nơi không bọc bằng buoc được
+  local g=$(( $(date +%s) - $1 )); [ "$g" -ge 0 ] || g=0; printf '%s' "$g"
+}
+# Hai khối gọi transform (cuối lượt và lúc thoát sớm) giữ nguyên chữ «node …», vì phép đo đã ký của các hồ sơ S03, S06 tìm đúng hai khối
+# ấy; «if !» và «||» nuốt mã thoát nên từ lúc gọi hàm này, node cất lại mã vào MA_NODE. Chỉ gọi sau bước thu: bộ thu chạy nền cần pid thật.
+giu_ma_node() { node() { command node "$@"; MA_NODE=$?; return "$MA_NODE"; }; }
+xuat_ghim() { # <mã thoát của lượt> — in sổ đệm ra stderr khi nhịp CÓ VIỆC: đã nạp, có bước hỏng, hoặc thoát ≠ 0
+  [ "${DA_NAP:-0}" = "1" ] || [ "${CO_LOI:-0}" = "1" ] || [ "$1" -ne 0 ] || return 0
+  declare -F job_step_ghi >/dev/null && { printf '%s' "$GHIM" >&2; return 0; }
+  echo "⚠️ không nạp được scripts/lib/job-step.sh — lượt vẫn chạy, không in giờ từng bước" >&2
+}
+trap 'xuat_ghim "$?"; rm -rf "$KHOA"' EXIT
 # ZC27: bộ thu chạy nền dưới hạn chờ — dừng nó: TERM, chờ tối đa 5 giây, rồi KILL (bộ thu lờ TERM vẫn dừng được)
 PID_THU=""
 dung_thu() {
@@ -123,10 +163,12 @@ trap 'dung_thu; exit 1' TERM INT
 # vùng (DA_NAP=1) → chạy transform lượt nhỏ trước rồi thoát với MÃ CŨ (transform
 # hỏng không đè mã khác 0); chưa nạp vùng nào → thoát thẳng như cũ.
 thoat_som() {
+  MA_NODE=0; BD_BUOC=$(date +%s); giu_ma_node
   if [ "${DA_NAP:-0}" = "1" ]; then
     node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi \
       || echo "$(date -u +%FT%TZ) transform khi thoát sớm lỗi — giữ mã thoát gốc"
   fi
+  [ "${DA_NAP:-0}" != "1" ] || buoc_ghi transform "$MA_NODE" "$(do_giay "$BD_BUOC")"
   exit "$1"
 }
 
@@ -168,10 +210,12 @@ if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S06 lỗi — dừng (fail-closed
 
 # 4) cắt mốc theo trần số id (an toàn: phần cắt là id cũ nhất — đã nằm trong
 #    stg; tin lọt kềnh chỉ bị thu lại, tốn lời gọi chứ không mất dữ liệu).
-node "$ROOT/pipeline/lib/thu-duoi-moc.mjs" "$GOC" "$MOC_TOIDA" \
+buoc cat-moc node "$ROOT/pipeline/lib/thu-duoi-moc.mjs" "$GOC" "$MOC_TOIDA" \
   || echo "⚠️ cắt mốc lỗi — bỏ qua, vòng thu vẫn chạy"
 
 # 5) vùng chạy được từ DB — đúng truy vấn của chotot-daily.sh (fail-closed)
+# ZC36: bước chạy trong $(…) → tự đo giây ở ngoài; điều kiện dừng và mã thoát 1 như cũ.
+BD_BUOC=$(date +%s)
 CITIES="$(cd "$ROOT/pipeline" && node --input-type=module -e '
   const pg = (await import("pg")).default;
   const { isRunnable } = await import("./lib/vong-doi.mjs");
@@ -183,7 +227,9 @@ CITIES="$(cd "$ROOT/pipeline" && node --input-type=module -e '
     await c.end();
     console.log(rows.filter((r) => isRunnable(src, { status: r.status }).run).map((r) => r.group_key).join(" "));
   } catch (e) { console.error("S06 vung-doc-loi: " + e.message); process.exit(1); }
-')" || { echo "❌ đọc vùng S06 từ DB fail — dừng (fail-closed)"; exit 1; }
+')" && BUOC_RC=0 || BUOC_RC=$?
+buoc_ghi doc-vung "$BUOC_RC" "$(do_giay "$BD_BUOC")"
+[ "$BUOC_RC" -eq 0 ] || { echo "❌ đọc vùng S06 từ DB fail — dừng (fail-closed)"; exit 1; }
 # 5b) 2611-27 (1): lọc tập vùng — mặc định chỉ vùng đã đo; vùng ngoài tập bị bỏ
 #     CÓ DÒNG NHẬT KÝ, 0 lời gọi tới nguồn cho vùng đó.
 CHAY=""
@@ -208,12 +254,14 @@ for CITY in $CITIES; do
   while kill -0 "$PID_THU" 2>/dev/null; do
     if [ $(( $(date +%s) - BD_THU )) -ge "$HAN_THU_GIAY" ]; then
       PID_DUNG="$PID_THU"; dung_thu; wait "$PID_DUNG" 2>/dev/null; PID_THU=""
+      buoc_ghi thu 7 "$(do_giay "$BD_THU")" # ZC36: ghi mã 7 của wrapper (quá hạn), không ghi mã của tiến trình bị dừng
       echo "$(date -u +%FT%TZ) quá hạn chờ bộ thu vùng $CITY sau $HAN_THU_GIAY giây — đã dừng tiến trình $PID_DUNG"
       thoat_som 7
     fi
     sleep 1
   done
   wait "$PID_THU"; RC_THU=$?; PID_THU=""
+  buoc_ghi thu "$RC_THU" "$(do_giay "$BD_THU")" # ZC36: bộ thu chạy nền — tự đo giây, giữ nguyên trạng mã của nó
   [ "$RC_THU" -eq 0 ] \
     || { RC=$RC_THU
          echo "❌ thu đuôi vùng $CITY thoát $RC — dừng vòng, nạp để vòng sau"
@@ -243,6 +291,8 @@ for CITY in $CITIES; do
   #    chối, hoặc source khác) được ghi dấu vào $GOC/bo-qua-hong.json, in MỘT dòng log, rồi xét bản
   #    cũ hơn trong cùng vòng — thư mục snapshot KHÔNG bị xoá, KHÔNG bị sửa (raw bất biến). Dòng cờ
   #    BO-QUA-MOI trên stdout → vòng thoát 1 để người vận hành thấy; vòng kế bản đã đánh dấu bị lọc.
+  # ZC36: bước chạy trong $(…) → tự đo giây ở ngoài; điều kiện dừng (thoat_som 1) như cũ.
+  BD_BUOC=$(date +%s)
   KQ="$(cd "$ROOT/pipeline" && node --input-type=module -e '
     import pg from "pg";
     import { readdirSync, readFileSync, writeFileSync, renameSync } from "node:fs";
@@ -313,7 +363,11 @@ for CITY in $CITIES; do
     process.exit = thoatGoc;
     if (boQuaMoi) console.log("BO-QUA-MOI");
     if (chon) console.log(`${muc}/${chon}`);
-  ' "$CITY" "$GOC")" || { echo "❌ tra stg vùng $CITY lỗi — dừng (fail-closed)"; thoat_som 1; }
+  ' "$CITY" "$GOC")" && BUOC_RC=0 || BUOC_RC=$?
+  # ZC36: có bản hỏng bị bỏ qua thì vòng thoát 1 dù bản khác vẫn nạp lành — ghim bước này mã 1, không thì sổ ghi lượt «xong»
+  MA_GHIM="$BUOC_RC"; case "$KQ" in BO-QUA-MOI*) [ "$MA_GHIM" -ne 0 ] || MA_GHIM=1 ;; esac
+  buoc_ghi chon-nap "$MA_GHIM" "$(do_giay "$BD_BUOC")"
+  [ "$BUOC_RC" -eq 0 ] || { echo "❌ tra stg vùng $CITY lỗi — dừng (fail-closed)"; thoat_som 1; }
 
   # tách kết quả: dòng cờ → thoát 1 cuối vòng; dòng đường dẫn (nếu có) → nạp; không có → không gọi bộ nạp
   SNAP=""
@@ -329,7 +383,7 @@ EOF_KQ
 
   if [ -n "$SNAP" ]; then
     echo "$(date -u +%FT%TZ) nạp snapshot đuôi $SNAP"
-    if node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; then
+    if buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; then
       DA_NAP=1 # ZC30: vùng này đã có tin lên stg — thoát sớm sau đó vẫn gọi transform
     else
       RC=1; echo "❌ nạp $SNAP lỗi — vùng khác vẫn thử, thoát 1 cuối vòng"
@@ -338,7 +392,9 @@ EOF_KQ
 done
 # 0412-5 (PL38, ap.md mục 1c): tin đuôi lên canonical trong cùng nhịp — bộ transform
 # lượt nhỏ --phan-moi. Hỏng: RC 0 → 1, RC khác 0 giữ nguyên (lượt vẫn báo lỗi gốc).
+MA_NODE=0; BD_BUOC=$(date +%s); giu_ma_node
 if ! node "$ROOT/pipeline/transform-chotot.mjs" --phan-moi; then
   [ "$RC" = "0" ] && RC=1
 fi
+buoc_ghi transform "$MA_NODE" "$(do_giay "$BD_BUOC")"
 exit "$RC"

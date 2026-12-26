@@ -1,0 +1,112 @@
+{
+ "data": {
+  "presentation": {
+   "stayProductDetailPage": {
+    "sections": {
+     "sections": [
+      {
+       "__typename": "SectionContainer",
+       "sectionId": "BOOK_IT_FLOATING_FOOTER",
+       "pluginPointId": "BOOK_IT_FLOATING_FOOTER",
+       "section": {
+        "__typename": "BookItSection",
+        "structuredDisplayPrice": {
+         "__typename": "StructuredDisplayPrice",
+         "primaryLine": {
+          "__typename": "QualifiedDisplayPriceLine",
+          "accessibilityLabel": "3.030.982 ₫ cho 2 đêm",
+          "price": "3.030.982 ₫",
+          "qualifier": "cho 2 đêm",
+          "concatQualifierLeft": false,
+          "trailing": null
+         },
+         "explanationData": {
+          "__typename": "DisplayPriceExplanationData",
+          "title": "Chi tiết giá",
+          "priceDetails": [
+           {
+            "__typename": "DisplayPriceExplanationLineGroup",
+            "items": [
+             {
+              "__typename": "DefaultExplanationLineItem",
+              "description": "2 đêm x 1.515.491 ₫",
+              "priceString": "3.030.982 ₫",
+              "explanationData": null
+             }
+            ],
+            "renderBorderTop": false,
+            "collapsable": null
+           }
+          ]
+         },
+         "explanationDataDisplayPosition": "PRIMARY_LINE",
+         "displayPriceStyle": "TOTAL_ONLY"
+        }
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "sectionId": "POLICIES_DEFAULT",
+       "pluginPointId": "POLICIES_DEFAULT",
+       "section": {
+        "__typename": "PoliciesSection"
+       }
+      },
+      {
+       "__typename": "SectionContainer",
+       "sectionId": "BOOK_IT_SIDEBAR",
+       "pluginPointId": "BOOK_IT_SIDEBAR",
+       "section": {
+        "__typename": "BookItSection",
+        "structuredDisplayPrice": {
+         "__typename": "StructuredDisplayPrice",
+         "primaryLine": {
+          "__typename": "QualifiedDisplayPriceLine",
+          "accessibilityLabel": "3.030.982 ₫ cho 2 đêm",
+          "price": "3.030.982 ₫",
+          "qualifier": "cho 2 đêm",
+          "concatQualifierLeft": false,
+          "trailing": null
+         },
+         "explanationData": {
+          "__typename": "DisplayPriceExplanationData",
+          "title": "Chi tiết giá",
+          "priceDetails": [
+           {
+            "__typename": "DisplayPriceExplanationLineGroup",
+            "items": [
+             {
+              "__typename": "DefaultExplanationLineItem",
+              "description": "2 đêm x 1.515.491 ₫",
+              "priceString": "3.030.982 ₫",
+              "explanationData": null
+             }
+            ],
+            "renderBorderTop": false,
+            "collapsable": null
+           }
+          ]
+         },
+         "explanationDataDisplayPosition": "PRIMARY_LINE",
+         "displayPriceStyle": "TOTAL_ONLY"
+        }
+       }
+      }
+     ]
+    }
+   }
+  },
+  "node": {
+   "__typename": "DemandStayListing",
+   "pdpPresentation": {
+    "bookIt": {
+     "__typename": "StandardBookIt",
+     "availability": {
+      "__typename": "BookItAvailability",
+      "eligibility": null
+     }
+    }
+   }
+  }
+ }
+}

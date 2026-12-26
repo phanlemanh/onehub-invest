@@ -36,7 +36,7 @@ chay_tz $BASE "$F2" "$RA/log-p3.txt" || exit 1; dbu $BASE dem-ls "$RA/mau.json" 
 echo "== chiều đỏ: bỏ SET LOCAL (bản nhân sau pha 1)"
 python3 - "$F2" <<'PY' || { echo "ĐỎ: không cấy được đột biến (neo lệch)"; exit 2; }
 import sys; p=sys.argv[1]; t=open(p).read(); a="if (doiGiaBat) await client.query(SQL_LICH_SU.tatTrigger);"; assert t.count(a)==1
-open(p,"w").write(t.replace(a, "/* đột biến E5: bỏ SET LOCAL */"))
+open(p,"w").write(t.replace(a, "if (doiGiaBat) { /* đột biến E5: bỏ SET LOCAL */ }"))
 PY
 dbu $DO cay-bai "$RA/mau-do.json" A 72
 chay_tz $DO "$F2" "$RA/log-do.txt" || { cp "$B2" "$F2"; exit 1; }; cp "$B2" "$F2"

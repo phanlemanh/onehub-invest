@@ -19,6 +19,7 @@ import { getSourceRoles } from "@/lib/source-roles";
 import { pool } from "@/lib/db";
 import { docNguonKhoAnToan } from "@/lib/nguon-kho";
 
+import { LuotChayVung } from "@/components/ops/collections/luot-chay-vung";
 import { CollectionsView, type CollectionsData } from "@/components/ops/collections/collections-view";
 
 /** Dữ liệu trang Thu thập ở máy thu hoặc trên cloud (ON3, ADR-0014) — tách khỏi page.tsx để ca thử tiêm nguồn. */
@@ -49,7 +50,7 @@ export async function docTrangThuThap(nowMs: number): Promise<CollectionsData> {
     getSourceRoles(),
     docNguonKhoAnToan(pool),
   ]);
-  return { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles, nguonKho };
+  return { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles, nguonKho, luotChay: <LuotChayVung nowMs={nowMs} roles={roles} /> };
 }
 
 /**

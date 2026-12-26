@@ -26,6 +26,8 @@ import {
   type OfferWard,
   type PublicOffer,
 } from "./offers-filters";
+import { tenPhanKhuTrangTin, type NutPhanKhu } from "./phan-khu-tra-ra";
+import { tenDuong } from "./ten-duong";
 import { tenTin } from "./ten-tin";
 import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE } from "./vocab.generated";
 
@@ -227,9 +229,6 @@ async function sourceEntries(): Promise<SourceNameEntry[] | null> {
 const mangDinhDanh = (v: string, entries: SourceNameEntry[] | null) =>
   entries !== null && (entries.length === 0 || findSourceNames(v, entries).length > 0);
 
-/** Bỏ số nhà ở đầu chuỗi đường: người đăng có thể đã giấu ở nơi khác (FRAMING §3.3). */
-const streetOf = (raw: string | null) => raw?.replace(/^[\d\s/.,-]+/, "").trim() || null;
-
 /**
  * Tên thị trường của khu tin (VT0): đi lên cây khu tới tổ tiên `region_type = market` — không chỉ cha trực tiếp; NULL khi khu là
  * chính thị trường hay không có thị trường tổ tiên. Chỉ trang Invest đọc.
@@ -287,7 +286,7 @@ function toPublicOffer(r: any, entries: SourceNameEntry[] | null): PublicOffer {
     stories: r.stories !== null && r.stories <= OFFER_MAX_STORIES ? r.stories : null,
     frontageLength: frontage(r.frontage_length),
     ward: { id: r.area_id, name: r.area_name },
-    street: cheDinhDanh(streetOf(r.street_raw), entries),
+    street: cheDinhDanh(tenDuong(r.street_raw), entries),
     sellerName: r.many_names || (ten !== null && mangDinhDanh(ten, entries)) ? null : ten,
     sellerManyNames: r.many_names,
     hasPhone: r.has_phone,
@@ -618,6 +617,27 @@ async function hasRegistryLink(): Promise<boolean> {
 
 const MUC_GAN_NUT = ["toa", "truc", "can", "phan_khu"];
 
+/**
+ * DA83: tên phân khu của nút Danh bạ gắn trên tin. Đọc mọi nút dưới dự án gần nhất của nút (cụm phải leo lên phân khu chứa nó, bí danh
+ * của cụm phải so với cụm cùng dự án), rồi để luật thuần quyết. Không có dự án thì lấy từ nút trên cùng.
+ */
+async function registrySubzoneName(nodeId: string): Promise<string | null> {
+  const { rows } = await pool.query<NutPhanKhu>(
+    `WITH RECURSIVE len (id, parent_id, node_type, buoc) AS (
+       SELECT id, parent_id, node_type, 0 FROM asset_nodes WHERE id = $1
+       UNION ALL SELECT p.id, p.parent_id, p.node_type, l.buoc + 1 FROM len l JOIN asset_nodes p ON p.id = l.parent_id
+        WHERE l.node_type <> 'project' AND l.buoc < 10
+     ), cay (id) AS (
+       SELECT id FROM (SELECT id FROM len ORDER BY buoc DESC LIMIT 1) goc
+       UNION SELECT n.id FROM asset_nodes n JOIN cay ON n.parent_id = cay.id
+     )
+     SELECT n.id, n.name, n.aliases, n.node_type, n.parent_id, COALESCE((n.meta ->> 'nghi')::boolean, false) AS nghi
+       FROM asset_nodes n JOIN cay ON cay.id = n.id`,
+    [nodeId],
+  );
+  return tenPhanKhuTrangTin(nodeId, rows);
+}
+
 /** PL37: tên theo tin đăng và tên Danh bạ của một tin; mỗi phần chỉ đọc khi cloud có cột, bảng tương ứng. */
 async function postAndRegistryNames(offerId: string, entries: SourceNameEntry[] | null) {
   const [coCot, coGan] = await Promise.all([hasPostNames(), hasRegistryLink()]);
@@ -627,10 +647,9 @@ async function postAndRegistryNames(offerId: string, entries: SourceNameEntry[] 
       : Promise.resolve({ rows: [] as Record<string, string | null>[] }),
     coGan
       ? pool.query(
-          `SELECT l.muc, rb.building_name, n.name AS subzone_name
+          `SELECT l.muc, rb.building_name, l.subzone_node_id::text AS subzone_node_id
              FROM offer_registry_link l
              LEFT JOIN registry_buildings rb ON rb.building_key = l.building_key
-             LEFT JOIN asset_nodes n ON n.id = l.subzone_node_id
             WHERE l.offer_id = $1`,
           [offerId],
         )
@@ -638,11 +657,12 @@ async function postAndRegistryNames(offerId: string, entries: SourceNameEntry[] 
   ]);
   const c = cot.rows[0] ?? {};
   const g = gan.rows[0] ?? {};
+  const subzone = g.subzone_node_id ? await registrySubzoneName(g.subzone_node_id) : null;
   const sach = (v: unknown) => cheDinhDanh(typeof v === "string" ? v.trim() || null : null, entries);
   return {
     blockPost: sach(c.building_name_post),
     subzonePost: sach(c.subdivision_name_post),
-    registry: { linked: MUC_GAN_NUT.includes(String(g.muc ?? "")), block: sach(g.building_name), subzone: sach(g.subzone_name) },
+    registry: { linked: MUC_GAN_NUT.includes(String(g.muc ?? "")), block: sach(g.building_name), subzone: sach(subzone) },
   };
 }
 

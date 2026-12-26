@@ -22,7 +22,8 @@ import { baiAnhThanhBaiDoc } from "./lib/bai-anh-thanh-tin.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
 import { normText } from "./lib/norm-text.mjs";
 import { congTacGom, congTacDoiGia } from "./lib/gom-tin.mjs";
-import { mucTinCay, dungGiaTin, co176, ghiLichSuGia, SQL_LICH_SU } from "./lib/lich-su-gia.mjs";
+import { congTacGoTay, giuKhoaNap } from "./lib/gom-tin-cong-tac.mjs";
+import { mucTinCay, dungGiaTin, co176, donVetDoiGia, ghiLichSuGia, SQL_LICH_SU } from "./lib/lich-su-gia.mjs";
 import { gomHaiTang, gomDoiGia } from "./lib/gom-tin-hai-tang.mjs";
 import { docTuDienPhanKhu } from "./lib/gom-tin-phan-khu.mjs";
 import { ASSERTION_METHOD, CONFIDENCE, ENRICH_FIELD, FLOOR_BAND, KIND, PROPERTY_TYPE } from "./lib/vocab.generated.mjs";
@@ -1183,7 +1184,7 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
     if (doiGiaBat) tin = gomDoiGia(tin, { tuDien, gatSo });
     tin.forEach((t, i) => { for (const it of t.items) tinCuaBai.set(it.post.post_id, i); });
     console.log(`gom hai tầng: BẬT · ${tinCuaBai.size} bài · từ điển phân khu ${tuDien.length} cụm`);
-    if (doiGiaBat) console.log(`đổi giá (GT6): BẬT · ${soGt5} tin hai tầng → ${tin.length} tin · ${tin.filter((t) => t.doiGia).length} tin gộp`);
+    if (doiGiaBat) console.log(`đổi giá (GT6): BẬT · ${soGt5} tin hai tầng → ${tin.length} tin · ${tin.filter((t) => t.doiGia).length} tin gộp · ${tin.filter((t) => t.giaM2Rieng).length} tin chỉ ghi giá/m² đứng riêng`);
   }
   const dedup = new Map();
   for (const pr of parsed) {
@@ -1368,7 +1369,12 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   console.log(coDacDiem ? `đặc điểm từ chữ: ${dongDacDiem.length} phát biểu` : "đặc điểm từ chữ: chưa áp 170 — bỏ qua");
   // PL15: phòng ngủ đi qua phát biểu (mỗi post một), năm cột do bộ phân xử dựng — không ghi thẳng.
   // GT6: lượt bật tự ghi lịch sử giá theo bài, nên trigger 059 (history_doi_gia) bỏ qua trong giao dịch này (biến phiên cục bộ).
+  // Lượt tắt dọn vết của lượt bật trước (tín hiệu, dòng có khoá bài), để tắt công tắc là đường lùi sạch.
   if (doiGiaBat) await client.query(SQL_LICH_SU.tatTrigger);
+  else {
+    const vet = await donVetDoiGia(client);
+    if (vet.tinHieu || vet.dong) console.log(`đổi giá (GT6): TẮT · dọn vết lượt bật: ${vet.tinHieu} tin có tín hiệu, ${vet.dong} dòng lịch sử theo bài`);
+  }
   const { reconcile } = await ghiTin(client, "S03", rows, {
     assertions: [...phatBieuPhongNgu("S03", nhom, "transform-zalo@045"), ...phatBieuToaTruc("S03", baiDoc, "transform-zalo@sv1"), ...dongLoai, ...dongTang, ...dongThe, ...dongDacDiem],
   });
@@ -1382,8 +1388,8 @@ export async function runTransformZalo(client, { parse = parsePost, suyLoaiTin =
   // `ganSo` thay bộ gán CHỈ cho đối chứng của thước.
   await ganSo(client, { rieng: new Map(rows.map((r) => [r.offer_id, r.seller_phone])) });
   if (doiGiaBat) {
-    const { them } = await ghiLichSuGia(client, nhom.map((o) => ({ offer_id: o.offerId, lichSu: o.gia.lichSu })));
-    console.log(`đổi giá: ${nhom.filter((o) => o.gia.lichSu.length).length} tin có đổi giá · ${them} dòng lịch sử mới`);
+    const { them, sua, rut } = await ghiLichSuGia(client, nhom.map((o) => ({ offer_id: o.offerId, postIds: o.postIds, lichSu: o.gia.lichSu })));
+    console.log(`đổi giá: ${nhom.filter((o) => o.gia.lichSu.length).length} tin có đổi giá · ${them} dòng lịch sử mới · sửa ${sua} · rút ${rut}`);
   }
   console.log(`đối soát: ${JSON.stringify({ ...reconcile, pairs: undefined })}`);
   console.log(`offers ghi: ${dedup.size} (SĐT: ${sellerAgg.size} người bán)`);
@@ -1458,6 +1464,8 @@ async function main() {
   try {
     await client.query("BEGIN");
     try {
+      await giuKhoaNap(client);
+      for (const { action, id } of await congTacGoTay(client)) console.warn(`transform-zalo: công tắc ${action} đang bật bằng dòng ops_audit ${id} không do cong-tac-gom-tin.mjs ghi — chưa qua kiểm điều kiện`);
       await runTransformZalo(client);
       await client.query("COMMIT");
     } catch (e) {

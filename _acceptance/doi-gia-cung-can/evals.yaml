@@ -18,7 +18,8 @@ evals:
     paths: ["pipeline/transform-zalo.mjs", "pipeline/lib/gom-tin*.mjs", "pipeline/lib/lich-su-gia*.mjs"]
     expected: >
       Trên DB lượt từ bản chép, hai tầng bật: đường chuẩn là băm tập post_ids mỗi offer_id, giá và đếm history_transactional chạy từ cây GT5 trên
-      main (ghi sha); GT6 vắng, tắt, và bật khi hai tầng tắt đều bằng đường chuẩn trên mọi tin (in số tin); cả hai bật cho số tin khác (đối
+      main (ghi sha) mang đúng hai tệp của nhánh gom-tin-hai-tang.mjs và bai-anh-thanh-tin.mjs, vì GT17 AC-10 đổi chính chặng hai tầng (Mạnh duyệt
+      24/12; lỗi trong hai tệp ấy do E12, E13 của GT17 bắt, không phải phép này); GT6 vắng, tắt, và bật khi hai tầng tắt đều bằng đường chuẩn trên mọi tin (in số tin); cả hai bật cho số tin khác (đối
       chứng dương). Chiều đỏ: bản đột biến đọc dòng công tắc cũ nhất làm ca đỏ, thông điệp ghim mã dòng công tắc.
 
   - id: E2

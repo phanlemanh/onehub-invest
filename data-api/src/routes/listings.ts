@@ -8,6 +8,7 @@ import { SOURCE_HIDDEN } from "../contract/vocab.generated.js";
 import { kiemNguonAn, LOI_NGUON_AN } from "../lib/nguon-an.js";
 import { khoaNoi, soAnh, type AnhTin } from "../lib/anh-kho-rieng.js";
 import { ganLienHe } from "../lib/lien-he.js";
+import { tenDuong } from "../lib/ten-duong.js";
 
 /**
  * /v1/listings — Listing (tin rao) theo RESO DD 2.1 (PB2, `_acceptance/data-api-hop-dong-reso-dd-2-1`): MỘT tài nguyên có
@@ -143,7 +144,7 @@ export function phanTu(r: Dong, giaTot?: Dong, lich?: Dong, anh?: AnhTin[]): Rec
     longitude: so(r.longitude),
     buildingName: (r.toa as string | null) ?? null,
     unitFloorLocation: (r.tang as string | null) ?? null,
-    streetName: (r.duong as string | null) ?? null,
+    streetName: tenDuong(r.duong as string | null),
     stories: so(r.so_tang),
     frontageLength: so(r.mat_tien),
     subdivisionName: (r.du_an as string | null) ?? null,

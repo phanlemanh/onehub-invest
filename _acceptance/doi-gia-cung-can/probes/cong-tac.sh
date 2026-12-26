@@ -19,6 +19,9 @@ RC=0; dbu() { DATABASE_URL="$(U "$1")" node $D "${@:2}"; }
 
 SHA="$(git rev-parse origin/main)"; echo "đường chuẩn: origin/main $SHA"
 git worktree add --detach "$WT" "$SHA" >/dev/null 2>&1 || { echo "ĐỎ: không dựng được worktree tạm"; exit 2; }
+# GT17 AC-10 đổi chính chặng hai tầng (bài đăng lại đúng bộ ảnh cũ là một tin), nên đường chuẩn mang đúng hai tệp ấy của nhánh; phần còn lại là main.
+for f in gom-tin-hai-tang.mjs bai-anh-thanh-tin.mjs; do cp "$ROOT/pipeline/lib/$f" "$WT/pipeline/lib/$f" || { echo "ĐỎ: không chép được $f vào đường chuẩn"; exit 2; }; done
+echo "  đường chuẩn mang của nhánh: $(git -C "$WT" diff --name-only | tr '\n' ' ')"
 ln -s "$(readlink "$ROOT/pipeline/node_modules" 2>/dev/null || echo "$ROOT/pipeline/node_modules")" "$WT/pipeline/node_modules"
 dung_thu $BASE || { echo "ĐỎ: không chép được DB thử"; exit 2; }
 dbu $BASE ap db/migrations/176_doi_gia_cung_can.sql || exit 2

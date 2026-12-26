@@ -62,9 +62,9 @@ const theoKhoa = (data: any[], k: string) => data.find((d) => d.listingKey === k
 
 // Ma trận loại hình design §3 — viết trước, số ca = số ô.
 const MA_TRAN: [string, string | null, string | null, string | null][] = [
-  ["sale", "apartment", "Residential", "Condominium"], ["sale", "house", "Residential", null], ["sale", "land", "Land", "Unimproved Land"],
+  ["sale", "apartment", "Residential", "Condominium"], ["sale", "house", "Residential", null], ["sale", "land", "Land", null],
   ["sale", "commercial", "Commercial Sale", null], ["sale", "room", "Residential", "Room"], ["sale", "unknown", null, null], ["sale", null, null, null],
-  ["rent_lt", "apartment", "Residential Lease", "Condominium"], ["rent_lt", "house", "Residential Lease", null], ["rent_lt", "land", null, null],
+  ["rent_lt", "apartment", "Residential Lease", "Condominium"], ["rent_lt", "house", "Residential Lease", null], ["rent_lt", "land", "Land", null],
   ["rent_lt", "commercial", "Commercial Lease", null], ["rent_lt", "room", "Residential Lease", "Room"], ["rent_lt", "unknown", null, null], ["rent_lt", null, null, null],
 ];
 

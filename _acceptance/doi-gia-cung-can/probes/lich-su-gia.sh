@@ -25,7 +25,7 @@ PY
   else echo "ĐỎ: thước mù — đột biến «$1» không làm đỏ ô «$5»"; grep -E "^✖ " "$LOG" | head -3; RC=1; fi
 }
 F=lib/lich-su-gia.mjs
-dot_bien "lấy giá bài đầu" $F 'doiGia ? (moiNhat(sap, (it) => it.priceVnd != null)?.priceVnd ?? null)' 'doiGia ? (items[0]?.priceVnd ?? null)' "GT6-AC-4 A→B: giá = B"
+dot_bien "lấy giá bài đầu" $F 'const baiGia = doiGia ? moiNhat(sap, (it) => it.priceVnd != null) : items[0];' 'const baiGia = items[0];' "GT6-AC-4 A→B: giá = B"
 dot_bien "lấy diện tích bài đầu" $F 'const areaM2 = moiNhat(sap, (it) => it.areaM2 != null)?.areaM2 ?? null;' 'const areaM2 = items[0]?.areaM2 ?? null;' "GT6-AC-4 diện tích"
 dot_bien "lấy diện tích bài đầu CÓ GHI" $F 'const areaM2 = moiNhat(sap, (it) => it.areaM2 != null)?.areaM2 ?? null;' 'const areaM2 = sap.find((it) => it.areaM2 != null)?.areaM2 ?? null;' "GT6-AC-4 hai diện tích khác nhau"
 dot_bien "giá/m² là hằng số" $F 'Math.round(priceVnd / areaM2)' '1' "GT6-AC-4 diện tích"

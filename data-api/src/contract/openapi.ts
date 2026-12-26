@@ -9,7 +9,7 @@ import { BUILDING_KEYS, LOOKUP_EXTRA_KEYS, UNIT_KEYS, schemaTu } from "./propert
 import { PROJECT_KEYS } from "./project.js";
 import { ACCOUNT_ROUTES, DATA_LAYERS, chuanHoaDuong, lopCuaPathOpenapi } from "./route-layers.js";
 
-export const API_VERSION = "0.3.0";
+export const API_VERSION = "0.3.2";
 
 type Env = Record<string, string | undefined>;
 type Server = { url: string };

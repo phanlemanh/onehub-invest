@@ -1,0 +1,51 @@
+schema_version: 1
+feature_slug: hai-ca-app-chap-chon
+# E3 chạy ca DB năm lượt trên một DB thử, nên chạy trên M5 hoặc khi giữ khoá s4. E5, E6 dùng đúng lệnh suite của lượt chấm để bộ app
+# không chạy hai lần; suite-neu-doi không bỏ qua vì nhánh đổi app/tests.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/hai-ca-app-chap-chon/rang/dau-ra-tre.mjs
+    paths: [app/tests/api-surface-tep-an.test.tsx, scripts/check-api-surface.mjs, scripts/check-deals-api.mjs, _acceptance/hai-ca-app-chap-chon/rang/dau-ra-tre.mjs]
+    expected: "exit 0; bốn dòng ĐẠT, cuối 'dau-ra-tre: ĐẠT 4/4'. 1 đầu ra tới muộn, test hiện tại: xanh. 2 cùng cảnh, bản đợi exit: đỏ, đọc ra rỗng true (actual '' so với '4321'). 3 mã sản phẩm lành, TA-AC-3: xanh (đối chứng). 4 mã sản phẩm hỏng: TA-AC-3 đỏ, đúng câu 'TA-AC-3: bản mới đỏ dưới tải sinh-xoá'. Không tìm thấy đúng một chỗ để làm hỏng → exit 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/hai-ca-app-chap-chon/rang/than-ca.mjs
+    paths: [app/tests/api-surface-tep-an.test.tsx, app/tests/do-lam-giau.test.tsx, _acceptance/hai-ca-app-chap-chon/rang/than-ca.mjs]
+    expected: "exit 0; thân năm ca đã ký của hai tệp bằng từng ký tự với bản ở 344ef2277 cộng đúng ba thay đổi đã khai, nên lời và ngưỡng (5 lượt mỗi chế độ, sàn 1000 tệp, trần 60 lượt hoặc 90 giây) không đổi; lệch → exit 1 'THÂN CA ĐÃ KÝ BỊ ĐỔI NGOÀI KHAI BÁO' nêu tên ca. Chiều đỏ trong cùng lệnh: 'than-ca: ĐẠT, bắt 5/5 bản làm hỏng' — hạ sàn còn 1, 5 lượt còn 1, TA-AC-3 đợi exit trở lại, mặc định hàm chung về exit, bỏ kiểm người ghi đè."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht90 --chay node _acceptance/hai-ca-app-chap-chon/rang/nua-dem.mjs
+    chay_rieng: true
+    long_running: 40
+    paths: [app/tests/do-lam-giau.test.tsx, pipeline/scripts/do3-dung-thu.mjs, pipeline/do-lam-giau.mjs, pipeline/lib/do-lam-giau-db.mjs, _acceptance/hai-ca-app-chap-chon/rang/nua-dem.mjs, _acceptance/hai-ca-app-chap-chon/rang/gio-gia.mjs]
+    expected: "exit 0; năm dòng ĐẠT, cuối 'nua-dem: ĐẠT 5/5'. 1 giờ thật: xanh, dựng lại 0 lần. 2 vắt nửa đêm, test hiện tại: xanh, dựng lại 1 lần. 3 vắt nửa đêm, bản trước HT90: đỏ, dựng lại 0 lần. 4 mã sản phẩm quên đếm người ghi đè, trọn ngày: đỏ, dựng lại 0 lần. 5 mã sản phẩm hỏng và vắt nửa đêm: đỏ, dựng lại 1 lần. Ba lượt đỏ đều phải mang đúng câu 'tiền đề: dựng thử có một lần người ghi đè', đỏ vì lý do khác là TRƯỢT. should-NOT-fire: ở lượt 1 và 4, ngày không đổi, bước dựng lại không được chạy. Nửa đêm thật rơi vào một lượt đo thì lượt ấy chạy lại."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/hai-ca-app-chap-chon/rang/pham-vi.sh
+    paths: [app/tests/api-surface-tep-an.test.tsx, app/tests/do-lam-giau.test.tsx, _acceptance/hai-ca-app-chap-chon/rang/pham-vi.sh]
+    expected: "exit 0; 'PHẠM VI ĐẠT (…): 2 tệp test' liệt đúng hai tệp. Chưa gộp thì soát trọn diff của nhánh, đã gộp thì soát các commit mang tên hồ sơ. Chiều đỏ trong cùng lệnh: app/src/lib/deals.ts và pipeline/scripts/do3-dung-thu.mjs phải bị bộ lọc bắt, không bắt → exit 1 'TỰ KIỂM HỎNG'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.suite.app
+    paths: [app/tests/api-surface-tep-an.test.tsx, app/tests/do-lam-giau.test.tsx]
+    expected: "exit 0; typecheck và lint app 0 lỗi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-3
+    executor: test
+    cmd: config:executors.suite.app_ui
+    chay_rieng: true
+    long_running: 90
+    paths: [app/tests/api-surface-tep-an.test.tsx, app/tests/do-lam-giau.test.tsx]
+    expected: "exit 0; npm test của app xanh, gồm '✔ TA-AC-3', '✔ HT90-AC-1', '✔ DO3-AC-7' (hai ca) và '✔ HT90-AC-2' (vắt hai lần liền nhau đỏ với 'hai lần dựng liền nhau đều vắt qua nửa đêm')"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

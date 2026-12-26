@@ -13,11 +13,28 @@ export const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 const GOI = String.raw`(?:\b(?:job_run|job_step|job_step_ghi)|(?<=(?:^|[;&{]|then|else|do)[ \t]*)buoc)[ \t]+`;
 
 /**
+ * Tệp bọc ghi dòng vào sổ đệm (khai `TAC_VU=`, gọi `buoc_ghi <bước>` và `buoc <bước> <lệnh>`; ZC36) viết lại thành lời gọi có tên tác vụ. Bỏ thân
+ * hai hàm ấy và `thoat_som`: nhánh thoát sớm chỉ gọi lại bước đã có trong dãy. Một bước ghi ở hai nhánh liền nhau tính một lần.
+ */
+function moSoDem(ma) {
+  const tacVu = /^TAC_VU=([\w-]+)/m.exec(ma)?.[1];
+  if (!tacVu || !/^buoc_ghi\(\)/m.test(ma)) return ma;
+  let truoc = null;
+  return ma
+    .replace(/^(?:buoc_ghi|buoc|thoat_som)\(\) \{[^\n]*\n[\s\S]*?^\}$/gm, "")
+    .replace(/(?<=^|[\s;&{])(?:buoc_ghi|buoc)[ \t]+([a-z][\w-]*)[ \t]+/gm, (_, buoc) => {
+      const lap = buoc === truoc;
+      truoc = buoc;
+      return lap ? "" : `job_step_ghi ${tacVu} ${buoc} `;
+    });
+}
+
+/**
  * Mọi lời gọi ghi dòng JOB STEP của một tệp bọc, theo thứ tự trong tệp: [tác vụ, bước]. Trong thân hàm, lời gọi truyền tên qua biến là hàm
  * trung gian nên bỏ; ngoài thân hàm thì giữ, để tên lạ lộ ra ở phép so.
  */
 export function bocBuoc(chu) {
-  const ma = chu.replace(/(^|\s)#.*$/gm, "$1");
+  const ma = moSoDem(chu.replace(/(^|\s)#.*$/gm, "$1"));
   const quaBien = new RegExp(`${GOI}"?\\$\\S*`, "gm");
   const sach = ma.replace(/^\w+\(\) \{.*\}$/gm, (h) => h.replace(quaBien, "")).replace(/^\w+\(\) \{\n[\s\S]*?^\}$/gm, (h) => h.replace(quaBien, ""));
   return [...sach.matchAll(new RegExp(`${GOI}(["$]?[\\w$-]\\S*)[ \\t]+(\\S+)`, "gm"))].map((m) => [m[1], m[2]]);
@@ -31,7 +48,7 @@ export function phanLuotNhanh(chu) {
   return chu.slice(0, cuoi);
 }
 
-const tepSh = ["scripts", "pipeline", "pipeline/so-luot-chay"].flatMap((d) => readdirSync(path.join(GOC, d)).filter((f) => f.endsWith(".sh")).map((f) => `${d}/${f}`));
+const tepSh = ["scripts", "scripts/s08-danh-muc", "pipeline", "pipeline/scripts", "pipeline/so-luot-chay"].flatMap((d) => readdirSync(path.join(GOC, d)).filter((f) => f.endsWith(".sh")).map((f) => `${d}/${f}`));
 const TEP_BOC = tepSh.map((tep) => ({ tep, chu: readFileSync(path.join(GOC, tep), "utf8") })).map((t) => ({ ...t, goi: bocBuoc(t.chu) }));
 
 /** Tệp bọc của một mục: đúng một tệp trong kho gọi tác vụ ấy. */
@@ -55,7 +72,7 @@ const giai = (khai, trong) => {
   return chu;
 };
 
-/** Bảy mục với tên thật, rút lúc chạy: `job`, `steps`, `oldSteps`, `shortForms`, `label` đều là chữ có trong log và tệp lịch. */
+/** Mọi mục với tên thật, rút lúc chạy: `job`, `steps`, `oldSteps`, `shortForms`, `label` đều là chữ có trong log và tệp lịch. */
 export const MUC_THAT = MUC.map((m) => {
   const buoc = (ds) => ds && ds.map((b) => giai(b, chuThat));
   return {

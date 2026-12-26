@@ -506,3 +506,37 @@ test("PB41-tai-lieu/khong-ghi-chu-o-trang: mọi trang /docs và README không m
   const hong = new Map(chu).set("/docs/errors", `${chu.get("/docs/errors")} (HT69)`);
   assert.deepEqual(lech(hong), ["/docs/errors: HT69"]);
 });
+
+test("PB42-tai-lieu/mo-ta: subdivisionName là dự án gần toà nhất, complexName là phân khu, không phải cụm", async () => {
+  const doc = await docQuaApp({});
+  const soat = (d: Doc): string[] => {
+    const p = d.components.schemas.PropertyBuilding.properties;
+    const loi: string[] = [];
+    if (!String(p.subdivisionName?.description).includes("dự án gần toà nhất")) loi.push("PB42 mô tả subdivisionName");
+    if (!String(p.complexName?.description).includes("phân khu của dự án ấy, không phải cụm")) loi.push("PB42 mô tả complexName");
+    if (JSON.stringify(d).includes("phân khu hay cụm")) loi.push("PB42 còn chữ «phân khu hay cụm»");
+    return loi;
+  };
+  assert.deepEqual(soat(doc), []);
+  const hong = chep(doc);
+  hong.components.schemas.PropertyBuilding.properties.complexName.description = "phân khu hay cụm";
+  assert.deepEqual(soat(hong), ["PB42 mô tả complexName", "PB42 còn chữ «phân khu hay cụm»"]);
+});
+
+test("DA83-tai-lieu/mo-ta: subzoneCount là số phân khu có tên riêng, không gồm cụm và loại hàng; complexName cũng vậy", async () => {
+  const doc = await docQuaApp({});
+  const soat = (d: Doc): string[] => {
+    const loi: string[] = [];
+    const duAn = Object.values(d.components.schemas).filter((s: any) => s.properties?.subzoneCount) as any[];
+    if (duAn.length === 0) loi.push("DA83 /openapi.json không có subzoneCount");
+    for (const s of duAn) {
+      for (const x of ["không gồm cụm", "loại hàng"]) if (!String(s.properties.subzoneCount.description).includes(x)) loi.push(`DA83 mô tả subzoneCount thiếu «${x}»`);
+    }
+    if (!String(d.components.schemas.PropertyBuilding.properties.complexName?.description).includes("loại hàng")) loi.push("DA83 mô tả complexName thiếu «loại hàng»");
+    return loi;
+  };
+  assert.deepEqual(soat(doc), []);
+  const hong = chep(doc);
+  for (const s of Object.values(hong.components.schemas) as any[]) if (s.properties?.subzoneCount) delete s.properties.subzoneCount.description;
+  assert.ok(soat(hong).includes("DA83 mô tả subzoneCount thiếu «không gồm cụm»"), "DA83 chiều đỏ mô tả không đỏ");
+});

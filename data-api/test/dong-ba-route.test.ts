@@ -30,6 +30,7 @@ const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
 const { LISTING_KEY_NAMES } = await import("../src/contract/listing.js");
 const { KHOA_THU } = await import("../src/lib/listing-key.js");
+const { SQL_DU_AN_GAN_NHAT } = await import("../src/lib/du-an-gan-nhat.js");
 // PB2: tin ngắn hạn tra bằng listingKey = 16 hex đầu HMAC-SHA256(khoá, "S01|<id>"); khoá thử ở NODE_ENV=test.
 const khoaNgan = (lid: string) => createHmac("sha256", KHOA_THU).update(`S01|${lid}`).digest("hex").slice(0, 16);
 
@@ -307,13 +308,14 @@ test("DRL-PB6 đường Property không đọc bảng thô stg_* hay bảng S02"
     // DN4: chọn toà trong bản chiếu (view 173) — toà L4 không có ở đó nên route trả 404 cho nó.
     `SELECT b.universal_property_id AS upi, b.building_key,
             (SELECT u.unit_key FROM ${ru} u WHERE u.building_key = b.building_key AND u.status = 'active' LIMIT 1) AS unit_key,
-            CASE n.node_type WHEN 'project' THEN n.id ELSE n.parent_id END AS du_an
+            n.node_type AS nut_loai
        FROM registry_buildings b JOIN asset_nodes n ON n.id = b.region_node_id
       WHERE EXISTS (SELECT 1 FROM ${ru} u WHERE u.building_key = b.building_key AND u.status = 'active')
       LIMIT 1`,
   );
   assert.ok(rows[0], "DRL-PB6 DB thử không có toà nào có căn — ca rỗng nghĩa");
   const t = rows[0];
+  t.du_an = (await sql(SQL_DU_AN_GAN_NHAT, [[String(t.building_key)]])).rows[0]?.du_an_id; // PB42: dự án gần toà nhất (L11)
   await lamTuoiTheoToa(sql, [String(t.building_key)]);
   const U = encodeURIComponent(String(t.upi));
   const cau: string[] = [];

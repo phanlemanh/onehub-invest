@@ -230,6 +230,13 @@ async function main() {
     if (!kq.run) {
       console.log(`S05 ${kq.ly_do} — bỏ qua thu`);
       await dbc.end();
+      // 2112-15 mở lại lần 3: mã 42 CHỈ cho lời gọi đặt S05_MA_TAM_DUNG=1
+      // (script lịch hỏi ý định tạm dừng để dừng sớm trước khoá nạp chung) —
+      // mọi nơi gọi khác (test cong-tac-that đã ký, gọi tay) thoát 0 như cũ.
+      // Lỗi đọc trạng thái (catch dưới) vẫn thoát 1 — KHÔNG coi là tạm dừng.
+      if (process.env.S05_MA_TAM_DUNG === "1") {
+        process.exit(42);
+      }
       return;
     }
     GROUPS = await loadGroups(dbc);
