@@ -1,0 +1,75 @@
+
+### lần thu xong 2026-11-18: 95798 dòng
+
+thấp tầng: 24992 căn
+  phòng ngủ: 1=18485  0=6507
+  phòng tắm: 0=24992
+  căn có 1 phòng ngủ: sàn nhỏ nhất 169.4, trung vị 273.5, lớn nhất 864.8
+  dự án và phòng ngủ: ocean-park-2:1=9799  royal-island:0=4412  ocean-park-3:1=3057  global-gate:1=2680  ocean-park:1=2365  hai-van-bay:0=1534  grand-park:1=584  ocean-park-3:0=560  global-gate:0=1
+  loại nhà và phòng ngủ: ROW_HOUSE:1=10646  SHOP_HOUSE:1=3844  SEMI_DETACHED_VILLA:1=2011  SEMI_DETACHED_VILLA:0=1869  ROW_SHOP_HOUSE:0=1324  DETACHED_VILLA:0=1244  SHOP_HOUSE:0=1007  ROW_HOUSE:0=894  DETACHED_VILLA:1=836  UNDEF:1=492  COMMERCIAL_SERVICE:1=334  QUADRUPLE_VILLA:1=272  QUADRUPLE_VILLA:0=140  DETACHED_SHOP:1=28  SEMI_DETACHED_SHOP:0=23  SEMI_DETACHED_SHOP:1=22  DETACHED_SHOP:0=6
+  hướng cửa: trống=7613  NW=4397  SE=4065  SW=3345  NE=2772  OTHER=563  SOUTH=386  NORTH=361  S_E=330  NE_SW=189  NE_NW=170  SE_SW=134  N_E=130  NW_SW=117
+  số tầng: trống=24992
+
+cao tầng, kiểu nhà nêu số phòng: 69082 căn
+  phòng ngủ: 2=32344  1=22937  3=6971  0=6801  4=28  5=1
+  phòng tắm: 0=43710  1=14301  2=11071
+  căn có 1 phòng ngủ: sàn nhỏ nhất 23.8, trung vị 42.9, lớn nhất 54.4
+  kiểu nhà và phòng ngủ: TWO_BEDROOMS:2=14138  ONE_BEDROOM_1:1=13724  TWO_BEDROOMS_1_2_TOILET:2=10991  STUDIO:1=7351  THREE_BEDROOMS:3=6718  TWO_BEDROOMS_1_1_TOILET:2=4177  TWO_BEDROOMS_1_TOILET:2=2770  TWO_BEDROOMS:0=2477  ONE_BEDROOM:1=1862  STUDIO:0=1025  ONE_BEDROOM_1:0=1002  THREE_BEDROOMS:0=777  ONE_BEDROOM:0=727  TWO_BEDROOMS_2_2_TOILET:0=496  TWO_BEDROOMS_1_2_TOILET:0=297  TWO_BEDROOMS_2_2_TOILET:2=268  TWO_BEDROOMS_1:3=253  FOUR_BEDROOMS:4=28  FIVE_BEDROOMS:5=1
+  tầng: 6=2555  9=2555  5=2550  8=2548  3=2511
+
+cao tầng, kiểu nhà không nêu số phòng: 1724 căn
+  phòng ngủ: 1=1529  0=195
+  phòng tắm: 0=1724
+  căn có 1 phòng ngủ: sàn nhỏ nhất 22.5, trung vị 62.1, lớn nhất 138.9
+  kiểu nhà và phòng ngủ: SHOP:1=755  :1=352  SHOP_HOUSE:1=221  UNDEF:1=198  SHOP:0=156  :0=39  DETACHED_VILLA_SHOP:1=3
+  tầng: 1=1698  2=26
+
+### lần thu xong 2026-11-24: 511 dòng
+
+thấp tầng: 371 căn
+  phòng ngủ: 1=371
+  phòng tắm: 0=371
+  căn có 1 phòng ngủ: sàn nhỏ nhất 171.7, trung vị 333, lớn nhất 777.2
+  dự án và phòng ngủ: grand-park:1=339  ocean-park:1=30  ocean-park-2:1=2
+  loại nhà và phòng ngủ: SHOP_HOUSE:1=163  UNDEF:1=122  SEMI_DETACHED_VILLA:1=58  DETACHED_VILLA:1=25  ROW_HOUSE:1=2  DETACHED_SHOP:1=1
+  hướng cửa: trống=177  SE=87  NW=82  NE=5  SW=5  NW_SW=4  NE_NW=3  SE_SW=3  NE_SE=3  WEST=1  OTHER=1
+  số tầng: trống=371
+
+cao tầng, kiểu nhà nêu số phòng: 134 căn
+  phòng ngủ: 2=75  1=43  3=16
+  phòng tắm: 0=60  1=49  2=25
+  căn có 1 phòng ngủ: sàn nhỏ nhất 26.3, trung vị 43, lớn nhất 48.2
+  kiểu nhà và phòng ngủ: ONE_BEDROOM_1:1=32  TWO_BEDROOMS_1_2_TOILET:2=29  TWO_BEDROOMS_1_1_TOILET:2=27  THREE_BEDROOMS:3=16  TWO_BEDROOMS_1_TOILET:2=12  STUDIO:1=11  TWO_BEDROOMS:2=7
+  tầng: 2=11  8=10  5=8  20=8  21=7
+
+cao tầng, kiểu nhà không nêu số phòng: 6 căn
+  phòng ngủ: 1=5  0=1
+  phòng tắm: 0=6
+  căn có 1 phòng ngủ: sàn nhỏ nhất 44.1, trung vị 65.4, lớn nhất 68.1
+  kiểu nhà và phòng ngủ: :1=4  :0=1  SHOP:1=1
+  tầng: 1=6
+
+### lần thu xong 2026-11-27: 5369 dòng
+
+thấp tầng: 5229 căn
+  phòng ngủ: 1=3188  0=2041
+  phòng tắm: 0=5229
+  căn có 1 phòng ngủ: sàn nhỏ nhất 171.7, trung vị 273.8, lớn nhất 777.2
+  dự án và phòng ngủ: ocean-park-3:1=1919  royal-island:0=1213  ocean-park-2:1=606  ocean-park-3:0=353  hai-van-bay:0=341  grand-park:1=339  global-gate:1=294  ocean-park-2:0=134  ocean-park:1=30
+  loại nhà và phòng ngủ: ROW_HOUSE:1=2007  ROW_HOUSE:0=980  SHOP_HOUSE:1=520  SEMI_DETACHED_VILLA:0=385  DETACHED_VILLA:0=325  COMMERCIAL_SERVICE:1=297  SEMI_DETACHED_VILLA:1=171  COMMERCIAL_SERVICE:0=134  UNDEF:1=122  SHOP_HOUSE:0=101  ROW_SHOP_HOUSE:0=98  DETACHED_VILLA:1=50  SEMI_DETACHED_SHOP:1=15  SHOP_VILLA:0=15  QUADRUPLE_VILLA:1=5  QUADRUPLE_VILLA:0=2  DETACHED_SHOP:1=1  SEMI_DETACHED_SHOP:0=1
+  hướng cửa: NE=1000  NW=910  SE=892  SW=781  trống=597  OTHER=335  SOUTH=215  WEST=108  NORTH=96  EAST=74  NW_SW=43  NE_NW=41  SE_SW=36  NE_SE=36
+  số tầng: trống=5229
+
+cao tầng, kiểu nhà nêu số phòng: 134 căn
+  phòng ngủ: 2=75  1=43  3=16
+  phòng tắm: 0=60  1=49  2=25
+  căn có 1 phòng ngủ: sàn nhỏ nhất 26.3, trung vị 43, lớn nhất 48.2
+  kiểu nhà và phòng ngủ: ONE_BEDROOM_1:1=32  TWO_BEDROOMS_1_2_TOILET:2=29  TWO_BEDROOMS_1_1_TOILET:2=27  THREE_BEDROOMS:3=16  TWO_BEDROOMS_1_TOILET:2=12  STUDIO:1=11  TWO_BEDROOMS:2=7
+  tầng: 2=11  8=10  5=8  20=8  21=7
+
+cao tầng, kiểu nhà không nêu số phòng: 6 căn
+  phòng ngủ: 1=5  0=1
+  phòng tắm: 0=6
+  căn có 1 phòng ngủ: sàn nhỏ nhất 44.1, trung vị 65.4, lớn nhất 68.1
+  kiểu nhà và phòng ngủ: :1=4  :0=1  SHOP:1=1
+  tầng: 1=6
