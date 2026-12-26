@@ -78,7 +78,6 @@ evals:
     criterion: AC-7
     executor: script
     cmd: node _acceptance/test-hop-dong-hai-phia/rang/kho.mjs
-    chay_rieng: true
     long_running: 30
     paths: ["collector/contract/*.mjs", _acceptance/test-hop-dong-hai-phia/rang/kho.mjs]
     expected: "exit 0; mọi bản thu có mốc tới hết 24/12/2026 của các nguồn trong bảng: từ 65.000 bản, 0 HỎNG; bản quỹ căn S09 ngày 23/12 ĐẠT; bản BỎ QUA in theo lý do, gồm hai bản S02 v1 ngày 18/10. Đối chứng trên cùng các bản: bảng ở a37af9331 báo ít nhất 1 HỎNG và mọi bản HỎNG ấy là quỹ căn S09 thiếu đúng hai trường duong, status. Chỉ đọc, chỉ in số và mã nguồn."
@@ -94,7 +93,6 @@ evals:
     criterion: AC-8
     executor: script
     cmd: node _acceptance/test-hop-dong-hai-phia/rang/che-that.mjs
-    chay_rieng: true
     long_running: 10
     paths: [collector/contract/kiem.mjs, collector/contract/hop-dong.mjs, collector/contract/contract-kho.test.mjs, _acceptance/test-hop-dong-hai-phia/rang/che-that.mjs]
     expected: "exit 0; chép một bản thật của mọi tên thư mục nguồn có trong kho ra kho tạm, làm hỏng tệp mô tả: đầu ra của hai lệnh có 0 chỗ in tên thật, kể cả S16 đời trước. In số tên đã thử, dưới 9 thì thoát 2; không in tên. Chiều đỏ: hàm che ở a37af9331 lộ ít nhất một chỗ."
