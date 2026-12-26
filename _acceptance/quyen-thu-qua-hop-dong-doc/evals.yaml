@@ -75,7 +75,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/quyen-thu-qua-hop-dong-doc/rang/chay.sh E9
     paths: ["collector/contract/quyen-thu.mjs", "collector/src/cli.ts", "pipeline/scripts/weekly-with-jitter.sh", "pipeline/scripts/weekly-collect.sh", "scripts/*-daily.sh", "scripts/thu-duoi-s06.sh", "scripts/thu-so-s06-run.sh", "scripts/s08-danh-muc/s08-weekly.sh", "scripts/s09-danh-ba-run.sh", "scripts/s10-bang-hang-run.sh", "pipeline/collect-chotot.mjs", "pipeline/collect-s06-duoi.mjs", "pipeline/thu-so-s06.mjs", "pipeline/apify-*.mjs", "_acceptance/quyen-thu-qua-hop-dong-doc/rang/**"]
-    expected: "exit 0, dòng cuối «E9 đạt». Mười lối vào × hai ca (tệp vắng, bản quyền quá hạn) = 20 dòng: mỗi dòng 0 lời gọi, thoát khác 0, có một dòng lý do. DB trong ca này SỐNG và nguồn bật, để chứng không lối nào lén hỏi DB. Chiều đỏ: trả lại tệp tươi thì lối vào có lời gọi."
+    expected: "exit 0, dòng cuối «E9 đạt». Mười lối vào × hai ca (tệp vắng, bản quyền quá hạn) = 20 dòng: mỗi dòng 0 lời gọi, thoát khác 0, có một dòng lý do. DB trong ca này SỐNG và nguồn bật, để chứng không lối nào lén hỏi DB. Thêm sau Cổng Phạm vi: tệp quyền sai tên trường của nguồn (mười lối), sai tên trường của đơn vị (S05, S06 quét đủ, S06 thu đuôi), và tệp lành mà danh sách đơn vị tới tay tệp bọc sai khuôn (ba lối ấy) = 16 dòng, mỗi dòng 0 lời gọi, thoát khác 0, có dòng lý do. Chiều đỏ: trả lại tệp tươi thì lối vào có lời gọi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-9

@@ -84,6 +84,15 @@ const donViGoi = (k) => [...new Set(k.goi.map((g) => g.don_vi).filter(Boolean))]
 /** Dòng nói quyền của nguồn `ma` với lý do `ly`: mỗi lượt đúng một. */
 const dongLyDo = (k, ma, ly) => k.ra.split("\n").filter((d) => d.includes(ma) && ly.test(d));
 
+/** Người đọc bọc ngoài: mọi câu hỏi trả như thật, riêng danh sách đơn vị đổi tên trường khoa thành ma. */
+const BOC_SAI_KHUON = `import { spawnSync } from "node:child_process"; import { fileURLToPath } from "node:url";
+const r = spawnSync(process.execPath, [fileURLToPath(new URL("./quyen-thu-that.mjs", import.meta.url)), ...process.argv.slice(2)], { encoding: "utf8" });
+process.stderr.write(r.stderr);
+const liet = process.argv.includes("--don-vi-chay") && r.status === 0;
+process.stdout.write(liet ? JSON.stringify(JSON.parse(r.stdout).map(({ khoa, ...d }) => ({ ma: khoa, ...d }))) + "\\n" : r.stdout);
+process.exit(r.status ?? 2);
+`;
+
 const EV = {
   // AC-4: người đọc, mười ba ca.
   async E5() {
@@ -249,14 +258,21 @@ writeFileSync(${JSON.stringify(bamLo1)}, "đã đổi");\n`);
     kiem(/nguon-paused/.test(k.ra) && /«chế biến chạy»/.test(k.ra), "nhật ký có lý do dừng, bước chế biến vẫn chạy");
   },
 
-  // AC-8: tệp vắng hay quá hạn, DB sống và nguồn bật.
+  // AC-8: tệp vắng, quá hạn hay sai khuôn, DB sống và nguồn bật. Sai khuôn mà thoát 0 thì nguồn ngừng thu không ai biết.
   async E9() {
     await moCacHop();
     await moiViec();
     await datSo();
-    for (const [ten, quyen, ly] of [["tệp vắng", null, /quyen-vang/], ["quá hạn", phatThat(HAN + 3600), /quyen-qua-han/]]) {
-      const kq = await chayCac(LOI_VAO, { db: url, quyen });
-      for (const l of LOI_VAO) {
+    const motDv = LOI_VAO.filter((l) => l.donVi);
+    const saiKhuon = (f) => { const t = JSON.parse(phatThat()); Object.values(t.nguon).forEach(f); return JSON.stringify(t); };
+    const nguonSai = saiKhuon((n) => { n.duoc_chay = n.chay; delete n.chay; });
+    const donViSai = saiKhuon((n) => { for (const d of n.don_vi ?? []) { d.ma = d.khoa; delete d.khoa; } });
+    for (const [ten, quyen, ly, ds] of [
+      ["tệp vắng", null, /quyen-vang/, LOI_VAO], ["quá hạn", phatThat(HAN + 3600), /quyen-qua-han/, LOI_VAO],
+      ["sai khuôn nguồn", nguonSai, /quyen-hong/, LOI_VAO], ["sai khuôn đơn vị", donViSai, /quyen-hong/, motDv],
+    ]) {
+      const kq = await chayCac(ds, { db: url, quyen });
+      for (const l of ds) {
         const k = kq.get(l.ten);
         const dong = k.ra.split("\n").filter((d) => ly.test(d));
         soi(k.goi.length === 0 && k.ma !== 0 && k.ma !== "treo" && dong.length === 1, `${l.ten}, ${ten}: ${dong.length} dòng lý do`, k);
@@ -264,6 +280,18 @@ writeFileSync(${JSON.stringify(bamLo1)}, "đã đổi");\n`);
     }
     const tuoi = await chayCac(LOI_VAO, { db: url, quyen: phatThat() });
     for (const l of LOI_VAO) soi(tuoi.get(l.ten).goi.length >= 1, `chiều đỏ, ${l.ten}: tệp tươi thì có lời gọi`, tuoi.get(l.ten));
+    // Tệp quyền lành nhưng danh sách đơn vị tới tay tệp bọc sai khuôn: bọc người đọc trong hộp, chỉ đổi đầu ra của --don-vi-chay.
+    for (const l of existsSync(NGUOI_DOC) ? motDv : []) {
+      const doc = path.join(hop.get(l.ten).hop, "collector/contract/quyen-thu.mjs");
+      cpSync(doc, doc.replace(/\.mjs$/, "-that.mjs"));
+      writeFileSync(doc, BOC_SAI_KHUON);
+    }
+    const lech = await chayCac(motDv, { db: url, quyen: phatThat() });
+    for (const l of motDv) {
+      const k = lech.get(l.ten);
+      const dong = k.ra.split("\n").filter((d) => /quyen-thu|quyền/.test(d) && !/quyền cũ/.test(d));
+      soi(existsSync(NGUOI_DOC) && k.goi.length === 0 && k.ma !== 0 && k.ma !== "treo" && dong.length >= 1, `${l.ten}, danh sách đơn vị sai khuôn: ${dong.length} dòng lý do`, k);
+    }
   },
 };
 
