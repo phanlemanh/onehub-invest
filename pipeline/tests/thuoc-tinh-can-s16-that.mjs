@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // thuoc-tinh-can-s16-that.mjs — hồ sơ thuoc-tinh-can-s16 (DA40), thước «TTC-AC-11» (E13) trên dữ liệu thật. Ngoài CI.
 // Chỉ đọc (giao dịch READ ONLY): DATABASE_URL, mặc định DB máy thu :5433/oneinvest. Không import pipeline/lib/thuoc-tinh-can-s16.mjs
-// — luật trường viết lại bằng SQL ở đây để là phép đếm độc lập.
+// — luật trường viết lại bằng SQL ở đây để là phép đếm độc lập. DA80: mỗi mã đọc ở lần thu mới nhất có mã đó.
 // Bốn cột mỗi ô của năm dự án đã nối: «đếm thẳng» (stg + bí danh) · «view» (v_unit_thuoc_tinh, v_s16_gia_cdt) · «chạy thử»
 // (khối ```chay-thu của _acceptance/thuoc-tinh-can-s16/ap-may-thu.md, nếu có) · «bảng phủ ca» (bang-phu-ca.md §1, đếm từ tệp
 // thu gốc 18/11 — chỉ so khi snapshot là lượt 18/11).
@@ -63,7 +63,8 @@ const SQL_THANG = `
 WITH snap AS (SELECT s.snapshot_id, s.collected_at FROM airbnb_snapshots s
                WHERE EXISTS (SELECT 1 FROM stg_s16_can_chi_tiet x WHERE x.snapshot_id = s.snapshot_id)
                ORDER BY s.collected_at DESC NULLS LAST, s.snapshot_id DESC LIMIT 1),
-d AS (SELECT c.*, upper(btrim(c.ma_can)) AS ma FROM stg_s16_can_chi_tiet c JOIN snap USING (snapshot_id)),
+d AS (SELECT * FROM (SELECT c.*, upper(btrim(c.ma_can)) AS ma, dense_rank() OVER (PARTITION BY c.du_an, upper(btrim(c.ma_can)) ORDER BY s.collected_at DESC NULLS LAST, c.snapshot_id DESC) AS lan
+        FROM stg_s16_can_chi_tiet c JOIN airbnb_snapshots s USING (snapshot_id) WHERE s.collected_at IS NOT NULL) x WHERE lan = 1),
 k AS (SELECT DISTINCT ON (d.du_an, d.ma) d.* FROM d
        WHERE (d.du_an, d.ma) IN (SELECT du_an, ma FROM d GROUP BY du_an, ma HAVING count(DISTINCT toa) = 1)
          AND NOT EXISTS (SELECT 1 FROM v_s16_can m WHERE m.mo_ho AND m.du_an = d.du_an AND m.ma_can = d.ma)
