@@ -56,18 +56,22 @@ export function cheTen(chu, cacTen) {
   // HOP_DONG.khongThu; tên lạ dạng sNN-<việc> (khuôn máy-kiểm không trong bảng)
   // KHÔNG còn miễn — thay trọn tên bằng mã sổ hay «nguồn ẩn»
   const cacKhoaBang = new Set([...Object.keys(HOP_DONG.nguon), ...Object.keys(HOP_DONG.khongThu)]);
-  const thay = [];
-  for (const [ten, ma] of cacTen) {
-    if (!ten || cacKhoaBang.has(ten)) continue;
+  // Thay trong MỘT lượt, chuỗi dài nhận trước: khoá của bảng tự đứng làm một mục giữ nguyên, nên tên lạ là phần đầu của
+  // một khoá (s16-thuoc và s16-thuoc-tinh) không cắt vào khoá ấy, còn đứng riêng thì vẫn bị che.
+  const thay = new Map([...cacKhoaBang].map((k) => [k.toLowerCase(), null]));
+  const them = (t, ma, rieng) => { if (!thay.has(t.toLowerCase())) thay.set(t.toLowerCase(), { ma, rieng }); };
+  const la = [...cacTen].filter(([ten]) => ten && !cacKhoaBang.has(ten));
+  for (const [ten, ma] of la) them(ten, ma, false);
+  for (const [ten, ma] of la) {
     const dau = ten.split("-")[0];
-    thay.push([ten, ma, false]);
-    if (dau !== ten && dau.length >= 3) thay.push([dau, ma, dau.length === 3]);
+    // tên dạng sNN-<việc>: từ đầu là mã nguồn, không phải tên thật
+    if (dau !== ten && dau.length >= 3 && !KHOA_SNN(ten)) them(dau, ma, dau.length === 3);
   }
-  thay.sort((a, b) => b[0].length - a[0].length);
-  return thay.reduce((x, [t, ma, rieng]) => {
-    const mau = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return x.replace(new RegExp(rieng ? `(?<![a-z0-9])${mau}(?![a-z0-9])` : mau, "gi"), () => ma ?? "nguồn ẩn");
-  }, chu);
+  const mau = [...thay].sort((a, b) => b[0].length - a[0].length).map(([t, x]) => {
+    const m = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return x?.rieng ? `(?<![a-z0-9])${m}(?![a-z0-9])` : m;
+  });
+  return chu.replace(new RegExp(mau.join("|"), "gi"), (m) => { const x = thay.get(m.toLowerCase()); return x ? x.ma ?? "nguồn ẩn" : m; });
 }
 
 /** BỘ KIỂM THUẦN — nhận bảng tên (Map tên thư mục → mã sổ) qua tham số.
@@ -315,9 +319,9 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
             duDieuKien = false;
           }
         }
-        const thieuMeta = (k.meta ?? []).filter((t) => it.meta?.[t] === undefined);
-        for (const t of thieuMeta) in_lech(lech, `item #${i}: payload null nhưng meta thiếu trường bắt buộc '${t}'`);
-        if (duDieuKien && thieuMeta.length === 0) { demMetaDung++; continue; }
+        // chỉ payload được miễn; meta vẫn xét đủ trường, đúng kiểu như bản ghi thường
+        const duMeta = xetTruong("meta", k.meta, k.kieuMeta);
+        if (duDieuKien && duMeta) { demMetaDung++; continue; }
         itemLoi++;
         continue;
       }

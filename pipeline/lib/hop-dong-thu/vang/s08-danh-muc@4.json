@@ -5,7 +5,7 @@
     {"ban": "inventory_unit-ban-that", "ten": "stg_s08_inventory", "soDong": 1, "theo": "source_id", "dong": {"mau-1": {"project_id": "900026", "project_type": "mau-26", "state": "notSold", "product_code": "mau-27", "row_code": "mau-5", "subdivision_name": "mau-11", "apartment_type_name": "mau-22", "land_area": 900020, "construction_area": 900021, "base_direction_name": "mau-21", "number_of_room": null, "number_of_wc": null, "apartment_price": 900004000, "early_payment_price": 900014, "state_line": "mau-15", "delivery_standard_name": "mau-23", "fund_groups_sell_code": "mau-18"}}},
     {"ban": "inventory_unit/detail-ban-that", "ten": "stg_s08_inventory", "soDong": 0, "theo": "source_id", "dong": {}},
     {"ban": "inventory_unit/detail-ban-that", "ten": "stg_s08_project", "soDong": 0, "theo": "project_id", "dong": {}},
-    {"ban": "project_catalog-ban-that", "ten": "stg_s08_project", "soDong": 1, "theo": "project_id", "dong": {"900111": {"project_code": "mau-88", "project_name": "mau-89", "project_address": "mau-90", "investor": "mau-94", "project_type": "mau-93", "detail_payload": null}}}
+    {"ban": "project_catalog-ban-that", "ten": "stg_s08_project", "soDong": 1, "theo": "project_id", "dong": {"900111": {"project_code": "mau-88", "project_name": "mau-89", "project_address": "mau-90", "investor": "mau-94", "project_type": "mau-93", "detail_payload.project_info.project_name": "mau-38", "detail_payload.image_data.0.image_coordinate_code": "mau-56"}}}
   ],
   "mangNghia": ["stg_s08_inventory.apartment_price", "stg_s08_inventory.land_area", "stg_s08_inventory.state", "stg_s08_project.project_name"]
 }

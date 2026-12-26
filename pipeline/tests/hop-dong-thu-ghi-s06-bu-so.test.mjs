@@ -71,6 +71,7 @@ test("bù số: gọi qua đường nối tắt vẫn nhận «chạy trực ti�
       env: { ...process.env, DATABASE_URL: "postgres://127.0.0.1:1/khong-noi" },
     });
     assert.notEqual(r.status, 0, "qua nối tắt phải vào nhánh chạy-thật (thoát khác 0); thoát 0 im lặng là lỗi so chuỗi cũ — stderr: " + String(r.stderr ?? "").slice(0, 200));
+    assert.match(String(r.stderr ?? ""), /ENOENT[^\n]*thu-so-s06\/state\.json|ECONNREFUSED/, "phải dừng ở tệp state hay ở DB (chứng minh vào nhánh main)");
   } finally {
     rmSync(thu, { recursive: true, force: true });
   }

@@ -6,7 +6,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
-import { readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 
 import * as boThu from "../collectors/airbnb-listing.js";

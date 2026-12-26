@@ -80,6 +80,15 @@ doi("thêm trường bắt buộc", 1, themMa(`n.metaBatBuoc.stock_table = [...n
 doi("đổi kiểu", 1, themMa(`${KIEU} (o.number ??= []).push(t);`), new RegExp(`${S10}@4/`));
 doi("nới kiểu", 1, themMa(`${KIEU} (o["string|null"] ??= []).push(t);`), new RegExp(`${S10}@4/`));
 doi("đổi tập giá trị", 1, () => writeFileSync(join(kho, BANG), `${readFileSync(join(kho, BANG), "utf8")}\nHOP_DONG.nguon["s08-danh-muc"].metaEnum.inventory_unit.state.push("giaTriMoiThu");\n`), /s08-danh-muc@4/);
+// Khuôn chung áp cho mọi cặp, và khai không nằm ở bảng trường (lượt chấm 1 tìm ra: lệnh từng bỏ sót cả nhóm này).
+doi("khuôn manifest thêm trường bắt buộc", 1, themMa(`HOP_DONG.manifest.batBuoc.truongThu = "string";`), /manifest\.batBuoc\.truongThu/);
+doi("khuôn manifest bỏ trường bắt buộc", 1, themMa("delete HOP_DONG.manifest.batBuoc.finishedAt;"), /manifest\.batBuoc\.finishedAt/);
+doi("khuôn bản ghi bỏ trường bắt buộc", 1, themMa("delete HOP_DONG.item.batBuoc.sourceId;"), /item\.batBuoc\.sourceId/);
+doi("khuôn bản ghi nới kiểu", 1, themMa(`HOP_DONG.item.batBuoc.fetchedAt = "any";`), /item\.batBuoc\.fetchedAt/);
+doi("khối người bán đổi tập trạng thái", 1, themMa(`HOP_DONG.seller.phoneStatus = ["available"];`), /seller\.phoneStatus/);
+doi("khối người bán nới khuôn số", 1, themMa("HOP_DONG.seller.phone = /./;"), /seller\.phone:/);
+doi("S02 đổi chuỗi nhận loại", 1, themMa(`HOP_DONG.nguon.S02.kinds = { chua: ["v9-"] };`), /S02@4\/\*\/kinds/);
+doi("S06 đổi thành phố của phiên bản 5", 1, themMa(`HOP_DONG.nguon.S06.cityTheoVersion["5"] = "hanoi";`), /S06@5\/\*\/city/);
 /** Đổi đúng một ô: ưu tiên chữ giả «mau-…»; khối chỉ có ô nghĩa thì đổi số hay cờ đầu tiên. */
 const doiLa = (d) => {
   const di = (o, hop) => { for (const [k, v] of Object.entries(o)) { const moi = hop(v); if (moi !== undefined) { o[k] = moi; return true; } if (v && typeof v === "object" && di(v, hop)) return true; } return false; };
@@ -91,13 +100,15 @@ const tenMau = new RegExp(cacMau[0].replace("/v", "@").replace(".json", ""));
 const tenVang = new RegExp(cacVang[0].replace(".json", ""));
 doi("đổi một ô của mẫu", 1, suaJson(MAU, (d) => doiLa(d.banThu)), tenMau);
 doi("đổi một ô vàng phía thu", 1, suaJson(MAU, (d) => doiLa(d.vangThu)), tenMau);
-doi("đổi một ô vàng phía nạp, kèm sửa bộ nạp", 1, () => { suaJson(VANG, (d) => doiLa(d.bang))(); ghi("pipeline/import-airbnb.mjs", "// sửa kèm\n"); }, tenVang);
+doi("đổi một ô vàng phía nạp, kèm sửa bộ nạp", 1, () => { suaJson(VANG, (d) => doiLa(d.bang))(); ghi("pipeline/bo-nap-thu.mjs", "// sửa kèm\n"); }, tenVang);
 doi("bỏ một ô vàng phía nạp", 1, suaJson(VANG, (d) => { const x = Object.values(d.bang[0].dong)[0]; delete x[Object.keys(x)[0]]; }), tenVang);
 doi("xoá một tệp mẫu", 1, () => rmSync(join(kho, MAU)), tenMau);
 
 // 3. Chỉ thêm thì xanh.
 doi("thêm nguồn", 0, themMa(`HOP_DONG.nguon["s99-mau"] = structuredClone(n); KIEU_TRUONG["s99-mau"] = structuredClone(k);`));
 doi("thêm phiên bản kèm mẫu", 0, () => { themMa("n.schemaVersions = [...n.schemaVersions, 99];")(); ghi("collector/contract/mau/s10-bang-hang/v99.json", readFileSync(join(kho, MAU), "utf8")); });
+doi("thêm phiên bản kèm luật payload null và khoảng ngoài khuôn của riêng nó", 0, themMa(`const a = HOP_DONG.nguon["s09-danh-ba"], c = HOP_DONG.nguon.S03;
+  a.schemaVersions.push(17); a.payloadNullQuaLoi["17"] = { "quy-can": ["loi"] }; c.schemaVersions.push(7); c.ngoaiKhuon["7"] = { lyDo: "thu", tuNgay: "2026-12-01", denNgay: "2026-12-01" };`));
 doi("ghim thêm một ô vàng phía nạp", 0, suaJson(VANG, (d) => { Object.values(d.bang[0].dong)[0].cot_moi = "mau-1"; }));
 
 // 4. Gốc khi GitHub chạy. GitHub không đặt GITHUB_DEFAULT_BRANCH; đẩy vào main thì origin/main đã là chính commit vừa đẩy.

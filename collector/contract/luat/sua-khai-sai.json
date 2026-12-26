@@ -88,17 +88,9 @@
   "ngay": "2026-12-25"
  },
  {
-  "khoa": "s09-danh-ba@15/*/payloadNullQuaLoi",
-  "cu": "vắng",
-  "moi": "{\"16\":{\"quy-can\":[\"loi\"]}}",
-  "lyDo": "payload null của quỹ căn v16 hợp lệ khi meta.loi là chữ khác rỗng — luật nằm trong bảng khuôn (BT4 lần 2 B.3)",
-  "bangChung": "BT4 lần 1 (E9-c/E9-d), khai payloadNullQuaLoi mới thêm vào bảng s09-danh-ba",
-  "ngay": "2026-12-25"
- },
- {
   "khoa": "s09-danh-ba@16/*/payloadNullQuaLoi",
   "cu": "vắng",
-  "moi": "{\"16\":{\"quy-can\":[\"loi\"]}}",
+  "moi": "{\"quy-can\":[\"loi\"]}",
   "lyDo": "payload null của quỹ căn v16 hợp lệ khi meta.loi là chữ khác rỗng — luật nằm trong bảng khuôn (BT4 lần 2 B.3)",
   "bangChung": "BT4 lần 1 (E9-c/E9-d), khai payloadNullQuaLoi mới thêm vào bảng s09-danh-ba",
   "ngay": "2026-12-25"

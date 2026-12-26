@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { test } from "node:test";
+import { after, test } from "node:test";
 
 /**
  * BT4 lần 2 (claudedp-2512-9) — tám ca «bên thu · …» của khối thu: mỗi bộ ghi chạy THẬT
@@ -121,6 +121,11 @@ const ghepLog = (banGhi: Buffer[]): Buffer => {
   }
   return gop(...phan);
 };
+
+// Vài bộ thu ghi tệp nháp vào thư mục tạm chung với tên theo mili giây: cho tệp test này một thư mục tạm riêng.
+process.env.TMPDIR = mkdtempSync(join(tmpdir(), "hop-dong-ben-thu-"));
+const TAM_RIENG = process.env.TMPDIR;
+after(() => rmSync(TAM_RIENG, { recursive: true, force: true }));
 
 // S08 đọc tệp token lúc collect — đặt env tạm TRƯỚC nạp mô-đun (như s08-danh-muc.test.ts).
 const thuS08 = await mkdtemp(join(tmpdir(), "hop-dong-s08-"));
@@ -417,8 +422,7 @@ test("bên thu · S08 danh mục", async () => {
   const mauCan = banCan.items.find((it) => typeof (it.payload as Record<string, unknown>).product_code === "string")!;
   const mauChiTiet = banChiTiet?.items.find((it) => (it.payload as Record<string, unknown>).project_info) ?? null;
   const mauMuc = banMuc.items[0]!;
-  assert.ok(mauCan && mauMuc, "mẫu v4 phải có dòng hàng và danh mục");
-  void mauChiTiet; // chi tiết không qua nguồn giả của ca (kho có bản riêng — BỎ QUA có tên trong XONG)
+  assert.ok(mauCan && mauMuc && mauChiTiet, "mẫu v4 phải có dòng hàng, danh mục và chi tiết dự án");
 
   const fetchGoc = globalThis.fetch;
   const duAn = { id: String(mauMuc.payload.project_id), type: String(mauMuc.payload.project_type ?? "low_rise") };
@@ -432,7 +436,7 @@ test("bên thu · S08 danh mục", async () => {
     const than = u.includes("/catalog-gia/")
       ? { code: 1, data: [mauMuc.payload] } // danh mục: nguyên bản ghi mẫu
       : u.includes("/detail-gia/")
-        ? { code: 1, data: mauChiTiet?.payload ?? {} } // chi tiết: nguyên khối của mẫu (có ở kho — ca này không đòi)
+        ? { code: 1, data: mauChiTiet.payload } // chi tiết: nguyên khối của mẫu
         : u.includes("state=notSold")
           ? { code: 1, data: [duongHangGia] }
           : { code: 1, data: [] }; // sold: rỗng
@@ -455,6 +459,7 @@ test("bên thu · S08 danh mục", async () => {
     } as never);
     const cacKind = (items as Array<{ kind?: string; meta?: Record<string, unknown> }>).map((it) => `${it.kind}:${it.meta?.state}`).sort();
     assert.ok(cacKind.includes("project_catalog:catalog"), `thiếu item danh mục (${cacKind.join(", ")})`);
+    assert.ok(cacKind.includes("inventory_unit:detail"), `thiếu bản ghi chi tiết dự án (${cacKind.join(", ")})`);
     const dongHang = (items as never) as Array<{ kind?: string; meta: Record<string, unknown>; payload: Record<string, unknown> }>;
     const canNotSold = dongHang.filter((it) => it.kind === "inventory_unit" && it.meta?.state === "notSold");
     assert.ok(canNotSold.length >= 1, "dòng hàng notSold phải được ghi kèm meta.state — mất trường state thì ca đỏ");
@@ -466,12 +471,11 @@ test("bên thu · S08 danh mục", async () => {
     });
     assert.equal(kq.trangThai, "dat", kq.stdout);
     for (const it of docItems as Array<{ kind?: string; meta: Record<string, unknown>; payload: Record<string, unknown> }>) {
-      const mauSo = it.kind === "project_catalog" ? mauMuc : mauCan;
-      if (it.meta?.state === "detail") continue; // chi tiết không qua nguồn giả của ca (BỎ QUA có tên trong XONG)
+      const mauSo = it.kind === "project_catalog" ? mauMuc : it.meta?.state === "detail" ? mauChiTiet : mauCan;
       soKhoa(it.meta, mauSo.meta, `meta s08 ${it.kind}:${it.meta?.state}`);
       soKhoa(it.payload, mauSo.payload, `payload tầng một s08 ${it.kind}:${it.meta?.state}`);
-      // ô tự tính: mã sản phẩm của danh mục là chuỗi `project-<id>` — so với vàng mẫu, đổi cách tính phải đỏ kèm tên trường
-      if (it.kind === "project_catalog") {
+      // ô tự tính: mã sản phẩm của danh mục và của chi tiết dự án là chuỗi `project-<id>` — so với vàng mẫu, đổi cách tính phải đỏ kèm tên trường
+      if (it.kind === "project_catalog" || it.meta?.state === "detail") {
         const vangPc = (mau.vangThu["S08 danh mục"] ?? {})["project_catalog.meta.productCode"];
         assert.ok(vangPc !== undefined, "mẫu s08@4 thiếu ô vàng project_catalog.meta.productCode");
         assert.equal(String(it.meta?.productCode), vangPc, `ô vàng productCode lệch: bản thu ${it.meta?.productCode} · mẫu ${vangPc}`);

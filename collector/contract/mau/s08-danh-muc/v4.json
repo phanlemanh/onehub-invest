@@ -288,6 +288,118 @@
       "state": "catalog",
       "productCode": "project-900163"
      }
+    },
+    {
+     "source": "s08-danh-muc",
+     "sourceId": "mau-35",
+     "kind": "inventory_unit",
+     "fetchedAt": "2001-01-05T00:00:05.000Z",
+     "payload": {
+      "project_info": {
+       "project_type": "mau-36",
+       "project_id": 900038,
+       "project_name": "mau-38",
+       "project_code": "mau-39",
+       "project_slug": "mau-40",
+       "investor": null,
+       "ownership_type": null,
+       "total_area": "mau-41",
+       "construction_density": null,
+       "development_scale": null,
+       "build_date": null,
+       "progress": null,
+       "location": "mau-42",
+       "iframe_location": "mau-43",
+       "coordinates": {
+        "latitude": 900045,
+        "longitude": 900046
+       },
+       "project_overview": null,
+       "iframe_overview": null,
+       "project_detail": null,
+       "iframe_detail": null,
+       "image_360": "https://example.invalid/mau-46",
+       "short_description": null,
+       "iframe_image_coordinate_link": null,
+       "sale_policy_images": [
+        "https://example.invalid/mau-47"
+       ],
+       "view_layout_type": "mau-48",
+       "state": "mau-49",
+       "is_user_linked": false,
+       "favorite_count": 900051,
+       "view_count": 900052,
+       "has_3d": false,
+       "apartment_count": 0
+      },
+      "link_general": [
+       {
+        "link_utility_name": "mau-52",
+        "link_utility_url": "https://example.invalid/mau-53"
+       },
+       {
+        "link_utility_name": "mau-54",
+        "link_utility_url": "https://example.invalid/mau-55"
+       }
+      ],
+      "link_utility": [],
+      "image_data": [
+       {
+        "image_coordinate_code": "mau-56",
+        "image_coordinate_name": "mau-57",
+        "image_data": [
+         {
+          "image_url": "https://example.invalid/mau-58",
+          "image_name": "mau-59"
+         }
+        ]
+       },
+       {
+        "image_coordinate_code": "mau-60",
+        "image_coordinate_name": "mau-61",
+        "image_data": [
+         {
+          "image_url": "https://example.invalid/mau-62",
+          "image_name": "mau-63"
+         }
+        ]
+       }
+      ],
+      "img_360_data": [],
+      "subdivisions": [
+       {
+        "id": 900065,
+        "code": "mau-65",
+        "slug": "mau-66",
+        "name": "mau-67",
+        "apartment_count": 0,
+        "avatar": {
+         "name": "mau-68",
+         "url": "https://example.invalid/mau-69"
+        }
+       },
+       {
+        "id": 900071,
+        "code": "mau-71",
+        "slug": "mau-72",
+        "name": "mau-73",
+        "apartment_count": 0,
+        "avatar": {
+         "name": "mau-74",
+         "url": "https://example.invalid/mau-75"
+        }
+       }
+      ],
+      "buildings": []
+     },
+     "meta": {
+      "city": "mau-76",
+      "source": "S08",
+      "projectId": "900111",
+      "projectType": "mau-78",
+      "state": "detail",
+      "productCode": "mau-79"
+     }
     }
    ]
   }

@@ -115,7 +115,8 @@ export function chayJob(cfg, job, repo, { boCaiDat = false, them = "" } = {}) {
     })
     .join("\n");
   const script = `set -u\ngit config --global --add safe.directory '*'\n${cfg.svc ? `node -e '${BO_CHUYEN}' &\nsleep 1\n` : ""}${them}\n${buoc}\necho "::xong"`;
-  const envArgs = ["-e", "CI=true", "-e", "GITHUB_ACTIONS=true", ...Object.entries(cfg.env).flatMap(([k, v]) => ["-e", `${k}=${v}`])];
+  // GITHUB_BASE_REF: chạy lại như một PR vào main, để bước luật chỉ thêm biết gốc.
+  const envArgs = ["-e", "CI=true", "-e", "GITHUB_ACTIONS=true", "-e", "GITHUB_BASE_REF=main", ...Object.entries(cfg.env).flatMap(([k, v]) => ["-e", `${k}=${v}`])];
   const r = sh("docker", lenhDocker({ netArgs, envArgs, repo, node: cfg.node, script, nguoi: nguoiChay() }));
   if (cfg.svc) sh("docker", ["rm", "-f", pgName]);
   const log = `${r.stdout}\n${r.stderr}`;

@@ -28,9 +28,13 @@ function trai(M, khoa, v) {
       for (const t of new Set([...k[nhom], ...Object.keys(kieu)])) ra.set(`${khoa}@${v}/${ten}/${nhom}.${t}`, `${k[nhom].includes(t) ? "bắt buộc" : "tuỳ chọn"}, ${kieu[t] ?? "khác null"}`);
     }
   }
-  const { kinds, schemaVersions, metaBatBuoc, metaTheoVersion, payloadBatBuoc, payloadBatBuocTheoVersion, khuonTheoLoai, nhanhTheoMeta, ...con } = khai;
-  void [kinds, schemaVersions, metaBatBuoc, metaTheoVersion, payloadBatBuoc, payloadBatBuocTheoVersion, khuonTheoLoai, nhanhTheoMeta];
-  for (const [t, g] of Object.entries(con)) ra.set(`${khoa}@${v}/*/${t}`, JSON.stringify(g));
+  const { kinds, schemaVersions, metaBatBuoc, metaTheoVersion, payloadBatBuoc, payloadBatBuocTheoVersion, khuonTheoLoai, nhanhTheoMeta, city, cityTheoVersion, metaTuyChonVersion, ...con } = khai;
+  void [schemaVersions, metaBatBuoc, metaTheoVersion, payloadBatBuoc, payloadBatBuocTheoVersion, khuonTheoLoai];
+  // Khai đánh số phiên bản chỉ tính cho đúng phiên bản ấy, như lệnh luật.
+  const theoSo = (g) => g && typeof g === "object" && !Array.isArray(g) && Object.keys(g).length > 0 && Object.keys(g).every((k) => /^\d+$/.test(k));
+  const rieng = { ...Object.fromEntries(Object.entries(con).map(([t, g]) => [t, theoSo(g) ? g[v] : g])), city: cityTheoVersion?.[v] ?? city, kinds: Array.isArray(kinds) ? undefined : kinds,
+    metaTuyChonVersion: metaTuyChonVersion?.includes(v) || undefined, ...Object.fromEntries(Object.entries(nhanhTheoMeta ?? {}).map(([k, x]) => [`nhanhTheoMeta.${k}`, x.truong])) };
+  for (const [t, g] of Object.entries(rieng)) if (g !== undefined) ra.set(`${khoa}@${v}/*/${t}`, JSON.stringify(g));
   return ra;
 }
 const cap = (M) => Object.entries(M.HOP_DONG.nguon).flatMap(([k, x]) => x.schemaVersions.map((v) => [k, v]));
@@ -39,12 +43,13 @@ if (capCu.length !== 21) thoat(2, `bảng ở ${TRUOC} có ${capCu.length} cặp
 const them = cap(moi).filter((c) => !tenCu.has(String(c)));
 if (them.length) console.log(`cặp thêm sau vòng, không tính: ${them.map((c) => c.join("@")).join(", ")}`);
 const khac = [];
+const chuoi = (x) => JSON.stringify(x, (_, y) => (y instanceof RegExp ? String(y) : y));
 for (const [k, v] of capCu) {
   if (!moi.HOP_DONG.nguon[k]?.schemaVersions.includes(v)) { loi.push(`${k}@${v}: bảng của nhánh bỏ mất cặp này`); continue; }
   const a = trai(cu, k, v), b = trai(moi, k, v);
   for (const t of new Set([...a.keys(), ...b.keys()])) if (a.get(t) !== b.get(t)) khac.push({ khoa: t, cu: a.get(t) ?? "vắng", moi: b.get(t) ?? "vắng" });
 }
-for (const n of ["manifest", "item", "seller"]) if (JSON.stringify(cu.HOP_DONG[n]) !== JSON.stringify(moi.HOP_DONG[n])) khac.push({ khoa: `*/*/${n}`, cu: "khuôn chung", moi: "khuôn chung khác" });
+for (const n of ["manifest", "item", "seller"]) if (chuoi(cu.HOP_DONG[n]) !== chuoi(moi.HOP_DONG[n])) khac.push({ khoa: `*/*/${n}`, cu: "khuôn chung", moi: "khuôn chung khác" });
 
 let dong = [];
 try { dong = JSON.parse(readFileSync(join(GOC, "collector/contract/luat/sua-khai-sai.json"), "utf8")); } catch (e) { loi.push(`không đọc được sua-khai-sai.json: ${e.code ?? e.message}`); }
@@ -55,7 +60,7 @@ for (const d of khac) {
   console.log(`  ${d.khoa}: ${d.cu} → ${d.moi}${x ? "" : "  (không có dòng)"}`);
   if (!x) loi.push(`${d.khoa}: bảng đổi mà không có dòng sửa khai sai`);
   else for (const t of ["cu", "moi", "lyDo", "bangChung", "ngay"]) if (x[t] === undefined || x[t] === "") loi.push(`${d.khoa}: dòng thiếu «${t}»`);
-  if (!/^S03@\d+\/post\/payload\.(senderId|senderName|conversationId)$|^s09-danh-ba@16\/quy-can\/|^s09-danh-ba@1[56]\/\*\/payloadNullQuaLoi$/.test(d.khoa)) loi.push(`${d.khoa}: ngoài phạm vi sửa của vòng`);
+  if (!/^S03@\d+\/post\/payload\.(senderId|senderName|conversationId)$|^s09-danh-ba@16\/quy-can\/|^s09-danh-ba@16\/\*\/payloadNullQuaLoi$/.test(d.khoa)) loi.push(`${d.khoa}: ngoài phạm vi sửa của vòng`);
 }
 // Lệnh kiểm chỉ xét kiểu của trường bắt buộc (nếp của BT3), nên bảng là chỗ duy nhất giữ kiểu của trường thôi bắt buộc.
 for (const d of khac) if (/, any$/.test(d.moi) && !/, any$/.test(d.cu)) loi.push(`${d.khoa}: bảng bỏ mất kiểu (${d.cu} → ${d.moi})`);

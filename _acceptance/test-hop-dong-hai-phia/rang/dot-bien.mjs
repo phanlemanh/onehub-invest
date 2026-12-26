@@ -41,6 +41,7 @@ export const SAI_TRUONG = [
   ["S06@1", "giá nhân 1.000", "@S06", [["a.price ?? null, a.price_string", "(a.price ?? 0) * 1000, a.price_string"]]],
   ["s08-danh-muc@4", "giá đọc từ giá trả sớm", "import-s08-row.mjs", [["apartment_price: s08Num(p.apartment_price)", "apartment_price: s08Num(p.early_payment_price)"]]],
   ["s08-danh-muc@4", "giá nhân 1.000", "import-s08-row.mjs", [["apartment_price: s08Num(p.apartment_price)", "apartment_price: s08Num(p.apartment_price) * 1000"]]],
+  ["s08-danh-muc@4", "bỏ đọc chi tiết dự án", `${LIB}s08-du-an.mjs`, [["if (!det.has(k)) det.set(k, it);", "void det;"]]],
   ["s09-danh-ba@16", "meta đọc từ payload", "import-s09-danh-ba.mjs", [["        it.meta ?? {},", "        payload ?? {},"]]],
   ["s09-danh-ba@15", "hoán loại và mã", "import-s09-danh-ba.mjs", [["        kind,\n        sourceId,", "        sourceId,\n        kind,"]]],
   ["s10-bang-hang@4", "mã căn đọc từ phân khu", `${LIB}s10-bang-hang.mjs`, [["unit_number: rongThanhNull(o[k.ma])", "unit_number: rongThanhNull(o[k.phanKhu])"]]],
