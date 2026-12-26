@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e65d4daab439ff4d13ab13c50f6637c7b526fd4a
+verified_commit: 81cd057c9d3da54e2b28721c098504d5a551b7aa
 human_signoff: Mạnh 2026-12-23
 ---
 
@@ -262,3 +262,7 @@ Round 1: không eval nào đỏ; lệnh suite pipeline_b đỏ ở VL-AC-5 (giá
 Round 2: trạng thái sổ dự án đọc từ hằng sinh của sổ từ vựng (commit 6e7858ffa); mọi eval và lệnh suite chạy ở vòng này đều xanh. Sau đó Mạnh trả lại ở Cổng Bằng chứng, thêm bốn chỗ vào phạm vi (thành vế của AC-7, AC-9, AC-10).
 
 Round 3: sửa bốn chỗ ấy (commit ac3bd5bba); mọi eval và lệnh suite chạy ở vòng này đều xanh. Chờ người chốt E14.
+
+### Re-pin lần 1 — 2026-12-25, do lấy DA83 trả ra phân khu thay cụm và main có PB42, PB43, PB44
+run_id: repin-20261225T051553Z-30712
+sha: 81cd057c9d3da54e2b28721c098504d5a551b7aa · suites: 9 lệnh exit 0 · evals: 15/15 eval máy đạt kỳ vọng · ngoài làn máy: E14 · diff chạm vật đo ngoài làn máy: E14 — chưa chứng lại, đi vòng S4 delta · giữ theo phần đổi từ e65d4da (paths không giao phần đổi, không chạy lại): E6←minted-data-api-du-an-cho-inventory-E6-r1, E7←r3-l1-1-20261223022313, E13←minted-data-api-du-an-cho-inventory-E13-r3, E15←r3-l6-1-20261223022313 · chạy lại theo phần đổi: E1 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E2 (vùng bị chạm: data-api/src/contract/project.ts), E3 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E4 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E5 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E8 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E9 (vùng bị chạm: data-api/src/contract/project.ts), E10 (vùng bị chạm: pipeline/lam-tuoi-so-du-an.mjs), E11 (vùng bị chạm: data-api/test/projects.test.ts), E12 (vùng bị chạm: data-api/README.md), E16 (lệnh trùng một suite chung — suite luôn chạy)

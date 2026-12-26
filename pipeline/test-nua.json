@@ -163,6 +163,8 @@
     "tests/hop-dong-thu-loi.test.mjs",
     "tests/hop-dong-thu-nap.test.mjs",
     "tests/import-s01-lich.test.mjs",
+    "tests/muc-ghi-thuoc-tinh.test.mjs",
+    "tests/thuoc-tinh-can-tung-ma.test.mjs",
     "scripts/ghep-tin-truc-can.test.mjs",
     "scripts/ghep-tin-truc-can-cham.test.mjs",
     "scripts/do-yeu-cau-lot-tin.test.mjs",
