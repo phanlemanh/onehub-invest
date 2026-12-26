@@ -1,0 +1,110 @@
+schema_version: 1
+feature_slug: chuan-dau-ra-moi-dem
+# Lệnh riêng của hồ sơ ở rang/ (luật LENH-HO-SO). E1–E9: DB dùng một lần bằng db/db-thu.sh --chay-trong, kho bản thu tạm; E11: DB chép của riêng lượt;
+# các phép ấy khai chay_rieng nên chấm ở khe M5. E10 không chạm DB. E12 buộc Mac mini, dưới khoá s4: kho bản thu và sổ thật chỉ có ở đó, chỉ đọc.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E1
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    expected: "exit 0, dòng cuối «E1 đạt». Sổ thử có 7 nguồn đang thu, 4 tạm dừng, 1 nháp, 1 đã xong; bước đo chạy với giờ mốc cố định. Đếm bằng câu SQL riêng: 7 dòng, mỗi mã đang thu đúng một; `day` bằng ngày giờ VN của giờ mốc; chạy lệnh BT21 --json cùng giờ mốc rồi so 7 × 4 = 28 kết luận, in «28 ô, lệch 0». Hai thế giới: mọi ô đạt, và một nguồn lệch ở mỗi ô. Chiều đỏ: bản sao bỏ sót nguồn cuối phải đỏ và gọi tên mã thiếu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E2
+    criterion: AC-2
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E2
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**", "scripts/lib/freshness.mjs"]
+    expected: "exit 0, dòng cuối «E2 đạt». Bảng viết trước các phần đo của từng nguồn (thước đủ, kênh nhịp, thành phố tươi, bản lệch khuôn) so từng số đo, mức, chiều, đơn vị với số tự tính từ dữ liệu giả; đủ bốn kết luận ở mỗi trong bốn ô (16 ô bảng). Không đo được: `value` là null; chưa có mức: `limit` là null; 0 thật vẫn là 0. Gộp kết luận các phần bằng kết luận của ô ở mọi ô. Trần theo ngày mang số của ngày trọn gần nhất. Trên cùng dữ liệu, bản lệnh ở commit 1f98ef2bb và bản mới in chữ trùng từng byte, cùng mã thoát, JSON bỏ `measures` trùng nhau. Chiều đỏ: bản sao ghi 0 thay null phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E3
+    criterion: AC-3
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E3
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    expected: "exit 0, dòng cuối «E3 đạt». Đo hai lần trong ngày bằng --ghi-lai với số đo đổi giữa hai lần: vẫn 7 dòng, mang số lần hai; băm của mọi dòng ngày hôm qua và của ba kiểm khác không đổi. Hai tiến trình ghi cùng lúc, lặp 10 lần: luôn 7 dòng. Giờ mốc 16:59Z và 17:01Z ra hai ngày giờ VN khác nhau. Chết giữa lúc chèn: dòng cũ của ngày còn nguyên. Chiều đỏ: bản sao tính ngày theo UTC và bản sao bỏ điều kiện tên kiểm khi xoá đều phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E4
+    criterion: AC-4
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E4
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**", "pipeline/do-lam-giau.mjs", "scripts/bao-cao-ngay.mjs", "scripts/lib/bao-cao-ngay.mjs"]
+    expected: "exit 0, dòng cuối «E4 đạt». Ba nguồn cấy lần lượt lệch, chưa khai chuẩn, không đo được: ba dòng `fail`, bốn dòng `pass`, bước thoát 0, nhật ký 0 dòng JOB WARN. Báo cáo buổi sáng chạy trên cùng DB lúc 07:00 hôm sau: số dòng kiểm đỏ tăng đúng ba, gọi tên `scorecard:chuan-dau-ra` kèm ba mã. Chiều đỏ: bản sao coi «không đo được» là đạt phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E5
+    criterion: AC-5
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E5
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**", "pipeline/do-lam-giau.mjs"]
+    expected: "exit 0, dòng cuối «E5 đạt». Tám kết cục giả của lệnh BT21: thoát 2, thoát 7, bị giết, quá giờ (trần rút còn 2 giây trong ca thử), JSON cụt, JSON thiếu một ô, thiếu một nguồn đang thu, sổ nguồn không đọc được. Mỗi ca: 0 dòng mới, dòng có sẵn của hôm nay giữ nguyên byte. Chạy chuỗi mỗi 15 phút giả lập từ giờ mốc tới nửa đêm: đúng 3 lần gọi lệnh, hai lần liền cách ít nhất 60 phút, đúng 1 dòng JOB WARN; ngày sau đếm lại từ đầu. Hỏng lần một, xong lần hai: có đủ dòng. Tệp đếm lần thử vắng hay hỏng: vẫn đo. Chiều đỏ: bản sao coi thoát 2 như thoát 1 phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E6
+    criterion: AC-6
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E6
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**", "pipeline/do-lam-giau.mjs"]
+    expected: "exit 0, dòng cuối «E6 đạt». Chạy đúng `node pipeline/do-lam-giau.mjs --write` với đồng hồ giả: một phút trước giờ mốc 0 lần gọi lệnh BT21; đúng giờ mốc 1 lần; 15 phút sau 0 lần. Không có --write: 0 lần gọi, 0 dòng. Đếm lần gọi bằng lệnh giả ghi sổ, không suy từ nhật ký. Chiều đỏ: bản sao bỏ bước hỏi «hôm nay đã có dòng» phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E7
+    criterion: AC-7
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E7
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    expected: "exit 0, dòng cuối «E7 đạt». Bảng viết trước tám chuỗi ngày: 7 ngày đạt · 6 ngày đạt · 7 ngày đạt mà hôm nay chưa đo · thiếu dòng ở giữa · lệch hôm qua · ô chưa khai chuẩn · ô không đo được · không có dòng nào. So số ngày liền, ngày đứt, lý do của từng nguồn và dòng cuối. Xoá dòng của một ngày trong chuỗi 7 (trên DB thử): lệnh báo đứt đúng ngày ấy và dòng cuối giảm một. DB chết: thoát 2, không in số 0. Lệnh chạy trong phiên chỉ đọc. Chiều đỏ: bản sao bỏ qua ngày thiếu dòng phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E8
+    criterion: AC-8
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E8
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    expected: "exit 0, dòng cuối «E8 đạt». Tạm dừng một nguồn sau ba ngày có dòng: ngày thứ tư không có dòng của nó, sáu nguồn kia vẫn đếm 4; mẫu số giảm từ 7 xuống 6. Bật lại sau hai ngày: đếm từ 1. Nguồn nháp, đã xong, ngừng hẳn: 0 dòng. Không nguồn nào đang thu: 0 dòng và một dòng JOB WARN. Chiều đỏ: bản sao lấy mẫu số từ dòng đã ghi thay vì sổ nguồn phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E9
+    criterion: AC-9
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E9
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**", "pipeline/do-lam-giau.mjs", "pipeline/lib/mask-source-names.mjs", "pipeline/lib/source-name-entries.mjs"]
+    expected: "exit 0, dòng cuối «E9 đạt». Tên thật giả và source_ids giả cấy vào sổ, lý do lệch khuôn và chữ lỗi của lệnh; soát mọi dòng ghi, nhật ký của bước, đầu ra --thu và lệnh đếm: 0 trúng. Bước tự soát lần nữa trước khi ghi: lệnh giả trả JSON còn tên thật thì 0 dòng được ghi và dòng JOB WARN không nhắc lại tên ấy. Chiều đỏ: bản sao bỏ bước soát phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E10
+    paths: ["app/src/lib/dq-labels.ts", "app/tests/dq-chuan-dau-ra-label.test.tsx", "CONTEXT.md", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    expected: "exit 0, dòng cuối «E10 đạt». Dựng bảng «Kiểm chất lượng» từ dòng mẫu của bảy nguồn: tên kiểm «Chuẩn đầu ra của nguồn»; nhãn «Nguồn S01» tới «Nguồn S10»; mã sai khuôn vẫn «chưa diễn giải». Chi tiết: nguồn đạt nói đạt cả bốn chuẩn; nguồn lệch nêu tên ô, số đo và mức kiểu Việt; ô không đo được nói «không đo được», không nói 0; JSON hỏng thì «chưa diễn giải», trang không vỡ. Không chữ JSON, mã thước hay khoá tiếng Anh nào hiện ra. Chiều đỏ: bản nhãn ở commit 1f98ef2bb phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E11
+    criterion: AC-6
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E11
+    paths: ["pipeline/do-lam-giau.mjs", "pipeline/lib/do-lam-giau.mjs", "pipeline/lib/nguon-kho.mjs", "pipeline/scripts/do-lam-giau.test.mjs", "pipeline/scripts/nguon-kho.test.mjs", "scripts/chuan-dau-ra/**", "_acceptance/chuan-dau-ra-moi-dem/rang/**"]
+    expected: "exit 0, dòng cuối «E11 đạt». Trên DB chép của riêng lượt: chạy do-lam-giau.mjs --write bản ở commit 1f98ef2bb và bản mới từ cùng một điểm xuất phát, cùng đồng hồ. Dòng `do3-*` và `kho-luot-thu` trùng nhau bỏ cột id và giờ ghi, mã thoát như nhau; làm lại khi bước mới bị cấy hỏng và khi DO3 bị cấy hỏng: mã thoát vẫn như bản cũ. Hai tệp test sẵn có của DO3 và NK2 xanh, 0 ca bỏ qua thêm. scripts/cloud-sync.sh, db/migrations, pipeline/sync-cloud.mjs không đổi byte nào so với main."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E12
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh E12
+    paths: ["scripts/chuan-dau-ra/**", "pipeline/sql/470_*", "scripts/chuan-dau-ra-moi-dem.test.mjs", "_acceptance/chuan-dau-ra-moi-dem/rang/**", "pipeline/do-lam-giau.mjs"]
+    expected: "exit 0, dòng cuối «E12 đạt». Trên máy thu, dưới khoá s4: `moi-dem.mjs --thu` và lệnh BT21 --json cùng giờ mốc; số nguồn đang thu đếm riêng từ sổ (26/12: 7) bằng số dòng in ra; 28 ô lệch 0; mỗi số trong câu chữ của ô khớp phần đo tương ứng sau làm tròn; thời gian ≤ 120 giây; phiên DB chỉ đọc, số dòng `scorecard:chuan-dau-ra` trước và sau bằng nhau; kho bản thu không đổi số tệp và giờ sửa; 0 tên nguồn thật trong đầu ra."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

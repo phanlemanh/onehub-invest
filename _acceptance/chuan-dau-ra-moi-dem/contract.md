@@ -1,0 +1,87 @@
+---
+schema_version: 1
+feature: Mỗi ngày máy tự chạy lệnh chuẩn đầu ra một lần và lưu số đo, mức, kết luận của từng nguồn đang thu; một lệnh đếm số ngày liền đạt chuẩn
+slug: chuan-dau-ra-moi-dem
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli, ops]
+status: draft
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-26-chuan-dau-ra-moi-dem-design.md
+---
+
+# Acceptance Contract: chuan-dau-ra-moi-dem
+
+## Context
+
+Thước của mốc MSD1 là số nguồn đạt đủ bốn chuẩn 7 ngày liền. Lệnh BT21 in được bốn ô lúc gõ nhưng không lưu, nên hôm nay chưa đếm được
+ngày liền nào. Biểu đồ số thu theo ngày trên Ops (BT34) cũng chưa có số để vẽ.
+
+Vòng này để máy tự đo mỗi ngày một lần, lưu mỗi nguồn đang thu một dòng có cả số đo và mức, và thêm một lệnh đếm ngày liền.
+
+Hàng nền, miễn số trên màn. Số đổi: số ngày có dòng chuẩn đầu ra từ 0 lên mỗi ngày; số nguồn đếm được ngày liền từ 0 lên 7 trên 7.
+
+Source input: hàng C2 của `docs/plan/lo-trinh.json`; lời Mạnh 26/12/2026 07:53 «Mở C2 và soạn phạm vi NB2»; lời giao của giám sát cùng ngày.
+
+## Criteria
+
+- AC-1: Given sổ nguồn có nguồn đang thu, When bước đo của ngày chạy, Then `dq_check_results` có đúng một dòng `scorecard:chuan-dau-ra` cho
+  mỗi nguồn đang thu, mang ngày giờ VN và giờ mốc; kết luận bốn ô của từng dòng trùng lệnh BT21 chạy với cùng giờ mốc.
+- AC-2: Given một dòng đã ghi, When đọc `detail`, Then mỗi ô có từng phần đo với số đo, mức, chiều so, đơn vị và kết luận riêng ở dạng số;
+  không đo được thì số đo là `null`, chưa có mức thì mức là `null`, không bao giờ là 0; gộp kết luận các phần ra đúng kết luận của ô; trần theo ngày
+  mang thêm số của ngày trọn gần nhất. Đầu ra chữ, kết luận và mã thoát của lệnh BT21 không đổi.
+- AC-3: Given hôm nay đã có dòng, When đo lại hay hai lượt chạy cùng lúc, Then vẫn đúng một dòng mỗi nguồn cho hôm nay; dòng của ngày khác
+  và của mọi kiểm khác không đổi byte nào; ngày tính theo giờ VN.
+- AC-4: Given một nguồn có ô lệch, chưa khai chuẩn hay không đo được, When bước đo chạy, Then dòng của nguồn ấy ghi `fail`, bước vẫn xong,
+  không có dòng `JOB WARN`, và báo cáo buổi sáng đếm nguồn ấy vào số dòng kiểm đỏ; nguồn đạt cả bốn ô ghi `pass`.
+- AC-5: Given lệnh BT21 thoát 2, bị giết, quá 120 giây, trả JSON hỏng hay thiếu ô, thiếu nguồn, When bước đo chạy, Then không dòng nào được ghi hay
+  xoá; bước thử lại sau ít nhất một giờ, tối đa ba lần một ngày; cả ngày chỉ có đúng một dòng `JOB WARN [chuan-dau-ra]`.
+- AC-6: Given chuỗi đo chạy mỗi 15 phút, When trước giờ mốc hay hôm nay đã có dòng, Then bước bỏ qua, không gọi lệnh BT21; từ giờ mốc thì lượt
+  đầu tiên đo. Các bước đo cũ giữ nguyên dòng ghi và mã thoát, kể cả khi bước mới hỏng.
+- AC-7: Given các dòng đã lưu, When chạy lệnh đếm, Then mỗi nguồn đang thu một dòng: số ngày liền đạt cả bốn ô, ngày đứt gần nhất và lý do;
+  ngày thiếu dòng hay có ô khác «đạt» là đứt; dòng cuối in số nguồn đạt từ 7 ngày liền trên số nguồn đang thu.
+- AC-8: Given một nguồn tạm dừng, nháp hay đã xong, When bước đo và lệnh đếm chạy, Then nguồn ấy không có dòng mới, không vào mẫu số, không
+  làm đứt chuỗi của nguồn khác; bật lại thì đếm từ ngày có dòng.
+- AC-9: Given dòng mới, When đọc dòng ghi, nhật ký, lệnh đếm và bảng «Kiểm chất lượng» ở `/ops/quality`, Then chỉ thấy mã S0x, không tên nguồn
+  thật; bảng hiện tên kiểm «Chuẩn đầu ra của nguồn», nhãn nguồn đúng cho cả S10, và một câu tiếng Việt nêu ô nào không đạt kèm số đo và mức.
+- AC-10: Given máy thu thật, When chạy thử không ghi, Then bảy nguồn đang thu có đủ bốn ô trùng lệnh BT21 cùng giờ mốc, xong trong 120 giây,
+  và DB, kho bản thu không đổi.
+
+## Coverage
+
+Quét bằng morphological-scan, preset ma trận kiểm (design doc mục «Không gian đã quét»). Số đếm từ sổ nguồn máy thu 26/12.
+
+- Trục trạng thái nguồn, 17 dòng: đang thu 7 (S01, S02, S03, S06, S08, S09, S10) · tạm dừng 4 · nháp 5 · đã xong 1 · ngừng hẳn 0 → AC-1, AC-8.
+- Trục kết luận ô: đạt · lệch · chưa khai chuẩn · không đo được, ở cả bốn ô. Trên máy thu sáng 26/12: 26 ô đạt, 2 lệch, hai loại kia 0 nên
+  dựng bằng dữ liệu giả → AC-2, AC-4, AC-7.
+- Trục kết cục lệnh BT21: 0 · 1 · 2 · bị giết · quá giờ · JSON hỏng · thiếu ô · thiếu nguồn → AC-4, AC-5.
+- Trục lượt trong ngày: trước giờ mốc · lần đầu · đã có dòng · thử lại · hết ba lần · đo lại bằng tay · hai lượt cùng lúc · qua nửa đêm → AC-3, AC-5, AC-6.
+- Trục người đọc phía sau: bảng Kiểm chất lượng · báo cáo buổi sáng · gửi cloud · BT34 → AC-2, AC-4, AC-9. Đường gửi cloud không sửa tệp nào;
+  7 dòng mỗi ngày.
+- Chân ngành: đo SLO theo cửa sổ ngày [NGÀNH: Google SRE].
+
+## Đường đo
+
+- Thước: ba ngày liền mỗi nguồn đang thu có đúng một dòng mỗi ngày · số từ: đếm dòng theo ngày trên DB máy thu, ba ngày sau khi gộp · bảo
+  đảm bởi: AC-1, AC-3, AC-6.
+- Thước: bốn ô trùng lệnh BT21 cùng giờ mốc · số từ: chạy lại lệnh BT21 với giờ mốc của dòng ngay sau lượt đo · bảo đảm bởi: AC-1, AC-10.
+- Thước: bỏ dòng một ngày thì lệnh đếm báo đứt ở ngày ấy · số từ: DB của riêng lượt, không xoá trên máy thu · bảo đảm bởi: AC-7.
+
+## Out of scope
+
+- Biểu đồ theo ngày trên Ops: hàng BT34, đọc dòng của vòng này.
+- Số của những ngày trước ngày đầu tiên bước này chạy.
+- Sửa S02 và S09 cho đạt chuẩn: S09 chờ BT4, S02 chờ quay hết vòng thị trường.
+- Các chỉ số còn lại của câu C2 cũ (phủ từng thị trường, tỉ lệ trường, hiệu suất): hàng C2b, mở khi vòng này chạy đủ bảy ngày.
+- Đổi mức chuẩn trong `muc-chuan.json`.
+- Sửa `scripts/cloud-sync.sh`, đường gửi cloud, lịch launchd, migration.
+
+## Notes
+
+- Tên việc nói «mỗi đêm», giờ khuyên là 10:00 sáng (Hỏi-1). Lượt đo làm chuỗi đồng bộ của đúng lượt ấy dài thêm tối đa 120 giây.
+- Báo cáo buổi sáng sẽ thêm dòng đỏ cho nguồn lệch. Theo số 26/12 là hai dòng, S02 và S09, tới khi hai nguồn ấy đạt.
+- Câu «chạy dưới khoá s4 của đợt» ở đầu lệnh BT21 được sửa: khoá ấy chỉ dành cho người gõ tay trong một đợt, bước hằng ngày không xin.
+- Gộp chính là áp: máy thu kéo main là bước chạy ở giờ mốc kế tiếp. Hồ sơ áp máy thu đủ năm mục viết trước Cổng Bằng chứng. Lùi bằng cách gỡ
+  bước khỏi `do-lam-giau.mjs`; dòng đã ghi để lại, vì xoá dữ liệu cần lời riêng.
+- Vòng này sửa tệp trong `paths` của hồ sơ BT21 đã ký, nên BT21 phải ghim lại trước khi gộp. Phép đo E10 của BT21 cần khoá máy thu.
