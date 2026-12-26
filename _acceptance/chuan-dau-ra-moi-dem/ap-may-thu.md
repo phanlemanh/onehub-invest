@@ -16,7 +16,18 @@ Không gọi `do-lam-giau.mjs --write` chồng lên tác vụ đang chạy.
 
 ## 2. Số chạy thử
 
-SỐ CHẠY THỬ: điền từ E12 (`moi-dem.mjs --thu` trên máy thu, không ghi).
+Chạy `moi-dem.mjs --thu` trên máy thu ngày 26/12, từ 19:03:22 tới 19:04:23 giờ VN, ở commit `556860c8e` (phép đo E12, chỉ đọc, dưới khoá s4). Bảy nguồn
+đang thu cho bảy dòng, 28 ô trùng lệnh chuẩn đầu ra cùng giờ mốc, 28,3 giây, không thêm dòng nào vào bảng:
+
+| Kết luận | Nguồn |
+|---|---|
+| `pass` | S01 · S03 · S06 · S08 · S10 |
+| `fail` | S02 · S09 |
+
+**S02 và S09 hỏng là số thật trên dữ liệu thật**, không phải lỗi của bước đo. Vòng này không sửa hai nguồn cho đạt (hợp đồng, Out of scope): S02 chờ
+quay hết vòng thị trường, S09 chờ BT4. Ngày đầu chạy thật mà hai nguồn vẫn `fail` là đúng dự kiến.
+
+Lượt ấy của E12 CHƯA đạt: 1 mục hỏng, «số có cấu trúc đọc được trong chữ của ô» (sổ quyết định, dòng cùng ngày). Số chính thức lấy từ lượt chấm.
 
 Mỗi ngày thêm đúng một dòng cho mỗi nguồn đang thu. Kết luận từng nguồn đổi theo giờ đo; số nguồn thì không, trừ khi Mạnh hay ZCode đổi trạng thái
 nguồn. Lệch số dòng thì dừng và báo giám sát.
