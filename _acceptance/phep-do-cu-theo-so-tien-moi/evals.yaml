@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 slug: phep-do-cu-theo-so-tien-moi
 evals:
@@ -9,7 +10,7 @@ evals:
     chay_rieng: true
     long_running: 15
     paths: ["pipeline/lib/ops-facts-moc.test.mjs", "pipeline/lib/ai-calls.mjs", "pipeline/push-ops-facts.mjs", "scripts/lib/ops-local.mjs", "pipeline/scripts/ops-facts-fixture.mjs", "pipeline/scripts/capture-ops-facts.mjs", "db/migrations/183_tran_chung_tien_model.sql", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
-    expected: "Chạy pipeline/lib/ops-facts-moc.test.mjs trên DB lượt, đọc từ TAP: ba ca tên viết trước đều ok, 0 not ok, 0 skip. So hai commit cố định gốc và chốt của rang/moc.json, không so cây đang đứng: tệp chỉ thêm dòng áp 183 và chú thích của nó, bảng số mong MONG giống từng chữ. Chiều đỏ cùng DB: bản sao bỏ dòng áp 183 (không thấy dòng để bỏ thì đỏ «không phá được») cho đúng ca hai và ca ba not ok, thông điệp chứa «aiCalls không đo được». Cuối in «ĐẠT AC-1»."
+    expected: "Chạy pipeline/lib/ops-facts-moc.test.mjs trên DB lượt, đọc từ TAP: ba ca tên viết trước đều ok, 0 not ok, 0 skip. So hai commit cố định gốc và chốt của rang/moc.json, không so cây đang đứng: tệp chỉ thêm dòng áp 183, chốt chỉ nhận DB của lượt (AC-5) và chú thích của chúng, bảng số mong MONG giống từng chữ. Chiều đỏ cùng DB: bản sao bỏ dòng áp 183 (không thấy dòng để bỏ thì đỏ «không phá được») cho đúng ca hai và ca ba not ok, thông điệp chứa «aiCalls không đo được». Cuối in «ĐẠT AC-1»."
   - id: E2
     criterion: AC-2
     executor: script
@@ -25,7 +26,7 @@ evals:
     chay_rieng: true
     long_running: 40
     paths: ["_acceptance/so-cuoc-goi-ai/probes/**", "pipeline/push-ops-facts.mjs", "pipeline/lib/ai-calls.mjs", "app/src/lib/ops-facts.ts", "app/src/lib/ai-calls-queries.ts", "db/migrations/183_tran_chung_tien_model.sql", "_acceptance/phep-do-cu-theo-so-tien-moi/rang/**"]
-    expected: "DB nguồn thiếu hay rỗng thì thoát 2 «không đo được». Chạy đúng lệnh E8 của so-cuoc-goi-ai trên DB thử, hai lượt: DB thử vừa chép, và DB thử đã áp 183 sẵn; cả hai thoát 0, đủ các dòng ok và ba dòng đối chứng đỏ sẵn của phép đo (CHU TU DO, LECH KHUON, canh bao so cu), cuối «FACTS OK»; phép đo tự mồi thêm dòng tới khi JSON của trang vượt 65.536 và in độ dài ấy. Chiều đỏ: bản sao _render.mts thoát ngay sau console.log như cũ, đọc qua ống, làm phép đo thoát 1 (JSON cụt) trên cùng DB; bản sao gỡ bảng ai_spend khỏi DB thử thay vì áp 183 thoát 1, khối aiCalls vắng hay lỗi. Cuối in «ĐẠT AC-3»."
+    expected: "DB nguồn thiếu hay rỗng thì thoát 2 «không đo được». Chạy đúng lệnh E8 của so-cuoc-goi-ai trên DB thử, hai lượt: DB thử chưa có 183 (gỡ hai bảng tiền khỏi bản chép), và DB thử đã có 183; cả hai thoát 0, đủ các dòng ok và ba dòng đối chứng đỏ sẵn của phép đo (CHU TU DO, LECH KHUON, canh bao so cu), cuối «FACTS OK»; phép đo tự mồi thêm dòng tới khi JSON của trang vượt 65.536 và in độ dài ấy. Chiều đỏ: bản sao _render.mts thoát ngay sau console.log như cũ, đọc qua ống, làm phép đo thoát 1 (JSON cụt) trên cùng DB; bản sao gỡ bảng ai_spend khỏi DB thử thay vì áp 183 thoát 1, khối aiCalls vắng hay lỗi. Cuối in «ĐẠT AC-3»."
   - id: E4
     criterion: AC-4
     executor: script

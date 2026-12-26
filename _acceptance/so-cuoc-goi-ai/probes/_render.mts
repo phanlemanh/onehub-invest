@@ -15,5 +15,5 @@ import { getAiCalls } from "../../../app/src/lib/ai-calls-queries"
 const mode = process.argv[2] === "cloud" ? "cloud" : "local"
 const data = await getAiCalls({ mode })
 const html = renderToStaticMarkup(createElement(AiCallsView, { data }))
-console.log(JSON.stringify({ state: data.state, nhom: data.nhom, tong: data.tong, html }))
-process.exit(0)
+// Chờ ghi xong rồi mới thoát: qua ống, thoát ngay thì phần sau 64 KB bị cắt.
+process.stdout.write(`${JSON.stringify({ state: data.state, nhom: data.nhom, tong: data.tong, html })}\n`, () => process.exit(0))
