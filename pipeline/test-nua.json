@@ -179,6 +179,7 @@
     "scripts/do-sync-ban-chieu.test.mjs",
     "scripts/doi-gia-reso.test.mjs",
     "scripts/gom-tin-doi-gia.test.mjs",
-    "scripts/lich-su-gia.test.mjs"
+    "scripts/lich-su-gia.test.mjs",
+    "scripts/quyen-thu.test.mjs"
   ]
 }
