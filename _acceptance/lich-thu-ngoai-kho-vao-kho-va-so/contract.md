@@ -97,6 +97,8 @@ S09, trong cùng ngày DB có bản của ngày ấy mà không ai gõ lệnh n�
 
 ## Notes
 
+- Lượt chấm đi khoá M5 thì tắt bước đối chứng trên commit gốc (chạy lại phép đo trên main để biết phép đo nào vốn đã xanh), vì bước ấy dựng DB
+  trên Mac mini. Thay vào đó, chiều đỏ của từng phép đo nằm ngay trong lệnh của nó. Giám sát phán 26/12.
 - Áp: gộp PR, kéo checkout chính, rồi ZV đổi hai tệp (S09, S10) ở `~/.config/onehub/`; S06 không phải đổi. Không migration, không khởi động lại dịch vụ, không cài lại lịch.
 - Hai tệp ở `probes/cu/` là bản chép nguyên văn tệp bọc S09, S10 đang chạy ngày 26/12, để phép so trước sau còn chạy được sau khi ZV đổi chúng.
 - Tệp bọc S10 gọi `pipeline/import-airbnb.mjs`, tên tệp có từ trước của bộ nạp chung; vòng này không đổi tên nó.
