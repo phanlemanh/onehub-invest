@@ -427,9 +427,14 @@ export function chonTinChuaHetHan(row, state) {
 
 // BT4 lần 2 (claudedp-2512-9): hàm dựng bản ghi v5 — tách nguyên khối item của
 // xuLyKetQua, main và test bên thu dùng chung (mỗi neo giữ đúng một chỗ).
-export function dungItemSoNguoiBan(v, kq) {
+// Giám sát 03/12: dòng source lề 10 nằm trong main() — hàm nhận nen từ người
+// gọi, không viết tên nguồn (lưới soát dòng `+ source:` của CI).
+export function dungItemSoNguoiBan(v, kq, nen) {
+  if (!nen || typeof nen.source !== "string" || !nen.source) {
+    throw new Error("dungItemSoNguoiBan: thiếu nen.source — bản ghi không được ghi thiếu nguồn");
+  }
   return {
-    source: "chotot-ads",
+    ...nen,
     sourceId: `ct-${v.list_id}`,
     kind: "ad",
     fetchedAt: new Date().toISOString(),
@@ -789,7 +794,9 @@ export async function main(cong = CONG_THAT) {
       // importer đường seller-only KHÔNG đụng captured_at/payload/cột khác.
       // Lỗi trang (het-han/khong-nut) là `error` theo hợp đồng, không phải hidden_by_source.
       if (kq.phone || kq.status === "het-han" || kq.status === "khong-nut" || kq.status === "trang-khac") {
-        batch.push(dungItemSoNguoiBan(v, kq));
+        batch.push(dungItemSoNguoiBan(v, kq, {
+          source: "chotot-ads",
+        }));
         if (batch.length >= 500) {
           const sid = await ghiSnapshot(batch.splice(0, 500), v.city_code ?? "vn");
           console.log(`flush 500 → ${sid}`);
