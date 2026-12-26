@@ -304,7 +304,7 @@ function kiemTepThat({ root, code, stderr, goi }) {
   assert.equal(goi.length, 2, `PL34-AC-3 số lời gọi doc-gop-s03.ts: ${goi.length}`);
   for (const [cwd] of goi) if (cwd !== path.join(root, "agent")) throw new Error(`PL34-AC-3 doc-gop-s03 không chạy trong agent/: ${cwd}`);
   assert.deepEqual(goi.map((a) => a.slice(1)), ["2026-11-08", "2026-11-07"].map((ngay) =>
-    [`--env-file=${path.join(root, ".env")}`, "--import", "tsx", "scripts/doc-gop-s03.ts", "hang-ngay", "--ngay", ngay, "--tran-ngay-usd", "20"]),
+    [`--env-file=${path.join(root, ".env")}`, "--import", "tsx", "scripts/doc-gop-s03.ts", "hang-ngay", "--ngay", ngay]),
   "PL34-AC-3 đối số hai lời gọi");
 }
 

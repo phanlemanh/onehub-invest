@@ -7,6 +7,7 @@ import { duongDung, keHoach, khoaThieu, napCauHinh } from "./cau-hinh.js";
 import { bangCham, maSha, type BangCham, type KetQuaThe } from "./cham.js";
 import { uocThe } from "./chay.js";
 import { gop, hoiGop, type KetQuaGoi, type TaoAnthropic, type TaoModel } from "./doc.js";
+import { dungVoiTran } from "../../runtime/tran-chung.js";
 import { laLopDung } from "../../runtime/loi-nha-cung-cap.js";
 import { FIELDS, type Field } from "./o.js";
 import { PROMPT_SHA, PROMPT_VERSION } from "./prompt.js";
@@ -115,6 +116,8 @@ export async function lenhCham(argv: string[]): Promise<number> {
     if (m.get("--tom-tat")) writeFileSync(m.get("--tom-tat")!, JSON.stringify(tomTat, null, 1) + "\n");
     return 0;
   } catch (e) {
+    const ma = dungVoiTran(e, "doc-gop-s03", 3);
+    if (ma !== null) return ma;
     console.error(`doc-gop-s03 cham: ${(e as Error).message}`);
     return 1;
   } finally {

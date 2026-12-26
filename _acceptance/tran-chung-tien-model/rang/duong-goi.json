@@ -1,0 +1,16 @@
+{
+  "_ghi_chu": "HT87 E1: mười đường gọi model. Mọi tệp nhập bộ gọi từ runtime/goi-model.ts phải có ở đây; rang/soat-ma.mjs so hai chiều, agent/tests/mot-lop-db.test.ts chạy từng đường.",
+  "cua": "agent/src/runtime/goi-model.ts",
+  "duong": [
+    { "ten": "doc-gop", "tep": "agent/src/enrich/doc-gop-s03/doc.ts" },
+    { "ten": "gom-tuan", "tep": "agent/src/enrich/gom-mu-s03/gom.ts" },
+    { "ten": "cham-bong", "tep": "agent/src/enrich/cham-bong/doc.ts" },
+    { "ten": "doc-toan-bo", "tep": "agent/src/enrich/doc-toan-bo.ts" },
+    { "ten": "nhan-bac", "tep": "agent/src/agents/nhan-bac-s03.ts" },
+    { "ten": "cong-anh", "tep": "agent/src/agents/cong-anh.ts" },
+    { "ten": "doc-anh", "tep": "agent/src/agents/vlm-anh-s03.ts" },
+    { "ten": "vong-agent", "tep": "agent/src/runtime/loop.ts" },
+    { "ten": "cua-bt9", "tep": "agent/src/runtime/cua.ts", "qua": "agent/src/runtime/loop.ts" },
+    { "ten": "thu-ba-model", "tep": "agent/scripts/doc-gop-3-model-s03.ts" }
+  ]
+}

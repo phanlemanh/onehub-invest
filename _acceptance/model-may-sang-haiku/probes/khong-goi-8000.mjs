@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // khong-goi-8000.mjs — MH1 model-may-sang-haiku AC-1: không lời gọi nào tới MTPLX (:8000) khi chạy đủ bộ lệnh có gọi model của làn
 // Claude, và mã sản xuất không còn nhắc MTPLX. Chạy trên DB thử của riêng lượt:
-//   bash db/db-thu.sh oneinvest_suite_mh1 --chay node _acceptance/model-may-sang-haiku/probes/khong-goi-8000.mjs
+//   lệnh E1 của evals.yaml (từ HT87 phải áp migration 183 trước, không thì mọi lời gọi model bị từ chối); --cay-qwen, --cay-chuoi nối vào cuối
 // Dựng Anthropic giả (khuôn Messages API, qua ANTHROPIC_BASE_URL — đường đầu của bảng agent/config/model-agent.json từ 22/11),
 // Gateway giả (đếm yêu cầu theo lệnh) và máy giả ở cổng MTPLX_URL (đếm mọi yêu cầu), gieo hai tin S03 và một cặp ghép căn,
 // chạy năm lệnh: enrich-run --offers, chấm cặp của judge-run (chamMotLuot — CLI judge-run đóng băng V7 nên đo qua hàm nó dùng),

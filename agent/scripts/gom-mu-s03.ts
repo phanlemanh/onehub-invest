@@ -2,10 +2,11 @@
 //   node --env-file=../.env --import tsx scripts/gom-mu-s03.ts [--tuan 2026-W49] [--tran-tuan-usd 1] [--lap-tuan] [--thu] [--cau-hinh <tệp>]
 // Mặc định tuần ISO vừa xong (giờ VN); tuần đã có dòng thì không gọi model (trừ --lap-tuan). --thu in mẫu và ước, không gọi, không
 // ghi. Ghi: ai_calls, dq_check_results ('gt4-gom-mu'), review_queue (thẻ gom:). Thoát: 0 xong · 1 hỏng · 2 cờ sai · 3 trần tuần ·
-// 6 đang có lượt khác.
+// 6 đang có lượt khác · 7 không xét được trần chung.
 import pg from "pg";
 import { napCauHinh } from "../src/enrich/doc-gop-s03/cau-hinh.js";
 import { chayTuan } from "../src/enrich/gom-mu-s03/luot.js";
+import { dungVoiTran } from "../src/runtime/tran-chung.js";
 
 const a = process.argv.slice(2);
 const lay = (k: string) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
@@ -23,6 +24,10 @@ try {
   });
   for (const d of r.dong) (r.ma === 0 ? console.log : console.error)(d);
   process.exitCode = r.ma;
+} catch (e) {
+  const ma = dungVoiTran(e, "gom-mu-s03", 3);
+  if (ma === null) throw e;
+  process.exitCode = ma;
 } finally {
   await c.end();
 }

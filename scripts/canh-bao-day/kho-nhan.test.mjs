@@ -123,7 +123,7 @@ const khoCuaGoi = (argv) => {
 
 // ---- gốc kho tạm ----
 const PHAN_BO_DAY = ["scripts/canh-bao-day.mjs", "scripts/lib/canh-bao", "scripts/lib/tier-a-source-names.mjs", "scripts/canh-bao-day",
-  "pipeline/lib/tier-a-guard.mjs", "pipeline/lib/mask-source-names.mjs", "db/migrations"];
+  "pipeline/lib/tier-a-guard.mjs", "pipeline/lib/mask-source-names.mjs", "pipeline/lib/ai-calls.mjs", "db/migrations"];
 
 /** Gốc tạm chép bộ đẩy của cây này; `sua` = {đường: (văn) => văn} cho chiều đỏ. */
 function gocChep(sua = {}) {
