@@ -37,4 +37,4 @@ Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mi
 | Mục | Khi nào | Kết quả |
 |---|---|---|
 | s08-danh-muc | sau lượt theo lịch 06:30 ngày 27/12 | chưa chạy |
-| collector | sau lượt theo lịch 19:30 ngày 27/12 | chưa chạy |
+| collector | sau lượt theo lịch tối 27/12 (19:30 cộng trễ ngẫu nhiên) | chưa chạy |
