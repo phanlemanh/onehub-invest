@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 9c2266ab1f98f31b604c869c38ffacd79b133542
+verified_commit: 2696ffb3f58f2a076f625d50394082198610c96b
 human_signoff:
 ---
 
@@ -161,3 +161,7 @@ none — mọi eval chạy một lượt, không eval nào có kết quả lẫn
 ## Iterations
 
 Round 1: E1 đến E6 đạt; các lệnh suite đạt; không có lệnh hỏng ngoài eval. Đuôi đầu ra các lệnh suite ghi máy chạy là «M5-2 phu-2» và không cho biết `suite-neu-doi` đã chạy bộ test hay tự bỏ qua. Kết quả máy không kèm giờ chấm từng lệnh, nên `verified_at` chỉ ghi ngày.
+
+### Re-pin lần 1 — 2026-12-26, do lấy main mới, tệp chia nửa bộ test thêm dòng; git tắt bảo trì nền trong làn (XDG_CONFIG_HOME tạm)
+run_id: repin-20261226T143231Z-19808
+sha: 2696ffb3f58f2a076f625d50394082198610c96b · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · giữ theo phần đổi từ 9c2266a (paths không giao phần đổi, không chạy lại): E1←minted-pheu-s03-bo-dong-nhip-do-E1-r1, E2←minted-pheu-s03-bo-dong-nhip-do-E2-r1, E3←minted-pheu-s03-bo-dong-nhip-do-E3-r1, E4←minted-pheu-s03-bo-dong-nhip-do-E4-r1, E5←minted-pheu-s03-bo-dong-nhip-do-E5-r1 · chạy lại theo phần đổi: E6 (vùng bị chạm: pipeline/test-nua.json)
