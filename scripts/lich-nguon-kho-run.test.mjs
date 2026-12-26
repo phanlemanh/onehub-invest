@@ -54,8 +54,13 @@ exit 0`, { mode: 0o755 });
   return { goc, kho, tepEnv, doc };
 }
 
+// pgrep giả «không thấy»: tệp bọc bỏ lượt khi thấy bộ thu cùng nguồn đang chạy, nên một lượt test khác cùng máy không được lọt vào ca này.
+const BIN_GIA = mkdtempSync(join(tmpdir(), "lich-nguon-kho-bin-"));
+writeFileSync(join(BIN_GIA, "pgrep"), "#!/bin/bash\nexit 1\n", { mode: 0o755 });
+test.after(() => rmSync(BIN_GIA, { recursive: true, force: true }));
+
 function chay(wrapper, env) {
-  const r = spawnSync(BASH, [wrapper], { env: { ...process.env, ...env }, encoding: "utf8" });
+  const r = spawnSync(BASH, [wrapper], { env: { ...process.env, PATH: `${BIN_GIA}:${process.env.PATH}`, ...env }, encoding: "utf8" });
   return { thoat: r.status ?? -1, stdout: r.stdout ?? "", stderr: r.stderr ?? "" };
 }
 
@@ -274,5 +279,29 @@ test("quyền chạy: hai tệp bọc lịch trong kho là 100755", () => {
     const tep = fileURLToPath(new URL(`./${t.split("/").pop()}`, import.meta.url));
     const che = (statSync(tep).mode & 0o777).toString(8);
     assert.equal(che, "755", `${t} phải 100755 (hiện ${che})`);
+  }
+});
+
+// ---- Biến DB của bước nạp ----
+// Lịch S09, S10 không đặt DATABASE_URL (plist chỉ có PATH, CONDUCT_WINDOW; tệp env chỉ có biến nguồn). Bộ nạp S09 thiếu biến thì thoát 2, nên
+// tệp bọc phải tự có mặc định như s08-weekly.sh; người gọi đặt sẵn thì giữ.
+test("bước nạp nhận DATABASE_URL: lịch không đặt thì dùng DB máy thu, đặt sẵn thì giữ nguyên", () => {
+  const MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
+  for (const [ten, wrapper] of [["S09", WRAPPER_S09], ["S10", WRAPPER_S10]]) {
+    const mt = ten === "S09" ? dungMoiTruong("s09-db", ENV_S09) : dungS10();
+    if (ten === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+    const ghi = join(mt.goc, "db-nap");
+    writeFileSync(join(mt.goc, "node-db"), `#!/bin/bash\ncase "$*" in *collect*) ;; *) echo "\${DATABASE_URL:-}" >> "${ghi}" ;; esac\nexec "${join(mt.goc, "node-shim")}" "$@"\n`, { mode: 0o755 });
+    const env = {
+      [`${ten}_NODE`]: join(mt.goc, "node-db"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
+      [`${ten}_ENV_TEP`]: mt.tepEnv, [`${ten}_MARK_DIR`]: join(mt.goc, "mark"), [`${ten}_LOG`]: join(mt.goc, "wrapper.log"),
+      PATH: `${BIN_GIA}:${process.env.PATH}`, HOME: mt.goc, ...(ten === "S10" && { S10_HASH_DB: mt.bam }),
+    };
+    for (const [i, them] of [{}, { DATABASE_URL: "postgres://x/oneinvest_suite_gia" }].entries()) {
+      const r = spawnSync(BASH, [wrapper], { env: { ...env, SHIM_TEN_BAN_MOI: `${ten === "S09" ? TEN_MOI_S09 : TEN_MOI_S10}${i}`, ...them }, encoding: "utf8" });
+      assert.equal(r.status, 0, `${ten}: ${r.stderr}`);
+    }
+    assert.deepEqual(readFileSync(ghi, "utf8").trimEnd().split("\n"), [MAC_DINH, "postgres://x/oneinvest_suite_gia"], `${ten}: DATABASE_URL của bước nạp`);
+    rmSync(mt.goc, { recursive: true, force: true });
   }
 });

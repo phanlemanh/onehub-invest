@@ -76,6 +76,8 @@ if [ "$CODE" -eq 0 ] && [ -n "$NAP_SCRIPT" ]; then
   ban_sau="$(ls -1 "$KHO_SNAP" 2>/dev/null | grep -F -- "-danh-ba__" | sort | tail -n 1 || true)"
   if [ -n "$ban_sau" ] && [ "$ban_sau" != "$ban_truoc" ] && [ -f "$KHO_SNAP/$ban_sau/manifest.json" ]; then
     say "bản mới hoàn tất: $ban_sau — chạy bộ nạp"
+    # Lịch launchd không đặt biến này; bộ nạp S09 thiếu nó thì thoát 2. Chỉ đặt ở bước nạp, bước thu giữ nguyên môi trường.
+    export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
     if [ "$(type -t job_step)" = "function" ]; then
       job_step "s09-danh-ba" "nap" "$NODE" "$NAP_SCRIPT" "$NAP_CO" "$KHO_SNAP/$ban_sau"
       NAP_CODE=$?

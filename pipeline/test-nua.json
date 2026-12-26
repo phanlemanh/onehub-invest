@@ -23,6 +23,7 @@
     "scripts/so-luot-chay-thuan.test.mjs",
     "scripts/so-luot-chay-moi-job.test.mjs",
     "scripts/so-luot-chay-moi-job-thuan.test.mjs",
+    "scripts/lich-nguon-kho-vao-db.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
     "scripts/gc3-ui-db.test.mjs",
     "scripts/gia-tot-du-an.test.mjs",
