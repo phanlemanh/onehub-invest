@@ -190,9 +190,41 @@ export function gomNguon(nguon, rows, cotMa, { khoa = khoaMa } = {}) {
 }
 
 /**
- * Đối chiếu và tính ô bù của mọi dự án. Vào: [{ du_an, ma: [{ma, mo_ho}], s16: Map(mã → { cao, gt }), s10: rows, s08: rows,
+ * DA80: dòng mọi lần thu của một nguồn trong MỘT dự án S16 → { dong: dòng của lần thu mới nhất có từng mã, roi: Map khoá → ngày thấy lần cuối }.
+ * Chọn lần thu trước khi gộp: gộp chéo hai lần thu thì số nguồn vừa sửa thành «mã trùng khác giá trị». Giờ của một lần thu là giờ muộn nhất trong
+ * lần ấy; lần không giờ đứng sau mọi lần có giờ. Căn rời: vắng ở lần thu mới nhất của dự án; S10 xét theo loại khối vì hai loại khối thu riêng.
+ */
+export function chonLanThu(nguon, rows, cotMa, { khoa = khoaMa } = {}) {
+  const lan = (r) => r.snap ?? "";
+  const gio = new Map();
+  for (const r of rows) gio.set(lan(r), Math.max(gio.get(lan(r)) ?? -Infinity, r.luc ? new Date(r.luc).getTime() : -Infinity));
+  const moiHon = (a, b) => b === undefined || gio.get(a) > gio.get(b) || (gio.get(a) === gio.get(b) && a > b);
+  const vung = (r) => (nguon === "S10" ? String(r.block_type ?? "") : "");
+  const moiNhat = new Map();
+  const cuaMa = new Map();
+  for (const r of rows) {
+    if (moiHon(lan(r), moiNhat.get(vung(r)))) moiNhat.set(vung(r), lan(r));
+    const k = khoa(r[cotMa]);
+    if (k && moiHon(lan(r), cuaMa.get(k))) cuaMa.set(k, lan(r));
+  }
+  const dong = rows.filter((r) => { const k = khoa(r[cotMa]); return k && cuaMa.get(k) === lan(r); });
+  const con = new Set(dong.filter((r) => moiNhat.get(vung(r)) === lan(r)).map((r) => khoa(r[cotMa])));
+  const roi = new Map();
+  for (const [k, l] of cuaMa) if (!con.has(k)) roi.set(k, Number.isFinite(gio.get(l)) ? new Date(gio.get(l)).toISOString().slice(0, 10) : null);
+  return { dong, roi };
+}
+
+/** Vì sao một nguồn không cho số ở một ô: từ lý do của phatBieuNguon → tên dùng khi rút. Không có lý do nào là nhà đã đổi cao thấp, trường ấy không còn cột. */
+const VI_SAO = Object.freeze({ "trong": "trong", "huong-trong": "trong", "loai-trong": "trong", "ma-trung-khac-gia-tri": "trung-khac-so",
+  "huong-la": "chu-la", "loai-la": "chu-la", "loai-trai-cao-thap": "chu-la" });
+
+/**
+ * Đối chiếu và tính ô bù của mọi dự án. Vào: [{ du_an, ma: [{ma, mo_ho}], s16: Map(mã → { cao, gt, giu? }), s10: rows, s08: rows,
  *   can: Map(mã → unit_key), da_co: (unit_key, field) → bool }].
- * Ra: { nhom: [{ nguon, du_an, cao, field, n, k, phan }], o: [{ du_an, ma, unit_key, field, phan, trung_hai_nguon, chon }], bo, du_an: [...] }.
+ * Ra: { nhom: [{ nguon, du_an, cao, field, n, k, phan }], o: [{ du_an, ma, unit_key, field, phan, trung_hai_nguon, chon }], bo, du_an: [...],
+ *   o_nguon: Map «nguồn|unit_key|field» → «co» hay vì sao nguồn không cho số, mo_ho: Set unit_key của mã S16 mơ hồ, du_an_cua: Map unit_key → dự án }.
+ * phan «cho-da12»: ô đạt nhưng nhãn Shophouse, TMDV của S10 ở nhà thấp tầng, để trống tới khi DA12 đổi mã (ROADMAP §3 mục 81).
+ * `giu` là ô S16 có khai mà lệnh S16 cố ý để trống (shophouse thấp tầng): vẫn so (null là mã không quy ra loại, chỉ giữ), không nguồn nào điền thay.
  * Hai lượt: đo mọi nhóm so với S16 trước, rồi mới xét ô trống.
  */
 export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_COT } = {}) {
@@ -200,10 +232,21 @@ export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_CO
   const bo = new Map();
   const duAn = [];
   const canXet = [];
+  const oNguon = new Map();
+  const moHoCan = new Set();
+  const duAnCua = new Map();
   for (const d of vao) {
     const g = gomKhoaS16(d.ma, { khoa });
-    const n10 = gomNguon("S10", d.s10, "unit_number", { khoa });
-    const n08 = gomNguon("S08", d.s08, "product_code", { khoa });
+    const gom = (nguon, rows, cotMa) => {
+      const l = chonLanThu(nguon, rows, cotMa, { khoa });
+      const n = gomNguon(nguon, l.dong, cotMa, { khoa });
+      for (const [k, ngay] of l.roi) n.get(k).roi = ngay ?? "không rõ ngày";
+      return n;
+    };
+    const n10 = gom("S10", d.s10, "unit_number");
+    const n08 = gom("S08", d.s08, "product_code");
+    const ro = new Set(g.theoKhoa.values());
+    for (const [ma, u] of d.can) { duAnCua.set(u, d.du_an); if (!ro.has(ma)) moHoCan.add(u); }
     let coCan = 0;
     for (const [k, ma] of g.theoKhoa) {
       if (d.can.has(ma)) coCan++;
@@ -219,9 +262,11 @@ export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_CO
         const p = phatBieuNguon(nguon, dong, cao, { nghia });
         for (const x of p.bo) { const kb = `${nguon}|${x.field ?? "-"}|${x.ly_do}`; bo.set(kb, (bo.get(kb) ?? 0) + 1); }
         ung[nguon] = { gt: p.gt, dong };
+        const u = d.can.get(ma);
+        if (u) for (const field of TRUONG) oNguon.set(`${nguon}|${u}|${field}`, p.gt[field] !== undefined ? "co" : VI_SAO[p.bo.find((x) => x.field === field)?.ly_do] ?? "cao-thap-doi");
         for (const field of Object.keys(p.gt)) {
-          const goc = s?.gt[field];
-          if (goc === undefined) continue;
+          const goc = s?.gt[field] ?? s?.giu?.[field];
+          if (goc === undefined || goc === null) continue;
           const kn = `${nguon}|${d.du_an}|${cao}|${field}`;
           if (!nhom.has(kn)) nhom.set(kn, { nguon, du_an: d.du_an, cao, field, n: 0, k: 0 });
           const x = nhom.get(kn);
@@ -247,10 +292,13 @@ export function doiChieu(vao, { nguong = NGUONG, khoa = khoaMa, nghia = NGHIA_CO
       if (!ds.length) continue;
       const dat = ds.filter((x) => x.phan === "dat");
       const chon = dat.length ? chonGiaTri(field, dat, nguong) : null;
-      const phan = dat.length ? (chon ? "dat" : "hai-nguon-lech") : ds.some((x) => x.phan === "duoi-nguong") ? "duoi-nguong" : "thieu-mau";
+      const choDa12 = s?.giu?.[field] !== undefined
+        || (chon?.nguon === "S10" && field === F.property_type && cao === false && chon.gt === PT.commercial);
+      const phan = dat.length ? (choDa12 ? "cho-da12" : chon ? "dat" : "hai-nguon-lech") : ds.some((x) => x.phan === "duoi-nguong") ? "duoi-nguong" : "thieu-mau";
       o.push({ du_an: d.du_an, ma, unit_key: unit, field, phan, chon,
         trung_hai_nguon: !dat.length && ds.length === 2 && khop(field, ds[0].gt, ds[1].gt, nguong.lech) });
     }
   }
-  return { nhom: [...nhom.values()], o, bo: [...bo].map(([k, n]) => { const [nguon, field, ly_do] = k.split("|"); return { nguon, field, ly_do, n }; }), du_an: duAn };
+  return { nhom: [...nhom.values()], o, bo: [...bo].map(([k, n]) => { const [nguon, field, ly_do] = k.split("|"); return { nguon, field, ly_do, n }; }), du_an: duAn,
+    o_nguon: oNguon, mo_ho: moHoCan, du_an_cua: duAnCua };
 }
