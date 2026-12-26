@@ -11,9 +11,9 @@ flowchart TD
   GD --> XL["Xếp lại sau<br/>chưa có"]
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
-  GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
+  GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>352 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>230 việc"] --> GG{"Cổng Giá trị"}
+  GB --> CN["Chờ phiên nghiệm thu<br/>231 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>1 việc"]
 ```
 
@@ -64,10 +64,6 @@ flowchart TD
 - DATA-CONTRACT v15 (nháp) mục nguồn S09 danh bạ căn, gồm khuôn lượt bù căn thấp tầng 20/11, vào main để bộ nạp và DA50 đọc theo một bản (`s09-dc-v15-thap-tang`)
 - Tách bộ kiểm pipeline của lượt chấm thành hai nửa chạy song song, mỗi nửa một DB thử, để một lệnh không vượt trần chờ 30 phút của tác tử chấm (`tach-suite-pipeline`)
 - hai test app chạy trên DB chung thôi đỏ vì mã vùng dài cũ và thôi treo khi có DDL xếp hàng (`test-app-tren-db-chung`)
-
-## Đang làm
-
-- Hàng việc chạy bóng cho S06: thấy đợt snapshot mới thì ghi «sẽ chạy bước nào, theo thứ tự nào», rồi tự so với lệnh hằng ngày; không chạy bước nào (`hang-viec-chay-bong-s06`)
 
 ## Đã giao — chờ phiên nghiệm thu
 
@@ -167,6 +163,7 @@ flowchart TD
 - Route gỡ tài khoản thu DELETE /api/v1/ops/zalo/accounts từ chối id rỗng hoặc không có trong danh sách tài khoản trước khi gọi openclaw (`go-tai-khoan-kiem-id`)
 - Ở S06, người đăng tin và người mang số của cùng một tài khoản là một Người trong danh bạ, gộp có vết và đảo được (`gop-nguoi-dang-va-nguoi-mang-so-s06`)
 - Ảnh của tin chỉ-ảnh S03 (ảnh gửi riêng trước hay sau tin chữ, cùng người, dưới 2 phút) vào đúng offer trong bảng ảnh canonical; bảng nạp và sale_offers giữ nguyên (`gop-tin-chi-anh-o-transform`)
+- Hàng việc chạy bóng cho S06: thấy đợt snapshot mới thì ghi «sẽ chạy bước nào, theo thứ tự nào», rồi tự so với lệnh hằng ngày; không chạy bước nào (`hang-viec-chay-bong-s06`)
 - Nhà đầu tư mở một tin căn hộ S03 mà toà hoặc phân khu chưa đối chiếu với Danh bạ và thấy tên toà, phân khu đúng như bài viết dưới nhãn «theo tin đăng», thay cho không có gì (`hien-toa-phan-khu-nguyen-van`)
 - Người vận hành mở «Hiệu chuẩn» trên /ops/quality thấy mỗi thị trường một bộ số nhất quán giữa các bảng, định nghĩa «tự thu» ghi rõ ở từng bảng, mẫu mỏng có cờ, và thị trường chưa có số gộp thành một dòng; bước chụp trang của kho chụp được /ops đã đăng nhập (`hieu-chuan-mot-bo-so`)
 - Mỗi tin có người đăng gắn với một người trong danh bạ Người của đúng nguồn ấy qua vai «người đăng» là một phát biểu có bằng chứng, và nạp lại không nhân người (`ho-nguoi-theo-nguon`)

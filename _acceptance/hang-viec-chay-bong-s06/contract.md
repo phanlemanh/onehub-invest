@@ -5,7 +5,7 @@ slug: hang-viec-chay-bong-s06
 owner: phanlemanh@gmail.com
 risk_tier: T3      # máy suy: migration 185 chạm db/migrations/** (lộ trình ghi T2)
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-24-hang-viec-chay-bong-s06-design.md
 approved_by: Mạnh
 approved_at: 2026-12-24
@@ -83,3 +83,22 @@ Hàng nền, miễn số trên màn. «Khớp 100%» tính trên lượt lệnh 
   (AC-1, AC-3), không ở AC-4.
 - Công tắc là tệp `~/.config/onehub/hang-viec-bong.on`, mặc định tắt: gộp mã và áp 185 không tự bật bóng (kế hoạch bản 3).
 - Một ô của ma trận đối chiếu (snapshot tới sau quyết định, ở vùng thường có dữ liệu) chỉ có ca thuần: nhịp thật không tạo ra được, vì bóng đã chờ vùng ấy.
+- Hai điều kiện chặn đi kèm chữ ký 2026-12-26: (1) chưa sửa AC-1 thì không bật số vùng làm hơn nửa danh sách luôn rỗng; (2) migration 187 vá kẽ hở AC-9 xong trước khi
+  BT8 cắt đôi lệnh chạy S06 chạy thật. Hai chỗ sửa đi cùng một hàng.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-26:
+  - AC-9 (trong hợp đồng, ba mục): Trong đúng giao dịch điền kết quả đối chiếu, DB còn cho thêm bước vào quyết định cũ; mã hiện tại không làm việc đó, và bộ thử chưa có ca này.
+  - AC-1 (trong hợp đồng): Khi hơn nửa danh sách vùng luôn rỗng, mọi lượt chờ 60 phút thay vì 5 phút, vùng rỗng bị ghi là vùng thiếu, và báo cáo không đỏ.
+  - AC-6 (nêu trên thẻ): Hai lượt chồng nhau có thể bị đếm thừa một.
+  - AC-5 (nêu trên thẻ): Thu tay bị chặn trước mốc đo rồi lượt theo lịch cũng bị chặn thì lượt theo lịch bị xếp ngoài lịch thay vì nạp hỏng.
+  - Ngoài-1: Bên thu đổi cách viết ghi chú hay đổi phiên bản dữ liệu thì bóng có thể lặng lẽ bỏ qua lượt hằng ngày, và dòng đã ghi không sửa lại được.
+  - Ngoài-2: Sau này bớt ca trong tệp mẫu thử thì hệ nghiệm thu không báo bằng chứng đã cũ.
+  - Ngoài-3: Hồ sơ áp còn gọi vài việc khác bằng mã không kèm tên ngắn.
+  - Ngoài-4: Sổ giới hạn chung ghi năm mục trùng và một mục đã sửa, nên con số giới hạn còn mở cao hơn thực tế.
+  - Ngoài-5: Thư mục snapshot bị dời hay cấu hình sai thì bóng không quyết gì mà cũng không báo lỗi; mở báo cáo mới thấy.
+  - Ngoài-6: Chưa có bằng chứng chắc rằng bóng đã chạy cùng lúc với bước nạp trong ca thử «nạp có và không có bóng».
+  - Ngoài-7: Con số «không quyết định nào ra sớm» trong phát lại lịch sử lúc nào cũng đạt, nên không chứng được điều đó.
+  - Ngoài-8: Vài dòng nhật ký mẫu của bộ thử là gõ tay; bên thu hay bước nạp đổi câu chữ thì bộ thử vẫn đạt mà báo cáo thật xếp sai lượt.
+  - Ngoài-9: Phép kiểm phạm vi và tên nguồn chỉ đo hai bản mã cố định; thay đổi sau đó không được nó bắt.
+  - Ngoài-10: Sau này bớt một tình huống thử đối chiếu thì bộ thử vẫn báo đạt.
+  - Ngoài-11: Đặt mốc đo mới sau một lần không đạt mới thử ở mức tính toán, chưa thử qua lệnh báo cáo thật.
+  - Ngoài-12: Chưa ai thử trường hợp mất kết nối cơ sở dữ liệu.
