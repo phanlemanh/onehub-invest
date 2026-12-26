@@ -108,6 +108,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: node --test scripts/suite-neu-doi.test.mjs scripts/ranh-gioi.test.mjs
+    chay_rieng: true
     paths: [scripts/suite-neu-doi.mjs, scripts/suite-neu-doi.test.mjs, "scripts/ranh-gioi/**", scripts/ranh-gioi.test.mjs]
     expected: "exit 0; sửa collector/contract/hop-dong.mjs thì hai nửa pipeline chạy, app không chạy; bỏ vùng ấy khỏi bản chép thì ca canh phủ đỏ. Số 5 của bảng sáu số là «có»; chiều đỏ: bỏ một tệp đã khai thì về «chưa có». Số 4 (nhập mã trái luật) không tăng."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
