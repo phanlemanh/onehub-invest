@@ -64,8 +64,8 @@ Dùng lại bộ che `maskSourceNames` đang chạy ở Căn giá tốt. Che ở
 1. **Dòng chảy dữ liệu.** Che ở `data-flow-content.tsx`, chỗ đang xoá bài gốc theo vai: chữ bài, tên nhóm, tên ở bảng nhóm. Che trong `getDataFlow` thì phải thêm
    câu đọc vào danh sách câu cho phép của bản cloud. Câu đọc lấy 800 ký tự thay 600; che xong mới cắt còn 600, vì cắt trước thì một tên nằm vắt
    qua mốc 600 chỉ còn nửa đầu và bộ che không nhận ra. Cắt đếm theo ký tự như Postgres, không theo đơn vị mã của JavaScript, để bài có biểu tượng cảm xúc
-   vẫn hiện đúng đoạn như trước. Bảng «Theo nhóm thu» đang lấy tên nhóm làm khoá dòng ở `quality-rows.ts`; đổi khoá sang số thứ tự, vì hai nhóm
-   có thể che ra cùng một tên.
+   vẫn hiện đúng đoạn như trước. Bảng «Theo nhóm thu» đang lấy tên nhóm làm khoá dòng ở `quality-rows.ts`; dòng trùng tên thêm số thứ tự vào
+   khoá, vì hai nhóm có thể che ra cùng một tên.
 2. **Gắn nhãn (theo khuyến nghị, chờ Mạnh chọn).** Che ở ba hàm trả dữ liệu ra màn và API: `tinKe`, `nhomCuaLat` ở `labels-queries.ts`, `doiChieu` cùng `bangTruongHop` ở
    `labels-luot-hai.ts`. Hàm `baiDeGhi` vẫn đọc chữ gốc để kiểm và lưu. Ô nháp máy có tên nguồn thì bỏ khỏi nháp, để ô trống cho người điền:
    nếu điền sẵn chữ đã che thì bấm Lưu sẽ ghi mã `S0x` vào nhãn. Ở lượt hai, che cả nhãn đã lưu lẫn giá trị máy đọc, để hai cột vẫn so khớp như cũ;
