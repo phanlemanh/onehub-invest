@@ -424,7 +424,8 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
   `/api/v1/ops/dead-man` và mở issue `canh-bao` ở kho riêng tư khi máy thu ngừng đẩy facts hay S03 đứt; tắt tới khi Mạnh bật
   `DEAD_MAN_BAT` (runtime-map mục dead-man).
 - **Không chạy dưới launchd**: sao lưu ngoài máy (V1, `scripts/sao-luu-ngoai-may.sh` — công cụ có, chưa nạp lịch); `com.oneinvest.kev.plist` có tệp nhưng không nạp (`kev-gate` thay).
-- **Sổ lượt chạy** (BT5, BT6, ZC36, BT33): 15′ `so-luot-chay` nạp dòng từng bước của mười một lịch vào `job_step_runs`; view `job_runs` cho Ops xem bảy ngày.
+- **Sổ lượt chạy** (BT5, BT6, ZC36, BT33, ZC37): 15′ `so-luot-chay` nạp dòng từng bước của mười bốn lịch vào `job_step_runs`; view `job_runs` cho Ops xem
+  bảy ngày. Từ ZC37, lịch S09 và S10 thu xong thì tự nạp bản mới vào DB; bản rỗng thì không nạp, lượt ghi hỏng.
   Lượt kết sớm ở dạng ngắn là «Xong» ngay ở lần nạp kế tiếp, kèm số bước đã chạy (186); bước mới chưa khai đứng đầu lượt nào thì tính vào lượt ấy.
 
 ### 2.5 Số liệu hôm nay
