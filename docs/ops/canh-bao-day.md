@@ -198,7 +198,6 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `s08-danh-muc` | thu S08 | 1 | báo ZK |
 | `s09-danh-ba` | thu S09 | 1 | báo ZK; lượt gõ tay xanh không đóng issue |
 | `s10-bang-hang` | thu S10 | 1 | báo ZK |
-| `s16-thuoc-tinh` | thu S16 | 1, trừ mã 40 (mất phiên, đã có cảnh báo đăng nhập) | báo ZK |
 | `thu-so-s06` | thu số S06 | 1, trừ mã 2 (dừng theo luật: captcha, bị chặn) | báo ZT |
 | `do-chi-tieu-thu` | đo chỉ tiêu thu | 1 | báo LL |
 | `sao-luu-ssd` | sao lưu ra SSD | 1 | đọc nhật ký lỗi `<nhãn>.err.log` của job trong `~/Library/Logs/onehub/` trên máy thu (ổ SSD chưa cắm, hết chỗ, khoá); script ở `~/onehub-backups/bin/`, ngoài kho này; báo phiên giám sát |
@@ -242,3 +241,22 @@ Dòng nhật ký mới:
 - `WARN canh-bao: bước model «<bước>» hỏng lần liền <k> từ <giờ>` — lượt chỉ hỏng vì model, không tính lượt đỏ của job.
   Hết tiền, khoá bị từ chối hay thiếu khoá không thuộc dòng này: lượt ấy là lượt đỏ thật của job.
 - `WARN canh-bao: thước Đồng bộ cloud không đo được — …` / `… trả đầu ra lạ — giữ issue` — lệnh thước không cho kết luận.
+
+## Bật lại một lịch đã bỏ
+
+Lịch gỡ khỏi máy thu thì bỏ luôn khỏi bảng job, không thì mỗi lượt nhật ký in một dòng «không đo được» sai. Lịch chạy lại mà bảng chưa có
+dòng thì mỗi lượt có dòng `… không ở bảng bật hay chưa bật — chưa theo dõi`. Dòng ấy chỉ nằm trong nhật ký, không mở issue, nên ai bật
+lại lịch phải thêm dòng ngay trong cùng việc.
+
+Đã bỏ: `s16-thuoc-tinh` (thu S16, gỡ khỏi máy thu 24/12, HT93). Khi thu S16 trở lại:
+
+1. Chép nguyên dòng này vào `BANG_JOB` của `scripts/lib/canh-bao/job.mjs`, ngay trước dòng `thu-so-s06`. Mã 40 là mất phiên đăng nhập, đã có
+   cảnh báo đăng nhập riêng nên không tính là hỏng.
+
+   ```js
+   { nhan: "s16-thuoc-tinh", ten: "s16-thuoc-tinh", nguong: 1, boQua: [40] },
+   ```
+
+2. Thêm lại dòng S16 ở bảng viết tay `BANG_VIET_TAY` và bỏ S16 khỏi `DA_GO` trong `scripts/canh-bao-job.test.mjs`; xoá
+   `scripts/canh-bao-bo-lich-s16.test.mjs`; thêm lại dòng S16 ở bảng của mục «Job hỏng» và bỏ đoạn «Đã bỏ» này.
+3. Gộp xong thì xem `pipeline/logs/canh-bao-day.log`: hết dòng «chưa theo dõi» của lịch ấy là đã theo dõi lại.

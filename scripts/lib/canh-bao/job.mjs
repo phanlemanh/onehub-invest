@@ -38,8 +38,6 @@ export const BANG_JOB = Object.freeze(
     { nhan: "s08-danh-muc", ten: "s08-danh-muc", nguong: 1 },
     { nhan: "s09-danh-ba", ten: "s09-danh-ba", nguong: 1 },
     { nhan: "s10-bang-hang", ten: "s10-bang-hang", nguong: 1 },
-    // mã 40: mất phiên đăng nhập — đã có cảnh báo đăng nhập riêng.
-    { nhan: "s16-thuoc-tinh", ten: "s16-thuoc-tinh", nguong: 1, boQua: [40] },
     // mã 2: dừng theo luật (gặp captcha, bị chặn).
     { nhan: "thu-so-s06", ten: "thu-so-s06", nguong: 1, boQua: [2] },
     { nhan: "do-chi-tieu-thu", ten: "do-chi-tieu-thu", nguong: 1 },
