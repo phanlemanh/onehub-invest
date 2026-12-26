@@ -50,8 +50,19 @@ export function docQuyen(noiDung, { nguon, donVi, now = Date.now() } = {}) {
   if (tuoiMs > HAN_MS) return { code: 2, run: false, ly_do: "quyen-qua-han", tuoi_giay: Math.floor(tuoiMs / 1000) };
   const tuoi_giay = Math.max(0, Math.floor(tuoiMs / 1000));
 
-  const n = (m.nguon ?? {})[nguon ?? ""];
+  // BT12 (2612-17): tệp sai khuôn là KHÔNG ĐỌC ĐƯỢC (mã 2, quyen-hong) — không được
+  // lẫn thành «nguồn tạm dừng» (mã 3, thoát 0): bên phát đổi tên một trường thì mọi
+  // nguồn ngừng thu mà không ai biết.
+  const quyenHong = () => ({ code: 2, run: false, ly_do: "quyen-hong", tuoi_giay: -1 });
+  if (!m.nguon || typeof m.nguon !== "object" || Array.isArray(m.nguon)) return quyenHong();
+  const n = m.nguon[nguon ?? ""];
+  if (n !== undefined && (typeof n !== "object" || Array.isArray(n))) return quyenHong();
   if (!n || typeof n !== "object") return { code: 3, run: false, ly_do: "nguon-khong-co", tuoi_giay };
+  if (typeof n.chay !== "boolean") return quyenHong();
+  if (n.don_vi !== undefined && !Array.isArray(n.don_vi)) return quyenHong();
+  for (const d of n.don_vi ?? []) {
+    if (!d || typeof d !== "object" || typeof d.khoa !== "string" || !d.khoa || typeof d.chay !== "boolean") return quyenHong();
+  }
   if (donVi === undefined) {
     return n.chay === true
       ? { code: 0, run: true, ly_do: n.ly_do ?? "", tuoi_giay }

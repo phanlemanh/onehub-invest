@@ -37,8 +37,8 @@ case "$argv" in
     echo "\${SHIM_CITIES-hanoi hcmc}"
     exit 0 ;;
   *stg_chotot_ads*|*airbnb_snapshots*)   # 2611-21: chọn-nạp soát sổ nạp bền airbnb_snapshots
-    # Đặt TRƯỚC *"-e"*: lời tra-stg là `node --input-type=module -e '…airbnb_snapshots…'`
-    # — case bash lấy nhánh đầu khớp, để sau thì nhánh -e nuốt lời tra-stg (4 ca đỏ 2612).
+    # Đặt TRƯỚC *"-e"*: lời tra-stg là node --input-type=module -e (script chứa
+    # tên bảng sổ nạp) — case bash lấy nhánh đầu khớp, để sau thì nhánh -e nuốt (4 ca đỏ 2612).
     city="\${@: -2:1}"; goc="\${@: -1}"   # node -e <nguồn> <city> <goc>
     case ",\${SHIM_STG_LOI_VUNG-}," in *",\${city},"*) echo "S06 tra-stg-loi giả" >&2; exit 1 ;; esac # ZC30
     moi="$(ls -1 "$goc/snapshots/$city" 2>/dev/null | sort | tail -1)"

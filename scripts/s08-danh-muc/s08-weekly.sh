@@ -26,7 +26,7 @@ export S08_PROJECTS="${S08_PROJECTS:-all}"
 QT_RC=0
 QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S08)" || QT_RC=$?
 if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S08"; exit 0; fi
-if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S08 lỗi — dừng (fail-closed)"; exit 1; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S08 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 
 # ZC36 (claudedp-2312-4): mỗi bước chạy lệnh in một dòng ghim giờ (JOB STEP) ra stderr = log của launchd, qua

@@ -48,7 +48,13 @@ export function hoiQuyenDonViChay(ma) {
     return { code: r.status ?? 2, ly_do: ly, ds: null };
   }
   try {
-    return { code: 0, ly_do: "", ds: JSON.parse(json) };
+    const ds = JSON.parse(json);
+    // BT12 (2612-17): bên nhận tự kiểm từng phần tử (người đọc và tệp bọc có thể
+    // lệch bản) — không phải mảng hay phần tử thiếu khoa chữ khác rỗng là hỏng.
+    if (!Array.isArray(ds) || !ds.every((d) => d && typeof d === "object" && typeof d.khoa === "string" && d.khoa)) {
+      return { code: 2, ly_do: "quyen-hong", ds: null };
+    }
+    return { code: 0, ly_do: "", ds };
   } catch {
     return { code: 2, ly_do: "quyen-hong", ds: null };
   }

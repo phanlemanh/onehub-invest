@@ -225,6 +225,37 @@ test("BT12 JSON vùng hỏng: người đọc in chuỗi không phải JSON → 
   dung(t);
 });
 
+// BT12 (LL 2612-17, mục 2/4): danh sách hợp lệ JSON nhưng phần tử sai khuôn
+// (thiếu khoa chữ) → khối đổi JSON thoát 1, không filter(Boolean) bỏ lặng.
+test("BT12 phần tử sai khuôn: danh sách [{\"ma\":\"hcmc\"}] → doc-vung mã 1, thoát 1, không tới bước thu", () => {
+  const t = moiTruong();
+  const kq = chay(t, { SHIM_VUNG_OUT: '[{"ma":"hcmc"}]' });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.deepEqual(dayBuoc(kq), ["cat-moc:0", "doc-vung:1"]);
+  assert.deepEqual(dongFail(kq), ["JOB FAIL [thu-duoi-s06] bước doc-vung mã 1"]);
+  assert.deepEqual(docLog(t), ["vong-doi", "moc-tran-200000", "doc-vung"], "bộ thu không được gọi");
+  assert.match(kq.stdout, /JSON vùng S06 từ người đọc hỏng/);
+  kiemKhuon(kq);
+  dung(t);
+});
+
+// BT12 (LL 2612-17, mục 3/4): người đọc trả 2 (tệp quyền vắng) → tệp bọc in lý do,
+// cả lượt ĐÚNG MỘT dòng chứa mã lý do (gộp stdout + stderr).
+test("BT12 tệp quyền vắng: khối QT in lý do quyen-vang, đúng một dòng lý do, thoát 1", () => {
+  const t = moiTruong();
+  const kq = chay(t, {
+    SHIM_VD_RC: 2,
+    SHIM_VD_OUT: '{"code":2,"run":false,"ly_do":"quyen-vang","tuoi_giay":-1}',
+  });
+  assert.equal(kq.status, 1, kq.stderr);
+  assert.match(kq.stdout, /quyen-thu S06 lỗi — dừng \(fail-closed\): .*quyen-vang/);
+  const soDong = (kq.stdout + "\n" + kq.stderr).split("\n").filter((d) => d.includes("quyen-vang")).length;
+  assert.equal(soDong, 1, `đúng một dòng chứa mã lý do — có ${soDong}`);
+  assert.equal(docLog(t).filter((d) => d.startsWith("collect")).length, 0, "bộ thu không được gọi");
+  kiemKhuon(kq);
+  dung(t);
+});
+
 test("ZC36 chọn-nạp tra stg lỗi → dòng chon-nap mã 1 kèm JOB FAIL, thoát 1, không nạp", () => {
   const t = moiTruong();
   const kq = chay(t, { SHIM_STG_LOI_VUNG: "hcmc" });

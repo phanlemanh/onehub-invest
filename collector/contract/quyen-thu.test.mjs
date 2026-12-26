@@ -217,3 +217,67 @@ test("QT-14 import không chạy gì (không in, không thoát sớm)", async ()
   const q = mod.docQuyen("{ hong", { nguon: "S01" });
   assert.equal(q.code, 2);
 });
+
+// BT12 2612-17 (E9): tệp sai khuôn là «không đọc được» (mã 2, quyen-hong) — không
+// được lẫn thành «nguồn tạm dừng» (mã 3, thoát 0): bên phát đổi tên một trường thì
+// mọi nguồn ngừng thu mà không ai biết. Kiểm đúng nguồn được hỏi.
+test("QT-16 tệp sai khuôn từng dòng (mục 1) → mã 2 quyen-hong, hỏi đúng lối", () => {
+  const cacTruongHop = [
+    ["nguon của tệp vắng", ["S01"], (q) => { delete q.nguon; }],
+    ["nguon không phải đối tượng (chuỗi)", ["S01"], (q) => { q.nguon = "S01"; }],
+    ["nguon là mảng", ["S01"], (q) => { q.nguon = []; }],
+    ["nguồn có mặt không phải đối tượng", ["S01"], (q) => { q.nguon.S01 = "chay"; }],
+    ["chay không phải boolean (chuỗi)", ["S01"], (q) => { q.nguon.S01.chay = "true"; }],
+    ["chay vắng", ["S01"], (q) => { delete q.nguon.S01.chay; }],
+    ["don_vi không phải mảng", ["S05", "--don-vi", "nhom-mau-1"], (q) => { q.nguon.S05.don_vi = "nhóm"; }],
+    ["đơn vị thiếu khoa", ["S05", "--don-vi", "nhom-mau-1"], (q) => { delete q.nguon.S05.don_vi[0].khoa; }],
+    ["khoa rỗng", ["S05", "--don-vi", "nhom-mau-1"], (q) => { q.nguon.S05.don_vi[0].khoa = ""; }],
+    ["khoa không phải chữ", ["S05", "--don-vi", "nhom-mau-1"], (q) => { q.nguon.S05.don_vi[0].khoa = 7; }],
+    ["đơn vị chay không phải boolean", ["S05", "--don-vi", "nhom-mau-1"], (q) => { q.nguon.S05.don_vi[0].chay = 1; }],
+  ];
+  for (const [ten, args, sua] of cacTruongHop) {
+    const q = quyenMau();
+    sua(q);
+    const cay = cayThu({ noiDung: JSON.stringify(q) });
+    try {
+      const r = goi(args, { tep: cay.tep });
+      assert.equal(r.status, 2, `${ten} — thoát 2 (được ${r.status}; stdout ${r.stdout.trim()})`);
+      assert.equal(r.dong?.code, 2, ten);
+      assert.equal(r.dong?.ly_do, "quyen-hong", ten);
+    } finally {
+      cay.don();
+    }
+  }
+});
+
+test("QT-17 kiểm đúng nguồn được hỏi: lỗi khuôn ở nguồn khác không làm nguồn được hỏi hỏng", () => {
+  const q = quyenMau();
+  q.nguon.S05.don_vi = "nhóm"; // sai khuôn ở S05
+  const cay = cayThu({ noiDung: JSON.stringify(q) });
+  try {
+    const r = goi(["S01"], { tep: cay.tep });
+    assert.equal(r.status, 0, `S01 vẫn được thu (được ${r.status}) — kiểm đúng nguồn được hỏi`);
+  } finally {
+    cay.don();
+  }
+});
+
+test("QT-18 chiều đúng: don_vi vắng → hợp lệ; mảng rỗng → --don-vi-chay [] thoát 0", () => {
+  // don_vi vắng: nguồn không chia đơn vị — hợp lệ, nguồn bật vẫn được thu
+  const q1 = quyenMau();
+  delete q1.nguon.S01.don_vi;
+  const cay1 = cayThu({ noiDung: JSON.stringify(q1) });
+  try {
+    const r1 = goi(["S01"], { tep: cay1.tep });
+    assert.equal(r1.status, 0, `don_vi vắng vẫn hợp lệ (được ${r1.status})`);
+  } finally { cay1.don(); }
+  // mảng rỗng: --don-vi-chay in [] thoát 0 (danh sách rỗng đúng khuôn)
+  const q2 = quyenMau();
+  q2.nguon.S05.don_vi = [];
+  const cay2 = cayThu({ noiDung: JSON.stringify(q2) });
+  try {
+    const r2 = goi(["S05", "--don-vi-chay"], { tep: cay2.tep });
+    assert.equal(r2.status, 0, `mảng rỗng thoát 0 (được ${r2.status})`);
+    assert.deepEqual(JSON.parse(r2.stdout.trim().split("\n").filter(Boolean).pop()), []);
+  } finally { cay2.don(); }
+});

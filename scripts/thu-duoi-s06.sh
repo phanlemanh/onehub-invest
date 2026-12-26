@@ -208,7 +208,7 @@ fi
 QT_RC=0
 QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S06)" || QT_RC=$?
 if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu đuôi S06"; exit 0; fi
-if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S06 lỗi — dừng (fail-closed)"; exit 1; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S06 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 
 # 4) cắt mốc theo trần số id (an toàn: phần cắt là id cũ nhất — đã nằm trong
@@ -232,13 +232,16 @@ CITIES="$(printf '%s' "$CITIES" | node -e '
     try {
       const ds = JSON.parse(s);
       if (!Array.isArray(ds)) process.exit(1);
-      console.log(ds.map((d) => d && d.khoa).filter(Boolean).join(" "));
+      // LL 2612-17 (2): phần tử sai khuôn thì thoát 1 — không filter(Boolean) bỏ lặng
+      // (phần tử sai bị quét sạch, danh sách thành rỗng, thoát 0 mà nguồn ngừng thu).
+      if (!ds.every((d) => d && typeof d === "object" && typeof d.khoa === "string" && d.khoa)) process.exit(1);
+      console.log(ds.map((d) => d.khoa).join(" "));
     } catch { process.exit(1); }
   });
 ')" && BUOC_RC=0 || BUOC_RC=$?
   [ "$BUOC_RC" -eq 0 ] || echo "❌ JSON vùng S06 từ người đọc hỏng — dừng (fail-closed)"
 else
-  echo "❌ đọc vùng S06 từ tệp quyền fail — dừng (fail-closed)"
+  echo "❌ đọc vùng S06 từ tệp quyền fail — dừng (fail-closed): $CITIES"
 fi
 # LL 2612-15c: doc-vung ghi MÃ CHUNG của hai việc (hỏi --don-vi-chay + đổi JSON) —
 # JSON hỏng thoát 1 vẫn có dòng ghim mã ≠0 trong sổ giờ bước.

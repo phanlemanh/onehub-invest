@@ -24,7 +24,7 @@ export AGENT_API_KEYS="$AGENT_KEY"
 QT_RC=0
 QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S05)" || QT_RC=$?
 if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S05"; exit 0; fi
-if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S05 lỗi — dừng (fail-closed)"; exit 1; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S05 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 # 2510-31(5): bước thu in dòng ghim chuẩn qua job-step.sh (nạp sớm — bước thu
 # nằm TRƯỚC phần source ở dưới).
