@@ -57,9 +57,14 @@ export const THEO_LICH = [
     schedule: "thu-duoi-s06", ten: "thu-duoi-s06", label: "com.oneinvest.thu-duoi-s06", job: "thu-duoi-s06", source: "S06",
     steps: ["cat-moc", "doc-vung", "thu", "chon-nap", "nap", "transform"],
   },
+  { schedule: "thu-so-s06", ten: "thu-so-s06", label: "com.oneinvest.thu-so-s06", job: "thu-so-s06", source: "S06", steps: ["thu"] },
+  // S09, S10: thu xong mà không ra bản mới thì tệp bọc thoát 0 và không nạp. Không khai dãy ["thu"] là dạng ngắn: lượt bị giết lúc nạp cũng để
+  // lại đúng dãy ấy, và lượt không ra bản mới thì DB không có gì mới, nên cả hai hiện «dở».
+  { schedule: "s09-danh-ba", ten: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", job: "s09-danh-ba", source: "S09", steps: ["thu", "nap"] },
+  { schedule: "s10-bang-hang", ten: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", job: "s10-bang-hang", source: "S10", steps: ["thu", "nap"] },
 ];
 
-/** Mười hai mục của mười một lịch có sổ. */
+/** Mười lăm mục của mười bốn lịch có sổ. */
 export const MUC = [...JOBS, ...THEO_LICH];
 
 const NGOAI_KHO = "tệp bọc nằm ngoài kho, chưa in giờ từng bước";
@@ -70,9 +75,6 @@ const QUA_LAUNCHD = "theo dõi qua launchd";
 export const CHUA_IN = [
   { schedule: "s03-nhip", label: "sha256:4ec49f9c5bce601e280c0ab1866793a1d7318182236a9a688c5fea17784bd847", reason: `${QUA_LAUNCHD}, nổ 15 phút một lần`, lane: "ZCode" },
   { schedule: "s03-canh", label: "sha256:49c4f53d65e2c15d78d5b2734fe6d849b1664b0d15610b0b3b65d9e237ed4ca4", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "ZCode" },
-  { schedule: "thu-so-s06", label: "com.oneinvest.thu-so-s06", reason: NGOAI_KHO, lane: "ZCode" },
-  { schedule: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", reason: NGOAI_KHO, lane: "ZCode" },
-  { schedule: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "collector-api", label: "com.oneinvest.collector-api", reason: `${QUA_LAUNCHD}, tiến trình thường trực, không có lượt`, lane: "ZCode", running: true },
   { schedule: "canh-bao-day", label: "com.oneinvest.canh-bao-day", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "Claude" },
   { schedule: "colima-tu-len", label: "com.oneinvest.colima-tu-len", reason: `${QUA_LAUNCHD}, chạy lúc DB chưa lên`, lane: "Claude" },

@@ -52,7 +52,10 @@ export const TAC_VU: readonly TacVuKhai[] = [
     id: "thu-duoi-s06", schedule: "thu-duoi-s06", job: "thu-duoi-s06", nguon: "S06", ten: "Thu đuôi",
     buoc: [["cat-moc", "Cắt mốc"], ["doc-vung", "Đọc vùng"], ["thu", "Thu tin"], ["chon-nap", "Chọn phần nạp"], ["nap", "Nạp tin"], ["transform", "Chuyển thành tin"]],
   },
+  { id: "thu-so-s06", schedule: "thu-so-s06", job: "thu-so-s06", nguon: "S06", ten: "Thu số", buoc: [["thu", "Thu số điện thoại"]] },
   { id: "s08-danh-muc", schedule: "s08-danh-muc", job: "s08-danh-muc", nguon: "S08", ten: "Thu danh mục", buoc: [["thu", "Thu danh mục"], ["nap", "Nạp danh mục"]] },
+  { id: "s09-danh-ba", schedule: "s09-danh-ba", job: "s09-danh-ba", nguon: "S09", ten: "Thu danh bạ", buoc: [["thu", "Thu danh bạ"], ["nap", "Nạp danh bạ"]] },
+  { id: "s10-bang-hang", schedule: "s10-bang-hang", job: "s10-bang-hang", nguon: "S10", ten: "Thu bảng hàng", buoc: [["thu", "Thu bảng hàng"], ["nap", "Nạp bảng hàng"]] },
   {
     id: "cloud-sync", schedule: "cloud-sync", job: "cloud-sync", nguon: null, ten: "Đồng bộ máy chủ",
     buoc: [
@@ -75,9 +78,6 @@ export const TAC_VU: readonly TacVuKhai[] = [
 export const CHUA_DO: readonly ChuaDoKhai[] = [
   { schedule: "s03-nhip", nguon: "S03", ten: "Kiểm nhịp kênh", lyDo: "canh-rieng" },
   { schedule: "s03-canh", nguon: "S03", ten: "Bộ canh", lyDo: "canh-rieng" },
-  { schedule: "thu-so-s06", nguon: "S06", ten: "Thu số", lyDo: "chua-ghi-gio" },
-  { schedule: "s09-danh-ba", nguon: "S09", ten: "Thu danh bạ", lyDo: "chua-ghi-gio" },
-  { schedule: "s10-bang-hang", nguon: "S10", ten: "Thu bảng hàng", lyDo: "chua-ghi-gio" },
   { schedule: "collector-api", nguon: null, ten: "Cổng nhận tin", lyDo: "lien-tuc" },
   { schedule: "canh-bao-day", nguon: null, ten: "Cảnh báo dây", lyDo: "canh-rieng" },
   { schedule: "colima-tu-len", nguon: null, ten: "Bật cơ sở dữ liệu khi khởi động", lyDo: "khi-can" },

@@ -1,0 +1,53 @@
+#!/bin/bash
+# s09-danh-ba-run.sh — wrapper cho com.oneinvest.s09-danh-ba (1012-3 + phán XONG zcode-1012-1).
+# Khuôn s10-bang-hang-run.sh (0312-8/0312-16). Env tầng A đọc từ ~/.config/onehub/s09.env (600)
+# lúc chạy — không nằm trong plist, không lên kênh. CONDUCT_WINDOW=off đặt trong plist.
+# S09_QUY_CAN_DU_AN trỏ tệp riêng 40 dự án GĐ1; trần S09_QUY_CAN_GIOI_HAN=150 (phán GS 03/12).
+# Dừng-theo-ngày: thoát 45 (chặn nguồn/403/429) → ghi dấu ngày,
+# lượt sau cùng ngày thoát 0 không gọi nguồn; mã gốc giữ trong log.
+# Chống-chạy-chồng: neo argv bộ thu. Lùi = bootout + gỡ plist (+ gỡ wrapper).
+set -u
+RUN_DATE="$(date +%F)"
+MARK_DIR="${S09_MARK_DIR:-$HOME/.config/onehub}"
+MARK="$MARK_DIR/s09-dung-ngay-$RUN_DATE"
+LOG="${S09_LOG:-$HOME/dev/onehub-invest/pipeline/logs/s09-danh-ba.log}"
+ANCHOR="--source s09-danh-ba"
+NODE="/Users/manhphan/.local/bin/node"
+CLI="$HOME/dev/onehub-invest/collector/dist/cli.js"
+
+say() { echo "$(date '+%Y-%m-%dT%H:%M:%S%z') [s09 wrapper] $*" >> "$LOG"; }
+
+if pgrep -f "$ANCHOR" >/dev/null 2>&1; then
+  say "bỏ lượt — lượt trước còn chạy"
+  exit 0
+fi
+
+if [ -f "$MARK" ]; then
+  say "dừng theo ngày $RUN_DATE — thoát 45/46 trước đó; không gọi nguồn"
+  exit 0
+fi
+
+f="$HOME/.config/onehub/s09.env"
+if [ ! -f "$f" ]; then
+  say "thiếu tệp env s09 — thoát khác 0, không gọi nguồn"
+  exit 1
+fi
+set -a; . "$f"; set +a
+if [ -z "${S09_CHANNEL_BASE:-}" ] || [ -z "${S09_EP_INVENTORIES:-}" ] || [ -z "${S09_EP_BODY_MAU:-}" ] || [ -z "${S09_QUY_CAN_DU_AN:-}" ]; then
+  say "thiếu biến env s09 (S09_CHANNEL_BASE/S09_EP_INVENTORIES/S09_EP_BODY_MAU/S09_QUY_CAN_DU_AN) — thoát khác 0 trước khi gọi nguồn"
+  exit 1
+fi
+if [ ! -f "$S09_QUY_CAN_DU_AN" ]; then
+  say "tệp danh sách dự án s09 không có tại máy — thoát khác 0"
+  exit 1
+fi
+
+"$NODE" "$CLI" collect --city vn --source s09-danh-ba
+CODE=$?
+
+if [ "$CODE" -eq 45 ] || [ "$CODE" -eq 46 ]; then
+  date +%F > "$MARK"
+  say "thoát $CODE (chặn/captcha) — ghi dấu dừng ngày $RUN_DATE"
+fi
+say "kết thúc lượt · mã $CODE"
+exit "$CODE"
