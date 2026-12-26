@@ -1,3 +1,5 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# app_ui: trần 60 phút
 schema_version: 1
 feature_slug: duong-theo-tung-tin
 # db.sh: cụm PostGIS dùng một lần dựng từ migration (db-thu.sh --chay-trong), một DB đóng vai máy thu, một DB đóng vai cloud (bộ thử của HT85).
@@ -9,8 +11,8 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/duong-theo-tung-tin/probes/db.sh PL22-AC-1
-    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lan-nhanh-s03.mjs]
-    expected: "DB lượt dựng từ migration, đi qua bước dựng tin thật. Cấy từng ca: mở tin mới, bài nhập vào tin đã có, bài nối hai tin làm một, đổi giá, tin nghỉ, bài không thành tin; mỗi ca chạy ở công tắc gom hai tầng tắt rồi bật. Hai DB bản sao: một chạy lượt nhanh, một chạy mã trước vòng; so từng dòng bảng tin, phát biểu trường, nơi gắn, dải, lịch sử giá: 0 khác, trừ field_provenance và cột giờ. Tin không đổi giữ nguyên xmin. Chiều đỏ: cho lượt nhanh bỏ sót một tin đổi giá thì in đúng mã tin ấy và thoát 1. Bên đối chứng chạy từ một cây riêng ở sha main ngay trước commit mã đầu tiên của hàng này, đã có HT85 và HT98, in sha ấy; không dùng chế độ ghi toàn bộ của mã mới. Chiều đỏ hai: cấy lỗi vào hàm dùng chung của mã mới thì phép so đỏ."
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lib/ghi-phan-doi.mjs, pipeline/lan-nhanh-s03.mjs]
+    expected: "DB lượt dựng từ migration, đi qua bước dựng tin thật. Cấy từng ca: mở tin mới, bài nhập vào tin đã có, bài nối hai tin làm một, đổi giá, tin nghỉ, bài không thành tin; mỗi ca chạy ở công tắc gom hai tầng tắt rồi bật. Hai DB bản sao: một chạy lượt nhanh, một chạy mã trước vòng; so từng dòng bảng tin, phát biểu trường, nơi gắn, dải, lịch sử giá: 0 khác, trừ field_provenance và cột giờ. Tin không đổi giữ nguyên xmin. Chiều đỏ: cho lượt nhanh bỏ sót một tin đổi giá thì in đúng mã tin ấy và thoát 1. Bên đối chứng chạy từ một cây riêng ở sha main gần nhất mà nhánh đã lấy vào, đã có HT85 và HT98, chưa có mã của hàng này (probes/cay-doi-chung.sh từ chối khi thiếu), in sha ấy; không dùng chế độ ghi toàn bộ của mã mới. Chiều đỏ hai: cấy lỗi vào hàm dùng chung của mã mới thì phép so đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-1
@@ -19,8 +21,8 @@ evals:
     chay_rieng: true
     long_running: 90
     cmd: bash _acceptance/duong-theo-tung-tin/probes/may-thu.sh bang-nhau
-    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lan-nhanh-s03.mjs]
-    expected: "Bản chép DB máy thu trên M5, hai DB lùi về cùng mốc. Thả lại bài thật ba khoảng 5 phút, 15 phút, 2 giờ; một DB chạy lượt nhanh, một chạy mã trước vòng. So trọn tin S03, phát biểu, nơi gắn, dải, lịch sử giá sau từng khoảng: 0 dòng khác ngoài cột đã khai; in số tin đổi từng khoảng, bằng 0 là đỏ vì không đo gì. Chiều đỏ: sửa tay một ô ở một DB thì phép so in đúng một dòng khác. Thiếu bản chép hay không đủ ổ: thoát 3. Bên đối chứng chạy từ một cây riêng ở sha main ngay trước commit mã đầu tiên của hàng này, đã có HT85 và HT98, in sha ấy; không dùng chế độ ghi toàn bộ của mã mới."
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lib/ghi-phan-doi.mjs, pipeline/lan-nhanh-s03.mjs]
+    expected: "Bản chép DB máy thu trên M5, hai DB lùi về cùng mốc. Thả lại bài thật ba khoảng 5 phút, 15 phút, 2 giờ; một DB chạy lượt nhanh, một chạy mã trước vòng. So trọn tin S03, phát biểu, nơi gắn, dải, lịch sử giá sau từng khoảng: 0 dòng khác ngoài cột đã khai; in số tin đổi từng khoảng, bằng 0 là đỏ vì không đo gì. Chiều đỏ: sửa tay một ô ở một DB thì phép so in đúng một dòng khác. Thiếu bản chép hay không đủ ổ: thoát 3. Bên đối chứng chạy từ một cây riêng ở sha main gần nhất mà nhánh đã lấy vào, đã có HT85 và HT98, chưa có mã của hàng này (probes/cay-doi-chung.sh từ chối khi thiếu), in sha ấy; không dùng chế độ ghi toàn bộ của mã mới."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-2
@@ -29,8 +31,8 @@ evals:
     chay_rieng: true
     long_running: 30
     cmd: bash _acceptance/duong-theo-tung-tin/probes/may-thu.sh do-phuong
-    paths: [pipeline/transform-zalo.mjs]
-    expected: "Chạy hàm dò phường hiện hành, bản cũ lấy từ cây ở sha main ngay trước commit mã đầu tiên của hàng này và bản mới, trên mọi bài S03 thật của bản chép với đúng danh sách của lượt thật: số bài so bằng số bài trong bảng, 0 bài lệch. Thêm bài cấy: tên trùng hướng nhà, dấu tổ hợp, tên có ký tự đặc biệt, hai tên cùng độ dài ở hai thị trường. In giây của hai bản. Chiều đỏ: bỏ bước chuẩn hoá dấu khỏi bản mới thì số lệch lớn hơn 0."
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/do-phuong.mjs]
+    expected: "Chạy hàm dò phường hiện hành, bản cũ lấy từ cây ở sha main gần nhất mà nhánh đã lấy vào, đã có HT85 và HT98, chưa có mã của hàng này (probes/cay-doi-chung.sh từ chối khi thiếu) và bản mới, trên mọi bài S03 thật của bản chép với đúng danh sách của lượt thật: số bài so bằng số bài trong bảng, 0 bài lệch. Thêm bài cấy: tên trùng hướng nhà, dấu tổ hợp, tên có ký tự đặc biệt, hai tên cùng độ dài ở hai thị trường. In giây của hai bản. Chiều đỏ: bỏ bước chuẩn hoá dấu khỏi bản mới thì số lệch lớn hơn 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-2
@@ -38,8 +40,8 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/duong-theo-tung-tin/probes/db.sh PL22-AC-2
-    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs]
-    expected: "DB lượt: chạy lượt nhanh, rồi đổi lần lượt một thẻ nhóm, một tên xã trong danh bạ, công tắc gom, bản luật loại hình, một nhãn đọc gộp; không thêm bài nào. Sau mỗi lần đổi, lượt nhanh kế cho kết quả bằng mã trước vòng, và số tin đổi lớn hơn 0. Chiều đỏ: giữ danh sách xã của lượt trước thì ca danh bạ đỏ đúng tên. Bên đối chứng chạy từ một cây riêng ở sha main ngay trước commit mã đầu tiên của hàng này, đã có HT85 và HT98, in sha ấy; không dùng chế độ ghi toàn bộ của mã mới."
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lib/ghi-phan-doi.mjs, pipeline/lib/do-phuong.mjs]
+    expected: "DB lượt: chạy lượt nhanh, rồi đổi lần lượt một thẻ nhóm, một tên xã trong danh bạ, công tắc gom, bản luật loại hình, một nhãn đọc gộp; không thêm bài nào. Sau mỗi lần đổi, lượt nhanh kế cho kết quả bằng mã trước vòng, và số tin đổi lớn hơn 0. Chiều đỏ: giữ danh sách xã của lượt trước thì ca danh bạ đỏ đúng tên. Bên đối chứng chạy từ một cây riêng ở sha main gần nhất mà nhánh đã lấy vào, đã có HT85 và HT98, chưa có mã của hàng này (probes/cay-doi-chung.sh từ chối khi thiếu), in sha ấy; không dùng chế độ ghi toàn bộ của mã mới."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-3
@@ -48,7 +50,7 @@ evals:
     chay_rieng: true
     long_running: 45
     cmd: bash _acceptance/duong-theo-tung-tin/probes/may-thu.sh thoi-gian
-    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lan-nhanh-s03.mjs, pipeline/lib/ghep-tin-danh-muc-ghi.mjs, pipeline/lib/dien-tich-suy-ra.mjs]
+    paths: [pipeline/transform-zalo.mjs, pipeline/lib/write-offers.mjs, pipeline/lib/assert.mjs, pipeline/lib/ghi-phan-doi.mjs, pipeline/lib/do-phuong.mjs, pipeline/lan-nhanh-s03.mjs, pipeline/lib/ghep-tin-danh-muc-ghi.mjs, pipeline/lib/dien-tich-suy-ra.mjs]
     expected: "Bản chép có hơn 550.000 bài S03. Ba lượt nhanh liền nhau, mỗi lượt khoảng 200 bài thật: in giây từng bước (nạp, đọc, tính, ghi, gắn, dải) và tải máy; trung vị từ lúc bắt đầu nạp tới lúc sẵn sàng gửi không quá 120 giây. Đo cả mã trước vòng cùng máy làm đối chứng. Tải máy trên 12 thì in «máy bận, đo lại» và thoát 3, không kết luận. Cả lượt gồm đẩy và soát sau ghi vào một DB đóng vai cloud: trung vị không quá 180 giây."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
@@ -84,8 +86,8 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/duong-theo-tung-tin/probes/lich.sh
-    paths: [scripts/zalo-import-daily.sh, scripts/cloud-sync.sh, pipeline/lan-nhanh-s03.mjs]
-    expected: "Chạy tệp bọc thật với lệnh node giả và thư mục snapshot tạm. Lượt đêm đang ở bước model đọc: lượt nhanh lấy được khoá và nạp. Hai lượt nhanh cùng lúc: một chạy, một in dòng bỏ và thoát 0. Bị giết giữa lúc nạp: con trỏ đứng yên, lượt kế nạp lại, mỗi snapshot vào đúng một lần. Chiều đỏ: tệp bọc trước vòng phải trượt ca lượt đêm. Phần hai dưới db-thu với bộ nạp và bộ dựng tin thật: dừng lượt đêm sau bước model, chạy lượt nhanh có tin mới, cho lượt đêm đi tiếp; tin mới còn sống, mỗi snapshot vào đúng một lần. Các bước 15 phút đang chạy: lượt nhanh vẫn lấy được khoá. Ca không được bỏ lượt: không bên nào giữ khoá, hoặc lượt trước vừa xong ngay trước giờ hẹn, thì lượt nhanh chạy và KHÔNG in dòng bỏ lượt (0 lần)."
+    paths: [scripts/zalo-import-daily.sh, scripts/s03-nhip-15.sh, scripts/cloud-sync.sh, pipeline/lan-nhanh-s03.mjs]
+    expected: "Chạy tệp bọc thật với lệnh node giả và thư mục snapshot tạm. Lượt đêm đang ở bước model đọc: lượt nhanh lấy được khoá và nạp. Hai lượt nhanh cùng lúc: một chạy, một in dòng bỏ và thoát 0. Bị giết giữa lúc nạp: con trỏ đứng yên, lượt kế nạp lại, mỗi snapshot vào đúng một lần. Chiều đỏ: bản phá dời dòng nhả khoá nạp xuống sau bước model thì ca lượt đêm đỏ. Phần hai dưới db-thu với bộ nạp và bộ dựng tin thật: dừng lượt đêm sau bước model, chạy lượt nhanh có tin mới, cho lượt đêm đi tiếp; tin mới còn sống, mỗi snapshot vào đúng một lần. Các bước 15 phút đang chạy: lượt nhanh vẫn lấy được khoá. Ca không được bỏ lượt: không bên nào giữ khoá, hoặc lượt trước vừa xong ngay trước giờ hẹn, thì lượt nhanh chạy và KHÔNG in dòng bỏ lượt (0 lần)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-8
@@ -93,7 +95,7 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/duong-theo-tung-tin/probes/db.sh PL22-AC-8
-    paths: [scripts/zalo-import-daily.sh, scripts/cloud-sync.sh, pipeline/lan-nhanh-s03.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/lib/chan-xoa-cloud.mjs, pipeline/lan-nhanh-s03.mjs]
+    paths: [scripts/zalo-import-daily.sh, scripts/s03-nhip-15.sh, scripts/cloud-sync.sh, pipeline/lan-nhanh-s03.mjs, pipeline/lib/ghi-phan-doi.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/lib/chan-xoa-cloud.mjs]
     expected: "Công tắc vắng: danh sách bước và lời gọi cloud của một lượt nạp trùng bản trước vòng. Bật khi tăng dần chưa bật: từ chối, thoát 2, không ghi gì. Bật, chạy hai lượt, tắt: lượt kế về cách cũ, cloud bằng máy thu. Lượt đêm: cấy một tin lệch do lượt nhanh, lượt đêm sửa lại, in «1 tin khác», mở cảnh báo ở kho thử; không lệch thì in 0 và không mở. Ca có bài mới giữa lượt nhanh cuối và lượt đêm mà không lệch: in 0, không mở cảnh báo."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
