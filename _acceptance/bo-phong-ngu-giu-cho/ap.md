@@ -35,6 +35,21 @@ Số khai lấy từ tờ này, không chép từ lượt chạy thử. Một d�
 | Smart City | 0 | 70 | 70 |
 | **Tổng** | **17.920** | **1.534** | **19.454** |
 
+Lệnh ở mục 1, chạy không cờ trên bản chép DB máy thu ở M5 đêm 27/12 (bản chép cũ hơn lượt áp DA81, nên đã ghi bù bằng lệnh trước vòng cho đủ nền trước khi chạy), in cùng bộ số:
+
+| Dự án | Ô để trống | Nguồn có khai số | Lệnh rút | SQL đếm |
+|---|---:|---:|---:|---:|
+| Ocean Park 2 | 10.530 | 10.396 | 10.396 | 10.396 |
+| Ocean Park 3 | 4.599 | 4.599 | 4.599 | 4.599 |
+| Ocean Park 1 | 2.829 | 2.738 | 2.738 | 2.738 |
+| Grand Park | 1.736 | 1.651 | 1.651 | 1.651 |
+| Smart City | 70 | 70 | 70 | 70 |
+| **Tổng** | **19.764** | **19.454** | **19.454** | **19.454** |
+
+- Lượt chạy thử: ô mới 0, ô đổi 0, ô mất 19.454, `dong_moi 0`, chạy xong không để lại dòng nào. Ghi thật trên bản chép ra đúng bộ số này; ghi lần hai rút 0.
+- Sau khi dựng lại bản chiếu trên bản chép: 0 căn giữ chỗ còn phòng ngủ; diện tích, WC, loại nhà, tập toà và tập căn không đổi. Thẻ soát diện tích danh mục mở thêm 6, đóng lại 4 (trần mở thêm 30).
+- Lượt dựng lại bản chiếu trên M5 mất khoảng 16 phút.
+
 ## 3. Sao lưu trước
 
 ```bash

@@ -21,7 +21,7 @@ export const NGHIA_COT = Object.freeze({
     lot_size_area: { cao: null, thap: "area_building" },
     direction_faces: { cao: "balcony_direction", thap: "direction" },
     property_type: { cao: "property_type", thap: "property_type" },
-    bedrooms: { cao: "bedroom", thap: "bedroom" },
+    bedrooms: { cao: "bedroom", thap: null }, // DA84: nhà thấp tầng nguồn ghi số giữ chỗ; nhà cao tầng còn đòi mã kiểu nhà nêu số phòng
     bathrooms: { cao: "bathroom", thap: "bathroom" },
   },
   S10: {

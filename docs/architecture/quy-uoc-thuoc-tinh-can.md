@@ -15,7 +15,7 @@ Cùng một tên cột mang nghĩa khác nhau ở nhà cao tầng và thấp t�
 | S16 | `lot_size_area` | — | `area_building` |
 | S16 | `direction_faces` | `balcony_direction` | `direction` |
 | S16 | `property_type` | `property_type` | `property_type` |
-| S16 | `bedrooms` | `bedroom` | `bedroom` |
+| S16 | `bedrooms` | `bedroom` | — |
 | S16 | `bathrooms` | `bathroom` | `bathroom` |
 | S10 | `living_area` | `lot_size_m2` | `building_area_m2` |
 | S10 | `building_area_total` | `building_area_m2` | — |

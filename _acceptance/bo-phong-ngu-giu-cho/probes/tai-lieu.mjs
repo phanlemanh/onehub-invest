@@ -22,6 +22,11 @@ export function loiAp(ap) {
   const dong = [...muc("Số chạy thử").matchAll(/^\| ([^|]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \|$/gm)].map((m) => [m[1].trim(), ...m.slice(2).map(so)]);
   const tong = dong.find((d) => d[0].includes("Tổng"))?.[3], cong = dong.filter((d) => !d[0].includes("Tổng")).reduce((n, d) => n + d[3], 0);
   if (!tong || tong !== khai || cong !== tong) loi.push(`bảng số chạy thử cộng ra ${cong}, ghi tổng ${tong}, lệnh khai ${khai}`);
+  // Số của chính lượt chạy thử, đứng cạnh số SQL: bảng năm cột, từng dự án rút bằng bảng trên, tổng bằng số khai.
+  const thu = [...muc("Số chạy thử").matchAll(/^\| ([^|]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \|$/gm)].map((m) => [m[1].trim(), ...m.slice(2).map(so)]);
+  const lechThu = dong.filter((d) => { const t = thu.find((x) => x[0] === d[0]); return !t || t[3] !== d[3] || t[4] !== d[3]; }).map((d) => d[0]);
+  if (!dong.length || thu.length !== dong.length || lechThu.length) loi.push(`số của lượt chạy thử thiếu hay lệch bảng SQL: ${lechThu.join(", ") || "số dòng"}`);
+  if (!new RegExp(`ô mới 0, ô đổi 0, ô mất ${khai.toLocaleString("de-DE")}, \`dong_moi 0\``).test(muc("Số chạy thử"))) loi.push("mục số chạy thử thiếu ô mới, ô đổi, ô mất của lượt chạy thử");
   if (!/pg_dump/.test(muc("Sao lưu trước"))) loi.push("sao lưu thiếu pg_dump");
   if (!(cauLui(ap) ?? "").includes("retract_reason = 'so-giu-cho:<run_id>'")) loi.push("câu lùi không lọc theo run_id của lượt");
   for (const chu of ["registry_units", "dem-doc-lap.sql"]) if (!muc("Lệnh kiểm sau").includes(chu)) loi.push(`mục kiểm sau thiếu ${chu}`);
@@ -40,6 +45,12 @@ export function loiQuyUoc(md) {
     const ra = r.phat.find((x) => x.field === "bedrooms")?.value ?? "để trống";
     if (ra !== kq) loi.push(`dòng ví dụ «${cao} · ${kieu} · ${pn}»: quy ước ghi ${kq}, luật ra ${ra}`);
   }
+  // Bảng nghĩa cột (hằng NGHIA_COT, probe DA77 so từng ô với tài liệu) nói đúng điều luật làm: loại nhà nào không bao giờ ra phòng ngủ thì ô là «—».
+  const o = md.match(/^\| S16 \| `bedrooms` \| (.+?) \| (.+?) \|$/m);
+  for (const [i, [ten, ma]] of [["cao tầng", "HIGH_RISE"], ["thấp tầng", "LOW_RISE"]].entries()) {
+    const ra = phatBieuTuDong({ height_type: ma, house_style: "TWO_BEDROOMS", bedroom: 2 }).phat.some((x) => x.field === "bedrooms");
+    if ((o?.[i + 1] ?? "thiếu dòng") !== (ra ? "`bedroom`" : "—")) loi.push(`bảng nghĩa cột, phòng ngủ S16 ở nhà ${ten}: ghi ${o?.[i + 1] ?? "thiếu dòng"}, luật ${ra ? "có dùng" : "không dùng"}`);
+  }
   if (!md.split(/^## 7\. .*$/m)[1]?.includes("so-giu-cho")) loi.push("mục 7 thiếu lý do rút so-giu-cho");
   return [...loi, ...loiLo("quy ước", md)];
 }
@@ -53,6 +64,8 @@ if (process.argv[1]?.endsWith("tai-lieu.mjs")) {
     loi.push(...loiAp(ap));
     const hong = loiAp(ap.replace(/^## \d\. Cách lùi[\s\S]*?(?=^## )/m, ""));
     if (hong.some((x) => x.includes("«Cách lùi»"))) console.log(`chiều đỏ: ${hong[0]}`); else loi.push("chiều đỏ: xoá mục cách lùi mà phép kiểm không nêu tên mục");
+    const cu = loiAp(ap.replace(/^Lệnh ở mục 1, chạy không cờ[\s\S]*?(?=^## 3\.)/m, ""));
+    if (cu.some((x) => x.startsWith("số của lượt chạy thử"))) console.log(`chiều đỏ: ${cu[0]}`); else loi.push("chiều đỏ: bỏ số của lượt chạy thử mà phép kiểm không đỏ");
     const lot = TEN.filter((x) => !loiLo("bản cấy", `${ap}\n${x.realName}`).some((l) => l.includes("tên nguồn thật"))).length;
     if (TEN.length && !lot && loiLo("bản cấy", `${ap}\nzz-nguon__hn__2026-12-25T03-00`).length) console.log(`chiều đỏ: cấy tên lần thu và lần lượt ${TEN.length} tên nguồn thì phép soát đều nêu`); else loi.push(`chiều đỏ: phép soát tên để lọt ${lot} trên ${TEN.length} tên`);
   } else {
@@ -60,6 +73,8 @@ if (process.argv[1]?.endsWith("tai-lieu.mjs")) {
     loi.push(...loiQuyUoc(md));
     const sua = md.replace(/^(\| thấp \| [^|]+ \| 1 \| )để trống( \|)$/m, "$11$2"), hong = loiQuyUoc(sua);
     if (sua !== md && hong.some((x) => x.startsWith("dòng ví dụ «thấp"))) console.log(`chiều đỏ: ${hong[0]}`); else loi.push("chiều đỏ: sửa một ô kết quả của bảng mà phép kiểm không nêu dòng");
+    const cot = loiQuyUoc(md.replace("| S16 | `bedrooms` | `bedroom` | — |", "| S16 | `bedrooms` | `bedroom` | `bedroom` |"));
+    if (cot.some((x) => x.includes("ở nhà thấp tầng"))) console.log(`chiều đỏ: ${cot[0]}`); else loi.push("chiều đỏ: bảng nghĩa cột khai nhà thấp tầng dùng phòng ngủ S16 mà phép kiểm không đỏ");
     const dong = doc("pipeline/CLAUDE.md").split("\n");
     for (const ten of ["scripts/thuoc-tinh-can-s16.mjs", "scripts/thuoc-tinh-can-nguon-kho.mjs"]) if (!(dong.find((l) => l.startsWith(`| ${ten} |`)) ?? "").includes("DA84")) loi.push(`pipeline/CLAUDE.md, dòng ${ten} chưa nêu DA84`);
   }
