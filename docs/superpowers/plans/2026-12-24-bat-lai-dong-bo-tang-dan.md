@@ -49,7 +49,7 @@ Mỗi dòng là một ca thử phải viết ở việc ghi bên phải.
 | `scripts/cloud-sync-kieu.mjs` (mới) | `bat`, `tat`, `xem`, `ep-tron`, `mo-chan` |
 | `scripts/do-nhip-cloud-sync.mjs`, `scripts/check-freshness.mjs` | ngưỡng ở dòng lệnh; đếm lượt tăng dần hỏng trong 24 giờ |
 | `scripts/lib/canh-bao/{job,nhat-ky-luot,xet-job,soan}.mjs`, `bang-cloud.mjs` (mới) | issue riêng khi bị chặn |
-| `pipeline/sync-cloud-bat-lai-pg.test.mjs` (mới) + `pipeline/tests-lib/cum-cloud.mjs` (mới) | ca DB của hàng; bộ dựng cặp DB tách từ test HT10 để hai tệp dùng chung |
+| `pipeline/sync-cloud-bat-lai-pg.test.mjs` (mới) + `pipeline/tests/cum-cloud.mjs` (mới) | ca DB của hàng; bộ dựng cặp DB tách từ test HT10 để hai tệp dùng chung |
 | `_acceptance/bat-lai-dong-bo-tang-dan/{probes/*,ap.md}` | thước và hồ sơ áp |
 
 Trạng thái mới ở `cloud_sync_ledger_meta` (khoá → chữ):
@@ -102,7 +102,7 @@ Thứ tự lý do chép trọn trong `chonKieu` (dừng ở cái đầu tiên đ
 - Trong `syncOnce`: `bien.doiToiDa = bienSo(env, "CLOUD_SYNC_DOI_TOI_DA", 200000)`, `bien.giayNghin = bienSo(env, "CLOUD_SYNC_GIAY_NGHIN_DONG", 0.6)`.
 - Sau `keoCon`, **trước** khi thay `data` bằng phần gửi: `quaNhieu({ dong, daChay, tran, doiToiDa, giayNghin })` → `null` hay lý do. Có lý do thì `kieu = "tron"`, `tran = bien.tranTron`, giữ nguyên `data`, in
   `  đổi kiểu: tron (đổi <n> dòng, quá <N>); trần <t> s` hay `  đổi kiểu: tron (không đủ thời gian: đã <a> s, ước thêm <b> s, trần <t> s)`.
-- [ ] Tách bộ dựng cặp DB của `sync-cloud-tang-dan-pg.test.mjs:1-280` (từ `lastRows` tới `dotBien`, `t`) sang `pipeline/tests-lib/cum-cloud.mjs`, không đổi thân hàm; test HT10 nạp lại từ đó.
+- [ ] Tách bộ dựng cặp DB của `sync-cloud-tang-dan-pg.test.mjs:1-280` (từ `lastRows` tới `dotBien`, `t`) sang `pipeline/tests/cum-cloud.mjs`, không đổi thân hàm; test HT10 nạp lại từ đó.
 - [ ] Ca `HT85-AC-1` trong `sync-cloud-bat-lai-pg.test.mjs` theo E1: N, N+1, N−1 kèm hai dòng con, khoá xoá tính vào N, mở chậm, mặc định 200000; đếm câu đọc bảng lớn không tăng; chiều đỏ bỏ phép đếm sau `keoCon`.
 - [ ] Ca `HT85-AC-6` theo E6: chạy `node --import <tệp thay fetch> pipeline/sync-cloud.mjs` với `HOME` tạm; máy chủ giả chạy câu SQL trên DB đóng vai cloud.
 - [ ] Đỏ → viết mã → xanh → commit.

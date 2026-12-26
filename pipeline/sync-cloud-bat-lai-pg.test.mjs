@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as SC from "./sync-cloud.mjs";
 import {
   BAT, chay, dau, dauSo, dotBien, dungCum, FILL_CLOUD, GOC, lechHaiPhia, moCap, moLocal, NGAY2, NGAY3_0300, NGAY3_1000, q, t, themTin, TRONG_CUM, TU_DIEN, urlDb,
-} from "./tests-lib/cum-cloud.mjs";
+} from "./tests/cum-cloud.mjs";
 import { chayLenh } from "../scripts/cloud-sync-kieu.mjs";
 
 dungCum();

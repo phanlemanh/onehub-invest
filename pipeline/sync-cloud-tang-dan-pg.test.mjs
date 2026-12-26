@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs";
 import * as SC from "./sync-cloud.mjs";
 import {
   BAT, chay, dau, dauSo, dotBien, dungCum, GOC, lechHaiPhia, moCap, NGAY2, NGAY3_0300, NGAY3_1000, q, t, themTin, TRONG_CUM, TU_DIEN,
-} from "./tests-lib/cum-cloud.mjs";
+} from "./tests/cum-cloud.mjs";
 
 dungCum();
 
