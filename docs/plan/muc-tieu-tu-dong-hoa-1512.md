@@ -6,6 +6,9 @@ nhau, giao «Framing → Phân tích → Hoàn thiện cho lộ trình», rồi 
 
 **Số ở §2 và §4 là số lúc soạn (15/12).** Số đo sau đó ở §9; hai chỗ lệch nhau thì dùng §9.
 
+**Đích vòng phút đã đổi 24/12:** 10 phút tính tới lúc tin hiện trên cổng và API, thời gian làm giàu báo riêng (ROADMAP §3 mục 83).
+Chữ «đã làm giàu» trong đích 10 phút ở bản này là lời 15/12, giữ để tra; chỗ nào lệch thì theo mục 83.
+
 Bốn ý định của Mạnh, viết lại bằng lời của kho:
 
 1. Một bài vừa thu được (ví dụ từ S03) thành tin hoàn chỉnh, đã phân loại và làm giàu, tới người dùng API sau 5–10 phút.
@@ -82,6 +85,8 @@ Chuẩn đầu ra của một nguồn gồm bốn thứ: **đúng khuôn** (qua 
 Thước: số nguồn đang thu đạt đủ bốn chuẩn trong 7 ngày liền. Hôm nay chưa đo được vì «đúng khuôn» và «đủ» chưa có bộ kiểm.
 
 ### MSD2 — Vòng phút: một bài S03 thành tin đã làm giàu trên API trong 10 phút
+
+*Từ 24/12 đích tính tới lúc tin hiện: ROADMAP §3 mục 83.*
 
 | Pha | Kết quả | Việc |
 |---|---|---|

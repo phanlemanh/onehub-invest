@@ -1,0 +1,27 @@
+schema_version: 1
+feature_slug: ca-thu-chia-tran-khong-giet-phien-khac
+# Không phép nào chạm DB. Bản cũ của tệp test và script đọc ở commit gốc ghi trong do.mjs. E3 đúng tới khi
+# có hàng khác sửa tệp test này.
+# Bộ test đầy đủ của kho chạy ở lượt chấm theo feature_loop.suite_keys trong _acceptance/config.yaml, không phải ở E1–E3.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/ca-thu-chia-tran-khong-giet-phien-khac/rang/do.mjs E1
+    paths: [scripts/zalo-import-chia-tran-zcode.test.mjs, scripts/zalo-import-daily.sh, scripts/lib/job-step.sh, _acceptance/ca-thu-chia-tran-khong-giet-phien-khac/rang/do.mjs]
+    expected: "exit 0 trong khoảng bốn phút; bốn dòng ok. Bản mới, hai lượt lệch nhau 12 giây: mỗi lượt đạt 24/24 ca. Chiều đỏ, hai lượt bản cũ lệch 12 giây trên hai ca (6) chiều đỏ: ít nhất một ca đỏ với «Missing expected rejection». Đối chứng: bản cũ chạy một mình đạt 5/5. Bản cũ trong phép đo mang tên tệp giả riêng của lượt đo, nên không giết tiến trình của lượt chấm khác."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/ca-thu-chia-tran-khong-giet-phien-khac/rang/do.mjs E2
+    paths: [scripts/zalo-import-chia-tran-zcode.test.mjs, scripts/zalo-import-daily.sh, scripts/lib/job-step.sh, _acceptance/ca-thu-chia-tran-khong-giet-phien-khac/rang/do.mjs]
+    expected: "exit 0; năm dòng ok. Tiến trình mồi cùng tên tệp ở thư mục khác: với bản mới ca (5) và (6) xanh, mồi còn sống; với bản cũ ca (5) đỏ vì đếm nhầm mồi, và mồi bị SIGKILL. Đối chứng: cả hai mồi sống trước khi chạy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/ca-thu-chia-tran-khong-giet-phien-khac/rang/do.mjs E3
+    paths: [scripts/zalo-import-chia-tran-zcode.test.mjs, _acceptance/ca-thu-chia-tran-khong-giet-phien-khac/rang/do.mjs]
+    expected: "exit 0; bảy dòng ok. Bản mới bằng bản cũ từng chữ sau đúng mười chỗ đổi đã khai; đổi mẫu lỗi mong đợi, chuỗi đột biến hay trần thời gian thì đều bị nêu. Bản mới 0 chỗ đếm hay giết ngoài thư mục tạm của ca, bản cũ 4 chỗ, và thay một chỗ về hằng tên tệp thì bị nêu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
