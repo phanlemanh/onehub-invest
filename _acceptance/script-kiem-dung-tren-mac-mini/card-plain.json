@@ -15,7 +15,7 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ cho kết quả khớp trạng thái thật của Mac mini lúc chấm, và không đổi gì trên máy. Lượt chấm này chỉ thấy được chiều đỏ."
+   "p": "Sẽ cho kết quả khớp trạng thái thật của Mac mini lúc chấm, và không đổi gì trên máy. Lượt chấm này máy thật đang tốt nên chỉ thấy chiều xanh; chiều đỏ được thử trên mẫu."
   },
   {
    "id": "AC-5",
@@ -33,7 +33,7 @@
   },
   {
    "id": "OOS-2",
-   "p": "Sẽ KHÔNG sửa lỗi máy ảo không tự lên ngày 17/12: hàng HT73 lo, đã tìm ra nguyên nhân."
+   "p": "Sẽ KHÔNG sửa lỗi máy ảo không tự lên ngày 17/12: hàng HT73 đã sửa riêng."
   },
   {
    "id": "OOS-3",
@@ -93,7 +93,7 @@
   },
   {
    "i": 6,
-   "p": "Trên máy thật hôm nay chỉ kiểm được chiều đỏ. Đã nói thẳng và hẹn đo chiều xanh sau."
+   "p": "Hôm duyệt phạm vi, máy thật chỉ kiểm được chiều đỏ. Nay chiều xanh đã đo trên máy thật, đúng như đã hẹn."
   },
   {
    "i": 7,

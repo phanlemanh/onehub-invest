@@ -5,7 +5,7 @@ slug: script-kiem-dung-tren-mac-mini
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-21
 design_doc: docs/superpowers/specs/2026-12-21-script-kiem-dung-tren-mac-mini-design.md
@@ -95,3 +95,6 @@ Quét tay theo bảng phủ ca của thiết kế mục 3:
     biết»; sau hàng này câu ấy hết đúng, và `docs/ops/runtime-map.md` sẽ nói rõ.
 - Đường nền hạ tầng chưa chạy, theo lời giám sát.
 - Không có bước áp: không migration, không ghi dữ liệu, không đổi launchd. Sau gộp, kéo main ở checkout chính là lệnh mới có hiệu lực.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Người vận hành không thấy gì khác khi chạy lệnh kiểm. Chỉ là nếu sau này bản dùng để so sánh bị đổi, hồ sơ nghiệm thu có thể không tự nhắc phải chấm lại. — `_acceptance/script-kiem-dung-tren-mac-mini/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Lệnh kiểm vẫn cho kết quả như cũ. Rủi ro duy nhất là một thay đổi ở bản so sánh cũ không làm hồ sơ nghiệm thu bị đánh dấu cần chấm lại. — `_acceptance/script-kiem-dung-tren-mac-mini/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Hiện lệnh báo đúng lần chạy trước lỗi ra sao. Nhưng nếu sau này ai sửa làm con số lỗi bị báo sai, các phép tự kiểm vẫn báo đạt và người vận hành có thể bị dẫn sai khi tìm nguyên nhân. — `scripts/check-db-autostart.test.mjs`
