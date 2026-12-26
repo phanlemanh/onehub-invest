@@ -73,6 +73,7 @@ evals:
   - id: E8
     criterion: AC-8
     executor: script
+    chay_rieng: true
     cmd: bash _acceptance/bat-lai-dong-bo-tang-dan/probes/cot-cam.sh
     paths: [pipeline/lib/cot-cam-cloud.mjs, pipeline/lib/cot-cam-cloud.test.mjs, pipeline/sync-cloud.mjs, pipeline/scripts/do-danh-ba-nguoi-cloud.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs, _acceptance/bat-lai-dong-bo-tang-dan/probes/cot-cam.sh]
     expected: "Lần theo mọi câu import của do-danh-ba-nguoi-cloud.mjs, kể cả bắc cầu: không tới sync-cloud.mjs khi chỉ đếm dòng. Mẫu tên cột cấm khai đúng một chỗ; sync-cloud xuất lại cùng đối tượng. Ma trận NG5-AC-4 sẵn có xanh. Chiều đỏ: thêm lại câu import cũ trong cây tạm thì đỏ nêu đường import."
