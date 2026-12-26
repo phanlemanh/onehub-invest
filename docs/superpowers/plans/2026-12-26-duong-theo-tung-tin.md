@@ -141,10 +141,14 @@ chuẩn hoá chữ một lần.
 **Tệp:** tạo `probes/may-thu.sh`, `probes/may-thu.mjs` (dùng lại cách lùi mốc và thả bài của `discovery/do-transform.mjs`; canh ổ Colima như HT85).
 
 - Đây là đo nháp để quyết sớm: hai bên cùng nằm ở cây tạm có thêm nhánh HT98. Dò phường mới chưa nối (Việc 6), nên giây nó bớt được lấy từ `do-phuong` rồi trừ ra, ghi rõ là số ước. Số thật đo lại ở Việc 6.
-- [ ] Chạy `bang-nhau`, `do-phuong`, `thoi-gian`. Đỏ ở `bang-nhau` thì sửa Việc 1, không nới danh sách cột trừ.
+- [x] Chạy `bang-nhau`, `do-phuong`, `thoi-gian`. Đỏ ở `bang-nhau` thì sửa Việc 1, không nới danh sách cột trừ.
 - «Tới lúc sẵn sàng» tính từ lúc bắt đầu nạp tới khi xong bước phường từ dự án, vì tin cần phường mới hiện được.
-- [ ] **Quyết theo số «tới lúc sẵn sàng», trung vị ba lượt:** ≤ 110 giây thì đi tiếp. Trên 110 thì tối ưu hai câu đọc dài nhất ở bước gắn căn và dải diện tích (12–14 giây mỗi câu, `pipeline/sql/430_dien_tich_suy_ra.sql` và câu đọc của
+- [x] **Quyết theo số «tới lúc sẵn sàng», trung vị ba lượt:** ≤ 110 giây thì đi tiếp. Trên 110 thì tối ưu hai câu đọc dài nhất ở bước gắn căn và dải diện tích (12–14 giây mỗi câu, `pipeline/sql/430_dien_tich_suy_ra.sql` và câu đọc của
   `ghep-tin-truc-can`) với phép so kết quả từng dòng; không thu hẹp phạm vi tin, không nới trần. Vẫn trên 120 thì dừng, báo số cho Mạnh.
+- **Kết quả đo nháp 26/12 trưa** (`discovery/do-nhap-2612.txt`): mọi phép so khớp, 0 khoá khác ở năm mốc; trung vị 113,9 giây, mã trước vòng 243,9. Trên mốc 110 nên tối ưu: lượt ghi dải dựng nơi gắn một lần vào bảng tạm thay vì hai
+  lần trong hai câu (`pipeline/lib/dien-tich-suy-ra.mjs`; 430 không đổi chữ nào).
+- **Kết quả đo nháp 26/12 chiều, sau tối ưu:** ba tệp test của bước dải xanh (2, 7, 13 ca), 0 khoá khác; trung vị **85,1 giây** (83,8 · 85,1 · 86,6), mã trước vòng 212,3 giây. Máy chiều nhẹ tải hơn trưa (6–7 so với 8–10; mã trước vòng cũng nhanh hơn 13%),
+  nên ở tải buổi trưa ước khoảng 98 giây. Cả hai dưới mốc 110: **đi tiếp phần B**. Số này còn mang bản dò xã cũ của HT98 ở cây tạm; đo lại ở Việc 6.
 
 ## Phần B. Sau khi HT83 đo xong và HT85, HT98 có thể lấy vào
 

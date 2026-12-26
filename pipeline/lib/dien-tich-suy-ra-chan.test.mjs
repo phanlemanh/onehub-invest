@@ -2,7 +2,7 @@
 // A · B · C và vùng đệm h. Ma trận viết trước ở Cổng Phạm vi 11/12 (Hỏi-1 = B, Hỏi-2 = 2 điểm).
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LUAT, LUAT_DANG_CHAY, LY_DO_CHAN, oChan, oNho, phanChan, VUNG_DEM } from "./dien-tich-suy-ra.mjs";
+import { LUAT, LUAT_DANG_CHAY, LY_DO_CHAN, oChan, oNho, phanChan, VUNG_DEM, ghiDai } from "./dien-tich-suy-ra.mjs";
 
 // Bảng thử ngược đo 11/12 14:42 trên DB máy thu.
 const BANG_1112 = [
@@ -100,4 +100,25 @@ test("HT64-AC-5/o-nho: ô dưới 30 tin thử không phán riêng, và được
   assert.deepEqual(oNho(BANG_1112), ["rent_lt:truc"]);
   // Ô nhỏ nằm trong sổ cũ cũng không bị giữ bằng vùng đệm — không phán được thì không chặn riêng.
   assert.deepEqual(phanChan([{ kind: "rent_lt", muc: "truc", n_thu: 2, trung: 0 }], { truoc: ["rent_lt:truc"] }), []);
+});
+
+test("PL22/gan-mot-lan: lượt ghi tính view gắn đúng một lần, dọn bảng tạm kể cả khi hỏng; lượt chỉ đếm không tạo bảng", async () => {
+  const chay = async (tuyChon, hong = null) => {
+    const cau = [];
+    const client = { query: async (q) => {
+      cau.push(q);
+      if (hong?.test(q)) throw new Error("hỏng giả");
+      return { rows: /to_regclass/.test(q) ? [{ ok: false }] : /try_advisory/.test(q) ? [{ duoc: true }] : [] };
+    } };
+    const loi = await ghiDai(client, tuyChon).then(() => null, (e) => e.message);
+    return { loi, tinhView: cau.filter((q) => /FROM offer_unit x/.test(q)).length, tao: cau.filter((q) => /CREATE TEMP TABLE/.test(q)).length,
+      cuoi: cau.filter((q) => /TEMP TABLE dtsr_gan|DROP TABLE/.test(q)).at(-1) };
+  };
+  const ghi = await chay({ write: true });
+  assert.deepEqual([ghi.loi, ghi.tinhView, ghi.tao], [null, 1, 1]);
+  const hong = await chay({ write: true }, /percentile_cont/);
+  assert.equal(hong.loi, "hỏng giả");
+  assert.match(hong.cuoi, /^DROP TABLE/, "hỏng giữa chừng mà bảng tạm còn lại");
+  const dem = await chay({ write: false });
+  assert.deepEqual([dem.loi, dem.tinhView, dem.tao], [null, 2, 0]);
 });
