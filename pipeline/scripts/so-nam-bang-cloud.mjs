@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// so-nam-bang-cloud.mjs — HT85: so NỘI DUNG từng dòng năm bảng danh bạ giữa cloud và máy thu, sau một lượt đồng bộ. CHỈ ĐỌC ở cả hai phía.
+// so-nam-bang-cloud.mjs — HT109: so NỘI DUNG từng dòng năm bảng danh bạ giữa cloud và máy thu, sau một lượt đồng bộ. CHỈ ĐỌC ở cả hai phía.
 //   node pipeline/scripts/so-nam-bang-cloud.mjs --chay
 // Máy thu đổi suốt ngày nên không so cloud với máy thu lúc này một cách mù: sổ băm nói lượt gần nhất đã gửi gì.
 //   · khoá trên cloud phải bằng khoá trong sổ;

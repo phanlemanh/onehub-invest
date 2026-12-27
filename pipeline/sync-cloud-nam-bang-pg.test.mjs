@@ -1,23 +1,26 @@
-// sync-cloud-nam-bang-pg.test.mjs — HT85: năm bảng danh bạ mà máy thu giữ dưới dạng view, không có khoá, nên ca HT85-AC-2/tung-cot (lượt khô, khoá lấy
+// sync-cloud-nam-bang-pg.test.mjs — HT109: năm bảng danh bạ mà máy thu giữ dưới dạng view, không có khoá, nên ca HT85-AC-2/tung-cot (lượt khô, khoá lấy
 // ở máy thu) không đo được chúng. Ở đây lượt đồng bộ THẬT (runMain) chạy giữa hai DB của cụm PostGIS dùng một lần; lược đồ và quyền năm bảng phía
 // cloud dựng từ chính các tệp docs/ops/cloud-schema-catchup-* và cloud-grant-* đã áp trên cloud thật. Không lời gọi nào ra khỏi máy.
-//   bash db/db-thu.sh oneinvest_suite_ht85_nb --chay-trong node --test --test-concurrency=1 pipeline/sync-cloud-nam-bang-pg.test.mjs
+//   bash db/db-thu.sh oneinvest_suite_ht109 --chay-trong node --test --test-concurrency=1 pipeline/sync-cloud-nam-bang-pg.test.mjs
 // Tên nguồn trong bộ dựng là giả.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { donCum, DUNG_MOT_LAN } from "./tests/cum-rieng.mjs"; // phải đứng trước cum-cloud.mjs
 import * as SC from "./sync-cloud.mjs";
 import { BAT, chay, dotBien, dungCum, moCap, moLocal, q, t, themTin, TRONG_CUM, TU_DIEN } from "./tests/cum-cloud.mjs";
 import { inKetQua, KHOA, NAM_BANG, soNamBang } from "./scripts/so-nam-bang-cloud.mjs";
 
 dungCum();
+donCum();
 const OPS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../docs/ops");
 const CUA_TIN = ["offer_registry_link", "offer_area_band"];
 
-test("HT85-NB/0 chạy trong cụm dùng một lần, không có khoá cloud trong môi trường", () => {
-  assert.ok(TRONG_CUM, "chạy bằng bash db/db-thu.sh oneinvest_suite_ht85_nb --chay-trong …");
+// Trên CI và trong hai nửa test:a, test:b (CI=true) thì phải chạy thật: không được bỏ qua mà vẫn xanh.
+test("HT109/0 chạy trong cụm dùng một lần, không có khoá cloud trong môi trường", { skip: !DUNG_MOT_LAN && process.env.CI !== "true" && "không phải cụm dùng một lần: chạy bằng bash db/db-thu.sh oneinvest_suite_ht109 --chay-trong …" }, () => {
+  assert.ok(TRONG_CUM, "CI mà bộ thử không nhận ra cụm dùng một lần");
   for (const k of ["SUPABASE_MGMT_TOKEN", "SYNC_SWAP_PASSWORD", "SYNC_SWAP_URL"]) assert.equal(process.env[k], undefined, `môi trường còn ${k}`);
 });
 
@@ -123,7 +126,7 @@ async function lech(cap, boCot) {
 const moi = (n) => Object.fromEntries(NAM_BANG.map((b) => [b, n]));
 const CONG = 20; // số vòng = số cột của bảng rộng nhất, kiểm ở ca tung-cot
 
-t("HT85-NB/tung-cot: sửa lần lượt từng cột của năm bảng (giá trị khác, NULL thành giá trị, giá trị thành NULL) → gửi đúng dòng ấy, hai phía bằng nhau", async () => {
+t("HT109/tung-cot: sửa lần lượt từng cột của năm bảng (giá trị khác, NULL thành giá trị, giá trị thành NULL) → gửi đúng dòng ấy, hai phía bằng nhau", async () => {
   const cap = await capNam();
   await luot(cap, "tron");
   assert.deepEqual(await lech(cap), [], "sau lượt trọn");
@@ -162,12 +165,12 @@ t("HT85-NB/tung-cot: sửa lần lượt từng cột của năm bảng (giá tr
     sai.push(...(await lech(cap)).map((x) => `vòng ${k}: ${x}`));
   }
   const tongCot = NAM_BANG.reduce((n, b) => n + dem[b], 0);
-  console.log(`HT85-NB/tung-cot: ${tongCot} cột (${NAM_BANG.map((b) => `${b} ${dem[b]}`).join(" · ")}), ${kieuDoi} thay đổi`);
+  console.log(`HT109/tung-cot: ${tongCot} cột (${NAM_BANG.map((b) => `${b} ${dem[b]}`).join(" · ")}), ${kieuDoi} thay đổi`);
   for (const b of NAM_BANG) assert.equal(dem[b], ds[b].length, `${b}: chưa thử đủ cột`);
   assert.deepEqual(sai, []);
 });
 
-t("HT85-NB/chieu-do: bỏ một cột khỏi phần băm rồi sửa cột ấy → phép thử nêu đúng bảng.cột, lần lượt mọi cột không phải khoá", async () => {
+t("HT109/chieu-do: bỏ một cột khỏi phần băm rồi sửa cột ấy → phép thử nêu đúng bảng.cột, lần lượt mọi cột không phải khoá", async () => {
   const cap = await capNam();
   const mod = await dotBien([[", COT_GIO_CHUNG[ct] ?? []);\n    } catch (e) {", ", [...(COT_GIO_CHUNG[ct] ?? []), ...(globalThis.HT85_BO?.[ct] ?? [])]);\n    } catch (e) {"],
     // Đồng bộ thật dừng khi một cột ngoài băm mang hơn một giá trị (chỉ dành cho cột giờ chung). Gỡ chốt ấy ở bản đột biến để đo riêng phép so.
@@ -190,10 +193,10 @@ t("HT85-NB/chieu-do: bỏ một cột khỏi phần băm rồi sửa cột ấy 
   } finally {
     delete globalThis.HT85_BO;
   }
-  console.log(`HT85-NB/chieu-do: ${dem} cột, cột nào cũng bị nêu đúng tên`);
+  console.log(`HT109/chieu-do: ${dem} cột, cột nào cũng bị nêu đúng tên`);
   assert.equal(dem, NAM_BANG.reduce((n, b) => n + ds[b].length, 0));
 });
-t("HT85-NB/them-xoa: thêm một dòng, xoá một dòng, tin nghỉ, tin đổi mà nơi gắn không đổi → đúng số gửi và xoá, hai phía bằng nhau", async () => {
+t("HT109/them-xoa: thêm một dòng, xoá một dòng, tin nghỉ, tin đổi mà nơi gắn không đổi → đúng số gửi và xoá, hai phía bằng nhau", async () => {
   const cap = await capNam();
   await luot(cap, "tron");
   for (const b of NAM_BANG) await them(cap, b, daySau(cap.cot[b], 8));
@@ -215,7 +218,7 @@ t("HT85-NB/them-xoa: thêm một dòng, xoá một dòng, tin nghỉ, tin đổi
   assert.deepEqual(await lech(cap), [], "tin cha gửi lại thì nơi gắn của nó còn nguyên");
 });
 
-t("HT85-NB/duy-nhat: hai dòng đổi chéo giá trị duy nhất, dòng mới dùng lại giá trị của dòng vừa xoá → lượt tăng dần không vỡ ràng buộc", async () => {
+t("HT109/duy-nhat: hai dòng đổi chéo giá trị duy nhất, dòng mới dùng lại giá trị của dòng vừa xoá → lượt tăng dần không vỡ ràng buộc", async () => {
   const cap = await capNam();
   await luot(cap, "tron");
   const DN = { registry_buildings: "universal_property_id", project_public_profiles: "slug" };
@@ -236,7 +239,7 @@ t("HT85-NB/duy-nhat: hai dòng đổi chéo giá trị duy nhất, dòng mới d
   assert.deepEqual(await lech(cap), []);
 });
 
-t("HT85-NB/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thiếu, dòng thừa trên cloud; dòng máy thu đổi sau lượt không tính là lệch; lượt chen vào thì không kết luận", async () => {
+t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thiếu, dòng thừa trên cloud; dòng máy thu đổi sau lượt không tính là lệch; lượt chen vào thì không kết luận", async () => {
   const cap = await capNam();
   await luot(cap, "tron");
   await sua(cap, "registry_projects", 1, "investor", "đổi sau lượt");
