@@ -5,7 +5,7 @@ slug: them-buoc-cuoi-khong-hong-luot-cu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-27-them-buoc-cuoi-khong-hong-luot-cu-design.md
 approved_by: Mạnh
 approved_at: 2026-12-27
