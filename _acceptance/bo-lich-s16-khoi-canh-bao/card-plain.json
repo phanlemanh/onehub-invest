@@ -67,5 +67,7 @@
    "i": 4,
    "p": "Một tiêu chí viết chặt quá, cấm cả việc thêm ca kiểm. Đã sửa chữ."
   }
- ]
+ ],
+ "scope_plain": "Ba việc để ngoài như đã duyệt ở Cổng Phạm vi.",
+ "analyst_plain": "Bốn phép đo của việc này đều mới viết, nên không chạy được trên mã cũ để so trước và sau. Mỗi phép đo có sẵn chiều đỏ của riêng nó."
 }
