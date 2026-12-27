@@ -18,19 +18,20 @@ const SLUG = "soat-dong-bo-cloud-xanh-lai";
 const CCS = path.join(HERE, "check-cloud-sync.mjs");
 
 // ─── danh sách ───
-// `do` = giây đo trên M5 ngày 27/12 (ba ca một lúc); trần là số đo cộng 25 %, không dưới 5 phút.
+// `do` = giây dài nhất đo trên M5 27–28/12 (ba ca một lúc, có làn khác chạy cùng). Trần chỉ để bắt ca treo: gấp đôi số đo, không dưới 5 phút.
+// Trần cũ cộng 25 % cắt ngang ba ca đang chạy đúng (28/12): overlap, so-ghep, SG-AC-6; overlap và so-ghep chạy riêng thì đạt.
 const ccs = (ten, giay, ...them) => ({ ten: them.length ? `${ten}-${them.at(-1)}` : ten, lenh: [process.execPath, CCS, ten, ...them], do: giay, docker: true });
 const thu = (ten, db, kieu, tep, giay, ...co) => ({ ten, lenh: ["bash", "db/db-thu.sh", `oneinvest_suite_${db}`, kieu, "node", "--test", "--test-reporter=tap", "--test-concurrency=1", ...co, tep], do: giay, docker: true });
 export const VIEC = [
-  ccs("stage", 15), ccs("atomic", 1175), ccs("fail", 1300), ccs("fidelity", 1260), ccs("keep", 1159), ccs("pii", 640), ccs("overlap", 1100),
-  ccs("allow", 618), ccs("anon", 1900, "--nua", "1"), ccs("anon", 2200, "--nua", "2"), ccs("pii-cot", 994), ccs("sellers-view", 278), ccs("so-ghep", 830),
-  thu("so-ghep-tep", "ht107g", "--chay", "pipeline/scripts/so-ghep-s06-cloud.itest.mjs", 900),
+  ccs("stage", 15), ccs("atomic", 1175), ccs("fail", 1480), ccs("fidelity", 1260), ccs("keep", 1395), ccs("pii", 640), ccs("overlap", 1378),
+  ccs("allow", 618), ccs("anon", 1900, "--nua", "1"), ccs("anon", 2667, "--nua", "2"), ccs("pii-cot", 1089), ccs("sellers-view", 278), ccs("so-ghep", 1041),
+  thu("so-ghep-tep", "ht107g", "--chay", "pipeline/scripts/so-ghep-s06-cloud.itest.mjs", 1126),
   { ten: "anh-rieng-tu", lenh: ["bash", "db/db-thu.sh", "oneinvest_suite_ht107p", "--chay", "node", "pipeline/scripts/sync-pii-mutation.mjs", "--rang"], do: 30 },
-  thu("trang-du-an", "ht107d", "--chay", "pipeline/sync-cloud-trang-du-an.test.mjs", 51),
+  thu("trang-du-an", "ht107d", "--chay", "pipeline/sync-cloud-trang-du-an.test.mjs", 72),
   thu("catalog", "ht107e", "--chay-trong", "pipeline/sync-cloud-swap-pg.test.mjs", 60, "--test-name-pattern=^E12 "), // các ca khác của tệp cố ý chờ hàng phút; eval E5b chạy trọn tệp
   thu("so-nhom", "ht107s", "--chay", "pipeline/scripts/so-nhom.itest.mjs", 60),
   thu("che-ten", "ht107t", "--chay", "pipeline/scripts/source-name-entries.itest.mjs", 60),
-].map((v) => ({ ...v, tran: Math.max(300, Math.ceil(v.do * 1.25)) }));
+].map((v) => ({ ...v, tran: Math.max(300, v.do * 2) }));
 
 // `toiThieu` = số phép ghim: bằng số phép ca in ra khi xanh, không thấp hơn bằng chứng đã ký của hồ sơ `hoSo`.
 const ca12 = (ten, toiThieu, hoSo, viec = [ten]) => ({ ten, viec, doc: "ccs", toiThieu, hoSo });
