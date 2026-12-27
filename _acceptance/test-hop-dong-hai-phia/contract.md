@@ -5,7 +5,7 @@ slug: test-hop-dong-hai-phia
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-25
 lo_trinh_ma: BT4
@@ -93,6 +93,26 @@ Source input: hàng BT4 của `docs/plan/lo-trinh.json`; ADR-0020 điều 3 và 
 - Đường nền hạ tầng chưa chạy: nó chạm DB dùng chung, còn vòng này chưa giữ khoá máy.
 - Known limits, giám sát phán 26/12: năm tệp của hồ sơ này (hợp đồng và bốn script đo, 15 phiên bản đã đẩy) có định danh kỹ thuật mang tên nguồn: tên tệp mã,
   tên bảng, một mã nội bộ. Mọi chữ ấy đã có sẵn ở `main`; để chung đợt dọn tên nguồn của kho, không viết lại lịch sử. Bộ mẫu và khuôn: 0 chỗ.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Ngoài-1: Tài liệu giao ước dữ liệu tả nhầm kênh số người bán của S06; người viết bộ thu hay bộ nạp theo nó có thể làm sai.
+  - Ngoài-2: Trang quỹ căn S09 phiên bản 16 ghi sai kiểu hai trường phụ (đường gọi, mã trả lời) vẫn được lệnh kiểm báo đạt.
+  - Ngoài-3: Tên nhánh hay tên tệp mẫu có dấu nháy đơn làm hỏng lệnh khoá phiên bản cũ, xấu nhất là chạy lệnh ngoài ý muốn trên máy kiểm.
+  - Ngoài-4: Bản thu có trang lấy hỏng thì dòng tổng kết của lệnh kiểm in tỉ số vô lý như «đạt 2/1»; kết luận vẫn đúng.
+  - Ngoài-5: Cùng điểm với Ngoài-2, do một bước soát khác báo.
+  - Ngoài-6: Cùng điểm với Ngoài-1, do một bước soát khác báo.
+  - Ngoài-7: Cùng điểm với Ngoài-4; thêm: bản ghi hỏng có thể không được tính vào tổng.
+  - Ngoài-8: Cùng điểm với Ngoài-3, do một bước soát khác báo.
+  - Ngoài-9: Phép đo CI đọc bốn lượt chạy cũ và không so với mã đang chấm, nên không chứng gì cho mã sửa sau này.
+  - Ngoài-10: Phép dò chỗ ghi bản thu có thể sót vài kiểu viết; đang sót một công cụ tải bù S03 chạy một lần.
+  - Ngoài-11: Test của sáu bộ thu tự gõ số phiên bản, nên bộ thu khai sai phiên bản thì lỗi chỉ lộ khi chạy thật.
+  - Ngoài-12: Phép đọc kho bản thu thật coi bản bị bỏ qua là không lỗi; cả một loại bị bỏ qua vẫn xanh.
+  - Ngoài-13: Phép đo CI nhận ra lỗi cấy bằng chữ vốn có cả khi chạy tốt, nên lỗi khác làm đỏ cũng được tính là bắt đúng.
+  - Ngoài-14: Cùng điểm với Ngoài-9, do một bước soát khác báo.
+  - Ngoài-15: Cùng điểm với Ngoài-11; thêm: thống kê lượt thu cũng do test tự điền.
+  - Ngoài-16: Cùng điểm với Ngoài-10, do một bước soát khác báo.
+  - Ngoài-17: Hai ô mẫu (S09 phiên bản 15 và tải bù ảnh S03) không test nào đọc, nên cách tính chúng đổi cũng không ai báo.
+  - Ngoài-18: Phép soát «test không đụng dữ liệu thật» chưa được chứng là bắt được vi phạm.
+  - Ngoài-19: Phần che tên ở lệnh kiểm một bản thu chưa có phép thử làm nó đỏ; phần ấy bị gỡ thì có thể không ai báo.
 - Các số «Ngoài-1» tới «Ngoài-11» có nhãn «máy định tuyến 2026-12-26» dưới đây là số của lượt chấm 2. Lượt chấm 3 (27/12) đánh số lại từ 1 tới 19 trong
   `review-findings.md`; thẻ ký và câu ký dùng số của lượt 3. Ngoài-7 của lượt 2 (E11 vẫn xanh trên mã che cũ) đã sửa trước lượt 3.
 - Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Tài liệu giao ước dữ liệu mô tả nhầm kênh số người bán của một nguồn: nói kênh này bắt buộc các thông tin vốn thuộc kênh tin rao. Người làm bộ thu hay bộ nạp đọc theo có thể làm sai. — `collector/docs/DATA-CONTRACT.md`
