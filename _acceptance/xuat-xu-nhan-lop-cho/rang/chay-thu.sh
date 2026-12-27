@@ -1,14 +1,21 @@
 #!/usr/bin/env bash
 # chay-thu.sh [ô…]: chạy thử các ca chạm DB của NB2 trên M5, tối đa ba ô cùng lúc. Ô nào xong in ngay mã thoát, số giây, đuôi nhật ký nếu đỏ. Không phải lượt chấm.
 # Có nb2-tam-rut-gon.csv ở gốc cây thì chép vào chỗ E9, E11 đọc, và xoá cả hai bản khi xong hay khi bị dừng.
+# Cho lượt chấm: «dat-tep» đặt tệp ấy trước lượt rồi để lại, «don-tep» xoá sau lượt.
 # AC-1 tới AC-9 chạy trên cụm dùng một lần; app-cu, pipeline-cu, so-that chạy trên bản chép DB máy thu của riêng lượt.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 2
 /usr/bin/grep -Eq '^(export +)?VAI="?may-phat-trien' "${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" 2>/dev/null || { echo "dừng: chỉ chạy trên M5"; exit 3; }
 R=_acceptance/xuat-xu-nhan-lop-cho/rang
 O=("$@"); [ "$#" -gt 0 ] || O=(app-cu AC-1 AC-5 pipeline-cu pl35 AC-2 AC-6 so-that AC-3 AC-7 AC-4 AC-8 AC-9 ho-so-ap)
-L=$(mktemp -d); TAM=nb2-tam-rut-gon.csv; KHO_TAM="$HOME/.local/share/onehub/nb2"; da_chep=0
-don() { rm -rf "$L"; [ "$da_chep" = 0 ] || { rm -f "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv"; rmdir "$KHO_TAM" 2>/dev/null; }; }
+TAM=nb2-tam-rut-gon.csv; KHO_TAM="$HOME/.local/share/onehub/nb2"; da_chep=0
+xoa_tep() { rm -f "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv"; rmdir "$KHO_TAM" 2>/dev/null; }
+case "${1:-}" in
+  dat-tep) mkdir -p "$KHO_TAM" && mv "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv" && echo "đã đặt tệp rút gọn"; exit ;;
+  don-tep) xoa_tep; [ ! -e "$TAM" ] && [ ! -e "$KHO_TAM/xuat-xu-rut-gon.csv" ] && echo "đã xoá tệp rút gọn"; exit ;;
+esac
+L=$(mktemp -d)
+don() { rm -rf "$L"; [ "$da_chep" = 0 ] || xoa_tep; }
 trap don EXIT; trap 'exit 143' TERM INT
 if [ -f "$TAM" ]; then da_chep=1; mkdir -p "$KHO_TAM" && cp "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv" || exit 2; fi
 # Chỉ khởi khi tải một phút của máy chấm dưới 9; chờ tối đa 3 phút.
