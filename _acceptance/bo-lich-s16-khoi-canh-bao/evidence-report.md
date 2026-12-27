@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 49e37ba63fc12be098a0aa8b0567ce14648d7f6c
-human_signoff:
+human_signoff: Mạnh 2026-12-27
 ---
 
 # Evidence Report: bo-lich-s16-khoi-canh-bao
