@@ -23,7 +23,7 @@ step=node; doi=""
 for a in "$@"; do
   if [ "$step" = node ]; then case "$a" in *.mjs|*.js|*.ts) step="$(basename "$a")"; step="\${step%.*}";; esac; else doi="$doi $a"; fi
 done
-if [ "$step" = lan-nhanh-s03 ] && [ "$doi" = " che-do" ]; then [ "\${CT_GIA:-}" = hong ] && exit 1; echo "\${CT_GIA:-tat}"; exit 0; fi
+if [ "$step" = lan-nhanh-s03 ] && [ "$doi" = " che-do" ]; then [ "\${CT_GIA:-}" = hong ] && exit 1; [ "\${CT_GIA:-}" = db-chet ] && { echo tat; echo "không đọc được công tắc (ECONNREFUSED)" >&2; exit 0; }; echo "\${CT_GIA:-tat}"; exit 0; fi
 [ "$step" = import-airbnb ] && doi=" $(basename "$doi")"
 echo "$step$doi|\${PGOPTIONS:-}" >> "$SEEN"
 [ "$step$doi" = "\${CHAM_O:-}" ] && /bin/sleep 2
@@ -179,7 +179,7 @@ test("PL22-AC-7/chet-giua-nap: bị giết giữa lúc nạp thì con trỏ đ�
 });
 
 test("PL22-AC-7/nhip-15: chỉ chạy khi bật, đủ ba bước, không giữ khoá nạp; hai lượt của nó không chồng nhau", async () => {
-  for (const cheDo of [null, "tat", "hong", "bat"]) {
+  for (const cheDo of [null, "tat", "bat"]) {
     const r = chay(cay(), NHIP, cheDo);
     assert.deepEqual([r.code, r.goi], [0, []], `${cheDo}: ${r.chu}`);
   }
@@ -227,4 +227,14 @@ test("PL22-AC-7/nhip-15-treo: bước treo quá trần thì bị dừng, bước
   writeFileSync(path.join(root, ".di-tiep"), "");
   assert.deepEqual([r.code, r.goi], [142, BA], r.chu);
   assert.match(r.chu, /JOB FAIL \[s03-nhip-15\] bước transform-media mã 142/);
+});
+
+test("PL22-AC-7/nhip-15-cong-tac-hong: đang tắt thì thoát 0; DB chết hay lệnh đọc công tắc hỏng thì báo hỏng, không chạy bước nào", () => {
+  const tat = chay(cay(), NHIP, "tat");
+  assert.deepEqual([tat.code, tat.goi], [0, []], tat.chu);
+  for (const ct of ["db-chet", "hong"]) {
+    const r = chay(cay(), NHIP, ct);
+    assert.deepEqual([r.code, r.goi], [1, []], r.chu);
+    assert.match(r.chu, /JOB FAIL \[s03-nhip-15\] không đọc được công tắc/);
+  }
 });

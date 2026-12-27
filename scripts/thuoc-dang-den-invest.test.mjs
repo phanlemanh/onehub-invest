@@ -293,8 +293,11 @@ test("PL22 thước: S03 p50 ≤ 10, p90 ≤ 30; S06 giữ 30 và 120", () => {
 });
 
 test("PL22 nhật ký đẩy riêng: lấy dòng đủ giờ có tin gửi, xếp theo giờ bắt đầu; dòng hỏng, dòng cụt, dòng chỉ rút bị bỏ", () => {
+  const bao = [];
   const luot = docLuotRieng(["", DONG_DAY({ bat_dau: "2026-12-26T03:05:00Z", gui: ["offer_b", "offer_c"] }), DONG_DAY({}), DONG_DAY({}).slice(0, 60), DONG_DAY({ xong: "x" }), DONG_DAY({ bat_dau: null }),
-    DONG_DAY({ gui: [], rut: ["offer_a"] }), DONG_DAY({ gui: "offer_a" }), "null", "3"].join("\n"));
+    DONG_DAY({ gui: [], rut: ["offer_a"] }), DONG_DAY({ gui: "offer_a" }), "null", "3"].join("\n"), (x) => bao.push(x));
+  assert.equal(bao.length, 1);
+  assert.match(bao[0], /bỏ 6 dòng không đọc được/, "dòng trống và dòng chỉ rút không tính là hỏng");
   assert.deepEqual(luot.map((l) => [l.bat_dau.toISOString(), l.gui]), [["2026-12-26T03:00:00.500Z", ["offer_a"]], ["2026-12-26T03:05:00.000Z", ["offer_b", "offer_c"]]]);
 });
 

@@ -55,6 +55,12 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 | Dự trữ đọc ghi đĩa của cloud | 3 | bảng theo dõi của nhà cung cấp cloud | dưới 30% |
 | Phút từ lúc bài vào máy tới lúc tin hiện | 3 | lệnh thước ở mục «Lệnh kiểm sau» | sau 24 giờ vẫn p50 quá 10 hay p90 quá 30: không giữ là đạt, tìm nguyên nhân trước |
 
+**Ba giới hạn khi đọc các số này**
+
+- Đối soát đêm chỉ so tin ở máy thu. Tin lệch trên cloud do lượt đồng bộ thường sửa, và phép so cloud nằm ở E5, không chạy hằng đêm.
+- «Hiện» của một tin tính từ lượt đẩy đầu tiên bắt đầu sau khi tin đủ trường. Tin sửa giá sau đó không tính lại.
+- Ngay sau khi gộp, lượt nạp cũ chưa vào sổ lượt chạy (chuỗi sáu bước, chưa có bước đẩy riêng) có thể hiện «dở». Lượt mới không bị.
+
 ## Số chạy thử
 
 Chưa đủ: chờ số của bản mã cuối (Việc 6 của kế hoạch), đo lại trên M5 với bước đẩy tính vào. Số nháp ngày 26/12 ở `discovery/do-nhap-2612.txt`.

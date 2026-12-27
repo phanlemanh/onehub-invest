@@ -89,20 +89,27 @@ export function tepNhatKyDay(tepLog, env = process.env) {
 }
 
 /** Đọc lượt đẩy riêng đã xong (mỗi dòng một JSON do pipeline/lan-nhanh-s03.mjs ghi). Dòng hỏng bị bỏ: tin trong đó lấy giờ của lượt thường. */
-export function docLuotRieng(text) {
+export function docLuotRieng(text, bao = console.error) {
   const luot = [];
+  let hong = 0;
   for (const dong of String(text).split("\n")) {
     let d;
     try {
       d = JSON.parse(dong);
     } catch {
+      if (dong.trim()) hong++;
       continue;
     }
     const batDau = new Date(d?.bat_dau ?? NaN);
     const xong = new Date(d?.xong ?? NaN);
-    if (Number.isNaN(batDau.getTime()) || Number.isNaN(xong.getTime()) || !Array.isArray(d.gui) || !d.gui.length) continue;
+    if (Number.isNaN(batDau.getTime()) || Number.isNaN(xong.getTime()) || !Array.isArray(d.gui)) {
+      hong++;
+      continue;
+    }
+    if (!d.gui.length) continue; // lượt chỉ rút tin: không làm tin nào hiện
     luot.push({ bat_dau: batDau, xong, gui: d.gui.map(String) });
   }
+  if (hong) bao(`nhật ký đẩy riêng: bỏ ${hong} dòng không đọc được; tin của các lượt ấy tính theo lượt đồng bộ thường, nên phút có thể cao hơn thật`);
   return luot.sort((a, b) => a.bat_dau - b.bat_dau);
 }
 

@@ -1,6 +1,7 @@
 #!/bin/bash
 # s03-nhip-15.sh — PL22 duong-theo-tung-tin: ba bước không quyết giờ tin S03 hiện (ảnh, giá mồi, hạng giá), nhịp 15 phút, tách khỏi lượt nạp nhanh
-# nên lượt nạp không phải chờ. Chỉ chạy khi công tắc `s03:lan-nhanh` là nap hay day; đang tắt thì thoát 0, vì lượt nạp tự làm ba bước ấy.
+# nên lượt nạp không phải chờ. Chỉ chạy khi công tắc `s03:lan-nhanh` là nap hay day; đang tắt thì thoát 0, vì lượt nạp tự làm ba bước ấy;
+# không đọc được công tắc thì JOB FAIL, thoát 1.
 # Không lấy khoá nạp; chỉ nhìn: lượt 00:00 đang giữ khoá ấy thì bỏ lượt, vì nó tự làm ba bước này và đang ghi lại trọn tin S03. Hai lượt của chính nó
 # không chồng nhau: khoá riêng, chủ còn sống thì bỏ lượt. Đụng khoá DB thì bỏ bước, lượt sau làm; bốn lượt liền (một giờ) thì JOB FAIL, thoát 75.
 # Bước hỏng vì lỗi khác: các bước sau vẫn chạy, thoát mã của bước hỏng đầu tiên. Bước treo quá trần thì bị dừng và tính là hỏng (mã 142).
@@ -10,8 +11,11 @@ export PATH="$HOME/.local/node-v24.21.0/bin:$PATH"
 export DATABASE_URL="${DATABASE_URL:-postgres://oneinvest:oneinvest@localhost:5433/oneinvest}"
 . "$ROOT/scripts/lib/job-step.sh"
 
-case "$(node "$ROOT/pipeline/lan-nhanh-s03.mjs" che-do)" in
-  nap|day) ;;
+LOI_CT=$(mktemp); CHE_DO=$(node "$ROOT/pipeline/lan-nhanh-s03.mjs" che-do 2>"$LOI_CT"); MA_CT=$?
+cat "$LOI_CT" >&2; [ -s "$LOI_CT" ] && [ "$CHE_DO" = tat ] && MA_CT=1; rm -f "$LOI_CT"
+case "$CHE_DO:$MA_CT" in
+  nap:0|day:0) ;;
+  *:[1-9]*) echo "JOB FAIL [s03-nhip-15] không đọc được công tắc lượt nhanh (DB chưa lên?)" >&2; exit 1 ;;
   *) echo "s03-nhip-15: công tắc lượt nhanh đang tắt, lượt nạp tự làm ba bước này"; exit 0 ;;
 esac
 

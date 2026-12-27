@@ -8,7 +8,7 @@ RA="$(mktemp -d "${TMPDIR:-/tmp}/pl22-lich.XXXXXX")"; trap 'rm -rf "$RA"' EXIT
 CA=""; DO=0
 if [ "${1:-lenh-gia}" = lenh-gia ]; then
   node --test --test-timeout=60000 --test-reporter=spec scripts/s03-lan-nhanh-job.test.mjs 2>&1 | tee -a "$RA/ra"; [ "${PIPESTATUS[0]}" -eq 0 ] || DO=1
-  CA="$CA khoa-cheo dem-dang-doc hai-luot-nhanh chet-giua-nap nhip-15 nhip-15-hong nhip-15-luot-dem nhip-15-treo"
+  CA="$CA khoa-cheo dem-dang-doc hai-luot-nhanh chet-giua-nap nhip-15 nhip-15-hong nhip-15-luot-dem nhip-15-treo nhip-15-cong-tac-hong"
 fi
 if [ "${1:-that}" = that ]; then
   bash db/db-thu.sh oneinvest_suite_pl22l --chay-trong node --test --test-timeout=400000 --test-reporter=spec scripts/s03-lan-nhanh-that.itest.mjs 2>&1 | tee -a "$RA/ra"
