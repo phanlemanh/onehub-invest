@@ -1,4 +1,4 @@
-# Review findings: chuan-dau-ra-moi-dem (round 1)
+# Review findings: chuan-dau-ra-moi-dem (round 2)
 
 ## Trong hợp đồng
 
@@ -8,16 +8,16 @@ Không có.
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Test nhãn mới của app kéo collector/contract/kiem.mjs ra ngoài bảng vùng: ca canh S4V-AC-5 đỏ, job scripts của CI sẽ đỏ**
-  Người dùng thấy gì: Người dùng cổng không thấy gì khác, nhưng bộ kiểm tự động của kho sẽ báo đỏ sau thay đổi này, nên việc gộp và các thay đổi kế tiếp có thể bị chặn.
-  Căn cứ: Không mất hay lộ dữ liệu, nhưng người dùng không tự gỡ được bằng cách thử lại, và để nguyên thì bộ kiểm chung còn đỏ nên cần được xử lý trước khi gộp; sửa rẻ.
-  file: `app/tests/dq-chuan-dau-ra-label.test.tsx`
-  severity: high
-  Đề xuất: new-contract
+- **moi-dem.mjs cho ghi dòng thật vào DB máy thu bằng tệp mức chuẩn tuỳ ý (--muc-chuan), không chặn như --now**
+  Người dùng thấy gì: Người vận hành gõ tay với một bộ mức chưa duyệt vẫn ghi đè được kết quả đạt hay không đạt của hôm nay trên máy thật, và nhìn dòng kết quả không biết nó được đo bằng mức khác. Số ngày liền đạt chuẩn khi đó có thể sai.
+  Căn cứ: Chỉ xảy ra khi người vận hành cố ý gõ tay, lượt tự động hằng ngày không bị ảnh hưởng và không lộ dữ liệu; đo lại bằng mức đúng trong cùng ngày là gỡ được, nên ghi thành hạn chế đã biết.
+  file: `scripts/chuan-dau-ra/moi-dem.mjs`
+  severity: low
+  Đề xuất: known-limits
 
-- **Hình dạng 4 (âm tính một mình, không đối chứng dương): E11 so «dòng không đổi» tại điểm nghỉ, nên bản mới không chạy DO3 hay NK2 vẫn xanh**
-  Người dùng thấy gì: Phép kiểm chưa bắt được trường hợp hai bước đo cũ lặng lẽ ngừng ghi số; nếu điều đó xảy ra, người xem có thể thấy số cũ mà tưởng là mới.
-  Căn cứ: Đây là lỗ hổng của phép kiểm chứ chưa phải lỗi đã thấy ở sản phẩm, không mất hay lộ dữ liệu, và bổ sung sau tương đối rẻ.
+- **Hình dạng 4 (âm tính một mình, không đối chứng dương): E11 chỉ so «dòng kho-luot-thu không đổi» tại điểm nghỉ, nên bản mới thôi gọi hay thôi ghi bước NK2 vẫn xanh**
+  Người dùng thấy gì: Phép kiểm hiện không phát hiện được nếu một lần sửa làm bước đo cũ về kho lượt thu ngừng ghi số mỗi ngày. Người vận hành có thể thấy số cũ đứng yên mà bộ nghiệm thu vẫn báo đạt.
+  Căn cứ: Đây là lỗ hổng của phép kiểm chứ chưa phải lỗi người dùng đang gặp, không mất hay lộ dữ liệu; nêu rõ cho người ký biết rằng lời hứa bước cũ giữ nguyên chưa được chứng đủ.
   file: `_acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs`
   severity: medium
   Đề xuất: known-limits
