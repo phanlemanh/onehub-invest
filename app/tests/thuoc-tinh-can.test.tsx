@@ -63,7 +63,7 @@ before(async () => {
   ] as const
   for (const [i, d] of dong.entries()) {
     await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom,
-        direction, balcony_direction, sale_price, area_using, area_building) VALUES ('q__ttca', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+        direction, balcony_direction, sale_price, area_using, area_building, house_style) VALUES ('q__ttca', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, 'TWO_BEDROOMS')`,
       [DA, d[0], d[1], i, d[2], d[3], d[4], d[5], d[6], d[7], d[8], d[9], d[10]])
   }
   // QA8: không có căn, một dòng trong bảng nạp, nhưng mơ hồ toà theo v_s16_can (hai toà) → không tính vào «chưa vào danh bạ»

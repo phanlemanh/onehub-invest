@@ -37,6 +37,8 @@ const LOI_APP = [
 const LOI_PIPELINE = [
   "pipeline/**", "db/**", "scripts/**", "agent/**", "app/**", "collector/src/**", "collector/docs/**",
   "collector/scripts/**", "data-api/src/**", "tools/**", "CONTEXT.md", "LO-TRINH.html", "docs/ROADMAP.md",
+  // pipeline/lib/hop-dong-thu/nap.mjs (BT4) dựng bản thu từ bộ mẫu của khối thu rồi nạp; test bộ ghi S06 kiểm bằng lệnh kiểm và bảng khuôn ấy.
+  "collector/contract/**",
   "docs/ops/**",
   "docs/adr/**", "docs/research/pty-project-type-s06.md",
   // pipeline/sync-cloud-che.test.mjs (HT26 SCC-9) chạy mã của data-api bằng tsx của gói data-api — tham chiếu thư mục gốc gói;
