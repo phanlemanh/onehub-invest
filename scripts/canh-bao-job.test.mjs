@@ -299,7 +299,6 @@ const BANG_VIET_TAY = [
   ["s08-danh-muc", "s08-danh-muc", 1, []],
   ["s09-danh-ba", "s09-danh-ba", 1, []],
   ["s10-bang-hang", "s10-bang-hang", 1, []],
-  ["s16-thuoc-tinh", "s16-thuoc-tinh", 1, [40]],
   ["thu-so-s06", "thu-so-s06", 1, [2]],
   ["do-chi-tieu-thu", "do-chi-tieu-thu", 1, []],
   ["sao-luu-ssd", "sao-luu-ssd", 1, []],
@@ -308,6 +307,8 @@ const BANG_VIET_TAY = [
   ["colima-tu-len", "colima-tu-len", 1, []],
   ["so-luot-chay", "so-luot-chay", 2, []],
 ];
+/** Job gỡ khỏi máy thu sau các bản chụp 21/12 (HT93, 24/12): còn trong bản chụp, không còn ở bảng. [nhãn, tên, mã không tính] */
+const DA_GO = [["s16-thuoc-tinh", "s16-thuoc-tinh", [40]]];
 const SO_JOB = BANG_VIET_TAY.length;
 /** Tên trong khoá và chữ issue: job đã bật + ba bước model + chặn xoá của đồng bộ cloud (HT85). */
 const SO_TEN = SO_JOB + 4;
@@ -356,8 +357,8 @@ test("VH5-AC-3 ngưỡng: mỗi job chuỗi ngưỡng−1 rồi xanh → 0 mở;
   assert.equal(soCa, 2 * SO_JOB);
 });
 
-test("VH5-AC-3 mã không tính: thu-so-s06 mã 2, s16-thuoc-tinh mã 40 không đỏ, không hồi, ghi «trạng thái đã biết»", () => {
-  for (const [ten, maBo] of [["thu-so-s06", 2], ["s16-thuoc-tinh", 40]]) {
+test("VH5-AC-3 mã không tính: thu-so-s06 mã 2 không đỏ, không hồi, ghi «trạng thái đã biết»", () => {
+  for (const [ten, maBo] of [["thu-so-s06", 2]]) {
     const k = `job-fail:${ten}`;
     const m = mayGia();
     const p = phien();
@@ -424,15 +425,19 @@ test("VH5-AC-3 chiều đỏ: >= thành > → mọi ca «bằng ngưỡng» đ�
 
 // ================================================================= AC-4 danh sách có tên
 test("VH5-AC-4 thuần: 23 nhãn chụp 21/12 — mỗi nhãn đúng một bảng, năm nhãn chưa bật có lý do", () => {
-  const nhan23 = JSON.parse(readFileSync(path.join(FX, "nhan-23.json"), "utf8"));
-  assert.equal(nhan23.length, 23);
+  const chup = JSON.parse(readFileSync(path.join(FX, "nhan-23.json"), "utf8"));
+  assert.equal(chup.length, 23);
+  const daGo = DA_GO.map(([n]) => bamNhan(TIEN_TO + n));
+  for (const b of daGo) assert.ok(chup.includes(b), "nhãn khai đã gỡ phải có trong bản chụp");
+  const nhan23 = chup.filter((b) => !daGo.includes(b));
   const bat = BANG_JOB.map((j) => j.bamNhan);
   const chua = CHUA_BAT.map((j) => j.bamNhan);
   assert.equal(new Set([...bat, ...chua]).size, bat.length + chua.length, "không nhãn nào ở hai bảng");
-  assert.deepEqual([...bat, ...chua].filter((b) => nhan23.includes(b)).sort(), [...nhan23].sort(), "đủ 23 nhãn chụp trong hai bảng");
+  assert.deepEqual([...bat, ...chua].filter((b) => nhan23.includes(b)).sort(), [...nhan23].sort(), "đủ mọi nhãn chụp còn lại trong hai bảng");
   // Nhãn cài sau bản chụp: đúng bằng các dòng của bảng viết tay mà bản chụp không có (dòng «băm …» đều thuộc bản chụp).
   const themTay = BANG_VIET_TAY.filter(([nhan]) => !nhan.startsWith("băm ")).map(([nhan]) => bamNhan(TIEN_TO + nhan)).filter((b) => !nhan23.includes(b));
   assert.deepEqual([...bat, ...chua].filter((b) => !nhan23.includes(b)).sort(), themTay.sort(), "nhãn ngoài bản chụp đúng bằng nhãn thêm tay");
+  for (const b of daGo) assert.ok(![...bat, ...chua].includes(b), "nhãn đã gỡ không còn ở bảng nào");
   assert.equal(CHUA_BAT.length, 5);
   for (const j of CHUA_BAT) assert.ok(j.lyDo && j.lyDo.trim().length > 0, `${j.ten}: thiếu lý do`);
   assert.equal(TEN_JOB.length, SO_TEN);
@@ -1647,7 +1652,7 @@ async function phatLai({ thuoc, bang = bangThu(), chuaBat = chuaBatThu(), thuan 
 
 test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, cửa sổ kết thúc ở lượt cloud-sync cuối đã xong", () => {
   // Cùng luật với --kiem-fixture của phat-lai-14-ngay.py: lượt mang mã không tính của job (bảng bật) không đếm.
-  const boQua = (t) => BANG_JOB.find((j) => j.ten === t)?.boQua ?? [];
+  const boQua = (t) => BANG_JOB.find((j) => j.ten === t)?.boQua ?? DA_GO.find(([, ten]) => ten === t)?.[2] ?? [];
   for (const [t, n] of Object.entries(CHUOI.soLuot)) assert.equal(CHUOI.luot[t].filter((r) => !boQua(t).includes(r.ma)).length, n, `${t}: số lượt`);
   // Băm ghi kèm, tính lại độc lập: cùng khuôn JSON với phat-lai-14-ngay.py (khoá xếp, dấu cách sau «:» và «,»).
   const py = (v) =>
@@ -1667,10 +1672,11 @@ test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, c
   console.log(`lượt xong sau mốc cuối cửa sổ, không phát lại: ${JSON.stringify(sau)}`);
   const coDuLieu = Object.keys(CHUOI.luot).filter((t) => CHUOI.luot[t].length);
   const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && t !== TEN_CHAN_XOA && !coDuLieu.includes(t));
-  const batCo = coDuLieu.filter((t) => BANG_JOB.some((j) => j.ten === t));
+  const daGo = DA_GO.map(([, ten]) => ten);
+  const batCo = coDuLieu.filter((t) => daGo.includes(t) || BANG_JOB.some((j) => j.ten === t));
   assert.equal(batCo.length, 8, "13 đo trên 8 job đã bật có kết cục trích được");
   assert.deepEqual(coDuLieu.filter((t) => !batCo.includes(t)), ["nap-s05"], "ngoài 8 job ấy chỉ có S05, chưa bật, cho đối chứng");
-  assert.equal(khong.length, SO_JOB - 8);
+  assert.equal(khong.length, SO_JOB - (8 - daGo.length));
   console.log(`job có dữ liệu (${coDuLieu.length}, gồm nap-s05 chưa bật): ${coDuLieu.join(", ")}`);
   console.log(`job không có dữ liệu trong chuỗi (${khong.length}): ${khong.join(", ")}`);
 });
