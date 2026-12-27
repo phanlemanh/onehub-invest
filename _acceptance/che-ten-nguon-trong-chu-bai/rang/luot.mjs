@@ -55,7 +55,7 @@ export const M2 = { [TIN.a]: 51, [TIN.b]: 120, [TIN.c]: 52, [TIN.dai]: 53 };
 const dongTin = (m2) => `tr:has-text("· ${m2} m²") button >> nth=0`;
 const KHAY = '[role="dialog"]';
 const BANG_NHOM = ['[role="combobox"]:has-text("Theo nguồn")', '[role="option"]:has-text("Theo nhóm thu")'];
-/** Các lượt mở của E1. Bước: bấm lần lượt `bam` (phím viết `phim:<tên>`), chờ chữ `cho` hiện trong `vung`, rồi đọc chữ của `vung`. */
+/** Các lượt mở của E1. Bước: bấm lần lượt `bam` (phím viết `phim:<tên>`), chờ chữ `cho` hiện trong `vung`, rồi đọc chữ của `vung`. `nhin`: chỗ phải cuộn tới khi chụp ảnh, khi `vung` cao hơn màn. */
 export const LUOT = (xem, nhom) => [
   { ten: "dong-chay", duong: "/ops/data-flow", buoc: [
     { ten: "trang", vung: "main", cho: "m²" }, { ten: "ho-so", bam: [dongTin(51)], vung: KHAY, cho: "Bài gốc" },
@@ -73,7 +73,7 @@ export const LUOT = (xem, nhom) => [
 export const CAN = { ten: "can-gia-tot", duong: `/ops/deals?can=${TIN.a}`, buoc: [
   { ten: "the-can", vung: KHAY, cho: "Khu vực theo tin" }, { ten: "cung", bam: ['[role="tab"]:has-text("Căn cùng tiêu chí")'], vung: KHAY, cho: "Căn này" },
   { ten: "danh-sach", bam: ["phim:Escape"], vung: "main", cho: "120 m²" }] };
-export const THU_THAP = { ten: "thu-thap", duong: "/ops/collections", buoc: [{ ten: "bang-nhom", vung: "main", cho: "Hội" }] };
+export const THU_THAP = { ten: "thu-thap", duong: "/ops/collections", buoc: [{ ten: "bang-nhom", vung: "main", cho: "Hội", nhin: 'table:has-text("Vào bảng thô")' }] };
 /** Cloud không có chữ bài nên chỉ đọc trang và bảng nhóm. */
 export const LUOT_CLOUD = [{ ten: "dong-chay", duong: "/ops/data-flow", buoc: [{ ten: "trang", vung: "main", cho: "m²" }, { ten: "bang-nhom", bam: BANG_NHOM, vung: 'table:has-text("Nguồn / nhóm")', cho: "Hội" }] }, CAN, THU_THAP];
 /** Bốn trang đo tốc độ. */

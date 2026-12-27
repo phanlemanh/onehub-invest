@@ -60,7 +60,7 @@ export async function doiChieu(userId: string, itemId: number, q: Q = pool): Pro
   const g = docGhep(b.ghep)
   const refMay = g?.chu_ref ?? b.ref_id
   const [ten, tin, ai, the, lyDo, tv] = await Promise.all([
-    docSoTenBatBuoc(),
+    docSoTenBatBuoc(q),
     q.query(`SELECT * FROM sale_offers WHERE $1 = ANY (post_ids) ORDER BY offer_id`, [refMay]),
     q.query(`SELECT listing_intent, kind FROM silver_labels WHERE source_code = 'S03' AND post_id = $1 AND json_ok
              ORDER BY labeled_at DESC, label_id DESC LIMIT 1`, [refMay]),
@@ -173,7 +173,7 @@ export async function bangTruongHop(lat: string, q: Q = pool): Promise<DongTruon
      ORDER BY tong DESC, b.stratum`,
     [lat],
   )
-  const so = rows.length > 0 ? await docSoTenBatBuoc() : []
+  const so = rows.length > 0 ? await docSoTenBatBuoc(q) : []
   return rows.map((r) => ({
     unitCode: r.stratum,
     ten: cheChu(r.group_name ?? r.stratum, so) ?? "",

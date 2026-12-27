@@ -5,7 +5,7 @@ slug: che-ten-nguon-trong-chu-bai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: approved
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-26
 design_doc: docs/superpowers/specs/2026-12-25-che-ten-nguon-trong-chu-bai-design.md
@@ -78,3 +78,19 @@ Bỏ bộ quét hình thái (dòng `descope` trong sổ): không gian là trang 
   thì hỏi giám sát để chuyển AC-6 sang HT104; số ô của E1 khi ấy còn 23.
 - «Không che» trong mọi phép so là chính cây đang chấm, chỉ thay hàm che bằng hàm trả nguyên chữ. So với một commit cũ thì thay đổi của hàng khác trên cùng trang làm phép đo đỏ oan.
 - Không chạm tệp hạng T3 nào: route `app/src/app/api/v1/ops/**`, `pipeline/sync-cloud.mjs`, `pipeline/push-ops-facts.mjs`, `db/migrations/**`.
+- Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Sổ giới hạn còn ghi ba chỗ yếu là đang tồn tại dù đã được sửa, nên người ký có thể tưởng còn nợ nhiều hơn thực tế. Người dùng trang Ops không thấy khác gì. — `_acceptance/so-gioi-han.tsv`
+- Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu sau này danh sách Căn giá tốt bị trống trơn khi sổ tên nguồn hỏng, bộ kiểm tra có thể không báo. Hiện chưa có bằng chứng người dùng đang gặp tình trạng đó. — `app/tests/che-ten-trong-chu-bai.test.tsx`
+- Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Một trong các chốt tự kiểm của công cụ đo có thể hỏng mà không ai được báo. Người dùng trang Ops không bị ảnh hưởng trực tiếp. — `_acceptance/che-ten-nguon-trong-chu-bai/rang/luat-do.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Hiện người dùng không gặp gì. Rủi ro là một lần sửa về sau có thể làm trang lỗi khi mở vì các phần mã đang phụ thuộc vòng vào nhau. — `app/src/lib/collections-queries.ts`
+- Ngoài-6 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Chưa thấy lỗi nào trên màn. Nhưng nếu sau này trang gắn nhãn hay Căn giá tốt lỡ hiện chữ chưa che khi sổ tên hỏng, phép kiểm hiện tại có thể không phát hiện. — `app/tests/che-ten-trong-chu-bai.test.tsx`
+- Ngoài-7 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu bộ thu đổi cách ghi nhật ký, số liệu phễu ở trang Thu thập có thể sai mà không phép kiểm nào báo. — `app/tests/pheu-s03-nhip-do.test.tsx`
+- Ngoài-8 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Chưa thấy tên nguồn nào lọt ra màn. Nhưng phần soát thêm ngoài 24 ô đã liệt kê chưa chứng minh được là sẽ bắt được chỗ lọt, nên không nên coi đó là bảo đảm rằng không còn ô nào sót. — `_acceptance/che-ten-nguon-trong-chu-bai/rang/luat-do.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Ngoài-1: sổ giới hạn ghi chậm trạng thái; đã sửa, không còn nợ.
+  - Ngoài-2: danh sách Căn giá tốt trống trơn khi sổ tên hỏng thì phép kiểm có thể không báo.
+  - Ngoài-3: một chốt tự kiểm của công cụ đo (nhóm mang hai tên) hỏng thì không ai được báo.
+  - Ngoài-4: vòng phụ thuộc giữa ba tệp mã; đã sửa ở 082728ab3.
+  - Ngoài-5: thẻ gắn nhãn đọc sổ tên qua sai kết nối; đã sửa ở 082728ab3.
+  - Ngoài-6: phép kiểm sổ tên hỏng nhận mọi lỗi là đạt; đã sửa ở 082728ab3.
+  - Ngoài-7: nhật ký mẫu của phễu S03 (HT102) viết tay, bộ thu đổi cách ghi thì phép kiểm không báo.
+  - Ngoài-8: phép soát ngoài 24 ô thiếu đối chứng; đã sửa ở 082728ab3.

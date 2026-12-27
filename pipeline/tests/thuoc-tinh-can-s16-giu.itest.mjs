@@ -16,7 +16,7 @@ const URL_DB = process.env.DATABASE_URL ?? "";
 const TEN_NGUON = "NguonCaySau";
 const DA = `${TEN_NGUON.toLowerCase()}-khu-mau`, DB2 = `${TEN_NGUON.toLowerCase()}-khu-hai`;
 const T = ["2026-11-18T01:00:00Z", "2026-11-27T01:00:00Z"];
-const GHI_NOT = "ghi nốt sau DA12 và DA80";
+const GHI_NOT = "ghi nốt sau DA12";
 let c;
 const q = async (s, p) => (await c.query(s, p)).rows;
 
@@ -183,7 +183,8 @@ test("DA81-AC-3 ma trận mã loại nhà × cao, thấp tầng × chỗ đứng
     }
     return sai;
   };
-  const r = ok(["--ghi", "--json"]);
+  // Mức 100 ô mỗi lượt của DA80: 70 căn × 5 ô không phải loại hình, cộng 38 ô loại hình được ghi.
+  const r = ok(["--ghi", "--json", "--du-kien-moi", String(70 * 5 + 38)]);
   assert.deepEqual(await kiem(r), []);
   assert.deepEqual(r.json.de_trong.can.reduce((d, g) => ({ ...d, [g.ly_do]: (d[g.ly_do] ?? 0) + 1 }), {}), { shophouse: 15, "khu-thap-tang": 8 }, "DA81-AC-3 số ô giữ theo lý do");
   // Khu K có đủ nhà riêng, shophouse và dịch vụ thương mại: ba kết quả khác nhau trong cùng một toà.
@@ -193,7 +194,7 @@ test("DA81-AC-3 ma trận mã loại nhà × cao, thấp tầng × chỗ đứng
   await c.query(`ALTER TABLE field_assertions DISABLE TRIGGER USER`); await c.query(`TRUNCATE field_assertions`); await c.query(`ALTER TABLE field_assertions ENABLE TRIGGER USER`);
   await cu(CAM, "house");
   await voiBanPha({ tep: LIB, doi: [['if (cao === "LOW_RISE" && SHOPHOUSE_S16', "if (SHOPHOUSE_S16"]] }, async (tep) => {
-    const sai = await kiem(ok(["--ghi", "--json"], tep));
+    const sai = await kiem(ok(["--ghi", "--json", "--du-kien-moi", String(70 * 5 + 38 - 12)], tep)); // thiếu bốn mã shophouse cao tầng × ba toà
     assert.ok(sai.some((x) => x.startsWith("SHOP_HOUSE cao tầng")), `DA81-AC-3 giữ cả shophouse cao tầng mà ma trận không nêu mã: ${sai.join("; ")}`);
   });
 });
@@ -220,7 +221,7 @@ test("DA81-AC-4 loại hình có từ lần thu trước còn nguyên dòng khi 
   assert.deepEqual((await song("ZT-S")).living_area, ["210"], "DA81-AC-4 diện tích phải theo lần thu sau");
   assert.deepEqual(await loai("ZT-A"), ["commercial"], "DA81-AC-4 căn không thuộc diện giữ phải đổi theo lần thu sau");
   assert.deepEqual(await song("ZT-M"), {}, "DA81-AC-4 căn thành mơ hồ toà phải bị rút trọn, kể cả loại hình");
-  assert.match(r.ra, /1 ô giữ giá trị lần thu trước/, "DA81-AC-4 đầu ra không nói ô đang giữ giá trị cũ");
+  assert.match(r.ra, /giữ trống 0 \| giữ giá trị cũ 1/, "DA81-AC-4 đầu ra không nói ô đang giữ giá trị cũ");
   assert.equal(r.json.rut, 12, "DA81-AC-4 số dòng lần trước bị rút: năm của ZT-S (loại hình ở lại), bảy của ZT-A");
   await donSach();
   await voiBanPha({ doi: [["AND NOT EXISTS (SELECT 1 FROM unnest($4::text[], $5::text[]) AS g(s, f) WHERE g.s = subject_key AND g.f = field)", "AND $4::text[] IS NOT NULL AND $5::text[] IS NOT NULL"]] }, async (tep) => {

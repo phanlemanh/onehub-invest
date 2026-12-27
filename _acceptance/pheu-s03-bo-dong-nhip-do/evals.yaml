@@ -20,21 +20,21 @@ evals:
   - id: E3
     criterion: AC-2
     executor: test
-    cmd: cd app && env -u VERCEL DATABASE_URL=postgres://127.0.0.1:1/khong node --import tsx --test tests/pheu-s03-nhip-do.test.tsx
+    cmd: bash _acceptance/pheu-s03-bo-dong-nhip-do/rang/trang-thu-thap.sh
     paths: [app/src/lib/collections-queries.ts, pipeline/lib/ops-flow.mjs, app/tests/pheu-s03-nhip-do.test.tsx]
     expected: "exit 0. Ca «HT102-AC-2»: readGateFunnel trên cùng nhật ký của E1 ở HOME giả trả today, last7, lastEventAt bằng bản không có nhịp dò, cùng now cố định. Số theo nhóm cũng bằng nhau: canh không đổi, đã đúng từ trước. Chiều đỏ: bản sao gỡ phép bỏ dòng cho last7 = 6."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-3
     executor: test
-    cmd: cd app && env -u VERCEL DATABASE_URL=postgres://127.0.0.1:1/khong node --import tsx --test tests/pheu-s03-nhip-do.test.tsx
+    cmd: bash _acceptance/pheu-s03-bo-dong-nhip-do/rang/trang-thu-thap.sh
     paths: [app/src/lib/collections-queries.ts, pipeline/lib/ops-flow.mjs, app/tests/pheu-s03-nhip-do.test.tsx]
     expected: "exit 0; cùng lệnh E3. Ca «HT102-AC-3»: một nhật ký có mười bốn loại dòng của mục Coverage cộng dòng nhịp dò, số mong đợi viết trước; readGateFunnel và parseLog cho cùng today, last7, lastEventAt, và cùng số tin thấy, qua cổng, bị chặn theo từng nhóm. should-NOT-fire: mười bốn loại dòng còn lại vẫn đếm hoặc bỏ đúng như trước vòng. Chiều đỏ: gỡ phép bỏ dòng ở một trong hai bộ đọc thì hai số lệch, ghim «hai bộ đọc lệch nhau»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-4
     executor: test
-    cmd: cd app && env -u VERCEL DATABASE_URL=postgres://127.0.0.1:1/khong node --import tsx --test tests/pheu-s03-nhip-do.test.tsx
+    cmd: bash _acceptance/pheu-s03-bo-dong-nhip-do/rang/trang-thu-thap.sh
     paths: [app/src/lib/collections-queries.ts, pipeline/lib/ops-flow.mjs, app/tests/pheu-s03-nhip-do.test.tsx]
     expected: "exit 0; cùng lệnh E3. Ca «HT102-AC-4 trang Thu thập»: như E2, cho readGateFunnel và gateByGroup."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

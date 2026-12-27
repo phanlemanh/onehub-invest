@@ -1,0 +1,26 @@
+<div data-khoi="ba-gioi-han">
+<div class="lab">Đọc trước: ba giới hạn và một lỗi, anh quyết nhận hay trả lại</div>
+<div class="item"><p style="margin:0 0 4px"><b>Giới hạn 1. Máy chậm lại mà báo cáo không đỏ</b> (lỗi trong hợp đồng, AC-1 chờ đủ vùng)</p>
+<p style="margin:0 0 4px">Khi hơn nửa danh sách vùng luôn không ra tin, mỗi lượt chờ 60 phút thay vì 5 phút, và các vùng ấy bị ghi là vùng thiếu. Báo cáo vẫn nói đạt.</p>
+<p style="margin:0">Hôm nay: 1 trên 6 vùng như vậy, nên chưa gặp. <b>Điều kiện chặn:</b> chưa sửa thì không bật thêm vùng tới mức hơn nửa danh sách luôn rỗng. Máy không tự chặn việc này, người bật vùng phải nhớ.</p></div>
+<div class="item"><p style="margin:0 0 4px"><b>Giới hạn 2. Hai lượt chồng nhau có thể bị đếm thừa một</b></p>
+<p style="margin:0">Báo cáo khi ấy vẫn báo không đạt, nên không giấu lỗi. Lịch chạy của máy không cho hai lượt chồng nhau.</p></div>
+<div class="item"><p style="margin:0 0 4px"><b>Giới hạn 3. Thiếu một lượt trong số lượt hỏng</b></p>
+<p style="margin:0">Xảy ra khi một lượt thu tay bị nguồn chặn trước lúc bắt đầu đo, rồi lượt theo lịch cũng bị chặn. Lượt theo lịch bị xếp «ngoài lịch» thay vì «nạp hỏng». Kết luận đạt hay không đạt giữ nguyên. Nhật ký từ 21/10 chưa có lượt nào bị chặn.</p></div>
+<div class="item"><p style="margin:0 0 4px"><b>Lỗi trong hợp đồng, AC-9 quyết định đã ghi thì không đổi được</b></p>
+<p style="margin:0 0 4px">Cơ sở dữ liệu còn một kẽ hở: đúng lúc điền kết quả so, vẫn thêm được một bước vào quyết định cũ. Mã hiện tại không làm việc ấy nên chưa sai dòng nào.</p>
+<p style="margin:0"><b>Điều kiện chặn:</b> sửa bằng migration 187, xong trước khi BT8 cắt đôi lệnh chạy S06 được chạy thật. Giới hạn 1 sửa cùng hàng ấy.</p></div>
+<div class="lab">Hai lối</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<div class="grp gdo" style="flex:1 1 240px;margin:0"><p style="margin:0 0 6px"><b>Ký (máy khuyên)</b></p><p class="li">Bốn điều trên thành giới hạn đã nhận, kèm hai điều kiện chặn.</p><p class="li">Bảy ngày chạy bóng bắt đầu sớm. Phần này không chạy bước nào, chỉ đọc bản thu và nhật ký rồi ghi vào hai bảng riêng.</p><p class="li">Chữ ký gồm cả việc áp lên máy thu: thêm hai bảng (migration 185) rồi bật công tắc chạy bóng, sau khi gộp.</p></div>
+<div class="grp gnot" style="flex:1 1 240px;margin:0"><p style="margin:0 0 6px"><b>Trả lại</b></p><p class="li">Sửa hai lỗi ngay, rồi chấm thêm một lượt khoảng ba giờ; kit chỉ cho ba lượt nên lượt này phải có lời anh.</p><p class="li">Hai lần vá trước đã sinh lỗi mới, một lần khiến báo cáo nói đạt khi không đạt.</p></div>
+</div>
+<div class="lab">Bằng chứng yếu ở đâu</div>
+<div class="grp gnot"><p class="li">Trước lượt chấm này có ba lượt soát phần mã vừa sửa; không lượt nào kết luận sạch (5, 3, rồi 4 lỗi).</p>
+<p class="li">Hai con số luôn đạt nên không chứng được gì: bóng chạy cùng lúc với bước nạp (Ngoài-6) và không quyết định nào ra sớm (Ngoài-7).</p>
+<p class="li">Chưa thử lúc cơ sở dữ liệu mất kết nối (Ngoài-12).</p>
+<p class="li">Một ca chỉ chạy được ở máy thu (ON22-AC-10) chưa đo ở lượt này; không tính là đạt.</p>
+<p class="li">So với mã cũ: lấy lại từ lượt chấm 2, lượt này không đo lại.</p>
+<p class="li">Phép thử trên lịch sử thật (E4) đã bỏ cờ «chạy riêng một mình»; lệnh và số mong đợi giữ nguyên.</p>
+<p class="li">Vùng đầu danh sách được bật lại giữa lượt thu thì lượt ấy bị bỏ qua; báo cáo sẽ đỏ, không im lặng.</p></div>
+</div>

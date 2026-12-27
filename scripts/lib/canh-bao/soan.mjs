@@ -11,6 +11,10 @@ export const TEN_DIEU_KIEN = Object.freeze({
   "auth-fail": "Nguồn hỏng đăng nhập",
   "job-fail": "Job nền thất bại",
   "khoa-luot-hong": "Khoá lượt bộ đẩy cảnh báo hỏng",
+  "tran-tien-80-ngay": "Tiền model tới 80% trần ngày",
+  "tran-tien-80-thang": "Tiền model tới 80% trần tháng",
+  "tran-tien-dung-ngay": "Tiền model chạm trần ngày",
+  "tran-tien-dung-thang": "Tiền model chạm trần tháng",
 });
 
 const NGUONG_CHU = Object.freeze({
@@ -21,6 +25,10 @@ const NGUONG_CHU = Object.freeze({
   "auth-fail": `dòng AUTH FAIL [S0x] trong ${NGUONG.authHoiGio} giờ gần nhất`,
   "job-fail": "dòng JOB FAIL mới của job đã bật cảnh báo",
   "khoa-luot-hong": "khoá lượt không mở được vì lỗi khác «đã có lượt khác»",
+  "tran-tien-80-ngay": `tổng trong ngày từ ${NGUONG.tienTiLe * 100}% trần`,
+  "tran-tien-80-thang": `tổng trong tháng từ ${NGUONG.tienTiLe * 100}% trần`,
+  "tran-tien-dung-ngay": "có lời gọi bị từ chối vì trần ngày",
+  "tran-tien-dung-thang": "có lời gọi bị từ chối vì trần tháng",
 });
 
 const VIEC_CHU = Object.freeze({ mo: "mở", nhac: `nhắc (còn đỏ sau ${NGUONG.nhacGio} giờ)`, dong: "đã hồi — đóng" });
@@ -32,6 +40,7 @@ export const TU_TIN_HIEU = Object.freeze([
   "L5b",
   "facts",
   "ai_calls",
+  "ai_spend",
   "AUTH-FAIL",
   "JOB-FAIL",
   "KHOA-LUOT",
@@ -60,12 +69,27 @@ export const RUNBOOK = "docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6";
 /** VH5: mục «Job hỏng» của runbook bộ đẩy — bảng tên trong issue → job → việc cần làm. */
 export const RUNBOOK_JOB = "docs/ops/canh-bao-day.md §Job hỏng";
 
+/** HT87: mục «Tiền model» của runbook bộ đẩy. */
+export const RUNBOOK_TIEN = "docs/ops/canh-bao-day.md §Tiền model";
+/** Tên nhóm việc của lớp trần (agent/config/tran-chung.json) bằng chữ; nhóm lạ không lên issue. */
+export const TEN_NHOM_TIEN = Object.freeze({ doc_lan_mot: "đọc lần một", viec_khac: "việc khác", doc_lan_hai: "đọc lần hai" });
+const soTien = (x) => x.toFixed(2).replace(".", ",");
+/** Hai dòng số của việc tiền model; số không đúng kiểu thì bỏ dòng. */
+function dongTien({ chi, tran, dung }) {
+  const nhom = (dung ?? []).filter((n) => Object.hasOwn(TEN_NHOM_TIEN, n)).map((n) => TEN_NHOM_TIEN[n]);
+  return [
+    ...(Number.isFinite(chi) && chi >= 0 && Number.isInteger(tran) ? [`Đã chi: ${soTien(chi)} / ${tran} USD`] : []),
+    ...(nhom.length ? [`Nhóm đã dừng: ${nhom.join(", ")}`] : []),
+  ];
+}
+
 export const goc = (khoa) => (khoa.startsWith("auth-fail-") ? "auth-fail" : khoa.startsWith("job-fail:") ? "job-fail" : khoa);
 
-const RE_KHOA = String.raw`(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong)`;
+const RE_KHOA = String.raw`(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang))`;
 const RE_MA_LOI = /^[A-Z0-9]+$/;
 const RE_TEN_JOB = TEN_JOB.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const nguongVH5 = TEN_JOB.map((t) => nguongJob(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+const RE_NHOM = Object.values(TEN_NHOM_TIEN).join("|");
 const RE_ISO = String.raw`\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z`;
 const ten = Object.values(TEN_DIEU_KIEN).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const nguong = Object.values(NGUONG_CHU).map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -88,6 +112,9 @@ export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^Tín hiệu: (?:(?:${tu})(?:, (?:${tu}))*|—)$`),
   new RegExp(String.raw`^Lý do heartbeat: (?:session|stopped|unknown)$`),
   /^Mã lỗi: [A-Z0-9]+$/,
+  /^Đã chi: \d+,\d{2} \/ \d+ USD$/,
+  new RegExp(String.raw`^Nhóm đã dừng: (?:${RE_NHOM})(?:, (?:${RE_NHOM}))*$`),
+  new RegExp(String.raw`^Runbook: ${RUNBOOK_TIEN.replace(/[.§]/g, "\\$&")}$`),
   new RegExp(String.raw`^Runbook: ${RUNBOOK.replace(/[.§]/g, "\\$&")}$`),
   new RegExp(String.raw`^Runbook: ${RUNBOOK_JOB.replace(/[.§]/g, "\\$&")}$`),
   /^$/,
@@ -117,7 +144,8 @@ export function soan(viec) {
     `Tín hiệu: ${tinHieu.length ? tinHieu.join(", ") : "—"}`,
     ...(viec.reason && /^(session|stopped|unknown)$/.test(viec.reason) ? [`Lý do heartbeat: ${viec.reason}`] : []),
     ...(viec.ma && RE_MA_LOI.test(viec.ma) ? [`Mã lỗi: ${viec.ma}`] : []),
-    `Runbook: ${RUNBOOK}`,
+    ...(viec.tien ? dongTien(viec.tien) : []),
+    `Runbook: ${g.startsWith("tran-tien-") ? RUNBOOK_TIEN : RUNBOOK}`,
   ].join("\n");
   return { tieu_de, than };
 }

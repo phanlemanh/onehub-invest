@@ -2,42 +2,49 @@
 
 Áp trong **một buổi, hai chặng**: chặng một bật gom hai tầng, kiểm đúng mới sang chặng hai bật đổi giá. Áp sau khi PR gộp, từ `main` ở checkout chính.
 
-**Trạng thái hồ sơ: số ở mục 5 đo lại lúc 03:25–04:02 ngày 25/12 trên bản chép chụp 03:15 cùng ngày; dùng được cho buổi áp bắt đầu trước 03:15 ngày 26/12. Quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
+**Trạng thái hồ sơ: số ở mục 5 đo lại lúc 03:14–03:42 ngày 26/12 trên bản chép chụp 02:52 cùng ngày; dùng được cho buổi áp bắt đầu trước 02:52 ngày 27/12. Quá hạn thì chạy lại `probes/dien-tap.sh` và điền lại bảng.**
+
+**Buổi áp 25/12 đã chạy chặng một rồi lùi:** Căn giá tốt ra 733, lệch +2,02% so với mong đợi, quá ngưỡng 2%. Nguyên nhân đã tìm ra và không phải lỗi (mục 5, «Vì sao 25/12 vượt ngưỡng»).
+Sau khi lùi, hai công tắc tắt, bốn cột của 176 còn nguyên.
 
 ## 0. Điều kiện trước khi bắt đầu
 
 | Điều kiện | Ai lo |
 |---|---|
 | Mạnh ký Cổng Bằng chứng GT17 (phủ 176 và cả hai công tắc) | Mạnh |
-| Mạnh cho phép **đích danh** việc tạm dừng lượt đẩy cloud trong buổi áp. Không có lời này thì không áp. **Lời cho tối 24/12 đã hết hiệu lực** vì buổi áp dời sang 25/12. **Lời cho 25/12, đã có:** Mạnh gõ 2026-12-24T08:06:50Z «Ba: tạm dừng lượt đẩy cloud tối 25/12 từ khoảng 22:15, nhiều nhất 100 phút: cho phép.»; ZV dừng từ 22:15 khi giám sát ra lời, tự bật lại chậm nhất sau 100 phút, kiểm một lượt đẩy mã 0 | Mạnh |
+| Mạnh cho phép **đích danh** cho tối 26/12, đủ ba lời: ngưỡng Căn giá tốt ở mục 4; tạm dừng lượt đẩy cloud từ 21:30, nhiều nhất 150 phút; phiên áp chạy `docker exec` và ghi vào DB `oneinvest` trên Mac mini. Thiếu một lời thì không áp. Lời cho 24/12 và 25/12 đã hết hiệu lực. **ĐÃ CÓ, 07:00:33 ngày 26/12 giờ VN**, nguyên văn «Cho phép cả ba»; chỉ cho tối 26/12 | Mạnh |
 | Khoá máy thu mang tên `ap-bat-doi-gia-cung-can` | giám sát |
 | PR đã gộp, checkout chính đã kéo `main`, `pipeline/` không sửa dở | phiên áp |
 | HT89 đã xong: thước của GT5 gom tin hai tầng chạy được trọn và xanh. Chưa xong thì không bật chặng nào | giám sát |
 | Bản chép chạy thử lấy trong 24 giờ trước buổi áp | phiên áp |
-| Bắt đầu từ 22:15 giờ VN, xong trước 23:50 | phiên áp |
+| Bắt đầu sao lưu từ 21:30 giờ VN, xong trước 23:50 | phiên áp |
 
 Lượt nạp nhanh chạy 07:00–22:00 mỗi 15 phút, lượt trọn chạy 00:00. Tới 23:50 mà chặng nào chưa kiểm xong thì lùi chặng ấy.
 
-### Lịch buổi tối 25/12
-
-Giám sát chốt mở hay hoãn chậm nhất 21:45. Lịch này chỉ thêm mốc giờ; lệnh và ngưỡng giữ nguyên.
+### Lịch buổi tối 26/12
 
 | Lúc | Việc |
 |---|---|
-| 22:15 | giám sát ra lời «dừng»; phiên áp chạy sao lưu ở mục 1 (khoảng 8 phút) trong lúc ZV chờ lượt đẩy đang chạy xong |
-| khoảng 22:35 | ZV dừng xong lịch đẩy và báo. **Chỉ áp 176, bật công tắc và nạp chặng một khi giám sát đã chuyển tin «đã dừng» của ZV** |
-| sau khi chặng một XANH | chỉ mở chặng hai khi thời gian còn lại tới mốc lùi đủ cho nạp, kiểm và lùi: ít nhất hai lần thời gian lượt nạp chặng một vừa đo, cộng 10 phút (nạp 8 phút thì phải mở trước 22:59). Không đủ thì dừng ở chặng một, chặng hai để hôm khác |
-| **mốc lùi: 23:25 hoặc 70 phút sau lúc dừng thật, mốc nào đến trước** | chặng nào chưa kiểm XANH thì bắt đầu lùi chặng ấy ngay, không sửa tại chỗ |
+| 21:30 | giám sát ra lời «dừng»; phiên áp chạy sao lưu ở mục 1 (4 phút ở buổi 25/12) trong lúc ZV chờ lượt đẩy đang chạy xong |
+| chậm nhất 22:00 | ZV dừng xong lịch đẩy và báo. **Chỉ áp 176, bật công tắc và nạp chặng một khi giám sát đã chuyển tin «đã dừng» của ZV** |
+| khoảng 22:10 | lượt nạp thường 22:00, lượt cuối trong ngày, đã xong («rảnh»): đo số lúc chưa bật rồi mở chặng một ngay, để ít bài mới xen vào giữa hai số |
+| khoảng 22:20 | chặng một kiểm xong, nếu nạp như thường |
+| khoảng 22:30 | chặng hai kiểm xong, nếu nạp như thường; `sau-ap.sh` xong khoảng 22:34 |
+| sau khi chặng một XANH | chỉ mở chặng hai khi còn đủ ít nhất hai lần thời gian lượt nạp chặng một vừa đo, cộng 10 phút, tới mốc lùi (nạp 8 phút thì phải mở trước 22:59). Không đủ thì dừng ở chặng một |
+| 23:15 | muộn nhất phải bắt đầu `sau-ap.sh`; quá giờ ấy thì lùi chặng hai |
+| **23:25, mốc lùi** | chặng nào chưa kiểm XANH thì bắt đầu lùi chặng ấy ngay, không sửa tại chỗ. Lùi mất 11,6 phút ở buổi 25/12, kể cả kiểm |
 | 23:50 | hạn chót: đã lùi và kiểm xong |
-| kiểm xong chặng cuối, hoặc lùi xong | nhắn giám sát ngay để ra lời «bật», không chờ hết 100 phút |
+| kiểm xong chặng cuối, hoặc lùi xong | nhắn giám sát ngay để ra lời «bật», không chờ hết 150 phút |
 
-**Lịch đẩy tự bật ở phút 98 kể từ lúc dừng thật, kể cả khi số chưa kiểm xong.** Khi ấy số chưa kiểm sẽ lên cổng Invest; mốc lùi ở trên đặt ra để việc đó không xảy ra.
-Lùi chặng một mất khoảng 10 phút trên M5, máy thu có thể chậm hơn; bước chép DB của `sau-ap.sh` chưa đo trên máy thu.
+**Lượt nạp chặng một quá 21 phút thì dừng ở chặng một, chặng hai để hôm khác.** Cách tính: nạp bắt đầu 22:10, kiểm 1 phút, phần còn lại tới 23:25 phải đủ hai lần thời gian nạp cộng 10 phút, tức 74 − N ≥ 2N + 10.
+Bắt đầu muộn hơn thì cứ muộn 3 phút, ngưỡng bớt 1 phút.
+
+**Lịch đẩy tự bật ở phút 145 kể từ lúc dừng thật, kể cả khi số chưa kiểm xong.** Dừng thật từ 21:30 tới 22:00 thì giờ tự bật rơi vào 23:55 tới 00:25, sau hạn chót 23:50. Dừng sớm hơn 21:30 thì phải tính lại.
 
 ### Tạm dừng lượt đẩy cloud
 
 - **Vì sao:** lượt đẩy chạy mỗi 15 phút. Không dừng thì số chưa kiểm có thể lên cổng Invest.
-- **Dừng bao lâu:** từ trước lượt nạp chặng một tới khi kiểm xong chặng cuối hoặc lùi xong, nhiều nhất khoảng 100 phút. Trong lúc ấy cổng Invest giữ số cũ.
+- **Dừng bao lâu:** từ trước lượt nạp chặng một tới khi kiểm xong chặng cuối hoặc lùi xong, nhiều nhất 150 phút. Trong lúc ấy cổng Invest giữ số cũ.
 - **Ai dừng, ai bật lại:** phiên vận hành máy thu (ZV), theo lời giao của điều phối liên làn. Phiên áp không tự chạm lịch.
 - **Kiểm đã dừng:** `launchctl list | grep "com.oneinvest.cloud-sync$"` không ra dòng nào, và không còn tiến trình `sync-cloud.mjs`.
 - **Kiểm đã bật lại:** lệnh trên ra lại một dòng, và một lượt đẩy bắt đầu sau giờ bật lại kết thúc mã 0 (`JOB STEP [cloud-sync] bước sync-cloud mã 0` trong `pipeline/logs/cloud-sync.log`).
@@ -165,6 +172,7 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 
 - Dòng `BATBIEN` phải bằng 0. Khác 0: lùi chặng vừa áp, báo Mạnh, không sửa tay cho khớp.
 - Dòng `SO` so với số mong đợi tính theo mục 5. Lệch quá 2%: dừng, không sang chặng kế, báo.
+- **Riêng `can_gia_tot_s03`: ngưỡng 3%, số mong đợi tính bằng hệ số trung bình** (mục 5). Mạnh cho phép 07:00 ngày 26/12, «Cho phép cả ba».
 
 **Sau chặng hai**, đếm thêm bằng bộ đo độc lập trên một bản chép của DB vừa áp:
 
@@ -177,7 +185,52 @@ mục 5 theo cùng ngưỡng 2%. Ra «ĐỎ» hoặc lệch quá 2% thì lùi ch
 
 ## 5. Số chạy thử
 
-Số đo 25/12, dùng cho buổi áp:
+Số đo 26/12, dùng cho buổi áp:
+
+| Số | Đọc ở buổi áp bằng | Bản chép lúc chụp | Nạp một lượt, chưa bật | chặng một | chặng hai |
+|---|---|---|---|---|---|
+| tin S03 sống | `tin_s03_song`, mục 4 | 18.160 | 18.201 | 22.901 | 22.642 |
+| tin từ hai bài trở lên | `tin_tu_hai_bai`, mục 4 | 13.432 | 13.462 | 16.382 | 16.210 |
+| tin bán S03 trên Căn giá tốt | `can_gia_tot_s03`, mục 4 | 688 | 686 | 728 | 716 |
+| tin S03 thấy được trên cổng Invest | dòng «CỔNG», `sau-ap.sh` | 5.848 | 5.876 | 6.336 | 6.255 |
+| tin có đổi giá trong lịch sử | `tin_co_doi_gia`, mục 4 | 0 | 0 | 0 | 169 |
+| dòng lịch sử giá | `dong_lich_su_gia`, mục 4 | 229 | 229 | 229 | 471 |
+| cặp tin chỉ khác giá | `sau-ap.sh` | 252 | không đo | 397 | 0 |
+| bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | không áp dụng | không áp dụng | không áp dụng | 0 |
+
+Đo trên M5 bằng `probes/dien-tap.sh`, mã `main` `13042250b`; ra «XANH», mọi `BATBIEN` bằng 0 ở cả sáu lần kiểm, sáu chiều đỏ đều bị bắt. Cột «nạp một lượt, chưa bật» là một lượt đối chứng riêng trên cùng bản chép;
+riêng số cổng Invest của cột ấy lấy sau khi lùi cả hai chặng, ba số còn lại sau khi lùi bằng đúng đối chứng. Lùi chặng hai về chặng một: ba số đầu và cổng Invest như chặng một, Căn giá tốt 723 thay cho 728 (trong trần đã duyệt).
+
+**Số mong đợi = số lúc chưa bật đo ngay trước chặng một × hệ số:**
+
+| Số | Hệ số chặng một | Hệ số chặng hai | Ngưỡng |
+|---|---|---|---|
+| tin S03 sống | 1,2582 | 1,2440 | 2% |
+| tin từ hai bài trở lên | 1,2169 | 1,2041 | 2% |
+| tin bán S03 trên Căn giá tốt | **1,0556** (trung bình sáu lần đo) | **1,0395** (trung bình năm lần đo) | **3%** (Mạnh cho phép 26/12) |
+| tin S03 thấy được trên cổng Invest | không đo ở chặng một | tin sống sau chặng hai × 0,2763 | 2% |
+
+### Vì sao 25/12 vượt ngưỡng, và vì sao 3%
+
+Dựng lại đầu vào của buổi áp trên M5 (bản chép 17:14 ngày 25/12 cộng bài S03 tới 22:45) rồi bật chặng một: tin S03 sống 22.817 và tin từ hai bài 16.332, đúng bằng buổi áp thật; Căn giá tốt 732 (thật: 733; tin lệch này chưa truy).
+Tách riêng phần bài mới trên bản chép 02:52 ngày 26/12: chỉ dùng bài tới 17:14 ra 716, thêm bài tới 22:45 ra 728. Trong 12 tin tăng, 5 tin chỉ gồm bài mới, 7 tin là một khối cùng dự án, cùng giá, cùng diện tích vừa qua
+ranh 20% rẻ nhất khi ranh ấy nhích 0,01%. Không tin nào vào vì giá hay diện tích của nó khác đi.
+
+| Lần đo | Chưa bật | Chặng một | Chặng hai |
+|---|---|---|---|
+| 20/12, M5 | 622 | 655 (1,0531) | 647 (1,0402) |
+| 23/12, M5 | 651 | 691 (1,0614) | 679 (1,0430) |
+| 25/12 bản chép 03:15, M5 | 677 | 708 (1,0458) | 699 (1,0325) |
+| 25/12 bản chép 17:14, M5 | 687 | 719 (1,0466) | 713 (1,0378) |
+| 25/12 22:45, buổi áp thật | 688 | 733 (1,0654) | không chạy |
+| 26/12 bản chép 02:52, M5 | 686 | 728 (1,0612) | 716 (1,0437) |
+
+- **Cách lấy mốc cũ sai ở chỗ** chỉ nhân với một lần đo, và lần ấy là lần thấp nhất. So với trung bình thì 733 lệch +0,9%.
+- **3%** vì hai số độc lập cùng chỉ về đó: khoảng dự báo 95% cho lần đo kế tiếp là ±2,2% ở chặng một, ±1,3% ở chặng hai; và một khối cùng giá lớn nhất trong danh sách là 18 tới 21 tin, tức 2,5–2,9%.
+- **Ngưỡng này đặt SAU khi đã thấy số 733**, và số 733 nằm trong sáu lần đo dùng để tính nó. Không tính 733: hệ số trung bình 1,0536, khi ấy 733 lệch +1,1%.
+- **Giới hạn:** sáu lần đo không hoàn toàn độc lập, vì các bản chép gần nhau dùng chung phần lớn bài. Lỗi chỉ làm lệch dưới khoảng 22 tin sẽ không bị số này bắt; ba dòng `BATBIEN` và hai số chính ở ngưỡng 2% vẫn giữ.
+
+Số đo 25/12, giữ để so:
 
 | Số | Đọc ở buổi áp bằng | Bản chép lúc chụp | Nạp một lượt, chưa bật | chặng một | chặng hai |
 |---|---|---|---|---|---|
@@ -207,7 +260,7 @@ Số đo 23/12, giữ để so:
 | bài chỉ ghi giá/m² đứng riêng (Hỏi-3) | dòng «đổi giá (GT6): BẬT» của nhật ký | xem hợp đồng | không áp dụng | không áp dụng | 0 |
 
 Đo ngày 23/12 trên máy M5 bằng `probes/dien-tap.sh`, mã cây `17229ec02`, bản chép DB máy thu có bài S03 mới nhất lúc 13:44 giờ VN ngày 23/12. Buổi áp chạy trên DB mới hơn, nên số lúc chưa bật
-sẽ khác cả hai bảng. **Số mong đợi = số lúc chưa bật đo ngay trước buổi áp × hệ số dưới đây**, rồi mới xét ngưỡng 2%:
+sẽ khác bảng này. Hệ số của hai lần đo cũ, giữ để so; buổi 26/12 dùng bảng hệ số ở đầu mục 5:
 
 | Số | Hệ số chặng một | Hệ số chặng hai | Hệ số 23/12 (chặng một, hai) | Lệch so 23/12 |
 |---|---|---|---|---|
@@ -215,7 +268,7 @@ sẽ khác cả hai bảng. **Số mong đợi = số lúc chưa bật đo ngay 
 | tin từ hai bài trở lên | 1,2157 | 1,2030 | 1,2119 · 1,1995 | +0,3% · +0,3% |
 | tin bán S03 trên Căn giá tốt | 1,0458 | 1,0325 | 1,0614 · 1,0430 | −1,5% · −1,0% |
 
-Tin hiện trên cổng Invest không đo được trước khi áp mà không chép DB, nên số mong đợi là tin S03 sống sau chặng hai × 0,2811 (23/12: 0,2845, lệch −1,2%). Tin có đổi giá và dòng lịch sử giá là số nhỏ, tăng theo
+Tin hiện trên cổng Invest không đo được trước khi áp mà không chép DB, nên số mong đợi là tin S03 sống sau chặng hai × hệ số (23/12: 0,2845 · 25/12: 0,2811 · 26/12: 0,2763, giảm dần). Tin có đổi giá và dòng lịch sử giá là số nhỏ, tăng theo
 bài mới: không xét 2%, mà xét bằng `lich_su_lech=0` và lệnh `sau-ap.sh` ra «XANH».
 
 **Thước của GT5 gom tin hai tầng, chạy thử trên mã GT17 (24/12, M5):** `cong-tac.sh` không chạy được trọn. Chỗ cấy lỗi thứ hai của nó neo vào nguyên một dòng `import` mà PR 842 (GT6) đã đổi; `duong-noi.sh` gọi
@@ -260,21 +313,8 @@ khoảng 7 phút, lùi chặng một khoảng 10 phút. Sao lưu trên máy thu 
 | ba phép đếm của `sau-ap.sh`, chưa kể chép DB | 21 giây | dưới 1 phút |
 | lùi chặng hai | 6,1 phút | 8,5 phút |
 | lùi chặng một | khoảng 9,5 phút | 13 phút |
-| `sau-ap.sh` trọn: chép DB rồi đếm | chép 2,2 phút + đếm 21 giây | 3,5 phút — **CHƯA ĐO trên máy thu** |
+| `sau-ap.sh` trọn: chép DB rồi đếm | chép 2,2 phút + đếm 21 giây | khoảng 3 phút; bước chép đo thật trên máy thu 25/12: 158 giây, bản chép 12,3 GB, ổ còn 33 GB lúc thấp nhất |
 
-Bước chép đo riêng trên M5 lúc 04:11 ngày 25/12, đúng đường `db-thu.sh` mà `sau-ap.sh` dùng trên máy thu, nguồn 9,3 GB: đọc và nạp 114 giây, `VACUUM ANALYZE` 13 giây, `ANALYZE` 5 giây. Máy thu có thể chậm hơn hệ số 1,35,
-nên lịch dưới đây dành cho `sau-ap.sh` 10 phút, khoảng ba lần số ước.
-
-**Mốc giờ, tính với lúc dừng thật 22:35 và mốc lùi 23:25** (cụ thể hoá luật mở chặng hai ở lịch trên, không đổi luật):
-
-| Mốc | Giờ |
-|---|---|
-| chặng một kiểm xong, nếu nạp như thường | khoảng 22:45 |
-| chặng hai kiểm xong, nếu nạp như thường | khoảng 22:55 |
-| `sau-ap.sh` xong theo số ước | khoảng 22:59, còn dư 26 phút tới mốc lùi |
-| **muộn nhất phải bắt đầu `sau-ap.sh`** | **23:15**; tới giờ ấy chưa bắt đầu được thì lùi chặng hai |
-| lùi từ 23:25 | xong khoảng 23:40 nếu nạp như thường, khoảng 23:47 nếu máy bận bằng ngưỡng dưới đây |
-
-**Lượt nạp chặng một quá 12 phút thì dừng ở chặng một, chặng hai để hôm khác.** Cách tính: nạp bắt đầu 22:36, kiểm 1 phút, phần còn lại tới 23:25 phải đủ hai lần thời gian nạp cộng 10 phút, tức 48 − N ≥ 2N + 10.
-Dừng thật muộn hơn 22:35 thì cứ muộn 3 phút, ngưỡng bớt 1 phút. Trong 179 lượt nạp nhanh có trong nhật ký máy thu tới 24/12, thường mất 8,2 phút, một phần mười số lượt quá 10,6 phút, dài nhất 26,4 phút
+**Đo thật ở buổi 25/12 trên máy thu:** sao lưu 4 phút; lượt nạp chặng một 7,6 phút; lượt nạp khi lùi 10,9 phút; lùi và kiểm trọn 11,6 phút.
+Trong 179 lượt nạp nhanh có trong nhật ký máy thu tới 24/12, thường mất 8,2 phút, một phần mười số lượt quá 10,6 phút, dài nhất 26,4 phút
 (riêng bước nạp 22 phút); lượt 15:19 ngày 24/12 có bước nạp gần 17 phút. Vì vậy buổi áp cần máy thu không chạy việc nặng khác.

@@ -25,6 +25,36 @@ chay_20s() { # $1 = tệp bơm output; còn lại = lệnh + đối số
   kill "$canh" 2>/dev/null || true
   return $rc
 }
+# ZC7 (mở lại claudedp-1712-6): beat «kiểm mà không có tin mới» — khi MỌI tài
+# khoản đang nối, nhịp tim POST một lô rỗng tới collector API TẠI MÁY để ghi
+# mốc lần kiểm gần nhất của nguồn S03. Chỉ gọi từ nhánh UP: mất nối hay không
+# đọc được trạng thái thì KHÔNG gửi. POST hỏng thì ghi một dòng
+# `beat lan-thu <mã>`, thiếu key thì bỏ qua im lặng — không làm hỏng nhịp tim, không đổi mã thoát. CHỈ POST tới
+# máy local — tuyệt đối KHÔNG gửi gì vào nhóm hay hội thoại Zalo (luật 8);
+# không đổi cấu hình gateway/OpenClaw đang chạy.
+beat_lan_thu() {
+  local tep_khoa="$HOME/.openclaw/credentials/oneinvest-agent.key"
+  [ -f "$tep_khoa" ] || return 0
+  local khoa
+  khoa="$(tr -d '[:space:]' < "$tep_khoa")"
+  [ -n "$khoa" ] || return 0
+  # Mở lại 1712-6: bắt mã HTTP — curl trước đây nuốt cả 401/400/500 im lặng.
+  # Mã khác 202 ghi MỘT dòng log nhịp (KHÔNG in khoá): collector chết/đổi khoá
+  # không im lặng; lỗi mạng (000) cũng ghi. Vẫn thoát 0 — không làm hỏng nhịp
+  # tim; khuôn 'beat lan-thu <mã>' không trúng bộ đọc log nhịp đang có
+  # (heartbeat zalouser / post 202 / alert drift / silent-gate).
+  local ma
+  ma="$(curl -s -o /dev/null --max-time 8 -w '%{http_code}' \
+    -X POST "${ONEINVEST_API_URL:-http://127.0.0.1:9210}/agent-report" \
+    -H "content-type: application/json" \
+    -H "authorization: Bearer $khoa" \
+    -d '{"agent_id":"openclaw-hook","group":"lan-thu-beat","messages":[]}')" || ma="000"
+  [ -n "$ma" ] || ma="000"
+  if [ "$ma" != "202" ]; then
+    echo "$TS beat lan-thu $ma" >> "$LOG"
+  fi
+  return 0
+}
 # 1411-30 D3: state + đường ghi đè được để test bơm (mặc định đúng máy thật).
 HEARTBEAT_STATE="${ZALO_HEARTBEAT_STATE:-$HOME/.openclaw/logs/.zalo-heartbeat-down}"
 ROOT_ZCODE="${ZALO_HEARTBEAT_ROOT:-$(cd "$(dirname "$0")/../.." && pwd)}"
@@ -56,6 +86,8 @@ if [ "$TOTAL" -gt 0 ] && [ "$TOTAL" = "$UP" ]; then
   # 1411-20 MỞ LẠI: KHÔNG exit ở đây — drift-check + silent-gate bên dưới phải chạy
   # MỖI nhịp up (hai lớp an toàn luật 8; vòng trước exit sớm làm chúng thành mã chết).
   rm -f "$HEARTBEAT_STATE"
+  # ZC7 (mở lại claudedp-1712-6): mọi tài khoản nối — beat mốc lần kiểm gần nhất
+  beat_lan_thu
   UP_LA=1
 else
 # 1411-30 D3 — DOWN: đếm nhịp liền, cảnh báo L6(d) khi ≥2 nhịp (≥30′), rồi

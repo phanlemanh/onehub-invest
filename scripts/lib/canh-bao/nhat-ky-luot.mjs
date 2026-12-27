@@ -182,7 +182,7 @@ export function xetChu(luot, { ma, biDung, tron }) {
   };
   const chiModel =
     buocHong.length > 0 &&
-    buocHong.every((b) => BUOC_MODEL.includes(b.buoc) && dauModel(b) && b.ma !== 4 && b.ma !== 5) &&
+    buocHong.every((b) => BUOC_MODEL.includes(b.buoc) && dauModel(b) && b.ma !== 4 && b.ma !== 5 && b.ma !== 7) &&
     !coDb &&
     !coTienKhoa &&
     !biDung &&
