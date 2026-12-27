@@ -20,7 +20,7 @@ import { parseArgs } from "node:util";
 import { lyDoTuChoi, tenDbThu } from "../../pipeline/lib/db-thu-chot.mjs";
 import { maskSourceNames } from "../../pipeline/lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "../../pipeline/lib/source-name-entries.mjs";
-import { ngayVn } from "./ban-thu.mjs";
+import { ngayVn } from "./xet.mjs";
 import { GIO_MOC, docDangThu, docDong, dungDong, gioMocCua } from "./dong-ngay.mjs";
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));

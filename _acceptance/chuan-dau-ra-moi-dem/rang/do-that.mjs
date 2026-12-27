@@ -35,13 +35,13 @@ const DA_KY = execFileSync("git", ["show", "1f98ef2bb:scripts/chuan-dau-ra/xet.m
 const PHUT_IM = Number(/CANH_IM_PHUT = (\d+);/.exec(DA_KY)[1]), KHUON_TRAN = Number(/bản lệch khuôn, mức (\d+) /.exec(DA_KY)[1]);
 const AN_HAN = 12; // giờ ân hạn cộng vào nhịp của mã hai ngưỡng (HT48, docs của migration 140)
 const BANG_NAP = { S01: null, S06: "stg_chotot_ads", S08: "stg_s08_inventory", S10: "stg_s10_stock" };
-let SO_NGUON = null; const nho = new Map();
+let SO_NGUON = null; const nho = new Map(), TUOI_TRUOC = new Map();
 const motLan = (k, f) => { if (!nho.has(k)) nho.set(k, f()); return nho.get(k); };
 const soNguon = async (code) => (SO_NGUON ??= (await c.query("SELECT code, source_ids, cadence_hours, slo_hours FROM source_registry WHERE status = 'active'")).rows).find((r) => r.code === code);
 
 /** Tuổi theo thành phố: { <thành phố>: { moi, cu } } tính bằng giờ tròn xuống. */
 async function tuoi(code) {
-  const s = await soNguon(code), GIO = (x) => `floor(extract(epoch FROM $1::timestamptz - ${x}) / 3600)::int`;
+  const s = await soNguon(code), GIO = (x) => `greatest(0, floor(extract(epoch FROM $1::timestamptz - ${x}) / 3600))::int`;
   const moc = new Date(now).toISOString();
   if (code === "S02") return (await c.query(`SELECT country_code tp, ${GIO("max(captured_at)")} moi, ${GIO("min(captured_at)")} cu FROM airdna_markets GROUP BY 1`, [moc])).rows;
   const tu = code === "S03"
@@ -79,14 +79,15 @@ function phutIm() {
   return chu !== "ok" || Number.isNaN(phut) ? null : phut <= PHUT_IM ? Math.floor(phut) : Math.ceil(phut);
 }
 
-async function duongRieng({ code, m, t }) {
+async function duongRieng({ code, m, t, n }) {
   if (m.measure === "bad_snapshots") return t === "limit" ? { ten: "mức BT21 đã ký", n: KHUON_TRAN } : { ten: "bộ kiểm khuôn", n: await motLan(`khuon ${code}`, () => banHong(code)) };
   if (m.measure === "watchdog.silent_minutes") return t === "limit" ? { ten: "mức BT21 đã ký", n: PHUT_IM } : { ten: "nhật ký bộ canh", n: motLan("im", phutIm) };
   if (m.measure === "newest_age_hours" || m.measure === "oldest_age_hours") {
     const s = await soNguon(code), cu = m.measure === "oldest_age_hours";
     if (t === "limit") return { ten: "mức ở sổ nguồn", n: cu ? s.slo_hours : s.slo_hours === null ? s.cadence_hours : s.cadence_hours + AN_HAN };
-    const r = (await motLan(`tuoi ${code}`, () => tuoi(code)))?.find((x) => x.tp === m.key);
-    return r ? { ten: "tuổi bằng SQL", n: cu ? r.cu : r.moi } : null;
+    // Bộ thu vẫn nạp trong lúc đo: bước đo đọc DB ở giữa hai lần đọc này, nên số của nó phải bằng một trong hai.
+    const [t0, t1] = [TUOI_TRUOC.get(code), await motLan(`tuoi ${code}`, () => tuoi(code))].map((ds) => ds?.find((x) => x.tp === m.key)).map((r) => (r ? (cu ? r.cu : r.moi) : null));
+    return t1 === null ? null : { ten: "tuổi bằng SQL", n: t0 !== null && t0 === n ? t0 : t1, hai: [t0, t1] };
   }
   return null;
 }
@@ -97,6 +98,7 @@ await c.connect();
 const demDong = async () => (await c.query("SELECT count(*)::int n, coalesce(max(id), 0) m FROM dq_check_results WHERE check_name = 'scorecard:chuan-dau-ra'")).rows[0];
 try {
   const [kho0, dong0] = [dauKho(), await demDong()];
+  for (const { code } of (await c.query("SELECT code FROM source_registry WHERE status = 'active'")).rows) TUOI_TRUOC.set(code, await tuoi(code));
   const thu = chay(["scripts/chuan-dau-ra/moi-dem.mjs", "--thu"]), goc = chay(["scripts/chuan-dau-ra/chuan-dau-ra.mjs", "--json"]);
   xet("bước đo chạy xong", thu.status === 0, `mã ${thu.status} ${thu.stderr.trim()}`);
   xet("thời gian", thu.giay <= 120, `${thu.giay.toFixed(1)} giây, mức 120`);
@@ -120,12 +122,18 @@ try {
     if (!xetSo(x, x.n, x.rieng)) sai.push(`${x.code}/${x.k}/${x.m.measure}${x.m.key ? `[${x.m.key}]` : ""}.${x.t}=${x.n}, chữ nói ${chu ?? "không nói"}, ${x.rieng ? `tính riêng ${x.rieng.n}` : can ? "không có đường so" : "không cần tính riêng"}`);
   }
   xet("số có in khớp chữ ở đúng chỗ của nó, số không in bằng số tính riêng", so.length > 0 && !sai.length, `${so.length} số, ${coIn} có in, ${so.length - coIn} không in; tính riêng: ${Object.entries(theo).map(([t, n]) => `${t} ${n}`).join(", ")}; sai ${sai.length}${sai.map((x) => `\n        ${x}`).join("")}`);
-  // Chiều đỏ: cấy sai từng số một rồi xét lại đúng như trên: cộng một tỉ, và thay bằng từng số khác của cùng ô (hoán số đo với mức, lấy số của kênh khác).
-  let lot = 0, lan = 0; const lotO = [];
-  for (const x of so) for (const n of new Set([x.n + 1e9, ...so.filter((y) => y.code === x.code && y.k === x.k && y.n !== x.n).map((y) => y.n)])) {
-    lan++; if (xetSo(x, n, x.rieng)) { lot++; lotO.push(`${x.code}/${x.k}/${x.m.measure}.${x.t}: ${x.n} thành ${n}`); }
+  // Chiều đỏ: cấy sai từng số một rồi xét lại từ đầu, kể cả đường tính riêng: cộng một tỉ; từng số khác của cùng ô (hoán số đo với mức, lấy số của
+  // kênh khác); với tuổi thì lệch đúng một giờ ra ngoài khoảng trước–sau, và −1 giờ.
+  let lot = 0, lan = 0, lechMot = 0, haiSo = 0; const lotO = [];
+  for (const x of so) {
+    const hai = x.rieng?.hai?.filter((n) => n !== null) ?? [], ngoai = hai.length ? [Math.min(...hai) - 1, Math.max(...hai) + 1, -1] : [];
+    if (new Set(hai).size > 1) haiSo++;
+    for (const n of new Set([x.n + 1e9, ...ngoai, ...so.filter((y) => y.code === x.code && y.k === x.k && y.n !== x.n && !hai.includes(y.n)).map((y) => y.n)])) {
+      lan++; if (ngoai.includes(n)) lechMot++;
+      if (xetSo(x, n, x.rieng && await duongRieng({ ...x, n }))) { lot++; lotO.push(`${x.code}/${x.k}/${x.m.measure}.${x.t}: ${x.n} thành ${n}`); }
+    }
   }
-  xet("cấy sai từng số thì đều bị bắt", lot === 0 && lan > so.length, `${lan - lot} trên ${lan} lần cấy, ${so.length} số${lotO.map((x) => `\n        ${x}`).join("")}`);
+  xet("cấy sai từng số thì đều bị bắt", lot === 0 && lan > so.length && lechMot > 0, `${lan - lot} trên ${lan} lần cấy, ${so.length} số; ${lechMot} lần tuổi lệch một giờ hay âm; ${haiSo} tuổi đổi trong lúc đo${lotO.map((x) => `\n        ${x}`).join("")}`);
 
   // Số thu hôm qua đếm riêng: ngày theo giờ bắt đầu trong tệp mô tả (không có thì giờ trong tên thư mục), kể cả bản còn tên tạm; mục trong tệp mô tả
   const ngay = (ms) => new Date(ms + 7 * H).toISOString().slice(0, 10), homQua = ngay(now - 24 * H);

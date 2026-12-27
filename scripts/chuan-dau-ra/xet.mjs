@@ -32,6 +32,8 @@ const TRAN = {
   max_emergency_stops_7d: "lần dừng khẩn trong bảy ngày",
 };
 
+/** Ngày lịch giờ VN của một mốc (ms). */
+export const ngayVn = (ms) => new Date(ms + 7 * 3600e3).toISOString().slice(0, 10);
 export const so = (n) => new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(n);
 const gioIso = (x) => (x == null ? null : new Date(x).toISOString());
 const ngayNgan = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
@@ -240,7 +242,10 @@ function doTuoi(r, hanQuay) {
 }
 
 /** Ô «tươi». `hang`: các hàng của readFreshness thuộc mã này; một thành phố xấu là cả nguồn xấu. `hanQuay`: `slo_hours` trong sổ. */
-export function xetTuoi(hang, { hanQuay } = {}) {
+export function xetTuoi(hangGoc, { hanQuay } = {}) {
+  // Bản thu nạp xong giữa giờ mốc và lúc đọc DB có tuổi âm: nó mới hơn giờ mốc, tuổi là 0.
+  const khongAm = (x) => (laSo(x) ? Math.max(0, x) : x);
+  const hang = hangGoc.map((r) => ({ ...r, ageHours: khongAm(r.ageHours), ...(r.cadenceHours === undefined ? {} : { newestAgeHours: khongAm(r.newestAgeHours), oldestAgeHours: khongAm(r.oldestAgeHours) }) }));
   if (!hang.length) return { verdict: KET_LUAN.KHONG_DO, reasons: ["bộ đo độ tươi không trả hàng nào"], note: "",
     measures: [phanDo("newest_age_hours", { unit: "hours", verdict: KET_LUAN.KHONG_DO })] };
   const LOAI = { stale: KET_LUAN.LECH, "no-slo": KET_LUAN.CHUA_KHAI, none: KET_LUAN.KHONG_DO };

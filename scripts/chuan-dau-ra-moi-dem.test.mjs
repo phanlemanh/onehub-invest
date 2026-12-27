@@ -603,6 +603,12 @@ test("C2-AC-9 chiều đỏ: bỏ bước soát", async () => {
   assert.equal((await RO(cay(BO_SOAT))).n, 7);
 });
 
+testThuan("C2 bản thu nạp xong sau giờ mốc: tuổi 0, không bao giờ âm", () => {
+  const h = (them) => xet.xetTuoi([{ code: "S06", city: "hcmc", last: null, ageHours: -1, sloHours: 36, status: "fresh", ...them }], { hanQuay: 192 });
+  assert.deepEqual([h().measures.map((m) => m.value), h().note, h().verdict], [[0], "0/36 giờ", "dat"]);
+  assert.deepEqual(h({ newestAgeHours: -1, oldestAgeHours: 5, cadenceHours: 24 }).measures.map((m) => m.value), [0, 5]);
+  assert.equal(h({ ageHours: null, status: "none" }).measures[0].value, null);
+});
 testThuan("C2 chuỗi ngày không vỡ khi nguồn chỉ có dòng của ngày mai", () => {
   assert.deepEqual(chuoiNgay([{ code: "S01", day: "2026-12-25", cells: {} }], "S01", HOM_NAY), { ngay: 0, dut: null, thieu: true, oHong: [] });
 });

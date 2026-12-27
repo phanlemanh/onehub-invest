@@ -7,9 +7,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { ngayVn } from "./ban-thu.mjs";
 import { NGAY_DICH, chuoiNgay, docDangThu, docDong } from "./dong-ngay.mjs";
-import { NHAN, O } from "./xet.mjs";
+import { NHAN, O, ngayVn } from "./xet.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const ngayChu = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
