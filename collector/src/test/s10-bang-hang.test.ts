@@ -384,27 +384,32 @@ process.stdin.on("end", async () => {
   };
   ctxGia.globalThis = ctxGia;
   const scriptChay = script.replace('await import("node:fs/promises")', "fsGia").replaceAll('import("node:fs")', 'fsGia');
+  // ZC39 MỞ LẠI (soát lần 1): chạy HẾT script thật rồi chỉ sửa số dem ở dòng báo
+  // xong cuối tệp theo EG_SUA_DEM — mọi dòng kết quả khác vẫn do script thật sinh.
+  // Script con luôn kết thúc process.exit(0) → ctxGia giả ném EXIT:0 → phải sửa ở
+  // NHÁNH EXIT 0 của catch, không phải sau runInContext.
+  const suaDemCuoi = async () => {
+    if (process.env.EG_SUA_DEM === undefined) return;
+    const fs2 = await import("node:fs/promises");
+    const cacDong = (await fs2.readFile(process.env.S10_OUT_JSONL, "utf8")).split("\\n");
+    const viCuoi = cacDong.map((d, i) => [d, i]).filter(([d]) => d.includes('"xong"')).pop();
+    if (viCuoi) {
+      const so = Number(process.env.EG_SUA_DEM);
+      cacDong[viCuoi[1]] = JSON.stringify({ xong: true, dem: Number.isNaN(so) ? process.env.EG_SUA_DEM : so });
+      await fs2.writeFile(process.env.S10_OUT_JSONL, cacDong.join("\\n"));
+    }
+  };
   try {
     await new vm.Script("(async () => {\\n" + scriptChay + "\\n})()", { filename: "s10-script-con.js" }).runInContext(vm.createContext(ctxGia));
     process.exit(0);
   } catch (e) {
-    if (e && e.EXIT !== undefined) process.exit(e.EXIT);
+    if (e && e.EXIT !== undefined) {
+      if (e.EXIT === 0) await suaDemCuoi();
+      process.exit(e.EXIT);
+    }
     console.error(String(e && e.stack || e)); process.exit(1);
   }
 });
-`;
-
-// ego giả gõ JSONL đúng khuôn script sinh (project_tree + item + dòng báo xong dem lệch) —
-// script thật nguyên văn không thể tự ghi «xong dem < project_tree» khi thoát 0: ca này
-// kiểm logic outer (docKetQua hai số + điều kiện ném), JSONL đi đúng đường docKetQua.
-const EGO_JSONL_LECH = (dem: number) => `#!/bin/sh
-cat >> "$S10_OUT_JSONL" <<'J'
-{"project_tree":120}
-{"source":"s10-bang-hang","sourceId":"p100-bt177","kind":"stock_table","fetchedAt":"2026-12-27T00:00:00Z","payload":{"a":1}}
-{"source":"s10-bang-hang","sourceId":"p100-bt178","kind":"stock_table","fetchedAt":"2026-12-27T00:00:01Z","payload":{"a":2}}
-{"xong":true,"dem":${dem}}
-J
-exit 0
 `;
 
 async function collectZc39(thu: string, ego: string, envThem: Record<string, string> = {}) {
@@ -438,24 +443,37 @@ test("ZC39 AC-1: script thật bị ngắt giữa vòng, thoát 0, không dòng 
   } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
 });
 
-test("ZC39 AC-1: báo xong 1 trên 120 → ném DO-DANG duyệt 1/120", async () => {
+test("ZC39 AC-1: báo xong 1 trên 120 → ném DO-DANG duyệt 1/120, đủ 240 bảng script thật ghi", async () => {
   const thu = await mkdtemp(join(tmpdir(), "s10-zc39-1tren120-"));
-  const { s10BangHang, ctx } = await collectZc39(thu, EGO_JSONL_LECH(1));
+  const envThem = { EG_SO_DU_AN: "120", EG_SUA_DEM: "1" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
   try {
     await assert.rejects(() => s10BangHang.collect(ctx), (e: any) =>
-      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt 1\/120/.test(String(e?.message)) && Array.isArray(e?.items) && e.items.length === 2,
+      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt 1\/120/.test(String(e?.message)) && Array.isArray(e?.items) && e.items.length === 240,
     );
-  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
 });
 
-test("ZC39 AC-1: báo xong 119 trên 120 → ném DO-DANG duyệt 119/120", async () => {
+test("ZC39 AC-1: báo xong 119 trên 120 → ném DO-DANG duyệt 119/120, đủ 240 bảng", async () => {
   const thu = await mkdtemp(join(tmpdir(), "s10-zc39-119tren120-"));
-  const { s10BangHang, ctx } = await collectZc39(thu, EGO_JSONL_LECH(119));
+  const envThem = { EG_SO_DU_AN: "120", EG_SUA_DEM: "119" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
   try {
     await assert.rejects(() => s10BangHang.collect(ctx), (e: any) =>
-      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt 119\/120/.test(String(e?.message)),
+      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt 119\/120/.test(String(e?.message)) && Array.isArray(e?.items) && e.items.length === 240,
     );
-  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
+});
+
+test("ZC39 AC-1: số đã duyệt không phải số (dem chữ) → không được lọt, ném DO-DANG", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-dem-chu-"));
+  const envThem = { EG_SO_DU_AN: "120", EG_SUA_DEM: "nhiều" };
+  const { s10BangHang, ctx } = await collectZc39(thu, EGO_SCRIPT_CON_GIA, envThem);
+  try {
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) =>
+      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /duyệt /.test(String(e?.message)),
+    );
+  } finally { donZc39(envThem); await rm(thu, { recursive: true, force: true }); }
 });
 
 test("ZC39 AC-2: báo xong 120 trên 120 (script thật chạy hết) → không ném, 240 bảng", async () => {

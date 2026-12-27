@@ -174,7 +174,7 @@ export const s10BangHang: Collector = {
       // project_tree 0 = trang không liệt kê dự án nào — ô NGOÀI PHẠM VI (bước kiểm
       // trước nạp của ZC37 đã từ chối bản rỗng): không ném kể cả không có báo xong.
       if (!xong && (soDuAn === undefined || soDuAn > 0)) nem({}, `DO-DANG: dừng giữa chừng — chưa có dòng báo xong (số dự án ${soDuAn ?? "không rõ"}, số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`);
-      if (soDuAn !== undefined && (daDuyet ?? 0) < soDuAn) nem({}, `DO-DANG: dừng giữa chừng — duyệt ${daDuyet ?? 0}/${soDuAn} dự án (số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`);
+      if (soDuAn !== undefined && !((daDuyet ?? 0) >= soDuAn)) nem({}, `DO-DANG: dừng giữa chừng — duyệt ${daDuyet ?? 0}/${soDuAn} dự án (số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`); // phủ cả daDuyet không phải số (NaN so sánh luôn sai — không được lọt)
       // 0312-23 lần 3 điểm (4): nhánh thoát 0 cũng dùng coverage có failed = soDuAnHong —
       // lượt có dự án hỏng không được ghi failed 0 như lượt lành
       return { items, coverage };
