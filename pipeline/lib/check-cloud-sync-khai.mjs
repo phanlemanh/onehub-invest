@@ -77,6 +77,10 @@ export function tepLenhBang(root) {
   return o;
 }
 
+/** Câu tráo của sync-cloud thành từng câu cấp ngoài (khối DO giữ nguyên một câu). */
+export const tachCauTrao = (sql) =>
+  sql.split(/;\n(?=(?:BEGIN|SET|SELECT|DO|DELETE|INSERT|COMMIT)\b)/).map((s) => (s.endsWith(";") ? s : `${s};`));
+
 /** Khối DO của câu tráo → từng câu rời (đối chứng «tráo từng câu» cần xoá, chèn thật). Không mở được câu chèn nào thì ném: đối chứng sẽ mất răng. */
 export function moKhoiTrao(khoi) {
   const cau = khoi.split(/;\n(?=  (?:DELETE|INSERT|PERFORM)\b)|;\nEND \$chk\$/).slice(1).map((x) => x.trim())
@@ -85,7 +89,8 @@ export function moKhoiTrao(khoi) {
   return cau;
 }
 
-const boChuThichJs = (chu) => chu.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/[^\n]*/g, "$1");
+// Bỏ chú thích dòng trước: chú thích dòng hay chuỗi có thể chứa dấu mở khối (vd snapshots/*/), bỏ khối trước thì nuốt cả mã phía sau.
+const boChuThichJs = (chu) => chu.replace(/(^|\s)\/\/[^\n]*/g, "$1").replace(/(^|[\s(,{])\/\*[\s\S]*?\*\//g, "$1");
 
 /** Mọi tệp mà các tệp gốc nạp tới (nạp tĩnh, xuất lại, nạp động bằng chữ), kể cả chính chúng; đường tương đối gốc. */
 export function cayTepNap(root, goc) {
@@ -112,3 +117,20 @@ export function quanHeDoc(chu) {
   const ten = [...sach.matchAll(/\b(?:FROM|JOIN)\s+(?:ONLY\s+)?(?:public\.)?([a-z_][a-z0-9_]*)\b(?!\s*[.(])/g)].map((m) => m[1]);
   return [...new Set(ten)].filter((t) => !tam.has(t) && !/^pg_/.test(t) && !["information_schema", "unnest", "now"].includes(t)).sort();
 }
+
+/** Mỗi ca trong 12 ca bắt lỗi bằng đối chứng nào: `cau` là dòng đối chứng phải in khi chạy thật. «co-san» có từ trước HT107, «them» do HT107 thêm. */
+export const DOI_CHUNG = Object.freeze({
+  stage: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG acl: bỏ REVOKE/m] },
+  atomic: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG truncate: /m, /^PASS ĐỎ-ĐÚNG non-atomic: /m] },
+  fail: { loai: "them", cau: [/^PASS ĐỎ-ĐÚNG tráo từng câu gãy giữa chừng: /m] },
+  fidelity: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG date: /m, /^PASS ĐỎ-ĐÚNG số: /m, /^PASS ĐỎ-ĐÚNG dòng mất, ô đổi: /m] },
+  keep: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG cascade: /m] },
+  pii: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG pii: bỏ sale_offers\./m, /^PASS ĐỎ-ĐÚNG pii: bỏ sellers\./m, /^PASS ĐỎ-ĐÚNG pii: bỏ properties\./m] },
+  overlap: { loai: "them", cau: [/^PASS ĐỎ-ĐÚNG bỏ phép từ chối lượt cũ: /m] },
+  allow: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG tắt che ở sale_offers: /m, /^PASS ĐỎ-ĐÚNG fail-closed: source_registry rỗng/m, /^PASS ĐỎ-ĐÚNG seller_ref: /m] },
+  anon: { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG đột biến bỏ chốt trước khi gửi: /m, /^PASS ĐỎ-ĐÚNG view v_ruler_p2_area: /m, /^PASS ĐỎ-ĐÚNG materialized view: /m,
+    /^PASS ĐỎ-ĐÚNG bảng phân vùng: /m, /^PASS ĐỎ-ĐÚNG authenticated: /m, /^PASS ĐỎ-ĐÚNG spatial_ref_sys_copy: /m, /^PASS ĐỎ-ĐÚNG cấp giữa lượt: /m] },
+  "pii-cot": { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG cột ngoài danh sách: /m, /^PASS ĐỎ-ĐÚNG qua bên ghi: /m, /^PASS ĐỎ-ĐÚNG bảng tầng A có dòng: /m] },
+  "sellers-view": { loai: "co-san", cau: [/^PASS ĐỎ-ĐÚNG đảo first_seen\/last_seen/m, /^PASS ĐỎ-ĐÚNG dump view sellers/m] },
+  "so-ghep": { loai: "them", cau: [/^PASS SG-doi-chung-bo-allow /m, /^PASS ĐỎ-ĐÚNG SG-tim-chu: /m] },
+});

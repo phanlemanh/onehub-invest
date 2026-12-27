@@ -1,0 +1,141 @@
+// pham-vi.mjs — HT107 AC-10: nhánh chỉ chạm tệp đã khai; mọi tên ca đã ký còn nguyên; khẳng định, ngưỡng cũ nào biến mất thì phải có trong
+// bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
+//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi năm cây tạm cấy lỗi phải đỏ đúng luật
+//   … --phu <thư mục> [--ten-gia <tên>]                                        soát cây phủ thư mục ấy lên (dùng nội bộ cho cây tạm)
+//   … --liet-ke                                                                in các khẳng định cũ đã biến mất (để điền bảng)
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { findSourceNames } from "../../../pipeline/lib/mask-source-names.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.join(HERE, "../../..");
+const co = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
+const [PHU, TEN_GIA] = [co("--phu"), co("--ten-gia")];
+const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
+
+const THUOC = ["pipeline/scripts/check-cloud-sync.mjs", "pipeline/scripts/sync-pii-mutation.mjs", "pipeline/sync-cloud-trang-du-an.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs",
+  "pipeline/scripts/so-nhom.itest.mjs", "pipeline/scripts/source-name-entries.itest.mjs", "pipeline/scripts/so-ghep-s06-cloud.itest.mjs"];
+const DUOC = [/^_acceptance\/soat-dong-bo-cloud-xanh-lai\//, /^docs\/superpowers\/(specs|plans)\/2026-12-27-soat-dong-bo-cloud-xanh-lai/, /^pipeline\/(scripts|lib)\/check-cloud-sync/,
+  /^pipeline\/(test-nua\.json|CLAUDE\.md)$/, /^docs\/plan\/lo-trinh\.json$/, /^(PRODUCT-MAP\.md|LO-TRINH\.html)$/];
+
+const goc = git("merge-base", "HEAD", "origin/main").trim();
+const phu = PHU ? readdirSync(PHU, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => path.relative(PHU, path.join(d.parentPath, d.name))) : [];
+const tepDoi = [...new Set([...git("diff", "--name-only", goc).split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n"), ...phu].filter(Boolean))].sort();
+const truoc = (f) => { try { return execFileSync("git", ["show", `${goc}:${f}`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { return ""; } };
+const sau = (f) => { const p = phu.includes(f) ? path.join(PHU, f) : path.join(ROOT, f); return existsSync(p) ? readFileSync(p, "utf8") : ""; };
+
+const gon = (d) => d.trim().replace(/\s+/g, " ");
+/** Dòng mang khẳng định hay ngưỡng: đổi hoặc bỏ một dòng như vậy là đổi phép đo đã ký. */
+const KHANG_DINH = /\bassert[.(]|\b(pass|fail)\(|\bexpectFail\(|\bproblems\.push\(|^(export )?const \w+ = -?[\d_.]+;|\bcell\(|timeout: *[\d_]+/;
+const demDong = (chu) => { const m = new Map(); for (const d of chu.split("\n").map(gon)) if (KHANG_DINH.test(d)) m.set(d, (m.get(d) ?? 0) + 1); return m; };
+/** Dòng khẳng định của bản gốc không còn ở bản sau (tính cả số lần). */
+function dongMat(f) {
+  const [a, b] = [demDong(truoc(f)), demDong(sau(f))];
+  return [...a].flatMap(([d, n]) => Array(Math.max(0, n - (b.get(d) ?? 0))).fill(d));
+}
+const tenCa = (chu) => [...chu.matchAll(/^\s*(?:test|t)\(\s*(["'`])(.+?)\1\s*,|^\s{2}"?([a-z][a-z-]*)"?: case\w+,|\bcell\(\s*(["'`])(.+?)\4/gm)].map((m) => m[2] ?? m[3] ?? m[5]);
+
+/** Tên nguồn thật: tệp chụp ở máy thu, hoặc bản chép DB ở máy phát triển. Không có cả hai thì dừng, không coi là sạch. */
+function tenNguon() {
+  if (TEN_GIA) return [{ code: "S90", realName: TEN_GIA, wholeOnly: true }];
+  const tep = path.join(homedir(), ".local/share/onehub/soat-ten/so-ten-2612.json");
+  if (existsSync(tep)) return JSON.parse(readFileSync(tep, "utf8"));
+  const vai = path.join(homedir(), ".config/onehub/hai-may.env");
+  if (!existsSync(vai) || !/^(export )?VAI=.?may-phat-trien/m.test(readFileSync(vai, "utf8"))) return null;
+  const ra = execFileSync("docker", ["exec", "-e", "PGPASSWORD=oneinvest", "one-invest-db", "psql", "-h", "localhost", "-U", "oneinvest", "-d", "oneinvest_may_thu", "-Atc",
+    `SELECT json_agg(json_build_object('code', code, 'realName', x, 'wholeOnly', match_whole)) FROM (SELECT code, real_name AS x, match_whole FROM source_registry
+      UNION SELECT code, unnest(source_ids), match_whole FROM source_registry) t WHERE btrim(coalesce(x, '')) <> ''`], { encoding: "utf8" });
+  return JSON.parse(ra);
+}
+
+function soat() {
+  const loi = [];
+  const ngoai = tepDoi.filter((f) => !THUOC.includes(f) && !DUOC.some((m) => m.test(f)));
+  if (ngoai.length) loi.push(`[tep-ngoai] ${ngoai.length} tệp ngoài danh sách khai: ${ngoai.slice(0, 5).join(", ")}`);
+
+  let soCa = 0;
+  for (const f of THUOC) {
+    const [a, b] = [tenCa(truoc(f)), tenCa(sau(f))];
+    soCa += a.length;
+    const mat = a.filter((t) => !b.includes(t));
+    if (mat.length) loi.push(`[mat-ca] ${f}: mất ${mat.length} ca đã ký: ${mat[0].slice(0, 80)}`);
+  }
+  if (soCa < 30) loi.push(`[mat-ca] chỉ rút được ${soCa} tên ca ở bản gốc — phép rút mù`);
+
+  const bang = JSON.parse(readFileSync(path.join(HERE, "bang-truoc-sau.json"), "utf8")).dong;
+  const khai = bang.flatMap((x) => x.bo.map((d) => `${x.tep}\t${gon(d)}`)).sort();
+  const thay = THUOC.flatMap((f) => dongMat(f).map((d) => `${f}\t${d}`)).sort();
+  const tru = (x, y) => { const con = [...y]; return x.filter((d) => { const i = con.indexOf(d); if (i >= 0) con.splice(i, 1); return i < 0; }); };
+  const [chuaKhai, thua] = [tru(thay, khai), tru(khai, thay)];
+  if (chuaKhai.length) loi.push(`[khang-dinh] ${chuaKhai.length} khẳng định hay ngưỡng cũ đổi mà không khai: ${chuaKhai[0].replace("\t", ": ").slice(0, 220)}`);
+  if (thua.length) loi.push(`[khang-dinh] ${thua.length} dòng khai mà bản gốc không đổi: ${thua[0].replace("\t", ": ").slice(0, 220)}`);
+
+  const ten = tenNguon();
+  if (!ten?.length) { console.error("không có sổ tên nguồn để soát — dừng"); process.exit(2); }
+  // Định danh ghép (có gạch nối hay gạch dưới: tên tệp, tên bảng) đã có ở ít nhất ba tệp trên main thì không phải chỗ lộ mới — cùng luật miễn
+  // của SN-AC-10. Chữ đứng riêng không bao giờ được miễn. Báo bằng mã nguồn và số dòng, không in nội dung.
+  const coSan = new Map();
+  const laCoSan = (x) => {
+    if (!coSan.has(x)) {
+      let n = 0;
+      try { n = git("grep", "-l", "-w", "-F", "-e", x, goc, "--", ".").trim().split("\n").length; } catch { /* không tệp nào */ }
+      coSan.set(x, n >= 3);
+    }
+    return coSan.get(x);
+  };
+  let soTen = 0, soDong = 0;
+  for (const f of tepDoi.filter((x) => !/^(LO-TRINH\.html|PRODUCT-MAP\.md)$/.test(x))) {
+    const cu = new Set(truoc(f).split("\n"));
+    sau(f).split("\n").forEach((d, i) => {
+      if (cu.has(d)) return;
+      soDong++;
+      if (!findSourceNames(d, ten).length) return;
+      const con = d.replace(/[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)+/g, (x) => (laCoSan(x) ? "" : x));
+      const trung = findSourceNames(con, ten);
+      if (trung.length) { soTen++; if (!TEN_GIA) console.error(`  ${f}:${i + 1} mang tên nguồn ${[...new Set(trung.map((h) => h.code))].join(", ")}`); }
+    });
+  }
+  if (soTen) loi.push(`[ten-nguon] ${soTen} dòng thêm mang tên nguồn`);
+  return { loi, so: `${tepDoi.length} tệp đổi, ${soCa} tên ca, ${thay.length} chỗ đổi khẳng định trong ${khai.length} dòng khai (${bang.length} mục, ${bang.filter((x) => x.noi).length} có nới), ${soDong} dòng thêm, ${soTen} tên nguồn` };
+}
+
+if (process.argv.includes("--liet-ke")) {
+  for (const f of THUOC) for (const d of dongMat(f)) console.log(`${f}\t${d}`);
+  process.exit(0);
+}
+const { loi, so } = soat();
+for (const l of loi) console.log(`FAIL ${l}`);
+console.log(`${loi.length ? "FAIL" : "PASS"} phạm vi: ${so}`);
+if (PHU) process.exit(loi.length ? 1 : 0);
+
+// Năm cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy.
+const CCS = "pipeline/scripts/check-cloud-sync.mjs", SN = "pipeline/scripts/so-nhom.itest.mjs", E = "pipeline/sync-cloud-swap-pg.test.mjs";
+const thay1 = (f, a, b) => { const c = sau(f); if (c.split(a).length !== 2) throw new Error(`mẫu cấy không khớp đúng một chỗ ở ${f}: ${a}`); return { [f]: c.replace(a, () => b) }; };
+// Tên giả sinh lúc chạy: viết sẵn trong tệp thì chính tệp này mang tên ấy.
+const chuNgau = () => Array.from({ length: 9 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("");
+const GIA = `${chuNgau()} ${chuNgau()}`;
+const CAY = [
+  ["đụng sync-cloud", "tep-ngoai", () => ({ "pipeline/sync-cloud.mjs": `${sau("pipeline/sync-cloud.mjs")}\n// x\n` })],
+  ["xoá một ca", "mat-ca", () => thay1(SN, 'test("SN-AC-7 ', 'test("SN-AC-7x ')],
+  ["hạ một ngưỡng", "khang-dinh", () => thay1(CCS, "if (rd.reads.length >= 20) pass(", "if (rd.reads.length >= 2) pass(")],
+  ["đổi «đúng bằng» sang «chứa» ở ca ngoài bảng", "khang-dinh", () => thay1(E, "assert.deepEqual([pol, trg], [catalog.policy.length, catalog.trigger.length]);", "assert.ok([pol, trg].includes(catalog.policy.length));")],
+  ["cấy tên giả", "ten-nguon", () => ({ [SN]: `${sau(SN)}\n// ${GIA}\n` })],
+];
+let sai = 0;
+for (const [ten, luat, tao] of CAY) {
+  const dir = mkdtempSync(path.join(tmpdir(), "ht107-pv-"));
+  try {
+    for (const [f, chu] of Object.entries(tao())) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), chu); }
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--phu", dir, "--ten-gia", GIA], { encoding: "utf8" });
+    const goi = [...r.stdout.matchAll(/^FAIL \[([a-z-]+)\]/gm)].map((m) => m[1]);
+    const dat = r.status === 1 && goi.length === 1 && goi[0] === luat;
+    if (!dat) sai++;
+    console.log(`${dat ? "PASS" : "FAIL"} ĐỎ-ĐÚNG ${ten}: thoát ${r.status}, luật ${goi.join(", ") || "(không)"}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+process.exit(loi.length || sai ? 1 : 0);

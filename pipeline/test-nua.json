@@ -88,7 +88,9 @@
     "scripts/thuoc-tinh-s06-cloud.test.mjs",
     "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
     "scripts/thuoc-tinh-s06-nguon-khac.test.mjs",
-    "scripts/do-danh-ba-nguoi-cloud.test.mjs"
+    "scripts/do-danh-ba-nguoi-cloud.test.mjs",
+    "scripts/check-cloud-sync-chia.test.mjs",
+    "scripts/check-cloud-sync-gop.test.mjs"
   ],
   "b": [
     "scripts/ai-calls.test.mjs",
@@ -195,6 +197,8 @@
     "scripts/do-sync-ban-chieu.test.mjs",
     "scripts/doi-gia-reso.test.mjs",
     "scripts/gom-tin-doi-gia.test.mjs",
-    "scripts/lich-su-gia.test.mjs"
+    "scripts/lich-su-gia.test.mjs",
+    "scripts/check-cloud-sync-khai.test.mjs",
+    "scripts/check-cloud-sync-khop.test.mjs"
   ]
 }

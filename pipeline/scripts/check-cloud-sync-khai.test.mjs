@@ -1,11 +1,11 @@
-// HT107: hàm thuần và danh sách khai của bộ soát đồng bộ cloud. Chạy: node --test pipeline/lib/check-cloud-sync-khai.test.mjs (không DB)
+// HT107: hàm thuần và danh sách khai của bộ soát đồng bộ cloud. Chạy: node --test pipeline/scripts/check-cloud-sync-khai.test.mjs (không DB)
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { cayTepNap, FK_BO, khoaCloud, moKhoiTrao, quanHeDoc, tepLenhBang, TRIGGER_059, TRIGGER_BO } from "./check-cloud-sync-khai.mjs";
+import { cayTepNap, FK_BO, khoaCloud, moKhoiTrao, quanHeDoc, tepLenhBang, TRIGGER_059, TRIGGER_BO } from "../lib/check-cloud-sync-khai.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const tam = mkdtempSync(path.join(tmpdir(), "ccs-khai-"));
@@ -54,6 +54,13 @@ test("cayTepNap lần theo lệnh nạp tĩnh, xuất lại, nạp động; đ�
 test("cayTepNap: tệp ngoài gốc quay lại gốc chỉ tính một lần", () => {
   const g = viet(path.join(tam, "n"), { "p/a.mjs": 'import "../s/x.mjs";', "s/x.mjs": 'import "../p/a.mjs";' });
   assert.deepEqual(cayTepNap(path.join(g, "p"), ["a.mjs"]), ["../s/x.mjs", "a.mjs"]);
+});
+test("cayTepNap không để dấu mở chú thích nằm trong chú thích dòng hay trong chuỗi nuốt lệnh nạp phía sau", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "ccs-nap-"));
+  writeFileSync(path.join(dir, "a.mjs"), `// đọc snapshots/*/manifest\nconst mau = "x/*.json";\nimport "./b.mjs";\n/* chú thích\nimport "./khong-co.mjs"; */\nimport "./c.mjs"; // het */\n`);
+  for (const f of ["b.mjs", "c.mjs"]) writeFileSync(path.join(dir, f), "export {};\n");
+  assert.deepEqual(cayTepNap(dir, ["a.mjs"]), ["a.mjs", "b.mjs", "c.mjs"]);
+  rmSync(dir, { recursive: true, force: true });
 });
 test("cayTepNap gọi tên tệp thiếu", () => {
   const g = viet(path.join(tam, "t"), { "a.mjs": 'import "./mat.mjs";' });

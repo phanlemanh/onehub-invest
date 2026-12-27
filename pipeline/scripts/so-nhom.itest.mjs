@@ -124,7 +124,7 @@ test("SN-AC-1 đổi tên giữ mọi dòng, trigger, CHECK; view gồm mọi d�
 
   // Đối chứng: đổi tên một cột cũ của view thì câu đọc rút nguyên văn từ script thu S06 ném lỗi nêu tên cột.
   const nguon = readFileSync(path.join(ROOT, "pipeline", "collect-chotot.mjs"), "utf8");
-  const cau = nguon.match(/`(SELECT group_key, name, params FROM source_groups[\s\S]*?)`/)?.[1];
+  const cau = nguon.match(/`(SELECT group_key, params, status FROM source_groups[\s\S]*?)`/)?.[1];
   assert.ok(cau, "không rút được câu đọc của script thu S06");
   assert.equal(await loi(c.query(cau)), null);
   await c.query(`ALTER VIEW source_groups RENAME COLUMN params TO params_doi`);
@@ -240,18 +240,40 @@ const TEP_NHAC_SOURCE_GROUPS = [
   "app/src/lib/che-do-thu.ts",
   "app/tests/che-do-thu.test.tsx",
   "app/tests/so-nhom.test.tsx",
+  "app/tests/source-status-labels.test.tsx",
   "app/tests/vong-doi-nguon.test.tsx",
   "pipeline/apify-facebook-collector.mjs",
   "pipeline/collect-chotot.mjs",
+  "pipeline/collect-s06-duoi.mjs",
   "pipeline/ha-bung-het-han.mjs",
+  "pipeline/hang-viec/bong.mjs",
+  "pipeline/hang-viec/doi-chieu.mjs",
+  "pipeline/hang-viec/phat-lai.mjs",
   "pipeline/lib/vong-doi.mjs",
+  "pipeline/scripts/collect-s06-duoi.test.mjs",
+  "pipeline/scripts/cong-tac-that.test.mjs",
+  "pipeline/scripts/hang-viec-bong-mau.mjs",
+  "pipeline/scripts/hang-viec-bong.test.mjs",
+  "pipeline/scripts/s05-ma-tam-dung.test.mjs",
+  "pipeline/scripts/s06-region-tinh.test.mjs",
   "pipeline/scripts/so-nhom.itest.mjs",
+  "pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs",
   "pipeline/scripts/vong-doi-fixture.mjs",
   "pipeline/scripts/vong-doi-local.itest.mjs",
   "pipeline/scripts/vong-doi.itest.mjs",
+  "scripts/au3-nap-bao-loi/acceptance.mjs",
+  "scripts/chotot-daily.sh",
   "scripts/cloud-sync.sh",
+  "scripts/db-chuyen-volume.sh",
+  "scripts/fixtures/pipeline-that-tep-mo.json",
+  "scripts/job-exit.test.mjs",
+  "scripts/thu-duoi-s06-in-gio.test.mjs",
+  "scripts/thu-duoi-s06.sh",
+  "scripts/thu-duoi-s06.test.mjs",
   "scripts/ui-standards/tier-a-names.mjs",
 ];
+/** Tập tệp đếm được so với danh sách viết trước: gọi tên cả phía thừa lẫn phía thiếu. */
+const lechTep = (tep) => ({ thua: tep.filter((f) => !TEP_NHAC_SOURCE_GROUPS.includes(f)), thieu: TEP_NHAC_SOURCE_GROUPS.filter((f) => !tep.includes(f)) });
 
 const K = (code, k) => `${DAU_SN}-${code}-${k}`;
 /** Tham số của ca cho từng câu (khoá `tệp#thứ tự`); câu không tham số vắng khỏi bảng. */
@@ -339,7 +361,10 @@ test("SN-AC-2 câu đọc/ghi nguyên văn chạy y như trước qua view; tậ
   // Bản route cũ ghim làm fixture đối chứng (app/tests/fixtures, đuôi .txt) là vật đóng băng, không phải chỗ đọc/ghi sống.
   const tep = execFileSync("git", ["grep", "--untracked", "-l", "source_groups", "--", ".", ":(exclude)_acceptance", ":(exclude)docs",
     ":(exclude)db/migrations", ":(exclude)app/tests/fixtures"], { cwd: ROOT, encoding: "utf8" }).trim().split("\n").sort();
+  assert.deepEqual(lechTep(tep), { thua: [], thieu: [] });
   assert.deepEqual(tep, TEP_NHAC_SOURCE_GROUPS);
+  // Chiều đỏ: thêm một tệp giả, bớt một tệp thật thì phép so gọi đúng tên.
+  assert.deepEqual(lechTep([...tep.slice(1), "pipeline/tep-gia-nhac-so.mjs"]), { thua: ["pipeline/tep-gia-nhac-so.mjs"], thieu: [tep[0]] });
 });
 
 // Test C7 của trang Chế độ thu (app/tests/che-do-thu.test.tsx) chép khuôn bằng `LIKE public.<bảng>` — sau gộp
@@ -574,12 +599,21 @@ test("SN-AC-10 sổ không lên cloud; tệp và dữ liệu của vòng không 
   }
 
   // Soát tên nguồn thật (real_name + source_ids của public.source_registry) bằng bộ soát dùng chung.
-  const { guardValues, entriesFromTokens } = await import("../lib/tier-a-guard.mjs");
-  const reg = (await admin.query(`SELECT real_name, source_ids FROM public.source_registry`)).rows;
-  const entries = entriesFromTokens(reg.flatMap((r) => [r.real_name, ...(r.source_ids ?? [])]));
+  // Tên nạp bằng hàm của kho (cờ match_whole đi kèm): đúng luật mà mọi đường rời máy đang dùng.
+  const { guardValues, entriesFromTokens, tokensFromEntries } = await import("../lib/tier-a-guard.mjs");
+  const { docSourceNameEntries } = await import("../lib/source-name-entries.mjs");
+  const reg = (await admin.query(`SELECT real_name FROM public.source_registry`)).rows;
+  const entries = entriesFromTokens(tokensFromEntries(await docSourceNameEntries(admin)));
+  assert.ok(entries.length >= reg.length && reg.length > 0, "sổ nguồn rỗng hay hàm nạp bỏ sót dòng: phép soát tên mù");
   const doc = (f) => readFileSync(path.join(ROOT, f), "utf8");
   // (a) toàn văn migration
+  const sql048 = doc("db/migrations/048_so_nhom_mot_noi.sql");
   assert.equal(guardValues(doc("db/migrations/048_so_nhom_mot_noi.sql"), entries).length, 0, "048 mang tên nguồn thật");
+  // Chiều đỏ bằng tên giả: trọn cụm luôn bị bắt; một từ lẻ chỉ bị bắt khi nguồn không khai «chỉ khớp trọn cụm».
+  const gia = (wholeOnly) => entriesFromTokens([{ token: "Zuvora Thinhgia", wholeOnly }]);
+  for (const co of [true, false]) assert.equal(guardValues(`${sql048}\n-- Zuvora Thinhgia`, gia(co)).length, 1, `cụm tên giả lọt phép soát (cờ ${co})`);
+  assert.equal(guardValues(`${sql048}\n-- Zuvora`, gia(true)).length, 0, "từ lẻ của tên có cờ bị báo oan");
+  assert.equal(guardValues(`${sql048}\n-- Zuvora`, gia(false)).length, 1, "từ lẻ của tên không cờ lọt phép soát");
   // (b) giá trị script đồng bộ ghi vào sổ và in ra
   const S = tenLuocDo("ac10s");
   await dungSauGop(admin, S, { thamChieu: true });
