@@ -389,7 +389,8 @@ const bo = (ds, b) => ds.filter((x) => x !== b);
  */
 const DANG = {
   "đủ chuỗi nay": (m) => ({ buoc: m.steps, doi: ["ok", "ok"] }),
-  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: ["ok", "ok"] },
+  // Chuỗi cũ là đoạn đầu của chuỗi nay (bước mới nối vào cuối) thì một lượt đứng một mình chưa biết đã xong hay đang chạy bước mới.
+  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: m.oldSteps.every((b, i) => b === m.steps[i]) ? ["open", "incomplete"] : ["ok", "ok"] },
   "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["ok", "ok"] },
   // Đoạn đầu của chuỗi dài hơn và nhật ký không có dòng tệp bọc in lúc bỏ bước đo: lượt đang chạy hoặc đã chết (BT33).
   "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "incomplete"] },
@@ -482,7 +483,7 @@ test("SLM-AC-4 lượt chết ở bước đầu rồi lượt một bước t�
 async function kiemChuoiCu(ten, tep, { haiLan }) {
   const { client } = await schemaRieng(ten);
   const { napJob: nap } = await import(pathToFileURL(tep));
-  const m = mucCua("s03-nap-15phut");
+  const m = mucCua("s03-nap-dem");
   const log = path.join(thuMucTam(), "mau.log");
   const lui = (gio) => Date.now() - gio * 3600_000;
   const dau = luot(m, { buoc: m.oldSteps, gio: false }) + luot(m, { buoc: m.oldSteps, xong: lui(12) }) + luot(m, { xong: lui(9) });

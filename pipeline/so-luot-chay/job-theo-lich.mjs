@@ -8,7 +8,7 @@ import { JOBS } from "./job.mjs";
 const TAC_VU_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07";
 const TRANSFORM_S03 = "sha256:67449d2022932d34eaee90884745827c9dd4d84a854e948b310882f7bc78d90a";
 const BUOC_S03 = ["truoc-lan-claude", TRANSFORM_S03, "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia", "day-rieng"];
-const BUOC_S03_CU = BUOC_S03.filter((b) => !["phuong-tu-du-an", "day-rieng"].includes(b));
+const BUOC_S03_CU = BUOC_S03.filter((b) => b !== "day-rieng");
 const BUOC_DEM = ["doc-gop-hang-ngay", "enrich-run"];
 // PL22: day-rieng có ở mọi lượt (công tắc `s03:lan-nhanh` chưa là day thì là lệnh rỗng). Công tắc bật thì lượt nhanh để ba bước ảnh, giá mồi, hạng
 // giá cho nhịp 15 phút.

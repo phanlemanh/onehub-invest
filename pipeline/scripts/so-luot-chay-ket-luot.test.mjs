@@ -328,8 +328,10 @@ test("BT33-AC-5 bộ nạp mới chạy trên view 182: thoát 0, --kiem 0, mọ
   const kq = [];
   for (const tep of [napGoc(), NAP]) {
     const { client, url } = await schemaRieng("viewcu", SQL_182());
-    // Bộ nạp của commit gốc chưa biết bước đẩy riêng (PL22) nên lịch S03 lấy chuỗi đời cũ, chuỗi cả hai bộ nạp cùng khai.
-    const may = dungMay({ "cloud-sync": chu }, (m) => m.steps.includes("day-rieng") ? m.oldSteps : m.steps);
+    // Bộ nạp của commit gốc chưa biết bước đẩy riêng (PL22): lịch S03 đêm lấy chuỗi trước bước ấy, chuỗi cả hai bộ nạp coi là xong. Lịch 15 phút
+    // không còn chuỗi nào như vậy nên lấy lượt mới xong hai bước, cả hai bộ nạp coi là đang chạy.
+    const chuoiChung = { "s03-nap-15phut": (m) => m.steps.slice(0, 2), "s03-nap-dem": (m) => m.oldSteps };
+    const may = dungMay({ "cloud-sync": chu }, (m) => (m.steps.includes("day-rieng") ? chuoiChung[m.schedule](m) : m.steps));
     const nap = await chay(tep, may.args, url);
     const kiem = await chay(tep, [...may.args, "--kiem"], url);
     assert.deepEqual([nap.ma, kiem.ma], [0, 0], nap.ra + kiem.ra);
