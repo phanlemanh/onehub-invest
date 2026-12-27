@@ -1,0 +1,10 @@
+{
+  "khoa": "S03",
+  "phienBan": 6,
+  "bang": [
+    {"ban": "post-ban-that", "ten": "stg_zalo_posts", "soDong": 1, "theo": "post_id", "dong": {"mau-3642": {"text": "cho thue can ho mau gia", "group_name": "mau-3643", "author_hash": "mau-3644", "agent_id": "mau-3644", "sender_name": "mau-3645", "sender_id": "900650", "conversation_id": "900651", "media.0.url": "https://example.invalid/mau-3648", "media_files.0.file": "mau-3656", "media_files.0.bytes": 900662, "album_meta.group_layout_id": "mau-1200", "album_meta.id_in_group": "mau-1201", "album_meta.total_item_in_group": 900008}}},
+    {"ban": "tai-bu-anh-2511-ban-that", "ten": "stg_zalo_posts", "soDong": 1, "theo": "post_id", "dong": {"mau-3663": {"text": "tai bu anh mau gia", "group_name": "mau-3664", "author_hash": "mau-3665", "agent_id": "mau-3671", "sender_name": "mau-3666", "sender_id": "900671", "conversation_id": "900672", "media.0.url": "https://example.invalid/mau-3669", "media_files.0.error": "mau-3673"}}}
+  ],
+  "mangNghia": ["stg_zalo_posts.text", "stg_zalo_posts.sender_name", "stg_zalo_posts.media.0.url", "stg_zalo_posts.album_meta.total_item_in_group"],
+  "taiBuAnh": "tai-bu-anh-2511-ban-that"
+}

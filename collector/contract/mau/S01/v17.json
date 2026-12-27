@@ -1,0 +1,154 @@
+{
+ "khoa": "S01",
+ "phienBan": 17,
+ "goc": "bo-thu-gia",
+ "banThu": [
+  {
+   "ten": "chi-tiet-v17",
+   "hauTo": "listing",
+   "city": "hanoi",
+   "startedAt": "2001-01-01T00:00:01.000Z",
+   "finishedAt": "2001-01-01T00:00:05.000Z",
+   "coverage": {
+    "discovered": 2,
+    "captured": 2,
+    "failed": 0,
+    "methods": {
+     "roomsPage": 2
+    },
+    "notes": []
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-201",
+     "kind": "listing",
+     "fetchedAt": "2001-01-01T00:00:02.000Z",
+     "payload": {
+      "url": "https://example.invalid/mau-201",
+      "deferredState": {
+       "a": 1
+      },
+      "pdpSections": {
+       "sections": [
+        {
+         "mau-210": "mau-211"
+        }
+       ]
+      },
+      "calendar": {
+       "data": {
+        "node": {
+         "pdpAvailabilityCalendar": {
+          "calendarMonths": [
+           {
+            "days": [
+             {
+              "available": true,
+              "calendarDate": "2001-01-02"
+             },
+             {
+              "available": true,
+              "calendarDate": "2001-01-03"
+             }
+            ]
+           }
+          ]
+         }
+        }
+       }
+      },
+      "pdpBookIt": {
+       "data": {
+        "node": {
+         "pdpPresentation": {
+          "bookIt": {
+           "structuredDisplayPrice": {
+            "primaryLine": {
+             "price": "900.002.000 ₫",
+             "qualifier": "cho 2 đêm"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "httpStatus": 900.5,
+      "pageOutcome": "live",
+      "pageTitle": "mau-202"
+     },
+     "meta": {
+      "discoverySnapshot": "mau-203",
+      "hasCalendar": true,
+      "hasPdp": true,
+      "hasPrice": true,
+      "hasState": true
+     }
+    },
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-204",
+     "kind": "listing",
+     "fetchedAt": "2001-01-01T00:00:03.000Z",
+     "payload": {
+      "url": "https://example.invalid/mau-204",
+      "deferredState": null,
+      "pdpSections": {
+       "sections": [
+        {
+         "mau-212": "mau-213"
+        }
+       ]
+      },
+      "calendar": {
+       "data": {
+        "node": {
+         "pdpAvailabilityCalendar": {
+          "calendarMonths": []
+         }
+        }
+       }
+      },
+      "pdpBookIt": null,
+      "httpStatus": 900.5,
+      "pageOutcome": "gone",
+      "pageTitle": "mau-205"
+     },
+     "meta": {
+      "discoverySnapshot": "mau-203",
+      "hasCalendar": false,
+      "hasPdp": true,
+      "hasPrice": false,
+      "hasState": false
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S01 chi tiết": {
+   "listing.0.payload.pdpBookIt": {
+    "data": {
+     "node": {
+      "pdpPresentation": {
+       "bookIt": {
+        "structuredDisplayPrice": {
+         "primaryLine": {
+          "price": "900.002.000 ₫",
+          "qualifier": "cho 2 đêm"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "listing.1.payload.pdpBookIt": null,
+   "listing.0.meta.hasPrice": true,
+   "listing.1.meta.hasPrice": false
+  }
+ }
+}
