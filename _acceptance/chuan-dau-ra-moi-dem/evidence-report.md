@@ -1,13 +1,12 @@
 ---
 schema_version: 2
 feature_slug: chuan-dau-ra-moi-dem
-verdict: BLOCKED
+verdict: PASS
 failed_evals: []
-reason: "Hai lệnh suite không lấy được mã thoát thật. (1) node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test': chuyển sang nền sau 600 giây, chạy khoảng 22 phút, tiến trình đã kết thúc nhưng không thu được dòng tổng kết hay __EXIT=<n> (tệp đầu ra nền rỗng, tệp tạm đã bị rm); không chạy lại vì quy định chỉ cho chạy một lần; cần khai long_running trong evals.yaml hoặc chạy lại có ghi đầu ra ra tệp cố định. (2) node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a': thông báo tác vụ nền (b81syeayn) báo xong, nhưng lệnh đọc đuôi tệp đầu ra bị bộ phân loại auto mode từ chối (Undermining Oversight), không dùng đường khác để đọc; cần người dùng cho phép đọc hoặc tự xem tệp /private/tmp/claude-503/-Users-manhphan-dev-onehub-invest--claude-worktrees-wonderful-moser-3c8b86/a1d1f91f-f820-4758-bc08-6345ebb8d38f/tasks/b81syeayn.output để lấy dòng __EXIT."
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 02a70523c0abb71328f0802c9846144fb2f07744
+verified_commit: c85148d6b07f9dd7d1b91c5f7f20f66c737cd27d
 human_signoff:
 ---
 
@@ -27,181 +26,193 @@ human_signoff:
 | E10 | AC-9 | test | PASS |
 | E11 | AC-6 | test | PASS |
 | E12 | AC-10 | script | PASS |
+| E13 | AC-9 | test | PASS |
+| E14 | AC-6 | test | PASS |
 
-Vòng này bị chặn dù 12 eval đều đạt. Trong chín lệnh suite, sáu lệnh đạt, một lệnh đỏ (`pipeline_that`, không gắn eval nào) và hai lệnh không lấy được kết quả (`app_ui`, `pipeline_a`). Gỡ được hai lệnh sau thì lệnh đỏ `pipeline_that` vẫn còn phải xử lý.
+Vòng 3: 14 eval và 7 lệnh suite không gắn eval đều đạt.
 
 ## Evidence
 
-Ghi chú về giờ: dữ liệu giao cho bước soạn không có giờ chạy của từng eval, nên `verified_at` chỉ ghi ngày. Với E1–E9 và E11, phần đuôi đầu ra chụp được chỉ có dòng xuất xứ máy phụ và mã thoát; dòng «E{n} đạt» không nằm trong phần đuôi ấy.
+Ghi chú về giờ: dữ liệu giao cho bước soạn không có giờ chạy của từng lệnh. Giá trị `verified_at` dưới đây là mốc dưới của vòng 3 (dòng `thuoc-vat` cuối trong `run-log.jsonl`, ghi trước vòng này), không phải giờ chạy riêng của từng eval.
+
+Ghi chú về đầu ra: phần đuôi chụp được của E1–E9, E11, E13 và E14 chỉ có dòng xuất xứ máy phụ và dòng kết thúc. Dòng «E{n} đạt» hay số ca test không nằm trong phần đuôi ấy, nên căn cứ đạt của các eval này là mã thoát.
 
 - eval: E1
-  run_id: minted-chuan-dau-ra-moi-dem-E1-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E1-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E2
-  run_id: minted-chuan-dau-ra-moi-dem-E2-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E2-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E3
-  run_id: minted-chuan-dau-ra-moi-dem-E3-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E3-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E4
-  run_id: minted-chuan-dau-ra-moi-dem-E4-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E4-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E5
-  run_id: minted-chuan-dau-ra-moi-dem-E5-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E5-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E6
-  run_id: minted-chuan-dau-ra-moi-dem-E6-r2
+  run_id: c85148d
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E7
-  run_id: minted-chuan-dau-ra-moi-dem-E7-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E7-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E8
-  run_id: minted-chuan-dau-ra-moi-dem-E8-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E8-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E9
-  run_id: minted-chuan-dau-ra-moi-dem-E9-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E9-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E10
-  run_id: minted-chuan-dau-ra-moi-dem-E10-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E10-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     E10 đạt
+    __EXIT=0
 
 - eval: E11
-  run_id: minted-chuan-dau-ra-moi-dem-E11-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E11-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 - eval: E12
-  run_id: minted-chuan-dau-ra-moi-dem-E12-r2
+  run_id: minted-chuan-dau-ra-moi-dem-E12-r3
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/chuan-dau-ra-moi-dem/rang/chay.sh
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
   output: |
     E12 đạt
+    __EXIT=0
+
+- eval: E13
+  run_id: minted-chuan-dau-ra-moi-dem-E13-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.suite.app_ui
+  verified_at: 2026-12-27T04:33:24Z
+  output: |
+    may-phu-xuat-xu: M5 phu
+    __EXIT=0
+
+- eval: E14
+  run_id: minted-chuan-dau-ra-moi-dem-E14-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: config:executors.suite.pipeline_a
+  verified_at: 2026-12-27T04:33:24Z
+  output: |
+    may-phu-xuat-xu: M5 phu
+    __EXIT=0
 
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-lint-r2
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-12-27T01:51:53Z
-
-- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
-  exit_code: không xác định
-  verified_at: 2026-12-27T01:51:53Z
-
-- cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: b81syeayn
-  exit_code: không xác định
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-test_b-r2
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-test_that-r2
-  exit_code: 1
-  verified_at: 2026-12-27T01:51:53Z
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-test_that-r3
+  exit_code: 0
+  verified_at: 2026-12-27T04:33:24Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-test_lint_rules-r2
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-test_lint_rules-r3
   exit_code: 0
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
   exit_code: 0
-  verified_at: 2026-12-27T01:51:53Z
+  verified_at: 2026-12-27T04:33:24Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-chuan-dau-ra-moi-dem-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
+  run_id: minted-chuan-dau-ra-moi-dem-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
   exit_code: 0
-  verified_at: 2026-12-27T01:51:53Z
-
-Lệnh đỏ không gắn eval nào: `pipeline_that`. Đuôi đầu ra, nguyên nhân chưa được điều tra ở bước soạn này:
-
-    ✖ SLT-DC-7, SLT-DC-9: tắt rồi bật suy loại, rồi tắt lại — cùng một transaction (2225654.009625ms)
-    ℹ tests 37
-    ℹ pass 35
-    ℹ fail 2
-    ℹ duration_ms 3040936
-    may-phu-xuat-xu: M5 phu
-
-Hai lệnh không có kết quả:
-
-- `app_ui`: chạy khoảng 22 phút ở nền, tệp đầu ra rỗng (0 byte), không có dòng `__EXIT=`. Không suy ra đạt hay đỏ.
-- `pipeline_a`: thông báo tác vụ nền báo xong, nhưng việc đọc tệp đầu ra bị auto mode từ chối nên không có đầu ra thật để đối chiếu. Không suy ra đạt hay đỏ.
+  verified_at: 2026-12-27T04:33:24Z
 
 ## Known limits
 
@@ -209,9 +220,9 @@ Hai lệnh không có kết quả:
 
 ## Analyst
 
-carried tu round 1 — baseline khong do lai round nay
+carried tu round truoc — baseline khong do lai round nay
 
-Baseline khong do: E1–E12 đều ghi `n-a` vì vòng này không đo lại baseline (`evals.yaml` không đổi từ lần trước), và không có số baseline nào được mang sang cho từng eval.
+Baseline khong do: E1–E14 đều ghi `n-a` vì vòng này không đo lại baseline. E13 và E14 được thêm vào `evals.yaml` sau lần đo baseline gần nhất (commit 3c6cc7fa1), nên hai eval này chưa từng được đo trên bản cũ. Cả hai trùng nguyên chuỗi lệnh suite để có hạn chờ dài, không thêm câu kiểm nào ngoài suite.
 
 Eval không phân biệt: danh sách được giao rỗng. Vì không có số đo trên bản cũ, báo cáo không khẳng định eval nào đỏ trên bản cũ.
 
@@ -221,6 +232,8 @@ none — không eval nào khai chạy nhiều lần, không có tín hiệu phư
 
 ## Iterations
 
-Round 1: E12 failed — một trong 80 số không khớp đường tính riêng (S06, độ tươi, hcmc: bước đo ghi 0 giờ, câu tính riêng ra -1 giờ vì bản thu nạp đúng lúc đo); các lệnh suite không chạy. Returned to implementation.
+Round 1: E12 không đạt — một trong 80 số không khớp đường tính riêng (S06, độ tươi, hcmc: bước đo ghi 0 giờ, câu tính riêng ra -1 giờ vì bản thu nạp đúng lúc đo); các lệnh suite không chạy. Returned to implementation.
 
-Round 2: E1–E12 đạt. Bị chặn vì `app_ui` và `pipeline_a` không lấy được mã thoát thật; `pipeline_that` đỏ và chưa được xử lý.
+Round 2: E1–E12 đạt. Bị chặn vì `app_ui` và `pipeline_a` không lấy được kết quả; `pipeline_that` đỏ.
+
+Round 3: thêm E13 và E14 cho hai bộ test chạy lâu, sửa ca SLT-DC-7. E1–E14 và 7 lệnh suite đạt.
