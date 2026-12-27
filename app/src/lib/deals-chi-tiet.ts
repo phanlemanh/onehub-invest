@@ -54,6 +54,8 @@ export type DealChiTiet = {
   daiM2?: { p10: number; p90: number } | null;
   /** Số tin của cùng một căn trong danh sách (CG10: mỗi căn một dòng); 1 khi căn chỉ có một tin. */
   soTin?: number;
+  /** Số người rao của nhóm tin S03 cùng căn (GT19); vắng ở căn đã nối nhà và ở tin đứng một mình. */
+  soNguoi?: number;
   /** Mặt bằng S03 so S06 của nhóm cấp dự án (CG15, project_source_baseline — chỉ máy thu); chỉ tin S03 cấp dự án, null khi không có. */
   matBang?: MatBang | null;
   /** Khoảng giá/m² suy ra cho tin thiếu m² (CG16, offer_inferred_price_range — chỉ máy thu); null khi tin có m² thật hay không có dải. */
@@ -105,6 +107,9 @@ const chuTrungVi = (v: number | null, metric: string | null): string => {
   if (metric === "gia-thang-pn") return `${fmtInt(v / 1e6)} tr/tháng`;
   return v < 1e6 ? `${fmtInt(v / 1e3)} nghìn/m²` : `${fmtInt(v / 1e6)} tr/m²`;
 };
+/** Dòng phụ của một căn nhiều tin: «3 tin · 2 người rao» (GT19); một người hay căn đã nối nhà thì chỉ «3 tin»; một tin thì không ghi. */
+export const chuSoTin = (d: { soTin?: number; soNguoi?: number }): string | null =>
+  (d.soTin ?? 1) > 1 ? `${d.soTin} tin${(d.soNguoi ?? 1) > 1 ? ` · ${d.soNguoi} người rao` : ""}` : null;
 /** Giá theo m² trên bảng: từ một triệu ghi «tr/m²», dưới một triệu (giá thuê) ghi «nghìn/m²» để không tròn về 0. */
 export const chuGiaM2 = (v: number): string => (v < 1e6 ? `${fmtInt(v / 1e3)} nghìn/m²` : `${fmtInt(v / 1e6)} tr/m²`);
 /** Độ lệch có dấu, phẩy thập phân: «−4,1%» khi S03 rẻ hơn mặt bằng S06, «+3,0%» khi đắt hơn. */

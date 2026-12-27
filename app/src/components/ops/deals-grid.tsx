@@ -35,7 +35,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldDescription } from "@/components/ui/field"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { chuGiaM2, chuKhoangGiaM2, CO_TRANG_DEAL, type DacDiemTrang, type DealHang, type KindDeal, LOAI_LOC, LOC_DAC_DIEM, MA_DAC_DIEM, NHAN_DAC_DIEM, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
+import { chuGiaM2, chuKhoangGiaM2, chuSoTin, CO_TRANG_DEAL, type DacDiemTrang, type DealHang, type KindDeal, LOAI_LOC, LOC_DAC_DIEM, MA_DAC_DIEM, NHAN_DAC_DIEM, type NutViTri, loaiHinh, tabCua, type TabDeal, soPctVi, type ThamSoDeal, type TrangDeal, urlThamSoDeal } from "@/lib/deals-chi-tiet"
 import { fmtCompact, fmtInt, fmtVnDate } from "@/lib/format"
 import { LABELS_VI } from "@/lib/vocab.generated"
 
@@ -73,7 +73,7 @@ const COLUMNS: ColumnDef<DataGridFeatures, DealHangGhep>[] = [
           <Button variant="link" size="xs" className="max-w-full justify-start">
             <span className="truncate">{[loaiHinh(d.propertyType) ?? "Chưa rõ loại hình", d.areaM2 ? `${Math.round(d.areaM2)} m²` : null, d.bedrooms ? `${d.bedrooms}PN` : null].filter(Boolean).join(" · ")}</span>
           </Button>
-          <span className="text-muted-foreground max-w-full truncate ps-2 text-xs">{[d.block, d.phuong, d.soTin && d.soTin > 1 ? `${d.soTin} tin` : null].filter(Boolean).join(" · ")}</span>
+          <span className="text-muted-foreground max-w-full truncate ps-2 text-xs">{[d.block, d.phuong, chuSoTin(d)].filter(Boolean).join(" · ")}</span>
           <div className="ps-2"><DealChoGhep ids={d.choGhep} /></div>
         </div>
       </div>

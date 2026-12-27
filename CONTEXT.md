@@ -369,6 +369,10 @@ _Avoid_: lọc deal, chỉ deal
 - Code: `OfferDeal.similar`, `similarCount` · `DEAL_GROUP` (`lib/offers-public.ts`) · `OFFER_SIMILAR_MAX = 10` · RESO: không có — chỉ số nội bộ
 _Avoid_: tin trùng, tin lặp (chưa chắc là cùng căn)
 
+**Tin cùng căn**: Các tin bán S03 mang nhãn giá tốt mà máy nhận là rao cùng một căn, kể cả của nhiều người rao: cùng dự án, loại hình, số phòng ngủ, giá lệch tới 5%, m² lệch tới 3%, chung mã căn hay mã hàng của môi giới hoặc chữ bài giống từ 80%, và không trái nhau về mã căn, toà, trục, tầng, phân khu, mã hàng hay hướng. Trên Căn giá tốt của cổng Ops nhóm ấy là một dòng, ghi «3 tin · 2 người rao», là tin thấy sau cùng; mục «Tin cùng căn» trong sheet liệt kê từng tin, kể cả các tin của một căn S06 đã nối nhà. Đây là suy luận của máy từ chữ bài, không phải Gắn căn và không nâng bậc dữ liệu. Khác «+N tin tương tự» (một người bán, có thể nhiều căn).
+- Code: `offer_price_rank.same_home_group` (mã tin nhỏ nhất của nhóm) · `pipeline/lib/nhom-cung-can.mjs` · `getTinCungCan` · RESO: không có — đặc trưng VN (`pipeline/mappings.yaml` mục `price_rank`)
+_Avoid_: tin trùng, tin lặp, gắn căn
+
 **Hạng giá**: Vị trí giá của một tin trong nhóm so sánh, tính sẵn ở pipeline cho mọi tin đang rao (bán và thuê): số căn của nhóm, trung vị, p20, phần trăm hạng (0 = rẻ nhất), phần trăm dưới trung vị, nhãn và lý do lùi cấp hay không chấm. Nhóm từ 10 căn có nhãn; 5–9 căn chỉ có số; dưới 5 không chấm.
 - Code: `offer_price_rank` (migration 104) · `pipeline/sql/420_price_rank.sql` · `xep-hang-gia.mjs` · `rank` (API) · RESO: không có — chỉ số nội bộ
 _Avoid_: điểm giá, xếp loại
