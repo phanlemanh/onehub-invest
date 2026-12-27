@@ -90,7 +90,9 @@
     "scripts/thuoc-tinh-s06-nguon-khac.test.mjs",
     "scripts/do-danh-ba-nguoi-cloud.test.mjs",
     "scripts/check-cloud-sync-chia.test.mjs",
-    "scripts/check-cloud-sync-gop.test.mjs"
+    "scripts/check-cloud-sync-gop.test.mjs",
+    "scripts/nhom-cung-can.test.mjs",
+    "scripts/xep-hang-nhom-cung-can.test.mjs"
   ],
   "b": [
     "scripts/ai-calls.test.mjs",

@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { InfoIcon } from "lucide-react";
 
+import { layTinCungCanToa } from "@/app/ops/deals/actions";
 import { DealsGrid } from "@/components/ops/deals-grid";
 import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert";
 import { Badge } from "@/components/reui/badge";
@@ -154,7 +155,8 @@ export async function DealsToaContent({ xemNoiDung, building, subzone, floor, fl
       </div>
       {canhBaoTang}
       {loc}
-      <DealsGrid rows={rows} xemNoiDung={xemNoiDung} mayThu={kq.mayThu} choGhep={choGhep} />
+      <DealsGrid rows={rows} xemNoiDung={xemNoiDung} mayThu={kq.mayThu} choGhep={choGhep}
+        taiTinCungCan={layTinCungCanToa.bind(null, building ? "toa" : "phan_khu", (building ?? subzone)!)} />
     </div>
   );
 }

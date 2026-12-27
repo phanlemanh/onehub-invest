@@ -770,6 +770,8 @@ async function compareToLocal(L, C) {
   for (const [ct, o] of Object.entries(chia)) if (khongRo(o)) bad.push(`${ct} ${JSON.stringify(o)}`);
   const lech = Object.entries(chia).filter(([, o]) => o.vang || o.thua || o.dongLech);
   note(`so ${Object.keys(chia).length} bảng, ${Object.keys(chia).length - lech.length} giống hệt, lệch có lý do: ${lech.map(([t, o]) => `${t} ${JSON.stringify(o)}`).join(" · ") || "0"}`);
+  const danhBa = Object.keys(sync.COT_BAN_CHIEU);
+  note(`năm bảng chiếu danh bạ (máy thu/cloud, chỗ không rõ): ${danhBa.map((t) => `${t} ${chia[t].may}/${chia[t].cloud}, ${khongRo(chia[t])}`).join(" · ")}`);
   return bad;
 }
 
@@ -930,9 +932,17 @@ async function caseKeep() {
   await lc.query("SET session_replication_role = replica");
   await lc.query("DELETE FROM areas WHERE ctid IN (SELECT ctid FROM areas TABLESAMPLE BERNOULLI (70))");
   await lc.end();
-  const r = await expectFail(runSync(L, C), "shrink");
+  const daGui = [];
+  const nhatKy = [];
+  const r = await expectFail(runSync(L, C, { exec: cloudExec(C, { log: daGui }), log: (m) => nhatKy.push(m) }), "shrink");
   if (r.ok && sameMap(before, await md5Map(C))) pass(`chặn tụt: dừng trước tráo, md5 cloud + saved_markets không đổi — ${r.msg.slice(0, 90)}`);
   else fail(`chặn tụt: ${r.msg}`);
+  // HT85: chặn trước khi gửi, gọi đúng một bảng. DB mô phỏng không có sổ băm nên đây là vế tổng số dòng; vế đếm khoá theo sổ do test của HT85 đo.
+  const nap = daGui.filter((x) => /^(INSERT INTO sync_stage\.rows|BEGIN;)/.test(x)).length;
+  const bangChan = nhatKy.map((m) => m.match(/CHẶN XOÁ (\S+): (\d+) khoá trên (\d+)/)).filter(Boolean);
+  if (nap === 0 && daGui.length > 0 && bangChan.length === 1 && bangChan[0][1] === "areas" && Number(bangChan[0][2]) > Number(bangChan[0][3]) / 2)
+    pass(`chặn quá nửa số khoá: 0 câu nạp hay tráo trong ${daGui.length} câu gửi cloud, gọi đúng areas (mất ${bangChan[0][2]} trên ${bangChan[0][3]})`);
+  else fail(`chặn quá nửa số khoá: ${nap} câu nạp hay tráo, bảng bị gọi ${bangChan.map((m) => m[1]).join(", ") || "(không)"}`);
 
   // chiều đỏ: bộ nạp kiểu cũ (TRUNCATE CASCADE) trên cùng fixture
   const L2 = buildLocalSim("keep_local2");

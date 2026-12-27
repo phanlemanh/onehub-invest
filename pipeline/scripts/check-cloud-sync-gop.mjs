@@ -40,7 +40,7 @@ export const CA = [
   ca12("atomic", 7, "cloud-sync-atomic"),
   ca12("fail", 6, "cloud-sync-atomic"),
   ca12("fidelity", 6, "cloud-sync-atomic"),
-  ca12("keep", 4, "cloud-sync-atomic"),
+  ca12("keep", 5, "cloud-sync-atomic"),
   ca12("pii", 8, "cloud-sync-atomic"),
   ca12("overlap", 6, "cloud-sync-atomic"),
   ca12("allow", 21, "soat-tang-a-moi-duong-len-cloud"),
