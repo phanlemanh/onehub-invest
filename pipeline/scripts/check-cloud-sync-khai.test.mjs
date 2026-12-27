@@ -14,12 +14,21 @@ const viet = (goc, tep) => { for (const [f, chu] of Object.entries(tep)) { mkdir
 
 test("khoaCloud đọc khoá khai trong cột, khoá khai cuối bảng, tệp sau thắng tệp trước", () => {
   const g = viet(path.join(tam, "k"), {
+    "db/migrations/001_rong.sql": "SELECT 1;",
     "docs/ops/cloud-schema-catchup-2026-01-01-a.sql": "-- CREATE TABLE ma (x int PRIMARY KEY);\nCREATE TABLE IF NOT EXISTS public.mot (\n  id numeric(10,2) NOT NULL PRIMARY KEY,\n  b text\n);\nCREATE TABLE hai (a int, b int, PRIMARY KEY (a, b));",
     "docs/ops/cloud-schema-catchup-2026-02-01-b.sql": "CREATE TABLE mot (k text, PRIMARY KEY (k));\nCREATE TABLE ba (a int);",
   });
   assert.deepEqual(khoaCloud(g), { mot: ["k"], hai: ["a", "b"] });
   assert.deepEqual(tepLenhBang(g).mot, ["docs/ops/cloud-schema-catchup-2026-01-01-a.sql", "docs/ops/cloud-schema-catchup-2026-02-01-b.sql"]);
   assert.equal(tepLenhBang(g).ma, undefined, "câu trong chú thích không phải lệnh");
+});
+
+test("khoaCloud: bảng chưa có tệp lệnh cloud lấy khoá từ migration tạo nó, tệp lệnh cloud thắng migration", () => {
+  const g = viet(path.join(tam, "k-migration"), {
+    "db/migrations/001_a.sql": "CREATE TABLE cu (x int, y int, PRIMARY KEY (x, y));\nCREATE TABLE hai_noi (m int PRIMARY KEY);",
+    "docs/ops/cloud-schema-catchup-001.sql": "CREATE TABLE hai_noi (k int PRIMARY KEY);",
+  });
+  assert.deepEqual(khoaCloud(g), { cu: ["x", "y"], hai_noi: ["k"] });
 });
 
 test("khoaCloud trên tệp lệnh thật của kho", () => {

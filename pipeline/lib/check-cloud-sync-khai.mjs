@@ -61,7 +61,9 @@ function cauTaoBang(chu) {
 /** Khoá chính của từng bảng cloud, đọc từ tệp lệnh cloud của kho; tệp sau thắng tệp trước. */
 export function khoaCloud(root) {
   const o = {};
-  for (const f of tepLenh(root)) {
+  // Bảng cũ vừa thành view ở máy thu: cloud vẫn giữ bảng theo migration tạo nó. Tệp lệnh cloud đọc sau nên thắng.
+  const migration = readdirSync(path.join(root, "db/migrations")).filter((f) => f.endsWith(".sql")).sort().map((f) => `db/migrations/${f}`);
+  for (const f of [...migration, ...tepLenh(root)]) {
     for (const [bang, than] of cauTaoBang(readFileSync(path.join(root, f), "utf8"))) {
       const k = than.match(/PRIMARY KEY\s*\(([^)]*)\)/i)?.[1] ?? than.match(/(?:^|,)\s*"?(\w+)"?\s(?:[^,(]|\([^)]*\))*PRIMARY KEY/i)?.[1];
       if (k) o[bang] = k.split(",").map((x) => x.trim().replace(/"/g, ""));

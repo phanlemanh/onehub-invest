@@ -324,8 +324,15 @@ async function rangDung(motLuc) {
   let c = await mo(goc);
   await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-a', 'ward', 'A', 'VN') ON CONFLICT (id) DO NOTHING`);
   for (const [i, so] of [[1, "+84900000801"], [2, "+84900000802"], [3, "+84900000802"]])
-    await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, area_id, price_vnd, source, seller_phone, seller_name)
-      VALUES ($1, 'sale', $2, '2026-12-05T00:00:00Z', 'vn-a', 1000000000, 'S06', $3, 'Người thử')`, [`gieo-${i}`, `2026-12-0${i}T00:00:00Z`, so]);
+    await c.query(`INSERT INTO sale_offer_records (offer_id, kind, first_seen, last_seen, area_id, price_vnd, source, seller_phone, seller_phone_hash, seller_name)
+      VALUES ($1, 'sale', $2, '2026-12-05T00:00:00Z', 'vn-a', 1000000000, 'S06', $3, left(encode(sha256(convert_to($3, 'UTF8')), 'hex'), 32), 'Người thử')`, [`gieo-${i}`, `2026-12-0${i}T00:00:00Z`, so]);
+  // View sellers chỉ hiện số có bí danh trong danh bạ Người; thiếu thì view rỗng và đối chứng đảo cột ngày không có gì để đo.
+  for (const [k, so] of [["pty_01HZZZZZZZZZZZZZZZZZZZZZ01", "+84900000801"], ["pty_01HZZZZZZZZZZZZZZZZZZZZZ02", "+84900000802"]]) {
+    await c.query("INSERT INTO parties (party_key, source) VALUES ($1, 'S06')", [k]);
+    await c.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'sdt', $2, 'S06')", [k, so]);
+  }
+  const { rows: [{ n: soNguoiBan }] } = await c.query("SELECT count(*)::int AS n FROM sellers");
+  rang(soNguoiBan === 2, `nguồn gieo: view sellers có ${soNguoiBan} người bán`);
   const khoaNgoai = "area_sources.cay_ngoai_id -> cay_ngoai";
   await c.end();
   const sys = await mo("postgres");
