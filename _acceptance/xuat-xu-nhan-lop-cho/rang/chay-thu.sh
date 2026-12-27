@@ -34,5 +34,6 @@ for x in "${O[@]}"; do
   while [ "$(jobs -rp | wc -l)" -ge 3 ]; do sleep 1; done
   o "$x" &
 done; wait
+case " ${O[*]} " in *" pipeline-cu "*) echo "CHƯA THỬ: DO1-AC-6 chuyển bậc trên DB, DO1-AC-9 detail (bỏ khỏi lượt thử vì dài, lượt chấm chạy đủ)" ;; esac
 r=0; for x in "${O[@]}"; do [ "$(cut -d' ' -f1 "$L/$x.ma")" = 0 ] || r=1; done
 exit $r
