@@ -1597,9 +1597,9 @@ export async function leakGate(exec) {
   const dem = await demGop(exec, checks.filter((t) => coMat.has(t)).map((t) => ({ k: t, t })));
   for (const [t, n] of dem) if (Number(n) > 0) leaks.push(`${t}=${n}`);
   const airdna = await exec(
-    `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE 'airdna%'`,
+    `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE '${MAU_BANG_HIEU_CHUAN}'`,
   );
-  if (airdna[0].n > 0) leaks.push(`còn ${airdna[0].n} bảng airdna% ở cloud`);
+  if (airdna[0].n > 0) leaks.push(`còn ${airdna[0].n} bảng ${MAU_BANG_HIEU_CHUAN} ở cloud`);
   const ref = await exec(
     `SELECT count(*)::int AS n FROM public.sale_offers WHERE seller_ref IS NOT NULL AND seller_ref !~ ${lit(SELLER_REF_RE)}`,
   );
@@ -1613,6 +1613,8 @@ export async function leakGate(exec) {
 }
 
 /** Bảng tầng A (AGENTS.md luật 6: hồ sơ người dùng app, user_events/user_profile, review_queue) — có ở cloud thì phải 0 dòng. */
+/** Mẫu LIKE của các bảng chỉ để hiệu chuẩn, không bao giờ lên cloud: leakGate và bộ dựng DB thử dùng chung. */
+export const MAU_BANG_HIEU_CHUAN = "airdna%";
 export const TIER_A_TABLES = ["user_events", "user_profile", "review_queue"];
 
 /** NG5: cột json của bảng Người được soát khoá cấm từng dòng («bộ soát đường cloud đỏ khi cấy một dòng»). */

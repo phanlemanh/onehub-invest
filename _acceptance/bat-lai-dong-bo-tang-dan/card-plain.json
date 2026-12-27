@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mỗi lượt đồng bộ chỉ gửi lên cloud phần đã đổi: ước 80–150 giây một lượt thay cho 805 giây hôm nay. Thời gian mới là ước, chưa đo trên cloud thật.",
+ "feature_plain": "Mỗi lượt đồng bộ chỉ gửi lên cloud phần đã đổi. Đo trên bản chép dữ liệu thật ở máy M5: 41–48 giây một lượt, thay cho 197 giây khi chép trọn trên cùng máy. Thời gian qua mạng tới cloud thật chưa đo. Ký ở đây không bật tính năng.",
  "will_do": [
   {
    "id": "AC-1",

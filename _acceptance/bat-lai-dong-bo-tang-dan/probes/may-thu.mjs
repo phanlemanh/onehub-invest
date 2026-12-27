@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import { isDeepStrictEqual } from "node:util";
 import * as SC from "../../../pipeline/sync-cloud.mjs";
 import { khoaVaBam } from "../../../pipeline/lib/so-bam-cloud.mjs";
-import { FILL_CLOUD, MK, nanCloud, q, urlDb } from "../../../pipeline/tests-lib/cum-cloud.mjs";
+import { FILL_CLOUD, MK, nanCloud, q, urlDb } from "../../../pipeline/tests/cum-cloud.mjs";
 import { scramVerifier } from "../../../scripts/sync-swap-mat-khau.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
