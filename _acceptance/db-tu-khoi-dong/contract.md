@@ -95,3 +95,5 @@ containers automatically» — restart policies `no|on-failure|always|unless-sto
 - Known limits — chọn ở Cổng Bằng chứng 2026-10-23:
   - Ngoài-1: Sổ vận hành nêu nhầm `scripts/migrate-export.sh` là nơi sẽ dựng lại container DB; thực ra chỉ `scripts/setup.sh` hoặc lệnh tay mới dựng lại.
   - Ngoài-2: Phép kiểm máy thật mới được thử chiều đỏ cho hai trong bốn điều kiện (chính sách tự khởi động, colima tự bật); «DB đang chạy» và «colima đang nạp» chưa có lượt thử đỏ.
+- Lượt chấm lại sau 27/12 chạy E3, E4, E6 trên M5 (Mạnh cho sửa cách đo E6). Phần «DB thật không bị khởi động lại» của AC-6 vì thế chứng trên container
+  `one-invest-db` của M5, không trên máy thu. E5 vẫn đọc máy thu, chỉ đọc.
