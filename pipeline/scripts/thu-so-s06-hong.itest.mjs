@@ -1,139 +1,202 @@
-// thu-so-s06-hong.itest.mjs — ZC40 AC-3, CÓ DB (itest): bộ nạp THẬT (importDir)
-// + snapshot THẬT (ghiSnapshot) trên cụm DB dùng một lần. CHƯA chạy trên Mac mini
-// (luật GS 05/12 — test CÓ DB chỉ qua db-thu.sh --chay-trong khi giữ khoá s4, hoặc
-// nhờ LL chấm trên M5). Thiếu TEST_DATABASE_URL_ADMIN → ca SKIP, không chạm DB chung.
-// Khuôn DB tạm: cong-tac-that.test.mjs (CREATE DATABASE rồi DROP, khuôn đã ký).
+// thu-so-s06-hong.itest.mjs — ZC40 AC-3 (MỞ LẠI điểm 5): itest ĐI QUA main() với
+// pg THẬT + trình duyệt giả đếm số trang mở, đủ bốn lượt của E3 (5 số hỏng → mở
+// quyền lượt hai hàng việc rỗng nạp bù đủ 5 số 0 trang mở → chạy lại không thêm
+// → ca dồn 5 rồi 3 cùng hỏng → lượt ba DB vẫn hỏng thoát khác 0 → lượt bốn đủ 8 số).
+//
+// CHẠY: bash db/db-thu.sh oneinvest_suite_zc40 --chay-trong node --test pipeline/scripts/thu-so-s06-hong.itest.mjs
+// (từ gốc kho) — DATABASE_URL do db-thu.sh cấp, DB TRỐNG từ migration, KHÔNG tự
+// CREATE DATABASE/TABLE. CHƯA chạy trên Mac mini (luật GS 05/12 — test CÓ DB qua
+// --chay-trong khi giữ khoá s4, hoặc LL chấm trên M5). Thiếu DATABASE_URL → ĐỎ
+// (chotDbThu thoát 2, không bỏ qua).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { chotDbThu } from "../lib/db-thu-chot.mjs";
 
-const DB_ROOT = process.env.TEST_DATABASE_URL_ADMIN;
-const CO_DB = Boolean(DB_ROOT);
-const TAMP = `zcode_s06_hong_itest_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-const urlTren = (ten) => { const u = new URL(DB_ROOT ?? "postgres://khong@127.0.0.1:1/khong"); u.pathname = `/${ten}`; return u.toString(); };
-const DB = urlTren(TAMP);
+const DATABASE_URL = chotDbThu({ ten: "zc40-itest" }); // thiếu/tên sai → thoát 2 (tệp ĐỎ)
 
 const GOC_TEST = mkdtempSync(join(tmpdir(), "s06-hong-itest-"));
-process.env.S06_SNAP_ROOT = join(GOC_TEST, "snap"); // ghiSnapshot ghi vào đây (env đặt trước khi nạp bộ thu)
+process.env.S06_SNAP_ROOT = join(GOC_TEST, "snap");
 process.env.S06_STATE_DIR = join(GOC_TEST, "state");
 process.env.S06_WEB_BASE = "https://gia-thu-so.invalid";
 
 const boThu = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "thu-so-s06.mjs")).href);
-const { importDir } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "import-chotot.mjs")).href);
+const pg = (await import("pg")).default;
+const sdt = (n) => `090${String(n).padStart(7, "0")}`;
 
-// ETL node --input-type=module mượn pg từ thư mục pipeline (worktree đã npm install)
-const psqlTam = (tepDb, sql) =>
-  spawnSync(process.execPath, ["--input-type=module", "-e", `
-    const pg = (await import("pg")).default;
-    const c = new pg.Client({ connectionString: "${tepDb}" });
-    try { await c.connect(); const r = await c.query(${JSON.stringify(sql)}); await c.end(); console.log(JSON.stringify(r?.rows ?? [])); }
-    catch (e) { console.error(e.message); process.exit(1); }
-  `], { encoding: "utf8", timeout: 30_000, cwd: dirname(fileURLToPath(import.meta.url)) + "/.." });
-
-const itemSo = (n) => ({
-  sourceId: `ct-${n}`, kind: "ad", fetchedAt: new Date().toISOString(),
-  payload: { list_id: n },
-  seller: { phone: `090${String(n).padStart(7, "0")}`, phoneStatus: "available", accountRef: `S06:${90000 + n}`, seenAt: new Date().toISOString() },
-});
-
-test.before(async () => {
-  if (!CO_DB) return;
-  await import("node:fs/promises").then(async (fs) => { await fs.mkdir(process.env.S06_SNAP_ROOT, { recursive: true }); });
-  const tao = psqlTam(DB_ROOT, `DROP DATABASE IF EXISTS ${TAMP}`);
-  assert.equal(tao.status, 0, `DROP tạm: ${tao.stderr}`);
-  const taoDb = psqlTam(DB_ROOT, `CREATE DATABASE ${TAMP}`);
-  assert.equal(taoDb.status, 0, `CREATE tạm: ${taoDb.stderr}`);
-  const sk = psqlTam(DB, `
-    CREATE TABLE airbnb_snapshots (
-      snapshot_id text PRIMARY KEY, city text, source text,
-      collected_at timestamptz, manifest jsonb);
-    CREATE TABLE stg_chotot_ads (
-      list_id text PRIMARY KEY, seller jsonb DEFAULT '{}'::jsonb, payload jsonb DEFAULT '{}'::jsonb);
-    INSERT INTO stg_chotot_ads (list_id) VALUES ('1'),('2'),('3'),('4'),('5');
-  `);
-  assert.equal(sk.status, 0, `lược đồ: ${sk.stderr}`);
-});
-
-test.after(async () => {
-  if (!CO_DB) return;
-  rmSync(GOC_TEST, { recursive: true, force: true });
-  const c = psqlTam(DB_ROOT, `DROP DATABASE IF EXISTS ${TAMP}`);
-  assert.equal(c.status, 0, `DROP tạm sau: ${c.stderr}`);
-});
-
-test("ZC40 AC-3 ca 1 · nạp hỏng: bảng đích bị khoá (trigger hủy UPDATE) → importDir ném, 0 số vào DB, bản thu còn nguyên", { skip: !CO_DB }, async () => {
-  const r = psqlTam(DB, `
-    CREATE OR REPLACE FUNCTION s06_hong_chan() RETURNS trigger AS $$ BEGIN
-      RAISE EXCEPTION 'DB hỏng (giả: bảng khoá quyền ghi)'; END $$ LANGUAGE plpgsql;
-    CREATE TRIGGER s06_hong_chan_truoc BEFORE UPDATE ON stg_chotot_ads
-      FOR EACH ROW EXECUTE FUNCTION s06_hong_chan();
-  `);
-  assert.equal(r.status, 0, `tạo trigger: ${r.stderr}`);
-  const sid = await boThu.ghiSnapshot([1, 2, 3, 4, 5].map(itemSo), "vn");
-  const dir = join(process.env.S06_SNAP_ROOT, "vn", sid);
-  const cHong = await clientTren(DB);
-  await assert.rejects(() => importDir(cHong, dir), /DB hỏng/, "nạp hỏng phải ném");
-  await cHong.end();
-  const dem = psqlTam(DB, `SELECT count(*)::int n FROM stg_chotot_ads WHERE seller->>'phone' IS NOT NULL`);
-  assert.deepEqual(JSON.parse(dem.stdout.trim() || "[]"), [{ n: 0 }], "0 số trong DB");
-  const snap = psqlTam(DB, `SELECT count(*)::int n FROM airbnb_snapshots`);
-  assert.deepEqual(JSON.parse(snap.stdout.trim() || "[]"), [{ n: 1 }], "bản thu đã ghi trước, còn nguyên dù nạp hỏng");
-  // dọn trigger — ca sau mở "quyền ghi"
-  const xoa = psqlTam(DB, `DROP TRIGGER IF EXISTS s06_hong_chan_truoc ON stg_chotot_ads; DROP FUNCTION IF EXISTS s06_hong_chan();`);
-  assert.equal(xoa.status, 0, `gỡ trigger: ${xoa.stderr}`);
-});
-
-test("ZC40 AC-3 ca 2 · nạp bù + chạy lại không thêm dòng: cùng bản thu nạp lần nữa vẫn đúng 5 số", { skip: !CO_DB }, async () => {
-  const dirs = await (await import("node:fs/promises")).readdir(join(process.env.S06_SNAP_ROOT, "vn"));
-  assert.equal(dirs.length, 1, "đúng một bản thu từ ca 1");
-  const dir = join(process.env.S06_SNAP_ROOT, "vn", dirs[0]);
-  const c1 = await clientTren(DB);
-  await importDir(c1, dir); await c1.end();
-  const dem1 = JSON.parse(psqlTam(DB, `SELECT count(*)::int n FROM stg_chotot_ads WHERE seller->>'phone' IS NOT NULL`).stdout.trim() || "[]");
-  assert.deepEqual(dem1, [{ n: 5 }], "5 số vào DB sau khi mở khoá");
-  const c2 = await clientTren(DB);
-  await importDir(c2, dir); await c2.end();
-  const dem2 = JSON.parse(psqlTam(DB, `SELECT count(*)::int n FROM stg_chotot_ads WHERE seller->>'phone' IS NOT NULL`).stdout.trim() || "[]");
-  assert.deepEqual(dem2, [{ n: 5 }], "nạp lần nữa KHÔNG thêm dòng (idempotent)");
-});
-
-test("ZC40 AC-3 ca 3 · dồn: hai bản còn chờ trong sổ → nạp đủ 8 số, sổ rỗng, 0 trang mở (không gọi nguồn)", { skip: !CO_DB }, async () => {
-  const sidA = await boThu.ghiSnapshot([6, 7, 8].map(itemSo), "vn");
-  const dirA = join(process.env.S06_SNAP_ROOT, "vn", sidA);
-  const sidsB = await boThu.ghiSnapshot([9, 10].map(itemSo), "vn");
-  const dirB = join(process.env.S06_SNAP_ROOT, "vn", sidsB);
-  // thêm 5 hàng stg cho tin 6-10 rồi khoá lại — hai bản chờ đều hỏng khi ghi
-  const them = psqlTam(DB, `INSERT INTO stg_chotot_ads (list_id) VALUES ('6'),('7'),('8'),('9'),('10');
-    CREATE TRIGGER s06_hong_chan_truoc BEFORE UPDATE ON stg_chotot_ads
-      FOR EACH ROW EXECUTE FUNCTION s06_hong_chan();`);
-  assert.equal(them.status, 0, `giả lập hai lượt hỏng: ${them.stderr}`);
-  const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
-  (await import("node:fs/promises")).writeFileSync(tepCho, JSON.stringify([dirA, dirB]));
-  // gỡ khoá — mô phỏng lượt sau DB lành: nạp bù MỌI bản chờ, không mở trang nào
-  const mo = psqlTam(DB, `DROP TRIGGER IF EXISTS s06_hong_chan_truoc ON stg_chotot_ads; DROP FUNCTION IF EXISTS s06_hong_chan();`);
-  assert.equal(mo.status, 0, `mở khoá: ${mo.stderr}`);
-  const cho = JSON.parse((await import("node:fs/promises")).readFileSync(tepCho, "utf8"));
-  for (const d of cho.slice()) {
-    const c = await clientTren(DB);
-    await importDir(c, d); await c.end();
-    cho.splice(cho.indexOf(d), 1);
+// ─── dữ liệu nguồn: hàng việc của docViec đọc từ stg_chotot_ads (lược đồ migration) ───
+async function gieoHangViec(c, tin) {
+  for (const n of tin) {
+    await c.query(
+      `INSERT INTO stg_chotot_ads (list_id, payload, list_time, area_name, ad_type)
+       VALUES ($1, $2::jsonb, now(), $3, $4) ON CONFLICT (list_id) DO NOTHING`,
+      [String(n), JSON.stringify({ account_id: String(90000 + n), phone_hidden: "false" }), "Cầu Giấy", "u"],
+    );
   }
-  (await import("node:fs/promises")).writeFileSync(tepCho, JSON.stringify(cho));
-  const dem = JSON.parse(psqlTam(DB, `SELECT count(*)::int n FROM stg_chotot_ads WHERE seller->>'phone' IS NOT NULL`).stdout.trim() || "[]");
-  assert.deepEqual(dem, [{ n: 8 }], "đủ 8 số dồn (5 + 3)");
-  const con = JSON.parse((await import("node:fs/promises")).readFileSync(tepCho, "utf8"));
-  assert.deepEqual(con, [], "sổ chờ rỗng sau nạp bù");
+}
+const soTrongDb = async () => {
+  const c = new pg.Client({ connectionString: DATABASE_URL });
+  await c.connect();
+  const r = await c.query("SELECT count(*)::int n FROM stg_chotot_ads WHERE seller->>'phone' LIKE '+84%'");
+  await c.end();
+  return r.rows[0].n;
+};
+const batKhoaNap = async () => {
+  const c = new pg.Client({ connectionString: DATABASE_URL });
+  await c.connect();
+  await c.query(`
+    CREATE OR REPLACE FUNCTION zc40_chan_nap() RETURNS trigger AS $$ BEGIN
+      RAISE EXCEPTION 'DB hỏng (giả: bảng khoá quyền ghi)'; END $$ LANGUAGE plpgsql;
+    DROP TRIGGER IF EXISTS zc40_chan_nap_truoc ON stg_chotot_ads;
+    CREATE TRIGGER zc40_chan_nap_truoc BEFORE UPDATE ON stg_chotot_ads
+      FOR EACH ROW EXECUTE FUNCTION zc40_chan_nap();`);
+  await c.end();
+};
+const moKhoaNap = async () => {
+  const c = new pg.Client({ connectionString: DATABASE_URL });
+  await c.connect();
+  await c.query(`DROP TRIGGER IF EXISTS zc40_chan_nap_truoc ON stg_chotot_ads; DROP FUNCTION IF EXISTS zc40_chan_nap();`);
+  await c.end();
+};
+
+// ─── trình duyệt giả qua CDP: kịch bản theo tin (một luồng), đếm số trang mở ───
+class TabGia {
+  constructor(kichBan) { this.kichBan = kichBan; this.i = 0; this.dangTai = null; this.daTaiXong = false; this.gotoDaGoi = 0; }
+  goto() {
+    this.gotoDaGoi++;
+    this.boCanh = this.kichBan[Math.min(this.i++, this.kichBan.length - 1)];
+    return new Promise((resolve) => {
+      this.dangTai = { resolve: () => { this.daTaiXong = true; resolve({ status: () => this.boCanh.http ?? 200, headers: () => ({}) }); } };
+      this.ketThuc();
+    });
+  }
+  ketThuc() { this.dangTai?.resolve(); }
+  url() { return `https://goc-vi-du.invalid/cho-thue-nha-dat-a-b/${this.boCanh?.list_id ?? 1}.htm`; }
+  async waitForTimeout() {}
+  async content() { return this.boCanh?.noiDung ?? ""; }
+  async waitForSelector() { return this.boCanh?.coNut ? { scrollIntoViewIfNeeded: async () => {}, click: async () => {} } : null; }
+  async evaluate(fn) {
+    const chu = String(fn);
+    if (chu.includes("children") || chu.includes("innerText")) return Boolean(this.boCanh?.rong);
+    return { tel: [], nutGoi: this.boCanh?.coNut ? [sdt(this.boCanh.list_id)] : [], body: [] };
+  }
+  async close() {}
+}
+const cdpGia = (kichBan) => {
+  const tabs = [];
+  const browser = {
+    daDong: false,
+    contexts: () => [{ pages: () => tabs.slice(), newPage: async () => { const t = new TabGia(kichBan); tabs.push(t); return t; } }],
+    newBrowserCDPSession: () => ({ send: async () => { const t = new TabGia(kichBan); tabs.push(t); }, detach: async () => {} }),
+    close: async () => { browser.daDong = true; },
+  };
+  return { tabs, browser, chromium: { connectOverCDP: async () => browser } };
+};
+const tienTrinhGia = (boThu) => {
+  const goi = [];
+  const duongProfile = boThu.duongProfile(process.env.S06_STATE_DIR);
+  const duongNghe = boThu.chonBinary({});
+  const execFile = (cmd, args, opts, cb) => {
+    const goiLai = typeof opts === "function" ? opts : cb;
+    const a = Array.isArray(args) ? args : [];
+    goi.push(`execFile ${cmd}`);
+    if (cmd === "lsof") return goiLai(null, "4242\n");
+    if (cmd === "ps" && a.includes("command=")) return goiLai(null, `/gia/Google Chrome --user-data-dir=${duongProfile} --remote-debugging-port=9230`);
+    if (cmd === "ps" && a.includes("comm=")) return goiLai(null, duongNghe);
+    return goiLai(null, "Google Chrome giả 1.2.3");
+  };
+  return { goi, execFile, spawn: (cmd, args) => { goi.push(`spawn ${cmd}`); return { pid: 4242, unref() {} }; } };
+};
+const tinCoNut = (n) => ({ list_id: n, coNut: true });
+
+const DA_THOAT = new Error("đã gọi lệnh thoát (bản giả)");
+DA_THOAT.daThoat = true;
+
+/** Chạy MỘT lượt main() tới hết: pg THẬT, trình duyệt giả đếm trang mở. Trả
+ *  { thoatMa, soTrangMo, loi }. Ghi đè DB/trình duyệt qua cổng; DB_URL lấy env. */
+async function chayLuot(kichBan, mod = boThu) {
+  const { Client } = pg;
+  const cdp = cdpGia(kichBan);
+  const tp = tienTrinhGia(mod);
+  const thoatMa = [];
+  const logGoc = console.log; const loiGoc = console.error;
+  console.log = () => {}; console.error = (...a) => { loiGoc("[itest]", ...a); };
+  const dauGoc = process.env.S06_TU_WRAPPER;
+  process.env.S06_TU_WRAPPER = "1";
+  let loi = null;
+  try {
+    await mod.main({
+      pg: { Client }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
+      sleep: async () => {}, kill: () => {},
+      thoat: (ma) => { thoatMa.push(ma); throw DA_THOAT; },
+    }).catch((e) => { if (e !== DA_THOAT) loi = e; });
+  } finally {
+    console.log = logGoc; console.error = loiGoc;
+    if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
+  }
+  return { thoatMa, soTrangMo: cdp.tabs.reduce((a, t) => a + t.gotoDaGoi, 0), loi };
+}
+const xoaTrangThaiLuu = () => rmSync(process.env.S06_STATE_DIR, { recursive: true, force: true });
+
+test("ZC40 AC-3 E3 · lượt một: 5 số thu được, nạp hỏng → thoát khác 0, 0 số trong DB, bản thu còn nguyên trong sổ chờ", { timeout: 60_000 }, async () => {
+  xoaTrangThaiLuu();
+  const c = new pg.Client({ connectionString: DATABASE_URL });
+  await c.connect();
+  await gieoHangViec(c, [1, 2, 3, 4, 5]);
+  await c.end();
+  await batKhoaNap();
+  const r = await chayLuot([1, 2, 3, 4, 5].map(tinCoNut));
+  assert.ok(r.thoatMa[0] !== 0 && r.thoatMa[0] !== 2, `lượt một nạp hỏng → thoát khác 0 khác 2 — nhận ${JSON.stringify(r.thoatMa)}`);
+  assert.equal(r.soTrangMo, 5, "đúng 5 trang mở");
+  assert.equal(await soTrongDb(), 0, "0 số vào DB khi nạp hỏng");
+  const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
+  const cho = JSON.parse((await import("node:fs/promises")).readFileSync(tepCho, "utf8"));
+  assert.equal(cho.length, 1, "một bản thu nằm chờ trong sổ");
+  await moKhoaNap();
 });
 
-// client thật trên DB tạm — importDir cần client pg
-let _pg = null;
-async function clientTren(tepDb) {
-  _pg ??= (await import("pg")).default;
-  const c = new _pg.Client({ connectionString: tepDb });
+test("ZC40 AC-3 E3 · lượt hai: hàng việc rỗng, nạp bù đủ 5 số, 0 trang mở, thoát 0; chạy lại không thêm", { timeout: 60_000 }, async () => {
+  const r = await chayLuot([]); // hàng việc rỗng sau nạp bù: 5 tài khoản đã có số
+  assert.deepEqual(r.thoatMa, [0], `lượt hai lành — nhận ${JSON.stringify(r.thoatMa)}`);
+  assert.equal(r.soTrangMo, 0, "không mở lại trang tin nào");
+  assert.equal(await soTrongDb(), 5, "đủ 5 số nạp bù vào DB");
+  const r2 = await chayLuot([]);
+  assert.deepEqual(r2.thoatMa, [0]);
+  assert.equal(r2.soTrangMo, 0, "chạy lại vẫn không mở trang");
+  assert.equal(await soTrongDb(), 5, "chạy lại không thêm dòng");
+});
+
+test("ZC40 AC-3 E3 · ca dồn: 5 rồi 3 cùng nạp hỏng → lượt ba DB vẫn hỏng thoát khác 0 → lượt bốn đủ 8 số, 0 trang mở", { timeout: 90_000 }, async () => {
+  xoaTrangThaiLuu();
+  rmSync(process.env.S06_SNAP_ROOT, { recursive: true, force: true });
+  let c = new pg.Client({ connectionString: DATABASE_URL });
   await c.connect();
-  return c;
-}
+  await c.query("DELETE FROM stg_chotot_ads WHERE seller->>'phone' LIKE '+84%'"); // DB về trạng thái chưa có số (dồn độc lập)
+  await c.end();
+  // lượt một (dồn): 5 tin, nạp hỏng
+  c = new pg.Client({ connectionString: DATABASE_URL }); await c.connect();
+  await gieoHangViec(c, [11, 12, 13, 14, 15]); await c.end();
+  await batKhoaNap();
+  const r1 = await chayLuot([11, 12, 13, 14, 15].map(tinCoNut));
+  assert.ok(r1.thoatMa[0] !== 0 && r1.thoatMa[0] !== 2, `lượt một dồn hỏng — ${JSON.stringify(r1.thoatMa)}`);
+  // lượt hai (dồn): 3 tin mới, vẫn hỏng
+  c = new pg.Client({ connectionString: DATABASE_URL }); await c.connect();
+  await gieoHangViec(c, [16, 17, 18]); await c.end();
+  const r2 = await chayLuot([16, 17, 18].map(tinCoNut));
+  assert.ok(r2.thoatMa[0] !== 0 && r2.thoatMa[0] !== 2, `lượt hai dồn hỏng — ${JSON.stringify(r2.thoatMa)}`);
+  const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
+  assert.equal(JSON.parse((await import("node:fs/promises")).readFileSync(tepCho, "utf8")).length, 2, "hai bản chờ trong sổ");
+  // lượt ba: DB VẪN hỏng — nạp bù hỏng ngay đầu lượt → thoát khác 0 dù không tin mới nạp được
+  const r3 = await chayLuot([]);
+  assert.ok(r3.thoatMa[0] !== 0 && r3.thoatMa[0] !== 2, `lượt ba DB vẫn hỏng — ${JSON.stringify(r3.thoatMa)}`);
+  assert.equal(r3.soTrangMo, 0, "lượt ba không mở trang");
+  // lượt bốn: DB lành → nạp bù đủ 8 số, không mở trang
+  await moKhoaNap();
+  const r4 = await chayLuot([]);
+  assert.deepEqual(r4.thoatMa, [0], `lượt bốn lành — ${JSON.stringify(r4.thoatMa)}`);
+  assert.equal(r4.soTrangMo, 0, "lượt bốn không mở trang");
+  assert.equal(await soTrongDb(), 8, "đủ 8 số dồn vào DB");
+});

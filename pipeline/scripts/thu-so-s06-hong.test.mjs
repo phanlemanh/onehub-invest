@@ -23,7 +23,9 @@ const BO_THU_DUONG = join(dirname(fileURLToPath(import.meta.url)), "..", "thu-so
 const sdt = (n) => `090${String(n).padStart(7, "0")}`;
 
 /** Trang giả: `http` = mã HTTP của goto; `noiDung` = thân trang; `coNut` = có nút hiện số;
- *  `tuDong` = tự tải xong ngay (mặc định true). Khuôn TrangGia của test 0512-2. */
+ *  `rong` = body rỗng đúng như trình duyệt thật trả (phần tử + chữ đều không có gì);
+ *  `tuDong` = tự tải xong ngay (mặc định true; false thì test bấm ketThuc() theo thứ tự
+ *  muốn — ca hai luồng xen kẽ đếm theo thứ tự xong). Khuôn TrangGia của test 0512-2. */
 class TrangGia {
   constructor(kichBan) { this.kichBan = kichBan; this.i = 0; this.dangTai = null; this.daTaiXong = false; this.gotoDaGoi = 0; }
   moTiep() { this.boCanh = this.kichBan[Math.min(this.i++, this.kichBan.length - 1)]; }
@@ -40,7 +42,14 @@ class TrangGia {
   async waitForTimeout() {}
   async content() { return this.boCanh?.noiDung ?? ""; }
   async waitForSelector() { return this.boCanh?.coNut ? { scrollIntoViewIfNeeded: async () => {}, click: async () => {} } : null; }
-  async evaluate() { return { tel: [], nutGoi: this.boCanh?.coNut ? [sdt(1)] : [], body: [] }; }
+  async evaluate(fn) {
+    // hai khuôn evaluate trong bộ thu: hàm gom số (querySelectorAll — có nút) và
+    // hàm đoán body rỗng (duyệt children — ZC40 điểm 2). NHẶT theo 'children':
+    // hàm gom số CŨNG chứa 'innerText' nên nhặt theo đó sẽ nhầm khuôn.
+    const chu = String(fn);
+    if (chu.includes("children")) return Boolean(this.boCanh?.rong);
+    return { tel: [], nutGoi: this.boCanh?.coNut ? [sdt(this.boCanh.list_id)] : [], body: [] };
+  }
   async close() {}
 }
 
@@ -56,6 +65,26 @@ function cdpGia(kichBan) {
     daDong: false,
     contexts: () => [{ pages: () => tabs.slice(), newPage: async () => { const t = new TrangGia(kichBan); tabs.push(t); return t; } }],
     newBrowserCDPSession: () => ({ send: async () => { const t = new TrangGia(kichBan); tabs.push(t); }, detach: async () => {} }),
+    close: async () => { browser.daDong = true; },
+  };
+  return { tabs, browser, chromium: { connectOverCDP: async () => browser } };
+}
+
+/** Tab ca HAI LUỒNG: url chứa MỌI list_id có thể — pathOk đúng cho tin nào luồng
+ *  cũng nhận (kịch bản theo tab có list_id cứng không khớp tin luồng nhận). */
+class TabDam extends TrangGia {
+  constructor(kichBan, ids) { super(kichBan); this.ids = ids; }
+  url() { return `https://goc-vi-du.invalid/cho-thue-nha-dat-a-b/${this.ids.map((n) => `${n}.htm`).join("/")}`; }
+}
+
+/** cdp hai tab: tab thứ N nhận mảng kịch bản thứ N; tab là TabDam (url đa list_id). */
+function cdpHaiLuong(kichBanTheoTab, ids) {
+  const tabs = [];
+  const taoTab = async () => { const t = new TabDam(kichBanTheoTab[tabs.length] ?? kichBanTheoTab[0], ids); tabs.push(t); return t; };
+  const browser = {
+    daDong: false,
+    contexts: () => [{ pages: () => tabs.slice(), newPage: taoTab }],
+    newBrowserCDPSession: () => ({ send: async () => { await taoTab(); }, detach: async () => {} }),
     close: async () => { browser.daDong = true; },
   };
   return { tabs, browser, chromium: { connectOverCDP: async () => browser } };
@@ -134,7 +163,7 @@ async function chayMain(kichBan, { napLoi = false, mod = null } = {}) {
     console.log = logGoc; console.error = loiGoc;
     if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
   }
-  return { dong, thoatMa, loi, db };
+  return { dong, thoatMa, loi, db, cdp };
 }
 
 const nacCua = (dong) => JSON.parse(dong.find((d) => d.startsWith("[nấc] ")).slice("[nấc] ".length));
@@ -156,26 +185,32 @@ async function boThuDoi(thay) {
   }
 }
 
-// ═══ Phần A — sáu ca đỏ: 25/25 tin cùng một loại, lượt phải báo hỏng (mã ≠ 0, ≠ 2) ═══
-// Ca đỏ phải thấy TRƯỚC khi sửa mã: trên bản cũ cả sáu ca thoát 0 (lượt hỏng vẫn báo xong).
+// ═══ Phần A — sáu ca đỏ: 25/25 tin cùng một loại, lượt phải báo hỏng (mã 7 — MỞ LẠI điểm 7:
+// 3 trùng mã «nghi treo» của tệp bọc; 4 dành cho nạp hỏng). Kiểm ĐÚNG LOẠI bằng 25, ba nhóm kia 0.
+// Thân rỗng dùng đúng chuỗi trình duyệt thật trả cho body rỗng (MỞ LẠI điểm 2).
+const HTML_RONG = "<html><head></head><body></body></html>";
 const CA_DO = [
-  ["404", { http: 404 }],
-  ["410", { http: 410 }],
-  ["500", { http: 500 }],
-  ["503", { http: 503 }],
-  ["thân rỗng", { http: 200, noiDung: "   " }],
-  ["trang mất nút", { http: 200, noiDung: "<html>trang tin</html>" }],
+  ["404", { http: 404 }, "trang-mat"],
+  ["410", { http: 410 }, "trang-mat"],
+  ["500", { http: 500 }, "loi-may-chu"],
+  ["503", { http: 503 }, "loi-may-chu"],
+  ["thân rỗng", { http: 200, noiDung: HTML_RONG, rong: true }, "trang-rong"],
+  ["trang mất nút", { http: 200, noiDung: "<html>trang tin</html>" }, "khong-nut"],
 ];
 
-for (const [ten, k] of CA_DO) {
-  test(`ZC40 ca đỏ ${ten}: 25/25 tin cùng loại → lượt hỏng, mã khác 0 và khác 2, vẫn nạp, dòng tổng kết đếm đúng loại`, { timeout: 30_000 }, async () => {
+for (const [ten, k, nhom] of CA_DO) {
+  test(`ZC40 ca đỏ ${ten}: 25/25 tin cùng loại → lượt hỏng mã 7, dòng tổng kết đúng loại bằng 25 và ba nhóm kia bằng 0`, { timeout: 30_000 }, async () => {
     const r = await chayMain(loaiKichBan(25, k));
-    assert.deepEqual(r.thoatMa, [3], `mã thoát hỏng = 3 (≠ 0, ≠ 2) — nhận ${JSON.stringify(r.thoatMa)}; màn hình:\n${r.dong.join("\n")}`);
+    assert.deepEqual(r.thoatMa, [7], `mã thoát hỏng = 7 (≠ 0, ≠ 2, không trùng mã tệp bọc) — nhận ${JSON.stringify(r.thoatMa)}; màn hình:\n${r.dong.join("\n")}`);
     assert.equal(r.loi, null);
     const nac = nacCua(r.dong);
     assert.equal(nac.tin_thu, 25, "lượt vẫn chạy đủ 25 tin");
     const hong = nac.hong ?? {};
-    assert.equal(Object.values(hong).reduce((a, b) => a + b, 0), 25, "dòng tổng kết đếm đủ 25 tin hỏng");
+    assert.equal(hong[nhom], 25, `nhóm ${nhom} đúng 25`);
+    for (const n of ["trang-mat", "loi-may-chu", "trang-rong", "khong-nut"]) {
+      if (n !== nhom) assert.equal(hong[n], 0, `nhóm ${n} phải bằng 0`);
+    }
+    assert.equal(nac.luat_hong, true);
   });
 }
 
@@ -202,7 +237,7 @@ test("E2: 12 xen kẽ trên 25 → 0; 13 xen kẽ trên 25 → hỏng (vế quá
 test("E2: lượt ngắn — 1 trên 1, 2 trên 2, 2 trên 4 → 0; 3 trên 3 → hỏng", () => {
   assert.equal(luatHong([KN], 1).valueOf(), false);
   assert.equal(luatHong([KN, KN], 2).valueOf(), false);
-  assert.equal(luatHong([KN, CS, KN, KN], 4).valueOf(), false, "2/4 chưa quá nửa và không đủ 3 liền");
+  assert.equal(luatHong([KN, CS, KN, CS], 4).valueOf(), false, "đúng 2/4 hỏng rời nhau (MỞ LẠI điểm 6: ca cũ vô ý 3 hỏng)");
   assert.equal(luatHong([KN, KN, KN], 3).valueOf(), true, "3 liền trên lượt 3 tin hỏng");
 });
 test("E2: 2 rời nhau trên 5 → 0; 3 rời nhau trên 5 → hỏng", () => {
@@ -223,7 +258,7 @@ test("ZC40 main(): 3 liền trên 5 tin (2 có số + 3 lỗi 404) → hỏng m�
   const kb = loaiKichBan(5, { coNut: true, tuDong: true });
   kb[2] = { http: 404 }; kb[3] = { http: 404 }; kb[4] = { http: 404 };
   const r = await chayMain(kb);
-  assert.deepEqual(r.thoatMa, [3], `mã hỏng 3 — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
+  assert.deepEqual(r.thoatMa, [7], `mã hỏng 7 (MỞ LẠI điểm 7) — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
   const nac = nacCua(r.dong);
   assert.equal(nac.tin_thu, 5, "chạy đủ 5 tin");
   assert.equal(nac.co_so_luot, 2, "2 tin có số");
@@ -243,6 +278,104 @@ test("ZC40 main(): lượt lành có 2 tin không có nút trong 25 → mã 0 (d
   kb[18] = { http: 200, noiDung: "trang thường" };
   const r = await chayMain(kb);
   assert.deepEqual(r.thoatMa, [0], `2/25 rời nhau không hỏng — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
+});
+
+// ═══ MỞ LẠI điểm 1 — rào captcha KHÔNG nới: mọi mã 404/410/5xx kèm chữ captcha → chan-captcha
+// (thứ tự xét: captcha → tin rời danh sách → mới gắn loại theo mã; 500 nói hết hạn vẫn het-han)
+const boThuChinh = await import(pathToFileURL(BO_THU_DUONG).href);
+for (const [ma, ten] of [[404, "404"], [410, "410"], [500, "500"], [503, "503"]]) {
+  test(`ZC40 điểm 1 · trang ${ten} kèm chữ captcha → chan-captcha (rào không nới)`, async () => {
+    const v = { list_id: 9, area: "a", region: "b", st: "t" };
+    const kq = await boThuChinh.laySoTrang(
+      new TrangGia([{ http: ma, noiDung: "vui lòng nhập CAPTCHA để tiếp tục" }]),
+      v,
+    );
+    assert.equal(kq.status, "chan-captcha", `mã ${ten} kèm captcha phải là chan-captcha — nhận ${kq.status}`);
+  });
+  test(`ZC40 điểm 1 · trang ${ten} nói tin hết hạn → het-han (rời danh sách, không cộng hỏng)`, async () => {
+    const v = { list_id: 9, area: "a", region: "b", st: "t" };
+    const kq = await boThuChinh.laySoTrang(
+      new TrangGia([{ http: ma, noiDung: "tin này đã bán" }]),
+      v,
+    );
+    assert.equal(kq.status, "het-han", `mã ${ten} nói hết hạn phải là het-han — nhận ${kq.status}`);
+  });
+}
+
+test("ZC40 điểm 1 · main(): 25 tin 503 kèm captcha → dừng ở ngưỡng captcha (mặc định 2), thoát 2, số trang mở bằng bản cũ", { timeout: 30_000 }, async () => {
+  const r = await chayMain(loaiKichBan(25, { http: 503, noiDung: "vui lòng nhập CAPTCHA" }));
+  assert.deepEqual(r.thoatMa, [2], `bị chặn captcha → 2 — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
+  const nac = nacCua(r.dong);
+  assert.equal(nac.tin_thu, 2, "dừng đúng tin đạt ngưỡng captcha mặc định (2)");
+  assert.equal(r.cdp.tabs.reduce((a, t) => a + t.gotoDaGoi, 0), 2, "đúng hai trang mở");
+  // lenh chỉ giữ DÒNG ĐẦU của mỗi câu — truy vấn hàng việc multi-line nhận diện bằng đoạn đầu
+  assert.equal(r.db.lenh.some((t) => t.includes("payload->>'account_id'")), true);
+});
+
+// ═══ MỞ LẠI điểm 3 — «quá nửa» chia số tin ĐÃ MỞ (cotHong.length), không chia số tin dự định:
+// 25 việc, hết giờ sau 10 tin, 6 tin hỏng rời nhau → phải báo hỏng (6/10 quá nửa).
+test("ZC40 điểm 3 · hết giờ sau 10 tin với 6 hỏng rời nhau → hỏng mã 7 (quá nửa số tin ĐÃ MỞ)", { timeout: 30_000 }, async () => {
+  // đột biến chỉ đổi cửa sổ lượt: dừng sau 10 tin — chứng minh phép chia đổi,
+  // mọi chỗ khác là mã của vòng
+  const mod = await boThuDoi([["duocChay: () => Date.now() < deadline,", "duocChay: () => thu < 10,"]]);
+  const kb = [
+    ...Array.from({ length: 10 }, (_, i) => (i % 2 === 0 || i === 9 ? { http: 404, tuDong: true, list_id: i + 1 } : { coNut: true, tuDong: true, list_id: i + 1 })),
+    ...Array.from({ length: 15 }, (_, i) => ({ coNut: true, tuDong: true, list_id: i + 11 })),
+  ];
+  const r = await chayMain(kb, { mod });
+  assert.deepEqual(r.thoatMa, [7], `6/10 đã mở quá nửa → hỏng — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
+  const nac = nacCua(r.dong);
+  assert.equal(nac.tin_thu, 10, "đúng 10 tin đã mở");
+  assert.equal(nac.hong["trang-mat"], 6, "6 trang mất trong 10 tin đã mở");
+  assert.equal(nac.hong["khong-nut"], 0, "không có nhóm khác");
+});
+
+// ═══ MỞ LẠI điểm 6 — hai luồng xen kẽ đếm THEO THỨ TỰ XONG, chạy qua main():
+// tab A: có số, hỏng, hỏng · tab B: có số, hỏng, hỏng — bấm tải xong theo thứ tự
+// A1, B1, A2, A3, B2, B3 → dãy xong [CS, CS, KN, KN, KN, KN]? bấm bốn tin hỏng liền
+// theo thứ tự xong dù rải hai luồng → ba liền đạt, hỏng mã 7.
+test("ZC40 điểm 6 · hai luồng xen kẽ đếm theo thứ tự xong, chạy qua main(): 4 trên 6 tin hỏng rải hai tab → quá nửa số tin ĐÃ MỞ → hỏng mã 7", { timeout: 40_000 }, async () => {
+  const kichBanTab = [
+    [{ coNut: true, tuDong: true, list_id: 1 }, { http: 404, tuDong: true, list_id: 2 }, { http: 404, tuDong: true, list_id: 3 }],
+    [{ coNut: true, tuDong: true, list_id: 4 }, { http: 404, tuDong: true, list_id: 5 }, { http: 404, tuDong: true, list_id: 6 }],
+  ];
+  // hai luồng: bộ thu đọc --threads lúc import — nạp module từ tệp tạm MỚI (URL
+  // khác → đọc lại argv) sau khi thêm --threads 2 vào argv, rồi khôi phục argv
+  const argvGoc = process.argv;
+  process.argv = [...argvGoc, "--threads", "2"];
+  const boThu2Luong = await boThuDoi([]);
+  process.argv = argvGoc;
+  // state/snapshot sạch như chayMain làm — ca trước để lại state 10 tin thì hàng
+  // việc bị lọc hết (đã có state: 10 → chỉ còn 3 việc) và lượt không hỏng như kỳ vọng
+  rmSync(process.env.S06_STATE_DIR, { recursive: true, force: true });
+  rmSync(process.env.S06_SNAP_ROOT, { recursive: true, force: true });
+  mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
+  mkdirSync(process.env.S06_SNAP_ROOT, { recursive: true });
+  const { db, Client } = dbGia([1, 2, 3, 4, 5, 6].map((n) => tinGia(n)));
+  const cdp = cdpHaiLuong(kichBanTab, [1, 2, 3, 4, 5, 6]);
+  const tp = tienTrinhGia(boThu2Luong);
+  const thoatMa = []; const dong = [];
+  const logGoc = console.log; const loiGoc = console.error;
+  console.log = (...a) => { dong.push(a.map(String).join(" ")); };
+  console.error = (...a) => { dong.push(a.map(String).join(" ")); };
+  const dauGoc = process.env.S06_TU_WRAPPER;
+  process.env.S06_TU_WRAPPER = "1";
+  let loi = null;
+  const viecChinh = boThu2Luong.main({
+    pg: { Client }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
+    sleep: async () => {}, kill: () => {},
+    thoat: (ma) => { thoatMa.push(ma); throw DA_THOAT; },
+  }).catch((e) => { if (e !== DA_THOAT) loi = e; });
+  await viecChinh;
+  console.log = logGoc; console.error = loiGoc;
+  if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
+  // dãy xong là hoán vị xen kẽ hai luồng của [CS,KN,KN] + [CS,KN,KN] — 4 hỏng/6 đã
+  // mở QUÁ NỬA theo MỌI thứ tự xong (luatHong đếm trên cotHong theo thứ tự hoàn thành)
+  assert.deepEqual(thoatMa, [7], `quá nửa số tin đã mở hỏng → 7 — nhận ${JSON.stringify(thoatMa)}\n${dong.join("\n")}`);
+  const nac = nacCua(dong);
+  assert.equal(nac.tin_thu, 6, "đủ 6 tin hai luồng");
+  assert.equal(nac.luat_hong, true);
+  assert.equal(nac.hong["trang-mat"], 4, "bốn tin 404 trong sáu tin");
 });
 
 // ═══ Chiều đỏ E2 — bản phá: ngưỡng 4 thay 3 / bỏ vế quá nửa → đúng ca phá phải đỏ ═══
