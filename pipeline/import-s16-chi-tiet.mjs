@@ -76,7 +76,9 @@ async function napChiTietThuMuc(thuMuc, db) {
   await client.connect();
   try {
     await client.query("BEGIN");
-    // (1) một dòng airbnb_snapshots — FK của stg_s16_can_chi_tiet; source='S16' đúng mẫu (1711-7(2)(a))
+    // (1) một dòng airbnb_snapshots — FK của stg_s16_can_chi_tiet; source='S16' đúng mẫu (1711-7(2)(a)).
+    // MỞ LẠI 2512-9: cột source quay về NGUON_S16 như sổ — lời giao chỉ đổi source TRONG TỪNG BẢN GHI
+    // (ở bộ thu, đã sửa), không đổi cột sổ này.
     await client.query(
       `INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest)
        VALUES ($1,$2,$3,$4,$5) ON CONFLICT (snapshot_id) DO NOTHING`,

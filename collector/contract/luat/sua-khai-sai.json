@@ -1,0 +1,98 @@
+[
+ {
+  "khoa": "S03@3/post/payload.conversationId",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@3/post/payload.senderId",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@3/post/payload.senderName",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@4/post/payload.conversationId",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@4/post/payload.senderId",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@4/post/payload.senderName",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@6/post/payload.conversationId",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@6/post/payload.senderId",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "S03@6/post/payload.senderName",
+  "cu": "bắt buộc, string",
+  "moi": "bắt buộc, string|null",
+  "lyDo": "tin bài thiếu người gửi: ba trường nhận-dạng-sender có thể là null (đếm từ kho)",
+  "bangChung": "BT4 lần 1 (E9-a), bảng KIEU_TRUONG S03/post",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "s09-danh-ba@16/quy-can/meta.duong",
+  "cu": "bắt buộc, string",
+  "moi": "tuỳ chọn, string",
+  "lyDo": "duong thôi bắt buộc — bản quỹ căn 23/12 không luôn mang",
+  "bangChung": "BT4 lần 1 (E9-b), bản quỹ căn 23/12 — claudedp-2412-6",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "s09-danh-ba@16/quy-can/meta.status",
+  "cu": "bắt buộc, number",
+  "moi": "tuỳ chọn, number",
+  "lyDo": "status thôi bắt buộc — bản quỹ căn 23/12 không luôn mang",
+  "bangChung": "BT4 lần 1 (E9-b), bản quỹ căn 23/12 — claudedp-2412-6",
+  "ngay": "2026-12-25"
+ },
+ {
+  "khoa": "s09-danh-ba@16/*/payloadNullQuaLoi",
+  "cu": "vắng",
+  "moi": "{\"quy-can\":[\"loi\"]}",
+  "lyDo": "payload null của quỹ căn v16 hợp lệ khi meta.loi là chữ khác rỗng — luật nằm trong bảng khuôn (BT4 lần 2 B.3)",
+  "bangChung": "BT4 lần 1 (E9-c/E9-d), khai payloadNullQuaLoi mới thêm vào bảng s09-danh-ba",
+  "ngay": "2026-12-25"
+ }
+]
