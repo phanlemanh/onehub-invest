@@ -121,6 +121,7 @@ export function ketCa(ca, kq, loiThat = LOI_THAT) {
 // ─── chạy ───
 const nghi = (ms) => new Promise((r) => setTimeout(r, ms));
 const TAI_TRAN = 9;
+const TAI_CHUNG = Number(process.env.CCS_TAI_CHUNG ?? TAI_TRAN); // trần tải để mở thêm việc khi đã có việc đang chạy
 const RAM_SAN = 12;
 /** RAM còn trống của máy chạy container, GB. */
 const ramTrong = () => Number(execFileSync("docker", ["run", "--rm", "--entrypoint", "cat", "kartoza/postgis:17-3.5", "/proc/meminfo"], { encoding: "utf8" }).match(/MemAvailable:\s+(\d+)/)[1]) / 1048576;
@@ -189,7 +190,7 @@ export async function chayGop({ viec, ca, motLuc = 3, ghi = console.log, thuMuc,
     if (mo++ && dang.size) await nghi(nhipMo); // tải một phút phản ứng chậm: giãn hai lần mở
     const han = Date.now() + choToiDa * 1000;
     let bao = false;
-    while (!dung && (dongBo.tai() >= TAI_TRAN || dongBo.ram() < RAM_SAN)) {
+    while (!dung && (dongBo.tai() >= (dang.size ? TAI_CHUNG : TAI_TRAN) || dongBo.ram() < RAM_SAN)) {
       if (!bao) { ghi(`cho tai: ${v.ten}, tai ${dongBo.tai().toFixed(1)}`); bao = true; }
       if (Date.now() > han) break;
       await nghi(nhipCho);
