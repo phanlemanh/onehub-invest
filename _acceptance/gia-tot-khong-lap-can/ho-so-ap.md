@@ -2,7 +2,7 @@
 
 Áp sau khi PR gộp, từ `main` ở checkout chính, theo chữ ký Cổng Bằng chứng. Việc áp lên DB máy thu và việc thêm cột trên cloud là **hai việc riêng**: chữ ký chỉ phủ việc thứ nhất.
 
-**Trạng thái: khung. Các ô ghi «chưa đo» phải điền từ lượt đo trên bản chép ở M5 trước khi trình ký.**
+**Trạng thái: đủ năm mục. Số ở cột «Bản chép» đo trưa 27/12 ở M5, trên bản chép DB máy thu có lượt xếp hạng 07:07 sáng cùng ngày.**
 
 ## 0. Điều kiện trước khi bắt đầu
 
@@ -39,16 +39,18 @@ Migration chỉ thêm một cột trống, áp lại được. Bước xếp h�
 
 ## 3. Số chạy thử
 
-| Số | Đo 26/12 trên DB máy thu, chỉ đọc | Bản chép ở M5 | Sau khi áp |
+| Số | Đo 26/12 trên DB máy thu, chỉ đọc | Bản chép ở M5, 27/12 | Sau khi áp |
 |---|---|---|---|
-| Tin bán S03 trên màn | 718 | chưa đo | |
-| Dòng bán S03 trên màn | 543 | chưa đo | |
-| Dòng / tin | 75,6% | chưa đo | |
-| Số nhóm có từ hai tin trên màn | chưa tách riêng | chưa đo | |
-| Số nhóm trong bảng hạng, kể cả tin không lên màn | 94 | chưa đo | |
-| Thời gian thêm của bước xếp hạng | khoảng 2 giây | chưa đo | |
+| Tin bán S03 trên màn | 718 | 716 | |
+| Dòng bán S03 trên màn | 543 | 541 | |
+| Dòng / tin | 75,6% | 75,6% | |
+| Số nhóm có từ hai tin trên màn | 94 | 95 | |
+| Số nhóm trong bảng hạng, kể cả tin không lên màn | không đếm | 111, gồm 314 tin | |
+| Thời gian thêm của bước xếp hạng | khoảng 2 giây | 4,9–6,4 giây, trần 10 giây | |
 
-Số sau khi áp lệch quá 3 điểm phần trăm ở dòng / tin so với bản chép thì dừng và báo, không tự sửa cho khớp.
+Đọc tay cả 111 nhóm, hai trợ lý đọc riêng: không cặp nào là khác căn; 4 và 3 nhóm chưa chắc, cận trên 95% là 8,9% và 7,6% (trần 10%).
+
+Số tin và số nhóm đổi theo ngày; thứ phải khớp là dòng / tin. Số sau khi áp lệch quá 3 điểm phần trăm ở dòng / tin so với bản chép thì dừng và báo, không tự sửa cho khớp.
 
 ## 4. Lệnh kiểm sau
 
