@@ -5,7 +5,7 @@ slug: bo-lich-s16-khoi-canh-bao
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-bo-lich-s16-khoi-canh-bao-design.md
@@ -54,3 +54,8 @@ Source input: `docs/plan/lo-trinh.json` hàng HT93, lời giao của phiên giá
   ghim lại hồ sơ ấy; hàng này không sửa nó.
 - Dòng «chưa theo dõi» chỉ nằm trong nhật ký, không mở issue. Ai bật lại lịch phải tự thêm dòng.
 - Mọi phép đo ở đây không đụng DB. AC-2 chạy trên Mac mini vì cần đọc lịch thật của máy thu.
+- Ngoài-1 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Lần sau ai thêm job hay đổi ngưỡng cảnh báo cho đúng quy trình thì kiểm tra tự động vẫn báo đỏ, dưới tên của việc gỡ lịch S16, và thay đổi đó bị kẹt cho tới khi sửa thêm một chỗ không được hướng dẫn. — `scripts/canh-bao-bo-lich-s16.test.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Nếu bật lại lịch S16 theo đúng sổ tay thì cảnh báo vẫn làm việc, nhưng không còn phép kiểm nào bảo đảm rằng lượt kết thúc theo kiểu được bỏ qua sẽ không gây báo động giả. — `docs/ops/canh-bao-day.md`
+- Ngoài-3 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Nếu sau này lệnh kiểm ghi trong sổ tay bị viết sai, kiểm tra tự động không phát hiện, và người bật lại lịch có thể bỏ sót lượt chạy hỏng đầu tiên. — `scripts/canh-bao-bo-lich-s16.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Khi chạy phép kiểm phạm vi ở chỗ khác với nhánh của việc này, nó vẫn báo đạt dù có thể đã có tệp ngoài phạm vi bị sửa, khiến người duyệt yên tâm nhầm. — `_acceptance/bo-lich-s16-khoi-canh-bao/rang/pham-vi.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Phép kiểm trên máy thu có thể không thấy một dòng cảnh báo còn nhắc lịch S16 đã gỡ, và báo đạt trong khi nhật ký vẫn còn dòng thừa. — `_acceptance/bo-lich-s16-khoi-canh-bao/rang/may-thu.sh`
