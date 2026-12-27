@@ -5,7 +5,7 @@ slug: gia-tot-khong-lap-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-gia-tot-khong-lap-can-design.md
@@ -104,3 +104,12 @@ Lệnh đo sau áp: câu của màn (`dealsNheSql`) chạy qua `probes/dem-man.m
 - Đứng trên GT17 (đã áp 26/12). Số migration xin giám sát ở bước kế hoạch.
 - Chưa có số liệu nền: đường nền chạm DB nên xin lượt trên M5 trước khi viết mã, không chạy trong đêm 26/12.
 - Kho công khai: hồ sơ, test, probe không chứa chữ bài, tên, SĐT, mã hàng thật.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Trong hợp đồng, AC-2: hướng viết có gạch nối hay gạch chéo («Đông - Nam», «Tây/Bắc») không được đọc, nên hai căn khác hướng viết kiểu ấy có thể chung một dòng; đo 27/12 chưa tin nào viết như vậy.
+  - Ngoài-1: Trên màn Căn giá tốt, cùng một người có lúc được gọi là «người rao», lúc là «người đăng», còn chỗ khác trong sản phẩm gọi là «người bán». Người dùng có thể phải dừng lại để hiểu đó là một.
+  - Ngoài-2: Khi bài đăng ghi liền cả hướng nhà và hướng ban công, máy có thể đọc sót một hướng và để cùng một căn hiện thành hai dòng.
+  - Ngoài-3: Con số «không có cặp tin nào trái nhau trong một nhóm» mới được chứng minh chắc chắn cho mã căn. Với toà, tầng, hướng, giá và các dấu khác, một nhóm gộp nhầm có thể không bị phép đo phát hiện.
+  - Ngoài-4: Số đếm cạnh các lựa chọn lọc mới được thử ở ô Hướng. Nếu ô tầm nhìn, nội thất hay giấy tờ đếm một căn thành nhiều, sẽ không có phép thử nào báo.
+  - Ngoài-5: Không có phép thử nào thật sự chặn việc tin từ nguồn khác bị gom chung vào nhóm. Nếu sau này ai đó nới phần gom, lỗi có thể lọt mà không ai được báo.
+  - Ngoài-6: Phép kiểm trên dữ liệu thật không chạy phần dành cho các tin «Giá tốt · suy ra» và phần đọc khi mở một tin. Nếu chỗ đó hỏng, người dùng có thể gặp lỗi khi mở màn mà phép kiểm vẫn báo đạt.
+  - Ngoài-7: Phép kiểm việc đưa nhóm cùng căn lên bản cloud không xác nhận giá trị gửi đi có đúng không. Nếu gửi rỗng hoặc sai, màn Ops bản cloud có thể không gom hoặc gom nhầm mà không được báo trước.

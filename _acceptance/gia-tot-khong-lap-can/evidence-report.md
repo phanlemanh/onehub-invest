@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: gia-tot-khong-lap-can
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 69d8df62c89a6850fe52cc8829913d6f38563725
-human_signoff:
+human_signoff: Mạnh 2026-12-27
 ---
 
 # Evidence Report: gia-tot-khong-lap-can
@@ -40,7 +40,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-gia-tot-khong-lap-can-E1-r1
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/nhom-cung-can.test.mjs
   verified_at: 2026-12-27T07:03:39Z
   output: |
     ℹ duration_ms 106.772833
@@ -50,7 +50,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-gia-tot-khong-lap-can-E2-r1
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/nhom-cung-can.test.mjs
   verified_at: 2026-12-27T07:03:39Z
   output: |
     ℹ duration_ms 70.509375
@@ -90,7 +90,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: r1-l6-1-20261227070339
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2026-12-27T07:03:39Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
@@ -117,7 +117,7 @@ còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở 
   run_id: minted-gia-tot-khong-lap-can-E8-r1
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2026-12-27T07:03:39Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
