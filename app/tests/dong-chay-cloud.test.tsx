@@ -16,6 +16,7 @@ import type { ReactElement, ReactNode } from "react"
 
 import { captureOpsFacts, localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { makeOpsSchema, schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
+import { dungSoTenGia } from "./helpers/so-ten-thu"
 import { IN, NOW, OFFERS, ROOT, flowSql, inSchema, makeFlowSchema, migration051, refreshFlow, vn } from "./ops-dong-chay-fixture"
 
 const P = process.pid
@@ -792,13 +793,14 @@ describe("DC-AC-6 route trên cloud", () => {
     await admin.query(`CREATE TABLE "${S_CLOUD}".stg_zalo_posts (LIKE public.stg_zalo_posts INCLUDING DEFAULTS)`)
     await admin.query(`CREATE TABLE "${S_CLOUD}".review_queue (LIKE public.review_queue INCLUDING DEFAULTS)`)
     await admin.query(`CREATE TABLE "${S_CLOUD}".data_flow_snapshot AS SELECT * FROM "${S_LOCAL}".data_flow_snapshot`)
+    await dungSoTenGia(admin, S_CLOUD) // máy thu luôn có sổ tên; thiếu sổ thì trang báo lỗi (HT95)
     try {
       const el = await content("7d", NOW, { cloud: false })
       const r = await render(el)
       assert.equal(el.props.flow.mode, "local")
       assert.match(txt(r.querySelector("[data-flow-stamp]")), /^Số tính lúc /)
     } finally {
-      await admin.query(`DROP TABLE IF EXISTS "${S_CLOUD}".stg_zalo_posts, "${S_CLOUD}".review_queue, "${S_CLOUD}".data_flow_snapshot`)
+      await admin.query(`DROP TABLE IF EXISTS "${S_CLOUD}".stg_zalo_posts, "${S_CLOUD}".review_queue, "${S_CLOUD}".data_flow_snapshot, "${S_CLOUD}".source_registry`)
     }
 
     // Chiều đỏ cùng ca: giữ cổng cũ «không thấy stg_* thì vẽ khung chỉ-máy-thu».

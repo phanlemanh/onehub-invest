@@ -1,0 +1,50 @@
+{
+ "khoa": "S01",
+ "phienBan": 3,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "listing-ref-ban-that",
+   "hauTo": "discovery",
+   "city": "hanoi",
+   "startedAt": "2001-01-02T00:00:07.000Z",
+   "finishedAt": "2001-01-03T00:00:08.000Z",
+   "coverage": {
+    "discovered": 900344,
+    "captured": 900345,
+    "failed": 0,
+    "methods": {
+     "searchPaging": 900346
+    },
+    "notes": [
+     "mau-2344"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "900339",
+     "kind": "listing-ref",
+     "fetchedAt": "2001-01-01T00:00:06.000Z",
+     "payload": {
+      "href": "mau-2337",
+      "title": "mau-2338",
+      "price": null
+     },
+     "meta": {
+      "method": "mau-2339",
+      "city": "mau-2340",
+      "page": 1
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S01 danh sách": {
+   "listing-ref.meta.page": 1
+  }
+ }
+}

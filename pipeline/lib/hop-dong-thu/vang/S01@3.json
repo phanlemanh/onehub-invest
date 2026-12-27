@@ -1,0 +1,8 @@
+{
+  "khoa": "S01",
+  "phienBan": 3,
+  "bang": [
+    {"ban": "listing-ref-ban-that", "ten": "stg_abnb_discovery", "soDong": 1, "theo": "listing_id", "dong": {"900339": {"title": "mau-2338", "href": "mau-2337", "price_label": null}}}
+  ],
+  "mangNghia": ["stg_abnb_discovery.title"]
+}

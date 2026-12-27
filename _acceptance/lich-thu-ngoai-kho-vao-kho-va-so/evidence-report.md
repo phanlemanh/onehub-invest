@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 465c2adcd5d296edd3bd703ab271abf57ba40eeb
-human_signoff:
+verified_commit: 5c141d678099ba91730e4d4e2e2511f705f30459
+human_signoff: Mạnh 2026-12-27
 ---
 
 # Evidence Report: lich-thu-ngoai-kho-vao-kho-va-so
@@ -232,3 +232,7 @@ none — không có eval nào chạy nhiều lần.
 ## Iterations
 
 Round 1: E1–E10 và các lệnh suite đạt tại commit 465c2adcd5d296edd3bd703ab271abf57ba40eeb.
+
+### Re-pin lần 1 — 2026-12-27, do lấy main có HT7, BT7, HT95 và bản sửa SLT-DC-7
+run_id: repin-20261227T052034Z-17193
+sha: 5c141d678099ba91730e4d4e2e2511f705f30459 · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E9 · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-ngoai-kho-vao-kho-va-so/probes/pham-vi.sh)
