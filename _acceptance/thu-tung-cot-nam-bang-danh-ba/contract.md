@@ -64,4 +64,6 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
 
 - Hàng nền, miễn số trên màn (ghi ở hàng lộ trình). Không có bước áp: gộp xong là xong.
 - Phần nhớ của lệnh so nằm ở `~/.local/share/onehub/so-nam-bang/khac-so.json` trên máy thu, quyền 600, chỉ gồm mã lượt, tên bảng, băm khoá và băm dòng.
+- Phép đo E5 (chốt từ chối) chỉ chạy ở Mac mini dưới khoá máy, không ở M5: nó commit bản chép kho một lần để có cây sạch, mà hook git-secrets của công ty trên M5
+  chặn commit ấy vì chuỗi nối DB local mặc định đã có sẵn trong kho. Không né hook. Mọi phép đo khác chạy được ở M5.
 - Dưới mục tiêu 8 tiêu chí của kit: một kết quả, không gộp được với hàng nào cùng nhóm.

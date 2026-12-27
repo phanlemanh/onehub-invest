@@ -45,7 +45,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/tu-choi.sh
     paths: [pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/tu-choi.sh]
-    expected: "Chạy bằng dòng lệnh trên bản chép kho, HOME giả, khoá giả, lời gọi mạng bị thay bằng bẫy thoát 9. Thiếu --chay: thoát 2, in cách dùng. Đối chứng dương, mã sạch: đi tới bẫy, thoát 9. Sửa lần lượt lệnh so, sync-cloud.mjs, một tệp pipeline/lib: thoát 2, câu «có sửa chưa commit, từ chối chạy», bẫy không bị chạm. Không lần nào in khoá giả. Hai vế còn lại của AC-5 (một phía ghi được thì từ chối, câu chỉ đọc và không in giá trị) do E8 đo; lời từ chối ấy ra cùng một đường lỗi với ca sửa chưa commit nên cùng thoát 2. Thoát 0."
+    expected: "Chạy bằng dòng lệnh trên bản chép kho, HOME giả, khoá giả, lời gọi mạng bị thay bằng bẫy thoát 9. Thiếu --chay: thoát 2, in cách dùng. Đối chứng dương, mã sạch: đi tới bẫy, thoát 9. Sửa lần lượt lệnh so, sync-cloud.mjs, một tệp pipeline/lib: thoát 2, câu «có sửa chưa commit, từ chối chạy», bẫy không bị chạm. Không lần nào in khoá giả. Hai vế còn lại của AC-5 (một phía ghi được thì từ chối, câu chỉ đọc và không in giá trị) do E8 đo; lời từ chối ấy ra cùng một đường lỗi với ca sửa chưa commit nên cùng thoát 2. Chỉ chạy ở Mac mini dưới khoá máy: phép thử commit bản chép kho một lần, mà hook git-secrets của công ty trên M5 chặn commit ấy. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
