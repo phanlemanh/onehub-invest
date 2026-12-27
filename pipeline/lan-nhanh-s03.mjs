@@ -9,9 +9,9 @@
 //   node pipeline/lan-nhanh-s03.mjs tat --ly-do "<vì sao>"   từ lượt kế về cách cũ
 // Thoát 0 xong · 1 lượt hỏng · 2 gõ sai hay chưa đủ điều kiện (chưa ghi gì).
 // Công tắc là dòng ops_audit action `s03:lan-nhanh` có id lớn nhất; vắng hay giá trị lạ là `tat`.
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
@@ -149,11 +149,23 @@ export async function doiSoat(client, { log = console.log } = {}) {
 /** Trần cứng của cả tiến trình đẩy: lời gọi mạng treo thì tiến trình tự dừng để nhả khoá, trước khi lượt đồng bộ thường hết 180 giây chờ. */
 export const TRAN_CUNG_S = 150;
 
+/** Nhật ký lượt đẩy riêng đã xong, một dòng JSON mỗi lượt `{run, bat_dau, xong, gui, rut}`: thước «đăng đến Invest» lấy giờ hiện từ đây (AC-9). */
+export const NHAT_KY_DAY = join(dirname(fileURLToPath(import.meta.url)), "logs/day-rieng.jsonl");
+function ghiNhatKyDay(tep, batDau, r, err) {
+  if (!r?.runId || r.nhuong) return;
+  try {
+    mkdirSync(dirname(tep), { recursive: true });
+    appendFileSync(tep, `${JSON.stringify({ run: r.runId, bat_dau: batDau, xong: new Date().toISOString(), gui: r.guiTin, rut: r.rutTin })}\n`);
+  } catch (e) {
+    err(`JOB WARN [day-rieng] không ghi được nhật ký đẩy (${e.code ?? e.name}): thước sẽ lấy giờ của lượt đồng bộ thường`);
+  }
+}
+
 /**
  * Đẩy tin S03 vừa đổi lên cloud (AC-4, AC-5, AC-6). Mã đồng bộ chỉ nạp khi công tắc là `day`, nên lượt nhanh thường không chạm tới nó.
  * @returns {Promise<number>} mã thoát
  */
-export async function day(client, { dbUrl, log = console.log, err = console.error, tranCungS = TRAN_CUNG_S }) {
+export async function day(client, { dbUrl, log = console.log, err = console.error, tranCungS = TRAN_CUNG_S, nhatKy = process.env.S03_NHAT_KY_DAY || NHAT_KY_DAY }) {
   const cheDo = await docCheDo(client);
   if (cheDo !== "day") {
     log(`đẩy riêng: công tắc đang ở ${cheDo}, không đẩy`);
@@ -169,7 +181,11 @@ export async function day(client, { dbUrl, log = console.log, err = console.erro
     const cloud = await moDuongCloud();
     local = new pg.Client({ connectionString: dbUrl, types: localTypes });
     await local.connect();
-    return await runRieng({ local, ...cloud, out: log, err });
+    const batDau = new Date().toISOString();
+    let kq = null;
+    const ma = await runRieng({ local, ...cloud, out: log, err, onKetQua: (r) => { kq = r; } });
+    ghiNhatKyDay(nhatKy, batDau, kq, err);
+    return ma;
   } finally {
     clearTimeout(hen);
     await local?.end().catch(() => {});

@@ -603,7 +603,7 @@ t("PL22-AC-6/thieu-khoa-cloud: bảng con không có khoá chính trên cloud th
 // ---------------------------------------------------------------- lệnh `day` và tiến trình
 const KHOA_GIA = `khoa-gia-pl22-${"y".repeat(12)}`;
 /** Chạy lan-nhanh-s03.mjs (hay một đoạn mã) như máy thu chạy: thư mục nhà giả, `fetch` thay bằng DB đóng vai cloud. `truoc` là mã chạy trong fetch giả. */
-function tienTrinh(cap, { doi = ["day"], ma = null, truoc = "" } = {}) {
+function tienTrinh(cap, { doi = ["day"], ma = null, truoc = "", nhatKy = null } = {}) {
   const n = thuMuc("pl22-nha-");
   mkdirSync(path.join(n, ".oneinvest"));
   writeFileSync(path.join(n, ".oneinvest/cloud.env"), `SUPABASE_MGMT_TOKEN=${KHOA_GIA}\nCLOUD_SYNC_KIEU=tang-dan\nCLOUD_SYNC_TRAN_GIAY=240\n`, { mode: 0o600 });
@@ -633,7 +633,7 @@ globalThis.fetch = async (url, { body }) => {
   const chayGi = ma ? ["--input-type=module", "-e", ma] : [path.join(DIR, "lan-nhanh-s03.mjs"), ...doi];
   return new Promise((ok) => {
     let ra = "";
-    const p = spawn(process.execPath, ["--import", pathToFileURL(giaTep).href, ...chayGi], { cwd: DIR, env: { PATH: process.env.PATH, HOME: n, DATABASE_URL: urlDb(cap.may) }, timeout: 60_000, killSignal: "SIGTERM" });
+    const p = spawn(process.execPath, ["--import", pathToFileURL(giaTep).href, ...chayGi], { cwd: DIR, env: { PATH: process.env.PATH, HOME: n, DATABASE_URL: urlDb(cap.may), S03_NHAT_KY_DAY: nhatKy ?? path.join(n, "day-rieng.jsonl") }, timeout: 60_000, killSignal: "SIGTERM" });
     p.stdout.on("data", (d) => (ra += d));
     p.stderr.on("data", (d) => (ra += d));
     p.on("close", (code, tin) => {
@@ -662,6 +662,23 @@ t("PL22-AC-6/lenh-day: lệnh đẩy chạy như một tiến trình: công tắ
   assert.ok(a.goi > 5, "tiền đề: lời gọi cloud phải đi qua fetch giả");
   const b = await tienTrinh(cap);
   assert.deepEqual([b.code, b.goi], [0, 0], b.log);
+  // Nhật ký cho thước: chỉ lượt đã đưa tin lên mới có dòng; ghi hỏng thì chỉ cảnh báo, lượt vẫn xong.
+  const tep = path.join(thuMuc("pl22-nk-"), "sau", "day-rieng.jsonl");
+  const dongNk = () => readFileSync(tep, "utf8").trim().split("\n").map((l) => JSON.parse(l));
+  await themTin(cap.lc, id(28));
+  await nghi(cap.lc, [id(27)]);
+  const d = await tienTrinh(cap, { nhatKy: tep });
+  assert.equal(d.code, 0, d.log.slice(-900));
+  assert.equal((await tienTrinh(cap, { nhatKy: tep })).code, 0);
+  const [nk, ...du] = dongNk();
+  assert.equal(du.length, 0, "lượt không gửi gì mà có dòng nhật ký");
+  assert.deepEqual([nk.gui, nk.rut], [[id(28)], [id(27)]]);
+  assert.match(d.log, new RegExp(`\\(run ${nk.run}\\)`));
+  assert.ok(Date.parse(nk.bat_dau) < Date.parse(nk.xong));
+  await themTin(cap.lc, id(29));
+  const h = await tienTrinh(cap, { nhatKy: DIR }); // thư mục: không ghi được
+  assert.equal(h.code, 0, h.log.slice(-900));
+  assert.match(h.log, /JOB WARN \[day-rieng\] không ghi được nhật ký đẩy \(EISDIR\)/);
   await sach(cap, TU_SO);
 });
 
