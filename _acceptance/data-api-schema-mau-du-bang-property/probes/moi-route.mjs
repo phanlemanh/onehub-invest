@@ -9,6 +9,7 @@
 //  trên DB mẫu: /v1/properties»); (2) openapi thêm một đường không mẫu → «PB8 đường openapi chưa có mẫu gọi: /v1/x».
 //  Cờ --chi-dem: chỉ in số đếm của cây hôm nay (đo trước ở S1), không xét đạt.
 // DB tạm bị xoá cuối lượt kể cả khi lỗi. Máy chủ: DATABASE_URL (chỉ CREATE/DROP DB tạm), bắt buộc — chạy qua db/db-thu.sh.
+// Khoá mẫu của danh bạ đọc từ data-api/README.md, đúng chỗ người dựng DB mẫu đọc; README không còn khoá → thoát 2 (HT106).
 // Tạo phẩm (tệp gọi) ở thư mục tạm của hệ thống, không ghi vào cây nguồn.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -26,11 +27,18 @@ const urlDb = (db) => { const u = new URL(QUAN); u.pathname = `/${db}`; return u
 const CHI_DEM = process.argv.includes("--chi-dem");
 const KHONG_CAY = process.argv.includes("--khong-cay");
 
-// Giá trị mẫu — khớp seed.sql (khúc PB8). Đổi seed thì đổi ở đây.
+/** Khoá mẫu của danh bạ ghi trong README: «With the sample database set it to `<khoá>`»; null khi README không ghi. */
+export const docKhoaMau = (readme) => /`DANH_BA_HMAC_KEY`[^\n]*set it to `([^`\s]+)`/.exec(readme)?.[1] ?? null;
+const README = readFileSync(path.join(ROOT, "data-api", "README.md"), "utf8");
+const KHOA_MAU = docKhoaMau(README);
+if (!KHOA_MAU) { console.log("moi-route: thiếu khoá mẫu — data-api/README.md không ghi giá trị DANH_BA_HMAC_KEY cho DB mẫu"); process.exit(2); }
+if (docKhoaMau(README.replaceAll(KHOA_MAU, "")) !== null) { console.log("moi-route: thước không đỏ ở readme-thieu-khoa"); process.exit(1); }
+
+// Giá trị mẫu — khớp seed.sql (khúc PB8, PB41). Đổi seed thì đổi ở đây.
 const DU_AN = "900001";
-const UPI = "urn:onehub:upi:1:VN:VN-HN:bld_01JD0000000000000000000001";
+const UPI = "urn:vnre:upi:1:VN:VN-HN:bld_01JD0000000000000000000001";
 const UNIT = "unt_01JD0000000000000000000001";
-const UPI_KHONG = "urn:onehub:upi:1:VN:VN-HN:bld_01JD00000000000000000000ZZ";
+const UPI_KHONG = "urn:vnre:upi:1:VN:VN-HN:bld_01JD00000000000000000000ZZ";
 /** Đường openapi → [[lời gọi, mã mong, số phần tử tối thiểu?, tin gắn toà tối thiểu (activeListingCount của phần tử đầu)?,
  *  số phần tử ĐÚNG (đẳng thức — vòng 2 S4: lời hứa «đúng 1 căn», «rỗng» là đẳng thức, không phải ngưỡng dưới)?]]. */
 const MAU = {
@@ -46,6 +54,9 @@ const MAU = {
   "/v1/properties/lookup": [[`/v1/properties/lookup?project=${DU_AN}&building=PB8%20To%C3%A0%20A&unitNumber=A-1205`, 200, 0, 0, 1]],
   "/v1/properties/{universalPropertyId}": [[`/v1/properties/${encodeURIComponent(UPI)}`, 200], [`/v1/properties/${encodeURIComponent(UPI_KHONG)}`, 404]],
   "/v1/properties/{universalPropertyId}/units/{unitKey}": [[`/v1/properties/${encodeURIComponent(UPI)}/units/${UNIT}`, 200]],
+  "/v1/projects": [["/v1/projects", 200, 0, 0, 1]],
+  "/v1/projects/{projectId}": [[`/v1/projects/${DU_AN}`, 200], ["/v1/projects/999999999", 404]],
+  "/v1/me": [["/v1/me", 401]],
 };
 
 /** Xét một lượt gọi: trả thông điệp lỗi (rỗng = đạt). `them` = đường giả thêm vào openapi (ô chiều đỏ). */
@@ -86,7 +97,7 @@ console.log("KQ " + JSON.stringify({ duong, goi }));
 `);
     const r = spawnSync("npx", ["tsx", f], {
       cwd: path.join(ROOT, "data-api"), encoding: "utf8", maxBuffer: 64 << 20,
-      env: (() => { const e = { ...process.env, DATABASE_URL: urlDb(db) }; delete e.LISTING_KEY_SECRET; delete e.VERCEL; return e; })(),
+      env: (() => { const e = { ...process.env, DATABASE_URL: urlDb(db), DANH_BA_HMAC_KEY: KHOA_MAU }; delete e.LISTING_KEY_SECRET; delete e.VERCEL; return e; })(),
     });
     const dong = (r.stdout ?? "").split("\n").find((l) => l.startsWith("KQ "));
     if (!dong) throw new Error(`không gọi được đường: ${(r.stderr ?? "").split("\n").slice(-6).join(" | ")}`);
