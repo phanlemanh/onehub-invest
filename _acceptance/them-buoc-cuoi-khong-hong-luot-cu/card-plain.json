@@ -91,5 +91,7 @@
    "i": 4,
    "p": "Hồ sơ kể thiếu các phép thử cũ phải chạy lại, và có hai tiêu chí nói ngược nhau. Đã sửa cả hai."
   }
- ]
+ ],
+ "scope_plain": "Năm ca dưới đây đã duyệt ở Cổng Phạm vi ngày 27/12 và không đổi.",
+ "analyst_plain": "Lượt chấm không chạy được bảy phép đo trên bản cũ, vì chính các phép đo là mới. Thay vào đó mỗi phép tự chạy bản cũ hoặc bản cố ý làm hỏng, và đòi nó báo sai."
 }
