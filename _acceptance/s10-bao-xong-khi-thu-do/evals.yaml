@@ -5,7 +5,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: cd collector && npx tsx --test src/test/s10-bang-hang.test.ts src/test/s10-s16-auth-fail.test.ts
+    cmd: cd collector && npm run build >/dev/null && node --test dist/test/s10-bang-hang.test.js dist/test/s10-s16-auth-fail.test.js
     paths: [collector/src/collectors/s10-bang-hang.ts, collector/src/test/s10-bang-hang.test.ts, collector/src/test/s10-s16-auth-fail.test.ts]
     expected: "exit 0, 0 fail, 0 skipped. Bộ thu thật (`collect()`) với lệnh trình duyệt giả thoát 0. Ca dở: không dòng báo xong; báo xong 1 trên 120; báo xong 119 trên 120 → mỗi ca ném lỗi mang «dừng giữa chừng» kèm đủ số bảng đã thu (lớn hơn 0). Ca lành: 120 trên 120; 120 trên 120 có 4 dự án hỏng; trần 5 dự án, duyệt đủ 5 → không ném. Không có tệp kết quả → ném. Dòng kết quả do script trình duyệt THẬT chạy trên trang giả sinh ra; ca không dòng báo xong lấy bằng cách ngắt script thật giữa vòng lặp, không gõ tay. Chiều đỏ: bản phá cho lệch một dự án → đỏ đúng ca 119."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
