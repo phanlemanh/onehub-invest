@@ -40,7 +40,10 @@ Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mi
 
 | Mục | Khi nào | Kết quả |
 |---|---|---|
-| s08-danh-muc | sau lượt theo lịch 06:30 ngày 27/12 | chưa chạy |
+| s08-danh-muc | 07:47 ngày 27/12, sau lượt kết lúc 07:11 | **2/2 dòng, 100%**, cả hai bước mã 0. Các lịch khác 100% hoặc chỉ thiếu dòng «chờ nạp»; lệnh vẫn thoát 1 vì riêng `collector` chưa có dòng nào |
 | collector | sau lượt theo lịch tối 27/12 (19:30 cộng trễ ngẫu nhiên) | chưa chạy |
 
 Mỗi lần kiểm xin khoá `s4` của Mac mini (`ap-luot-ngan-hien-xong-ngay`), xếp sau các việc đang chờ, xong thì nhả. Lần đầu kèm một câu chỉ đọc: tài khoản `ops-bt33-chup@local.test` không còn, và số dòng `users`.
+
+Lần kiểm 07:47 giữ khoá `s4` từ 07:47:42 tới 07:47:59. Tài khoản `ops-bt33-chup@local.test` không còn; bảng `users` có 7 dòng (không có số trước khi tạo để so). Script kiểm không tự nhả được khoá vì gọi lệnh nhả từ checkout chính;
+nhả tay ngay sau đó, và bản dùng cho tối nay đã sửa.
