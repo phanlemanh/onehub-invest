@@ -2,7 +2,8 @@
   "_ghi": [
     "Chia bộ test pipeline thành hai nửa để lượt chấm chạy song song, mỗi nửa một DB thử (package.json test:a, test:b).",
     "Chia theo thời lượng từng tệp (log 13/11, cộng đo lại khi gộp). Hợp hai nửa phải bằng đúng tập tệp npm test chạy — scripts/chia-nua.test.mjs canh.",
-    "Tệp test mới: xếp vào nửa nhẹ hơn. Đo lại thời lượng: THOI_LUONG_TEP=<tệp> npm run test:a (xem chay-nua.mjs)."
+    "Tệp test mới: xếp vào nửa nhẹ hơn. Đo lại thời lượng: THOI_LUONG_TEP=<tệp> npm run test:a (xem chay-nua.mjs).",
+    "itest: tệp test CÓ DB (không nằm glob npm test scripts/*.test.mjs) — chạy riêng qua db-thu.sh --chay-trong khi giữ khoá s4, hoặc nhờ LL chấm trên M5; thiếu DATABASE_URL suite thì ĐỎ (chotDbThu thoát 2) — chạy qua bash db/db-thu.sh oneinvest_suite_zc40 --chay-trong node --test pipeline/scripts/thu-so-s06-hong.itest.mjs; phần pg thật LL chấm trên M5."
   ],
   "a": [
     "lam-tuoi-so-du-an.test.mjs",
@@ -62,6 +63,7 @@
     "scripts/label-nhap-ghep-dang.test.mjs",
     "scripts/test-posts.test.mjs",
     "scripts/thu-so-s06-viec.test.mjs",
+    "scripts/thu-so-s06-hong.test.mjs",
     "scripts/tin-rao-gan-khu-vuc.test.mjs",
     "scripts/transform-zalo-loai-tin.test.mjs",
     "scripts/truong-du-an-tren-tin.test.mjs",
@@ -196,5 +198,8 @@
     "scripts/doi-gia-reso.test.mjs",
     "scripts/gom-tin-doi-gia.test.mjs",
     "scripts/lich-su-gia.test.mjs"
+  ],
+  "itest": [
+    "scripts/thu-so-s06-hong.itest.mjs"
   ]
 }
