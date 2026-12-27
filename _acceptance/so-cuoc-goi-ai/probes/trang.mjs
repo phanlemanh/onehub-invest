@@ -25,6 +25,7 @@ try {
   await moi(c, calls)
   const ky = tongHopDong(calls, GIA)
   const t = dung("local")
+  if (t.state !== "fresh") console.log(`TRANG KHONG DOC DUOC SO: ${t.loi}`)
   if (soNhom(t.nhom) !== soNhom(ky)) { console.log(`LECH SO: trang ${soNhom(t.nhom)} != tong hop ${soNhom(ky)}`); bad = 1 }
   else console.log(`ok so trang = tong hop: ${ky.length} nhom, ${tomTat(ky).cuoc} cuoc, chi phi ${tomTat(ky).chiPhi} USD, ${tomTat(ky).nhomChuaCoGia} nhom chua co gia`)
   for (const [can, nhan] of [[`${tomTat(ky).cuoc} cuộc`, "o tom tat so cuoc"], ["sca-mau-judge", "dong viec"], ["chưa có giá", "chi phi null"]])
