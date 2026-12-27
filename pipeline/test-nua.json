@@ -87,7 +87,9 @@
     "scripts/thuoc-tinh-s06-cloud.test.mjs",
     "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
     "scripts/thuoc-tinh-s06-nguon-khac.test.mjs",
-    "scripts/do-danh-ba-nguoi-cloud.test.mjs"
+    "scripts/do-danh-ba-nguoi-cloud.test.mjs",
+    "scripts/nhom-cung-can.test.mjs",
+    "scripts/xep-hang-nhom-cung-can.test.mjs"
   ],
   "b": [
     "scripts/ai-calls.test.mjs",
