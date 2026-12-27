@@ -1,0 +1,104 @@
+Lượt nháp 27/12/2026 trên M5, 14:10 tới 17:03, hai cây cùng main 2a9cebdb7. DB máy thu chép sáng 27/12, hai công tắc gom tin đang bật.
+
+=== Vì sao trung vị 125,3 giây vượt trần 120 (hôm 26/12 chiều là 85,1; hai công tắc gom tin khi ấy còn tắt trong bản chép) ===
+trung vị ba lượt, giây       26/12   27/12   tăng
+đọc và tính tin               35,9    57,0   +21,1
+ghi tin                        7,5     7,7    +0,2
+gắn toà, căn                  22,4    26,8    +4,4
+dải diện tích                 13,1    22,8    +9,7
+nạp snapshot (số máy thu)      0       4,0    +4,0   26/12 chưa cộng
+tới lúc sẵn sàng              85,1   125,3   +40,2
+mã cũ cùng máy               212,3   332,0  +119,7
+tải máy 1 phút             6,0-7,2  8,2-10,7   trên 18 nhân
+Phép đo từng hàm (dưới cùng): bước gom, chỉ chạy khi hai công tắc bật, tốn 14,5 giây; 9,5 giây trong đó là đọc tên phân khu, mỗi bài đọc lại ở lượt gộp đổi giá.
+Phần vượt 5,3 giây nhỏ hơn 14,5 giây ấy: do mã, sửa mã. Phần tăng còn lại chưa tách được giữa máy đông và dữ liệu.
+
+=== Ca chạm DB ===
+bản 6c900b2e8: đạt AC-1, 2, 4, 5, 6, 8, đồng bộ tăng dần, bật lại tăng dần, danh bạ, người, nhịp 15 phút, khoá, bài thử, bộ ghi, thước
+bản cea289cd4 chạy lại: sổ lượt chạy 75/75 · màn lượt chạy 10/10 · dải diện tích ở cụm riêng 2/2 (đỏ ở lượt trước vì bộ chạy nháp gộp chung DB)
+đỏ sẵn trên main, HT85 đo: DA13-E14/fill-so-voi-main · E12 AC-11
+đỏ do dữ liệu: PX1-AC-10 gỡ thêm 642 tin S03 (goXa 0, traiTinh 19, baiAnh 623), trần 325 = 5% của 6500. Dừng ở bước đếm, trước khi so phường. Trần giữ nguyên, giám sát lập hàng riêng.
+SK-AC-3, trần 400: main 569 giây, nhánh 531 giây, tải 8,5-9,9 (trước HT98: 523 và 511)
+
+=== Phép đo trên bản chép DB máy thu, bản 6c900b2e8 ===
+cay-doi-chung: NHÁP, còn thiếu HT85
+may-thu: đối chứng 8cef50c0b6917c8eff64487c1118a311f77baa8d; ổ DB còn 145 GB; bắt đầu 2026-12-27T08:40:22Z
+may-thu: chép xong 2026-12-27T08:42:49Z
+bài S03: 579638 · tải máy 9.7 9.1 8.9 trên 18 nhân
+ĐẠT bản chép có hơn 550.000 bài
+ĐẠT dò phường: 579638 trên 579638 bài, 4 danh sách, 3422 bài khớp, 0 lệch · cũ 61.7 s, mới 3.4 s
+ĐẠT gắn phường trọn đường: 579638 bài, 3422 theo tên, 2 theo tên xã cũ, 0 lệch · cũ 60.5 s, mới 3.8 s
+ĐẠT dò phường: 5 bài cấy đúng đáp án ở cả hai bản
+ĐẠT chiều đỏ: bỏ chuẩn hoá dấu thì bài dấu tổ hợp lệch
+lượt lùi về mốc bằng mã cũ: 257 s
+  LƯỢT NHANH S03 xong 2026-12-27T08:53:02.291Z: 191.1s (đọc và tính 59.3, ghi 83.4, gắn 26.5, dải 17.7, sau nạp 46.8) · tin ghi 0 · phát biểu 0 · phân xử 22991 (mọi tin: chưa có mốc)
+ĐẠT lượt mốc: tin 25490 khoá, 0 khác
+ĐẠT lượt mốc: phát biểu 596701 khoá, 0 khác
+ĐẠT lượt mốc: lịch sử giá 262969 khoá, 0 khác
+ĐẠT lượt mốc: tin trên cổng 22991 khoá, 0 khác
+thả 5 phút: 67 bài · tải máy 10.7 9.3 8.8
+  LƯỢT NHANH S03 xong 2026-12-27T08:57:26.948Z: 141.4s (đọc và tính 74.3, ghi 7.6, gắn 30.5, dải 23.9, sau nạp 57.8) · tin ghi 17 · phát biểu 32 · phân xử 18
+ĐẠT 5 phút: tin 25490 khoá, 0 khác
+ĐẠT 5 phút: phát biểu 596701 khoá, 0 khác
+ĐẠT 5 phút: lịch sử giá 262969 khoá, 0 khác
+ĐẠT 5 phút: tin trên cổng 22995 khoá, 0 khác
+ĐẠT 5 phút: 17 tin đổi trong khoảng
+thả 15 phút: 118 bài · tải máy 14.4 12.4 10.5
+  LƯỢT NHANH S03 xong 2026-12-27T09:03:43.629Z: 148.5s (đọc và tính 72.8, ghi 8.2, gắn 33.5, dải 29.1, sau nạp 65.9) · tin ghi 30 · phát biểu 48 · phân xử 45
+ĐẠT 15 phút: tin 25490 khoá, 0 khác
+ĐẠT 15 phút: phát biểu 596701 khoá, 0 khác
+ĐẠT 15 phút: lịch sử giá 262969 khoá, 0 khác
+ĐẠT 15 phút: tin trên cổng 22996 khoá, 0 khác
+ĐẠT 15 phút: 31 tin đổi trong khoảng
+thả 2 giờ: 908 bài · tải máy 9.3 11.0 10.5
+  LƯỢT NHANH S03 xong 2026-12-27T09:09:42.698Z: 172.7s (đọc và tính 92.4, ghi 16.6, gắn 35.1, dải 22.6, sau nạp 60.5) · tin ghi 178 · phát biểu 301 · phân xử 212
+ĐẠT 2 giờ: tin 25490 khoá, 0 khác
+ĐẠT 2 giờ: phát biểu 596701 khoá, 0 khác
+ĐẠT 2 giờ: lịch sử giá 262969 khoá, 0 khác
+ĐẠT 2 giờ: tin trên cổng 23015 khoá, 0 khác
+ĐẠT 2 giờ: 178 tin đổi trong khoảng
+ĐẠT chiều đỏ: sửa một ô ở một DB thì phép so thấy 1 tin khác
+  kiểu đặt: tang-dan
+  kiểu lượt: tron (sổ rong); trần 1500 s
+ĐẠT cloud thử: chép trọn 1904481 dòng, 195 s
+lô 1: 200 bài · lượt nhanh tới lúc sẵn sàng 125.3 s (nạp 4, phường từ dự án 4.9) · cả lượt 145.8 s, đẩy và soát 20.5 · gửi 35 rút 0, tải 8.2 10.2 10.9 · mã trước vòng 332.0 s, tải 11.7 10.4 10.8
+  LƯỢT NHANH S03 xong 2026-12-27T09:18:30.934Z: 115.9s (đọc và tính 54.4, ghi 7.0, gắn 26.8, dải 22.8, sau nạp 53.3) · tin ghi 35 · phát biểu 63 · phân xử 199
+  kiểu lượt: tang-dan; trần 60 s; đổi quá 200000 dòng thì chép trọn
+  ĐẨY RIÊNG S03 xong 2026-12-27T09:18:56.711Z (run 20261227091836-717a4f): gửi 35 tin, rút 0 tin, 20.4 s
+ĐẠT lô 1: lượt đẩy riêng xong
+lô 2: 200 bài · lượt nhanh tới lúc sẵn sàng 147.4 s (nạp 4, phường từ dự án 4.7) · cả lượt 163.8 s, đẩy và soát 16.4 · gửi 26 rút 0, tải 10.7 10.0 10.4 · mã trước vòng 341.4 s, tải 11.7 10.5 10.5
+  LƯỢT NHANH S03 xong 2026-12-27T09:26:43.178Z: 138.3s (đọc và tính 60.8, ghi 8.1, gắn 32.3, dải 30.1, sau nạp 67.9) · tin ghi 37 · phát biểu 58 · phân xử 230
+  kiểu lượt: tang-dan; trần 60 s; đổi quá 200000 dòng thì chép trọn
+  ĐẨY RIÊNG S03 xong 2026-12-27T09:27:04.653Z (run 20261227092648-6fc5ec): gửi 26 tin, rút 0 tin, 16.3 s
+ĐẠT lô 2: lượt đẩy riêng xong
+lô 3: 200 bài · lượt nhanh tới lúc sẵn sàng 118.9 s (nạp 4, phường từ dự án 3.9) · cả lượt 128.8 s, đẩy và soát 9.9 · gửi 38 rút 0, tải 9.2 9.9 10.3 · mã trước vòng 289.9 s, tải 6.2 8.6 9.7
+  LƯỢT NHANH S03 xong 2026-12-27T09:34:32.937Z: 110.7s (đọc và tính 57.0, ghi 7.7, gắn 25.8, dải 16.2, sau nạp 44.5) · tin ghi 44 · phát biểu 308 · phân xử 244
+  kiểu lượt: tang-dan; trần 60 s; đổi quá 200000 dòng thì chép trọn
+  ĐẨY RIÊNG S03 xong 2026-12-27T09:34:46.872Z (run 20261227093437-e57ac6): gửi 38 tin, rút 0 tin, 9.8 s
+ĐẠT lô 3: lượt đẩy riêng xong
+ĐẠT sau ba lô: tin 25491 khoá, 0 khác
+ĐẠT sau ba lô: phát biểu 596755 khoá, 0 khác
+ĐẠT sau ba lô: lịch sử giá 262970 khoá, 0 khác
+ĐẠT sau ba lô: tin trên cổng 23020 khoá, 0 khác
+ĐẠT sau ba lô: 103 tin đổi trong khoảng
+ĐẠT cloud thử sau ba lượt đẩy: 99 tin đi qua, 23020 tin ở máy thu, 2119 khác (trước ba lô 2119)
+ĐẠT cả lượt gồm đẩy và soát sau ghi, trung vị ba lượt: 145.8 s, trần 180
+ĐỎ  sẵn sàng, trung vị ba lượt: 125.3 s, trần 120 · mã trước vòng 332.0 s
+ĐỎ: 1 phép
+
+=== Từng hàm của bước dựng tin, bản cea289cd4, ghi trọn rồi lùi giao dịch ===
+dựng tin 187.8 s · tải máy 9.3 11.3 11.0 trên 18 nhân
+gộp cả hàm con:
+  129.8 s · (idle) :0
+  13.5 s · docBaiS03 transform-zalo.mjs:1033
+  13.2 s · parsePost transform-zalo.mjs:460
+  10.3 s · gomDoiGia gom-tin-hai-tang.mjs:196
+  10.3 s · hoSo gom-tin-hai-tang.mjs:199
+  9.5 s · tapPhanKhu gom-tin-phan-khu.mjs:51
+  5.2 s · (garbage collector) :0
+  4.2 s · gomHaiTang gom-tin-hai-tang.mjs:69
+riêng hàm:
+  129.8 s · (idle) :0
+  5.2 s · (garbage collector) :0
+  5.2 s · tapPhanKhu gom-tin-phan-khu.mjs:51
+  1.5 s · doPhuong do-phuong.mjs:40
