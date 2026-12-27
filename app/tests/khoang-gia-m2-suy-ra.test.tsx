@@ -98,7 +98,8 @@ async function chuanBi() {
     // Đủ mục để tin hạng thật vào «Đủ để gọi»: SĐT, đường, ảnh, chữ bài.
     await c.query(`UPDATE sale_offer_records SET seller_phone = '+84900000016', street_raw = 'Đường thử', block_raw = 'Toà thử'`);
     await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('cg16-snap', 'vn', 'cg16-thu', '{}'::jsonb) ON CONFLICT DO NOTHING`);
-    await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, group_name) SELECT p, 'cg16-snap', 'Chữ bài thử', 'Nhóm thử' FROM sale_offer_records r CROSS JOIN LATERAL unnest(r.post_ids) p`);
+    // Chữ mỗi bài một khác: tin chung chữ bài là tin cùng căn (GT19), màn gộp một dòng.
+    await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, group_name) SELECT p, 'cg16-snap', 'Chữ bài thử ' || (SELECT string_agg(translate(md5(p || k), '0123456789', 'ghijklmnop'), ' ') FROM generate_series(1, 6) k), 'Nhóm thử' FROM sale_offer_records r CROSS JOIN LATERAL unnest(r.post_ids) p`);
     await c.query(`INSERT INTO media (media_key, resource_record_key, originating_system_name, originating_system_resource_record_key, media_url, media_order)
       SELECT md5(offer_id), offer_id, 'S03', offer_id, 'https://anh.thu/' || offer_id, 1 FROM sale_offer_records`);
     await m.xep(c, { log: () => {} });
