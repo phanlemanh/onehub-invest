@@ -13,7 +13,11 @@ const PHAI_CO = [
   ["bậc đẩy cloud cần lời riêng", /^\| 3 \|.*\*\*cần lời riêng của Mạnh\*\* \(ghi dữ liệu cloud/m],
   ["gộp không bật gì", /Gộp PR không bật gì\./],
 ];
-const SO_PHAI_DO = ["Giây mỗi lượt nhanh", "Số tin khác lúc đối soát", "Số tin rút", "Dự trữ đọc ghi đĩa của cloud", "Phút từ lúc bài vào máy"];
+const SO_PHAI_DO = ["Giây mỗi lượt nhanh", "Số tin khác lúc đối soát", "Lượt bị bỏ vì đụng khoá", "Số tin rút", "Dự trữ đọc ghi đĩa của cloud", "Phút từ lúc bài vào máy"];
+
+// Chữ mà lệnh grep và cột «đọc ở đâu» tìm phải là chữ mã thật in ra; không thì mức dừng ấy không bao giờ đếm được.
+const MA_IN = ["scripts/zalo-import-daily.sh", "scripts/lib/job-step.sh", "pipeline/lan-nhanh-s03.mjs", "pipeline/sync-cloud.mjs"].map((f) => readFileSync(path.join(GOC, f), "utf8")).join("\n")
+  .replace("throw new Nhuong(`phải rút", "đẩy riêng nhường: phải rút");
 
 function soat(t) {
   const loi = [];
@@ -27,6 +31,8 @@ function soat(t) {
   }
   if (/eyJ[A-Za-z0-9_-]{20,}|sbp_[a-z0-9]{20,}|postgres(ql)?:\/\/[^\s]*:[^\s]*@/.test(t)) loi.push("có chuỗi giống khoá");
   if (/chờ số/.test(t)) loi.push("còn chữ «chờ số»");
+  const soThu = [...(than.get("Số chạy thử") ?? "").matchAll(/\d+(?:,\d+)? giây/g)].length;
+  if (soThu < 3) loi.push(`mục «Số chạy thử» chỉ có ${soThu} số giây`);
   const lenh = [...t.matchAll(/^```bash\n([\s\S]*?)^```/gm)].flatMap((m) => m[1].trim().split("\n"));
   for (const l of lenh) {
     const m = l.match(/^node (\S+\.mjs)(.*)$/);
@@ -37,7 +43,9 @@ function soat(t) {
         try { docLenh(doi); } catch (e) { loi.push(`lệnh bị từ chối: ${doi.join(" ")} — ${e.message}`); }
       } else for (const co of doi.filter((x) => x.startsWith("--"))) if (!readFileSync(path.join(GOC, m[1]), "utf8").includes(`"${co}"`)) loi.push(`${m[1]} không có cờ ${co}`);
     } else if (!/^grep -E '[^']+' pipeline\/logs\/s03-nap-15phut\.log \| tail -\d+$/.test(l)) loi.push(`lệnh không nằm trong diện kiểm: ${l.slice(0, 80)}`);
+    else for (const mau of l.match(/'([^']+)'/)[1].split("|")) if (!MA_IN.includes(mau)) loi.push(`lệnh tìm chữ mã không in: «${mau}»`);
   }
+  for (const m of t.split("\n").filter((l) => SO_PHAI_DO.some((s) => l.startsWith(`| ${s}`))).flatMap((l) => [...l.matchAll(/`([^`]+)`/g)])) if (!MA_IN.includes(m[1])) loi.push(`bảng mức dừng trỏ chữ mã không in: «${m[1]}»`);
   if (lenh.length < 8) loi.push(`chỉ thấy ${lenh.length} lệnh`);
   return loi;
 }
@@ -48,6 +56,7 @@ for (const [ban, mong] of [
   [chu.replace(/^## Cách lùi\n[\s\S]*?(?=^## )/m, ""), "thiếu mục «Cách lùi»"],
   [chu.replace(/^(\| Số tin rút.*\|)[^|]+\|$/m, "$1 |"), "số «Số tin rút» không có mức dừng"],
   [chu.replace("--toi day", "--toi cloud"), "lệnh bị từ chối: bat --toi cloud"],
+  [chu.replaceAll("ĐẨY RIÊNG S03 xong", "ĐẨY RIÊNG XONG"), "lệnh tìm chữ mã không in: «ĐẨY RIÊNG XONG»"],
 ]) {
   if (!soat(ban).some((x) => x.startsWith(mong))) loi.push(`chiều đỏ không bắt được: ${mong}`);
   else console.log(`chiều đỏ: ${mong}`);

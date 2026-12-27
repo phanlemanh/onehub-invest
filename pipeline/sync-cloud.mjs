@@ -1768,7 +1768,7 @@ export async function syncOnce(vao = {}) {
       throw e;
     }
     const { local, kho = false, ghiSoBat = !kho, log = console.log } = vao;
-    if (local && ghiSoBat && e.phase !== "env") {
+    if (local && ghiSoBat && e.phase !== "env" && e.phase !== "khoa") { // chưa có khoá thì sổ và dấu là của lượt khác
       // Ghi dấu mà hỏng (máy thu vừa mất kết nối) thì chỉ cảnh báo: lỗi gốc mới là thứ phải báo.
       const dau = async () => {
         if (hongDeLaiCo(e)) await ghiHong(local, e.phase ?? "la");
@@ -1808,7 +1808,7 @@ async function choKhoa(local, khoa, choS) {
     await local.query(`SELECT pg_advisory_lock(${KHOA_CLOUD_MAY_THU})`);
     khoa.giu = true;
   } catch (e) {
-    if (e.code === "55P03") throw new PhaseError("khoa", `chờ quá ${choS} s mà lượt đẩy riêng chưa xong — bỏ lượt này, chưa gửi gì`);
+    if (e.code === "55P03") throw new PhaseError("khoa", `chờ quá ${choS} s mà lượt đồng bộ khác chưa xong — bỏ lượt này, chưa gửi gì`);
     throw e;
   } finally {
     await local.query("RESET lock_timeout").catch(() => {});
@@ -2023,11 +2023,8 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
     kiemTran("read");
   }
 
-  if (!kho && !rieng && !kieuEp && env.CLOUD_SYNC_KIEU === "tang-dan") {
-    log("  kiểu đặt: tang-dan"); // thước «Đồng bộ cloud» cần biết cả khi lượt hỏng trước lúc chọn kiểu
-    // HT85 AC-4: bị giết hay hết bộ nhớ trước lúc gửi thì không `catch` nào chạy; dấu này còn lại nói điều đó cho lượt kế.
-    if (ghiSoBat) await danhDauChay(local, runId).catch((e) => warn(`không ghi được dấu đang chạy: ${e.message}`));
-  }
+  const datTangDan = !kho && !rieng && !kieuEp && env.CLOUD_SYNC_KIEU === "tang-dan";
+  if (datTangDan) log("  kiểu đặt: tang-dan"); // thước «Đồng bộ cloud» cần biết cả khi lượt hỏng trước lúc chọn kiểu
 
   // 1. catalog
   let cloudCols, plan, cloudCounts;
@@ -2042,10 +2039,13 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
       // PL22: chờ lượt đẩy riêng trước lần đọc đầu tiên của máy thu và của mã lượt cloud; giờ chờ không tính vào trần của lượt.
       const tu = Date.now();
       await choKhoa(local, khoa, choKhoaS);
-      if (Date.now() - tu > 1000) log(`  chờ lượt đẩy riêng ${((Date.now() - tu) / 1000).toFixed(1)} s`);
+      if (Date.now() - tu > 1000) log(`  chờ lượt đồng bộ khác ${((Date.now() - tu) / 1000).toFixed(1)} s`);
       batDau = Date.now();
       t0 = batDau;
     }
+    // HT85 AC-4: bị giết hay hết bộ nhớ trước lúc gửi thì không `catch` nào chạy; dấu này còn lại nói điều đó cho lượt kế. Ghi sau khi có khoá, để lượt
+    // còn đang chờ không đụng dấu của lượt đang giữ khoá.
+    if (datTangDan && ghiSoBat) await danhDauChay(local, runId).catch((e) => warn(`không ghi được dấu đang chạy: ${e.message}`));
     await boVangMayThu();
     const kieu = await exec(kieuBangSql(cloudNames));
     const chan = dichKhongPhaiBang(kieu);

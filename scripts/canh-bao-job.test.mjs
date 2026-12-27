@@ -1877,11 +1877,12 @@ const K_CHAM = `job-fail:${TEN_NHANH_CHAM}`;
 const K_DOI = `job-fail:${TEN_DOI_SOAT}`;
 const DAU_NAP = "JOB STEP [s03-import-daily] bước transform-zalo mã 0 giây 9 nhanh 1\n";
 const CUOI_NHANH = "lượt nhanh: bỏ đọc gộp + enrich (chạy ở lượt 00:00)\n";
-/** Chạy `n` lượt nhanh cách nhau 5 phút giả, mỗi lượt `giay(i)` giây; dòng in theo đúng khuôn của pipeline/lan-nhanh-s03.mjs. */
+/** Chạy `n` lượt nhanh cách nhau 5 phút giả, mỗi lượt `giay(i)` giây; dòng in theo đúng khuôn của scripts/zalo-import-daily.sh. Bước dựng tin luôn in 9
+ *  giây: cảnh báo phải đọc giây của cả lượt, không phải của một bước. */
 function luotNhanh(a, n, giay) {
   for (let i = 0; i < n; i++) {
     const s = giay(i);
-    const dong = s === null ? "" : `LƯỢT NHANH S03 xong ${new Date(a.gio()).toISOString()}: ${s}s (đọc và tính 1, ghi 1, gắn 1, dải 1, sau nạp 1) · tin ghi 0 · x\n`;
+    const dong = s === null ? "" : `LƯỢT NHANH S03 xong ${new Date(a.gio()).toISOString()}: 9s (đọc và tính 1, ghi 1, gắn 1, dải 1, sau nạp 1) · tin ghi 0 · x\nLƯỢT NHANH S03 trọn lượt ${new Date(a.gio()).toISOString().slice(0, 19)}Z: ${s}s\n`;
     a.luot("s03-nap-15phut", `${DAU_NAP}${dong}${CUOI_NHANH}`, 0);
   }
 }
@@ -1901,11 +1902,12 @@ test("PL22-AC-10/cham: mọi lượt suốt một giờ quá 240 giây thì mở
     luotNhanh(a, n, giay);
     return [a.p.so("mo", K_CHAM), a];
   };
-  assert.equal(mo(12, () => 300.4)[0], 0, "mới 55 phút");
-  const [m, a] = mo(14, (i) => (i === 5 ? 341.6 : 300.4));
+  assert.equal(mo(12, () => 300)[0], 0, "mới 55 phút");
+  const [m, a] = mo(14, (i) => (i === 5 ? 342 : 300));
   assert.equal(m, 1);
   assert.equal(mo(14, () => 240)[0], 0, "đúng 240 giây chưa phải quá");
   assert.equal(mo(20, (i) => (i === 10 ? 100 : 300))[0], 0, "một lượt trong giờ cắt chuỗi");
+  assert.equal(mo(20, (i) => (i > 0 && i < 13 ? null : 300))[0], 0, "hai lượt chậm cách nhau hơn nửa giờ không có số: không phải suốt một giờ");
   assert.equal(mo(20, () => null)[0], 0, "lượt nhanh đang tắt: không có dòng nào để đọc");
   const v = a.p.mo.find((x) => x.khoa === K_CHAM);
   const than = thanCua(v);
@@ -1933,6 +1935,6 @@ test("PL22-AC-8/doi-soat-canh-bao: đối soát đêm có tin khác thì mở, �
   dem(a, 0);
   a.buoc(2);
   assert.equal(a.p.so("dong", K_DOI), 1);
-  const ma = readFileSync(path.join(ROOT, "pipeline/lan-nhanh-s03.mjs"), "utf8");
-  for (const chu of ["`LƯỢT NHANH S03 xong ${new Date().toISOString()}: ${r.tong}s (", "`ĐỐI SOÁT ĐÊM S03: ${ra.khac} tin khác · ${new Date().toISOString()} · "]) assert.ok(ma.includes(chu), chu);
+  for (const [tep, chu] of [["scripts/zalo-import-daily.sh", 'echo "LƯỢT NHANH S03 trọn lượt $(date -u +%FT%TZ): ${SECONDS}s"'],
+    ["pipeline/lan-nhanh-s03.mjs", "`ĐỐI SOÁT ĐÊM S03: ${ra.khac} tin khác · ${new Date().toISOString()} · "]]) assert.ok(readFileSync(path.join(ROOT, tep), "utf8").includes(chu), chu);
 });

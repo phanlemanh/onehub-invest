@@ -472,7 +472,7 @@ for (const kieu of ["tang-dan", "tron"]) {
       const w = await thuong;
       assert.equal(w.code, 0, w.log.slice(-900));
       assert.equal(w.kq.kieu, kieu, w.log.slice(0, 900));
-      assert.match(w.log, /chờ lượt đẩy riêng \d/, `${diem}: lượt thường không chờ`);
+      assert.match(w.log, /chờ lượt đồng bộ khác \d/, `${diem}: lượt thường không chờ`);
       assert.equal(docSom, 0, `${diem}: lượt thường đọc máy thu khi đường riêng còn chạy`);
       await sach(cap);
     }

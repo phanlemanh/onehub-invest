@@ -46,9 +46,16 @@ export function trangThaiJobRong(x) {
   return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true }, chanXoa, luotDay, nhanh, doiSoat };
 }
 
-/** Cộng các lượt nhanh vừa đọc vào chuỗi quá giờ; một lượt trong giờ là hết chuỗi. */
-const congNhanh = (cu, ds) =>
-  ds.reduce((s, { luc, giay }) => (giay > CHAM_GIAY ? { cuoi: luc, lien: (s?.lien ?? 0) + 1, tu: s?.tu ?? luc, lau: Math.max(s?.lau ?? 0, Math.round(giay)) } : { cuoi: luc, lien: 0, tu: null, lau: 0 }), cu);
+/** Cộng các lượt nhanh vừa đọc vào chuỗi quá giờ; một lượt trong giờ, hay khoảng trống quá `HO_NHANH_PHUT`, là hết chuỗi. */
+const HO_NHANH_PHUT = 30;
+function congNhanh(cu, ds) {
+  let s = cu;
+  for (const { luc, giay } of ds) {
+    const noi = s?.lien && Date.parse(luc) - Date.parse(s.cuoi) <= HO_NHANH_PHUT * 60e3 ? s : null;
+    s = giay > CHAM_GIAY ? { cuoi: luc, lien: (noi?.lien ?? 0) + 1, tu: noi?.tu ?? luc, lau: Math.max(noi?.lau ?? 0, giay) } : { cuoi: luc, lien: 0, tu: null, lau: 0 };
+  }
+  return s;
+}
 // Không có dòng mới quá lâu (tắt lượt nhanh, job đứng): số cũ không nói gì về hôm nay nữa. Job đứng đã có cảnh báo của job.
 const CU_NHANH_GIO = 2;
 const CU_DOI_SOAT_GIO = 30;

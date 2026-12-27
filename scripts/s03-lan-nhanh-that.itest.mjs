@@ -89,3 +89,41 @@ test("PL22-AC-7/that-nhip-15: ba bước 15 phút chạy trọn trên cùng DB, 
   xong(r);
   assert.deepEqual([...r.chu.matchAll(/^JOB STEP \[s03-nhip-15\] bước (\S+) mã 0 /gm)].map((m) => m[1]), ["transform-media", "refresh-bait-gap", "xep-hang-gia"]);
 });
+
+test("PL22-AC-7/that-khoa-db: bước nhịp 15 phút giữ dòng tin một lúc thì lượt nhanh chờ rồi vẫn ghi xong; giữ quá trần chờ thì bỏ lượt, lượt kế ghi nốt", async () => {
+  const giaP1 = async () => (await c.query("SELECT price_vnd::float8 AS g FROM sale_offers WHERE 'p1' = ANY (post_ids)")).rows[0].g;
+  const giu = new pg.Client({ connectionString: URL_DB });
+  await giu.connect();
+  try {
+    // Cùng dạng khoá với bước giá mồi: một giao dịch sửa mọi dòng tin S03 rồi còn mở.
+    const giuDong = async () => { await giu.query("BEGIN"); assert.ok((await giu.query("UPDATE sale_offer_records SET stories = stories WHERE source = 'S03'")).rowCount >= 3); };
+    snapshot(3, [["p1", "Bán căn hộ chung cư 2 phòng ngủ 71.3m2 giá 3.75 tỷ tầng 12"]]);
+    await giuDong();
+    let xongRoi = false;
+    const cho = khoi("scripts/zalo-import-daily.sh", "--luot-nhanh").finally(() => { xongRoi = true; });
+    let doi = 0;
+    for (let i = 0; !doi && i < 600; i++) {
+      await new Promise((ok) => setTimeout(ok, 100));
+      doi = (await c.query("SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'")).rows[0].n;
+    }
+    assert.ok(doi > 0 && !xongRoi, "lượt nhanh không gặp khoá: ca không đo gì");
+    await giu.query("COMMIT");
+    xong(await cho);
+    assert.equal(await giaP1(), 3.75e9);
+
+    snapshot(4, [["p1", "Bán căn hộ chung cư 2 phòng ngủ 71.3m2 giá 3.55 tỷ tầng 12"]]);
+    await giuDong();
+    process.env.S03_NHANH_LOCK_TIMEOUT = "1s";
+    const bo = await khoi("scripts/zalo-import-daily.sh", "--luot-nhanh");
+    delete process.env.S03_NHANH_LOCK_TIMEOUT;
+    await giu.query("COMMIT");
+    assert.equal(bo.code, 0, bo.chu.slice(-1500));
+    assert.match(bo.chu, /BỎ LƯỢT \[zalo-import-daily\] bước transform-zalo/);
+    assert.equal(await giaP1(), 3.75e9);
+    xong(await khoi("scripts/zalo-import-daily.sh", "--luot-nhanh"));
+    assert.equal(await giaP1(), 3.55e9, "lượt kế không ghi nốt phần bị bỏ");
+  } finally {
+    delete process.env.S03_NHANH_LOCK_TIMEOUT;
+    await giu.end();
+  }
+});

@@ -26,6 +26,7 @@ done
 if [ "$step" = lan-nhanh-s03 ] && [ "$doi" = " che-do" ]; then [ "\${CT_GIA:-}" = hong ] && exit 1; echo "\${CT_GIA:-tat}"; exit 0; fi
 [ "$step" = import-airbnb ] && doi=" $(basename "$doi")"
 echo "$step$doi|\${PGOPTIONS:-}" >> "$SEEN"
+[ "$step$doi" = "\${CHAM_O:-}" ] && /bin/sleep 2
 [ "$step" = "\${GIET_O:-}" ] && { kill -9 $PPID; exit 1; }
 [ "$step" = "\${DUNG_O:-}" ] && { : > "$ROOT_CAY/.dang-dung"; until [ -f "$ROOT_CAY/.di-tiep" ]; do /bin/sleep 0.05; done; }
 IFS=',' read -ra items <<< "\${FAIL:-}"
@@ -107,6 +108,13 @@ test("PL22-AC-8/chuoi-buoc: công tắc tắt, vắng tệp, đọc hỏng hay g
     const buoc = [...chay(cay(), NAP, cheDo, { nhanh: true }).chu.matchAll(/^JOB STEP \[zalo-import-daily\] bước (\S+) mã 0 /gm)].map((m) => m[1]);
     assert.deepEqual(buoc, ["truoc-lan-claude", "transform-zalo", "phuong-tu-du-an", ...(cheDo === "tat" ? BA.map((b) => b.split(" ")[0]) : []), "day-rieng"], cheDo);
   }
+  // Dòng giây của cả lượt: chỉ khi công tắc bật và lượt sạch; phủ cả bước đẩy, không phải riêng bước dựng tin.
+  const TRON = /^LƯỢT NHANH S03 trọn lượt \d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ: (\d+)s$/m;
+  assert.doesNotMatch(chay(cay(), NAP, "tat", { nhanh: true }).chu, TRON);
+  assert.doesNotMatch(chay(cay(), NAP, "nap").chu, TRON, "lượt 00:00");
+  for (const FAIL of ["lan-nhanh-s03:1:boom", "lan-nhanh-s03:1:lock timeout"]) assert.doesNotMatch(chay(cay(), NAP, "nap", { nhanh: true, FAIL }).chu, TRON, FAIL);
+  const lau = chay(cay(), NAP, "day", { nhanh: true, CHAM_O: "lan-nhanh-s03 day" });
+  assert.ok(Number(lau.chu.match(TRON)?.[1]) >= 2, `bước đẩy hai giây không vào giây của cả lượt: ${lau.chu.slice(-400)}`);
   const luot = [NAP1, "lan-nhanh-s03 luot", PHUONG];
   const dem = [NAP1, "lan-nhanh-s03 doi-soat", PHUONG, ...BA];
   const n = chay(cay(), NAP, "nap", { nhanh: true });
@@ -199,4 +207,24 @@ test("PL22-AC-7/nhip-15-hong: đụng khoá thì bỏ bước, bốn lượt li�
   const hong = chay(root, NHIP, "nap", { FAIL: "transform-media:3:boom" });
   assert.deepEqual([hong.code, hong.goi], [3, BA]);
   assert.match(hong.chu, /JOB FAIL \[s03-nhip-15\] bước transform-media mã 3/);
+});
+
+test("PL22-AC-7/nhip-15-luot-dem: lượt 00:00 đang nạp thì nhịp 15 phút bỏ lượt; sang bước model đọc thì chạy", async () => {
+  const root = cay();
+  const dem = khoi(root, NAP, "nap", { DUNG_O: "lan-nhanh-s03" });
+  await choTep(path.join(root, ".dang-dung"));
+  const r = chay(root, NHIP, "nap");
+  assert.deepEqual([r.code, r.goi], [0, []], r.chu);
+  assert.match(r.chu, /⏭ bỏ lượt \(lượt 00:00 đang nạp/);
+  writeFileSync(path.join(root, ".di-tiep"), "");
+  assert.equal((await dem.xong).code, 0);
+  assert.deepEqual(chay(root, NHIP, "nap").goi, BA, "khoá nạp đã nhả mà nhịp 15 phút còn bỏ");
+});
+
+test("PL22-AC-7/nhip-15-treo: bước treo quá trần thì bị dừng, bước sau vẫn chạy, lượt báo hỏng", () => {
+  const root = cay();
+  const r = chay(root, NHIP, "nap", { DUNG_O: "transform-media", S03_NHIP_15_TRAN_BUOC: "1" });
+  writeFileSync(path.join(root, ".di-tiep"), "");
+  assert.deepEqual([r.code, r.goi], [142, BA], r.chu);
+  assert.match(r.chu, /JOB FAIL \[s03-nhip-15\] bước transform-media mã 142/);
 });

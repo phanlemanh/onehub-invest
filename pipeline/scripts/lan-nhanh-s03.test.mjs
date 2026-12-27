@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 
-import { chayLenh, docLenh, thieuDeDay } from "../lan-nhanh-s03.mjs";
+import pg from "pg";
+
+import { chayLenh, docLenh, khongPgOptions, thieuDeDay } from "../lan-nhanh-s03.mjs";
 
 const DIR = mkdtempSync(join(tmpdir(), "pl22-ln-"));
 after(() => rmSync(DIR, { recursive: true, force: true }));
@@ -37,4 +39,18 @@ test("PL22-V3 che-do không đọc được DB thì in tat, thoát 0; gõ sai th
   assert.deepEqual([c.ma, c.ra], [0, ["tat"]]);
   assert.equal((await chay(["la"])).ma, 2);
   assert.equal((await chay(["luot"])).ma, 1);
+});
+
+test("PL22-V3 trần chờ khoá của tệp bọc không theo sang kết nối cloud; trả lại biến cả khi bước đẩy ném", async () => {
+  const cu = process.env.PGOPTIONS;
+  const tuyChon = () => new pg.Client({ connectionString: DB_CHET }).connectionParameters.options;
+  try {
+    process.env.PGOPTIONS = "-c lock_timeout=45s";
+    assert.equal(tuyChon(), "-c lock_timeout=45s", "node-pg thôi đọc PGOPTIONS thì bỏ được hàm này");
+    assert.equal(await khongPgOptions(async () => tuyChon()), undefined);
+    await assert.rejects(khongPgOptions(async () => { throw new Error("đứt"); }), /đứt/);
+    assert.equal(tuyChon(), "-c lock_timeout=45s");
+  } finally {
+    if (cu === undefined) delete process.env.PGOPTIONS; else process.env.PGOPTIONS = cu;
+  }
 });

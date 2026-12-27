@@ -31,11 +31,11 @@ node pipeline/lan-nhanh-s03.mjs bat --toi nap --ly-do "<lời của Mạnh, gi�
 ```
 
 ```bash
-grep -E 'LƯỢT NHANH S03 xong|BỎ LƯỢT|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -6
+grep -E 'LƯỢT NHANH S03 trọn lượt|LƯỢT NHANH S03 xong|BỎ LƯỢT|bỏ lượt|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -9
 ```
 
 Lượt đầu sau khi bật phân xử mọi tin một lần nên dài hơn các lượt sau; đọc số từ lượt thứ hai. Đổi lịch là việc của làn thu (phiên điều phối liên làn giao ZV): lịch nạp nhanh sang 5 phút một lượt, cài lịch mới `s03-nhip-15` chạy
-`scripts/s03-nhip-15.sh` mỗi 15 phút. Cùng lượt giao ấy thêm `s03-nhip-15` vào bảng job của bộ đẩy cảnh báo (`scripts/lib/canh-bao/job.mjs`) và sổ lượt chạy (`pipeline/so-luot-chay/job-theo-lich.mjs`).
+`scripts/s03-nhip-15.sh` ở phút 7, 22, 37, 52, để không khởi cùng lúc với lượt 00:00. Cùng lượt giao ấy thêm `s03-nhip-15` vào bảng job của bộ đẩy cảnh báo (`scripts/lib/canh-bao/job.mjs`) và sổ lượt chạy (`pipeline/so-luot-chay/job-theo-lich.mjs`).
 Bật bậc 2 mà chưa cài lịch 15 phút thì ảnh, giá mồi, hạng giá chỉ chạy ở lượt 00:00: không để qua một giờ.
 
 Bậc 3, chỉ khi có lời riêng của Mạnh. Lệnh tự từ chối khi đồng bộ tăng dần đang tắt:
@@ -48,10 +48,10 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 
 | Số | Bậc | Đọc ở đâu | Mức dừng |
 |---|---|---|---|
-| Giây mỗi lượt nhanh trên máy thu | 2, 3 | dòng `LƯỢT NHANH S03 xong` | quá 240 giây ở hai lượt liền |
+| Giây mỗi lượt nhanh trên máy thu, từ lúc nạp tới hết bước đẩy | 2, 3 | dòng `LƯỢT NHANH S03 trọn lượt` | quá 240 giây ở hai lượt liền |
 | Số tin khác lúc đối soát đêm | 2, 3 | dòng `ĐỐI SOÁT ĐÊM S03` | từ 1 tin ở hai đêm liền |
-| Lượt bị bỏ vì đụng khoá | 2, 3 | dòng `BỎ LƯỢT` | quá một phần tư số lượt trong một ngày |
-| Số tin rút một lượt đẩy | 3 | dòng `ĐẨY RIÊNG S03 xong` | quá 100 thì lượt ấy tự không gửi; hai lượt như thế trong một ngày là dừng |
+| Lượt bị bỏ vì đụng khoá | 2, 3 | dòng `BỎ LƯỢT` (khoá DB), `bỏ lượt (khoá` (khoá nạp) | quá một phần tư số lượt trong một ngày |
+| Số tin rút một lượt đẩy | 3 | dòng `ĐẨY RIÊNG S03 xong`; lượt không gửi in `đẩy riêng nhường: phải rút` | quá 100 thì lượt ấy tự không gửi; hai lượt như thế trong một ngày là dừng |
 | Dự trữ đọc ghi đĩa của cloud | 3 | bảng theo dõi của nhà cung cấp cloud | dưới 30% |
 | Phút từ lúc bài vào máy tới lúc tin hiện | 3 | lệnh thước ở mục «Lệnh kiểm sau» | sau 24 giờ vẫn p50 quá 10 hay p90 quá 30: không giữ là đạt, tìm nguyên nhân trước |
 
@@ -87,11 +87,11 @@ node pipeline/lan-nhanh-s03.mjs xem
 ```
 
 ```bash
-grep -E 'LƯỢT NHANH S03 xong|ĐẨY RIÊNG S03 xong|BỎ LƯỢT|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -12
+grep -E 'LƯỢT NHANH S03 trọn lượt|ĐẨY RIÊNG S03 xong|đẩy riêng nhường: |ĐẨY RIÊNG HỎNG|BỎ LƯỢT|bỏ lượt|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -15
 ```
 
 ```bash
 node scripts/thuoc-dang-den-invest.mjs --so-ngay 7
 ```
 
-Ba cảnh báo tự mở ở kho nhận cảnh báo: ba lượt nạp hỏng liền, mọi lượt suốt một giờ quá 240 giây, đối soát đêm có tin khác. Bảng việc cần làm ở `docs/ops/canh-bao-day.md`, mục «Job hỏng».
+Ba cảnh báo tự mở ở kho nhận cảnh báo: ba lượt nạp hỏng liền, mọi lượt suốt một giờ quá 240 giây tính cả bước đẩy, đối soát đêm có tin khác. Bảng việc cần làm ở `docs/ops/canh-bao-day.md`, mục «Job hỏng».

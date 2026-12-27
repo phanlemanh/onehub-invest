@@ -161,6 +161,18 @@ function ghiNhatKyDay(tep, batDau, r, err) {
   }
 }
 
+/** Tệp bọc đặt PGOPTIONS (trần chờ khoá) cho kết nối máy thu; node-pg đọc biến ấy ở mọi kết nối không khai `options`, nên nó sẽ theo sang kết nối
+ *  tráo trên cloud. Kết nối mở trong `fn` không mang biến; kết nối mở trước đó giữ trần của mình. */
+export async function khongPgOptions(fn) {
+  const cu = process.env.PGOPTIONS;
+  delete process.env.PGOPTIONS;
+  try {
+    return await fn();
+  } finally {
+    if (cu !== undefined) process.env.PGOPTIONS = cu;
+  }
+}
+
 /**
  * Đẩy tin S03 vừa đổi lên cloud (AC-4, AC-5, AC-6). Mã đồng bộ chỉ nạp khi công tắc là `day`, nên lượt nhanh thường không chạm tới nó.
  * @returns {Promise<number>} mã thoát
@@ -178,14 +190,16 @@ export async function day(client, { dbUrl, log = console.log, err = console.erro
   let local;
   try {
     const { localTypes, moDuongCloud, runRieng } = await import("./sync-cloud.mjs");
-    const cloud = await moDuongCloud();
     local = new pg.Client({ connectionString: dbUrl, types: localTypes });
     await local.connect();
-    const batDau = new Date().toISOString();
-    let kq = null;
-    const ma = await runRieng({ local, ...cloud, out: log, err, onKetQua: (r) => { kq = r; } });
-    ghiNhatKyDay(nhatKy, batDau, kq, err);
-    return ma;
+    return await khongPgOptions(async () => {
+      const cloud = await moDuongCloud();
+      const batDau = new Date().toISOString();
+      let kq = null;
+      const ma = await runRieng({ local, ...cloud, out: log, err, onKetQua: (r) => { kq = r; } });
+      ghiNhatKyDay(nhatKy, batDau, kq, err);
+      return ma;
+    });
   } finally {
     clearTimeout(hen);
     await local?.end().catch(() => {});

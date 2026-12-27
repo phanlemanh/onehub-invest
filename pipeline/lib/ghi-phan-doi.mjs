@@ -13,7 +13,8 @@ import { resolveOffers, writeAssertions } from "./assert.mjs";
 import { RULE_QUA_NGUOI } from "./nap-079.mjs";
 import { NAM_COT, kiemSanSang, upsertTin } from "./write-offers.mjs";
 
-/** Biên lùi của mốc: giao dịch mở trước mốc mà đóng sau mốc vẫn được thấy ở lượt kế. */
+/** Biên lùi của mốc: giao dịch mở trước mốc mà đóng sau mốc vẫn được thấy ở lượt kế. Giao dịch ghi phát biểu
+ *  mở lâu hơn thế thì tin của nó chờ lượt 00:00. */
 export const BIEN_MOC = "2 hours";
 const khoaMoc = (source) => `${source.toLowerCase()}_phan_xu`;
 

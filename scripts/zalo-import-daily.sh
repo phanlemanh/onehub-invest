@@ -486,6 +486,8 @@ if [ "$NHANH" = "1" ]; then
   else
     echo 0 > "$SO_BO"
   fi
+  # PL22: giây của cả lượt, từ lúc tệp bọc khởi tới hết bước đẩy; cảnh báo «lượt nhanh chậm» đọc dòng này. Lượt hỏng hay bỏ bước không in.
+  if [ "$CHE_DO" != tat ] && [ "$BO_LUOT" = 0 ] && [ "$JOB_RC" -eq 0 ]; then echo "LƯỢT NHANH S03 trọn lượt $(date -u +%FT%TZ): ${SECONDS}s"; fi
   echo "lượt nhanh: bỏ đọc gộp + enrich (chạy ở lượt 00:00)"
   exit "$JOB_RC"
 fi

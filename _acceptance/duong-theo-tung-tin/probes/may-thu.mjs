@@ -1,9 +1,10 @@
 // may-thu.mjs <việc> <cây cũ> <cây mới> — PL22 E2, E3, E5. Gọi qua may-thu.sh. Không in mã tin, mã bài hay chữ bài.
-import { execFile } from "node:child_process";
+import { execFile, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
+import { fileURLToPath } from "node:url";
 
 const [VIEC, CU, MOI] = process.argv.slice(2);
 const pg = createRequire(path.join(CU, "pipeline/package.json"))("pg");
@@ -12,7 +13,9 @@ if (!/\/oneinvest_suite_pl22_mt$/.test(URL_GOC)) { console.error("sai DB"); proc
 const url = (db) => URL_GOC.replace(/[^/]+$/, db);
 const A = "oneinvest_pl22_a", B = "oneinvest_pl22_b"; // A chạy mã trước vòng, B chạy lượt nhanh
 const lam = (v) => VIEC === "tat-ca" || VIEC === v;
-const TRAN_SAN_SANG = 120, TRAN_TAI = 12, LO = 200;
+const TRAN_SAN_SANG = 120, TRAN_CA_LUOT = 180, TRAN_TAI = 12, LO = 200;
+// Bài thả lại bằng một câu INSERT nên không đo được bước nạp snapshot: cộng p90 của 60 lượt trên máy thu tới 27/12, đọc từ nhật ký (JOB STEP truoc-lan-claude).
+const NAP_THAT = 4;
 let doDo = 0;
 const dat = (ok, chu) => { console.log(`${ok ? "ĐẠT" : "ĐỎ "} ${chu}`); if (!ok) doDo++; };
 const voi = async (db, fn) => { const c = new pg.Client({ connectionString: url(db) }); await c.connect(); try { return await fn(c); } finally { await c.end(); } };
@@ -77,6 +80,54 @@ async function so(ten, { phaiDoi = true } = {}) {
   if (banTruoc && phaiDoi) { const n = khac(banTruoc.tin, b.tin).length; dat(n > 0, `${ten}: ${n} tin đổi trong khoảng`); }
   banTruoc = b;
   return { a, b };
+}
+
+// ---- DB đóng vai cloud của B ----
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const CLOUD = "oneinvest_pl22_cloud";
+let swap = null;
+const dongBo = (viec) => new Promise((ok, hong) => {
+  const t = performance.now();
+  const doi = { viec, may: url(B), cloud: url(CLOUD), swap };
+  execFile(process.execPath, ["--max-old-space-size=4288", path.join(HERE, "may-thu-dong-bo.mjs"), JSON.stringify(doi)], { env: { PATH: process.env.PATH, HOME: "/khong-co" }, maxBuffer: 256e6 }, (e, ra, loi) => {
+    let r;
+    try { r = JSON.parse(ra.trim().split("\n").at(-1)); } catch { return hong(new Error(`lượt đồng bộ chết: ${(loi || String(e)).split("\n").filter(Boolean).slice(0, 2).join(" · ").replaceAll(swap.password, "***").slice(0, 300)}`)); }
+    ok({ ...r, giay: (performance.now() - t) / 1000 });
+  });
+});
+/** Dựng cloud thử từ lược đồ của B, nắn theo catalog cloud như phép đo của HT85, rồi chép trọn một lượt để sổ băm khớp. */
+async function dungCloud() {
+  const { FILL_CLOUD, MK, nanCloud, q } = await import(path.join(HERE, "../../../pipeline/tests/cum-cloud.mjs"));
+  const { scramVerifier } = await import(path.join(HERE, "../../../scripts/sync-swap-mat-khau.mjs"));
+  await voi("postgres", (c) => c.query(`CREATE DATABASE ${CLOUD} TEMPLATE template0`));
+  const r = spawnSync("docker", ["exec", "-e", "PGPASSWORD=oneinvest", process.env.DB_THU_CONTAINER, "bash", "-c",
+    `set -o pipefail; pg_dump -U oneinvest -h localhost --schema-only --no-owner --no-acl ${B} | psql -U oneinvest -h localhost -q -v ON_ERROR_STOP=1 -d ${CLOUD} >/dev/null`], { encoding: "utf8" });
+  if (r.status !== 0) throw new Error(`chép lược đồ sang cloud thử hỏng: ${String(r.stderr).split("\n").filter(Boolean).slice(-2).join(" · ").slice(0, 300)}`);
+  await voi(CLOUD, async (c) => {
+    await c.query("INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-a', 'ward', 'A', 'VN')");
+    await nanCloud(c);
+    await c.query("DROP TABLE public.ref_thu");
+    const co = new Set((await c.query("SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'")).rows.map((x) => x.relname));
+    // Khoá chính của các bảng cloud mà máy thu là view, đúng docs/ops/cloud-schema-catchup-*.sql.
+    for (const [b, cot] of [["registry_projects", "project_node_id"], ["offer_area_band", "offer_id"], ["registry_buildings", "building_key"], ["offer_registry_link", "offer_id"],
+      ["project_public_profiles", "project_node_id"]]) if (co.has(b)) await c.query(`ALTER TABLE public.${q(b)} ADD PRIMARY KEY (${q(cot)})`);
+    await c.query(`TRUNCATE ${FILL_CLOUD.filter((t) => co.has(t)).map((t) => `public.${q(t)}`).join(", ")} CASCADE`);
+    await c.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
+  });
+  // Sổ băm chép từ máy thu nói về cloud thật: bỏ, trừ mốc phân xử của lượt nhanh.
+  await voi(B, async (c) => { await c.query("TRUNCATE cloud_sync_ledger"); await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k <> 's03_phan_xu'"); });
+  const u = new URL(URL_GOC);
+  swap = { host: u.hostname, port: Number(u.port), user: "sync_swap", password: MK, database: CLOUD };
+  const t = await dongBo("thuong");
+  for (const l of t.dau) console.log(`  ${l.trim()}`);
+  dat(t.ma === 0 && t.kieu === "tron" && t.dong > 0, `cloud thử: chép trọn ${t.dong} dòng, ${t.giay.toFixed(0)} s`);
+  if (t.ma !== 0) process.exit(1);
+}
+/** Tin S03 ở cloud thử so với máy thu, theo giá và diện tích: đường đẩy riêng phải để hai phía bằng nhau. */
+async function lechCloud() {
+  const cau = "SELECT offer_id AS k, concat_ws('|', price_vnd, area_m2, area_id, property_type, bedrooms) AS h FROM sale_offers WHERE source = 'S03'";
+  const [a, b] = await Promise.all([B, CLOUD].map((db) => voi(db, async (c) => new Map((await c.query(cau)).rows.map((r) => [r.k, r.h])))));
+  return { may: a.size, khac: khac(a, b).length };
 }
 
 // ---- dựng hai DB ----
@@ -168,17 +219,26 @@ if (lam("bang-nhau")) {
 }
 if (lam("thoi-gian")) {
   if (!lam("bang-nhau")) { await tha(`captured_at <= '${moc[3]}'`); await Promise.all([luotCu(A), luotMoi(B)]); }
-  const moi = [], cu = [];
+  await dungCloud();
+  const lechDau = (await lechCloud()).khac; // tin chỉ đọc từ ảnh và giá trị bị che: không lên cloud ở cả hai đường
+  const moi = [], cu = [], ca = [];
+  let daGui = 0;
   for (let i = 0; i < 3; i++) {
     const dau = (await voi(A, (c) => c.query(`SELECT min(pl22_tt)::int AS n FROM pl22_giu WHERE captured_at > '${moc[3]}'`))).rows[0].n + i * LO;
     const r = await tha(`pl22_tt >= ${dau} AND pl22_tt < ${dau + LO}`);
     if (os.loadavg()[0] > TRAN_TAI) { console.log(`máy bận, đo lại · tải máy ${tai()}`); process.exit(3); }
-    const tm = tai(), m = await luotMoi(B), tc = tai(), k = await luotCu(A);
-    moi.push(r.giay + m.giay); cu.push(r.giay + k.giay);
-    console.log(`lô ${i + 1}: ${r.n} bài · lượt nhanh tới lúc sẵn sàng ${moi.at(-1).toFixed(1)} s (nạp ${r.giay.toFixed(1)}, phường từ dự án ${m.phuong.toFixed(1)}), tải ${tm} · mã trước vòng ${cu.at(-1).toFixed(1)} s, tải ${tc}`);
+    const tm = tai(), m = await luotMoi(B), d = await dongBo("rieng"), tc = tai(), k = await luotCu(A);
+    moi.push(NAP_THAT + m.giay); cu.push(NAP_THAT + k.giay); ca.push(NAP_THAT + m.giay + d.giay);
+    daGui += (d.gui ?? 0) + (d.rut ?? 0);
+    console.log(`lô ${i + 1}: ${r.n} bài · lượt nhanh tới lúc sẵn sàng ${moi.at(-1).toFixed(1)} s (nạp ${NAP_THAT}, phường từ dự án ${m.phuong.toFixed(1)}) · cả lượt ${ca.at(-1).toFixed(1)} s, đẩy và soát ${d.giay.toFixed(1)} · gửi ${d.gui} rút ${d.rut}, tải ${tm} · mã trước vòng ${cu.at(-1).toFixed(1)} s, tải ${tc}`);
     console.log(`  ${m.dong}`);
+    for (const l of d.dau) console.log(`  ${l.trim()}`);
+    dat(d.ma === 0 && !d.nhuong, `lô ${i + 1}: lượt đẩy riêng xong${d.nhuong ? `, mà nhường: ${d.nhuong}` : ""}`);
   }
   await so("sau ba lô");
+  const l = await lechCloud();
+  dat(daGui > 0 && l.khac === lechDau, `cloud thử sau ba lượt đẩy: ${daGui} tin đi qua, ${l.may} tin ở máy thu, ${l.khac} khác (trước ba lô ${lechDau})`);
+  dat(giua(ca) <= TRAN_CA_LUOT, `cả lượt gồm đẩy và soát sau ghi, trung vị ba lượt: ${giua(ca).toFixed(1)} s, trần ${TRAN_CA_LUOT}`);
   dat(giua(moi) <= TRAN_SAN_SANG, `sẵn sàng, trung vị ba lượt: ${giua(moi).toFixed(1)} s, trần ${TRAN_SAN_SANG} · mã trước vòng ${giua(cu).toFixed(1)} s`);
 }
 console.log(doDo ? `ĐỎ: ${doDo} phép` : "ĐẠT: mọi phép");

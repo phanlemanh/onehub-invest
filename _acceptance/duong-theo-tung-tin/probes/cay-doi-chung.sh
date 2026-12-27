@@ -12,6 +12,7 @@ SHA=""
 for M in $(git rev-list --first-parent --merges -n 60 HEAD); do
   X=$(git rev-parse -q --verify "$M^2") || continue
   co "$X" pipeline/lan-nhanh-s03.mjs && continue
+  [ "$NHAP" = --nhap ] || git merge-base --is-ancestor "$X" origin/main || continue # nhánh khác trộn trước không phải main
   SHA=$X; break
 done
 [ -n "$SHA" ] || { echo "cay-doi-chung: không thấy commit main nào trước mã của hàng này" >&2; exit 3; }
