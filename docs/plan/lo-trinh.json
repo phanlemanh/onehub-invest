@@ -11104,6 +11104,53 @@
       "ghi_chu": "Làn ZCode sửa bộ xoay vòng, tệp bọc và lệnh đăng nhập; làn Claude thêm điều kiện cảnh báo. Cùng sửa tệp bọc S02 với ZC36 nên đứng sau. Vòng phải đo trước: hạn thật của phiên (30 ngày mới là phỏng đoán từ một lần) và thế nào là «có dữ liệu» khi lượt chỉ thu được một phần."
     },
     {
+      "ma": "ZC39",
+      "slug": "s10-bao-xong-khi-thu-do",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC39"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "ZC37"
+      ],
+      "cau_giao": "S10 báo xong khi thử dở: bộ thu S10 chỉ báo thành công khi script trình duyệt in dòng báo xong",
+      "bat_khi": "Script trình duyệt dừng giữa chừng mà thoát 0 thì bộ thu thoát khác 0, giữ phần đã thu, lịch không nạp và sổ ghi «hỏng» ở bước thu; ca đỏ chạy bộ thu thật với trình duyệt giả; lượt S10 thật kế tiếp vẫn thoát 0",
+      "vi_sao": "Bộ thu đọc được dòng báo xong nhưng không xét. Thử 26/12: 1 trên 120 dự án rồi thoát 0 thì bản được nhận, số hỏng ghi 0. Chưa thấy xảy ra thật; lần đứt 14/12 trình duyệt thoát 1 nên không lọt. Giám sát cấp mã 26/12.",
+      "vung": [
+        "collector/src/collectors/s10-*.ts",
+        "collector/src/test/s10-*.ts"
+      ],
+      "ghi_chu": "Làn zk. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC40",
+      "slug": "s06-thu-so-hong-phai-bao",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC40"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "ZC37"
+      ],
+      "cau_giao": "S06 thu số hỏng phải báo: trang lỗi, trang rỗng, trang đổi nút hay nạp hỏng thì lượt không được ghi xong",
+      "bat_khi": "Trên máy thu: mọi tin của một lượt trả 404, 5xx, trang rỗng hay trang không còn nút thì lượt thoát khác 0 và sổ ghi «hỏng»; nhật ký ghi riêng từng loại; nạp số vào DB hỏng thì lượt thoát khác 0 và lượt sau nạp lại được số ấy; một lượt lành có vài tin không có nút vẫn thoát 0",
+      "vi_sao": "404, 500, 503, trang rỗng và trang đổi nút đều thành «không có nút», không tính là lỗi: thử 26/12, 25 trên 25 tin như vậy mà lượt thoát 0. Nạp hỏng chỉ in một dòng rồi thoát 0, và tài khoản đã bị coi là có số nên không thu lại. Giám sát cấp mã 26/12.",
+      "vung": [
+        "pipeline/thu-so-s06.mjs",
+        "pipeline/scripts/thu-so-s06*",
+        "scripts/thu-so-s06-run.sh"
+      ],
+      "ghi_chu": "Làn ZV. Không đổi trần tin, ngưỡng captcha, nhịp nghỉ hay dấu dừng ngày. Không chạm tệp tới khi xong ba lượt đo S06 ngày 27, 28, 29/12."
+    },
+    {
       "ma": "BT31",
       "slug": "lich-do-va-sao-luu-vao-so",
       "dot": "nen-ba-tang-1512",
