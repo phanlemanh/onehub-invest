@@ -432,10 +432,11 @@ export function cloudExec(db, { log, hook } = {}) {
 
 const dongNguoi = Object.fromEntries(sync.BANG_NGUOI.map((t) => [t, 0]));
 let soLuotXong = 0;
+let nghe = null; // { gui, nhatKy }: ca nào cần soát câu gửi và nhật ký của lượt mặc định thì đặt
 async function runSync(localDb, cloudDb, opts = {}) {
   const local = await client(localDb, { types: opts.rawTypes ? undefined : sync.localTypes });
   try {
-    const kq = await (opts.mod ?? sync).syncOnce({ local, exec: opts.exec ?? cloudExec(cloudDb), log: opts.log ?? (() => {}), batNguoi: true, ...opts.sync });
+    const kq = await (opts.mod ?? sync).syncOnce({ local, exec: opts.exec ?? cloudExec(cloudDb, { log: nghe?.gui }), log: opts.log ?? ((m) => nghe?.nhatKy.push(m)), batNguoi: true, ...opts.sync });
     soLuotXong++;
     for (const t of sync.BANG_NGUOI) dongNguoi[t] = Math.max(dongNguoi[t], kq.counts[t] ?? 0);
     return kq;
@@ -934,7 +935,9 @@ async function caseKeep() {
   await lc.end();
   const daGui = [];
   const nhatKy = [];
-  const r = await expectFail(runSync(L, C, { exec: cloudExec(C, { log: daGui }), log: (m) => nhatKy.push(m) }), "shrink");
+  nghe = { gui: daGui, nhatKy };
+  const r = await expectFail(runSync(L, C), "shrink");
+  nghe = null;
   if (r.ok && sameMap(before, await md5Map(C))) pass(`chặn tụt: dừng trước tráo, md5 cloud + saved_markets không đổi — ${r.msg.slice(0, 90)}`);
   else fail(`chặn tụt: ${r.msg}`);
   // HT85: chặn trước khi gửi, gọi đúng một bảng. DB mô phỏng không có sổ băm nên đây là vế tổng số dòng; vế đếm khoá theo sổ do test của HT85 đo.
