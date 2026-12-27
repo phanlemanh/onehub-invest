@@ -2,7 +2,8 @@
 // pha.mjs — PB7 AC-6 (eval E6): chiều đỏ của bộ lọc nguồn ẩn trên bản chép data-api, chạy cùng lệnh của executor dapi_an.
 //  goc          : bản chép không đổi → rc 0, fail 0.
 //  bo-loc       : bỏ câu lọc nguồn của tập bán, thuê dài hạn → ca PB7-AC-3, AC-4, AC-5 đỏ; ĐÚNG tập thông điệp ghim
-//                 «PB7 nguồn ẩn lọt ra API: <S0x> ở <ô>» viết trước dưới đây (mỗi ô, mỗi nguồn); mọi ca PB2, DRL xanh.
+//                 «PB7 nguồn ẩn lọt ra API: <S0x> ở <ô>» viết trước dưới đây (mỗi ô, mỗi nguồn); ca PB2-AC-1 đỏ, và chỉ vì câu
+//                 «PB2 listings: tin của nguồn chưa khai vẫn ra API» (BT11 thêm vào ca ấy); mọi ca PB2, DRL khác xanh.
 //  theo-so      : tệp sinh của bản chép rút quyền API của S06 ở `listings` → tin S06 đối chứng vắng ở MỌI ô có đối chứng, còn tin S01
 //                 vẫn có. API đóng hẳn thì S06 cũng vắng đủ, nên thiếu vế S01 là phép đo không phân biệt được (HT106).
 //  theo-so-ngan : như trên với S01 → tin S01 vắng ở đủ 10 ô có đối chứng thuê ngắn hạn, tin S06 vẫn có.
@@ -32,6 +33,9 @@ for (const [o, ns] of [["hang·khong-kind", ["S02", "S08"]], ["hang·sale", ["S0
 }
 const PB7 = ["PB7-AC-3", "PB7-AC-4", "PB7-AC-5"];
 const KHAC = ["PB2-AC-1", "PB2-AC-2", "PB2-AC-3", "PB2-AC-4", "PB2-AC-5", "PB2-AC-11", "PB2-AC-10c", "DRL-AC-1", "DRL-AC-2", "DRL-AC-3", "DRL-AC-4", "DRL-AC-5"];
+// BT11 thêm vào PB2-AC-1 câu canh nguồn ngoài sổ quyền: gỡ câu lọc thì ca này phải đỏ, đúng một câu ấy.
+const CA_CHUA_KHAI = "PB2-AC-1", CAU_CHUA_KHAI = "PB2 listings: tin của nguồn chưa khai vẫn ra API";
+const cauPb2 = (ra) => [...new Set(ra.split("\n").filter((l) => !/^\s*[✔✖] /.test(l)).flatMap((l) => [...l.matchAll(/AssertionError[^:]*: (PB2 .*?) *$/g)].map((m) => m[1])))];
 const xanh = (ra, c) => new RegExp(`^\\s*✔ ${c} `, "m").test(ra);
 const doCa = (ra, c) => new RegExp(`^\\s*✖ ${c} `, "m").test(ra);
 /** Thông điệp PB7 trên các dòng KHÔNG phải tiêu đề ca. */
@@ -44,7 +48,8 @@ export function cham(o, ra, rc) {
   if (o === "bo-loc") {
     const thieu = [...LOT].filter((m) => !td.has(m));
     const thua = [...td].filter((m) => m.startsWith("PB7 nguồn ẩn lọt") && !LOT.has(m));
-    return { dung: rc !== 0 && PB7.every((c) => doCa(ra, c)) && KHAC.every((c) => xanh(ra, c)) && !thieu.length && !thua.length, thieu, thua };
+    return { dung: rc !== 0 && PB7.every((c) => doCa(ra, c)) && KHAC.every((c) => c === CA_CHUA_KHAI || xanh(ra, c))
+      && doCa(ra, CA_CHUA_KHAI) && cauPb2(ra).join() === CAU_CHUA_KHAI && !thieu.length && !thua.length, thieu, thua };
   }
   // Rút quyền một nguồn: tin nguồn ấy vắng ở đủ chỗ đối chứng, và chỉ nguồn ấy.
   const [ma, cho] = o === "theo-so" ? ["S06", DC] : ["S01", DC_NGAN];
@@ -56,6 +61,12 @@ export function cham(o, ra, rc) {
 {
   const gia = PB7.map((c) => `✖ ${c} PB7 nguồn ẩn lọt ra API: S02 ở sale·area (1ms)`).join("\n") + "\n" + KHAC.map((c) => `✔ ${c} x (1ms)`).join("\n");
   if (cham("bo-loc", gia, 1).dung) { console.log("pha: ô tự đỏ không đỏ — thông điệp ở tiêu đề ca được tính"); process.exit(1); }
+}
+// Ô tự đỏ: nhật ký đúng của ô bo-loc thì đạt; PB2-AC-1 còn xanh, hay đỏ vì câu khác, thì sai.
+{
+  const gia = (dauPb2, cau) => [...PB7.map((c) => `✖ ${c} x (1ms)`), ...KHAC.map((c) => `${c === CA_CHUA_KHAI ? dauPb2 : "✔"} ${c} x (1ms)`), ...LOT, ...cau.map((x) => `  AssertionError [ERR_ASSERTION]: ${x}`)].join("\n");
+  if (!cham("bo-loc", gia("✖", [CAU_CHUA_KHAI]), 1).dung) { console.log("pha: ô tự đỏ sai — nhật ký bo-loc đúng bị chấm là sai"); process.exit(1); }
+  if ([gia("✔", []), gia("✖", ["PB2 listings sale thiếu tin cấy"]), gia("✖", [CAU_CHUA_KHAI, "PB2 listings sale thiếu tin cấy"])].some((g) => cham("bo-loc", g, 1).dung)) { console.log("pha: ô tự đỏ không đỏ — PB2-AC-1 không đỏ đúng câu vẫn được tính"); process.exit(1); }
 }
 // Ô tự đỏ: API đóng hẳn → cả S06 lẫn S01 vắng ở mọi chỗ đối chứng; ô theo-so và theo-so-ngan phải sai.
 {
