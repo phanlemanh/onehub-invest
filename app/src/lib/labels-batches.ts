@@ -53,6 +53,8 @@ function loiDauLo(v: LoVao): string[] {
 async function kiemThe(c: Q, lat: string, t: LoVao["items"][number]): Promise<The | string> {
   const sai = (loi: Partial<Record<string, string>>) => `Thẻ ${t.item_id}: ${Object.entries(loi).map(([f, m]) => `${f} — ${m}`).join("; ")}`
   if ((await latCuaBai(t.item_id, c)) !== lat) return `Thẻ ${t.item_id}: không thuộc lát ${lat}`
+  const { rows: [an] } = await c.query(`SELECT ghep ->> 'trung_voi' AS trung_voi FROM eval_label_items WHERE item_id = $1`, [t.item_id])
+  if (an.trung_voi) return `Thẻ ${t.item_id}: trùng tin với thẻ khác, đang ẩn khỏi màn`
   const bai = await baiDeGhi(t.item_id, c)
   const oLat = oCuaLat(lat)
   const nhan: readonly string[] = oLat ?? (bai?.stratum ? LABEL_FIELDS_NHOM : LABEL_FIELDS)
@@ -89,7 +91,7 @@ async function giaoDich<T extends { ok: boolean }>(c: Q, viec: () => Promise<T>)
     throw e
   }
 }
-const khoaThe = (c: Q, itemId: number) => c.query(`SELECT double_label FROM eval_label_items WHERE item_id = $1 FOR UPDATE`, [itemId])
+const khoaThe = (c: Q, itemId: number) => c.query(`SELECT double_label, ghep ->> 'trung_voi' AS trung_voi FROM eval_label_items WHERE item_id = $1 FOR UPDATE`, [itemId])
 
 /** Nộp một lô vào lớp chờ. Một chỗ sai thì cả lô bị từ chối, không ghi dòng nào. Nộp lại y hệt thì không thêm dòng, trả trạng thái hiện tại của lô. */
 export async function nopLo(c: Q, vao: LoVao): Promise<KetQuaNop> {
@@ -140,7 +142,8 @@ const voiLo = (c: Q, batchId: string, can: TrangThaiLo, viec: (lo: DongLo) => Pr
   })
 
 /**
- * Chấp thuận: mọi ô của lô thành nhãn mang tên người chấp thuận. Thẻ đã đủ người gắn, hay chính người này đã gắn, thì giữ nhãn đang có và nêu mã ở `skipped`.
+ * Chấp thuận: mọi ô của lô thành nhãn mang tên người chấp thuận. Thẻ đã đủ người gắn, hay chính người này đã gắn, thì giữ nhãn đang có; thẻ vừa bị ẩn vì trùng tin thì không
+ * nhận nhãn. Cả hai nêu mã ở `skipped`.
  */
 export const chapThuanLo = (c: Q, userId: string, batchId: string) =>
   voiLo(c, batchId, "pending", async (lo) => {
@@ -150,7 +153,7 @@ export const chapThuanLo = (c: Q, userId: string, batchId: string) =>
       const { rows: [tin] } = await khoaThe(c, id)
       const { rows: [da] } = await c.query(
         `SELECT count(DISTINCT labeler_id)::int AS so, coalesce(bool_or(labeler_id = $2), false) AS cua_toi FROM eval_labels WHERE item_id = $1`, [id, userId])
-      if (da.cua_toi || da.so >= (tin.double_label ? 2 : 1)) {
+      if (tin.trung_voi || da.cua_toi || da.so >= (tin.double_label ? 2 : 1)) {
         skipped.push(id)
         continue
       }

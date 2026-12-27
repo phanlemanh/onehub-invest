@@ -4,7 +4,7 @@ import { CircleAlertIcon, RotateCwIcon } from "lucide-react"
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@/components/reui/alert"
 import { Button } from "@/components/ui/button"
-import { DA_GAN_CUA_TOI, type LoiLuot, type RawLabels } from "@/lib/labels-normalize"
+import { DA_GAN_CUA_TOI, NHAP_DA_DOI, type LoiLuot, type RawLabels } from "@/lib/labels-normalize"
 
 /**
  * Một lượt lưu nhãn của biểu mẫu /ops/labels (hàng nhan-gia-va-luu-loi-mang): năm kết cục tách khỏi component để đo
@@ -46,8 +46,8 @@ export async function guiNhan(
 /** Rời trang bằng tải lại đầy đủ, để server xếp tin kế. Tách ra để test quan sát được đích đến. */
 export const diTrang = (href: string) => window.location.assign(href)
 
-/** Toast khi tin vừa có người gắn: màn tự sang tin kế. */
-export const cauTinKe = (error: string) => `${error} — chuyển tin kế`
+/** Toast khi lượt lưu bị từ chối: tin vừa có người gắn thì màn sang tin kế, nháp vừa đổi thì màn mở lại đúng tin ấy. */
+export const cauTinKe = (error: string) => `${error} — ${error === NHAP_DA_DOI ? "đã mở lại tin, xem nháp mới rồi lưu" : "chuyển tin kế"}`
 
 /** Lỗi mạng khi Lưu: tại chỗ, có «Lưu lại» (luật ReUI: lỗi vùng dữ liệu kèm Thử lại). */
 export function LuuLoiAlert({ onRetry, dangLuu, chuNut = "Lưu lại" }: { onRetry: () => void; dangLuu: boolean; chuNut?: string }) {

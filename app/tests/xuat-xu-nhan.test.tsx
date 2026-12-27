@@ -15,7 +15,7 @@ import pg from "pg"
 import type { ReactNode } from "react"
 
 import { manHienNhap, tachKhoaNhap } from "../src/lib/labels-cuon-chieu"
-import { LABEL_FIELDS, LABEL_FIELDS_NHOM, luotRutGon, type RawLabels } from "../src/lib/labels-normalize"
+import { LABEL_FIELDS, LABEL_FIELDS_NHOM, luotRutGon, NHAP_DA_DOI, type RawLabels } from "../src/lib/labels-normalize"
 import type { TinGan } from "../src/lib/labels-queries"
 import { taoNguoi } from "./helpers/phien-thu"
 
@@ -88,6 +88,8 @@ async function the(lat: string, them: { stratum?: string | null; draft?: unknown
     [lat, ref, them.double_label ?? false, them.stratum === undefined ? "g1" : them.stratum, them.draft ? JSON.stringify(them.draft) : null])
   return Number(rows[0].item_id)
 }
+/** Đánh dấu thẻ trùng tin với thẻ khác, như bước ghép của pipeline: màn không hiện thẻ ấy nữa. */
+const anVi = async (id: number) => (await db()).c.query(`UPDATE eval_label_items SET ghep = '{"trung_voi": "nb2-the-khac"}' WHERE item_id = $1`, [id])
 /** Nháp của một cách đọc, khuôn `eval_label_items.draft`. */
 const nhap = (khoa: string, o: Record<string, string | null>) => ({ hien: khoa, o_nguoi: [], cach_doc: { [khoa]: { trang_thai: "co", o } } })
 
@@ -114,6 +116,11 @@ const dongCua = async (itemId: number) => (await (await db()).c.query("SELECT * 
 const kem = (t: TinGan | null) => (t?.nhap ? { key: t.nhap.cachDoc, cells: t.nhap.o } : null)
 
 // ---- AC-1 ----
+test("NB2-AC-1 câu báo khi lượt lưu bị từ chối nói đúng việc màn làm", async () => {
+  const { cauTinKe } = await import("../src/components/ops/labels/luu-nhan")
+  assert.deepEqual([cauTinKe(NHAP_DA_DOI), cauTinKe("Tin này vừa có người gắn")], ["Nháp của tin này vừa đổi — đã mở lại tin, xem nháp mới rồi lưu", "Tin này vừa có người gắn — chuyển tin kế"])
+})
+
 const KHOA_GOP = "doc-gop:gateway:nha-thu/mau-9.5:dg3-v7"
 
 test("NB2-AC-1 tách khoá nháp, và màn nào có hiện nháp", () => {
@@ -163,7 +170,6 @@ test("NB2-AC-1 lưu qua route: năm thẻ ra đúng người lưu, nấc, nguồ
 test("NB2-AC-1 nháp đổi khi thẻ đang mở thì 409, không ghi dòng nào; lưu không kèm nháp thì theo nháp trong DB", async () => {
   const { c, u1 } = await db()
   const r = await routeThat()
-  const { NHAP_DA_DOI } = await import("../src/lib/labels-queries")
   const lat = "nb2-doi", O = { building: "qa1", stack: "05" }
   const id = await the(lat, { draft: nhap(KHOA_GOP, O) })
   const cu = kem(await tinCua(r, u1, lat))
@@ -421,7 +427,7 @@ async function dungChoDoc() {
   const DOC: Record<string, { doc: () => Promise<any>; coGi: (x: any) => boolean }> = {
     "app/src/lib/labels-queries.ts": { doc: async () => ({ tin: await lq.tinKe(u1.id, NHOM, c), tienDo: await lq.tienDo(u1.id, NHOM, c), nhom: await lq.nhomCuaLat(u1.id, NHOM, c), khop: await lq.dongThuan(NHOM, c) }), coGi: (x) => x.tin && x.tienDo.tong >= 8 && x.nhom.length === 1 && x.khop.length > 0 },
     "app/src/lib/labels-luot-hai.ts": { doc: async () => ({ cu: await hai.doiChieu(u2.id, nguoi, c), lo: await hai.doiChieu(u1.id, nhom[1], c), bang: await hai.bangTruongHop(NHOM, c) }), coGi: (x) => x.cu && x.bang[0].daGan >= 1 },
-    "pipeline/label-dong-bang.mjs": { doc: () => dongBang.dongBangLat(c, { lat: NHOM, ra: raDongBang }), coGi: (x) => x.sha256?.length === 64 },
+    "pipeline/label-dong-bang.mjs": { doc: async () => ({ ...(await dongBang.dongBangLat(c, { lat: NHOM, ra: raDongBang })), da_co: null }), coGi: (x) => x.sha256?.length === 64 },
     "pipeline/lib/eval-classify.mjs": { doc: () => classify.docNhanNguoi(c, { lat: NHOM, split: "test" }), coGi: (x) => inspect(x, { depth: null }).includes("qa1") },
     "pipeline/lib/label-cases.mjs": { doc: () => cases.xuatTruongHop(c, NHOM), coGi: (x) => x.nhom[0].gia_tri_ngu_canh.length >= 1 },
     "pipeline/label-agreement.mjs": { doc: () => agr.docDongThuan(c, NHOM), coGi: (x) => u2.id in x.phut_cong },
@@ -527,11 +533,13 @@ test("NB2-AC-2 mười một ca bị từ chối trọn, danh sách ô đã ký 
   assert.deepEqual(await ba(), goc)
 
   // Các lối sai còn lại của tệp nộp, gọi thẳng hàm.
+  const anTrung = await the(lat)
+  await anVi(anTrung)
   const { nopLo } = await batches(), { c } = await db()
   for (const [ten, v, mau] of [
     ["lặp thẻ", lo("nb2-sai", lat, [theDien(lat, x), theDien(lat, x)]), /có hai lần/], ["mã thẻ lẻ", lo("nb2-sai", lat, [theDien(lat, 1.5)]), /không hợp lệ/], ["lô rỗng", lo("nb2-sai", lat, []), /không có thẻ/],
     ["thẻ lát khác", lo("nb2-sai", lat, [theDien(lat, tk)]), /không thuộc lát/], ["ô lạ", lo("nb2-sai", lat, [{ ...theDien(lat, x), values: { ...theDien(lat, x).values, la: { value: "1" } } as RawLabels }]), /không nhận ô la/],
-    ["mã lô có dấu cách", lo("Lô 1", lat, [theDien(lat, x)]), /batch_id/],
+    ["thẻ ẩn vì trùng tin", lo("nb2-sai", lat, [theDien(lat, anTrung)]), /trùng tin với thẻ khác/], ["mã lô có dấu cách", lo("Lô 1", lat, [theDien(lat, x)]), /batch_id/],
   ] as [string, Lo, RegExp][]) {
     const k = await nopLo(c, v)
     assert.ok(!k.ok && mau.test(k.errors.join("\n")), `${ten}: ${JSON.stringify(k)}`)
@@ -572,17 +580,19 @@ const LAT_DUYET = "nb2-duyet"
 test("NB2-AC-3 chấp thuận qua route: lô thành nhãn đúng xuất xứ, thẻ đã có người giữ nguyên", async () => {
   const { u1, u2 } = await db()
   const lat = LAT_DUYET, r = await routeThat(), rl = await routeLo()
-  const [t1, t2, t3, daNguoi, hai] = [await the(lat), await the(lat), await the(lat), await the(lat), await the(lat, { double_label: true })]
-  await nop(lo("nb2-duyet-1", lat, [t1, t2, t3, daNguoi, hai].map((id) => theDien(lat, id))))
+  const [t1, t2, t3, daNguoi, hai, trung] = [await the(lat), await the(lat), await the(lat), await the(lat), await the(lat, { double_label: true }), await the(lat)]
+  await nop(lo("nb2-duyet-1", lat, [t1, t2, t3, daNguoi, hai, trung].map((id) => theDien(lat, id))))
   assert.equal((await luu(r, u2, { lat, item_id: daNguoi, values: giaTri(lat, true) })).ma, 200)
   assert.equal((await luu(r, u1, { lat, item_id: hai, values: giaTri(lat, true) })).ma, 200)
+  await anVi(trung)
   const { dongThuan } = await import("../src/lib/labels-queries")
   const giu = [await dongCua(daNguoi), await dongCua(hai)], khop = await dongThuan(lat, (await db()).c)
   await kiemQuyenLo(rl, "nb2-duyet-1", "approve", () => anhLat(lat))
   assert.deepEqual([(await quyet(rl, "nb2-khong-co", "approve", { cookie: u1.cookie })).ma, (await quyet(rl, "nb2-duyet-1", "toString", { cookie: u1.cookie })).ma], [404, 400])
 
   const kq = await quyet(rl, "nb2-duyet-1", "approve", { cookie: u1.cookie })
-  assert.deepEqual([kq.ma, kq.labeled, kq.skipped], [200, [t1, t2, t3], [daNguoi, hai]])
+  assert.deepEqual([kq.ma, kq.labeled, kq.skipped], [200, [t1, t2, t3], [daNguoi, hai, trung]])
+  assert.equal((await dongCua(trung)).length, 0, "thẻ vừa bị ẩn vì trùng tin không nhận nhãn")
   assert.deepEqual([await dongCua(daNguoi), await dongCua(hai)], giu, "nhãn người gắn trong lúc lô chờ phải còn nguyên")
   assert.deepEqual(await dongThuan(lat, (await db()).c), khop, "số khớp hai người không được đổi")
   const anh = await anhLat(lat)

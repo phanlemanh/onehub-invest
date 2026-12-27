@@ -49,13 +49,14 @@ after(async () => {
 });
 
 let soBan = 0;
-/** Bản sao pipeline/ sửa đúng một chỗ của một tệp. Trả hàm nạp mô-đun của bản sao. */
+/** Bản sao pipeline/ sửa đúng một chỗ của một tệp; db/ trỏ về cây thật vì vài mô-đun đọc migration lúc nạp. Trả hàm nạp mô-đun của bản sao. */
 function banSao(tep, tu, thanh) {
   const goc = join(TAM, `ban${++soBan}/pipeline`);
   mkdirSync(goc, { recursive: true });
   const boQua = new Set(["node_modules", "scripts", "tests"]);
   for (const f of readdirSync(join(GOC, "pipeline"))) if (!boQua.has(f)) cpSync(join(GOC, "pipeline", f), join(goc, f), { recursive: true });
   symlinkSync(realpathSync(join(GOC, "pipeline/node_modules")), join(goc, "node_modules"));
+  symlinkSync(join(GOC, "db"), join(goc, "../db"));
   const chu = readFileSync(join(goc, tep), "utf8");
   assert.equal(chu.split(tu).length, 2, `bản sao ${tep}: chuỗi thay phải có đúng một chỗ`);
   writeFileSync(join(goc, tep), chu.replace(tu, () => thanh));
@@ -68,7 +69,7 @@ function goc() {
   const sha = readFileSync(join(GOC, "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt"), "utf8").trim();
   const thuMuc = join(TAM, "goc");
   mkdirSync(thuMuc);
-  execFileSync("tar", ["-x", "-C", thuMuc], { input: execFileSync("git", ["-C", GOC, "archive", sha, "pipeline"], { maxBuffer: 1 << 30 }) });
+  execFileSync("tar", ["-x", "-C", thuMuc], { input: execFileSync("git", ["-C", GOC, "archive", sha, "pipeline", "db/migrations"], { maxBuffer: 1 << 30 }) });
   symlinkSync(realpathSync(join(GOC, "pipeline/node_modules")), join(thuMuc, "pipeline/node_modules"));
   assert.ok(!readFileSync(join(thuMuc, "pipeline/label-dong-bang.mjs"), "utf8").includes("provenance"), "commit gốc phải là mã trước NB2");
   cayGoc = { goc: join(thuMuc, "pipeline"), nap: (t) => import(pathToFileURL(join(thuMuc, "pipeline", t)).href) };
@@ -189,6 +190,7 @@ const MONG7 = {
   human_after_draft: { kind: [1, 1], bedrooms: [1, 0] }, human_blind: { kind: [2, 1], bedrooms: [2, 2] } };
 
 async function dung7(c) {
+  await c.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('nb2__thu', 'vn', 'nb2-thu', '{}')");
   for (const [i, [xx, kind, bedrooms]] of THE7.entries()) {
     const ref = `t7-${i}`;
     await c.query("INSERT INTO stg_zalo_posts (post_id, snapshot_id, group_name, text, posted_at) VALUES ($1, 'nb2__thu', 'nhóm thử', $2, $3)", [ref, CHU, `${NGAY}T03:00:00Z`]);
@@ -334,13 +336,13 @@ test("NB2-AC-9 áp hai lần, lùi trả đúng lược đồ và nhãn cũ, lù
   await c.connect();
   moi.push({ ten, c });
   for (const ref of ["r1", "r2"]) for (const field of ["building", "kind"]) await nhan(c, { item_id: ref === "r1" ? await idCua(c, ref) : await idCua(c, ref), labeler_id: "u1", field, value: "x" });
-  const ld0 = await luocDo(c), nhan0 = await anhChup(c);
+  const ld0 = await luocDo(c), nhan0 = await anhChup(c), cu0 = await anhChup(c, COT_CU);
   assert.ok(!ld0.includes("saved_by"), "đối chứng: DB trước 188 chưa có cột xuất xứ");
   apTep(ten, M188);
   const ld1 = await luocDo(c);
   apTep(ten, M188);
   assert.equal(await luocDo(c), ld1, "áp lần hai đổi lược đồ");
-  assert.equal(await anhChup(c, COT_CU), nhan0);
+  assert.equal(await anhChup(c, COT_CU), cu0, "áp 188 làm đổi cột cũ");
 
   const id = await idCua(c, "r1");
   await c.query("INSERT INTO eval_label_batches (batch_id, lat, model, prompt_version, autonomy_level, content_sha256) VALUES ('lo-1', 'nb2', 'm', 'v1', 2, 'x')");

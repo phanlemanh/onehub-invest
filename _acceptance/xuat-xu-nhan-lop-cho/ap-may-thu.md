@@ -37,7 +37,8 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 ```
 <!-- AP>>> -->
 
-Lệnh dừng giữa chừng thì không dòng nào đổi: DỪNG và báo dòng nó in.
+Dừng ở migration thì DB không đổi gì. Dừng ở bước ghi nhãn cũ thì cột và bảng mới đã có, không dòng nhãn nào đổi, app vẫn chạy: báo dòng nó in, để giám sát quyết
+chạy lại bước ghi hay lùi theo mục 4.
 
 ## 3. Số chạy thử
 

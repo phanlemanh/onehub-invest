@@ -5,7 +5,7 @@ import { pool } from "./db"
 import { docGhep, type GhepHien } from "./labels-anh"
 import { docThe } from "./labels-cum"
 import { manHienNhap, nhapTuDraft, tachKhoaNhap, type NhapMay } from "./labels-cuon-chieu"
-import { BASIS_KHONG_DOI, DA_GAN_CUA_TOI, hienNhap, msgHangSaiLat, oCuaLat, type LabelRow } from "./labels-normalize"
+import { BASIS_KHONG_DOI, DA_GAN_CUA_TOI, hienNhap, msgHangSaiLat, NHAP_DA_DOI, oCuaLat, type LabelRow } from "./labels-normalize"
 import { maskSourceNames } from "./mask-source-names"
 
 /**
@@ -151,8 +151,6 @@ export async function latCuaBai(itemId: number, q: Q = pool): Promise<string | n
 
 /** 409: người này đã có nhãn ở thẻ, từ một lô họ chấp thuận. Khác câu «đã gắn tin này» để màn báo ra, không coi phần vừa sửa là đã lưu. */
 export const DA_CO_NHAN_TU_LO = "Tin này vừa có nhãn từ một lô anh đã chấp thuận"
-/** 409: nháp trong DB khác nháp người gắn đang thấy. Màn sang tin kế, tức chính thẻ này với nháp mới. */
-export const NHAP_DA_DOI = "Nháp của tin này vừa đổi"
 const giongNhap = (a: NhapMay | null, b: NhapMay | null) => {
   if (!a || !b) return a === b
   const [x, y] = [Object.entries(a.o), Object.entries(b.o)]
