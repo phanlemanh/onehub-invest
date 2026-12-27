@@ -498,9 +498,10 @@ export async function ghiChoNap(ds) {
     await rm(TEP_CHO_NAP, { force: true });
     return;
   }
+  // MỞ LẠI điểm 4b: BỎ xoá tệp cũ — rename ĐÈ trực tiếp (xoá trước tạo khe hở
+  // không sổ: KILL đúng lúc ấy thì lượt sau đọc ra rỗng, mất dấu số chờ).
   const tmp = `${TEP_CHO_NAP}.tmp`;
   await writeFile(tmp, JSON.stringify(ds, null, 2));
-  await rm(TEP_CHO_NAP, { force: true }).catch(() => {});
   await (await import("node:fs/promises")).rename(tmp, TEP_CHO_NAP);
 }
 
@@ -560,25 +561,21 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
       const ra = res.headers()["retry-after"];
       return { status: `chan-${res.status()}${ra ? `-ra-${ra}s` : ""}` };
     }
-    // ZC40 (s06-thu-so-hong-phai-bao) — MỞ LẠI điểm 1: với MỌI mã 404/410/5xx đọc
-    // thân trang rồi xét ĐÚNG THỨ TỰ: captcha (rào chặn nguồn không nới — bản cũ
-    // 503 kèm captcha dừng ở ngưỡng), rồi tin rời danh sách (het-han, không cộng
-    // hỏng — kể cả khi trả 404 hay 500), rồi mới gắn loại theo mã: 404/410 là
-    // «trang mất», 5xx là «lỗi máy chủ» (trước đây mọi loại rơi chung «khong-nut»
-    // và lượt thoát 0 — thử 26/12: 25/25 lỗi mà sổ ghi xong).
+    // ZC40 (s06-thu-so-hong-phai-bao) — MỞ LẠI lần 2 điểm 1: KHÔNG đọc thân ngay
+    // sau tải — giữ NGUYÊN đường chờ của bản cũ (1,2 giây → pathOk → chờ nút tối đa
+    // 10 giây) cho MỌI mã (chữ captcha hay «đã bán» có thể hiện MUỘN; đọc sớm là
+    // nới rào captcha). Chỉ ĐỔI NHÃN ở hai chỗ kết, sau khi đã xét captcha rồi rời
+    // danh sách: mã 404/410 gắn «trang mất», 5xx gắn «lỗi máy chủ» (trước đây mọi
+    // loại rơi chung «khong-nut» và lượt thoát 0 — thử 26/12: 25/25 lỗi mà sổ ghi xong).
     const maHttp = res?.status() ?? 0;
-    if (maHttp === 404 || maHttp === 410 || maHttp >= 500) {
-      const body = (await page.content()).toLowerCase();
-      if (body.includes("captcha")) return { status: "chan-captcha" };
-      if (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán")) return { status: "het-han" };
-      if (maHttp === 404 || maHttp === 410) return { status: `trang-mat-${maHttp}` };
-      return { status: `loi-may-chu-${maHttp}` };
-    }
     await page.waitForTimeout(1200);
     const pathOk = page.url().includes(`/${viec.list_id}.htm`);
     if (!pathOk) {
       const body = (await page.content()).toLowerCase();
       if (body.includes("captcha")) return { status: "chan-captcha" };
+      if (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán")) return { status: "het-han" };
+      if (maHttp === 404 || maHttp === 410) return { status: `trang-mat-${maHttp}` };
+      if (maHttp >= 500) return { status: `loi-may-chu-${maHttp}` };
       return { status: "trang-khac" };
     }
     // nút hiện số (đã kiểm 02/11: KHÔNG đòi đăng nhập)
@@ -599,6 +596,8 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
         })
         .catch(() => false);
       if (rong) return { status: "trang-rong" };
+      if (maHttp === 404 || maHttp === 410) return { status: `trang-mat-${maHttp}` };
+      if (maHttp >= 500) return { status: `loi-may-chu-${maHttp}` };
       return { status: "khong-nut" };
     }
     await nut.scrollIntoViewIfNeeded();
@@ -665,12 +664,23 @@ export async function main(cong = CONG_THAT) {
       return false;
     }
   };
-  // ZC40 (AC-3): nạp bù MỌI bản còn chờ từ sổ, TRƯỚC khi đếm hàng việc và TRƯỚC khi
-  // mở bất kỳ trang tin nào — số nạp bù đưa tài khoản rời hàng việc, lượt lành kế
-  // tiếp không mở lại trang đã có số. DB vẫn hỏng → thoát khác 0 NGAY (mã 4, không
-  // phải 2 — không ghi dấu dừng ngày), không thu thêm khi kho không ghi được.
-  // Sổ hỏng khuôn → báo lỗi, thoát khác 0 (chỉ coi sổ rỗng khi tệp KHÔNG tồn tại —
-  // MỞ LẠI điểm 4a).
+  // 0311-3: --minutes 0 là lượt CHỈ ĐO — chạy không qua tệp bọc nên KHÔNG có khoá
+  // lượt: KHÔNG nạp bù, KHÔNG ghi sổ chờ (ZC40 MỞ LẠI điểm 3). Giữ nguyên khuôn
+  // log «việc cần thu …» của lượt đo (test 0512-10 đọc dòng này).
+  {
+    const viecDo = await docViec(client, state);
+    if (MINUTES <= 0) {
+      console.log(`việc cần thu: ${viecDo.length} (đã có state: ${Object.keys(state.da_thu).length})`);
+      console.log(`[đo] việc pha 1 còn lại: ${viecDo.length}`);
+      await client.end();
+      cong.thoat(0);
+    }
+  }
+  // ZC40 (AC-3, MỞ LẠI điểm 2+3): nạp bù MỌI bản còn chờ từ sổ — MỘT khối duy nhất,
+  // TRƯỚC khi đếm hàng việc (số nạp bù đưa tài khoản rời hàng việc — lượt lành kế
+  // không mở lại trang đã có số). Nạp bù HỎNG thì giữ bản trong sổ, ghi nhớ hỏng và
+  // THU TIẾP như thường — cuối lượt thoát 4; hàng việc rỗng mà DB vẫn hỏng cũng
+  // thoát 4 (0 trang mở). Riêng SỔ HỎNG KHUÔN thoát 4 NGAY (chờ người làm).
   {
     let choDau;
     try {
@@ -690,49 +700,14 @@ export async function main(cong = CONG_THAT) {
       }
       await ghiChoNap(choDau);
       if (hongDau) {
-        console.log("nạp bù hỏng — DB chưa ghi được; thoát 4, lượt sau nạp bù tiếp");
-        await client.end().catch(() => {});
-        cong.thoat(4);
+        napBuHong = true; // thu tiếp như thường — cuối lượt thoát 4 (MỞ LẠI điểm 2)
+        console.log("nạp bù hỏng — DB chưa ghi được; giữ bản trong sổ, thu tiếp, cuối lượt thoát 4");
       }
     }
   }
   let viec = await docViec(client, state);
   if (LIMIT > 0) viec = viec.slice(0, LIMIT);
   console.log(`việc cần thu: ${viec.length} (đã có state: ${Object.keys(state.da_thu).length})`);
-  if (MINUTES <= 0) {
-    // 0311-3: đo số việc pha 1 KHÔNG mở trình duyệt, KHÔNG gọi nguồn
-    console.log(`[đo] việc pha 1 còn lại: ${viec.length}`);
-    await client.end();
-    cong.thoat(0);
-  }
-  // DB vẫn hỏng → thoát khác 0 NGAY (mã 4, không phải 2 — không ghi dấu dừng ngày),
-  // không thu thêm khi kho không ghi được. Sổ hỏng khuôn → báo lỗi, thoát khác 0
-  // (chỉ coi sổ rỗng khi tệp KHÔNG tồn tại — MỞ LẠI điểm 4a).
-  {
-    let choDau;
-    try {
-      choDau = await docChoNap();
-    } catch (e) {
-      console.log(`sổ chờ nạp hỏng khuôn — chờ người làm xem: ${e.message}`);
-      await client.end().catch(() => {});
-      cong.thoat(4);
-    }
-    if (choDau.length > 0) {
-      console.log(`nạp bù ${choDau.length} bản còn chờ (không mở trang)`);
-      let hongDau = false;
-      for (const d of choDau.slice()) {
-        const ok = await napMotDir(d);
-        if (ok) choDau.splice(choDau.indexOf(d), 1);
-        else hongDau = true;
-      }
-      await ghiChoNap(choDau);
-      if (hongDau) {
-        console.log("nạp bù hỏng — DB chưa ghi được; thoát 4, lượt sau nạp bù tiếp");
-        await client.end().catch(() => {});
-        cong.thoat(4);
-      }
-    }
-  }
 
   // Chrome THẬT attach qua CDP (profile riêng tạm) — context launcher sạch bị
   // Cloudflare chặn 403 (đo 02/11); attach CDP như DevTools: trình duyệt thật,
@@ -1047,17 +1022,17 @@ export async function main(cong = CONG_THAT) {
     console.log(`[đối chiếu] state ${st} số · stg ${stg} số · lệch ${st - stg}${st !== stg ? " — CHẠY: node bu-seller-v5.mjs" : ""}`);
   } catch (e) { console.log('[đối chiếu] lỗi:', e.message); }
   // 0311-3 MỞ LẠI (1): 403/429 cũng thoát 2 · 0312-19 vòng 2: đọc CỜ DỪNG, không đọc bộ đếm
-  // ZC40 (AC-3): nạp cuối lượt hỏng → thoát 4 (≠0 ≠2 — không phải bị chặn, không dấu dừng ngày);
-  // bản thu nằm chờ trong sổ, lượt sau nạp bù trước khi mở trang.
-  if (napBuHong) {
-    console.log("nạp cuối lượt hỏng — thoát 4; số nằm chờ trong sổ, lượt sau nạp bù");
-    cong.thoat(4);
-  }
-  // ZC40 (AC-1/AC-2, MỞ LẠI điểm 7): lượt hỏng theo luật → 7 (≠0 ≠2, không trùng
-  // mã «nghi treo» 3 của tệp bọc, không dấu dừng ngày) — chỉ khi lượt không bị
-  // chặn/dừng (hỏng là lượt chạy hết phần việc).
-  if (luanHong && !dungLuong.dungCaptcha && !dungLuong.dungNgay && !dungLuong.dungTinHieu) {
-    cong.thoat(7);
+  // ZC40 (AC-3 + AC-1/AC-2, MỞ LẠI điểm 5): thứ tự mã thoát — BỊ CHẶN 2 và TÍN HIỆU
+  // 130 xét TRƯỚC (hàm maThoatLuot), rồi NẠP HỎNG 4, rồi LƯỢT HỎNG 7 (không đè lên
+  // mã chặn/tín hiệu như bản trước). Đường 2/130 đi qua lời gọi cuối như bản cũ.
+  if (maThoatLuot(dungLuong) === 0) {
+    if (napBuHong) {
+      console.log("nạp cuối lượt hỏng — thoát 4; số nằm chờ trong sổ, lượt sau nạp bù");
+      cong.thoat(4);
+    }
+    if (luanHong) {
+      cong.thoat(7);
+    }
   }
   _veDichXong(); // 0312-19 vòng 4: phần kết đã chạy xong — handler tín hiệu không tự nạp
   cong.thoat(maThoatLuot(dungLuong));

@@ -80,7 +80,7 @@ class TabGia {
   async waitForSelector() { return this.boCanh?.coNut ? { scrollIntoViewIfNeeded: async () => {}, click: async () => {} } : null; }
   async evaluate(fn) {
     const chu = String(fn);
-    if (chu.includes("children") || chu.includes("innerText")) return Boolean(this.boCanh?.rong);
+    if (chu.includes("children")) return Boolean(this.boCanh?.rong);
     return { tel: [], nutGoi: this.boCanh?.coNut ? [sdt(this.boCanh.list_id)] : [], body: [] };
   }
   async close() {}
@@ -153,7 +153,7 @@ test("ZC40 AC-3 E3 · lượt một: 5 số thu được, nạp hỏng → thoá
   assert.equal(r.soTrangMo, 5, "đúng 5 trang mở");
   assert.equal(await soTrongDb(), 0, "0 số vào DB khi nạp hỏng");
   const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
-  const cho = JSON.parse((await import("node:fs/promises")).readFileSync(tepCho, "utf8"));
+  const cho = JSON.parse((await import("node:fs")).readFileSync(tepCho, "utf8"));
   assert.equal(cho.length, 1, "một bản thu nằm chờ trong sổ");
   await moKhoaNap();
 });
@@ -188,10 +188,18 @@ test("ZC40 AC-3 E3 · ca dồn: 5 rồi 3 cùng nạp hỏng → lượt ba DB v
   const r2 = await chayLuot([16, 17, 18].map(tinCoNut));
   assert.ok(r2.thoatMa[0] !== 0 && r2.thoatMa[0] !== 2, `lượt hai dồn hỏng — ${JSON.stringify(r2.thoatMa)}`);
   const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
-  assert.equal(JSON.parse((await import("node:fs/promises")).readFileSync(tepCho, "utf8")).length, 2, "hai bản chờ trong sổ");
-  // lượt ba: DB VẪN hỏng — nạp bù hỏng ngay đầu lượt → thoát khác 0 dù không tin mới nạp được
+  assert.equal(JSON.parse((await import("node:fs")).readFileSync(tepCho, "utf8")).length, 2, "hai bản chờ trong sổ");
+  // lượt ba: hàng việc RỖNG (8 tài khoản đã xử — state het-han) mà DB VẪN hỏng —
+  // nạp bù hỏng, không tin mới thu được → thoát 4 với 0 trang mở (E3)
+  const fsIt = await import("node:fs");
+  fsIt.mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
+  const daThu = {};
+  for (const n of [11, 12, 13, 14, 15, 16, 17, 18]) {
+    daThu[String(n)] = { phone: null, status: "het-han", at: new Date().toISOString() };
+  }
+  fsIt.writeFileSync(join(process.env.S06_STATE_DIR, "state.json"), JSON.stringify({ da_thu: daThu }));
   const r3 = await chayLuot([]);
-  assert.ok(r3.thoatMa[0] !== 0 && r3.thoatMa[0] !== 2, `lượt ba DB vẫn hỏng — ${JSON.stringify(r3.thoatMa)}`);
+  assert.deepEqual(r3.thoatMa, [4], `lượt ba hàng rỗng + DB hỏng → thoát 4 — nhận ${JSON.stringify(r3.thoatMa)}`);
   assert.equal(r3.soTrangMo, 0, "lượt ba không mở trang");
   // lượt bốn: DB lành → nạp bù đủ 8 số, không mở trang
   await moKhoaNap();
