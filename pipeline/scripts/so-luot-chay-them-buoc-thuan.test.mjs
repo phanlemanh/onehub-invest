@@ -103,6 +103,15 @@ test("BT35-AC-5 dạng cũ là đoạn đầu của dạng cũ khác thì vẫn 
   }
 });
 
+test("BT35-AC-5 dạng ngắn khai mới cùng lúc với bước cuối: bỏ bước mới còn đoạn đầu của chuỗi cũ thì lượt chết ở đó vẫn dở", () => {
+  // Hình khai báo S03 khi thêm bước đẩy riêng: chuỗi đủ dài thêm một bước, và có thêm lối tắt nhảy thẳng tới bước ấy.
+  const khai = { ...MOI, shortForms: [["a", "b", N]] };
+  assert.deepEqual(cac(gom([...luot(0, CU), ...luot(15, ["a", "b"]), ...luot(30, ["a", "b", N]), ...luot(45, CU)], khai, { luc: T0 + 900 * PHUT })),
+    [["a b c", true], ["a b", false], [`a b ${N}`, true], ["a b c", false]]);
+  // Chuỗi trước đó phải là chuỗi NGAY trước: khai lùi hai đời thì bước của đời giữa đã từng chạy, nên lượt cũ không được nhận.
+  assert.deepEqual(cac(gom([...luot(0, CU), ...luot(15, CU)], { ...khai, oldSteps: ["a", "c"] })).map((l) => l[1]), [false, false]);
+});
+
 test("BT35-AC-5 lịch không khai chuỗi trước, thêm bước ở giữa, hay dạng ngắn chỉ gồm bước mới: luật mới không chạm tới", () => {
   assert.equal(choBuocMoi({ day: ["thu"] }, { steps: ["thu", "nap"], conChuoiCu: false }), false);
   assert.deepEqual(cac(gom([...luot(0, ["thu"]), ...luot(15, ["thu", "nap"])], { steps: ["thu", "nap"] })).map((l) => l[1]), [false, true]);
