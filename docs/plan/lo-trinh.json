@@ -4736,6 +4736,32 @@
       "dot": "dinh-vi-gom-tin-s03-1011"
     },
     {
+      "ma": "GT19",
+      "slug": "gia-tot-khong-lap-can",
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 10,
+      "nhom": "l07-mot-can-mot-dong",
+      "dung_tren": [
+        "GT17"
+      ],
+      "phu": [
+        "GT19"
+      ],
+      "cau_giao": "Người vận hành mở Căn giá tốt trên Ops và thấy mỗi căn S03 đang bán một dòng dù nhiều người cùng rao, dòng ghi số tin và số người rao, mở ra thấy từng tin",
+      "bat_khi": "Trên /ops/deals mục Bán, 718 tin S03 mang nhãn giá tốt còn khoảng 543 dòng (đo 26/12), 0 nhóm có hai tin trái mã căn, toà, trục, tầng, phân khu, hướng hay mã hàng; đọc tay mỗi nhóm một cặp, cận trên Wilson 95% của tỉ lệ sai không quá 10%",
+      "vi_sao": "Đo 26/12 sau khi GT17 áp: 100 dòng S03 đầu bảng chỉ có 69 căn; phần lớn là người khác chép lại bài của nhau, việc GT5, GT6, GT17 không chữa vì chỉ gom bài cùng người.",
+      "vung": [
+        "pipeline/lib/nhom-cung-can.mjs",
+        "pipeline/xep-hang-gia.mjs",
+        "db/migrations",
+        "app/src/lib/deals*.ts",
+        "app/src/components/ops/deal*.tsx"
+      ],
+      "ghi_chu": "Giám sát cấp mã 23/12, giao 26/12. Gom lúc hiện, không gộp tin (mục 41 Q1) và không phải bậc Gắn căn. Không sửa sync-cloud.mjs, dvhc.mjs, transform-zalo.mjs (PL22, HT98). Số migration giám sát cấp. Thêm cột trên cloud cần lời riêng của Mạnh.",
+      "dot": "dinh-vi-gom-tin-s03-1011"
+    },
+    {
       "ma": "GT7",
       "slug": "ngan-bai-da-gop",
       "hang": "T2",

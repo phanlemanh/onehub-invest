@@ -94,7 +94,7 @@ test("HVN-SO-2 hai câu đếm số căn đọc property_offers đúng một lư
 
 test("HVN-SO-2 chiều đỏ: chép lại câu con cũ vào tập tin thì cả bốn câu bị gọi tên", BO, async () => {
   const goc = readFileSync(join(import.meta.dirname, "../src/lib/deals.ts"), "utf8");
-  const tu = "SELECT t0.*, coalesce(pk.pid, t0.offer_id) AS can_key";
+  const tu = "SELECT t0.*, coalesce(pk.pid, t0.nhom, t0.offer_id) AS can_key";
   assert.ok(goc.includes(tu), `đột biến không áp được: ${tu}`);
   const cu = "SELECT t0.*, coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = t0.offer_id), t0.offer_id) AS can_key";
   const lib = join(import.meta.dirname, "../src/lib"), nha = mkdtempSync(join(tmpdir(), "hvc-dot-bien-")), tep = join(nha, "deals.ts");

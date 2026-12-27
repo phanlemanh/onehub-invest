@@ -166,15 +166,15 @@ test("CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược
       assert.deepEqual(loiKeHoach(await keHoach(sql, vals)), [], `CG19-AC-1 ${ten}: kế hoạch còn quét property_offers theo từng tin`);
     }
     // Đối chứng dương: câu con cũ dựng lại cho kế hoạch CÓ SubPlan đọc property_offers — bộ dò thấy được cái nó tìm.
-    const cu = m.deals.dealsCaySql({ cloud: true }).replace(/WITH t0 AS \(([\s\S]*?)\n     \)\n     SELECT t0\.\*, coalesce\(pk\.pid, t0\.offer_id\) AS can_key\n     FROM t0\n     LEFT JOIN [\s\S]*?pk ON pk\.offer_id = t0\.offer_id/,
-      (_x, trong: string) => trong.replace("kv.parent_id AS cha\n", `kv.parent_id AS cha,\n              ${CAU_CON_CU("o")}\n`));
+    const cu = m.deals.dealsCaySql({ cloud: true }).replace(/WITH t0 AS \(([\s\S]*?)\n     \)\n     SELECT t0\.\*, coalesce\(pk\.pid, t0\.nhom, t0\.offer_id\) AS can_key\n     FROM t0\n     LEFT JOIN [\s\S]*?pk ON pk\.offer_id = t0\.offer_id/,
+      (_x, trong: string) => trong.replace("kv.parent_id AS cha,\n", `kv.parent_id AS cha,\n              ${CAU_CON_CU("o")},\n`));
     assert.ok(cu.includes("FROM property_offers po WHERE po.offer_id = o.offer_id"), "đối chứng: không dựng lại được câu con cũ");
     assert.ok(loiKeHoach(await keHoach(cu, ["rent_lt", 5, null])).includes("SubPlan property_offers"), "đối chứng dương: câu con cũ phải có SubPlan property_offers");
   } finally { await c.query("ROLLBACK"); }
 });
 
 test("CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu", CO_DB, async () => {
-  const { mod, don } = await banChep("${COT_KHOA_CAN('h')}", CAU_CON_CU("h"));
+  const { mod, don } = await banChep("${COT_KHOA_CAN('h', 'h')}", CAU_CON_CU("h"));
   try {
     await c.query("BEGIN");
     try {
@@ -276,7 +276,7 @@ test("CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng bu
 });
 
 test("CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận", RIENG, async () => {
-  const { mod, don } = await banChep("coalesce(pk.pid, t0.offer_id) AS can_key", "pk.pid AS can_key");
+  const { mod, don } = await banChep("coalesce(pk.pid, t0.nhom, t0.offer_id) AS can_key", "pk.pid AS can_key");
   try {
     const ky = await khoaKyVong();
     const { rows } = await c.query(tinCua(mod.dealsNheSql({ cloud: true })), ["sale", 5, null]);

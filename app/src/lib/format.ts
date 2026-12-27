@@ -40,6 +40,12 @@ export function fmtCompact(v: number): string {
   return num(v);
 }
 
+/** Như `fmtCompact` nhưng hàng tỷ giữ hai số lẻ ("2,37 tỷ") — khi các giá sát nhau đứng cạnh nhau để so. */
+export function fmtCompactFine(v: number): string {
+  if (Math.abs(v) < 1e9) return fmtCompact(v);
+  return `${new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(v / 1e9)} tỷ`;
+}
+
 export function fmtPct(v: number | null, digits = 1): string {
   if (v === null || Number.isNaN(v)) return "—";
   return new Intl.NumberFormat(LOCALE, {
