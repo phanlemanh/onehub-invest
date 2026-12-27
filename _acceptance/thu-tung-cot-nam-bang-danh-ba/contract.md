@@ -19,7 +19,7 @@ Hàng HT109 «thử từng cột năm bảng danh bạ», giám sát giao tối 
 phía máy thu nên bài thử từng cột bỏ qua chúng. Nếu một cột ở đó đổi mà lượt tăng dần không gửi, dữ liệu trên cloud cũ tới lượt chép trọn 03:00 mà không ai biết.
 
 Mã đã viết trước hợp đồng này, theo lời giao: hai commit trên nhánh, chạy đạt trên M5 lúc 20:18 ngày 27/12. Phản biện hồ sơ tối cùng ngày chỉ ra lệnh so không thấy
-dòng bị bỏ sót; phần vá (AC-4) và ba ca thử thêm viết sau đó. Hợp đồng ghi điều phải đúng; lượt chấm chạy lại từ đầu.
+dòng bị bỏ sót; phần vá (AC-4) và năm ca thử thêm viết sau đó, theo bốn yêu cầu của giám sát. Hợp đồng ghi điều phải đúng; lượt chấm chạy lại từ đầu.
 
 Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-trinh.json`; `_acceptance/bat-lai-dong-bo-tang-dan/contract.md`, Ngoài-4.
 
@@ -32,7 +32,9 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
 - **AC-3** (thêm, xoá, đổi chéo) (cross-layer) Given năm bảng đã bằng nhau, When thêm một dòng, xoá một dòng, cho một tin nghỉ, đổi tin mà nơi gắn không đổi, đổi chéo hai giá trị duy nhất,
   hay dòng mới dùng lại giá trị của dòng vừa xoá, Then lượt tăng dần chạy xong, gửi và xoá đúng số dòng, hai phía bằng nhau.
 - **AC-4** (lệnh so nói đúng) (cross-layer) Given một lượt vừa xong, When chạy phép so sau khi trên cloud có một dòng bị sửa, một dòng mất, một dòng thừa, Then nó nêu đúng bảng, cột và số dòng của từng chỗ, thoát 1.
-  Dòng máy thu khác sổ (đổi sau lượt, hay bị lượt bỏ sót) thì một lần đo không phân biệt được: nói rõ «chưa kết luận» và nhớ lại; nếu lượt kế vẫn không gửi nó thì lần đo sau nói «bỏ sót», thoát 1. Có lượt đồng bộ đang chạy hay chen vào thì nói «không kết luận», thoát 3, không nói khớp.
+  Dòng máy thu khác sổ (đổi sau lượt, hay bị lượt bỏ sót) thì một lần đo không phân biệt được: lệnh nhớ lại,
+  và nếu lượt kế vẫn không gửi nó thì lần đo sau nói «bỏ sót», gọi tên bảng, thoát 1. Dòng đổi thật giữa hai lần đo, kể cả đổi hai lần hay đổi lại, không bị nói là bỏ sót.
+  Chưa có lần đo ở lượt trước (lần đầu, mất tệp nhớ) thì nói «chưa kết luận được», thoát 3. Có lượt đồng bộ đang chạy hay chen vào thì nói «không kết luận», thoát 3, không nói khớp.
 - **AC-5** (lệnh so không gây hại) (cross-layer) Given lệnh so, When gõ thiếu `--chay`, khi một phía ghi được, hay khi lệnh so, `sync-cloud.mjs`, `pipeline/lib` có sửa chưa commit, Then nó từ chối, thoát 2, và ở hai ca đầu cuối không gửi câu nào lên cloud.
   Mọi câu nó gửi lên cloud mở bằng `BEGIN READ ONLY`. Đầu ra không có giá trị ô, khoá dòng hay khoá truy cập.
 - **AC-6** (chạy ở mọi PR, không xanh giả) (cross-layer) Given `npm test` của pipeline trên CI GitHub và hai nửa `test:a`, `test:b`, When chạy, Then bộ thử chạy đủ ca, không ca nào bị bỏ qua, và cụm DB sau đó có đúng các DB và role như trước.
@@ -60,5 +62,5 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
 ## Notes
 
 - Hàng nền, miễn số trên màn (ghi ở hàng lộ trình). Không có bước áp: gộp xong là xong.
-- Phần nhớ của lệnh so nằm ở `~/.local/share/onehub/so-nam-bang/khac-so.json` trên máy thu, quyền 600, chỉ gồm mã lượt và băm.
+- Phần nhớ của lệnh so nằm ở `~/.local/share/onehub/so-nam-bang/khac-so.json` trên máy thu, quyền 600, chỉ gồm mã lượt, tên bảng, băm khoá và băm dòng.
 - Dưới mục tiêu 8 tiêu chí của kit: một kết quả, không gộp được với hàng nào cùng nhóm.

@@ -15,7 +15,7 @@ soi() { node --input-type=module -e 'import pg from "pg"; const c = new pg.Clien
 TRUOC="$(soi)"; [ -n "$TRUOC" ] || { echo "ci.sh: SAI — không đọc được cụm"; exit 1; }
 $T $F sync-cloud.test.mjs scripts/hang-viec-bong.test.mjs >"$RA/ra" 2>&1 && co '^ℹ skipped 0$' && co '✔ HT109/tung-cot' && co '✔ HVB-' || hong "chạy chung với tệp khác"
 echo "1 chạy chung: đạt"
-env -u DB_THU_CONTAINER GITHUB_ACTIONS=true CI=true $T $F >"$RA/ra" 2>&1 && co '^ℹ skipped 0$' && co '^ℹ pass 9$' || hong "như CI GitHub"
+env -u DB_THU_CONTAINER GITHUB_ACTIONS=true CI=true $T $F >"$RA/ra" 2>&1 && co '^ℹ skipped 0$' && co '^ℹ pass 11$' || hong "như CI GitHub"
 echo "2 như CI GitHub: đạt, không ca nào bị bỏ qua"
 env -u DB_THU_CONTAINER -u GITHUB_ACTIONS CI=true $T $F >"$RA/ra" 2>&1 && hong "CI không nhận ra cụm mà vẫn xanh"
 co 'CI mà bộ thử không nhận ra cụm dùng một lần' || hong "đỏ mà không đúng câu"
@@ -27,7 +27,7 @@ env -u DB_THU_CONTAINER -u GITHUB_ACTIONS -u CI node --input-type=module -e '
   const cong = s.address().port;
   const ma = await new Promise((r) => spawn(process.execPath, ["--test", "--test-concurrency=1", "--test-reporter=spec", process.argv[1]], { stdio: "inherit", env: { ...process.env, DATABASE_URL: `postgres://thu:thu@127.0.0.1:${cong}/thu` } }).on("close", r));
   const bo = n; await new Promise((r) => net.connect(cong, "127.0.0.1").on("close", r).on("error", r));
-  console.log(`nối khi thử ${bo} · đối chứng ${n - bo}`); s.close(); process.exit(ma === 0 && bo === 0 && n === 1 ? 0 : 1);' "$F" >"$RA/ra" 2>&1 && co '^ℹ skipped 9$' && co '^ℹ pass 0$' && co '^nối khi thử 0 · đối chứng 1$' || hong "cụm dùng chung phải tự bỏ qua, không nối DB"
+  console.log(`nối khi thử ${bo} · đối chứng ${n - bo}`); s.close(); process.exit(ma === 0 && bo === 0 && n === 1 ? 0 : 1);' "$F" >"$RA/ra" 2>&1 && co '^ℹ skipped 11$' && co '^ℹ pass 0$' && co '^nối khi thử 0 · đối chứng 1$' || hong "cụm dùng chung phải tự bỏ qua, không nối DB"
 echo "4 cụm dùng chung: tự bỏ qua, 0 lần nối; đối chứng đếm được 1"
 SAU="$(soi)"; [ "$TRUOC" = "$SAU" ] || { echo "ci.sh: SAI — cụm khác trước: $TRUOC → $SAU"; exit 1; }
 echo "5 cụm sau như trước: $SAU"

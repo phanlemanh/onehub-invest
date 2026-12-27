@@ -5,11 +5,13 @@
 //   · khoá trên cloud phải bằng khoá trong sổ;
 //   · dòng máy thu còn đúng băm trong sổ (chưa đổi từ lượt ấy) thì nội dung trên cloud phải bằng nó. Khác nghĩa là có cột đổi mà không được gửi,
 //     và phép so nêu bảng.cột;
-//   · dòng máy thu đã khác sổ thì hoặc đổi sau lượt, hoặc bị lượt ấy bỏ sót. Một lần đo không phân biệt được, nên chỉ đếm và nhớ băm của nó (tệp NHO,
-//     ngoài kho, không khoá không giá trị). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên, thì lượt giữa hai lần đo đã bỏ sót nó: lệch.
-// Chỉ in tên bảng, tên cột, số đếm; không in giá trị. Thoát 0 khớp · 1 lệch · 2 gõ sai hay lỗi · 3 một lượt đồng bộ chen vào lúc đo, đo lại.
+//   · dòng máy thu đã khác sổ thì hoặc đổi sau lượt, hoặc bị lượt ấy bỏ sót. Một lần đo không phân biệt được, nên chỉ đếm và nhớ băm của nó (tệp ở
+//     ngoài kho: tên bảng, băm khoá, băm dòng). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên, thì lượt giữa hai lần đo đã bỏ sót nó: lệch.
+//     Chưa có lần đo ở lượt trước để đối chiếu (lần đầu, mất tệp, đo hai lần cùng một lượt) thì không kết luận.
+// Chỉ in tên bảng, tên cột, số đếm; không in giá trị. Thoát 0 khớp · 1 lệch · 2 gõ sai hay lỗi · 3 chưa kết luận được, đo lại.
 import { createHash } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import { tachDong } from "../lib/dong-json.mjs";
@@ -39,8 +41,8 @@ export function cotKhac(a, b) {
 /**
  * @param {{ sc: object, local: object, exec: Function, sourceEntries?: any[], boCot?: object }} o
  *   sc: mô-đun sync-cloud · local: kết nối máy thu mở bằng sc.localTypes · exec(sql): một câu gửi cloud, trả dòng của câu cuối
- *   nho: { luot, doi: [băm] } của lần đo trước, để nhận ra dòng bị bỏ sót
- * @returns {{ luot, chen: boolean, bang: { [ten]: { cloud, daSo, doiSau, sot, gui, cot: { [cột]: số dòng }, thieu, thua, boQua? } }, lech: string[], nho }}
+ *   nho: { luot, doi: { [bảng]: [[băm khoá, băm dòng]] } } của lần đo trước, để nhận ra dòng bị bỏ sót
+ * @returns {{ luot, chen: boolean, bang: { [ten]: { cloud, daSo, doiSau, sot, gui, cot: { [cột]: số dòng }, thieu, thua, boQua? } }, lech: string[], soi: boolean, nho }}
  */
 export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GIO_CHUNG, nho = null }) {
   const { rows: [{ TimeZone: tz }] } = await local.query("SHOW TimeZone");
@@ -84,8 +86,8 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
 
   const bang = {};
   const lech = [];
-  const doi = [];
-  const cu = new Set(nho && nho.luot !== luot ? nho.doi : []);
+  const doi = Object.fromEntries(NAM_BANG.map((b) => [b, []]));
+  const soi = !!nho && nho.luot !== luot;
   for (const b of NAM_BANG) {
     const khoa = KHOA[b];
     const cols = kho.columns[b];
@@ -123,10 +125,10 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
       daSo++;
       if (tren.get(pk).m !== md5(dong.get(pk))) nghi.push(pk);
     }
-    // Băm gồm cả hai phía: dòng đổi đi rồi đổi lại thì sổ đã khác, không bị nhận nhầm là bỏ sót.
-    const dau = khacSo.map((pk) => md5(JSON.stringify([b, pk, bamTho.get(pk) ?? null, s.get(pk) ?? null])));
-    const sot = dau.filter((x) => cu.has(x)).length;
-    doi.push(...dau);
+    // Băm dòng gồm cả hai phía: dòng đổi đi rồi đổi lại thì sổ đã khác, không bị nhận nhầm là bỏ sót.
+    doi[b] = khacSo.map((pk) => [md5(pk), md5(JSON.stringify([bamTho.get(pk) ?? null, s.get(pk) ?? null]))]);
+    const cu = new Map(soi ? nho.doi[b] ?? [] : []);
+    const sot = doi[b].filter(([k, h]) => cu.get(k) === h).length;
     const cot = {};
     for (let i = 0; i < nghi.length; i += LO) {
       const lo = nghi.slice(i, i + LO);
@@ -143,7 +145,27 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
   }
   const sau = await maSo();
   if (nhan(sau) !== luot || sau.length !== 1 || (await maCloud()) !== luot) return { ...chen, bang };
-  return { luot, chen: false, bang, lech, nho: { luot, doi } };
+  return { luot, chen: false, bang, lech, soi, nho: { luot, doi } };
+}
+
+const laNho = (o) => typeof o?.luot === "string" && !!o.doi && Object.entries(o.doi).every(([b, x]) => NAM_BANG.includes(b) && Array.isArray(x) && x.every((d) => Array.isArray(d) && d.length === 2 && d.every((h) => /^[0-9a-f]{32}$/.test(h))));
+/** Phần nhớ của lần đo trước; vắng hay hỏng → null (lần đo ấy không kết luận). */
+export function docNho(tep) {
+  try {
+    const o = JSON.parse(readFileSync(tep, "utf8"));
+    return laNho(o) ? o : null;
+  } catch (e) {
+    if (e.code === "ENOENT" || e instanceof SyntaxError) return null;
+    throw e;
+  }
+}
+/** Ghi qua tệp tạm rồi đổi tên, quyền 600: đứt giữa chừng vẫn còn bản cũ. */
+export function ghiNho(tep, nho) {
+  if (!laNho(nho)) throw new Error("phần nhớ sai khuôn, không ghi");
+  mkdirSync(path.dirname(tep), { recursive: true, mode: 0o700 });
+  writeFileSync(`${tep}.tam`, JSON.stringify(nho), { mode: 0o600 });
+  chmodSync(`${tep}.tam`, 0o600);
+  renameSync(`${tep}.tam`, tep);
 }
 
 /** In kết quả, trả mã thoát. */
@@ -159,8 +181,13 @@ export function inKetQua(r, out = console.log) {
   }
   for (const l of r.lech) out(`LỆCH ${l}`);
   const cho = Object.values(r.bang).reduce((n, x) => n + (x.doiSau ?? 0), 0);
-  if (!r.lech.length) out(cho ? `khớp ở mọi dòng so được; ${cho} dòng khác sổ CHƯA KẾT LUẬN (đổi sau lượt hay bị bỏ sót), đo lại sau lượt kế` : "khớp: năm bảng, từng dòng, mọi cột");
-  return r.lech.length ? 1 : 0;
+  if (r.lech.length) return 1;
+  if (!r.soi) {
+    out(`CHƯA KẾT LUẬN ĐƯỢC: chưa có lần đo ở lượt trước để soi dòng bị bỏ sót; ${cho} dòng đang khác sổ, đo lại sau lượt kế. Mọi dòng so được thì bằng nhau.`);
+    return 3;
+  }
+  out(`khớp: năm bảng, từng dòng, mọi cột; không dòng nào bị bỏ sót từ lần đo trước${cho ? `; ${cho} dòng vừa đổi, lần đo kế soi tiếp` : ""}`);
+  return 0;
 }
 
 async function main() {
@@ -168,7 +195,7 @@ async function main() {
     console.error("dùng: node pipeline/scripts/so-nam-bang-cloud.mjs --chay   (chỉ đọc máy thu và cloud thật)");
     return 2;
   }
-  const { mkdir, readFile, writeFile } = await import("node:fs/promises");
+  const { readFile } = await import("node:fs/promises");
   const { homedir } = await import("node:os");
   const { default: pg } = await import("pg");
   const sc = await import("../sync-cloud.mjs");
@@ -184,16 +211,12 @@ async function main() {
     if (sua) throw new Error("lệnh so hay mã đồng bộ có sửa chưa commit, từ chối chạy");
     console.log(`so năm bảng ${new Date().toISOString()} · mã ${g("rev-parse", "HEAD")}`);
     const t = Date.now();
-    const thuMuc = `${homedir()}/.local/share/onehub/so-nam-bang`;
-    const NHO = `${thuMuc}/khac-so.json`;
-    const nho = await readFile(NHO, "utf8").then(JSON.parse, (e) => { if (e.code === "ENOENT") return null; throw e; });
-    console.log(nho ? `so với lần đo ở lượt ${nho.luot}: ${nho.doi.length} dòng khác sổ khi ấy` : "lần đo đầu: chưa soi được dòng bị bỏ sót");
+    const NHO = `${homedir()}/.local/share/onehub/so-nam-bang/khac-so.json`;
+    const nho = docNho(NHO);
+    console.log(nho ? `lần đo trước ở lượt ${nho.luot}: ${Object.values(nho.doi).reduce((n, x) => n + x.length, 0)} dòng khác sổ khi ấy` : "không có phần nhớ của lần đo trước (lần đầu, mất hay hỏng tệp)");
     const kq = await soNamBang({ sc, local, exec: sc.mgmtExec(token), nho });
     const ma = inKetQua(kq);
-    if (kq.nho) {
-      await mkdir(thuMuc, { recursive: true, mode: 0o700 });
-      await writeFile(NHO, JSON.stringify(kq.nho), { mode: 0o600 });
-    }
+    if (kq.nho) ghiNho(NHO, kq.nho);
     console.log(`mất ${((Date.now() - t) / 1000).toFixed(1)} s`);
     return ma;
   } finally {

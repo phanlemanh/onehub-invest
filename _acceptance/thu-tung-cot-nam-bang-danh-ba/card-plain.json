@@ -15,7 +15,7 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ có một lệnh so từng dòng năm bảng giữa cloud và máy thu: nêu đúng chỗ khác, thiếu, thừa, bị bỏ sót; chưa chắc thì nói chưa kết luận."
+   "p": "Sẽ có một lệnh so từng dòng năm bảng giữa cloud và máy thu: nêu đúng chỗ khác, thiếu, thừa. Từ lần so thứ hai còn gọi tên bảng có dòng bị bỏ sót; chưa chắc thì nói chưa kết luận được, không báo đạt."
   },
   {
    "id": "AC-6",

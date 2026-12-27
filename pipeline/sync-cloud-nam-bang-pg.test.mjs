@@ -4,14 +4,15 @@
 //   bash db/db-thu.sh oneinvest_suite_ht109 --chay-trong node --test --test-concurrency=1 pipeline/sync-cloud-nam-bang-pg.test.mjs
 // Tên nguồn trong bộ dựng là giả.
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { donCum, DUNG_MOT_LAN } from "./tests/cum-rieng.mjs"; // phải đứng trước cum-cloud.mjs
 import * as SC from "./sync-cloud.mjs";
 import { BAT, chay, dotBien, dungCum, moCap, moLocal, q, t, themTin, TRONG_CUM, TU_DIEN } from "./tests/cum-cloud.mjs";
-import { inKetQua, KHOA, NAM_BANG, soNamBang } from "./scripts/so-nam-bang-cloud.mjs";
+import { docNho, ghiNho, inKetQua, KHOA, NAM_BANG, soNamBang } from "./scripts/so-nam-bang-cloud.mjs";
 
 dungCum();
 donCum();
@@ -118,6 +119,8 @@ const chiDoc = async (cap) => {
   return (cap.doc = c);
 };
 const soHai = async (cap, boCot, them = {}) => soNamBang({ sc: SC, local: await chiDoc(cap), exec: cap.exec, sourceEntries: TU_DIEN, ...(boCot ? { boCot } : {}), ...them });
+/** Phần nhớ của một lần đo ở lượt trước, khi không dòng nào khác sổ. */
+const NHO_RONG = { luot: "luot-truoc", doi: {} };
 /** Hai phép so phải cùng nói một điều; trả danh sách ấy. */
 async function lech(cap, boCot) {
   const [a, b] = [await soThang(cap), await soHai(cap, boCot)];
@@ -262,10 +265,14 @@ t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thi�
   await luot(cap, "tron");
   await sua(cap, "registry_projects", 1, "investor", "đổi sau lượt");
   let r = await soHai(cap);
+  const chua = [];
+  assert.equal(inKetQua(r, (s) => chua.push(s)), 3, "không có lần đo trước thì không được thoát 0");
+  assert.match(chua.at(-1), /^CHƯA KẾT LUẬN ĐƯỢC: .*1 dòng đang khác sổ/);
+  r = await soHai(cap, undefined, { nho: NHO_RONG });
   assert.deepEqual([r.lech, r.bang.registry_projects.doiSau, r.bang.registry_projects.daSo], [[], 1, 5]);
   const noi = [];
   assert.equal(inKetQua(r, (s) => noi.push(s)), 0);
-  assert.match(noi.at(-1), /1 dòng khác sổ CHƯA KẾT LUẬN/);
+  assert.match(noi.at(-1), /^khớp: .*1 dòng vừa đổi, lần đo kế soi tiếp$/);
   cap.ghiMgmt.length = 0;
   await cap.admin.query("UPDATE registry_buildings SET building_name = 'sửa tay' WHERE building_key = 'bld_thu_1'");
   await cap.admin.query("DELETE FROM offer_area_band WHERE offer_id = 'o2'");
@@ -308,33 +315,106 @@ t("HT109/chen-vao: một lượt đồng bộ chạy trọn ở giữa lúc so �
   assert.equal(r.nho, undefined, "lần đo không kết luận thì không được nhớ");
 });
 
-t("HT109/bo-sot: lượt tăng dần thấy dòng đổi, thêm, bớt mà không gửi → lần đo ở lượt sau nói bỏ sót; dòng đổi rồi được gửi thì không", async () => {
-  const cap = await capNam();
-  const mod = await dotBien([["    bangSo.set(ct, { pkCols, ...r });\n", "    bangSo.set(ct, { pkCols, ...r, ...(globalThis.HT109_SOT === ct ? { gui: [], guiPk: [], xoa: [] } : {}) });\n"]]);
-  await luot(cap, "tron");
-  const doi = async () => {
-    await sua(cap, "registry_projects", 1, "investor", "đổi, không được bỏ sót");
-    await cap.lc.query("DELETE FROM thu_registry_projects WHERE project_node_id = $1", [khoaThu("registry_projects", 3)]);
-    await them(cap, "registry_projects", daySau(cap.cot.registry_projects, 8));
-    await sua(cap, "registry_buildings", 1, "building_name", "toà đổi");
-  };
-  await doi();
-  const dau = await soHai(cap);
-  assert.deepEqual([dau.lech, dau.bang.registry_projects.doiSau, dau.bang.registry_buildings.doiSau, dau.nho.doi.length], [[], 3, 1, 4]);
-  assert.deepEqual((await soHai(cap, undefined, { nho: dau.nho })).lech, [], "đo lại khi chưa có lượt mới thì chưa kết luận");
-  globalThis.HT109_SOT = "registry_projects";
+/** Bản đồng bộ thấy dòng đổi, thêm, bớt ở các bảng nêu trong globalThis.HT109_SOT mà không gửi và không ghi sổ: đúng lỗi «bỏ sót». */
+const dongBoSot = () => dotBien([["    bangSo.set(ct, { pkCols, ...r });\n", "    bangSo.set(ct, { pkCols, ...r, ...(globalThis.HT109_SOT?.includes(ct) ? { gui: [], guiPk: [], xoa: [] } : {}) });\n"]]);
+async function luotSot(cap, mod, bang) {
+  globalThis.HT109_SOT = bang;
   try {
-    assert.equal((await luot(cap, "tang-dan", { mod })).gui.registry_projects, 0, "tiền đề: lượt bỏ sót");
+    const r = await luot(cap, "tang-dan", { mod });
+    for (const b of bang) assert.deepEqual([r.gui[b], r.xoa[b]], [0, 0], `tiền đề: lượt bỏ sót ${b}`);
+    return r;
   } finally {
     delete globalThis.HT109_SOT;
   }
-  await sua(cap, "registry_buildings", 2, "building_name", "đổi sau lượt mới");
-  assert.deepEqual((await soHai(cap)).lech, [], "không có lần đo trước thì không thấy: đúng điểm mù mà phần nhớ lấp");
-  const sau = await soHai(cap, undefined, { nho: dau.nho });
-  assert.deepEqual(sau.lech, ["registry_projects: lượt đồng bộ bỏ sót 3 dòng đã đổi từ trước lần đo trước"]);
-  assert.equal(sau.bang.registry_buildings.sot, 0);
-  assert.equal(inKetQua(sau, () => {}), 1);
-  assert.ok(sau.nho.doi.every((x) => /^[0-9a-f]{32}$/.test(x)), "phần nhớ chỉ có băm");
+}
+/** Một cột mỗi bảng để đổi nhiều lần: không phải khoá, không ràng buộc, kiểu chữ hay số. */
+const cotDoi = (cap, b) => [...cap.cot[b]].find(([c, x]) => c !== KHOA[b] && !CHON[`${b}.${c}`] && !["universal_property_id", "slug"].includes(c) && ["text", "int4", "int8", "numeric"].includes(x.u));
+async function doiDong(cap, i, lan) {
+  for (const b of NAM_BANG) {
+    const [c, x] = cotDoi(cap, b);
+    await sua(cap, b, i, c, giaTri(b, c, x.u, i, lan));
+  }
+}
+const demKhac = (r) => Object.fromEntries(NAM_BANG.map((b) => [b, r.bang[b].doiSau]));
+
+t("HT109/bo-sot: lượt tăng dần thấy dòng đổi, thêm, bớt mà không gửi, không ghi sổ, lần lượt ở cả năm bảng → lần đo ở lượt sau đỏ, gọi đúng tên bảng", async () => {
+  const cap = await capNam();
+  const mod = await dongBoSot();
+  await luot(cap, "tron");
+  // Cả năm bảng cùng lúc: một dòng đổi, một dòng mất, một dòng thêm.
+  await doiDong(cap, 1, 1);
+  for (const b of NAM_BANG) {
+    await cap.lc.query(`DELETE FROM thu_${b} WHERE ${q(KHOA[b])} = $1`, [khoaThu(b, 3)]);
+    await them(cap, b, daySau(cap.cot[b], 8));
+  }
+  const dau = await soHai(cap);
+  assert.deepEqual([dau.lech, demKhac(dau)], [[], moi(3)]);
+  assert.equal(inKetQua(dau, () => {}), 3, "lần đo đầu chưa kết luận");
+  const lai = await soHai(cap, undefined, { nho: dau.nho });
+  assert.deepEqual([lai.lech, inKetQua(lai, () => {})], [[], 3], "đo lại khi chưa có lượt mới thì vẫn chưa kết luận");
+  await luotSot(cap, mod, NAM_BANG);
+  let r = await soHai(cap, undefined, { nho: dau.nho });
+  assert.deepEqual(r.lech, NAM_BANG.map((b) => `${b}: lượt đồng bộ bỏ sót 3 dòng đã đổi từ trước lần đo trước`));
+  assert.equal(inKetQua(r, () => {}), 1);
+  assert.equal(inKetQua(await soHai(cap), () => {}), 3, "mất phần nhớ thì không thấy bỏ sót, nên không được thoát 0");
   await luot(cap, "tang-dan");
-  assert.deepEqual((await soHai(cap, undefined, { nho: sau.nho })).lech, [], "gửi đủ rồi thì hết bỏ sót");
+  r = await soHai(cap, undefined, { nho: r.nho });
+  assert.deepEqual([r.lech, inKetQua(r, () => {})], [[], 0], "gửi đủ rồi thì hết bỏ sót");
+  // Từng bảng một: chỉ bảng ấy bị gọi tên.
+  let lan = 2;
+  for (const b of NAM_BANG) {
+    await doiDong(cap, 1, lan++);
+    const truoc = await soHai(cap);
+    await luotSot(cap, mod, [b]);
+    r = await soHai(cap, undefined, { nho: truoc.nho });
+    assert.deepEqual(r.lech, [`${b}: lượt đồng bộ bỏ sót 1 dòng đã đổi từ trước lần đo trước`]);
+    await luot(cap, "tang-dan");
+  }
+  assert.deepEqual(await soThang(cap), []);
+});
+
+t("HT109/khong-bao-oan: dòng đổi thật giữa hai lần đo, đổi hai lần liên tiếp, đổi rồi đổi lại → không bị tính là bỏ sót", async () => {
+  const cap = await capNam();
+  await luot(cap, "tron");
+  await doiDong(cap, 1, 1);
+  await doiDong(cap, 4, 1);
+  const dau = await soHai(cap);
+  assert.deepEqual(demKhac(dau), moi(2));
+  await doiDong(cap, 1, 2); // đổi lần hai trước khi lượt kế chạy
+  await luot(cap, "tang-dan");
+  await doiDong(cap, 1, 1); // đổi lại đúng giá trị lúc đo lần trước
+  await doiDong(cap, 4, 2); // dòng đã được gửi, nay đổi tiếp
+  await doiDong(cap, 5, 1); // dòng đổi lần đầu
+  let r = await soHai(cap, undefined, { nho: dau.nho });
+  assert.deepEqual([r.lech, demKhac(r), inKetQua(r, () => {})], [[], moi(3), 0]);
+  await luot(cap, "tang-dan");
+  r = await soHai(cap, undefined, { nho: r.nho });
+  assert.deepEqual([r.lech, demKhac(r), inKetQua(r, () => {})], [[], moi(0), 0]);
+});
+
+t("HT109/tep-nho: tệp nhớ quyền 600, chỉ có mã lượt, tên bảng và băm; mất, hỏng hay sai khuôn thì coi như không có", async () => {
+  const cap = await capNam();
+  await luot(cap, "tron");
+  await doiDong(cap, 1, 1);
+  const { nho } = await soHai(cap);
+  const goc = mkdtempSync(path.join(tmpdir(), "ht109-nho-"));
+  try {
+    const tep = path.join(goc, "a/khac-so.json");
+    assert.equal(docNho(tep), null, "mất tệp");
+    ghiNho(tep, nho);
+    assert.equal(statSync(tep).mode & 0o777, 0o600);
+    assert.equal(statSync(path.dirname(tep)).mode & 0o777, 0o700);
+    assert.equal(existsSync(`${tep}.tam`), false);
+    assert.deepEqual(docNho(tep), nho);
+    const chu = readFileSync(tep, "utf8");
+    for (const b of NAM_BANG) assert.equal(nho.doi[b].length, 1);
+    assert.equal(chu.replace(nho.luot, "").replace(/"[0-9a-f]{32}"/g, "").replace(new RegExp(NAM_BANG.join("|"), "g"), "").replace(/[{}[\]:,"]/g, ""), "luotdoi", "còn chữ nào khác ngoài tên bảng và băm");
+    for (const hong of ["{", "{}", JSON.stringify({ luot: "x", doi: { registry_projects: [["1001", "giá trị"]] } }), JSON.stringify({ luot: "x", doi: { bang_la: [] } })]) {
+      writeFileSync(tep, hong);
+      assert.equal(docNho(tep), null, hong);
+    }
+    assert.throws(() => ghiNho(tep, { luot: "x", doi: { registry_projects: [["1001", "giá trị"]] } }), /sai khuôn/);
+  } finally {
+    rmSync(goc, { recursive: true, force: true });
+  }
 });

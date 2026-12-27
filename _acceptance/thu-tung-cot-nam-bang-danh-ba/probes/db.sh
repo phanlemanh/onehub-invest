@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # db.sh — HT109: chạy ca của bộ thử năm bảng trong cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong). Không chạm DB máy thu, không gọi cloud.
-#   bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh tung-cot,cot-la | chieu-do | them-xoa,duy-nhat | lenh-so,chen-vao,bo-sot
+#   bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh tung-cot,cot-la | chieu-do | them-xoa,duy-nhat | lenh-so,chen-vao | bo-sot,khong-bao-oan,tep-nho
 # Thoát 0 mọi ca nêu tên đạt, không ca nào bị bỏ qua · 1 có ca đỏ, thiếu hay bỏ qua · 2 gõ sai.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2

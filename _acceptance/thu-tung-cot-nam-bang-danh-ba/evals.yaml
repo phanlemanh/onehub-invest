@@ -34,9 +34,9 @@ evals:
     executor: script
     layer: backend-effect
     chay_rieng: true
-    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh lenh-so,chen-vao,bo-sot
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh lenh-so,chen-vao
     paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
-    expected: "Sửa một dòng ở máy thu sau lượt: 0 lệch, đếm 1 dòng «đổi sau lượt», 5 dòng đã so, thoát 0, dòng cuối nói «1 dòng khác sổ CHƯA KẾT LUẬN». Trên cloud thử sửa tay tên một toà, xoá một dải diện tích, thêm một nơi gắn lạ: đúng ba dòng lệch «registry_buildings.building_name: 1 dòng khác nội dung», «offer_registry_link: cloud thừa 1 dòng ngoài sổ», «offer_area_band: cloud thiếu 1 dòng của sổ», thoát 1; đầu ra không có giá trị đã sửa hay khoá dòng. Đang có lượt chạy, hay một lượt chạy trọn ở giữa lúc so: thoát 3, câu «KHÔNG KẾT LUẬN», không có chữ khớp hay LỆCH, không nhớ gì. Bỏ sót: bản sao sync-cloud.mjs thấy ba dòng đổi, mất, thêm mà không gửi, không ghi sổ; lần đo sau lượt ấy, biết lần đo trước, nói «bỏ sót 3 dòng», thoát 1; dòng của bảng khác đã được gửi thì không bị nêu; gửi đủ rồi thì hết. Đối chứng: không cho biết lần đo trước thì 0 lệch. Phần nhớ chỉ gồm băm. Mọi câu gửi cloud thử mở bằng BEGIN READ ONLY. Kết nối máy thu ghi được, hay lớp gửi cloud không chỉ đọc: từ chối, câu lỗi nêu phía nào đang «off». Thoát 0."
+    expected: "Sửa một dòng ở máy thu sau lượt: 0 lệch, đếm 1 dòng «đổi sau lượt», 5 dòng đã so; không có phần nhớ thì thoát 3, câu «CHƯA KẾT LUẬN ĐƯỢC … 1 dòng đang khác sổ»; có phần nhớ của lượt trước thì thoát 0, câu «khớp … 1 dòng vừa đổi, lần đo kế soi tiếp». Trên cloud thử sửa tay tên một toà, xoá một dải diện tích, thêm một nơi gắn lạ: đúng ba dòng lệch «registry_buildings.building_name: 1 dòng khác nội dung», «offer_registry_link: cloud thừa 1 dòng ngoài sổ», «offer_area_band: cloud thiếu 1 dòng của sổ», thoát 1; đầu ra không có giá trị đã sửa hay khoá dòng. Đang có lượt chạy, hay một lượt chạy trọn ở giữa lúc so: thoát 3, câu «KHÔNG KẾT LUẬN», không có chữ khớp hay LỆCH, không nhớ gì. Mọi câu gửi cloud thử mở bằng BEGIN READ ONLY. Kết nối máy thu ghi được, hay lớp gửi cloud không chỉ đọc: từ chối, câu lỗi nêu phía nào đang «off». Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -54,7 +54,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/ci.sh
     paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/tests/cum-rieng.mjs, pipeline/tests/cum-cloud.mjs, pipeline/test-nua.json, pipeline/package.json, pipeline/chay-nua.mjs, .github/workflows/ci-test.yml, _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/ci.sh]
-    expected: "Bộ thử có trong test-nua.json và npm test. Chặng 1: chạy chung với hai tệp thử khác của pipeline, 0 ca bỏ qua. Chặng 2: biến môi trường như CI GitHub, đúng 9 ca đạt, 0 bỏ qua. Chặng 3, chiều đỏ: CI mà không nhận ra cụm thì đỏ, câu «CI mà bộ thử không nhận ra cụm dùng một lần». Chặng 4: ngoài CI, ngoài cụm dùng một lần: 9 ca bỏ qua, cổng DB giả đếm 0 lần nối, đối chứng nối cố ý đếm được 1. Chặng 5: danh sách DB và role của cụm bằng trước lượt. Thoát 0."
+    expected: "Bộ thử có trong test-nua.json và npm test. Chặng 1: chạy chung với hai tệp thử khác của pipeline, 0 ca bỏ qua. Chặng 2: biến môi trường như CI GitHub, đúng 11 ca đạt, 0 bỏ qua. Chặng 3, chiều đỏ: CI mà không nhận ra cụm thì đỏ, câu «CI mà bộ thử không nhận ra cụm dùng một lần». Chặng 4: ngoài CI, ngoài cụm dùng một lần: 11 ca bỏ qua, cổng DB giả đếm 0 lần nối, đối chứng nối cố ý đếm được 1. Chặng 5: danh sách DB và role của cụm bằng trước lượt. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-6
@@ -71,4 +71,13 @@ evals:
     cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh lenh-so
     paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
     expected: "Kết nối máy thu ghi được: từ chối, câu «không ở chế độ chỉ đọc (máy thu off, cloud on)». Lớp gửi cloud không chỉ đọc: từ chối, câu «(máy thu on, cloud off)». Hơn 5 câu đã gửi cloud thử, câu nào cũng mở bằng BEGIN READ ONLY. Đầu ra khi lệch không có giá trị đã sửa tay hay khoá dòng. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh bo-sot,khong-bao-oan,tep-nho
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
+    expected: "Chiều đỏ, bo-sot: bản sao sync-cloud.mjs thấy dòng đổi, mất, thêm mà không gửi, không ghi sổ. Cả năm bảng cùng lúc: lần đo sau đỏ năm dòng, mỗi dòng gọi tên một bảng, «bỏ sót 3 dòng», thoát 1. Rồi từng bảng một: chỉ đúng bảng ấy bị gọi tên. Lần đo đầu, đo lại trong cùng một lượt, và mất phần nhớ đều thoát 3, không thoát 0. Gửi đủ rồi thì thoát 0, đọc thẳng hai DB bằng nhau. Không báo oan, năm bảng: dòng đổi hai lần trước lượt kế, dòng đã gửi rồi đổi tiếp, dòng đổi lại đúng giá trị cũ, dòng vừa đổi lần đầu đều 0 lệch, thoát 0. Tệp nhớ: quyền 600, thư mục 700; bỏ mã lượt, tên bảng, băm 32 ký tự thì không còn chữ nào; mất, hỏng, sai khuôn đều coi như không có; phần nhớ mang chữ khác băm thì không ghi. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
