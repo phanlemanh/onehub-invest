@@ -185,31 +185,26 @@ test("TND-AC-3 ma trận tên: thường, tên nguồn → mã, rỗng, NULL, kh
   assert.deepEqual(nd(tin.get(5)), [null, null])
   assert.doesNotMatch(html(tin.get(5)!), /Người đăng/)
   assert.deepEqual(nd(tin.get(6)), [null, ID.g])
-  // Bảng nguồn rỗng: bộ che đóng chặt, không hiện tên; bảng vắng: route vẫn 200.
+  // Bảng nguồn rỗng hoặc vắng: không có lời đáp nào, nên không có tên nào lộ (HT95: thẻ trống chữ làm người gắn lưu nhãn sai).
+  const { GET } = await import("../src/app/api/v1/ops/labels/route")
+  const goi = async () => GET(new Request(`http://localhost/api/v1/ops/labels?lat=${LAT}`, { headers: { cookie: (await taoNguoi(sc, "ops")).cookie } }))
   for (const ca of ["rỗng", "vắng"] as const) {
     await datLat()
     if (ca === "rỗng") await sc.query(`TRUNCATE source_registry`)
     else await sc.query(`ALTER TABLE source_registry RENAME TO source_registry_tam`)
     try {
-      const { tin: m } = await quaRoute()
-      assert.deepEqual(nd(m.get(6)), [null, ID.g], `bảng nguồn ${ca}: LO TEN KHI KHONG CHE`)
-      assert.doesNotMatch(html(m.get(6)!), /Cô Mai/, `bảng nguồn ${ca}: LO TEN KHI KHONG CHE`)
+      await assert.rejects(goi, /Chưa có sổ tên nguồn/, `bảng nguồn ${ca}: LO TEN KHI KHONG CHE`)
     } finally {
       if (ca === "vắng") await sc.query(`ALTER TABLE source_registry_tam RENAME TO source_registry`)
     }
   }
-  // Chiều đỏ: bản bỏ bộ che lộ tên nguồn; bản rơi về tên gốc khi bộ che trả null lộ tên lúc bảng rỗng.
+  // Chiều đỏ: bản bỏ bộ che lộ tên nguồn.
   type Q = typeof import("../src/lib/labels-queries")
   const u = await taoNguoi(sc, "ops")
   await datLat()
-  const boChe = await banDot<Q>("labels-queries.ts", "maskSourceNames(the.nguoiDang, await getSourceNameEntries())", "the.nguoiDang")
+  const boChe = await banDot<Q>("labels-queries.ts", "maskSourceNames(the.nguoiDang, so)", "the.nguoiDang")
   await sc.query(`DELETE FROM eval_label_items WHERE item_id <> 3`)
   assert.equal((await boChe.tinKe(u.id, LAT, sc))?.nguoiDang, "Bác Hùng ZZNGUON", "đối chứng không đỏ: LO TEN NGUON")
-  await datLat()
-  await sc.query(`TRUNCATE source_registry`)
-  const roiVe = await banDot<Q>("labels-queries.ts", "maskSourceNames(the.nguoiDang, await getSourceNameEntries())", "(maskSourceNames(the.nguoiDang, await getSourceNameEntries()) ?? the.nguoiDang)")
-  await sc.query(`DELETE FROM eval_label_items WHERE item_id <> 6`)
-  assert.equal((await roiVe.tinKe(u.id, LAT, sc))?.nguoiDang, "Cô Mai", "đối chứng không đỏ: LO TEN KHI KHONG CHE")
 })
 
 test("TND-AC-4 HTML và JSON không mang mã nhóm; có tên và ID (đối chứng dương)", async () => {

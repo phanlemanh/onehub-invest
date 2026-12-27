@@ -103,3 +103,19 @@ evals:
     paths: ["db/migrations/189_ma_nhom_cung_can.sql", "db/migrations/lui/lui-189.sql", "app/src/lib/deals.ts", "pipeline/xep-hang-gia.mjs"]
     expected: >
       Gom → áp tệp lùi → số dòng bằng số tin, màn không lỗi → chạy lại xếp hạng → số dòng vẫn bằng số tin; áp lại migration hai lần rồi xếp hạng → mã nhóm bằng lần đầu. Chiều đỏ: thay tệp lùi bằng lệnh xoá trắng cột thì sau lượt xếp hạng kế số dòng tụt lại, ca đỏ, ghim hai số.
+  - id: E13
+    criterion: AC-6
+    executor: test
+    cmd: config:executors.suite.app_ui
+    long_running: 60
+    paths: ["app/src/lib/deals.ts", "app/src/lib/deals-toa.ts", "app/src/lib/deals-chi-tiet.ts"]
+    expected: >
+      exit 0, 0 fail: bộ test app của lượt chấm. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 60; không thêm câu kiểm nào ngoài suite.
+  - id: E14
+    criterion: AC-5
+    executor: test
+    cmd: config:executors.suite.pipeline_a
+    long_running: 40
+    paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/lib/doc-tin-cung-can.mjs", "pipeline/xep-hang-gia.mjs"]
+    expected: >
+      exit 0, 0 fail: nửa A bộ test pipeline của lượt chấm. Eval trùng nguyên chuỗi lệnh suite CHỈ để có hạn chờ long_running 40; không thêm câu kiểm nào ngoài suite.

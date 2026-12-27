@@ -146,6 +146,32 @@ test("GT19-AC-7 số tin trong sheet bằng số ghi trên dòng, kể cả khi 
   await assert.rejects(kiemToa(chiNhan), /danh sách theo toà: sheet lệch/);
 });
 
+test("GT19-AC-7 dòng gộp nhiều tin và mục «Tin cùng căn» đều che tên nguồn (HT95): không tin nào của nhóm lọt tên thật", async () => {
+  const BA = ["g1", "g2", "g3"], LO = /zorvanegia/i, { getDealsToa } = await import("../src/lib/deals-toa");
+  await c.query(`INSERT INTO source_registry (code, real_name, label_vi) VALUES ('S99', 'Zorvanegia', 'Nguồn thử')`);
+  await c.query(`UPDATE sale_offer_records SET seller_name = 'Zorvanegia ' || offer_id, block_raw = 'Toà Zorvanegia', street_raw = 'Phố Zorvanegia', district_raw = 'Khu Zorvanegia' WHERE offer_id = ANY($1)`, [BA]);
+  try {
+    const TS = { location: null, project: null, type: null, kind: "sale", tab: "all", page: 1, size: 100 } as unknown as ThamSoDeal;
+    const dong = (await deals.getDealsTrang(TS))!.rows.find((r) => BA.includes(r.offerId))!;
+    assert.deepEqual([dong.soTin, dong.sellerName, dong.block, dong.street, dong.district], [3, `S99 ${dong.offerId}`, "Toà S99", "Phố S99", "Khu S99"], "GT19-AC-7 dòng gộp không che tên nguồn");
+    assert.doesNotMatch(JSON.stringify(dong), LO);
+    const toa = (await getDealsToa({ building: TOA })).rows.find((r) => BA.includes(r.offerId))!;
+    assert.equal(toa.soTin, 2);
+    assert.doesNotMatch(JSON.stringify(toa), LO, "GT19-AC-7 dòng gộp ở danh sách theo toà không che tên nguồn");
+    const kiem = async (a: Action) => {
+      const sheet = await theoVai("ops", () => a.layTinCungCan("g2")), oToa = await theoVai("ops", () => a.layTinCungCanToa("toa", TOA, "g2"));
+      assert.deepEqual([sheet, oToa].map((k) => k?.tin.map((t) => t.sellerName)), [["S99 g3", "S99 g2", "S99 g1"], ["S99 g2", "S99 g1"]], "GT19-AC-7 mục Tin cùng căn không che tên nguồn");
+    };
+    await kiem(action);
+    // Chiều đỏ: mục Tin cùng căn đọc thẳng dòng, không qua bước che.
+    const boChe = await napAction({ tep: "deals.ts", tu: "(await hoanTat(rows.map(toDealRow), mayThu)).rows", thanh: "(void mayThu, rows.map(toDealRow))" });
+    await assert.rejects(kiem(boChe), /mục Tin cùng căn không che tên nguồn/);
+  } finally {
+    await c.query(`DELETE FROM source_registry WHERE code = 'S99'`);
+    await c.query(`UPDATE sale_offer_records SET seller_name = 'Người thử ' || CASE WHEN offer_id = 'g1' THEN 'B' ELSE 'A' END, block_raw = NULL, street_raw = NULL, district_raw = NULL WHERE offer_id = ANY($1)`, [BA]);
+  }
+});
+
 test("GT19-AC-7 hàng rào: tên người rao bỏ trước khi rời máy chủ, phiên không có quyền Ops bị từ chối", async () => {
   const kiem = async (a: Action) => {
     for (const goi of [() => a.layTinCungCan("g2"), () => a.layTinCungCanToa("toa", TOA, "g2")]) {
