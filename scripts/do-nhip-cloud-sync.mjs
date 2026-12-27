@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // do-nhip-cloud-sync.mjs — HT10 cloud-sync-tang-dan-va-tran AC-11 (E11): đo nhịp lượt sync-cloud từ nhật ký, chỉ đọc tệp.
-//   node scripts/do-nhip-cloud-sync.mjs [--gio 24] [--log <tệp>] [--den <ISO>] [--json]
+//   node scripts/do-nhip-cloud-sync.mjs [--gio 24] [--log <tệp>] [--den <ISO>] [--khoang-giay 120] [--tran-giay 100] [--json]
 // In theo kiểu lượt (tron, tang-dan; dòng đời trước HT10 không có «; kieu» tính là tron): số lượt, p50/p90 thời lượng TỚI COMMIT
 // (trừ pha so-ghi, gate sau tráo); p50/p90
 // khoảng cách giữa hai lượt xong liên tiếp; số SYNC FAIL theo pha. Thoát 1 khi p50 khoảng cách > 120 s, hay p90 thời lượng lượt
 // tăng dần > trần 100 s, hay p90 lượt trọn > 1.500 s; thoát 2 khi cửa sổ không có lượt nào hay không đọc được tệp; 0 khi đạt.
+// HT85: --khoang-giay (khoảng cách p50) và --tran-giay (trần p90 lượt tăng dần) đổi hai ngưỡng ấy; không khai thì giữ ngưỡng của HT10.
 // Ngưỡng 2′ chỉ đạt được khi nhịp launchd đổi (lời Hỏi-2).
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -98,11 +99,13 @@ export function inTomTat(r) {
 }
 
 function main(argv) {
-  const co = { gio: 24, log: null, den: null, json: false };
+  const co = { gio: 24, log: null, den: null, json: false, khoang: null, tran: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--json") co.json = true;
     else if (a === "--gio") co.gio = Number(argv[++i]);
+    else if (a === "--khoang-giay") co.khoang = argv[++i] ?? "";
+    else if (a === "--tran-giay") co.tran = argv[++i] ?? "";
     else if (a === "--log") co.log = argv[++i];
     else if (a === "--den") co.den = new Date(argv[++i]);
     else {
@@ -114,6 +117,15 @@ function main(argv) {
     process.stderr.write(`${TEN}: --gio phải là số dương, --den là giờ ISO\n`);
     return 2;
   }
+  const nguong = { ...NGUONG };
+  for (const [co1, gt, k] of [["--khoang-giay", co.khoang, "khoangGiay"], ["--tran-giay", co.tran, "tranTangDan"]]) {
+    if (gt === null) continue;
+    if (!/^\d+(\.\d+)?$/.test(gt) || !(Number(gt) > 0)) {
+      process.stderr.write(`${TEN}: ${co1} phải là số giây lớn hơn 0\n`);
+      return 2;
+    }
+    nguong[k] = Number(gt);
+  }
   let text;
   try {
     text = readFileSync(co.log ?? tepLogMacDinh(), "utf8");
@@ -121,7 +133,7 @@ function main(argv) {
     process.stderr.write(`${TEN}: không đọc được nhật ký (${e.code ?? e.message})\n`);
     return 2;
   }
-  const r = tomTat(text, { gio: co.gio, den: co.den ?? new Date() });
+  const r = tomTat(text, { gio: co.gio, den: co.den ?? new Date(), nguong });
   process.stdout.write(co.json ? `${JSON.stringify(r)}\n` : `${inTomTat(r)}\n`);
   return r.ma;
 }
