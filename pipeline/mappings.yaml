@@ -333,6 +333,20 @@ media:
       dd: MediaModificationTimestamp
       note: "đổi khi nội dung dòng đổi; dòng không đổi giữ nguyên"
 
+# GT19 (gia-tot-khong-lap-can): cột tính sẵn của bảng hạng giá cần khai theo ADR-0011 Quyết định 3. Các cột khác của bảng: api_extensions.listing.priceRank.
+price_rank:
+  table: offer_price_rank
+  dd_version: "2.1"
+  checked_on: "2026-12-27"  # tra research-local/reso/dd-2.1.json (742 field Property)
+  fields:
+    same_home_group:
+      dd_field: null
+      local: true
+      rationale: "nhóm tin của nhiều người rao cùng một căn. DD chỉ có định danh bất động sản (UniversalPropertyId, UniversalPropertySubId, UniversalParcelId), đòi biết đúng căn; không có field nối các tin trùng căn. Đặc trưng VN: không có MLS độc quyền, nhiều môi giới đăng cùng một căn mà không ghi số căn"
+      migration: "189_ma_nhom_cung_can.sql"
+      check: "không phải enum; giá trị là offer_id nhỏ nhất của nhóm, NULL khi tin đứng một mình"
+      dq: "_acceptance/gia-tot-khong-lap-can/probes/dem-that.sh (đếm độc lập mọi cặp trong nhóm), pipeline/scripts/xep-hang-nhom-cung-can.test.mjs"
+
 # --------------------------------------------------------------------------
 # LỚP THUÊ NGẮN HẠN — bảng `listings` (view sống của listing_records, migration 044). PB2: data-api trả tin
 # thuê ngắn hạn là Listing (RESO Property) cùng hình với tin bán / thuê dài hạn — các cột data-api đọc.

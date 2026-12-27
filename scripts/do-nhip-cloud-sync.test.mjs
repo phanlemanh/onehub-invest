@@ -120,3 +120,42 @@ test("HT10-AC-11/cli: --log --den in bảng và thoát theo kết luận; cửa 
   assert.equal(c.status, 2);
   assert.equal(spawnSync(process.execPath, [SCRIPT, "--la"], { encoding: "utf8" }).status, 2);
 });
+
+// ---- HT85 bat-lai-dong-bo-tang-dan (AC-9) ----
+const LOG_0512 = path.join(DIR, "fixtures/dong-bo-tang-dan/cloud-sync-0512.txt");
+/** Ba dòng mới của sync-cloud (HT85), đúng chữ mã in. Bộ đọc nào của nhật ký cũng phải coi chúng là dòng thường. */
+const BA_DONG_MOI = [
+  "  đổi kiểu: tron (đổi 200001 dòng, quá 200000); trần 1500 s",
+  "  kiểu lượt: tron (cloud khác sổ: sale_offers 7 so 6); trần 1500 s",
+  "  kiểu lượt: tron (lượt trước hỏng ở pha gate); trần 1500 s",
+];
+const chayLenh = (...co) => spawnSync(process.execPath, [SCRIPT, "--log", ...co], { encoding: "utf8" });
+
+test("HT85-AC-9/nguong: nhật ký thật 05/12 cộng lượt cách 15 phút: --khoang-giay 1200 --tran-giay 240 thì đạt, ngưỡng mặc định thì vượt như HT10; cờ không phải số thoát 2", () => {
+  const that = readFileSync(LOG_0512, "utf8");
+  assert.equal(docLuot(that).filter((l) => l.kieu === "tang-dan").length, 7, "đoạn thật có bảy lượt tăng dần");
+  const tep = path.join(mkdtempSync(path.join(tmpdir(), "ht85-nhip-")), "log.txt");
+  writeFileSync(tep, `${that}${doanTangDan(12, { batDau: Date.parse("2026-12-05T15:05:00Z"), giay: 200, cach: 700 })}\n`);
+  const cua = ["--den", "2026-12-05T18:10:00Z", "--gio", "12.5"];
+  const dat = chayLenh(tep, ...cua, "--khoang-giay", "1200", "--tran-giay", "240");
+  assert.equal(dat.status, 0, dat.stdout + dat.stderr);
+  const cu = chayLenh(tep, ...cua);
+  assert.equal(cu.status, 1);
+  assert.match(cu.stdout, /p50 khoảng cách lượt tăng dần \d+ s > 120 s/);
+  assert.match(cu.stdout, /p90 lượt tăng dần \d+ s > trần 100 s/);
+  for (const sai of [["--khoang-giay", "x"], ["--tran-giay", "0"], ["--tran-giay", "-5"], ["--khoang-giay", ""], ["--tran-giay"]]) {
+    const r = chayLenh(tep, ...sai);
+    assert.equal(r.status, 2, sai.join(" "));
+    assert.match(r.stderr, new RegExp(`${sai[0]} phải là số giây`));
+  }
+});
+
+test("HT85-AC-9/dong-moi: ba dòng mới không thành lượt xong hay lượt hỏng; chiều đỏ: dòng mở bằng «sync xong» thì số lượt lệch", () => {
+  const goc = readFileSync(LOG_0512, "utf8").split("\n");
+  const chen = goc.flatMap((d) => (d.startsWith("  kiểu lượt:") ? [d, ...BA_DONG_MOI] : [d])).join("\n");
+  const cua = { gio: 24, den: new Date("2026-12-05T15:00:00Z") };
+  assert.deepEqual(tomTat(chen, cua), tomTat(goc.join("\n"), cua));
+  const mau = goc.find((d) => d.startsWith("sync xong"));
+  const doi = goc.flatMap((d) => (d.startsWith("  kiểu lượt:") ? [d, `${mau.split(":").slice(0, 3).join(":")}: đổi quá nhiều`] : [d])).join("\n");
+  assert.notDeepEqual(tomTat(doi, cua).soLuot, tomTat(goc.join("\n"), cua).soLuot, "đối chứng: phép so không thấy dòng giả lượt xong");
+});

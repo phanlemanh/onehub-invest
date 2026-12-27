@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { closeSync, fstatSync, openSync, readdirSync, readSync } from "node:fs";
 import path from "node:path";
 
+import { BANG_CLOUD } from "./bang-cloud.mjs";
 import { BUOC_MODEL } from "./job.mjs";
 
 const MB = 1024 * 1024;
@@ -145,6 +146,25 @@ const mauSoatLoiModel = (luot) => {
   return doan.length > 0 && doan.every((d) => d.startsWith("1)") && !/^\s+at |\bError:/m.test(d));
 };
 const dem = (chu, s) => chu.split(s).length - 1;
+
+// HT85: hai dòng của bộ đồng bộ — `dongChan` ở pipeline/lib/chan-xoa-cloud.mjs và dòng lượt xong. Đổi chữ ở đó là vỡ ở đây (có ca so).
+const RE_CHAN_XOA = /^ {2}CHẶN XOÁ (\S+): (\d{1,9}) khoá trên \d+; mở: /;
+const RE_SYNC_XONG = /^sync xong \d{4}-/m;
+/**
+ * Kết luận về chặn xoá của phần nhật ký vừa đọc, có thể gồm nhiều lượt: lấy lượt gần nhất có nói về nó (bị chặn, hay đồng bộ xong); lượt hỏng vì
+ * chuyện khác không nói gì. Tên bảng ngoài danh sách đóng thành null (không chép chữ lạ của nhật ký).
+ * @returns {{chan:{bang:string|null,xoa:number}[]}|null} chan rỗng = đồng bộ xong, null = không lượt nào nói gì
+ */
+export function docChanXoa(chu) {
+  for (const luot of chu.split(/^(?=sync bắt đầu )/m).reverse()) {
+    const chan = luot.split("\n").flatMap((l) => {
+      const m = l.match(RE_CHAN_XOA);
+      return m ? [{ bang: BANG_CLOUD.includes(m[1]) ? m[1] : null, xoa: Number(m[2]) }] : [];
+    });
+    if (chan.length || RE_SYNC_XONG.test(luot)) return { chan };
+  }
+  return null;
+}
 
 /**
  * Xét chữ của một lượt.
