@@ -1,4 +1,4 @@
-// Ca thử của lệnh bọc rang/tren-m5.sh, cả hai chiều. Docker và script kiểm đều là đồ giả trong thư mục tạm: không gọi Docker thật.
+// Ca thử của lệnh bọc rang/tren-m5.sh và lệnh tải ảnh rang/tai-anh-m5.sh, cả hai chiều. Docker và script kiểm đều là đồ giả trong thư mục tạm: không gọi Docker thật.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const GOC = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tren-m5.sh"), "utf8");
+const GOC_TAI = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "tai-anh-m5.sh"), "utf8");
 const BOC = "_acceptance/db-tu-khoi-dong/rang/tren-m5.sh";
 
 // Dựng một kho giả, chạy lệnh bọc, trả mã thoát, chữ in và mọi lời gọi docker hay script kiểm.
@@ -17,11 +18,11 @@ function chay({ vai, mode = "cleanup", thieu = "", ma = GOC, thoat = 0 }) {
     for (const d of [dirname(BOC), "scripts", "bin", "nha/.config/onehub"]) mkdirSync(join(t, d), { recursive: true });
     writeFileSync(join(t, BOC), ma);
     writeFileSync(join(t, "scripts/check-db-autostart.sh"), `echo "kiem $1" >> "$NHAT_KY"\nexit ${thoat}\n`);
-    writeFileSync(join(t, "bin/docker"), '#!/bin/bash\necho "docker $*" >> "$NHAT_KY"\n[ "$3" != "$THIEU" ]\n');
+    writeFileSync(join(t, "bin/docker"), '#!/bin/bash\necho "docker $*" >> "$NHAT_KY"\n[ "$2" != inspect ] || [ "$3" != "$THIEU" ]\n');
     chmodSync(join(t, "bin/docker"), 0o755);
     if (vai !== undefined) writeFileSync(join(t, "nha/.config/onehub/hai-may.env"), vai);
     const nk = join(t, "nhat-ky");
-    const r = spawnSync("bash", [join(t, BOC), mode], {
+    const r = spawnSync("bash", [join(t, BOC), ...(mode === null ? [] : [mode])], {
       encoding: "utf8", env: { PATH: `${join(t, "bin")}:/usr/bin:/bin`, HOME: join(t, "nha"), NHAT_KY: nk, THIEU: thieu },
     });
     return { ma: r.status, chu: r.stdout + r.stderr, goi: existsSync(nk) ? readFileSync(nk, "utf8").trim().split("\n") : [] };
@@ -66,4 +67,17 @@ test("chiều đỏ: gỡ dòng chặn vai thì ở máy thu lệnh gọi docker
   assert.notEqual(hong, GOC, "không tìm thấy dòng chặn vai để gỡ");
   const r = chay({ vai: "VAI=may-thu\n", ma: hong });
   assert.equal(r.ma, 0); assert.ok(r.goi.includes("kiem cleanup"), "phép thử không phân biệt được lệnh bọc mất rào");
+});
+
+test("lệnh tải ảnh: vai M5 chỉ tải ảnh còn thiếu trong hai ảnh được phép; vai khác không gọi docker", () => {
+  const du = chay({ vai: "VAI=may-phat-trien\n", ma: GOC_TAI, mode: null });
+  assert.equal(du.ma, 0, du.chu); assert.ok(!du.goi.some((g) => g.startsWith("docker pull")), String(du.goi));
+  for (const a of ["docker:28-dind", "alpine:3.20"]) {
+    const r = chay({ vai: "VAI=may-phat-trien\n", ma: GOC_TAI, mode: null, thieu: a });
+    assert.deepEqual(r.goi.filter((g) => g.startsWith("docker pull")), [`docker pull -q ${a}`]);
+  }
+  for (const vai of ["VAI=may-thu\n", undefined, ""]) {
+    const r = chay({ vai, ma: GOC_TAI, mode: null, thieu: "alpine:3.20" });
+    assert.equal(r.ma, 1); assert.match(r.chu, /^FAIL từ chối: vai máy/); assert.deepEqual(r.goi, []);
+  }
 });

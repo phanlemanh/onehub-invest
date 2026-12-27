@@ -81,6 +81,6 @@ evals:
     criterion: AC-6
     executor: test
     cmd: "node --test _acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs"
-    expected: "exit 0; 5 ca đạt; đối chứng dương: vai M5 thì chạy đúng chế độ và trả nguyên mã thoát của script kiểm; vai khác, vắng tệp vai hay thiếu ảnh thì FAIL có tên và không chạy script kiểm, riêng sai vai thì 0 lần gọi docker; chiều đỏ: gỡ dòng chặn vai thì ca thử thấy lệnh gọi docker ở máy thu; docker trong ca là đồ giả"
-    paths: ["_acceptance/db-tu-khoi-dong/rang/tren-m5.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs"]
+    expected: "exit 0; 6 ca đạt; đối chứng dương: vai M5 thì chạy đúng chế độ và trả nguyên mã thoát của script kiểm; vai khác, vắng tệp vai hay thiếu ảnh thì FAIL có tên và không chạy script kiểm, riêng sai vai thì 0 lần gọi docker; chiều đỏ: gỡ dòng chặn vai thì ca thử thấy lệnh gọi docker ở máy thu; lệnh tải ảnh chỉ tải hai ảnh Mạnh cho và chỉ trên M5; docker trong ca là đồ giả"
+    paths: ["_acceptance/db-tu-khoi-dong/rang/tren-m5.sh", "_acceptance/db-tu-khoi-dong/rang/tai-anh-m5.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
