@@ -25,10 +25,26 @@ của Mạnh tối 27/12, sau khi chế độ tự động chặn lần chạy �
 | nhóm trong bảng hạng | 111, gồm 314 tin | 108, gồm 308 tin |
 
 - **Số tin không đổi vì lượt áp:** ngay trước khi áp màn có 701 tin, sau khi áp vẫn 701.
-- **Chưa mở bằng trình duyệt:** tài khoản ops thử trên máy thu lệch mật khẩu và không app nào đang chạy ở cổng 3456. Bước kiểm trang gọi chính các hàm trang dùng
+- **Màn ở máy thu chưa mở bằng trình duyệt:** tài khoản ops thử trên máy thu lệch mật khẩu và không app nào đang chạy ở cổng 3456. Bước kiểm trang gọi chính các hàm trang dùng
   (`getDeals`, `getTinCungCan`, `trangCuaCan`), không kiểm phần hiển thị.
 - **Tệp sao lưu:** `~/onehub-backups/gt19-offer-price-rank-truoc-ap-20261227T205608.sql`. Tệp `gt19-offer-price-rank-truoc.sql` là bản 18:25 của lần bị chặn.
 - **Phần tốn nhất của bước gom:** đọc chữ 16.748 bài 1,9–2,0 giây, view `offer_unit` 1,5 giây, view `offer_project` 0,9–1,0 giây, so cặp 0,07 giây. Ngưỡng 10 giây chỉ có ở phép
   kiểm lúc chấm; mã chạy thật bỏ mã nhóm khi một câu SQL quá 60 giây, hạng giá vẫn ghi.
-- **Cloud:** chưa thêm cột, cần lời riêng của Mạnh.
 - **Lùi khi cần:** mục 5 của `ho-so-ap.md`.
+
+## Cột trên cloud (Supabase)
+
+Lời riêng của Mạnh ở phiên giữ việc, tối 27/12: «Cho phép thêm cột». Chỉ chạy tệp `docs/ops/cloud-schema-catchup-2026-12-27-ma-nhom-cung-can.sql` (sha256 đầu `5fbe20a82e14`), qua
+Management API, một giao dịch, `lock_timeout` 5 giây, giữa hai lượt đẩy.
+
+| Lúc (giờ VN) | Việc | Kết quả |
+|---|---|---|
+| 21:45:36 | đo trước, chỉ đọc | 19 cột, chưa có `same_home_group`; `anon` không đọc được bảng |
+| 21:58:26–21:58:27 | thêm cột | không lỗi |
+| 21:58:27 | đo sau | 20 cột, cột mới kiểu `text`; `anon` vẫn không đọc được bảng |
+| 22:13:16–22:28:05 | lượt đẩy kế | mã 0, soát rò đạt |
+| 22:28:06 | so mã nhóm | cloud và máy thu cùng 308 tin, 108 nhóm, cùng mã băm |
+| khoảng 22:30 | mở `/ops/deals` cloud bằng trình duyệt, một trang 50 dòng | 7 dòng S03 ghi từ hai tin; mở một dòng ghi 3 tin, mục «Tin cùng căn» có đủ 3 tin |
+
+- Kiểm màn bằng cách đọc nội dung trang; không chụp được ảnh.
+- Lùi: `ALTER TABLE offer_price_rank DROP COLUMN IF EXISTS same_home_group;` trên cloud, cần lời riêng của Mạnh.

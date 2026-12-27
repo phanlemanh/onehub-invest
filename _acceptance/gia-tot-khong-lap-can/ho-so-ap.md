@@ -2,7 +2,7 @@
 
 Áp sau khi PR gộp, từ `main` ở checkout chính, theo chữ ký Cổng Bằng chứng. Việc áp lên DB máy thu và việc thêm cột trên cloud là **hai việc riêng**: chữ ký chỉ phủ việc thứ nhất.
 
-**Trạng thái: ĐÃ ÁP lên DB máy thu 27/12, 20:56–20:57 giờ VN (nhật ký `docs/ops/nhat-ky-ap/2026-12-27-gt19-can-gia-tot-khong-lap-can.md`). Cột trên cloud chưa thêm. Số ở cột «Bản chép» đo trưa 27/12 ở M5, trên bản chép DB máy thu có lượt xếp hạng 07:07 sáng cùng ngày.**
+**Trạng thái: ĐÃ ÁP lên DB máy thu 27/12, 20:56–20:57 giờ VN (nhật ký `docs/ops/nhat-ky-ap/2026-12-27-gt19-can-gia-tot-khong-lap-can.md`). Cột trên cloud đã thêm 21:58 cùng ngày, theo lời riêng của Mạnh. Số ở cột «Bản chép» đo trưa 27/12 ở M5, trên bản chép DB máy thu có lượt xếp hạng 07:07 sáng cùng ngày.**
 
 ## 0. Điều kiện trước khi bắt đầu
 
