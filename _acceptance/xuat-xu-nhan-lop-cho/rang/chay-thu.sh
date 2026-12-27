@@ -11,6 +11,11 @@ L=$(mktemp -d); TAM=nb2-tam-rut-gon.csv; KHO_TAM="$HOME/.local/share/onehub/nb2"
 don() { rm -rf "$L"; [ "$da_chep" = 0 ] || { rm -f "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv"; rmdir "$KHO_TAM" 2>/dev/null; }; }
 trap don EXIT; trap 'exit 143' TERM INT
 if [ -f "$TAM" ]; then da_chep=1; mkdir -p "$KHO_TAM" && cp "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv" || exit 2; fi
+# Chỉ khởi khi tải một phút của máy chấm dưới 9; chờ tối đa 3 phút.
+tai() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
+nong() { awk -v x="$(tai)" 'BEGIN { exit !(x == "" || x >= 9) }'; }
+for _ in $(seq 36); do nong || break; sleep 5; done
+echo "tải M5: $(tai)"; if nong; then echo "dừng: tải còn từ 9 trở lên sau 3 phút"; exit 4; fi
 # Hai ca này mất 49–60 và 9–11 phút trên main; lượt chấm chạy chúng trong suite pipeline.
 DAI="^DO1-AC-6 chuyển bậc|^DO1-AC-9 detail"
 mot() {
