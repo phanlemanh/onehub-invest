@@ -1,0 +1,105 @@
+schema_version: 1
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+feature_slug: phep-do-nguon-an-chay-lai-duoc
+# E1–E4, E7, E11 và E12 cần Postgres, chỉ chạy trên M5 (E4 đọc bản chép DB máy thu). rang/ viết ở bước làm, sau khi BT11 vào main.
+# Không phép nào so tệp đổi với điểm rẽ nhánh: đó là nguyên nhân ba phép cũ phải nghỉ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.dapi_smp_route
+    chay_rieng: true
+    long_running: 20
+    paths: [data-api/db/**, data-api/seed.sql, data-api/src/**, data-api/README.md, _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs]
+    expected: "exit 0. «moi-route: <n> lời gọi trên <k> đường openapi; route trả 500: 0; sai mã: 0», k bằng số đường trong /openapi.json (15 ở BT11), dòng cuối «moi-route: đạt». Khoá mẫu đọc từ README, không chép vào probe; README không có khoá → thoát 2 nêu «thiếu khoá mẫu». Có lời gọi cho /v1/projects, /v1/projects/{projectId} (200 và 404), /v1/me (401 khi không khoá). Chiều đỏ cùng lượt giữ nguyên: bỏ khúc danh bạ khỏi lược đồ mẫu → có đường trả 500; thêm một đường không lời gọi → đỏ nêu đường; tra căn ra hai căn → đỏ; dự án không có mà ra một toà → đỏ; seed bỏ chốt chống trùng → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: config:executors.script.pb18_pha
+    chay_rieng: true
+    long_running: 40
+    paths: [data-api/src/**, data-api/test/**, _acceptance/data-api-lien-he-nguoi-ban-trong-tin/probes/**]
+    expected: "exit 0; «pha: đủ 8 ô; cây nguồn không đổi». Ô goc xanh; bảy ô phá đỏ đúng ca và đúng thông điệp đã ghi ở E9 của hồ sơ data-api-lien-he-nguoi-ban-trong-tin. Chỉ hai mẫu cấy s02-lot và bo-tran-chi-tiet đổi; sáu ô kia, ca và thông điệp mong đợi giữ nguyên. Mẫu không khớp đúng một chỗ → thoát 2, nêu tên ô."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: config:executors.script.dapi_an_pha
+    chay_rieng: true
+    long_running: 30
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/src/contract/vocab.generated.ts, data-api/test/**, _acceptance/data-api-tin-hien-thi/probes/pha.mjs]
+    expected: "exit 0; dòng viet_truoc có lot 29, doi_chung 22; «pha: đủ 4 ô». goc: xanh. bo-loc: ca PB7-AC-3, AC-4, AC-5 đỏ, tập thông điệp lọt bằng đúng 29 thông điệp viết trước, thiếu hay thừa đều sai; ca PB2 và DRL vẫn xanh. theo-so: bản chép tệp sinh chỉ đổi listings của S06 từ portal, api thành portal → tin S06 vắng ở đủ 22 chỗ đối chứng, và 0 dòng «PB7 đối chứng S01 vắng» (API đóng hẳn thì ô này sai). theo-so-ngan: bản chép tệp sinh chỉ đổi listings của S01 từ portal, api thành portal → «PB7 đối chứng S01 vắng» ở đủ 10 chỗ (không chọn loại và thuê ngắn hạn, mỗi đường 5 bộ lọc), 0 dòng S06 vắng. Ô tự đỏ trên nhật ký giả: 22 dòng S06 vắng kèm S01 vắng → theo-so phải sai. Mỗi mẫu cấy phải khớp đúng một chỗ, không thì thoát 2 nêu tệp. Ma trận 29 và 22 không được sửa cho khớp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: config:executors.script.dapi_an_db
+    chay_rieng: true
+    long_running: 30
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, pipeline/mappings.yaml, _acceptance/data-api-tin-hien-thi/probes/do-db.mjs]
+    expected: "exit 0. Trên bản chép DB máy thu, gọi chính đường /v1/listings của hai bản cùng mã, có lọc và bỏ lọc, phân trang hết ở ba khu nhiều tin nhất. Nguồn được phép là nguồn có api ở listings trong source_rights của pipeline/mappings.yaml; mọi nguồn khác, kể cả ngoài sổ hay trống, là không được phép. Xếp nguồn theo bảng tin; khoá không tra được trong bảng tin (thuê ngắn hạn) thì theo originatingSystemName, khoá không xếp được → thoát 1. In: số tin nguồn không được phép trong bảng, ở bản bỏ lọc, ở bản có lọc (phải 0); số tin nguồn được phép ở hai bản (bằng nhau, lớn hơn 0). Cấy một tin S08 thuê dài hạn vào bản chép: có lọc 0, bỏ lọc ít nhất 1. Bảng không có sẵn tin nào của nguồn không được phép thì in rõ «chỉ dựa vào tin cấy». Ô không đỏ → thoát 1 nêu ô. Mẫu cấy không khớp hoặc không có bản chép → thoát 2."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh so
+    paths: [pipeline/mappings.yaml, pipeline/lib/quyen-nguon.mjs, pipeline/lib/vocab-core.mjs, pipeline/vocab.mjs, pipeline/scripts/quyen-nguon.test.mjs, app/src/lib/vocab.generated.ts, data-api/src/contract/vocab.generated.ts, pipeline/lib/vocab.generated.mjs, agent/src/vocab.generated.ts, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh]
+    expected: "exit 0; thay data-api-tin-hien-thi/E1. Đủ 19 ca BT11-AC-1: sổ 17 nguồn, mỗi ô công khai có căn cứ, bốn tệp sinh mang cùng sổ và bằng bảng kỳ vọng; sửa tay một tệp sinh → đỏ nêu tệp; ô thiếu căn cứ → đỏ nêu nguồn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh quet
+    paths: [scripts/quet-quyen-nguon.mjs, scripts/quet-quyen-nguon.test.mjs, pipeline/scripts/quyen-nguon.test.mjs, pipeline/scripts/do-s03-len-cong.mjs, app/src/**, data-api/src/**, pipeline/*.mjs, pipeline/lib/**, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh]
+    expected: "exit 0; thay data-api-tin-hien-thi/E2 và data-api-tin-hien-thi/E10. Đủ 9 ca BT11-AC-8: 0 chỗ khai quyền ngoài sổ; viết tay danh sách nguồn vào lối ra của cổng hay của API → đỏ đúng tệp; lệnh đo tin S03 lấy nguồn từ sổ, ghi cứng → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh pha-api
+    chay_rieng: true
+    long_running: 20
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/src/contract/vocab.generated.ts, data-api/test/nguon-an-dong.test.ts, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0; «E14 đủ 4 ô»; thay data-api-nguon-an-dong-khi-so-rong/E3. Bỏ chốt đóng và bộ kiểm nhận sổ hỏng: đỏ ở đủ 12 kiểu sổ hỏng; bỏ câu lọc: đỏ đúng bốn chỗ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/chay.sh so-va-tay
+    paths: [pipeline/**, scripts/**, app/src/lib/vocab.generated.ts, data-api/src/contract/vocab.generated.ts, agent/src/vocab.generated.ts, CONTEXT.md, _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/**]
+    expected: "exit 0; phần phép của BT11 không phủ. (1) node pipeline/vocab.mjs --check trên cây thật: 5/5 đích khớp sổ. (2) Quét scripts/ và pipeline/ cả thư mục con, đuôi mjs, js, cjs, ts, tsx, sql, sh, trừ tệp test và tệp sinh: 0 tệp viết liền hai mã S02, S08; in số tệp quét, lớn hơn 100. Chiều đỏ trên bản chép: rút quyền api của S05 trong mappings.yaml mà không sinh lại → --check đỏ nêu tệp; cấy cặp mã vào pipeline/scripts/x.mjs và vào scripts/x.sh → mỗi ô đỏ nêu đúng tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/chay.sh con-gia-tri
+    paths: [data-api/**, scripts/data-api-ten-nguon.mjs, scripts/data-api-ten-nguon.test.mjs, scripts/lib/tier-a-source-names.mjs, _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/**]
+    expected: "exit 0. Ba phần, in từng phần: bộ quét tên nguồn thật trên toàn cây data-api, cả nội dung lẫn tên tệp, 0 khớp và số tệp quét > 0; /openapi.json dựng từ mã hiện hành ghi 503 HIDDEN_SOURCES_NOT_CONFIGURED ở cả /v1/listings và /v1/listings/{listingKey}, README ghi 503 cùng mã; kiểm kiểu data-api thoát 0. Chiều đỏ cùng lượt trên bản chép: thêm một tên nguồn thật vào README → đỏ, chỉ in mã S0x; bỏ dòng 503 khỏi README → đỏ nêu tệp; bỏ mã 503 khỏi từng đường của tài liệu API → đỏ nêu đường."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/chay.sh khai
+    paths: [_acceptance/data-api-tin-hien-thi/evals.yaml, _acceptance/data-api-nguon-an-dong-khi-so-rong/evals.yaml, _acceptance/data-api-lien-he-nguoi-ban-trong-tin/evals.yaml, _acceptance/data-api-schema-mau-du-bang-property/evals.yaml, _acceptance/phep-do-nguon-an-chay-lai-duoc/**, data-api/test/nguon-an-dong.test.ts, data-api/test/tin-hien-thi.test.ts, lib/eval-yaml.cjs, lib/evidence-core.cjs]
+    expected: "exit 0. Đọc bốn evals.yaml bằng bộ đọc của kit: 35 phép, đúng 7 khai status not-run, mỗi phép trỏ superseded_by về đúng AC-5 hoặc AC-6 theo bảng của thiết kế và còn nguyên cmd; 28 phép còn lại không khai nghỉ. Gọi chính luật phép thay của kit trên bản chép có hồ sơ này ở trạng thái đã ký: 0 xung đột ở cả bốn hồ sơ; ở trạng thái chưa ký: xung đột đúng 7. Chữ expected của 11 phép được sửa không còn SOURCE_HIDDEN, «merge-base», «chín trạng thái», «216 ô»; các số 14, 324, 29, 22, 10 trong chữ bằng số đọc từ tệp test và phép phá. Chiều đỏ trên bản chép: bỏ superseded_by, trỏ sai AC, thêm phép nghỉ thứ tám, đổi 324 thành 216 → mỗi ô đỏ, nêu hồ sơ và mã phép."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/chay.sh con-song
+    chay_rieng: true
+    long_running: 90
+    paths: [data-api/**, pipeline/mappings.yaml, pipeline/lib/vocab-core.mjs, pipeline/scripts/vocab.test.mjs, pipeline/scripts/vocab-lint.test.mjs, _acceptance/data-api-tin-hien-thi/**, _acceptance/data-api-nguon-an-dong-khi-so-rong/**, _acceptance/data-api-lien-he-nguoi-ban-trong-tin/**, _acceptance/data-api-schema-mau-du-bang-property/**, _acceptance/phep-do-nguon-an-chay-lai-duoc/rang/**]
+    expected: "exit 0. Lấy lệnh của 28 phép còn dùng từ chính bốn evals.yaml: 14 lệnh khác nhau. Năm lệnh do E1 tới E4 và E12 chạy thì in tên, không chạy lại; chín lệnh còn lại chạy hết, in từng mã thoát, tất cả 0, và không dừng ở lệnh đỏ đầu tiên. Số phép khác 28 hay số lệnh khác 14 → thoát 3. Chiều đỏ: chèn một lệnh giả thoát 1 vào danh sách của bản chép → đỏ, nêu hồ sơ và mã phép."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-7
+    executor: test
+    cmd: config:executors.test.app_ui
+    chay_rieng: true
+    long_running: 60
+    paths: [app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, app/src/lib/vocab.generated.ts, app/tests/**]
+    expected: "exit 0; «ℹ fail 0», số ca đạt lớn hơn 0. Lệnh chạy thẳng cả bộ test app, không qua lớp bỏ qua theo vùng của suite, nên không có dòng «bỏ qua». Đây là phép E9 của data-api-tin-hien-thi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
