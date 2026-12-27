@@ -21,15 +21,15 @@ Luật: kết luận chỉ từ lần chạy, không từ đọc mã. «Thước
 | fidelity | hai luật ký sau ca này: che tên nguồn, và giữ một số dòng ở lại máy thu. Chia lý do 38/38 bảng, 0 chỗ không rõ: 1.448 dòng bí danh S03 và 39 dòng số đo ở lại máy thu; mọi ô lệch là ô che tên | đỏ ở bước dựng | xanh, 5 phép | thước cũ |
 | atomic | lần đọc cuối bắt đầu trước lúc tráo xong mà ca chỉ chờ 0,3 giây | đỏ ở bước dựng | xanh, 7 phép | thước cũ |
 | fail | tiến trình bị ngắt trước khi gửi dòng nào vì lượt nay đọc lâu hơn | đỏ ở bước dựng | xanh, 5 phép | thước cũ |
-| overlap | hai lượt đẩy trong một tiến trình vượt trần bộ nhớ 4 GB của Node | đỏ ở bước dựng | sập, chưa phép nào | CHƯA KẾT LUẬN |
-| anon | — | đỏ ở bước dựng | hết trần 45 phút, 17 đạt, 0 đỏ | CHƯA KẾT LUẬN |
+| overlap | hai lượt đẩy trong một tiến trình vượt trần bộ nhớ 4 GB của Node (sập ở 4.092 MB); cần 8,2 GB | đỏ ở bước dựng | xanh, 5 phép, 741 giây | thước cũ |
+| anon | cùng gốc với nhóm stage; bản sửa chạy dài hơn trần 45 phút đặt lúc đầu | đỏ ở bước dựng | xanh, 28 phép, 3.846 giây | thước cũ |
 | soát ảnh riêng tư | cây chép thiếu một tệp nạp mới | đỏ, lỗi thiếu mô-đun | xanh | thước cũ |
 | DA13-E14 | phép rút danh sách không hiểu phần trải mảng | 4/5 | 5/5 | thước cũ |
 | ht47 E12 | catalog ghim 22 bảng, nay nhiều hơn; cloud thử còn mang 9 trigger chỉ có ở máy thu | đỏ | xanh | thước cũ |
 | SN-AC-1, 2, 10 | câu SQL của bộ thu đổi · 20 tệp mới nhắc bảng · soát tên bỏ qua cờ khớp nguyên cụm | 11/14 | 14/14, phép «đúng bằng» 38 tệp | thước cũ |
 | bốn ca che tên | DB lượt nay đã áp 112 · cờ thật của sổ nguồn mất khi bỏ cột · ca khôi phục giả định cờ S16 tắt · thư mục nhà giả làm mất cấu hình docker | 13/17 | 17/17 | thước cũ |
 
-Tổng sau lượt đo chiều 27/12: 21 ca là thước cũ, 2 ca chưa kết luận (overlap, anon). Khi viết mã, hai ca này đo trước; ca nào là lỗi thật thì dừng, báo giám sát và hỏi lại.
+Tổng: 23 trên 23 ca là thước cũ, đo xong 18:23 ngày 27/12 trên main trước HT85, bằng DB thử; không ca nào lộ lỗi thật ở đường đẩy. Sau khi lấy main có HT85 phải đo lại; ca nào là lỗi thật thì dừng, báo giám sát và hỏi lại.
 
 Ba gốc chỉ lộ khi chạy, đọc mã không thấy: bản chép dữ liệu đi qua một chuỗi nên vượt trần 512 MB của Node; ca so-ghep giữ mọi gói gửi trong bộ nhớ nên hết 4 GB; ca bị ngắt cứng để lại container tạm.
 
