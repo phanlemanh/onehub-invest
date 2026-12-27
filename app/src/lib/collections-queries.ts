@@ -2,6 +2,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
+import { cheChu } from "./che-chu-bai";
 import { pool } from "./db";
 import { VN_TZ, vnDayKey, vnDayStart } from "./format";
 import { lastMeaningfulLine } from "./last-log-line";
@@ -583,10 +584,15 @@ export async function getZaloGroups(): Promise<ZaloGroupRow[]> {
     });
     rows.set(name, row);
   }
-  return [...rows.values()].sort((a, b) => {
-    if (a.isMockOnly !== b.isMockOnly) return a.isMockOnly ? 1 : -1; // thật trước
-    return (b.lastSeenAt ?? "").localeCompare(a.lastSeenAt ?? "");
-  });
+  // HT95: tên nhóm là chữ người ngoài đặt, có thể mang tên nguồn thật. Che SAU khi ghép, vì nhật ký cổng và danh bạ tài khoản ghép theo tên gốc.
+  // Không đọc được sổ tên thì tên trống («Nhóm chưa có tên»), các cột số vẫn đủ.
+  const so = await docSourceNameEntriesVoi(pool).catch(() => []);
+  return [...rows.values()]
+    .sort((a, b) => {
+      if (a.isMockOnly !== b.isMockOnly) return a.isMockOnly ? 1 : -1; // thật trước
+      return (b.lastSeenAt ?? "").localeCompare(a.lastSeenAt ?? "");
+    })
+    .map((r) => ({ ...r, name: cheChu(r.name, so) ?? "" }));
 }
 
 export type ZaloHealth = {
