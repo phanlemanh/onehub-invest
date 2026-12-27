@@ -74,7 +74,7 @@ evals:
   - id: E9
     criterion: AC-8
     executor: script
-    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/so-that.sh
+    cmd: NB2_TEP_RUT_GON="$HOME/.local/share/onehub/nb2/xuat-xu-rut-gon.csv" NB2_BAM_RUT_GON=737ecb36609b068321f1b0dab8a857566ee9b22354fbd00c1607cfae72b995f2 bash _acceptance/xuat-xu-nhan-lop-cho/rang/so-that.sh
     chay_rieng: true
     long_running: 30
     paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/label-xuat-xu-rut-so.mjs", "pipeline/label-xuat-xu-ghi.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
