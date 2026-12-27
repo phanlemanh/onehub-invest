@@ -345,6 +345,21 @@ test("ZC40 lần 3 điểm 1 · pathOk sai mã 404 kèm chữ «đã bán» → 
   );
   assert.equal(kq.status, "het-han", `mã 404 pathOk sai kèm rời danh sách phải là het-han — nhận ${kq.status}`);
 });
+// ═══ MỞ LẠI lần 4 — trang chuyển hướng (pathOk sai) kèm chữ captcha: vẫn chan-captcha với mọi mã, kể cả chữ hiện muộn. Thiếu ca này thì
+// nới rào ở nhánh pathOk sai mà cả bộ test vẫn xanh.
+for (const ma of [200, 404, 410, 500, 503]) {
+  for (const chuMuon of [false, true]) {
+    test(`ZC40 lần 4 · pathOk sai mã ${ma} kèm chữ captcha${chuMuon ? " hiện MUỘN" : ""} → chan-captcha`, async () => {
+      const v = { list_id: 9, area: "a", region: "b", st: "t" };
+      const kq = await boThuChinh.laySoTrang(
+        new TrangGia([{ http: ma, noiDung: "vui lòng nhập CAPTCHA để tiếp tục", chuMuon, list_id: 77 }]),
+        v,
+      );
+      assert.equal(kq.status, "chan-captcha", `mã ${ma} pathOk sai kèm captcha phải là chan-captcha — nhận ${kq.status}`);
+    });
+  }
+}
+
 // ═══ MỞ LẠI lần 3 điểm 2 — 404/5xx thân rỗng gắn THEO MÃ TRƯỚC khi xét rỗng
 // (máy chủ lỗi hay trả thân rỗng — xếp vào «trang rỗng» là sai loại).
 test("ZC40 lần 3 điểm 2 · 404 thân rỗng → trang-mat-404 (không phải trang-rong)", async () => {
