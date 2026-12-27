@@ -1,8 +1,8 @@
 // con-song.mjs — HT106 E11 (AC-7): chạy lại mọi lệnh của 28 phép còn dùng trong bốn hồ sơ, lấy từ chính evals.yaml. Năm lệnh do E1–E4, E12
 // của hồ sơ này chạy thì chỉ in tên. Hai lệnh một lúc (trần cụm dùng một lần của db-thu.sh là hai); lệnh đỏ không dừng các lệnh sau.
-// Chạm DB, chỉ chạy trên M5. Thoát 0 đạt · 1 có lệnh đỏ · 3 danh sách phép khác 28 hay lệnh khác 14 (phép đo rỗng hoặc lệch).
+// Cụm dùng một lần dựng hỏng trước khi ca nào chạy thì chạy lại lệnh ấy đúng một lần, in ra. Chạm DB, chỉ chạy trên M5. Thoát 0 đạt · 1 có lệnh đỏ · 3 danh sách phép khác 28 hay lệnh khác 14 (phép đo rỗng hoặc lệch).
 import { spawn } from "node:child_process";
-import { mkdirSync, openSync, readFileSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { docPhep, GOC, lenhThat, nghi, TOI } from "./ho-so.mjs";
 
@@ -16,14 +16,17 @@ export function gomLenh(ds) {
   for (const e of ds.filter((x) => !nghi(x))) m.set(e.cmd, [...(m.get(e.cmd) ?? []), e.ten]);
   return m;
 }
+const chuaDo = (ra) => /^db-thu: dựng (DB trống từ migration|container \S+) lỗi/m.test(ra) && !/^\s*[✔✖] /m.test(ra);
 /** Chạy các lệnh [{ cmd, lenh, phep }], trả lỗi. Nhật ký trọn ở .acceptance-runs. */
 async function chayHet(viec, thuMuc) {
   mkdirSync(thuMuc, { recursive: true });
   const loi = [], cho = viec.map((v, i) => ({ ...v, tep: path.join(thuMuc, `${i}.log`) }));
   const tho = async () => {
     for (let v = cho.shift(); v; v = cho.shift()) {
-      const t0 = Date.now(), fd = openSync(v.tep, "w");
-      const ma = await new Promise((x) => spawn("bash", ["-c", v.lenh], { cwd: GOC, stdio: ["ignore", fd, fd] }).on("close", (m, th) => x(m ?? th)));
+      const t0 = Date.now();
+      const chay = () => { const fd = openSync(v.tep, "w"); return new Promise((x) => spawn("bash", ["-c", v.lenh], { cwd: GOC, stdio: ["ignore", fd, fd] }).on("close", (m, th) => { closeSync(fd); x(m ?? th); })); };
+      let ma = await chay();
+      if (ma !== 0 && chuaDo(readFileSync(v.tep, "utf8"))) { console.log(`cụm dùng một lần dựng hỏng, chưa ca nào chạy; chạy lại một lần · ${v.cmd}`); ma = await chay(); }
       console.log(`${ma === 0 ? "đạt" : "ĐỎ"} · mã ${ma} · ${Math.round((Date.now() - t0) / 1000)} s · ${v.cmd} · ${v.phep.join(", ")}`);
       if (ma !== 0) {
         loi.push(`${v.phep.join(", ")}: ${v.cmd} thoát ${ma}`);
