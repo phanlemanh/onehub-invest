@@ -1,0 +1,105 @@
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T05:56:18.544Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+sync xong 2026-12-05T06:04:31.565Z (run 20261205055618-7d3a44): 1226531 dòng, 24 bảng; catalog 6.3s · gate-pre 4.4s · read 8.9s · so 13.8s · che 28.1s · scan 36.0s · stage 256.9s · swap 101.0s · so-ghi 8.3s · gate 29.5s; tổng 493.0s; leak gate PASS; kieu tron
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 493 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T06:23:25.297Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T06:24:32.953Z (run 20261205062325-485c51): 1226564 dòng, 24 bảng; catalog 7.1s · gate-pre 5.5s · read 12.2s · so 8.0s · che 0.1s · scan 0.2s · stage 3.3s · swap 2.1s · so-ghi 0.1s · gate 29.0s; tổng 67.7s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 68 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T06:43:19.238Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T06:44:26.853Z (run 20261205064319-780567): 1226576 dòng, 24 bảng; catalog 8.6s · gate-pre 4.4s · read 13.3s · so 8.4s · che 0.0s · scan 0.0s · stage 2.6s · swap 1.2s · so-ghi 0.0s · gate 29.0s; tổng 67.6s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 67 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-05T07:03:35.834Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T07:05:08.578Z (run 20261205070335-07f9a5): 1226591 dòng, 24 bảng; catalog 6.3s · gate-pre 4.2s · read 27.2s · so 22.4s · che 0.1s · scan 0.0s · stage 2.8s · swap 1.2s · so-ghi 0.4s · gate 28.2s; tổng 92.7s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 93 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T07:24:10.353Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T07:25:19.538Z (run 20261205072410-8e518a): 1226600 dòng, 24 bảng; catalog 7.0s · gate-pre 4.5s · read 14.1s · so 8.2s · che 0.1s · scan 0.1s · stage 3.4s · swap 2.3s · so-ghi 0.2s · gate 29.3s; tổng 69.2s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 69 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T07:44:17.982Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T07:45:36.292Z (run 20261205074417-5b3f9a): 1228004 dòng, 24 bảng; catalog 8.8s · gate-pre 4.5s · read 14.7s · so 12.9s · che 0.2s · scan 0.5s · stage 3.9s · swap 3.4s · so-ghi 0.3s · gate 29.1s; tổng 78.3s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 79 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T08:07:10.199Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T08:09:16.762Z (run 20261205080710-213492): 1231972 dòng, 24 bảng; catalog 11.6s · gate-pre 4.5s · read 15.6s · so 11.2s · che 1.8s · scan 5.3s · stage 22.7s · swap 23.5s · so-ghi 1.7s · gate 28.7s; tổng 126.6s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 127 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T08:28:17.999Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+sync xong 2026-12-05T08:41:08.716Z (run 20261205082818-65d979): 1231997 dòng, 24 bảng; catalog 9.2s · gate-pre 5.3s · read 9.7s · so 13.8s · che 28.2s · scan 33.9s · stage 381.0s · swap 248.4s · so-ghi 11.2s · gate 30.0s; tổng 770.7s; leak gate PASS; kieu tron
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 771 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T09:00:03.400Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T09:11:38.912Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 696 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-05T09:30:36.131Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T09:42:35.887Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 720 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T10:02:06.780Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T10:14:46.668Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 760 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T10:33:45.972Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T10:46:29.408Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 764 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T11:05:49.392Z
+SYNC FAIL [catalog] 2026-12-05T11:07:59.851Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 130 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T11:27:27.853Z
+SYNC FAIL [catalog] 2026-12-05T11:29:41.193Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 134 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T11:49:18.552Z
+SYNC FAIL [catalog] 2026-12-05T11:51:28.884Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 130 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T12:10:30.783Z
+SYNC FAIL [catalog] 2026-12-05T12:12:42.124Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 132 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T12:35:53.902Z
+SYNC FAIL [catalog] 2026-12-05T12:38:07.450Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 134 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T12:57:16.875Z
+SYNC FAIL [catalog] 2026-12-05T12:59:27.930Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 131 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T13:18:36.727Z
+SYNC FAIL [catalog] 2026-12-05T13:20:48.500Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 132 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T13:39:53.675Z
+SYNC FAIL [catalog] 2026-12-05T13:43:34.759Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 221 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T14:02:52.186Z
+SYNC FAIL [catalog] 2026-12-05T14:05:05.600Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 133 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T14:24:06.915Z
+SYNC FAIL [catalog] 2026-12-05T14:27:43.423Z: mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\n"}
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 217 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T14:50:11.874Z
+  kiểu lượt: tang-dan; trần 100 s
+sync xong 2026-12-05T14:52:15.406Z (run 20261205145011-9d2006): 1233901 dòng, 24 bảng; catalog 31.1s · gate-pre 4.8s · read 13.5s · so 8.3s · che 0.9s · scan 1.3s · stage 17.3s · swap 11.5s · so-ghi 1.1s · gate 33.9s; tổng 123.5s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 124 nhanh 0
