@@ -15,6 +15,7 @@ const { pool } = await nap(`${LIB}/db.ts`);
 const { NGAY_TOI_DA, NGUONG_LOAI_PCT, NGUONG_VAO_PCT } = await nap(`${LIB}/deals-chi-tiet.ts`);
 const c = await pool.connect();
 await c.query("SET jit = off");
+await c.query("BEGIN READ ONLY"); // now() đứng yên trong một giao dịch: số tin và số dòng cùng một lúc
 const rows = async (q, v) => (await c.query(q, v)).rows;
 const sai = (s) => { console.log(`ĐỎ: ${s}`); process.exitCode = 1; };
 const CHIN = (kind) => [kind, NGUONG_VAO_PCT, null, null, null, null, null, null, null];
@@ -31,6 +32,7 @@ async function danhSach(deals) {
 async function chinh() {
   if (co === "--cong") {
     const { parseOfferFilters } = await nap(`${LIB}/offers-filters.ts`), O = await nap(`${LIB}/offers-public.ts`);
+    if ((await rows("SELECT now() = pg_catalog.now() AS that"))[0].that) return sai("chưa đặt đồng hồ cố định, hai lần đếm không so được với nhau");
     for (const kind of ["sale", "rent_lt"]) {
       const f = parseOfferFilters(new URLSearchParams({ deal: "1", kind }));
       console.log(`cổng Invest ${kind}: ${await O.countDealOffers(null, f)} thẻ Căn giá tốt · ${await O.countPublicOffers(null, { ...f, deal: false })} tin công khai`);

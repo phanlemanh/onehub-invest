@@ -87,6 +87,8 @@ const VIEC = {
     writeFileSync(ra, s.replace(/from "(\.[^"]+)"/g, (_, x) => `from "${new URL(x, tep).href}"`).replace(/import\("(\.[^"]+)"\)/g, (_, x) => `import("${new URL(x, tep).href}")`)
       .replaceAll("import.meta.url", JSON.stringify(tep.href)).replace('from "pg"', `from "${pathToFileURL(createRequire(path.resolve("pipeline/package.json")).resolve("pg")).href}"`));
   },
+  /** Đồng hồ cố định cho mọi câu đếm chạy sau: cổng chỉ hiện tin thấy trong 30 ngày, nên đếm hai lần cách một phút là lệch vài tin hết hạn. */
+  "dong-ho": async () => { await c.query(`CREATE SCHEMA IF NOT EXISTS dong_ho; CREATE OR REPLACE FUNCTION dong_ho.now() RETURNS timestamptz LANGUAGE sql STABLE AS $$ SELECT '${new Date().toISOString()}'::timestamptz $$`); },
   "doi-mot-hang": async (tep) => {
     const [r] = await rows(`UPDATE offer_price_rank SET hang_pct = hang_pct + 1 WHERE offer_id = (SELECT min(offer_id) FROM offer_price_rank WHERE hang_pct BETWEEN 1 AND 50) RETURNING offer_id`);
     if (!r) throw new Error("không có tin nào để đổi");

@@ -9,9 +9,11 @@ git archive "$GOC" pipeline | tar -x -C "$X" || dung "không lấy được mã 
 ln -s "$PWD/pipeline/node_modules" "$X/pipeline/node_modules"
 ! grep -q same_home_group "$X/pipeline/xep-hang-gia.mjs" || dung "mã gốc đã có GT19"
 v ap $M189 || dung "không áp được 189"
-xep goc "$X/pipeline/xep-hang-gia.mjs"; v chup "$X/goc.json" rong; man --cong > "$X/goc.cong" || dung "không đếm được cổng Invest"
+v dong-ho || dung "không đặt được đồng hồ cố định"
+cong() { PGOPTIONS="-c search_path=dong_ho,pg_catalog,public,topology" man --cong; }
+xep goc "$X/pipeline/xep-hang-gia.mjs"; v chup "$X/goc.json" rong; cong > "$X/goc.cong" || dung "không đếm được cổng Invest"
 dat "mã gốc mà có mã nhóm" v nhom-trong
-xep moi; v chup "$X/moi.json" rong; man --cong > "$X/moi.cong" || dung "không đếm được cổng Invest"
+xep moi; v chup "$X/moi.json" rong; cong > "$X/moi.cong" || dung "không đếm được cổng Invest"
 grep -q "nhóm cùng căn" "$X/moi.log" || dung "mã đang chấm không gom — phép so không đo được gì"
 dat "hạng hay bảng khác đổi" v so-hang "$X/goc.json" "$X/moi.json"
 sed 's/^/  /' "$X/moi.cong"; dat "số trên cổng Invest đổi" cmp "$X/goc.cong" "$X/moi.cong"
