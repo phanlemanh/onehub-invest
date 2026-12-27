@@ -29,7 +29,7 @@ Luật: kết luận chỉ từ lần chạy, không từ đọc mã. «Thước
 | SN-AC-1, 2, 10 | câu SQL của bộ thu đổi · 20 tệp mới nhắc bảng · soát tên bỏ qua cờ khớp nguyên cụm | 11/14 | 14/14, phép «đúng bằng» 38 tệp | thước cũ |
 | bốn ca che tên | DB lượt nay đã áp 112 · cờ thật của sổ nguồn mất khi bỏ cột · ca khôi phục giả định cờ S16 tắt · thư mục nhà giả làm mất cấu hình docker | 13/17 | 17/17 | thước cũ |
 
-Tổng: 17 ca là thước cũ, 6 ca chưa kết luận. «Khả dĩ» là đọc mã mà đoán, chưa chạy lại. Khi viết mã, sáu ca này đo trước; ca nào là lỗi thật thì dừng, báo giám sát và hỏi lại.
+Tổng: 17 ca là thước cũ, 6 ca chưa kết luận. «Khả dĩ» là đọc mã mà đoán, chưa chạy lại. Fidelity đo trước hết: mỗi dòng thiếu, mỗi ô lệch của bảy bảng được chia vào đúng một lý do, cộng đủ tổng; chỗ không giải thích được báo giám sát ngay. Khi viết mã, sáu ca này đo trước; ca nào là lỗi thật thì dừng, báo giám sát và hỏi lại.
 
 Ba gốc chỉ lộ khi chạy, đọc mã không thấy: bản chép dữ liệu đi qua một chuỗi nên vượt trần 512 MB của Node; ca so-ghep giữ mọi gói gửi trong bộ nhớ nên hết 4 GB; ca bị ngắt cứng để lại container tạm.
 
@@ -111,4 +111,4 @@ DB mô phỏng không có view tin đọc từ ảnh, nên 12 ca không đi qua 
 
 Không thêm khoá vào `_acceptance/config.yaml` (giám sát phán 27/12: tệp ấy đổi thì mọi PR gộp sau phải ghim lại). Mọi lệnh viết thẳng ở `cmd` của evals.yaml.
 
-Mười hai ca chạy lần lượt mất trên hai giờ (đo 27/12: ca ngắn nhất 15 giây, ca dài nhất hơn 19 phút, hai ca chưa chạy hết). Lệnh gộp vì vậy chạy ba ca một lúc, mỗi ca một container riêng, chỉ khi RAM trống đủ; dự tính dưới một giờ, chưa đo. Chạy song song trên M5 cần giám sát gật. E1 và E9 dùng chung một lệnh nên chỉ chạy một lần mỗi lượt chấm.
+Mười hai ca chạy lần lượt mất trên hai giờ (đo 27/12: ca ngắn nhất 15 giây, ca dài nhất hơn 19 phút, hai ca chưa chạy hết). Lệnh gộp vì vậy chạy ba ca một lúc, mỗi ca một container riêng, chỉ khi RAM trống đủ; dự tính dưới một giờ, chưa đo. Giám sát cho chạy tối đa ba ca một khe (27/12) với bốn điều kiện: mỗi ca có container, DB và thư mục tạm riêng; tải một phút của M5 dưới 9 lúc mở mỗi ca, quá thì chờ; một ca đỏ không làm mất kết quả ca khác; chạy đối chiếu một lần với lượt tuần tự và ra cùng kết quả từng phép. E1 và E9 dùng chung một lệnh nên chỉ chạy một lần mỗi lượt chấm.
