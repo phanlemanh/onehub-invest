@@ -76,3 +76,11 @@ evals:
     expected: "exit 0; fixture rút từ vật thật (bản chép plist của nhãn colima đang dùng trong ~/Library/LaunchAgents + JSON docker inspect one-invest-db của máy); đối chứng dương: PASS bản chép nguyên vẹn xanh; phải-bắn: PASS RunAtLoad=false đỏ — FAIL colima RunAtLoad=false; PASS RestartPolicy.Name=no đỏ — FAIL one-invest-db policy=no; chỉ ghi vào thư mục tạm"
     paths: ["scripts/check-db-autostart.sh"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-6
+    executor: test
+    cmd: "node --test _acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs"
+    expected: "exit 0; 5 ca đạt; đối chứng dương: vai M5 thì chạy đúng chế độ và trả nguyên mã thoát của script kiểm; vai khác, vắng tệp vai hay thiếu ảnh thì FAIL có tên và không chạy script kiểm, riêng sai vai thì 0 lần gọi docker; chiều đỏ: gỡ dòng chặn vai thì ca thử thấy lệnh gọi docker ở máy thu; docker trong ca là đồ giả"
+    paths: ["_acceptance/db-tu-khoi-dong/rang/tren-m5.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
