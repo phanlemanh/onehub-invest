@@ -12,12 +12,19 @@ import {
   NGUON,
   PHAN,
   THUOC,
+  cauDo,
   chonLuotHien,
+  docHangSoVisible,
+  docLuotRieng,
   docLuotSync,
+  docTepRieng,
   dungBang,
+  inBang,
+  inLamGiau,
   maRunSangGio,
   maThoat,
   phan,
+  tepNhatKyDay,
 } from "./thuoc-dang-den-invest.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -162,7 +169,7 @@ test("E4 ma trận phán 24 ca, biên bằng thước là xanh", () => {
 test("E4 mã thoát gộp: một ô đỏ hoặc không có số → 1; chỉ dở ngày → 0", () => {
   const bang = dungBang(
     [
-      { nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 10, p90: 50, p50_san_sang: 5, cho_sync: 0, thieu_moc: 0, chua_hien: 0 },
+      { nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 10, p90: 30, p50_san_sang: 5, cho_sync: 0, thieu_moc: 0, chua_hien: 0 },
       { nguon: "S06", ngay: NGAY_TRON, n: 3, p50: 20, p90: 100, p50_san_sang: 5, cho_sync: 0, thieu_moc: 0, chua_hien: 0 },
       { nguon: "S03", ngay: HOM_NAY, n: 3, p50: 999, p90: 999, p50_san_sang: 5, cho_sync: 1, thieu_moc: 1, chua_hien: 0 },
     ],
@@ -174,7 +181,7 @@ test("E4 mã thoát gộp: một ô đỏ hoặc không có số → 1; chỉ d�
     [`S03 ${NGAY_TRON} xanh`, `S03 ${HOM_NAY} dở ngày`, `S06 ${NGAY_TRON} xanh`, `S06 ${HOM_NAY} dở ngày`],
   );
   assert.equal(maThoat(bang), 0, "hôm nay vượt thước không tính");
-  const thieu = dungBang([{ nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 10, p90: 50 }], [NGAY_TRON], HOM_NAY);
+  const thieu = dungBang([{ nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 10, p90: 30 }], [NGAY_TRON], HOM_NAY);
   assert.equal(thieu.find((d) => d.nguon === "S06").phan, PHAN.khongSo, "nguồn vắng cả ngày → không có số");
   assert.equal(maThoat(thieu), 1);
 });
@@ -275,4 +282,48 @@ test("HT85-AC-9 ba dòng mới của lượt đồng bộ (đổi kiểu, cloud 
     "  kiểu lượt: tron (lượt trước hỏng ở pha gate); trần 1500 s"])).length, n);
   const xong = goc.find((d) => d.startsWith("sync xong"));
   assert.notEqual(docLuotSync(chen([xong.replace(/: .*/, ": đổi quá nhiều")])).length, n, "đối chứng: bộ đọc không phân biệt được dòng mở bằng «sync xong»");
+});
+
+// ---------- PL22: lượt đẩy riêng ----------
+
+const DONG_DAY = (o) => JSON.stringify({ run: "20261226030000-0a1b2c", bat_dau: "2026-12-26T03:00:00.500Z", xong: "2026-12-26T03:00:09.100Z", gui: ["offer_a"], rut: [], ...o });
+
+test("PL22 thước: S03 p50 ≤ 10, p90 ≤ 30; S06 giữ 30 và 120", () => {
+  assert.deepEqual(THUOC, { S03: { p50: 10, p90: 30 }, S06: { p50: 30, p90: 120 } });
+});
+
+test("PL22 nhật ký đẩy riêng: lấy dòng đủ giờ có tin gửi, xếp theo giờ bắt đầu; dòng hỏng, dòng cụt, dòng chỉ rút bị bỏ", () => {
+  const luot = docLuotRieng(["", DONG_DAY({ bat_dau: "2026-12-26T03:05:00Z", gui: ["offer_b", "offer_c"] }), DONG_DAY({}), DONG_DAY({}).slice(0, 60), DONG_DAY({ xong: "x" }), DONG_DAY({ bat_dau: null }),
+    DONG_DAY({ gui: [], rut: ["offer_a"] }), DONG_DAY({ gui: "offer_a" }), "null", "3"].join("\n"));
+  assert.deepEqual(luot.map((l) => [l.bat_dau.toISOString(), l.gui]), [["2026-12-26T03:00:00.500Z", ["offer_a"]], ["2026-12-26T03:05:00.000Z", ["offer_b", "offer_c"]]]);
+});
+
+test("PL22 nhật ký đẩy riêng nằm cạnh nhật ký sync, biến của bộ đẩy thắng, vắng tệp là chưa có lượt nào", () => {
+  assert.equal(tepNhatKyDay("/x/logs/cloud-sync.log", {}), "/x/logs/day-rieng.jsonl");
+  assert.equal(tepNhatKyDay("/x/logs/cloud-sync.log", { S03_NHAT_KY_DAY: "/y/z.jsonl" }), "/y/z.jsonl");
+  assert.deepEqual(docTepRieng(path.join(tam, "khong-co.jsonl")), []);
+  const bo = readFileSync(path.join(DIR, "../pipeline/lan-nhanh-s03.mjs"), "utf8");
+  assert.match(bo, /"logs\/day-rieng\.jsonl"/, "bộ đẩy ghi tệp tên khác tên lệnh đọc");
+  assert.match(bo, /process\.env\.S03_NHAT_KY_DAY/);
+});
+
+test("PL22 tham số câu đo: $12 chỉ có khi câu đọc nó, chỉ giữ lượt trong cửa sổ", () => {
+  const rieng = docLuotRieng([DONG_DAY({}), DONG_DAY({ bat_dau: "2026-12-01T00:00:00Z" })].join("\n"));
+  const vao = { ngays: ["2026-12-26"], luot: [], rieng, hangSo: docHangSoVisible() };
+  const { sql, params } = cauDo(vao);
+  assert.ok(sql.includes("$12"));
+  assert.deepEqual([params.length, JSON.parse(params[11])], [12, [["2026-12-26T03:00:00.500Z", "2026-12-26T03:00:09.100Z", ["offer_a"]]]]);
+  assert.equal(cauDo({ ...vao, sql: "SELECT $11" }).params.length, 11);
+  assert.equal(cauDo({ ...vao, rieng: undefined }).params[11], "[]");
+});
+
+test("PL22 cột kẹt: S03 in số, S06 để trống; phần làm giàu in riêng, không số thì gạch", () => {
+  const bang = dungBang([{ nguon: "S03", ngay: NGAY_TRON, n: 3, p50: 5, p90: 9, ket_30: 2 }, { nguon: "S06", ngay: NGAY_TRON, n: 3, p50: 5, p90: 9, ket_30: null }], [NGAY_TRON], HOM_NAY);
+  assert.deepEqual(bang.map((d) => [d.nguon, d.ket_30, d.phan]), [["S03", 2, PHAN.xanh], ["S06", null, PHAN.xanh]]);
+  const chu = inBang(bang).split("\n");
+  assert.match(chu[1], /chưa hiện +kẹt quá 30′ +phán$/);
+  assert.match(chu[2], / 2 +xanh$/);
+  assert.match(chu[3], / — +xanh$/);
+  assert.equal(inLamGiau([{ ngay: NGAY_TRON, n: 4, dau_cuoi: { p50: 12.4, p90: "> 90′ (chưa tới)" } }, { ngay: HOM_NAY, n: 0, dau_cuoi: { p50: null, p90: null } }]),
+    `Làm giàu S03, báo riêng (vào máy → đã làm giàu có trên API, theo thước vòng phút):\n  ${NGAY_TRON}  n=4  p50 12′  p90 > 90′ (chưa tới)\n  ${HOM_NAY}  n=0  p50 —  p90 —`);
 });

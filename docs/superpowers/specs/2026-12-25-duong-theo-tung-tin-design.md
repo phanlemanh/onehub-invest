@@ -22,6 +22,9 @@ Tin vào máy 22–24/12, 559 tin chữ hiện được, bản chép DB máy thu
 Ban ngày (7–22 giờ) p50 47,5, p90 71,8. Bài vào 22–7 giờ, 36 tin: p50 120, p90 387, vì lượt nạp nhanh không chạy ban đêm và lượt 00:00 giữ khoá khoảng hai giờ để model đọc bài
 (khoá giữ tới 02:04–02:13 trong ba đêm gần nhất).
 
+> Sửa 26/12, khi đọc mã: tệp bọc đã nhả khoá nạp trước bước model từ 30/10 (`fc9483eb3`). Khoảng trống 22–7 giờ là do lịch, không do khoá. Máy thu cũng chậm hơn M5: 60 lượt tới sáng
+> 26/12, riêng bước dựng tin mất 326 giây ở giữa, 407 ở mức 90%, lâu nhất 700.
+
 Bước dựng tin trên máy thu: trung vị 374, 349, 355 giây các ngày 22, 23, 24/12. Trên M5, cùng dữ liệu, dưới tải 4–8 trên 18 nhân: 217 tới 262 giây, cộng 46 tới 52 giây cho
 các bước gắn toà, gắn căn, dải diện tích. Lượt không có bài mới cũng mất chừng ấy, vì mỗi lượt đọc lại cả 558.467 bài và ghi lại cả 17.741 tin.
 
@@ -83,13 +86,16 @@ HT85 rút khoảng 21–22 phút ở p50 và còn thiếu 16–17. Hẹn 2 phút
    so từng bài với cách cũ trên toàn bộ bài thật.
 2. **Chỉ ghi cái đổi.** Lượt nhanh so tin, phát biểu và lịch sử giá vừa tính với bản đang có, chỉ ghi phần khác, chỉ phân xử lại tin bị chạm. Danh sách tin sống vẫn là danh sách đủ nên bước đối soát tin nghỉ
    không đổi nghĩa. Lượt đêm 00:00 vẫn ghi toàn bộ, làm lưới.
+   Sửa 26/12: phát biểu còn do bước gắn toà, gắn căn, đọc gộp và người duyệt ghi sau lượt trước, nên lượt nhanh phân xử mọi tin có phát biểu mới hơn dấu mốc `s03_phan_xu`; mất dấu mốc thì phân xử lại mọi tin.
+   Số người bán suy qua người đăng và phường kế thừa từ dự án được so với giá trị gốc trong nhãn xuất xứ, nếu không các tin ấy «đổi» ở mọi lượt.
 3. **Đẩy riêng.** Sau bước dựng tin, tính băm của mọi tin S03 đang sống (khoảng 17.700) cùng dải diện tích và nơi gắn danh bạ của chúng, so sổ băm của HT85, gửi phần khác bằng chính câu hoán đổi tăng dần của HT85 với ba bảng ấy; tin nghỉ thì
    rút cùng dòng con. Dùng lại nguyên bộ che, bộ soát tên nguồn, danh sách cột, bộ lọc tin đọc từ ảnh, chặn xoá quá nửa và soát sau khi ghi. Ghi sổ băm và mã lượt như lượt thường.
    Khoá ngoại trên cloud của ba bảng: chỉ bảng tin trỏ tới bảng khu vực. Tin trỏ khu vực chưa có, hay nơi gắn trỏ toà chưa có, thì riêng phần ấy chờ lượt thường. Lượt phải rút quá 100 tin thì
    không gửi: 180 lượt nạp gần nhất rút tổng cộng 21 tin, lượt nhiều nhất 5.
 4. **Khoá.** Một khoá ở máy thu chung cho lượt thường và đẩy riêng. Lượt thường đang chạy thì đẩy riêng bỏ qua, lượt nhanh kế so lại mọi tin S03 với sổ băm nên tự gửi và tự rút phần còn thiếu, không cần danh sách chờ. Đẩy riêng đang chạy thì lượt thường chờ.
    Lượt thường đọc dữ liệu trước khi đẩy riêng xong sẽ bị cloud từ chối theo giờ đọc, nên khoá phải bọc từ lúc đọc tới lúc ghi.
-5. **Lịch.** Nạp nhanh 5 phút một lần, cả ngày đêm. Ảnh, giá mồi và hạng giá giữ nhịp 15 phút, chạy sau bước đẩy và không giữ khoá của lượt nhanh. Lượt 00:00 trả khoá nạp trước bước model đọc bài; hai bước sau đó (đọc gộp, làm giàu) hôm nay không dựng lại tin, và ca kiểm giữ điều ấy. Phần này sửa tệp của làn ZCode, giao qua đầu mối liên làn;
+5. **Lịch.** (Sửa 26/12: launchd không chạy lượt mới khi lượt cũ của cùng tác vụ còn chạy, nên ba bước ảnh, giá mồi, hạng giá nằm ở tác vụ riêng `scripts/s03-nhip-15.sh`. Lượt 00:00 đã trả khoá sẵn, không phải sửa.)
+    Nạp nhanh 5 phút một lần, cả ngày đêm. Ảnh, giá mồi và hạng giá giữ nhịp 15 phút, chạy sau bước đẩy và không giữ khoá của lượt nhanh. Lượt 00:00 trả khoá nạp trước bước model đọc bài; hai bước sau đó (đọc gộp, làm giàu) hôm nay không dựng lại tin, và ca kiểm giữ điều ấy. Phần này sửa tệp của làn ZCode, giao qua đầu mối liên làn;
    đổi lịch cần lời của Mạnh.
 6. **Công tắc.** Mặc định tắt; bật đòi tăng dần đang bật. Tắt bằng một lệnh.
 7. **Thước.** Lượt đẩy riêng ghi nhật ký như lượt thường, kèm danh sách mã tin chỉ ở máy thu; TT1 lấy đường nào đưa tin lên trước.
@@ -111,5 +117,6 @@ Nguồn: https://supabase.com/docs/guides/platform/compute-and-disk và https://
 ## 7. Phụ thuộc
 
 - HT85 bật lại đồng bộ tăng dần phải đã gộp, đã bật và chạy ổn. Chưa bật thì lượt thường chiếm khoảng 13 phút mỗi nửa giờ và đẩy riêng phải nhường.
-- Làn ZCode sửa bước nạp và lịch.
+- HT98 dò xã cũ nhanh hơn (đã vào main 27/12) và BT11 quyền dùng của nguồn một chỗ: PR của hàng này chỉ mở sau khi cả HT85 và BT11 đã gộp.
+- Làn ZCode đổi lịch sau khi Mạnh cho; phần dưới mốc làn của `scripts/zalo-import-daily.sh` do làn Claude sửa, đầu mối liên làn soát trước lượt chấm.
 - Migration: chưa thấy cần. Nếu bước đẩy riêng cần thêm cột trong sổ thì xin số của giám sát.

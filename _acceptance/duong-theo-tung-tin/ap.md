@@ -8,7 +8,13 @@ Chạy SAU khi PR gộp, từ checkout chính ở `main`, trên Mac mini. Lệch
 | 2 | Lượt nhanh chỉ ghi phần đổi, lịch nạp 5 phút cả ngày đêm, ba bước ảnh, giá mồi, hạng giá sang lịch 15 phút | **cần lời riêng của Mạnh** (đổi lịch nạp) |
 | 3 | Đẩy riêng tin S03 vừa đổi lên cloud | **cần lời riêng của Mạnh** (ghi dữ liệu cloud theo đường mới) |
 
-Gộp PR không bật gì. Khác duy nhất ngay sau gộp: cảnh báo lượt nạp S03 hỏng mở sau ba lượt liền, trước là hai. Bậc 3 chỉ hỏi khi đồng bộ tăng dần của HT85 đã bật và chạy ổn, kèm số đo của bậc 2.
+Gộp PR không bật gì. Ba điều khác ngay sau gộp, không điều nào chạm dữ liệu:
+
+- Cảnh báo lượt nạp S03 hỏng mở sau ba lượt liền, trước là hai.
+- Trang lượt chạy ở Ops đếm bảy bước cho lượt nạp S03 thay vì sáu: có thêm bước «Đẩy tin mới lên máy chủ», đang là bước rỗng. Lượt nạp chạy đúng lúc gộp có thể hiện dở một lần.
+- Thước đăng đến Invest chấm S03 theo p50 10, p90 30 phút, trước là 15 và 60; bảng có thêm cột «kẹt quá 30′» và phần làm giàu in riêng.
+
+Bậc 3 chỉ hỏi khi đồng bộ tăng dần của HT85 đã bật và chạy ổn, kèm số đo của bậc 2.
 
 ## Lệnh áp
 

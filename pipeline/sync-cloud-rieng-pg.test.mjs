@@ -3,7 +3,7 @@
 //   bash db/db-thu.sh oneinvest_suite_pl22 --chay-trong node --test --test-concurrency=1 pipeline/sync-cloud-rieng-pg.test.mjs
 // Tên nguồn, khoá cloud trong tệp này là giả.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import * as SC from "./sync-cloud.mjs";
 import {
   BAT, chay, dauSo, dotBien, dungCum, FILL_CLOUD, lechHaiPhia, moCap, moLocal, NGAY2, NGAY3_1000, q, t, TRONG_CUM, TU_DIEN, urlDb,
-} from "./tests-lib/cum-cloud.mjs";
+} from "./tests/cum-cloud.mjs";
 
 dungCum();
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -715,4 +715,133 @@ t("PL22-AC-6/treo: lời gọi cloud không bao giờ trả lời thì tiến tr
   assert.match(r.log, /ĐẨY RIÊNG HỎNG \[tran\] .*quá 4 s, dừng tiến trình để nhả khoá/);
   await xong(cap, TU_SO, "tang-dan");
   await sach(cap, TU_SO);
+});
+
+// ---------------------------------------------------------------- thước đăng đến Invest (AC-9, E11)
+const PHUT = 60_000;
+const doi = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const SHA_THUOC_TRUOC = "9bb6d02bb7ca533344e9d0c031927ecaac628ff6"; // 460 ngay trước PL22 (BT11)
+const thayMot = (s, a, b) => {
+  assert.equal(s.split(a).length, 2, `460 không còn đúng một chỗ «${a}»`);
+  return s.replace(a, () => b);
+};
+
+t("PL22-AC-9/duong-toi-truoc: giờ hiện từng tin theo đường tới trước, nhật ký do hai bộ đẩy thật ghi; tin kẹt được đếm; nhật ký chỉ có lượt thường thì số như trước vòng", async () => {
+  const T = await import("../scripts/thuoc-dang-den-invest.mjs");
+  const V = await import("../scripts/thuoc-vong-phut/thuoc-vong-phut.mjs");
+  const cap = await capS03(null, TU_SO);
+  await congTac(cap, "day");
+  await cap.lc.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('pl22-snap', 'pl22', 'S03', '{}'::jsonb)");
+  const dir = thuMuc("pl22-thuoc-");
+  const tepSync = path.join(dir, "cloud-sync.log");
+  const tepDay = path.join(dir, "day-rieng.jsonl");
+  writeFileSync(tepSync, "");
+  const vao = {}; // giờ vào máy từng tin, đáp án của mốc đầu
+  /** Tin có bài vào máy `phut` phút trước, dữ kiện đầu tiên ghi lúc này. */
+  const tin = async (n, phut = 40, them = {}) => {
+    vao[id(n)] = new Date(Date.now() - phut * PHUT);
+    await cap.lc.query("INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, posted_at) VALUES ($1, 'pl22-snap', 'tin thử', $2)", [`bai-${id(n)}`, vao[id(n)]]);
+    await themTin(cap.lc, id(n), them);
+    await cap.lc.query(`INSERT INTO field_assertions (resource_name, subject_key, field, value, evidence_tier, method, observed_at)
+      VALUES ('Property', $1, 'property_type', 'apartment', 'observed', 'parser', now())`, [`S03:bai-${id(n)}`]);
+  };
+  /** Một lượt đồng bộ thường, dòng nhật ký nối vào tệp như tệp bọc làm. Mã lượt chỉ tới giây nên chờ qua giây của dữ kiện. */
+  const thuong = async () => {
+    await doi(1100);
+    const r = await xong(cap, TU_SO, "tang-dan");
+    writeFileSync(tepSync, `${readFileSync(tepSync, "utf8")}${r.log}\n`);
+    return T.docLuotSync(readFileSync(tepSync, "utf8")).at(-1).xong;
+  };
+  const dongDay = () => T.docTepRieng(tepDay);
+  /** Một lượt đẩy riêng như tiến trình thật; trả giờ xong ghi trong nhật ký, sau khi kiểm đúng các tin đã gửi. */
+  const rieng = async (gui) => {
+    const truoc = dongDay().length;
+    const r = await tienTrinh(cap, { nhatKy: tepDay });
+    assert.equal(r.code, 0, r.log.slice(-900));
+    assert.equal(dongDay().length, truoc + 1, r.log.slice(-900));
+    assert.deepEqual(dongDay().at(-1).gui.toSorted(), gui.map(id).toSorted());
+    return dongDay().at(-1).xong;
+  };
+
+  const mong = {};
+  await thuong();
+  // a: đẩy riêng trước, lượt thường sau
+  await tin(41);
+  mong[id(41)] = await rieng([41]);
+  const r1 = await thuong();
+  assert.ok(mong[id(41)] < r1);
+  // b: lượt thường trước; về sau đổi giá nên đẩy riêng cũng gửi, không được kéo giờ hiện về sau
+  await tin(42);
+  mong[id(42)] = await thuong();
+  await gia(cap.lc, id(42), 2900000000);
+  await rieng([42]);
+  // d: lượt đẩy hỏng lúc hoán đổi, không để lại dòng nào; lượt thường đưa lên
+  await tin(43);
+  const truocHong = dongDay().length;
+  const hong = await tienTrinh(cap, { nhatKy: tepDay, truoc: `if (/^BEGIN;/.test(sql)) return new Response(JSON.stringify({ message: "ERROR:  40001: thu" }), { status: 400 });` });
+  assert.notEqual(hong.code, 0, "tiền đề: lượt đẩy phải hỏng");
+  assert.equal(dongDay().length, truocHong, "lượt hỏng mà có dòng nhật ký");
+  mong[id(43)] = await thuong();
+  // e bị hoãn vì khu vực chưa có trên cloud, f đi trong cùng lượt đẩy: e chỉ hiện từ lượt thường
+  await cap.lc.query("INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-moi', 'ward', 'Moi', 'VN')");
+  await tin(44, 40, { khu: "vn-moi" });
+  await tin(45);
+  mong[id(45)] = await rieng([45]);
+  mong[id(44)] = await thuong();
+
+  const ngays = T.cuaSo({ soNgay: 1 });
+  const hangSo = T.docHangSoVisible();
+  const vaoThuoc = { ngays, luot: T.docLuotSync(readFileSync(tepSync, "utf8")), rieng: dongDay(), hangSo };
+  const SQL = readFileSync(path.join(DIR, "sql/460_thuoc-do-tre.sql"), "utf8");
+  /** Từng tin theo câu đo: thêm mã tin vào phần chiếu cuối và bỏ câu tổng kết. */
+  const tungTin = async (o = {}, goc = SQL) => {
+    const sql = thayMot(goc, "SELECT m.nguon, m.hien_duoc, m.dang", "SELECT m.ma, m.nguon, m.hien_duoc, m.dang");
+    const { params } = T.cauDo({ ...vaoThuoc, ...o, sql });
+    const { rows } = await T.chayChiDoc(cap.lc, `${sql.slice(0, sql.lastIndexOf("\nSELECT nguon, to_char(ngay"))}\nSELECT ma, dang, hien FROM t WHERE hien_duoc`, params);
+    return new Map(rows.map((r) => [r.ma, r]));
+  };
+  const lech = (co) => Object.keys(mong).filter((k) => +(co.get(k)?.hien ?? 0) !== +mong[k]);
+  const co = await tungTin();
+  assert.deepEqual([...co.keys()].toSorted(), Object.keys(mong).toSorted());
+  assert.deepEqual(lech(co), []);
+  // Chiều đỏ: bỏ nhánh đẩy riêng thì sai đúng hai tin đi đường ấy; coi mọi lượt đẩy là có mọi tin thì sai tin bị hoãn.
+  assert.deepEqual(lech(await tungTin({ rieng: [] })), [id(41), id(45)]);
+  assert.deepEqual(lech(await tungTin({ rieng: dongDay().map((l) => ({ ...l, gui: Object.keys(mong) })) })), [id(44)]);
+  assert.deepEqual(lech(await tungTin({}, thayMot(SQL, "THEN least(", "THEN greatest("))), [id(41), id(42), id(45)], "lấy đường tới sau");
+
+  // Mốc đầu bằng m0 của thước vòng phút, từng tin
+  const luc = new Date();
+  const vp = await V.doVongPhut(cap.lc, { ngays, luot: vaoThuoc.luot, luc, homNay: T.ngayVN(luc), promptVersion: V.docPromptVersion(), hangSo });
+  const m0 = new Map(vp.rows.map((r) => [r.offer_id, +r.m0]));
+  for (const k of Object.keys(mong)) assert.deepEqual([+co.get(k).dang, m0.get(k)], [+vao[k], +vao[k]], `mốc đầu của ${k}`);
+
+  // Nhật ký chỉ có lượt thường: mọi số bằng câu đo trước vòng
+  const cu = spawnSync("git", ["show", `${SHA_THUOC_TRUOC}:pipeline/sql/460_thuoc-do-tre.sql`], { cwd: GOC_KHO, encoding: "utf8" });
+  assert.equal(cu.status, 0, cu.stderr);
+  assert.ok(!cu.stdout.includes("$12"), "tiền đề: câu cũ chưa biết đẩy riêng");
+  const bang = async (o) => { const q = T.cauDo({ ...vaoThuoc, ...o }); return (await T.chayChiDoc(cap.lc, q.sql, q.params)).rows; };
+  const boKet = (rows) => rows.map(({ ket_30: _, ...r }) => r);
+  assert.deepEqual(boKet(await bang({ rieng: [] })), boKet(await bang({ sql: cu.stdout })));
+  assert.notDeepEqual(boKet(await bang({})), boKet(await bang({ sql: cu.stdout })), "tiền đề: có đẩy riêng thì số phải khác");
+
+  // Tin kẹt: chưa có thì 0; một tin vào máy 40 phút trước chưa lên và một tin vừa vào thì đúng 1
+  const tong = async (cot) => (await T.doTre(cap.lc, vaoThuoc)).filter((d) => d.nguon === "S03").reduce((a, d) => a + d[cot], 0);
+  assert.deepEqual([await tong("n"), await tong("ket_30")], [5, 0]);
+  await doi(1100);
+  await tin(46);
+  await tin(47, 1);
+  assert.deepEqual([await tong("n"), await tong("cho_sync"), await tong("ket_30")], [5, 2, 1]);
+
+  // Lệnh thật: đọc nhật ký đẩy riêng cạnh nhật ký sync, thước mới, dòng làm giàu nằm riêng, mã thoát không theo thước vòng phút
+  const lenh = (...doiSo) => spawnSync(process.execPath, [path.join(GOC_KHO, "scripts/thuoc-dang-den-invest.mjs"), "--so-ngay", "1", ...doiSo],
+    { encoding: "utf8", timeout: 100_000, env: { PATH: process.env.PATH, HOME: dir, DATABASE_URL: urlDb(cap.may), CLOUD_SYNC_LOG: tepSync } });
+  const j = lenh("--json");
+  assert.deepEqual(JSON.parse(j.stdout), JSON.parse(JSON.stringify(await T.doTre(cap.lc, vaoThuoc))), j.stderr);
+  const b = lenh();
+  assert.equal(b.status, j.status);
+  assert.match(b.stdout, /^Thước đăng → hiện trên Invest \(phút\): S03 p50 ≤ 10′, p90 ≤ 30′ · S06 p50 ≤ 30′, p90 ≤ 120′$/m);
+  const [tren, duoi] = b.stdout.split("\n\n");
+  assert.doesNotMatch(tren, /làm giàu/i);
+  assert.match(duoi, /^Làm giàu S03, báo riêng \(vào máy → đã làm giàu có trên API, theo thước vòng phút\):$/m);
+  for (const ngay of ngays) assert.match(duoi, new RegExp(`^  ${ngay}  n=\\d+  p50 \\S.*p90 \\S`, "m"));
 });
