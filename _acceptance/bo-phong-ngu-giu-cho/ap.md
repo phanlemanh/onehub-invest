@@ -47,7 +47,7 @@ Lệnh ở mục 1, chạy không cờ trên bản chép DB máy thu ở M5 ngà
 | **Tổng** | **19.764** | **19.454** | **19.454** | **19.454** |
 
 - Lượt chạy thử: ô mới 0, ô đổi 0, ô mất 19.454, `dong_moi 0`, chạy xong không để lại dòng nào. Ghi thật trên bản chép ra đúng bộ số này; ghi lần hai rút 0.
-- Sau khi dựng lại bản chiếu trên bản chép: 0 căn giữ chỗ còn phòng ngủ; diện tích, WC, loại nhà, tập toà và tập căn không đổi. Soát diện tích danh mục: 6 nhóm toà và số phòng ngủ mới lệch (trần 30), 4 nhóm hết lệch. Lượt áp không mở hay đóng thẻ nào. Thẻ cho nhóm mới lệch chỉ mở khi có người chạy `node pipeline/scripts/dien-tich-suy-ra.mjs --doi-chieu-danh-muc --write`; chưa có mã nào tự đóng thẻ, nên thẻ đang chờ của nhóm hết lệch phải người duyệt bỏ ở `/ops/review`.
+- Sau khi dựng lại bản chiếu trên bản chép: 0 căn giữ chỗ còn phòng ngủ; diện tích, WC, loại nhà, tập toà và tập căn không đổi. Soát diện tích danh mục: 7 nhóm toà và số phòng ngủ mới lệch (trần 30), 4 nhóm hết lệch. Lượt áp không mở hay đóng thẻ nào. Thẻ cho nhóm mới lệch chỉ mở khi có người chạy `node pipeline/scripts/dien-tich-suy-ra.mjs --doi-chieu-danh-muc --write`; chưa có mã nào tự đóng thẻ, nên thẻ đang chờ của nhóm hết lệch phải người duyệt bỏ ở `/ops/review`.
 - Lượt dựng lại bản chiếu trên M5 mất khoảng 16 phút.
 
 ## 3. Sao lưu trước
