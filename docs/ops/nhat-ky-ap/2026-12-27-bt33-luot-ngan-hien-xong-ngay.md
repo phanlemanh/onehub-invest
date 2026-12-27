@@ -1,7 +1,7 @@
 # 27/12/2026 — áp BT33 lượt ngắn hiện «Xong» ngay lên máy thu
 
 Hồ sơ `_acceptance/luot-ngan-hien-xong-ngay` (lệnh, số chạy thử, cách lùi: `ap-may-thu.md`). Lời cho phép: chữ ký Cổng Bằng chứng của Mạnh ngày 26/12.
-Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mini 01:54:17–01:55:35. Áp xong; mục 5 chờ kết quả kiểm lại hai lịch (xem dưới).
+Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mini 01:54:17–01:55:35. Áp xong; mục 5 **đạt** lúc 01:37 ngày 28/12, theo lời Mạnh ở dưới.
 
 | Lúc (giờ VN) | Việc | Kết quả |
 |---|---|---|
@@ -41,9 +41,12 @@ Mã `main` `1b55ccb81`, checkout chính kéo lúc 01:53. Khoá `s4` trên Mac mi
 | Mục | Khi nào | Kết quả |
 |---|---|---|
 | s08-danh-muc | 07:47 ngày 27/12, sau lượt kết lúc 07:11 | **2/2 dòng, 100%**, cả hai bước mã 0. Các lịch khác 100% hoặc chỉ thiếu dòng «chờ nạp»; lệnh vẫn thoát 1 vì riêng `collector` chưa có dòng nào |
-| collector | sau lượt theo lịch tối 27/12 (19:30 cộng trễ ngẫu nhiên) | chưa chạy |
+| collector | 01:37 ngày 28/12, sau lượt kết lúc 22:29 ngày 27/12 | **1/1 dòng, 100%**, bước mã 0. Không lịch nào có dòng không đọc được; lịch dưới 100% chỉ thiếu dòng «chờ nạp» |
 
 Mỗi lần kiểm xin khoá `s4` của Mac mini (`ap-luot-ngan-hien-xong-ngay`), xếp sau các việc đang chờ, xong thì nhả. Lần đầu kèm một câu chỉ đọc: tài khoản `ops-bt33-chup@local.test` không còn, và số dòng `users`.
 
 Lần kiểm 07:47 giữ khoá `s4` từ 07:47:42 tới 07:47:59. Tài khoản `ops-bt33-chup@local.test` không còn; bảng `users` có 7 dòng (không có số trước khi tạo để so). Script kiểm không tự nhả được khoá vì gọi lệnh nhả từ checkout chính;
 nhả tay ngay sau đó, và bản dùng cho tối nay đã sửa.
+
+**Mục 5 đạt** (28/12, 01:37): `s08-danh-muc` và `collector` đều 100%, đúng điều kiện Mạnh quyết ngày 27/12. Lệnh `--kiem` vẫn thoát 1, nay vì `s09-danh-ba` và `s10-bang-hang` chưa có dòng nào để so: hai lịch ấy nằm ngoài
+điều kiện, và 186 không liên quan. Lần kiểm này nộp đơn 01:37:39, giữ khoá `s4` của Mac mini lúc 01:37:44, chỉ đọc, tự nhả được khoá. Bảng `users` vẫn 7 dòng, tài khoản `ops-bt33-chup@local.test` không còn.
