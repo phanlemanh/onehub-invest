@@ -265,9 +265,12 @@ const demS03 = async (c) => (await c.query(
 const demChiGom = async (c, bang, chi) => (await c.query(
   `SELECT count(*)::int AS n FROM ${bang} WHERE source = 'S03' AND post_ids <@ $1::text[]`, [[...chi]])).rows[0].n;
 
-/** Số nhóm gộp có ≥ 2 bài khác số phòng ngủ hoặc khác diện tích (đọc lại bằng parsePost). */
+/**
+ * Nhóm gộp ≥ 2 bài có số phòng ngủ hay diện tích không khớp (đọc lại bằng parsePost). `lech`: hai giá trị cùng có mà khác nhau.
+ * `chiVang`: chỉ khác ở chỗ có bài không ghi — GT6 (doi-gia-cung-can) đã ký cho gộp khi một bên vắng, GT17 bật trên máy thu 26/12.
+ */
 function demNhomLech(nhom, chuCua) {
-  let lech = 0;
+  let lech = 0, chiVang = 0;
   for (const ids of nhom) {
     const pn = new Set(), dt = new Set();
     for (const id of ids) {
@@ -277,9 +280,11 @@ function demNhomLech(nhom, chuCua) {
       pn.add(pr.bedrooms ?? null);
       dt.add(pr.areaM2 ?? null);
     }
-    if (pn.size > 1 || dt.size > 1) lech++;
+    const co = (s) => s.size - (s.has(null) ? 1 : 0);
+    if (co(pn) > 1 || co(dt) > 1) lech++;
+    else if (pn.size > 1 || dt.size > 1) chiVang++;
   }
-  return lech;
+  return { lech, chiVang };
 }
 
 // Trần ca theo thời gian đo (20/11, DB của lượt, sau khi bỏ câu rút bậc hai): máy yên ca 7/9 232 s, ca 10 24 s, cả tệp 278 s;
@@ -338,14 +343,20 @@ describe("SLT-DC đối chiếu trên DB máy thu (ROLLBACK)", () => {
         for (const [id, t] of chuCua) chuCua.set(id, chuDocS03(t));
         const { rows } = await c.query(
           `SELECT post_ids FROM sale_offers WHERE source = 'S03' AND cardinality(post_ids) >= 2`);
-        const lech = demNhomLech(rows.map((r) => r.post_ids), chuCua);
-        console.log(`SLT-DC-7 nhóm ≥ 2 bài ${rows.length} · lệch ${lech}`);
+        const { lech, chiVang } = demNhomLech(rows.map((r) => r.post_ids), chuCua);
+        console.log(`SLT-DC-7 nhóm ≥ 2 bài ${rows.length} · lệch ${lech} · chỉ lệch do một bên không ghi ${chiVang}`);
         assert.equal(lech, 0, `SLT-DC-7 có ${lech} nhóm gộp lẫn bài khác PN/DT`);
         // Đối chứng dương: nối hai bài khác PN vào cùng nhóm thì bộ đếm phải thấy.
         const a = posts.find((p) => parsePost(p.text).bedrooms === 2);
         const b = posts.find((p) => parsePost(p.text).bedrooms === 3);
         assert.ok(a && b, "SLT-DC-7 đối chứng: lô không có bài 2PN và 3PN");
-        assert.ok(demNhomLech([[a.post_id, b.post_id]], chuCua) >= 1, "SLT-DC-7 đối chứng dương: bộ đếm không thấy nhóm lẫn PN");
+        assert.ok(demNhomLech([[a.post_id, b.post_id]], chuCua).lech >= 1, "SLT-DC-7 đối chứng dương: bộ đếm không thấy nhóm lẫn PN");
+        // Bài không ghi không phải bài khác, và không che hai bài khác nhau đứng cùng nhóm với nó.
+        const tay = new Map([["2pn", "Bán căn 2PN 60m2"], ["3pn", "Bán căn 3PN 60m2"], ["70m", "Bán căn 2PN 70m2"], ["vang", "Bán căn hộ"]]);
+        const dem = (...ids) => demNhomLech([ids], tay);
+        assert.deepEqual(dem("2pn", "vang"), { lech: 0, chiVang: 1 }, "SLT-DC-7 đối chứng: vắng một bên bị đếm là lệch");
+        assert.deepEqual(dem("2pn", "vang", "3pn"), { lech: 1, chiVang: 0 }, "SLT-DC-7 đối chứng: bài vắng che mất 2PN nối 3PN");
+        assert.deepEqual(dem("2pn", "vang", "70m"), { lech: 1, chiVang: 0 }, "SLT-DC-7 đối chứng: bài vắng che mất 60 m² nối 70 m²");
       });
 
       await chayIm(c, { suyLoaiTin: false });
