@@ -33,6 +33,8 @@ evals:
     criterion: AC-4
     executor: script
     cmd: config:executors.script.dapi_smp_pham_vi
+    status: not-run
+    superseded_by: phep-do-nguon-an-chay-lai-duoc#AC-6
     paths: ["**"]
     expected: "exit 0; «pham-vi: nền <sha>; <n> tệp đổi so origin/main, đều trong ranh giới; data-api/src không đổi»; chiều đỏ cùng lượt «chieu-do: pha-tep, pha-config — hai ô cấy đều ra đúng»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
