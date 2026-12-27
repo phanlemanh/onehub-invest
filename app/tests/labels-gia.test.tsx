@@ -15,6 +15,7 @@ import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 import type { RawLabels } from "../src/lib/labels-normalize"
 import { dungBangPhien, taoNguoi } from "./helpers/phien-thu"
+import { dungSoTenGia } from "./helpers/so-ten-thu"
 
 const S = `ngl_${process.pid}`
 process.env.DATABASE_URL = schemaUrl(S) // pool của app đọc lúc import — đặt TRƯỚC mọi import động
@@ -64,6 +65,7 @@ before(async () => {
   await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`)
   await admin.query(`CREATE SCHEMA "${S}"`)
   await dungBangPhien(admin, S)
+  await dungSoTenGia(admin, S)
   await admin.query(`CREATE TABLE "${S}".stg_zalo_posts (LIKE public.stg_zalo_posts INCLUDING DEFAULTS)`)
   await sc.connect()
   await sc.query(readFileSync(join(APP, "../db/migrations/054_labels.sql"), "utf8"))

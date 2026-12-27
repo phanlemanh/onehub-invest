@@ -1,0 +1,15 @@
+{
+  "phien_ban": 1,
+  "ngay_usd": 20,
+  "thang_usd": 500,
+  "bao_o": 0.8,
+  "chua_usd": { "doc_lan_mot": 10, "viec_khac": 2 },
+  "viec": {
+    "doc-gop-s03": "doc_lan_mot",
+    "doc-gop-s03-lan-hai": "doc_lan_hai",
+    "phan-xu-s03": "doc_lan_hai"
+  },
+  "gia_bac": {
+    "anthropic/claude-haiku-5.5": { "nguong_token": 100000, "gia_vao": 0.5, "gia_ra": 2.5 }
+  }
+}

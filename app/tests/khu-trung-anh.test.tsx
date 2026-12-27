@@ -104,7 +104,9 @@ const baiThe = {
   item_id: 7, lat: "a", double_label: false, so: 0, text: `Bán căn\n${U("a")}`, group_name: "n", posted_at: null, lat_: null, ref_id: "r", stratum: null,
   media: null, media_files: [tep("a", SHA_THE), tep("b", SHA_THE)], snapshot_id: SNAP,
 }
-const qThe = { query: async (sql: string) => ({ rows: /FROM eval_labels WHERE item_id = \$1 AND labeler_id/.test(sql) ? [{ field: "kind", value: "sale", not_stated: false, basis: null }] : /eval_label_items i/.test(sql) ? [baiThe] : [] }) } as never
+// HT95: thẻ đọc sổ tên nguồn qua chính client này; một dòng sổ, tên bịa.
+const soTen = (sql: string) => (/ AS bang/.test(sql) ? [{ bang: true, cot: true }] : /FROM source_registry/.test(sql) ? [{ code: "S99", real_name: "Zorvanegia", ids: [], match_whole: false }] : null)
+const qThe = { query: async (sql: string) => ({ rows: soTen(sql) ?? (/FROM eval_labels WHERE item_id = \$1 AND labeler_id/.test(sql) ? [{ field: "kind", value: "sale", not_stated: false, basis: null }] : /eval_label_items i/.test(sql) ? [baiThe] : []) }) } as never
 const kiemKhongBam = (ten: string, the: unknown) => {
   const json = JSON.stringify(the)
   assert.ok(json, `${ten}: không dựng được thẻ`)
