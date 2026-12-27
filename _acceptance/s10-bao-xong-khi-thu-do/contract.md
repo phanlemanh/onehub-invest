@@ -5,7 +5,7 @@ slug: s10-bao-xong-khi-thu-do
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-12-27
 ---
@@ -64,3 +64,10 @@ Ai đọc đầu ra này phía sau: tệp bọc lịch S10 (dừng trước bư�
 - Kiểm sau khi áp: mã băm bộ thu S10 trong `collector/dist` bằng bản dựng từ sha đã gộp (dấu duy nhất phân biệt bản mới với bản cũ khi lượt
   lành); rồi lượt S10 kế tiếp vẫn thoát 0, số bảng không thấp hơn 230.
 - Lời duyệt ở Cổng Phạm vi, Mạnh gõ 06:06 ngày 27/12/2026, nguyên văn: «/acceptance-gate:approve s10-bao-xong-khi-thu-do duyệt».
+- Ngoài-1 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Sau này nếu có người sửa phần lịch chạy, hệ thống có thể vẫn coi kết quả kiểm cũ là còn đúng. Lượt thu dở khi đó có thể bị xử lý sai mà không ai được nhắc kiểm lại. — `_acceptance/s10-bao-xong-khi-thu-do/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Hồ sơ nói đã chứng minh phép kiểm sẽ báo đỏ khi bỏ sót một dự án, nhưng phần chứng minh đó chưa được chạy. Người đọc hồ sơ có thể tin mức bảo đảm cao hơn thực tế. — `_acceptance/s10-bao-xong-khi-thu-do/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Sau khi gộp, một thay đổi hợp lệ về cách thu của nguồn này có thể bị phép kiểm cũ báo hỏng, và người làm phải sửa lại hồ sơ đã ký. — `_acceptance/s10-bao-xong-khi-thu-do/probes/pham-vi.sh`
+- Ngoài-4 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Người dùng không thấy gì khác. Người bảo trì đọc ghi chú trong mã sẽ không biết có thêm trường hợp «dừng giữa chừng». — `collector/src/collectors/s10-bang-hang.ts`
+- Ngoài-5 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Trên một bản chép mã thiếu thông tin nhánh chính, phép kiểm phạm vi có thể báo đạt dù đã có thay đổi ngoài phạm vi. Người duyệt khi đó có thể tin nhầm. — `_acceptance/s10-bao-xong-khi-thu-do/probes/pham-vi.sh`
+- Ngoài-6 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Một trong các phép kiểm cho trường hợp không có kết quả có thể vẫn xanh dù lỗi báo ra là lỗi khác. Một phép kiểm khác vẫn đối chiếu lý do với bản cũ. — `collector/src/test/s10-bang-hang.test.ts`
+- Ngoài-7 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Hai trường hợp kiểm dùng dữ liệu dựng bằng tay, không phải kết quả thật của trình duyệt. Nếu định dạng kết quả đổi, hai phép kiểm này có thể không phát hiện. — `collector/src/test/s10-bang-hang.test.ts`
