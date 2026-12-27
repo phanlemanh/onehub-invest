@@ -109,9 +109,14 @@ export function sourceRows(flow: DataFlow, roles: SourceRoles, nowMs: number): Q
 }
 
 export function groupRows(flow: DataFlow, roles: SourceRoles, nowMs: number): QualityRow[] {
-  return flow.groups.map((g) => {
+  const daCo = new Set<string>()
+  return flow.groups.map((g, i) => {
+    // Hai nhóm có thể che ra cùng một tên (HT95): dòng trùng thêm số thứ tự để khoá vẫn riêng.
+    const khoa = `${g.source}|${g.group}`
+    const id = daCo.has(khoa) ? `${khoa}|${i}` : khoa
+    daCo.add(khoa)
     const r = {
-      id: `${g.source}|${g.group}`,
+      id,
       name: g.group,
       meta: `Nhóm thu ${sourceLabel(g.source, roles)}`,
       received: g.received,

@@ -1,0 +1,8 @@
+{
+  "khoa": "S03",
+  "phienBan": 4,
+  "bang": [
+    {"ban": "post-ban-that", "ten": "stg_zalo_posts", "soDong": 1, "theo": "post_id", "dong": {"mau-3626": {"text": "cho thue can ho mau gia", "group_name": "mau-3627", "author_hash": "mau-3628", "agent_id": "mau-3628", "sender_name": "mau-3629", "sender_id": "900634", "conversation_id": "900635", "media_files": null}}}
+  ],
+  "mangNghia": ["stg_zalo_posts.text", "stg_zalo_posts.sender_name"]
+}
