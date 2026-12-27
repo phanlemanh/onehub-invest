@@ -6,10 +6,10 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
-    cmd: "node pipeline/scripts/check-cloud-sync-gop.mjs --nhom ccs"
+    cmd: "node pipeline/scripts/check-cloud-sync-gop.mjs --nhom tat-ca"
     chay_rieng: true
     paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
-    expected: "exit 0; 12 dòng ca (stage, atomic, fail, fidelity, keep, pii, overlap, allow, anon, pii-cot, so-ghep, sellers-view), mỗi ca thoát 0, 0 dòng FAIL, số dòng PASS không ít hơn số ghim trong tệp. Chiều đỏ: ca thoát 0 mà có ít PASS hơn số ghim thì cả lệnh đỏ gọi tên ca"
+    expected: "exit 0; 12 dòng ca (stage, atomic, fail, fidelity, keep, pii, overlap, allow, anon, pii-cot, so-ghep, sellers-view), mỗi ca thoát 0, 0 dòng FAIL, số dòng PASS không ít hơn số ghim trong tệp, số ghim dẫn tên hồ sơ đã ký và không thấp hơn bằng chứng ở đó; in số dòng đã đẩy của sáu bảng Người, bảng 0 dòng là đỏ. Chiều đỏ: ca thoát 0 mà có ít PASS hơn số ghim thì cả lệnh đỏ gọi tên ca"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -17,7 +17,7 @@ evals:
     cmd: "node pipeline/scripts/check-cloud-sync-gop.mjs --rang dung"
     chay_rieng: true
     paths: ["pipeline/scripts/check-cloud-sync*"]
-    expected: "exit 0; DB nguồn là cụm dùng một lần cấy thêm một trigger, một view thay bảng và một khoá ngoại ra ngoài danh sách: dựng được, ca sellers-view gọi tên trigger cấy. Chiều đỏ: bỏ một trigger 059 khỏi nguồn thì sellers-view đỏ và gọi tên trigger thiếu"
+    expected: "exit 0; DB nguồn là cụm dùng một lần cấy thêm một trigger, một view thay bảng và một khoá ngoại ra ngoài danh sách: ca stage dựng và xanh; ca sellers-view đỏ và gọi đúng tên trigger cấy, tên khoá ngoại cấy. Chiều đỏ thứ hai: bỏ một trigger 059 khỏi nguồn thì sellers-view đỏ và gọi tên trigger thiếu. Đối chứng dương: nguồn không cấy thì cả hai ca xanh"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -26,6 +26,14 @@ evals:
     chay_rieng: true
     paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; đối chứng tráo từng câu rời thấy ít nhất một lần đọc rỗng hay lẫn. Chiều đỏ: trả hàm tách câu về bản trước vòng thì ca atomic đỏ vì đối chứng không thấy gì; khối tráo bỏ hết câu chèn thì ca dừng, gọi tên khối đổi hình"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3b
+    criterion: AC-1
+    executor: test
+    cmd: "node pipeline/scripts/check-cloud-sync-gop.mjs --rang ca"
+    chay_rieng: true
+    paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
+    expected: "exit 0; ma trận 12 ca viết trước, mỗi ca có tên đối chứng đỏ và câu lỗi: đối chứng có sẵn phải in đúng dòng của nó; đối chứng thêm ở fail, overlap, so-ghep chạy bản cấy lỗi và ca đỏ đúng câu; số ca có đối chứng = 12. Chiều đỏ: gỡ một đối chứng khỏi ca thì lệnh đỏ và gọi tên ca"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -49,7 +57,7 @@ evals:
     cmd: "bash db/db-thu.sh oneinvest_suite_ht107e --chay-trong node --test pipeline/sync-cloud-swap-pg.test.mjs"
     chay_rieng: true
     paths: ["pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/sync-cloud.mjs"]
-    expected: "exit 0; cả 12 ca E1 tới E12; ca E12 so 22 bảng đã ghim và 16 bảng thêm sau, in hai số ấy. Chiều đỏ, trong ca: bảng không khai lệnh tạo, tệp khai không tạo bảng, tệp khai thiếu lệnh thu quyền đọc công khai cho ba câu lỗi riêng, gọi tên bảng"
+    expected: "exit 0; cả 12 ca E1 tới E12; ca E12 so 24 bảng đã ghim; với bảng thêm sau thì chạy các tệp lệnh đã khai theo thứ tự rồi hỏi quyền đọc của hai vai công khai trên từng bảng, số phép so bằng số bảng nhân hai, in tên (16 bảng ở main 56a1c7958). Đối chứng dương: trước khi chạy lệnh thu quyền, vai công khai đọc được. Chiều đỏ, trong ca: bảng không khai lệnh tạo, tệp khai không tạo bảng, thu quyền nhầm bảng, cấp lại sau khi thu cho bốn câu lỗi riêng, gọi tên bảng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -57,7 +65,7 @@ evals:
     cmd: "bash db/db-thu.sh oneinvest_suite_ht107s --chay node --test --test-concurrency=1 pipeline/scripts/so-nhom.itest.mjs"
     chay_rieng: true
     paths: ["pipeline/scripts/so-nhom.itest.mjs"]
-    expected: "exit 0; 14 ca, 0 bỏ qua. Chiều đỏ, trong tệp: thêm một tệp giả nhắc bảng vào danh sách đếm thì phép so đỏ và gọi tên tệp; cấy tên nguồn giả vào bản chép migration 048 thì phép soát tên đỏ"
+    expected: "exit 0; 14 ca, 0 bỏ qua; số ghi của DB nguồn trước và sau bằng nhau. Chiều đỏ, trong tệp: thêm một tệp giả nhắc bảng vào danh sách đếm thì phép so đỏ và gọi tên tệp; cấy trọn cụm tên nguồn giả vào bản chép migration 048 thì phép soát tên đỏ; một từ lẻ của tên giả có cờ thì xanh, của tên giả không cờ thì đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -65,7 +73,7 @@ evals:
     cmd: "bash db/db-thu.sh oneinvest_suite_ht107t --chay node --test --test-concurrency=1 pipeline/scripts/source-name-entries.itest.mjs"
     chay_rieng: true
     paths: ["pipeline/scripts/source-name-entries.itest.mjs"]
-    expected: "exit 0; 17 ca, 0 bỏ qua, gồm các ca chiều đỏ có sẵn. Chiều đỏ của phần sửa: DB lượt còn cột thì tiền đề trước 112 đỏ và gọi tên"
+    expected: "exit 0; 17 ca, 0 bỏ qua, gồm các ca chiều đỏ có sẵn. Chiều đỏ của phần sửa: DB lượt còn cột thì tiền đề trước 112 đỏ và gọi tên; dòng khôi phục lệch một ô thì ca khôi phục đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -73,7 +81,7 @@ evals:
     cmd: "bash db/db-thu.sh oneinvest_suite_ht107k --chay-trong node --test pipeline/scripts/check-cloud-sync-khop.test.mjs"
     chay_rieng: true
     paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/lib/check-cloud-sync*", "pipeline/test-nua.json", "pipeline/sync-cloud.mjs"]
-    expected: "exit 0, dưới 60 giây không kể lúc dựng cụm; bốn phép xanh trên cây hôm nay; bốn bản phá, mỗi kiểu lệch một bản, đỏ và gọi đúng tên tệp, khối, quan hệ, bảng; tệp test có mặt đúng một lần trong pipeline/test-nua.json"
+    expected: "exit 0, dưới 60 giây không kể lúc dựng cụm; năm phép xanh trên cây hôm nay; năm bản phá, mỗi kiểu lệch một bản, đỏ và gọi đúng tên tệp, khối, quan hệ, bảng, trigger; tệp test có mặt đúng một lần trong pipeline/test-nua.json"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
@@ -88,12 +96,12 @@ evals:
     executor: test
     cmd: "node --test pipeline/scripts/check-cloud-sync-gop.test.mjs"
     paths: ["pipeline/scripts/check-cloud-sync-gop*"]
-    expected: "exit 0; ca giả, không DB: lệnh con thoát 0 mà 0 phép đo, lệnh con quá giờ, tệp ca vắng, tên ca không có dòng kết quả đều tính đỏ và lệnh gộp thoát 1; vai máy thu không giữ khoá s4 thì thoát 2 trước khi gọi lệnh con nào, đếm bằng lệnh con giả"
+    expected: "exit 0; ca giả, không DB: lệnh con thoát 0 mà 0 phép đo, lệnh con quá giờ, tệp ca vắng, tên ca không có dòng kết quả đều tính đỏ và lệnh gộp thoát 1; ca khai lỗi thật mà xanh, đỏ sai câu hay thiếu mã hàng sửa cũng đỏ, còn khai đúng thì đếm riêng và lệnh vẫn thoát 1; vai máy thu không giữ khoá s4 thì thoát 2 trước khi gọi lệnh con nào, đếm bằng lệnh con giả"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-10
     executor: script
     cmd: "node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs"
     paths: ["pipeline/**", "_acceptance/soat-dong-bo-cloud-xanh-lai/probes/**"]
-    expected: "exit 0; tệp đổi so merge-base nằm trọn trong danh sách khai, không có sync-cloud.mjs, db/migrations, app; mọi tên ca ở merge-base còn ở HEAD; mọi hằng số ngưỡng trong bảy tệp thước không đổi; mỗi chỗ đổi trong thước khớp một dòng của bảng trước và sau; 0 tên nguồn thật (chỉ in số). Chiều đỏ: bốn cây tạm (đụng sync-cloud, xoá một ca, hạ một ngưỡng, cấy tên giả) đều thoát 1 và gọi đúng luật"
+    expected: "exit 0; tệp đổi so merge-base nằm trọn trong danh sách khai, không có sync-cloud.mjs, db/migrations, app; mọi tên ca ở merge-base còn ở HEAD; hằng số ngưỡng và khẳng định trong bảy tệp thước không đổi, trừ các dòng khai ở probes/bang-truoc-sau.json, số chỗ đổi bằng số dòng khai; 0 tên nguồn thật (chỉ in số). Chiều đỏ: năm cây tạm (đụng sync-cloud, xoá một ca, hạ một ngưỡng, đổi phép so từ «đúng bằng» sang «chứa» ở một ca ngoài bảng, cấy tên giả) đều thoát 1 và gọi đúng luật"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
