@@ -11894,6 +11894,29 @@
         "agent/src/agents/vlm-anh-s03.ts"
       ],
       "ghi_chu": "Đo lại ước 0,09 USD. Sau HT87, model không có dòng giá thì bị từ chối, nên đổi mã phải kèm dòng giá. Lượt đọc đêm dùng Haiku, không bị ảnh hưởng. Vẫn ghim đúng mã, không để mã tự nhảy bản."
+    },
+    {
+      "ma": "HT108",
+      "slug": "dem-tin-theo-toa-nhanh-lai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT108"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "dung_tren": [],
+      "cau_giao": "Phép đếm tin đang rao theo toà ở máy thu chạy nhanh lại mà số đếm không đổi, và lược đồ mẫu của data-api khớp lại cơ sở dữ liệu thật",
+      "bat_khi": "Trên cùng một bản chép ở M5, số tin từng toà của câu mới bằng câu cũ, và trọn bộ kiểm data-api chạy xong; sau khi áp ở máy thu, một lượt lam-tuoi-ban-chieu ghi số giây mới cạnh số cũ 877–1078; phép so lược đồ mẫu với cơ sở dữ liệu thật ra 0 lệch",
+      "vi_sao": "Chạy thử HT106 ngày 27/12 trên M5: một lần đọc phép đếm này quá 300 giây kể cả sau ANALYZE, nên ba lệnh kiểm trọn bộ của data-api không xong. Ở máy thu, mỗi lượt làm tươi bốn bảng chiếu mất 877–1078 giây. Lược đồ mẫu thiếu cột value_low mà migration 154 thêm ngày 02/12. Giám sát cấp mã và số migration 190 ngày 27/12.",
+      "vung": [
+        "db/migrations/190_*",
+        "db/migrations/lui/lui-190.sql",
+        "data-api/db/schema.sql",
+        "pipeline/tests/dem-tin-theo-toa.itest.mjs",
+        "_acceptance/dem-tin-theo-toa-nhanh-lai/**"
+      ],
+      "ghi_chu": "Chỉ máy thu, không DDL cloud. HT106 chờ hàng này để chấm E11."
     }
   ],
   "chan_troi": [

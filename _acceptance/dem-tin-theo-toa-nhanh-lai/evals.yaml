@@ -1,0 +1,69 @@
+schema_version: 1
+feature_slug: dem-tin-theo-toa-nhanh-lai
+# E1–E6 cần Postgres, chỉ chạy trên M5 qua db/db-thu.sh, DB của riêng lượt. rang/ viết ở bước làm; rang/do-view.mjs có trước để đo ngưỡng.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh khop
+    chay_rieng: true
+    long_running: 40
+    paths: [db/migrations/190_*, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    expected: "exit 0. Trên bản chép DB máy thu, thân cũ là pg_get_viewdef của chính bản chép khi nó chưa có 190, không thì tệp lùi (E7 đã so tệp lùi với bản thật); thân mới từ migration 190: hiệu hai chiều (EXCEPT ALL) 0 và 0, số toà lớn hơn 0, in cả hai số dòng. Câu cũ quá trần → thoát 2, không coi là khớp. Chiều đỏ: bản thử đếm cả tin đã nghỉ → lệch lớn hơn 0; dữ liệu thật không có tin nghỉ gắn toà thì cấy một tin vào DB của lượt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh ca
+    paths: [db/migrations/190_*, pipeline/tests/dem-tin-theo-toa.itest.mjs]
+    expected: "exit 0 trên cụm dùng một lần. Lược đồ giả đứng trước public trong search_path, có ba bảng offer_building, sale_offers, registry_buildings; câu lệnh tạo view lấy nguyên văn từ migration 190. Mỗi điều kiện có một dòng chỉ vi phạm đúng điều kiện ấy (tin nghỉ; mức vùng mà có khoá toà; trạng thái xung đột mà có khoá toà; hai dòng cùng tin cùng toà; toà ngoài bản chiếu), kèm toà không tin. Tám ca viết trước, số ca đã kiểm bằng 8; thân cũ trên cùng dữ liệu cho cùng kết quả. Chiều đỏ: lần lượt bỏ năm điều kiện (tin đang rao, mức toà, trạng thái gắn, mỗi tin một lần, toà trong bản chiếu) → năm lượt đỏ, đúng ca của điều kiện; mẫu cắt không khớp đúng một chỗ → thoát 2. Chuỗi gắn tin thật do ca DN4-AC-9 trong E5 canh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh nhanh
+    chay_rieng: true
+    long_running: 20
+    paths: [db/migrations/190_*, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    expected: "exit 0. Ba lần đọc trọn câu mới và một lần đọc lọc theo ba toà, lần chậm nhất không quá ngưỡng: CHƯA ĐO, điền từ khe đo 28/12 trước khi trình thẻ. In từng lần và tải máy. Chiều đỏ cùng lượt: câu cũ bị cắt ở ngưỡng ấy; câu cũ xong trong ngưỡng → thoát 1 «thước không phân biệt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh lam-tuoi
+    chay_rieng: true
+    long_running: 60
+    paths: [db/migrations/190_*, db/migrations/175_*, pipeline/tests/ban-chieu-tinh-san.itest.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    expected: "exit 0. Trên cùng bản chép: một lượt làm tươi trước 190, áp 190, một lượt sau; số giây sau thấp hơn trước ít nhất một mức: CHƯA ĐO, điền từ khe đo 28/12. Rồi chạy pipeline/tests/ban-chieu-tinh-san.itest.mjs: mọi ca đạt, 0 bỏ qua, bảng nào cũng bằng câu tính của nó. Khoá băm là khoá thử sinh mỗi lượt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh data-api
+    chay_rieng: true
+    long_running: 90
+    paths: [db/migrations/190_*, data-api/test/**, data-api/src/**, data-api/db/schema.sql]
+    expected: "exit 0. Áp 190 lên bản chép rồi chạy test/*.test.ts của data-api tuần tự: «ℹ fail 0», số tệp chạy bằng số tệp trong thư mục, in tổng số phút. Lệnh chép đúng lệnh trọn bộ của data-api-nguon-an-dong-khi-so-rong. Ca DN4-AC-9 phải có tên trong đầu ra và đạt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh luoc-do-mau
+    paths: [data-api/db/schema.sql, data-api/seed.sql, _acceptance/data-api-schema-mau-du-bang-property/probes/hinh.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    expected: "exit 0. Phép so đã ký của data-api-schema-mau-du-bang-property chạy nguyên văn: không dòng «PB8 lệch hình cột», chiều đỏ units.floor đúng một lệch. Áp schema.sql rồi seed.sql lên DB trống không lỗi. Chiều đỏ thêm: bản sao bỏ dòng value_low → đỏ nêu field_assertions.value_low."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh ap-lui
+    paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    expected: "exit 0 trên cụm dùng một lần, DB dựng từ bản sao thư mục migration đã bỏ 190 (ci-db-init --migrations); pg_get_viewdef và chú thích lúc ấy là mốc. Áp 190 hai lần không lỗi; tên cột và kiểu cột không đổi; thân câu khác mốc; lùi thì thân câu và chú thích bằng đúng mốc; danh sách bảng và số dòng mọi bảng trước, sau bằng nhau. Chiều đỏ: tệp lùi bị sửa một điều kiện → so với mốc đỏ. Migration 190 chỉ có câu CREATE OR REPLACE VIEW và COMMENT."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: judgment
+    question: "Hồ sơ áp có đủ năm thứ cho migration 190 ở máy thu — lệnh áp, số chạy thử từ M5, sao lưu trước, cách lùi, lệnh kiểm chạy được ngay sau khi áp — lệnh áp có lock_timeout để không chặn lượt làm tươi đang chạy, và nói rõ không câu nào chạm cloud, không dòng dữ liệu nào đổi hay không?"
+    inputs: [_acceptance/dem-tin-theo-toa-nhanh-lai/ap.md, db/migrations/190_dem_tin_theo_toa_nhanh.sql, db/migrations/lui/lui-190.sql]
+    paths: [_acceptance/dem-tin-theo-toa-nhanh-lai/ap.md, db/migrations/190_*, db/migrations/lui/lui-190.sql]
+    expected: "Đủ năm thứ, số chạy thử khớp bằng chứng E1, E3, E4; lệnh kiểm sau là số giây của lượt làm tươi kế cùng số toà."
+    evidence_required: [judge_verdict, rationale]
