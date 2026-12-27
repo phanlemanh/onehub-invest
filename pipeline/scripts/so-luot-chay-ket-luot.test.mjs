@@ -76,14 +76,14 @@ const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 const luot = (tu, buoc, { muc = CS, hong = null } = {}) => buoc.map((b, i) =>
   `JOB STEP [${muc.job}] bước ${b} mã ${b === hong ? 7 : 0} giây 1 nhanh 0 luc ${iso(Math.floor(tu / 1000) * 1000 + (i + 1) * 1000)}\n`).join("");
 
-/** Máy giả: đủ tệp lịch và log. Lịch không nêu trong `chu` có một lượt lành để `--kiem` có dòng so. */
-function dungMay(chu = {}) {
+/** Máy giả: đủ tệp lịch và log. Lịch không nêu trong `chu` có một lượt lành để `--kiem` có dòng so; `buocCua` chọn chuỗi bước của lượt ấy. */
+function dungMay(chu = {}, buocCua = (m) => m.steps) {
   const lich = thuMucTam();
   const log = {};
   for (const m of MUC_THAT) {
     log[m.schedule] ??= path.join(lich, `${m.schedule}.log`);
     writeFileSync(path.join(lich, `${m.label}.plist`), chuPlist(m.label, log[m.schedule]));
-    appendFileSync(log[m.schedule], chu[m.schedule] ?? luot(Date.now() - 10 * PHUT, m.steps, { muc: m }));
+    appendFileSync(log[m.schedule], chu[m.schedule] ?? luot(Date.now() - 10 * PHUT, buocCua(m), { muc: m }));
   }
   return { log, args: ["--lich", lich] };
 }
@@ -328,7 +328,8 @@ test("BT33-AC-5 bộ nạp mới chạy trên view 182: thoát 0, --kiem 0, mọ
   const kq = [];
   for (const tep of [napGoc(), NAP]) {
     const { client, url } = await schemaRieng("viewcu", SQL_182());
-    const may = dungMay({ "cloud-sync": chu });
+    // Bộ nạp của commit gốc chưa biết bước đẩy riêng (PL22) nên lịch S03 lấy chuỗi đời cũ, chuỗi cả hai bộ nạp cùng khai.
+    const may = dungMay({ "cloud-sync": chu }, (m) => m.steps.includes("day-rieng") ? m.oldSteps : m.steps);
     const nap = await chay(tep, may.args, url);
     const kiem = await chay(tep, [...may.args, "--kiem"], url);
     assert.deepEqual([nap.ma, kiem.ma], [0, 0], nap.ra + kiem.ra);

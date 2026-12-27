@@ -353,7 +353,7 @@ test("LCO-AC-3 lượt ngắn vẫn «Xong» nhưng nêu số bước đã chạ
       const dongBo = chu(hangCua("Đồng bộ máy chủ"))
       assert.ok(dongBo.includes("Xong") && dongBo.includes("chạy 1/11 bước") && !dongBo.includes("Đang chạy"), `BT33 hàng Đồng bộ máy chủ phải là «Xong», «chạy 1/11 bước», có: ${dongBo}`)
       const napDem = chu(hangCua("Nạp đêm"))
-      assert.ok(napDem.includes("Đang chạy") && napDem.includes("đã chạy 2/8 bước"), `lượt dở vẫn «Đang chạy», có: ${napDem}`)
+      assert.ok(napDem.includes("Đang chạy") && napDem.includes(`đã chạy 2/${dem.steps.length} bước`), `lượt dở vẫn «Đang chạy», có: ${napDem}`)
       assert.match((await moNgan("Đồng bộ máy chủ"))[0], /XongChạy 1\/11 bước/)
     } finally {
       await go2()

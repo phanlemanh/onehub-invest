@@ -404,7 +404,7 @@ const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06"];
 const MOT_BUOC = ["so-luot-chay", "collector", "smoke"];
 const KHONG_CO = {
   "đủ chuỗi cũ": ["s06-ngay", "cloud-sync", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", "s02-ngay", ...KHONG_DANG_NGAN],
-  "dạng ngắn một": ["s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
+  "dạng ngắn một": ["s06-ngay", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "dạng ngắn hai": ["s02-ngay", "s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "mới xong bước đầu": MOT_BUOC,
   "thiếu bước cuối": MOT_BUOC,
