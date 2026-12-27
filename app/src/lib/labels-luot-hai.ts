@@ -2,6 +2,7 @@ import { docGhep, type GhepHien } from "./labels-anh"
 import { docThe } from "./labels-cum"
 import type { PoolClient } from "pg"
 
+import { cheChu, docSoTenBatBuoc } from "./che-chu-bai"
 import { pool } from "./db"
 import { CASE_KINDS, GROUP_CARD_VERDICTS, chuanChu, type Basis, type CaseKind, type GroupCardVerdict, type LabelField } from "./labels-normalize"
 
@@ -19,7 +20,7 @@ export type MayDoc = Partial<Record<LabelField, string>>
 export type DoiChieu = {
   itemId: number
   lat: string
-  /** Chữ hiện trên thẻ, đã bỏ link. */
+  /** Chữ hiện trên thẻ, đã bỏ link. Mọi ô chữ của bảng so đều đã đổi tên nguồn thật thành mã S0x (HT95). */
   text: string
   anh: string[]
   soLinkKhac: number
@@ -38,8 +39,11 @@ export type DoiChieu = {
 /** «unknown» của máy nghĩa là máy không đọc được, nên coi như ô trống. */
 const so = (v: unknown) => (v == null || v === "unknown" ? undefined : String(v))
 const chu = (v: unknown) => (v == null || v === "" ? undefined : chuanChu(String(v)))
+/** Các ô người gắn gõ chữ tự do. Ô còn lại là mã hay số của sổ từ vựng: không chứa tên nguồn, và đổi chữ thì màn không tra được nhãn hiển thị. */
+const O_CHU: ReadonlySet<LabelField> = new Set<LabelField>(["project", "subzone", "unit_number", "building", "stack", "floor", "seller_name"])
 
-/** Bảng so của một bài. Bài nhiều tin so với tin có `offer_id` nhỏ nhất, `soTin` nói rõ tổng số. */
+/** Bảng so của một bài. Bài nhiều tin so với tin có `offer_id` nhỏ nhất, `soTin` nói rõ tổng số. Che tên nguồn ở CẢ nhãn đã lưu lẫn giá trị máy
+ * đọc, vì màn so hai cột bằng chuỗi: che một cột thì ô khớp thành ô lệch (HT95). Không đọc được sổ tên thì ném lỗi. */
 export async function doiChieu(userId: string, itemId: number, q: Q = pool): Promise<DoiChieu | null> {
   const { rows: nhan } = await q.query(
     `SELECT field, value, not_stated, basis FROM eval_labels WHERE item_id = $1 AND labeler_id = $2`, [itemId, userId])
@@ -55,7 +59,8 @@ export async function doiChieu(userId: string, itemId: number, q: Q = pool): Pro
   // Máy đọc tra theo tin chữ đã ghép: bài ảnh rời không có offer, và người gắn đọc chính tin chữ ấy.
   const g = docGhep(b.ghep)
   const refMay = g?.chu_ref ?? b.ref_id
-  const [tin, ai, the, lyDo, tv] = await Promise.all([
+  const [ten, tin, ai, the, lyDo, tv] = await Promise.all([
+    docSoTenBatBuoc(q),
     q.query(`SELECT * FROM sale_offers WHERE $1 = ANY (post_ids) ORDER BY offer_id`, [refMay]),
     q.query(`SELECT listing_intent, kind FROM silver_labels WHERE source_code = 'S03' AND post_id = $1 AND json_ok
              ORDER BY labeled_at DESC, label_id DESC LIMIT 1`, [refMay]),
@@ -65,20 +70,21 @@ export async function doiChieu(userId: string, itemId: number, q: Q = pool): Pro
     q.query(`SELECT reason FROM eval_label_reasons WHERE item_id = $1 AND labeler_id = $2`, [itemId, userId]),
     q.query(`SELECT case_kind, note, group_card_verdict FROM eval_label_cases WHERE item_id = $1 AND labeler_id = $2 ORDER BY id`, [itemId, userId]),
   ])
+  const che = (v: string | null | undefined) => cheChu(v, ten)
   const o = tin.rows[0]
   const boDoc: MayDoc | null = o
     ? {
         listing_intent: "offer",
         kind: so(o.kind),
         property_type: so(o.property_type),
-        building: chu(o.block_raw),
-        floor: chu(o.floor_raw),
+        building: che(chu(o.block_raw)) ?? undefined,
+        floor: che(chu(o.floor_raw)) ?? undefined,
         bedrooms: so(o.bedrooms),
         bathrooms: so(o.bathrooms),
         area_m2: o.area_m2 == null ? undefined : String(Number(o.area_m2)),
         price_min_vnd: so(o.price_vnd),
         price_max_vnd: so(o.price_vnd),
-        seller_name: chu(o.seller_name),
+        seller_name: che(chu(o.seller_name)) ?? undefined,
         seller_phone: so(o.seller_phone),
       }
     : null
@@ -87,19 +93,19 @@ export async function doiChieu(userId: string, itemId: number, q: Q = pool): Pro
   return {
     itemId,
     lat: b.lat,
-    text: hien.text,
+    text: che(hien.text) ?? "",
     anh: hien.anh,
     soLinkKhac: hien.soLinkKhac,
     ghep: hien.ghep,
-    groupName: b.group_name,
+    groupName: che(b.group_name),
     postedAt: b.posted_at ? new Date(b.posted_at).toISOString() : null,
-    cuaToi: nhan.map((r) => ({ field: r.field, value: r.value, notStated: r.not_stated, basis: r.basis })),
-    lyDo: lyDo.rows[0]?.reason ?? null,
+    cuaToi: nhan.map((r) => ({ field: r.field, value: O_CHU.has(r.field) ? che(r.value) : r.value, notStated: r.not_stated, basis: r.basis })),
+    lyDo: che(lyDo.rows[0]?.reason),
     boDoc,
     aiDoc: a ? { listing_intent: so(a.listing_intent), kind: so(a.kind) } : null,
     soTin: tin.rows.length,
-    the: the.rows[0]?.note || null,
-    truongHop: tv.rows.map((r) => ({ caseKind: r.case_kind, note: r.note, groupCardVerdict: r.group_card_verdict })),
+    the: che(the.rows[0]?.note || null),
+    truongHop: tv.rows.map((r) => ({ caseKind: r.case_kind, note: che(r.note), groupCardVerdict: r.group_card_verdict })),
   }
 }
 
@@ -167,9 +173,10 @@ export async function bangTruongHop(lat: string, q: Q = pool): Promise<DongTruon
      ORDER BY tong DESC, b.stratum`,
     [lat],
   )
+  const so = rows.length > 0 ? await docSoTenBatBuoc(q) : []
   return rows.map((r) => ({
     unitCode: r.stratum,
-    ten: r.group_name ?? r.stratum,
+    ten: cheChu(r.group_name ?? r.stratum, so) ?? "",
     tong: r.tong,
     daGan: r.da_gan,
     canNguCanh: r.can_ngu_canh,

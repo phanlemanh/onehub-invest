@@ -33,6 +33,7 @@ import {
   CO_TRANG_DEAL,
   NHAN_SUY_RA,
   THUOC_SUY_RA, type TabDeal } from "./deals-chi-tiet";
+import { cheChu } from "./che-chu-bai";
 import { maskSourceNames, type SourceNameEntry } from "./mask-source-names";
 import { fmtPhone, telHref } from "./ops/people";
 import { tenTin } from "./ten-tin";
@@ -417,7 +418,8 @@ export async function soPhuDacDiem(thamSo: ThamSoDeal, minPct = NGUONG_VAO_PCT):
   return demPhuDacDiem(rows);
 }
 
-/** Ở máy thu: gắn ảnh qua khoá (URL gốc không xuống trình duyệt) và che tên nguồn thật trong chữ của người đăng. */
+/** Ở máy thu: gắn ảnh qua khoá (URL gốc không xuống trình duyệt) và che tên nguồn thật trong chữ của người đăng (HT95: cả
+ * toà, tầng, đường, khu vực theo tin). Số nhà và mã căn giữ nguyên: chỗ khớp ở đó là một mẩu địa chỉ, che là hỏng số nhà thật. */
 export async function hoanTat(rows: DealRow[], mayThu: boolean): Promise<{ rows: DealRow[]; mayThu: boolean }> {
   if (!mayThu || rows.length === 0) return { rows, mayThu };
   // Lỗi hạ tầng ném tiếp cho khối lỗi: nuốt nó thì bộ che trả null và trang báo sai là căn thiếu tên, thiếu chữ bài.
@@ -441,6 +443,10 @@ export async function hoanTat(rows: DealRow[], mayThu: boolean): Promise<{ rows:
       images: media ? buildMediaImages(media.get(d.offerId) ?? []) : [],
       sellerName: maskSourceNames(d.sellerName, entries),
       groupName: maskSourceNames(d.groupName, entries),
+      block: cheChu(d.block, entries),
+      floor: cheChu(d.floor, entries),
+      street: cheChu(d.street, entries),
+      district: cheChu(d.district, entries),
       postTextFull: media ? maskSourceNames(d.postTextFull, entries) : null,
     })),
   };
