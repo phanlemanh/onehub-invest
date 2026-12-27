@@ -5,7 +5,7 @@ slug: test-hop-dong-hai-phia
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-25
 lo_trinh_ma: BT4
@@ -86,12 +86,15 @@ Source input: hàng BT4 của `docs/plan/lo-trinh.json`; ADR-0020 điều 3 và 
 - Bộ mẫu là một hai bản ghi mỗi loại, dựng từ cấu trúc bản thật; không thay được bản thu thật.
 - Giá trị vàng phía thu ở `collector/contract/mau/`, phía nạp ở `pipeline/lib/hop-dong-thu/vang/`. Luật chỉ thêm so cả hai.
 - Chính PR này là lần đầu có bộ mẫu, nên luật chỉ thêm ở PR này chỉ so bảng khuôn. Mẫu và giá trị vàng được khoá từ PR sau.
-- Hai bản thu S02 phiên bản 1 ngày 18/10 nằm ngoài khuôn đã khai ở BT3: lệnh kiểm trả BỎ QUA, không phải HỎNG.
+- Bốn bản thu S02 phiên bản 1 ngày 18/10 nằm ngoài khuôn đã khai ở BT3: lệnh kiểm trả BỎ QUA, không phải HỎNG. Dòng này trước 27/12 ghi «hai bản», và lời khai
+  của E10 còn chữ ấy; số E10 in ở cả ba lượt chấm là bốn. Cùng kiểu có tám bản bài thử S03 phiên bản 1 ngày 18–19/10.
 - Ai thêm một dòng vào `sua-khai-sai.json` thì qua được luật chỉ thêm. Dòng ấy hiện trên PR, người soát là lớp chặn cuối.
 - Hồ sơ BT3 không nằm trong PR của vòng này nên không bị coi là cũ; lần ghim lại kế tiếp của nó sẽ đo trên bảng khuôn mới.
 - Đường nền hạ tầng chưa chạy: nó chạm DB dùng chung, còn vòng này chưa giữ khoá máy.
 - Known limits, giám sát phán 26/12: năm tệp của hồ sơ này (hợp đồng và bốn script đo, 15 phiên bản đã đẩy) có định danh kỹ thuật mang tên nguồn: tên tệp mã,
   tên bảng, một mã nội bộ. Mọi chữ ấy đã có sẵn ở `main`; để chung đợt dọn tên nguồn của kho, không viết lại lịch sử. Bộ mẫu và khuôn: 0 chỗ.
+- Các số «Ngoài-1» tới «Ngoài-11» có nhãn «máy định tuyến 2026-12-26» dưới đây là số của lượt chấm 2. Lượt chấm 3 (27/12) đánh số lại từ 1 tới 19 trong
+  `review-findings.md`; thẻ ký và câu ký dùng số của lượt 3. Ngoài-7 của lượt 2 (E11 vẫn xanh trên mã che cũ) đã sửa trước lượt 3.
 - Ngoài-1 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Tài liệu giao ước dữ liệu mô tả nhầm kênh số người bán của một nguồn: nói kênh này bắt buộc các thông tin vốn thuộc kênh tin rao. Người làm bộ thu hay bộ nạp đọc theo có thể làm sai. — `collector/docs/DATA-CONTRACT.md`
 - Ngoài-2 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Nếu tên nhánh gốc hoặc tên tệp mẫu có dấu nháy đơn, phép kiểm chống sửa khuôn cũ sẽ đọc sai tên và trong trường hợp xấu có thể chạy lệnh ngoài ý muốn trên máy chạy kiểm. — `collector/contract/luat/chi-them.mjs`
 - Ngoài-3 (máy định tuyến 2026-12-26, đề xuất S4 known-limits): Khi bản thu có trang lấy hỏng, dòng tổng kết của lệnh kiểm in tỉ số vô lý, ví dụ đạt 2 trên 1, khiến người vận hành khó tin hoặc hiểu nhầm số bản ghi hỏng. — `collector/contract/kiem.mjs`
