@@ -326,6 +326,44 @@ for (const [ma, ten] of [[404, "404"], [410, "410"], [500, "500"], [503, "503"]]
   });
 }
 
+// ═══ MỞ LẠI lần 3 điểm 1 — trang chuyển hướng (pathOk sai) trả 200 kèm chữ «đã bán»:
+// mã 200 KHÔNG thuộc nhóm lỗi trang → giữ trang-khac như bản cũ (lượt sau thử lại);
+// mã 404 kèm chữ rời danh sách → het-han (không cộng hỏng).
+test("ZC40 lần 3 điểm 1 · pathOk sai mã 200 kèm chữ «đã bán» → trang-khac (như bản cũ, lượt sau thử lại)", async () => {
+  const v = { list_id: 9, area: "a", region: "b", st: "t" };
+  const kq = await boThuChinh.laySoTrang(
+    new TrangGia([{ http: 200, noiDung: "tin này đã bán", list_id: 77 }]),
+    v,
+  );
+  assert.equal(kq.status, "trang-khac", `mã 200 pathOk sai phải là trang-khac — nhận ${kq.status}`);
+});
+test("ZC40 lần 3 điểm 1 · pathOk sai mã 404 kèm chữ «đã bán» → het-han", async () => {
+  const v = { list_id: 9, area: "a", region: "b", st: "t" };
+  const kq = await boThuChinh.laySoTrang(
+    new TrangGia([{ http: 404, noiDung: "tin này đã bán", list_id: 77 }]),
+    v,
+  );
+  assert.equal(kq.status, "het-han", `mã 404 pathOk sai kèm rời danh sách phải là het-han — nhận ${kq.status}`);
+});
+// ═══ MỞ LẠI lần 3 điểm 2 — 404/5xx thân rỗng gắn THEO MÃ TRƯỚC khi xét rỗng
+// (máy chủ lỗi hay trả thân rỗng — xếp vào «trang rỗng» là sai loại).
+test("ZC40 lần 3 điểm 2 · 404 thân rỗng → trang-mat-404 (không phải trang-rong)", async () => {
+  const v = { list_id: 9, area: "a", region: "b", st: "t" };
+  const kq = await boThuChinh.laySoTrang(
+    new TrangGia([{ http: 404, noiDung: "<html><head></head><body></body></html>", rong: true, list_id: 9 }]),
+    v,
+  );
+  assert.equal(kq.status, "trang-mat-404", `404 rỗng phải là trang-mat — nhận ${kq.status}`);
+});
+test("ZC40 lần 3 điểm 2 · 503 thân rỗng → loi-may-chu-503 (không phải trang-rong)", async () => {
+  const v = { list_id: 9, area: "a", region: "b", st: "t" };
+  const kq = await boThuChinh.laySoTrang(
+    new TrangGia([{ http: 503, noiDung: "<html><head></head><body></body></html>", rong: true, list_id: 9 }]),
+    v,
+  );
+  assert.equal(kq.status, "loi-may-chu-503", `503 rỗng phải là loi-may-chu — nhận ${kq.status}`);
+});
+
 test("ZC40 lần 2 điểm 1 · main(): 25 tin 503 captcha hiện muộn → dừng ở ngưỡng captcha (2), thoát 2", { timeout: 30_000 }, async () => {
   const r = await chayMain(loaiKichBan(25, { http: 503, noiDung: "vui lòng nhập CAPTCHA", chuMuon: true }));
   assert.deepEqual(r.thoatMa, [2], `bị chặn captcha → 2 — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
@@ -432,9 +470,6 @@ async function chayHaiLuongBam(thuTu, moTa) {
   await p;
   return { thoatMa, dong };
 }
-// số tin tab đã mở sau lần bấm thứ N của bên ấy: A bấm lần 1..4 = tin 1,3,5,7 (mở tin kế: 3,5,7 — lần 4 hết); B tương tự
-function soBamTraTab(ben, soBam) { return soBam; }
-
 test("ZC40 hai luồng · 3 hỏng XONG LIỀN (nằm rời trong hàng việc) → mã 7", { timeout: 40_000 }, async () => {
   const r = await chayHaiLuongBam(["A", "B", "A", "B", "A", "B", "A", "B"], "xong-liền");
   assert.deepEqual(r.thoatMa, [7], `dãy xong t1..t8: KN t3,t4,t5 liền → 7 — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);

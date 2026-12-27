@@ -29,10 +29,12 @@ const sdt = (n) => `090${String(n).padStart(7, "0")}`;
 
 // ─── dữ liệu nguồn: hàng việc của docViec đọc từ stg_chotot_ads (lược đồ migration) ───
 async function gieoHangViec(c, tin) {
+  await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest)
+    VALUES ('zc40-goc', 'vn', 'thu', now(), '{}') ON CONFLICT (snapshot_id) DO NOTHING`);
   for (const n of tin) {
     await c.query(
-      `INSERT INTO stg_chotot_ads (list_id, payload, list_time, area_name, ad_type)
-       VALUES ($1, $2::jsonb, now(), $3, $4) ON CONFLICT (list_id) DO NOTHING`,
+      `INSERT INTO stg_chotot_ads (list_id, payload, list_time, area_name, ad_type, region_v2, city_code, category, snapshot_id)
+       VALUES ($1, $2::jsonb, now(), $3, $4, 12000, 'vn-hanoi', 1010, 'zc40-goc') ON CONFLICT (list_id) DO NOTHING`,
       [String(n), JSON.stringify({ account_id: String(90000 + n), phone_hidden: "false" }), "Cầu Giấy", "u"],
     );
   }
@@ -65,8 +67,8 @@ const moKhoaNap = async () => {
 // ─── trình duyệt giả qua CDP: kịch bản theo tin (một luồng), đếm số trang mở ───
 class TabGia {
   constructor(kichBan) { this.kichBan = kichBan; this.i = 0; this.dangTai = null; this.daTaiXong = false; this.gotoDaGoi = 0; }
-  goto() {
-    this.gotoDaGoi++;
+  goto(u) {
+    this.gotoDaGoi++; this.idMo = Number(String(u).match(/(\d+)\.htm/)?.[1]);
     this.boCanh = this.kichBan[Math.min(this.i++, this.kichBan.length - 1)];
     return new Promise((resolve) => {
       this.dangTai = { resolve: () => { this.daTaiXong = true; resolve({ status: () => this.boCanh.http ?? 200, headers: () => ({}) }); } };
@@ -74,14 +76,14 @@ class TabGia {
     });
   }
   ketThuc() { this.dangTai?.resolve(); }
-  url() { return `https://goc-vi-du.invalid/cho-thue-nha-dat-a-b/${this.boCanh?.list_id ?? 1}.htm`; }
+  url() { return `https://goc-vi-du.invalid/cho-thue-nha-dat-a-b/${this.idMo}.htm`; }
   async waitForTimeout() {}
   async content() { return this.boCanh?.noiDung ?? ""; }
   async waitForSelector() { return this.boCanh?.coNut ? { scrollIntoViewIfNeeded: async () => {}, click: async () => {} } : null; }
   async evaluate(fn) {
     const chu = String(fn);
     if (chu.includes("children")) return Boolean(this.boCanh?.rong);
-    return { tel: [], nutGoi: this.boCanh?.coNut ? [sdt(this.boCanh.list_id)] : [], body: [] };
+    return { tel: [], nutGoi: this.boCanh?.coNut ? [sdt(this.idMo)] : [], body: [] };
   }
   async close() {}
 }
@@ -117,8 +119,17 @@ DA_THOAT.daThoat = true;
 
 /** Chạy MỘT lượt main() tới hết: pg THẬT, trình duyệt giả đếm trang mở. Trả
  *  { thoatMa, soTrangMo, loi }. Ghi đè DB/trình duyệt qua cổng; DB_URL lấy env. */
-async function chayLuot(kichBan, mod = boThu) {
+let soLuot = 0;
+async function chayLuot(kichBan) {
+  // mỗi lượt một bản mô-đun mới, như lịch thật chạy tiến trình mới: danh sách trong bộ nhớ của lượt trước không nạp hộ sổ chờ
+  const mod = await import(`${pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "thu-so-s06.mjs")).href}?luot=${++soLuot}`);
   const { Client } = pg;
+  // (f) MỞ LẠI lần 3: ghi lại mọi kết nối pg thật mà main tạo — finally đóng hết,
+  // ca đỏ không treo vì kết nối còn sống giữ event loop
+  const clientDaTao = [];
+  class ClientGhi extends Client {
+    async connect() { clientDaTao.push(this); return super.connect(); }
+  }
   const cdp = cdpGia(kichBan);
   const tp = tienTrinhGia(mod);
   const thoatMa = [];
@@ -129,13 +140,14 @@ async function chayLuot(kichBan, mod = boThu) {
   let loi = null;
   try {
     await mod.main({
-      pg: { Client }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
+      pg: { Client: ClientGhi }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
       sleep: async () => {}, kill: () => {},
       thoat: (ma) => { thoatMa.push(ma); throw DA_THOAT; },
     }).catch((e) => { if (e !== DA_THOAT) loi = e; });
   } finally {
     console.log = logGoc; console.error = loiGoc;
     if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
+    for (const cl of clientDaTao) await cl.end().catch(() => {});
   }
   return { thoatMa, soTrangMo: cdp.tabs.reduce((a, t) => a + t.gotoDaGoi, 0), loi };
 }
@@ -185,19 +197,13 @@ test("ZC40 AC-3 E3 · ca dồn: 5 rồi 3 cùng nạp hỏng → lượt ba DB v
   // lượt hai (dồn): 3 tin mới, vẫn hỏng
   c = new pg.Client({ connectionString: DATABASE_URL }); await c.connect();
   await gieoHangViec(c, [16, 17, 18]); await c.end();
+  await new Promise((x) => setTimeout(x, 1100)); // tên bản thu chính xác tới giây
   const r2 = await chayLuot([16, 17, 18].map(tinCoNut));
   assert.ok(r2.thoatMa[0] !== 0 && r2.thoatMa[0] !== 2, `lượt hai dồn hỏng — ${JSON.stringify(r2.thoatMa)}`);
   const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
   assert.equal(JSON.parse((await import("node:fs")).readFileSync(tepCho, "utf8")).length, 2, "hai bản chờ trong sổ");
   // lượt ba: hàng việc RỖNG (8 tài khoản đã xử — state het-han) mà DB VẪN hỏng —
   // nạp bù hỏng, không tin mới thu được → thoát 4 với 0 trang mở (E3)
-  const fsIt = await import("node:fs");
-  fsIt.mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
-  const daThu = {};
-  for (const n of [11, 12, 13, 14, 15, 16, 17, 18]) {
-    daThu[String(n)] = { phone: null, status: "het-han", at: new Date().toISOString() };
-  }
-  fsIt.writeFileSync(join(process.env.S06_STATE_DIR, "state.json"), JSON.stringify({ da_thu: daThu }));
   const r3 = await chayLuot([]);
   assert.deepEqual(r3.thoatMa, [4], `lượt ba hàng rỗng + DB hỏng → thoát 4 — nhận ${JSON.stringify(r3.thoatMa)}`);
   assert.equal(r3.soTrangMo, 0, "lượt ba không mở trang");

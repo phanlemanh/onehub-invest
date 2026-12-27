@@ -561,19 +561,22 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
       const ra = res.headers()["retry-after"];
       return { status: `chan-${res.status()}${ra ? `-ra-${ra}s` : ""}` };
     }
-    // ZC40 (s06-thu-so-hong-phai-bao) — MỞ LẠI lần 2 điểm 1: KHÔNG đọc thân ngay
-    // sau tải — giữ NGUYÊN đường chờ của bản cũ (1,2 giây → pathOk → chờ nút tối đa
-    // 10 giây) cho MỌI mã (chữ captcha hay «đã bán» có thể hiện MUỘN; đọc sớm là
-    // nới rào captcha). Chỉ ĐỔI NHÃN ở hai chỗ kết, sau khi đã xét captcha rồi rời
-    // danh sách: mã 404/410 gắn «trang mất», 5xx gắn «lỗi máy chủ» (trước đây mọi
-    // loại rơi chung «khong-nut» và lượt thoát 0 — thử 26/12: 25/25 lỗi mà sổ ghi xong).
+    // ZC40 (s06-thu-so-hong-phai-bao) — MỞ LẠI lần 2 điểm 1 + lần 3 điểm 1/2: giữ
+    // NGUYÊN đường chờ của bản cũ (1,2 giây → pathOk → chờ nút tối đa 10 giây) cho
+    // MỌI mã — chữ captcha hay «đã bán» có thể hiện MUỘN (đọc sớm là nới rào captcha).
+    // ĐỔI NHÃN ở hai chỗ kết, xét theo THỨ TỰ: captcha → tin rời danh sách (CHỈ khi
+    // mã 404/410/5xx — trang chuyển hướng 200 có chữ «hết hạn/đã bán» là trang-khac
+    // như bản cũ, lượt sau thử lại) → theo mã (404/410 «trang mất», 5xx «lỗi máy
+    // chủ» — máy chủ lỗi hay trả thân rỗng: gắn theo mã TRƯỚC khi xét rỗng) →
+    // thân rỗng (chỉ với mã thường) → không có nút.
     const maHttp = res?.status() ?? 0;
+    const laLoaiTrangLoi = maHttp === 404 || maHttp === 410 || maHttp >= 500;
     await page.waitForTimeout(1200);
     const pathOk = page.url().includes(`/${viec.list_id}.htm`);
     if (!pathOk) {
       const body = (await page.content()).toLowerCase();
       if (body.includes("captcha")) return { status: "chan-captcha" };
-      if (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán")) return { status: "het-han" };
+      if (laLoaiTrangLoi && (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán"))) return { status: "het-han" };
       if (maHttp === 404 || maHttp === 410) return { status: `trang-mat-${maHttp}` };
       if (maHttp >= 500) return { status: `loi-may-chu-${maHttp}` };
       return { status: "trang-khac" };
@@ -585,10 +588,15 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
     if (!nut) {
       const body = (await page.content()).toLowerCase();
       if (body.includes("captcha")) return { status: "chan-captcha" };
+      // nhánh KHÔNG NÚT: tin hết hạn thường trả 200 — xét rời danh sách cho MỌI mã
+      // (nguyên bản cũ); chỉ nhánh PATHOK SAI (trang chuyển hướng) mới hạn chế theo mã.
       if (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán")) return { status: "het-han" };
+      if (maHttp === 404 || maHttp === 410) return { status: `trang-mat-${maHttp}` };
+      if (maHttp >= 500) return { status: `loi-may-chu-${maHttp}` };
       // ZC40 MỞ LẠI điểm 2: rỗng là phần chữ VÀ phần tử trong body đều không có gì —
       // trình duyệt thật trả <html><head></head><body></body></html> cho thân rỗng,
-      // so chuỗi rỗng không đúng lần nào.
+      // so chuỗi rỗng không đúng lần nào. Xét SAU mã — máy chủ lỗi hay trả thân
+      // rỗng, xếp vào «trang rỗng» là sai loại (lần 3 điểm 2).
       const rong = await page
         .evaluate(() => {
           const b = document.body;
@@ -596,8 +604,6 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
         })
         .catch(() => false);
       if (rong) return { status: "trang-rong" };
-      if (maHttp === 404 || maHttp === 410) return { status: `trang-mat-${maHttp}` };
-      if (maHttp >= 500) return { status: `loi-may-chu-${maHttp}` };
       return { status: "khong-nut" };
     }
     await nut.scrollIntoViewIfNeeded();
@@ -665,16 +671,14 @@ export async function main(cong = CONG_THAT) {
     }
   };
   // 0311-3: --minutes 0 là lượt CHỈ ĐO — chạy không qua tệp bọc nên KHÔNG có khoá
-  // lượt: KHÔNG nạp bù, KHÔNG ghi sổ chờ (ZC40 MỞ LẠI điểm 3). Giữ nguyên khuôn
-  // log «việc cần thu …» của lượt đo (test 0512-10 đọc dòng này).
-  {
+  // lượt: KHÔNG nạp bù, KHÔNG ghi sổ chờ (ZC40 MỞ LẠI điểm 3). docViec nằm TRONG
+  // nhánh này — lượt thật chỉ đếm hàng việc MỘT lần, SAU nạp bù (lần 3 điểm 3).
+  if (MINUTES <= 0) {
     const viecDo = await docViec(client, state);
-    if (MINUTES <= 0) {
-      console.log(`việc cần thu: ${viecDo.length} (đã có state: ${Object.keys(state.da_thu).length})`);
-      console.log(`[đo] việc pha 1 còn lại: ${viecDo.length}`);
-      await client.end();
-      cong.thoat(0);
-    }
+    console.log(`việc cần thu: ${viecDo.length} (đã có state: ${Object.keys(state.da_thu).length})`);
+    console.log(`[đo] việc pha 1 còn lại: ${viecDo.length}`);
+    await client.end();
+    cong.thoat(0);
   }
   // ZC40 (AC-3, MỞ LẠI điểm 2+3): nạp bù MỌI bản còn chờ từ sổ — MỘT khối duy nhất,
   // TRƯỚC khi đếm hàng việc (số nạp bù đưa tài khoản rời hàng việc — lượt lành kế
