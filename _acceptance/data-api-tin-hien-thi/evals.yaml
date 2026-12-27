@@ -40,29 +40,29 @@ evals:
     criterion: AC-6
     executor: script
     cmd: config:executors.script.dapi_an_pha
-    paths: [data-api/src/routes/listings.ts, data-api/test/**, _acceptance/data-api-tin-hien-thi/probes/pha.mjs]
-    expected: "exit 0; probe in dòng ma trận viết trước («viet_truoc»: 29 thông điệp lọt, 22 ô đối chứng) rồi ba ô và «pha: đủ 3 ô». Ô goc: rc 0, mọi ca PB7, PB2, DRL xanh. Ô bo-loc (điều kiện nguồn bị bỏ khỏi routes/listings.ts): rc ≠ 0; PB7-AC-3, AC-4, AC-5 đỏ; tập thông điệp «PB7 nguồn ẩn lọt ra API: <S0x> ở <ô>» trên dòng assert (không tính tiêu đề ca) BẰNG ĐÚNG 29 thông điệp viết trước — thiếu hay thừa đều sai; mọi ca PB2, DRL xanh. Ô theo-so (SOURCE_HIDDEN của bản chép data-api/src/contract/vocab.generated.ts thêm S06): mỗi ô trong 22 ô có đối chứng ra «PB7 đối chứng S06 vắng ở <ô>»; ô nào vẫn có S06 → probe in «PB7 điều kiện nguồn không theo SOURCE_HIDDEN: <ô>». Ô tự đỏ cùng lượt: nhật ký giả có thông điệp chỉ ở tiêu đề ca → ô bo-loc phải sai. Thiếu → thoát 1 «pha: N ô sai»; không dựng được bản chép → thoát 2."
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/src/contract/vocab.generated.ts, data-api/test/**, _acceptance/data-api-tin-hien-thi/probes/pha.mjs]
+    expected: "exit 0; probe in dòng ma trận viết trước («viet_truoc»: lot 29, doi_chung 22, doi_chung_ngan 10) rồi bốn ô và «pha: đủ 4 ô». Ô goc: rc 0, mọi ca PB7, PB2, DRL xanh. Ô bo-loc (bỏ câu lọc nguồn của tập bán, thuê dài hạn trong bản chép routes/listings.ts): rc ≠ 0; PB7-AC-3, AC-4, AC-5 đỏ; tập thông điệp «PB7 nguồn ẩn lọt ra API: <S0x> ở <ô>» trên dòng assert (không tính tiêu đề ca) BẰNG ĐÚNG 29 thông điệp viết trước, thiếu hay thừa đều sai; mọi ca PB2, DRL xanh. Ô theo-so (tệp sinh của bản chép rút quyền API của S06 ở listings): đủ 22 ô có đối chứng ra «PB7 đối chứng S06 vắng ở <ô>» và 0 dòng «PB7 đối chứng S01 vắng». Ô theo-so-ngan (rút của S01): đủ 10 ô ra «PB7 đối chứng S01 vắng ở <ô>» và 0 dòng S06 vắng. Ô không theo → «PB7 câu lọc nguồn không theo sổ quyền: <S0x> ở <ô>». Ô tự đỏ cùng lượt trên nhật ký giả: thông điệp chỉ ở tiêu đề ca → bo-loc phải sai; S06 và S01 cùng vắng (API đóng hẳn) → theo-so và theo-so-ngan phải sai. Thiếu → thoát 1 «pha: N ô sai»; mẫu cấy không khớp đúng một chỗ → thoát 2 nêu tệp."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
     executor: script
     cmd: config:executors.script.dapi_an_db
-    paths: [data-api/src/routes/listings.ts, _acceptance/data-api-tin-hien-thi/probes/do-db.mjs]
-    expected: "exit 0; probe gọi chính route /v1/listings (mọi kind, phân trang hết theo từng khu) của ba bản — nền (routes/listings.ts ở merge-base mới hơn với origin/main và nhánh PB2, sha in ra), sau (hôm nay), bo-loc (hôm nay bỏ điều kiện nguồn) — trên bản chép DB (db/db-thu.sh), mẫu là ba khu có nhiều tin nhất; probe không chứa SQL tập ghép (SQL chỉ đếm bảng, cấy dòng, tra nguồn của khoá route trả). Lượt 1: «do-db: nền <sha>; nguồn ẩn trong bảng <k> dòng; route trước <a>, sau 0; khoá còn lại trước <b> = sau <b>», k = 0 thì thêm «lỗ tiềm ẩn đã đóng». Lượt 2 (chiều đỏ): cấy một tin S08 thuê dài → «trước ≥ 1, sau 0, bo-loc ≥ 1»; ô không đỏ → thoát 1 «do-db: thước không đỏ ở <ô>». Không chạy được trên bản chép DB → thoát 2 kèm lỗi."
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, pipeline/mappings.yaml, _acceptance/data-api-tin-hien-thi/probes/do-db.mjs]
+    expected: "exit 0; probe gọi chính route /v1/listings (mọi kind, phân trang hết theo từng khu) của hai bản cùng mã — có lọc và bỏ lọc nguồn — trên bản chép DB (db/db-thu.sh), mẫu là ba khu có nhiều tin nhất; probe không chứa SQL tập ghép (SQL chỉ đếm bảng, cấy dòng, tra nguồn của khoá route trả). Nguồn được phép là nguồn có api ở listings trong source_rights của pipeline/mappings.yaml; nguồn khác, kể cả ngoài sổ hay trống, là không được phép; khoá không có trong bảng tin (thuê ngắn hạn) xếp theo originatingSystemName, không xếp được → thoát 1. Lượt 1: không được phép: bỏ lọc <a>, có lọc 0; được phép: bỏ lọc <b> = có lọc <b>, b > 0; a = 0 thì in «chỉ dựa vào tin cấy». Lượt 2 (chiều đỏ): cấy một tin S08 thuê dài → bỏ lọc ≥ 1, có lọc 0; không đỏ → thoát 1 «do-db: thước không đỏ ở bo-loc». Mẫu cấy không khớp đúng một chỗ hay không chạy được trên bản chép DB → thoát 2 kèm lỗi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
     executor: test
     cmd: config:executors.test.vocab
     paths: [pipeline/lib/vocab-core.mjs, pipeline/mappings.yaml, pipeline/scripts/vocab*.test.mjs]
-    expected: "exit 0; test sổ từ vựng và lint xanh (gồm ca mới: đích data-api sinh SOURCE_HIDDEN; lint không còn ngoại lệ thừa)."
+    expected: "exit 0; test sổ từ vựng và lint xanh. Tệp sinh mang SOURCE_RIGHTS từ sổ quyền; ca kiểm sổ ấy ở hồ sơ phep-do-nguon-an-chay-lai-duoc (AC-5), không ở lệnh này."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8
     executor: test
     cmd: config:executors.test.app_ui
     paths: [app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, app/src/lib/vocab.generated.ts, app/tests/**]
-    expected: "exit 0; suite app xanh — cổng Invest giữ hành vi tin hiển thị được (VISIBLE không đổi chữ)."
+    expected: "exit 0; suite app xanh — cổng Invest chỉ hiện tin của nguồn có quyền portal ở listings trong source_rights (VISIBLE dựng từ sổ quyền, không từ danh sách cấm)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-8

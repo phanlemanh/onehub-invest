@@ -61,8 +61,8 @@ evals:
     criterion: AC-8
     executor: script
     cmd: config:executors.script.dapi_smp_route
-    paths: [data-api/db/**, data-api/src/**]
-    expected: "exit 0; probe PB8: mọi đường khai trong /openapi.json trên DB dựng từ lược đồ mẫu (có cột người bán) — 0 đường trả 500"
+    paths: [data-api/db/**, data-api/seed.sql, data-api/README.md, data-api/src/**, _acceptance/data-api-schema-mau-du-bang-property/probes/moi-route.mjs]
+    expected: "exit 0; probe PB8 với khoá mẫu danh bạ đọc từ data-api/README.md: mọi đường khai trong /openapi.json, gồm /v1/projects, /v1/projects/{projectId} và /v1/me, trên DB dựng từ lược đồ mẫu (có cột người bán) — 0 đường trả 500, 0 sai mã"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8c
     criterion: AC-8

@@ -6,14 +6,14 @@ evals:
     executor: test
     cmd: config:executors.test.dapi_nad
     paths: [data-api/src/lib/nguon-an.ts, data-api/test/nguon-an-dong.test.ts]
-    expected: "exit 0; «ℹ fail 0»; ca «PB10-AC-1 bộ kiểm sổ nguồn ẩn» xanh: chín trạng thái viết trước (gồm undefined, null, chuỗi không phải mảng), chỉ [\"S02\",\"S08\"] trả đúng [\"S02\",\"S08\"], tám trạng thái còn lại trả null không ném lỗi; số ô assert = 9"
+    expected: "exit 0; «ℹ fail 0»; ca «PB10-AC-1 bộ kiểm sổ quyền dùng của nguồn» xanh: 14 trạng thái viết trước; hai sổ lành trả đúng danh sách nguồn được phép (sổ không cho nguồn nào ra API vẫn là sổ lành, danh sách rỗng); 12 trạng thái còn lại trả null không ném lỗi, gồm sổ rỗng, thiếu loại dữ liệu, giá trị lạ, danh sách mã trần kiểu cũ, undefined, null, chuỗi; số ô assert = 14"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: config:executors.test.dapi_nad
     paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/test/nguon-an-dong.test.ts]
-    expected: "exit 0; ca «PB10-AC-2 sổ hỏng thì /v1/listings đóng» xanh: 216 ô (8 trạng thái × 27 đường) đều mã đóng theo lối Hỏi-1 (khuyến nghị 503 thân đúng {error:{code:HIDDEN_SOURCES_NOT_CONFIGURED, message ghim}}), không khoá/mã tin cấy nào trong thân, bộ ghi SQL 0 câu đọc sale_offers/listings ở các ô ấy; đối chứng cùng tệp: route dựng từ sổ hợp lệ trên đúng 27 đường trả 200/404 như route thật và bộ ghi SQL bắt ≥ 1 câu đọc bảng tin ở mỗi đường"
+    expected: "exit 0; ca «PB10-AC-2 sổ hỏng thì /v1/listings đóng» xanh: 324 ô (12 trạng thái × 27 đường) đều 503 thân đúng {error:{code:HIDDEN_SOURCES_NOT_CONFIGURED, message ghim}}, không khoá/mã tin cấy nào trong thân, bộ ghi SQL 0 câu đọc sale_offers/listings ở các ô ấy; đối chứng cùng tệp: route dựng từ sổ hợp lệ trên đúng 27 đường trả 200/404 như route thật và bộ ghi SQL bắt ≥ 1 câu đọc bảng tin ở mỗi đường"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -27,7 +27,7 @@ evals:
     executor: test
     cmd: config:executors.test.dapi_nad
     paths: [data-api/src/routes/listings.ts, data-api/test/nguon-an-dong.test.ts]
-    expected: "exit 0; ca «PB10-AC-4 nguồn ẩn vắng ở đường không lọc» xanh: 4 đường (không kind, sale, rent_lt, rent_st) × «không lọc» = 4 ô, số assert = 4; ở mọi ô không tin S02/S08 lọt; đối chứng dương: tin S06 bán/thuê dài cấy trên trang đầu (không kind, sale, rent_lt), tin ngắn hạn cấy tìm thấy khi phân trang hết listings (rent_st); ma trận và probe của PB7 không đổi"
+    expected: "exit 0; ca «PB10-AC-4 nguồn ẩn vắng ở đường không lọc» xanh: 4 đường (không kind, sale, rent_lt, rent_st) × «không lọc» = 4 ô, số assert = 4; ở mọi ô không tin S02/S08 lọt; đối chứng dương: tin S06 bán/thuê dài cấy trên trang đầu (không kind, sale, rent_lt), tin ngắn hạn cấy tìm thấy khi phân trang hết listings (rent_st)"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
