@@ -85,7 +85,7 @@ evals:
     executor: test
     cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-9
     chay_rieng: true
-    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/sync-cloud.mjs", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/sync-cloud.mjs", "pipeline/lib/bang-cam-cloud.mjs", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
     expected: "exit 0; áp 188 hai lần trên DB có nhãn cũ cho cùng lược đồ; lùi: cột, bảng, ràng buộc, view và mọi dòng nhãn cũ bằng ảnh chụp trước khi áp; còn một lô chờ hay một nhãn sinh từ lô → lệnh lùi dừng, nêu đúng số, không đổi gì; áp lại sau khi lùi vẫn chạy. Danh sách bảng lên cloud không có eval_labels và ba bảng của lô; cấy từng tên vào bản sao danh sách thì bộ soát đỏ gọi đúng tên"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
