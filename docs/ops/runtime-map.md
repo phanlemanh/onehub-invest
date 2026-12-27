@@ -384,7 +384,12 @@ Chuỗi tự khởi động khi máy khởi động lại:
 đăng nhập macOS → LaunchAgent com.oneinvest.colima-tu-len (RunAtLoad, chạy một lần) → gỡ tệp số tiến trình cũ khi colima không lên
 ```
 
-Nhãn `sh.brew.colima` là của máy thu từ khi dựng Mac mini; tài liệu và hồ sơ trước đó ghi `homebrew.mxcl.colima`.
+Tác vụ colima có hai nhãn, tuỳ bản Homebrew: `sh.brew.colima` (máy thu Mac mini hôm nay) và `homebrew.mxcl.colima` (máy cũ, còn ghi trong tài liệu và
+hồ sơ trước đó). Lệnh kiểm `live` nhận cả hai.
+
+**Sự cố 17/12.** Máy sập, khởi động lại lúc 10:51 rồi chờ người đăng nhập tới 12:34 (FileVault bật). Đăng nhập xong, tác vụ colima thoát 1 ngay, và launchd
+không thử lại vì plist của Homebrew chỉ cho chạy lại khi thoát 0. Nguyên nhân: Lima đọc nhầm số tiến trình cũ. Máy ảo được bật tay lúc 12:58, ngoài
+launchd, nên từ đó DB chạy mà launchd không giữ colima. Lỗi này sửa ở hàng HT73, bằng tác vụ gỡ dưới đây; đoạn chờ đăng nhập thì vẫn còn.
 
 **Tác vụ gỡ** (HT73, `scripts/colima-tu-len/chay.sh`). Sau lần máy tắt đột ngột, Lima có thể đọc số tiến trình cũ trong `ha.pid`, `vz.pid` thành «máy ảo đang chạy»
 khi số ấy nay thuộc chương trình khác, rồi colima lỗi và launchd không thử lại (17/12 DB chết thêm 25 phút, `docs/research/db-khong-tu-len-1712.md`). Tác vụ chuyển các
@@ -404,10 +409,22 @@ Cài, gỡ (không dừng DB; cần lời của Mạnh): `bash scripts/colima-tu
 Không dùng `colima stop --force` khi đang mắc lỗi này: nó gửi lệnh giết tới đúng số ghi trong tệp, tức là giết nhầm chương trình lạ. Trước khi chủ động khởi động lại hay tắt
 máy, dừng máy ảo êm bằng `colima stop` (Mạnh gõ, hoặc agent khi có lời của Mạnh) để các tệp số được dọn.
 
-- Kiểm (chỉ đọc, chạy lúc nào cũng được): `bash scripts/check-db-autostart.sh live` — policy của container
-  đang chạy, `RunAtLoad` của LaunchAgent colima, và LaunchAgent đang nạp. Thước còn `static`, `diff`,
-  `mutation`, `restart` (khởi động lại dockerd trong một Docker riêng tạm, không đụng DB thật),
-  `cleanup`, `live-selftest`.
+- Kiểm (chỉ đọc, chạy lúc nào cũng được): `bash scripts/check-db-autostart.sh live` — container đang chạy và policy của nó; tệp plist, `RunAtLoad` của
+  LaunchAgent colima; LaunchAgent đang nạp; và launchd đang giữ colima, tức tác vụ có PID và tiến trình ấy đã sống từ 60 giây.
+  - **Xanh** nghĩa là lúc chạy lệnh, launchd đang giữ colima và cấu hình còn đủ. **Không** bảo đảm lần khởi động sau DB sẽ tự lên: sáng 17/12, trước khi máy
+    sập, mọi dấu đều lành. Lệnh cũng không kiểm việc chờ đăng nhập, và không thấy nhãn bị tắt bằng `launchctl disable`.
+  - **Đỏ** thì mỗi mắt xích hỏng có một dòng `FAIL`. Dòng «launchd không giữ colima» kèm lần cuối tác vụ thoát ra sao: hoặc lần tự khởi động đã lỗi, hoặc tác vụ
+    bị dừng sau đó. Nó không có nghĩa là DB đang chết: DB có thể vẫn chạy nhờ máy ảo bật ngoài launchd, xem dòng `one-invest-db status=`.
+  - Dòng «mới chạy N giây»: chờ một phút rồi chạy lại. Lần nào cũng gặp dòng này thì launchd đang chạy lại tác vụ liên tục.
+  - Trước HT7 (12/2026) lệnh chỉ tìm nhãn cũ nên luôn đỏ trên Mac mini, vài hồ sơ gọi đó là «đỏ giả đã biết». Nay hết đúng: gặp đỏ thì đọc dòng `FAIL`, đừng bỏ qua.
+- **Đưa «launchd không giữ colima» về xanh.** Việc này làm DB gián đoạn, nên cần lời của Mạnh; agent chỉ báo dòng đỏ, không tự làm. Thứ tự bắt buộc:
+  1. Dừng máy ảo trước: `colima stop`, chờ xong hẳn (không `--force`).
+  2. Rồi cho launchd khởi động tác vụ: `launchctl kickstart gui/$(id -u)/<nhãn mà lệnh kiểm nêu>`.
+  3. Hơn một phút sau, chạy lại `live`.
+
+  Làm ngược thứ tự thì hỏng: máy ảo còn chạy, tác vụ thấy «already running» nên thoát 0, launchd chạy lại nó khoảng 10 giây một
+  lần, không dứt (đã gặp 23–24/11).
+- Thước còn `static`, `diff`, `mutation`, `restart` (khởi động lại dockerd trong một Docker riêng tạm, không đụng DB thật), `cleanup`, `live-selftest`.
 - Triển khai sau merge: KHÔNG cần tạo lại container ngay — container đang sống đã mang `unless-stopped`
   (đặt tay 23/10). Lần `docker compose up -d` kế tiếp (`scripts/setup.sh`, `scripts/migrate-export.sh` hay
   chạy tay) thấy cấu hình đổi và tự tạo lại container theo file mới, cùng policy; DB gián đoạn vài giây.

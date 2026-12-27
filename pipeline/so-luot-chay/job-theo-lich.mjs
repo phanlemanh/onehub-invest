@@ -1,7 +1,8 @@
 // job-theo-lich.mjs — BT6 so-luot-chay-moi-job: mọi lịch của máy thu. Có sổ thì ở MUC (mục S06 của BT5 nằm ở job.mjs), chưa in giờ từng bước thì ở CHUA_IN.
 // Chữ mang tên nguồn thật chỉ ghi băm, dạng "sha256:<64 hex>": nhãn lịch, tên trong dòng ghim, tên bước. `ten` là tên in ra màn hình.
 // `steps` bằng dãy bước của tệp bọc, ca SLM-AC-7 đỏ khi lệch. `oldSteps`: chuỗi trước lần thêm bước gần nhất, chỉ tính cho lượt đứng trước lần
-// đầu bước mới xuất hiện. `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong.
+// đầu bước mới xuất hiện. `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong. `dauKet`: chữ mở đầu của dòng tệp bọc in khi bỏ phần còn lại của
+// chuỗi; dạng ngắn trùng đoạn đầu của chuỗi dài hơn chỉ kết khi có dòng ấy đứng sau (BT33).
 import { JOBS } from "./job.mjs";
 
 const TAC_VU_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07";
@@ -9,9 +10,9 @@ const TRANSFORM_S03 = "sha256:67449d2022932d34eaee90884745827c9dd4d84a854e948b31
 const BUOC_S03 = ["truoc-lan-claude", TRANSFORM_S03, "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia", "day-rieng"];
 const BUOC_S03_CU = BUOC_S03.filter((b) => !["phuong-tu-du-an", "day-rieng"].includes(b));
 const BUOC_DEM = ["doc-gop-hang-ngay", "enrich-run"];
-// PL22: bước đẩy riêng chỉ có khi công tắc `s03:lan-nhanh` là day. Công tắc bật thì lượt nhanh để ba bước ảnh, giá mồi, hạng giá cho nhịp 15 phút.
-const S03_TAT = BUOC_S03.slice(0, -1);
-const S03_BAT = BUOC_S03.slice(0, 3);
+// PL22: day-rieng có ở mọi lượt (công tắc `s03:lan-nhanh` chưa là day thì là lệnh rỗng). Công tắc bật thì lượt nhanh để ba bước ảnh, giá mồi, hạng
+// giá cho nhịp 15 phút.
+const S03_BAT = [...BUOC_S03.slice(0, 3), "day-rieng"];
 
 export const THEO_LICH = [
   {
@@ -20,14 +21,15 @@ export const THEO_LICH = [
       "trang-thai-chao", "bac-du-lieu", "do-danh-ba-sdt", "do-the-duyet", "mau-soat-cuon-chieu", "do-hang-ngay", "do-lam-giau"],
     // Dấu bước phụ còn mới: chỉ đẩy dữ liệu. Tác vụ đo riêng còn mới: bỏ bảy bước đo.
     shortForms: [["sync-cloud"], ["ha-bung-het-han", "sync-cloud", "refresh-data-flow", "push-ops-facts"]],
+    dauKet: "bước đo: ",
   },
   {
     schedule: "s03-nap-15phut", ten: "s03-nap-15phut", label: "com.oneinvest.s03-nap-15phut", job: TAC_VU_S03, source: "S03",
-    steps: BUOC_S03, oldSteps: BUOC_S03_CU, shortForms: [S03_TAT, S03_BAT, [...S03_BAT, "day-rieng"]],
+    steps: BUOC_S03, oldSteps: BUOC_S03_CU, shortForms: [S03_BAT],
   },
   {
     schedule: "s03-nap-dem", ten: "s03-nap-dem", label: "sha256:835624ebfae1c278846ec8df8433539db9e93bbe6bc942bc4b4a460575fd57d1", job: TAC_VU_S03, source: "S03",
-    steps: [...BUOC_S03, ...BUOC_DEM], oldSteps: [...BUOC_S03_CU, ...BUOC_DEM], shortForms: [[...S03_TAT, ...BUOC_DEM]],
+    steps: [...BUOC_S03, ...BUOC_DEM], oldSteps: [...BUOC_S03_CU, ...BUOC_DEM],
   },
   {
     // Tác vụ con chạy trong lượt đêm, in vào cùng log.

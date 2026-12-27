@@ -469,7 +469,10 @@ buoc zalo-import-daily phuong-tu-du-an node "$ROOT/pipeline/scripts/phuong-tu-du
 buoc zalo-import-daily transform-media node "$ROOT/pipeline/transform-media.mjs" S03 S05
 buoc zalo-import-daily refresh-bait-gap node "$ROOT/pipeline/refresh-bait-gap.mjs"
 buoc zalo-import-daily xep-hang-gia node "$ROOT/pipeline/xep-hang-gia.mjs"   # CG9: hạng giá sau định vị
-if [ "$CHE_DO" = day ]; then buoc zalo-import-daily day-rieng node "$LAN_NHANH" day; fi
+# Bước đẩy riêng có mặt ở mọi lượt, tắt thì là lệnh rỗng: sổ lượt chạy coi lượt thiếu bước cuối là lượt dở (BT33).
+DAY_RIENG=(true)
+if [ "$CHE_DO" = day ]; then DAY_RIENG=(node "$LAN_NHANH" day); fi
+buoc zalo-import-daily day-rieng "${DAY_RIENG[@]}"
 mkdir -p "$(dirname "$SO_BO")"
 # Lượt nhanh 15′ dừng ở đây: đọc gộp và enrich chỉ chạy ở lượt 00:00 (hàng s03-nap-nhanh). Khoá nạp nhả qua trap EXIT.
 if [ "$NHANH" = "1" ]; then

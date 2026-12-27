@@ -1,0 +1,84 @@
+{
+ "feature_plain": "Khi nhịp dò của máy thu gọi hỏng, số tin S03 trên Ops không bị cộng thêm lời báo hỏng ấy.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ giữ đúng số tin S03 trên Ops ở cloud: lời báo hỏng của nhịp dò không tính là tin, không đổi giờ tin cuối."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ đúng như vậy ở trang Thu thập trên máy thu."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho cùng một số ở máy thu và cloud khi đọc cùng nhật ký, kể cả số theo nhóm."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ vẫn đếm tin thật của nhóm có từ «beat» trong tên."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Không hiện lỗi của nhịp dò lên màn và không cảnh báo khi nó hỏng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi cách đếm các dòng phụ khác của nhật ký."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa ba chỗ hai nơi đếm khác nhau từ trước; nhịp dò không gây ra chúng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không đụng script nhịp dò của việc ZC7 (tín hiệu lần thu)."
+  }
+ ],
+ "scope_plain": "Vòng này chỉ sửa hai nơi đếm tin.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Mọi loại dòng trong nhật ký thật ngày 25/12, cộng ba loại chưa gặp. Nhật ký thật chưa có lời báo hỏng nào của nhịp dò."
+  },
+  {
+   "i": 1,
+   "p": "Năm mã lỗi, gồm một mã ngoài danh sách đã nêu để bắt bản sửa chỉ nhận vài mã."
+  },
+  {
+   "i": 2,
+   "p": "Hai nơi phải sửa. Năm nơi khác cũng đọc nhật ký này, đã kiểm và không đếm nhầm."
+  },
+  {
+   "i": 3,
+   "p": "Từ «beat» nằm trong tên nhóm thay vì ở đầu dòng (AC-4, giữ tin thật)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hồ sơ mới khai một trong ba chỗ hai nơi đếm khác nhau từ trước. Đã khai đủ."
+  },
+  {
+   "i": 1,
+   "p": "Thiếu phép kiểm rằng ca thử mới sẽ chạy cùng bộ test. Đã thêm."
+  },
+  {
+   "i": 2,
+   "p": "Ca so hai nơi thiếu ba loại dòng. Đã thêm."
+  },
+  {
+   "i": 3,
+   "p": "Chưa kể hết những nơi đọc nhật ký. Đã kể đủ, không nơi nào khác đếm nhầm."
+  },
+  {
+   "i": 4,
+   "p": "Hai phần vốn đã đúng từ trước. Đã ghi rõ là chỉ canh cho khỏi đổi."
+  },
+  {
+   "i": 5,
+   "p": "Ca thử chưa cố định giờ và chưa có mã lỗi lạ. Đã sửa cả hai."
+  }
+ ]
+}

@@ -102,6 +102,11 @@ test("PL22-AC-8/chuoi-buoc: công tắc tắt, vắng tệp, đọc hỏng hay g
     const d = chay(cay({ lan }), NAP, cheDo);
     assert.deepEqual([d.code, d.goi], [0, [...CU, ...CUOI]], `${ten}, lượt 00:00`);
   }
+  // Sổ lượt chạy đóng lượt ở bước đẩy riêng: dòng ấy phải có ở mọi chế độ, cuối lượt nhanh.
+  for (const cheDo of ["tat", "nap", "day"]) {
+    const buoc = [...chay(cay(), NAP, cheDo, { nhanh: true }).chu.matchAll(/^JOB STEP \[zalo-import-daily\] bước (\S+) mã 0 /gm)].map((m) => m[1]);
+    assert.deepEqual(buoc, ["truoc-lan-claude", "transform-zalo", "phuong-tu-du-an", ...(cheDo === "tat" ? BA.map((b) => b.split(" ")[0]) : []), "day-rieng"], cheDo);
+  }
   const luot = [NAP1, "lan-nhanh-s03 luot", PHUONG];
   const dem = [NAP1, "lan-nhanh-s03 doi-soat", PHUONG, ...BA];
   const n = chay(cay(), NAP, "nap", { nhanh: true });

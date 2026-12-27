@@ -136,22 +136,20 @@ const ket = (ds) => ds.map((r) => r.endsRun);
 
 test("SLM-AC-4 dấu kết lượt: đủ chuỗi, dạng ngắn, chuỗi cũ; các chỗ khác đều sai", () => {
   const cs = MUC_THAT.find((m) => m.schedule === "cloud-sync");
-  assert.deepEqual(ket(gom(chuoi(cs.steps), cs)), cs.steps.map((_, i) => i === 3 || i === 10));
+  assert.deepEqual(ket(gom(chuoi(cs.steps), cs)), cs.steps.map((_, i) => i === 10));
   assert.deepEqual(ket(gom(chuoi(["sync-cloud"]), cs)), [true]);
   assert.deepEqual(ket(gom(chuoi(["ha-bung-het-han"]), cs)), [false]);
   const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut");
   assert.deepEqual(ket(gom(chuoi(s3.oldSteps), s3)).at(-1), true);
 });
 
-test("PL22 dấu kết lượt S03 theo công tắc lượt nhanh: tắt, nap, day đều xong; đứt trước bước cuối thì không", () => {
+test("PL22 dấu kết lượt S03: công tắc tắt hay bật đều xong ở bước đẩy riêng; đứt trước bước ấy thì không", () => {
   const cuoi = (lich, ds) => ket(gom(chuoi(ds), { ...MUC_THAT.find((m) => m.schedule === lich), daCoBuocMoi: true })).at(-1);
-  const [truoc, dung, phuong, ...sau] = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut").steps;
-  const ba = sau.slice(0, 3);
-  assert.deepEqual([[truoc, dung, phuong, ...ba], [truoc, dung, phuong], [truoc, dung, phuong, "day-rieng"], [truoc, dung], [truoc, dung, phuong, ...ba.slice(0, 2)]]
-    .map((ds) => cuoi("s03-nap-15phut", ds)), [true, true, true, false, false]);
-  const dem = [truoc, dung, phuong, ...ba];
+  const tat = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut").steps;
+  const bat = [...tat.slice(0, 3), "day-rieng"];
+  assert.deepEqual([tat, bat, tat.slice(0, -1), tat.slice(0, 3), tat.slice(0, 2)].map((ds) => cuoi("s03-nap-15phut", ds)), [true, true, false, false, false]);
   const model = ["doc-gop-hang-ngay", "enrich-run"];
-  assert.deepEqual([[...dem, ...model], [...dem, "day-rieng", ...model], dem].map((ds) => cuoi("s03-nap-dem", ds)), [true, true, false]);
+  assert.deepEqual([[...tat, ...model], tat, [...tat, model[0]]].map((ds) => cuoi("s03-nap-dem", ds)), [true, false, false]);
 });
 
 test("ZC36 dấu kết lượt của năm lịch thu: đủ chuỗi và dạng ngắn thì xong; lượt đứt giữa chừng thì không", () => {
@@ -193,8 +191,10 @@ test("SLM-AC-4 chuỗi cũ chỉ tính trước lần đầu bước mới xuấ
 test("SLM-AC-4 lượt dở trong sổ nối tiếp bằng dãy bước đọc từ sổ; lượt chết ở bước đầu rồi lượt một bước tới sau thì không được coi là xong", () => {
   const cs = MUC_THAT.find((m) => m.schedule === "cloud-sync");
   const cuoi = { runKey: "cu", stepNo: 3, endedAt: gio(3), steps: cs.steps.slice(0, 3) };
-  assert.deepEqual(gom([dong("push-ops-facts", 3, 4)], { ...cs, cuoi }).map((r) => [r.runKey, r.endsRun]), [["cu", true]]);
-  assert.deepEqual(gom([dong("push-ops-facts", 3, 4)], { ...cs, cuoi: { ...cuoi, steps: undefined } }).map((r) => r.endsRun), [false]);
+  const buocBon = { ...dong("push-ops-facts", 3, 4), boQua: [`${cs.dauKet}lượt đo khác đang chạy, bỏ trong lượt này`] };
+  assert.deepEqual(gom([buocBon], { ...cs, cuoi }).map((r) => [r.runKey, r.endsRun]), [["cu", true]]);
+  assert.deepEqual(gom([dong("push-ops-facts", 3, 4)], { ...cs, cuoi }).map((r) => [r.runKey, r.endsRun]), [["cu", false]]);
+  assert.deepEqual(gom([buocBon], { ...cs, cuoi: { ...cuoi, steps: undefined } }).map((r) => r.endsRun), [false]);
   const gop = gom([dong("ha-bung-het-han", 0, 1), dong("sync-cloud", 15, 16)], cs);
   assert.deepEqual([new Set(gop.map((r) => r.runKey)).size, ...ket(gop)], [1, false, false]);
 });
