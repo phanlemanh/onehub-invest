@@ -95,7 +95,7 @@ function luot(ban, ca) {
   mkdirSync(dau);
   const { tran, ...conLai } = ca;
   const r = spawnSync("/bin/bash", [path.join(GOC, "scripts/s10-bang-hang-run.sh")], { encoding: "utf8", timeout: 60_000, env: {
-    PATH: process.env.PATH, HOME: dau, TMPDIR: dau, DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong", CA: JSON.stringify(conLai), SO_NAP: path.join(dau, "nap.txt"),
+    PATH: process.env.PATH, HOME: dau, TMPDIR: dau, DATABASE_URL: "postgres://127.0.0.1:1/khong", CA: JSON.stringify(conLai), SO_NAP: path.join(dau, "nap.txt"),
     S10_NODE: process.execPath, S10_CLI: path.join(ban, "dist/cli.js"), S10_KHO_SNAP: kho, S10_ENV_TEP: path.join(TAM, "s10.env"), S10_MARK_DIR: dau, S10_LOG: path.join(dau, "boc.log"),
     S10_HASH_DB: createHash("sha256").update(ENV).digest("hex").slice(0, 16), S10_NAP_SCRIPT: path.join(TAM, "nap.mjs"), S10_EGO_CMD: path.join(TAM, "ego.mjs"),
     ...(tran && { S10_GIOI_HAN: String(tran) }) } });
