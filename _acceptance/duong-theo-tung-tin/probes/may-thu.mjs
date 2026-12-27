@@ -1,12 +1,11 @@
-// may-thu.mjs <việc> <cây cũ> <cây mới> [--nhap] — PL22 E2, E3, E5. Gọi qua may-thu.sh. Không in mã tin, mã bài hay chữ bài.
+// may-thu.mjs <việc> <cây cũ> <cây mới> — PL22 E2, E3, E5. Gọi qua may-thu.sh. Không in mã tin, mã bài hay chữ bài.
 import { execFile } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
 
-const [VIEC, CU, MOI, NHAP] = process.argv.slice(2);
+const [VIEC, CU, MOI] = process.argv.slice(2);
 const pg = createRequire(path.join(CU, "pipeline/package.json"))("pg");
 const URL_GOC = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_pl22_mt$/.test(URL_GOC)) { console.error("sai DB"); process.exit(2); }
@@ -100,14 +99,6 @@ async function tha(dk) {
   const ra = await Promise.all([A, B].map((db) => voi(db, async (c) => { const t = performance.now(); const r = await c.query(`INSERT INTO stg_zalo_posts (${cot}) SELECT ${cot} FROM pl22_giu WHERE ${dk}`); return { n: r.rowCount, giay: (performance.now() - t) / 1000 }; })));
   return { n: ra[0].n, giay: Math.max(...ra.map((r) => r.giay)) };
 }
-if (NHAP === "--nhap" && !readFileSync(path.join(MOI, "pipeline/transform-zalo.mjs"), "utf8").includes("do-phuong.mjs")) {
-  // Việc 6 chưa nối: nối thử ở cây tạm để đo đúng thứ sẽ chạy.
-  const p = path.join(MOI, "pipeline/transform-zalo.mjs"), chu = readFileSync(p, "utf8"), dau = "export function matchPhuongThiTruong(text, entries) {";
-  if (chu.split(dau).length !== 2) throw new Error("không nối thử được dò phường");
-  writeFileSync(p, chu.replace(dau, `import { doPhuong, dungDsPhuong } from "./lib/do-phuong.mjs";\nconst DS_PHUONG = new WeakMap();\n${dau}\n  if (!DS_PHUONG.has(entries)) DS_PHUONG.set(entries, dungDsPhuong(entries));\n  return doPhuong(text, DS_PHUONG.get(entries));\n}\nfunction matchPhuongCu(text, entries) {`));
-  console.log("NHÁP: dò phường mới nối thử ở cây tạm");
-}
-
 // ---- E3 ----
 if (lam("do-phuong")) {
   const cu = await import(path.join(CU, "pipeline/transform-zalo.mjs"));
@@ -117,10 +108,11 @@ if (lam("do-phuong")) {
   await voi(A, async (c) => {
     const { rows: bai } = await c.query(`SELECT text, conversation_id FROM stg_zalo_posts WHERE ${S03} UNION ALL SELECT text, conversation_id FROM pl22_giu`);
     const { rows: [{ n }] } = await c.query(`SELECT (SELECT count(*) FROM stg_zalo_posts WHERE ${S03})::int + (SELECT count(*) FROM pl22_giu)::int AS n`);
-    const moiTT = await osm.docThiTruongCoPhuong(c), areas = await osm.docPhuongHopLe(c, await osm.docThiTruongCoXa(c)), nhom = await cu.docThiTruongNhom(c);
+    const coXa = await osm.docThiTruongCoXa(c);
+    const moiTT = await osm.docThiTruongCoPhuong(c), areas = await osm.docPhuongHopLe(c, coXa), nhom = await cu.docThiTruongNhom(c);
     const ds = new Map();
     const lay = (m) => { const k = [...m].sort().join(","); if (!ds.has(k)) { const s = new Set(m), e = areas.filter((a) => s.has(a.parent_id)).map((a) => ({ id: a.id, name: a.name, market: a.parent_id })); ds.set(k, { e, d: moi.dungDsPhuong(e) }); } return ds.get(k); };
-    const vao = bai.map((b) => { const k = nhom.get(b.conversation_id == null ? null : khoaNhomThat(b.conversation_id)); return { chu: cu.chuDocS03(b.text), l: lay(k?.length ? k : moiTT) }; });
+    const vao = bai.map((b) => { const k = nhom.get(b.conversation_id == null ? null : khoaNhomThat(b.conversation_id)); return { chu: cu.chuDocS03(b.text), khai: k, l: lay(k?.length ? k : moiTT) }; });
     let t = performance.now();
     const ra = vao.map((v) => cu.matchPhuongThiTruong(v.chu, v.l.e)?.id ?? null);
     const giayCu = (performance.now() - t) / 1000;
@@ -129,6 +121,18 @@ if (lam("do-phuong")) {
     const giayMoi = (performance.now() - t) / 1000;
     const lech = ra.filter((x, i) => x !== rb[i]).length;
     dat(vao.length === n && lech === 0, `dò phường: ${vao.length} trên ${n} bài, ${ds.size} danh sách, ${ra.filter(Boolean).length} bài khớp, ${lech} lệch · cũ ${giayCu.toFixed(1)} s, mới ${giayMoi.toFixed(1)} s`);
+    // Trọn đường gắn phường của lượt thật, cả nhánh tên xã cũ: hai cây, mỗi cây dùng hàm và danh sách bí danh của mình.
+    const cay = [];
+    for (const goc of [CU, MOI]) {
+      const tz = await import(path.join(goc, "pipeline/transform-zalo.mjs")), bd = await import(path.join(goc, "pipeline/lib/osm.mjs"));
+      const o = { entries: (m) => lay(m).e, moiThiTruong: moiTT, biDanhCua: await bd.docBiDanhAnToan(c, coXa) };
+      t = performance.now();
+      const ds = vao.map((v) => tz.ganPhuongS03(v.chu, v.khai, o));
+      cay.push({ ds, giay: (performance.now() - t) / 1000 });
+    }
+    const [g1, g2] = cay;
+    const lechGan = g1.ds.filter((x, i) => JSON.stringify(x) !== JSON.stringify(g2.ds[i])).length, xaCu = g1.ds.filter((x) => x.cach === "bi-danh").length;
+    dat(lechGan === 0 && xaCu > 0, `gắn phường trọn đường: ${g1.ds.length} bài, ${g1.ds.filter((x) => x.cach === "ten").length} theo tên, ${xaCu} theo tên xã cũ, ${lechGan} lệch · cũ ${g1.giay.toFixed(1)} s, mới ${g2.giay.toFixed(1)} s`);
     // Bài cấy trên một danh sách nhỏ, đáp án tính tay.
     const e = [["m1-tay-nam", "Phường Tây Nam", "m1"], ["m1-lang", "Phường Láng", "m1"], ["m1-hoa-binh", "Xã Hoà Bình", "m1"], ["m2-hoa-binh", "Phường Hoà Bình", "m2"], ["m2-an-a", "Phường An (A.1)", "m2"]].map(([id, name, market]) => ({ id, name, market }));
     const d = moi.dungDsPhuong(e);
