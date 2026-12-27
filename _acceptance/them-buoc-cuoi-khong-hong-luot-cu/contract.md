@@ -5,7 +5,7 @@ slug: them-buoc-cuoi-khong-hong-luot-cu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-27-them-buoc-cuoi-khong-hong-luot-cu-design.md
 approved_by: Mạnh
 approved_at: 2026-12-27
@@ -67,3 +67,9 @@ Bảng phủ ca có số thật và người đọc phía sau: design doc §4.
 - Tên cột và mã trạng thái không đổi (`ok`, `failed`, `incomplete`, `open`); không trường hay enum mới nên không phải tra RESO.
 - Bốn mục không có trong bản chép ở M5 đã đo ở bước phạm vi bằng `probes/do-them-buoc-cuoi.mjs` trên nhật ký máy thu, và đo lại bằng mã mới trước Cổng Bằng chứng: chỉ đọc tệp nhật ký, không chạm DB.
 - Không ghim lại các hồ sơ đã ký cùng trỏ vào `pipeline/so-luot-chay/`; ca thử của chúng chạy lại ở E5 (design doc §5).
+- Kết quả đo lại ấy, 28/12 lúc 01:44 (`probes/do-ma-moi.mjs`): 13 mục, 5.377 lượt; khai báo hôm nay lệch mã cũ 0 dòng; khai giả thêm một bước cuối thì 264 lượt thôi xong, đúng bằng số được phép trừ; 0 lượt dở hay hỏng đổi.
+- Về Ngoài-4: hai kiểu nhật ký bị bỏ sót đã thử riêng ngoài lượt chấm, trong bộ nhớ (`probes/bo-sot.mjs`): 24/24 ô nạp gộp, nạp từng dòng và nạp lại ra cùng trạng thái.
+- Ngoài-1 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Hôm nay người dùng không thấy gì khác. Rủi ro là lần sửa sau dễ làm một lượt đã chạy xong không được ghi là đã xong mà không có báo lỗi nào. — `pipeline/so-luot-chay/gom.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Sau này nếu phần ghi nhật ký hoặc phần đọc trạng thái lượt đổi, hệ thống có thể không nhắc chấm lại tính năng này. Trang Thu thập hiện tại không bị ảnh hưởng. — `_acceptance/them-buoc-cuoi-khong-hong-luot-cu/evals.yaml`
+- Ngoài-4 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Một vài kiểu nhật ký, như dòng không ghi giờ, chưa được kiểm là cho cùng trạng thái dù nạp một lần hay nhiều lần. Nếu có sai ở đó, trang Thu thập có thể hiện trạng thái lượt khác nhau tuỳ thời điểm nạp. — `pipeline/scripts/so-luot-chay-them-buoc.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Người dùng không gặp gì trực tiếp. Phép đo trên nhật ký thật chưa được thử cho trường hợp một mục bị trống, nên chưa chắc nó sẽ báo thiếu khi điều đó xảy ra. — `_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/log-that.mjs`
