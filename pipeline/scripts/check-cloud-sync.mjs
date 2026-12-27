@@ -70,6 +70,9 @@ function startTemp(tag) {
       if (++ok >= 5) {
         // container dùng một lần: không cần bền đĩa, tắt để chép dữ liệu nhanh hơn
         for (const k of ["fsync", "synchronous_commit", "full_page_writes"]) psql("oneinvest", `ALTER SYSTEM SET ${k} = off;`);
+        // Hai lượt đẩy chung một tiến trình: lượt này che tên, băm cả phút không nhả vòng lặp thì kết nối đang mở của lượt kia quá 60 giây
+        // đăng nhập và bị Postgres đóng («Connection terminated unexpectedly», thử riêng 27/12 ra đúng câu ấy). Lượt thật mỗi lượt một tiến trình.
+        psql("oneinvest", "ALTER SYSTEM SET authentication_timeout = '600s';");
         psql("oneinvest", "SELECT pg_reload_conf();");
         return;
       }
@@ -80,8 +83,20 @@ function startTemp(tag) {
   }
   throw new Error(`container tạm ${name} không sẵn sàng sau 180s`);
 }
+/** Ca đỏ thì in dấu vết của cụm thử trước khi xoá: hết bộ nhớ, tiến trình Postgres bị giết, kết nối quá hạn đăng nhập. Chỉ in số đếm. */
+function dauVetCum() {
+  try {
+    const tt = execFileSync("docker", ["inspect", "-f", "chạy {{.State.Running}}, mã thoát {{.State.ExitCode}}, hết bộ nhớ {{.State.OOMKilled}}", CT], { encoding: "utf8" }).trim();
+    const nk = execFileSync("bash", ["-c", `{ docker logs "$1" 2>&1; docker exec "$1" bash -c 'cat $(find / -name "*.log" -path "*postgres*" -size -50M 2>/dev/null) /dev/null'; docker exec "$1" bash -c 'grep -h "^oom_kill " /sys/fs/cgroup/memory.events 2>/dev/null; true'; } 2>/dev/null || true`, "_", CT], { encoding: "utf8", maxBuffer: 1 << 28 });
+    const dem = (m) => (nk.match(m) ?? []).length;
+    note(`cụm thử lúc ca đỏ: ${tt}; tiến trình Postgres bị giết ${dem(/terminated by signal/g)}, dựng lại sau sự cố ${dem(/reinitializing|automatic recovery in progress/g)}, quá hạn đăng nhập ${dem(/authentication timeout|canceling authentication/g)}, oom_kill ${nk.match(/^oom_kill (\d+)/m)?.[1] ?? "không đọc được"}`);
+  } catch (e) {
+    note(`không đọc được dấu vết cụm thử: ${String(e.message).split("\n")[0].slice(0, 160)}`);
+  }
+}
 function stopTemp() {
   if (!CT) return;
+  if (FAILED) dauVetCum();
   try {
     execFileSync("docker", ["rm", "-f", CT], { stdio: "pipe" });
   } catch (e) {
@@ -1073,10 +1088,12 @@ async function caseOverlap() {
     const cu = await dem(L);
     let doiB;
     const xongB = new Promise((xong) => (doiB = xong));
-    let bat = false;
-    const cham = cloudExec(C, { hook: async (sql) => { if (sql.startsWith("BEGIN;")) await xongB; else if (sql.startsWith("INSERT INTO sync_stage.rows")) bat = true; } });
+    let bat = false; // lượt A đã đọc và nạp xong, đứng ngay trước câu tráo
+    const cham = cloudExec(C, { hook: async (sql) => { if (sql.startsWith("BEGIN;")) { bat = true; await xongB; } } });
     const luotA = expectFail(runSync(L, C, { mod, exec: cham, sync: { runId: "lane_a_pha" } }), "khong-gay");
-    await choToi(() => bat, 900);
+    let xongA = false;
+    luotA.then(() => (xongA = true));
+    await choToi(() => bat || xongA, 900);
     await q1(L, "DELETE FROM nights WHERE ctid IN (SELECT ctid FROM nights LIMIT 77)");
     try {
       await runSync(L, C, { sync: { runId: "lane_b_pha" } });
