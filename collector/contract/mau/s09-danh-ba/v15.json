@@ -1,0 +1,278 @@
+{
+ "khoa": "s09-danh-ba",
+ "phienBan": 15,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "danh-muc-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:06.000Z",
+   "finishedAt": "2001-01-02T00:00:07.000Z",
+   "coverage": {
+    "discovered": 900001000,
+    "captured": 900002000,
+    "failed": 0,
+    "methods": {
+     "danh-ba-cong-khai-http": 900003000
+    },
+    "notes": "mau-3800"
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "danh-muc",
+     "sourceId": "mau-3773",
+     "fetchedAt": "2001-01-09T00:00:05.000Z",
+     "meta": {
+      "duong": "mau-3774",
+      "status": 900779000,
+      "soDuAn": 900006000,
+      "loi": null
+     },
+     "payload": {
+      "code": 900780000,
+      "data": [
+       {
+        "id": "mau-3777",
+        "name": "mau-3778",
+        "project_locations": [
+         {
+          "district": "mau-3779",
+          "district_code": "900784000",
+          "province": "mau-3781",
+          "province_code": "900786000"
+         }
+        ],
+        "channel_code": [
+         "mau-3783",
+         "mau-3784"
+        ],
+        "demand_code": [
+         "mau-3785",
+         "mau-3786"
+        ]
+       },
+       {
+        "id": "mau-3787",
+        "name": "mau-3788",
+        "project_locations": [
+         {
+          "district": "mau-3789",
+          "district_code": "900794000",
+          "province": "mau-3791",
+          "province_code": "900796000"
+         }
+        ],
+        "channel_code": [
+         "mau-3793",
+         "mau-3794"
+        ],
+        "demand_code": [
+         "mau-3795",
+         "mau-3796"
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "ten": "toa-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-04T00:00:01.000Z",
+   "finishedAt": "2001-01-05T00:00:02.000Z",
+   "coverage": {
+    "discovered": 900016000,
+    "captured": 900017000,
+    "failed": 0,
+    "methods": {
+     "danh-ba-cong-khai-http": 900018000
+    },
+    "notes": "mau-3815"
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "toa",
+     "sourceId": "mau-3801",
+     "fetchedAt": "2001-01-03T00:00:08.000Z",
+     "meta": {
+      "duAnId": "mau-3802",
+      "duAnTen": "mau-3803",
+      "duong": "mau-3804",
+      "status": 900009000,
+      "soToa": 900010000,
+      "loi": null
+     },
+     "payload": {
+      "code": 900011000,
+      "data": [
+       {
+        "id": "mau-3808",
+        "name": "mau-3809"
+       },
+       {
+        "id": "mau-3810",
+        "name": "mau-3811"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "ten": "tang-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-07T00:00:04.000Z",
+   "finishedAt": "2001-01-08T00:00:05.000Z",
+   "coverage": {
+    "discovered": 900032000,
+    "captured": 900033000,
+    "failed": 0,
+    "methods": {
+     "danh-ba-cong-khai-http": 900034000
+    },
+    "notes": "mau-3831"
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "tang",
+     "sourceId": "mau-3816",
+     "fetchedAt": "2001-01-06T00:00:03.000Z",
+     "meta": {
+      "duAnId": "mau-3817",
+      "toaId": "mau-3818",
+      "toaTen": "mau-3819",
+      "duong": "mau-3820",
+      "status": 900025000,
+      "soTang": 900026000,
+      "loi": null
+     },
+     "payload": {
+      "code": 900027000,
+      "data": [
+       {
+        "id": "mau-3824",
+        "name": "900029000"
+       },
+       {
+        "id": "mau-3826",
+        "name": "900031000"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "ten": "khu-thap-tang-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:07.000Z",
+   "finishedAt": "2001-01-02T00:00:08.000Z",
+   "coverage": {
+    "discovered": 900042000,
+    "captured": 900043000,
+    "failed": 0,
+    "methods": {
+     "danh-ba-cong-khai-http": 900044000
+    },
+    "notes": "mau-3841"
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "khu-thap-tang",
+     "sourceId": "mau-3832",
+     "fetchedAt": "2001-01-09T00:00:06.000Z",
+     "meta": {
+      "duAnId": "mau-3833",
+      "duAnTen": "mau-3834",
+      "duong": "mau-3835",
+      "status": 900040000,
+      "soKhu": 0,
+      "loi": null
+     },
+     "payload": {
+      "code": 900041000,
+      "data": []
+     }
+    }
+   ]
+  },
+  {
+   "ten": "can-thap-tang-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-04T00:00:02.000Z",
+   "finishedAt": "2001-01-05T00:00:03.000Z",
+   "coverage": {
+    "discovered": 900063000,
+    "captured": 900064000,
+    "failed": 0,
+    "methods": {
+     "danh-ba-cong-khai-http": 900065000
+    },
+    "notes": "mau-3862"
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "can-thap-tang",
+     "sourceId": "mau-3842",
+     "fetchedAt": "2001-01-03T00:00:01.000Z",
+     "meta": {
+      "duAnId": "mau-3843",
+      "khuId": "mau-3844",
+      "tienTo": "mau-3845",
+      "tongNguon": 900050000,
+      "soCanNhan": 900051000,
+      "loi": null
+     },
+     "payload": {
+      "code": 900052000,
+      "data": [
+       {
+        "id": "mau-3849",
+        "name": "mau-3850",
+        "code": "mau-3851",
+        "increment_number": 900056000
+       },
+       {
+        "id": "mau-3853",
+        "name": "mau-3854",
+        "code": "mau-3855",
+        "increment_number": 900060000
+       }
+      ],
+      "meta": {
+       "page": 0,
+       "size": 900061000,
+       "total": 900062000
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S09 quỹ căn": {
+   "danh-muc.meta.soDuAn": 900006000
+  }
+ }
+}

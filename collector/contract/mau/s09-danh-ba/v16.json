@@ -1,0 +1,201 @@
+{
+ "khoa": "s09-danh-ba",
+ "phienBan": 16,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "quy-can-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-07T00:00:05.000Z",
+   "finishedAt": "2001-01-08T00:00:06.000Z",
+   "coverage": {
+    "discovered": 900127000,
+    "captured": 900128000,
+    "failed": 0,
+    "methods": {
+     "ep-danh-muc-can": 900129000
+    },
+    "notes": [
+     "mau-3926"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "quy-can",
+     "sourceId": "mau-3863",
+     "fetchedAt": "2001-01-06T00:00:04.000Z",
+     "meta": {
+      "duAnId": "mau-3864",
+      "trang": 0,
+      "size": 900069000,
+      "soCanNhan": 1,
+      "tongNguon": 900070000,
+      "loi": null
+     },
+     "payload": {
+      "data": [
+       {
+        "id": "mau-3867",
+        "project_id": "mau-3868",
+        "block_id": "mau-3869",
+        "project_name": "mau-3870",
+        "block_name": "mau-3871",
+        "province_code": "900076000",
+        "district_code": "900077000",
+        "province": "mau-3874",
+        "district": "mau-3875",
+        "ward_code": "900080000",
+        "ward": "mau-3877",
+        "inventory_code": "mau-3878",
+        "directions": [
+         "mau-3879"
+        ],
+        "property_type": [
+         "mau-3880"
+        ],
+        "property_group": "mau-3881",
+        "property_code": "900086000",
+        "geolocation": {
+         "lat_cdnt": 900087000,
+         "long_cdnt": 900088000
+        },
+        "galleries": [
+         {
+          "id": "900089000",
+          "category": "mau-3886",
+          "urls": [
+           "https://example.invalid/mau-3887"
+          ],
+          "media_type": "mau-3888",
+          "created_date": 900093000,
+          "last_modified_date": 900094000
+         },
+         {
+          "id": "900095000",
+          "category": "mau-3892",
+          "urls": [
+           "https://example.invalid/mau-3893",
+           "https://example.invalid/mau-3894"
+          ],
+          "media_type": "mau-3895",
+          "created_date": 900100000,
+          "last_modified_date": 900101000
+         }
+        ],
+        "number_of_bedrooms": 900102000,
+        "number_of_bedrooms_displays": "mau-3899",
+        "classify": "mau-3900",
+        "min_selling_price": 900105000,
+        "max_selling_price": 900106000,
+        "min_unit_price": 900107000,
+        "max_unit_price": 900108000,
+        "min_area": 900109000,
+        "max_area": 900110000,
+        "views": [
+         "mau-3907"
+        ],
+        "good_price": "mau-3908",
+        "urgent_sale": false,
+        "property_furnitures": {
+         "id": "900113000",
+         "furniture_status": "mau-3910"
+        },
+        "status": "mau-3911",
+        "facade_directions": [],
+        "available_for_sale_status": "mau-3912",
+        "facades": [],
+        "view_count": {
+         "count": 900117000
+        },
+        "floor_number": "900118000",
+        "positions": [
+         "mau-3915"
+        ],
+        "furniture_status": "mau-3916",
+        "sell_for_cut_losses": false,
+        "last_modified_date": "900121000",
+        "tags": [
+         {
+          "code": "mau-3918"
+         }
+        ],
+        "number_of_bathrooms": [
+         900123000
+        ]
+       }
+      ],
+      "meta": {
+       "code": "900124000",
+       "page": 0,
+       "size": 900125000,
+       "total": 900126000
+      }
+     }
+    }
+   ]
+  },
+  {
+   "ten": "can-cao-tang-ban-that",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:08.000Z",
+   "finishedAt": "2001-01-02T00:00:01.000Z",
+   "coverage": {
+    "discovered": 900149000,
+    "captured": 900150000,
+    "failed": 0,
+    "methods": {
+     "danh-ba-cong-khai-http": 900151000
+    },
+    "notes": "mau-3948"
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s09-danh-ba",
+     "kind": "can-cao-tang",
+     "sourceId": "mau-3927",
+     "fetchedAt": "2001-01-09T00:00:07.000Z",
+     "meta": {
+      "duAnId": "mau-3928",
+      "toaId": "mau-3929",
+      "toaTen": "mau-3930",
+      "tangId": "mau-3931",
+      "tangTen": "900136000",
+      "duong": "mau-3933",
+      "status": 900138000,
+      "soCan": 900139000,
+      "loi": null
+     },
+     "payload": {
+      "code": 900140000,
+      "data": [
+       {
+        "id": "mau-3937",
+        "name": "mau-3938",
+        "code": "mau-3939",
+        "increment_number": 900144000
+       },
+       {
+        "id": "mau-3941",
+        "name": "mau-3942",
+        "code": "mau-3943",
+        "increment_number": 900148000
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S09 quỹ căn": {
+   "quy-can.meta.soCanNhan": 1
+  }
+ }
+}

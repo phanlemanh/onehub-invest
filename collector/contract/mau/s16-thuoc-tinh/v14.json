@@ -1,0 +1,126 @@
+{
+ "khoa": "s16-thuoc-tinh",
+ "phienBan": 14,
+ "goc": "bo-thu-gia",
+ "banThu": [
+  {
+   "ten": "bo-thu-gia-s16-thuoc-tinh",
+   "hauTo": null,
+   "city": "vn",
+   "startedAt": "2001-01-01T00:00:01.000Z",
+   "finishedAt": "2001-01-01T00:00:04.000Z",
+   "coverage": {
+    "discovered": 2,
+    "captured": 2,
+    "failed": 0,
+    "methods": {
+     "property-prepare": 2
+    },
+    "notes": []
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "s16-thuoc-tinh",
+     "sourceId": "mau-900|mau-101",
+     "kind": "mngt-can-chi-tiet",
+     "fetchedAt": "2001-01-01T00:00:02.000Z",
+     "meta": {
+      "duAn": "mau-900",
+      "khu": "khu-1",
+      "toa": "mau-101"
+     },
+     "payload": {
+      "proj": "mau-900",
+      "projectAlias": "mau-900",
+      "areaClusterAlias": "khu-1",
+      "khu": "khu-1",
+      "unit": "mau-101",
+      "unitNumber": "mau-101",
+      "tower": "mau-101",
+      "_ht": "HIGH_RISE",
+      "_pt": "APARTMENT",
+      "heightType": "HIGH_RISE",
+      "propertyType": "APARTMENT",
+      "floors": "mau-102",
+      "floorNumber": "mau-103",
+      "areaBuilding": 900002,
+      "areaUsing": 900003,
+      "bedroom": 2,
+      "bathroom": 1,
+      "direction": "Đ-B",
+      "balconyDirection": "B-N",
+      "deliveryStatus": "mau-104",
+      "juridicalStatus": "mau-105",
+      "houseStatus": "mau-106",
+      "houseStyle": "mau-107",
+      "furnitureStatus": "mau-108",
+      "purchaseDate": 978307200,
+      "purchasePrice": 900006000,
+      "investmentCapital": 900007000,
+      "initialInvestmentCost": 900008000,
+      "salePrice": 900009000,
+      "editableFields": [
+       "areaUsing",
+       "salePrice"
+      ]
+     }
+    },
+    {
+     "source": "s16-thuoc-tinh",
+     "sourceId": "mau-900|mau-110",
+     "kind": "mngt-can-chi-tiet",
+     "fetchedAt": "2001-01-01T00:00:03.000Z",
+     "meta": {
+      "duAn": "mau-900",
+      "khu": "khu-1",
+      "toa": "mau-110"
+     },
+     "payload": {
+      "proj": "mau-900",
+      "projectAlias": "mau-900",
+      "areaClusterAlias": "khu-1",
+      "khu": "khu-1",
+      "unit": "mau-110",
+      "unitNumber": "mau-110",
+      "tower": "mau-110",
+      "_ht": "HIGH_RISE",
+      "_pt": "APARTMENT",
+      "heightType": "HIGH_RISE",
+      "propertyType": "APARTMENT",
+      "floors": "mau-109",
+      "floorNumber": "mau-111",
+      "areaBuilding": 900010,
+      "areaUsing": 900011,
+      "bedroom": 3,
+      "bathroom": 2,
+      "direction": "Đ-B",
+      "balconyDirection": "B-N",
+      "deliveryStatus": "mau-112",
+      "juridicalStatus": "mau-113",
+      "houseStatus": "mau-114",
+      "houseStyle": "mau-115",
+      "furnitureStatus": "mau-116",
+      "purchaseDate": 978307200,
+      "purchasePrice": 900014000,
+      "investmentCapital": 900015000,
+      "initialInvestmentCost": 900016000,
+      "salePrice": 900017000,
+      "editableFields": [
+       "areaUsing",
+       "salePrice"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S16 thuộc tính": {
+   "mngt-can-chi-tiet.0.payload.areaUsing": 900003,
+   "mngt-can-chi-tiet.0.payload.salePrice": 900009000,
+   "mngt-can-chi-tiet.1.payload.unitNumber": "mau-110"
+  }
+ }
+}
