@@ -24,7 +24,7 @@
 // là nhấn đèn dừng ngay (không tin mới trong lúc nạp); một luồng ném lỗi cũng nhấn đèn; --minutes, --limit
 // không phải số nguyên thì từ chối (thoát 64). Phần kết của lượt (nạp → tắt Chrome) có MỘT chủ là main:
 // handler tín hiệu chỉ nhấn đèn rồi đợi main về đích, main treo quá hạn mới tự làm (lamKhiNhanTinHieu).
-import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir, rm } from "node:fs/promises";
 import { existsSync, realpathSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { gzipSync } from "node:zlib";
@@ -300,8 +300,33 @@ export async function chayNhieuLuong({
 
 /** 0312-19 vòng 2 + vòng 4: mã thoát của lượt đọc CỜ DỪNG, không đọc bộ đếm — bộ đếm đã bị tin lành của
  *  luồng kia đưa về 0 ngay sau khi đạt ngưỡng. Bị chặn → 2; dừng vì tín hiệu → 130 (cùng mã như khi handler
- *  tự thoát), kể cả khi luồng chính về đích trước handler. */
+ *  tự thoát), kể cả khi luồng chính về đích trước handler. ZC40: lượt hỏng theo luật KHÔNG qua hàm này —
+ *  main thoát 3 trên đường riêng trước lời gọi này (hỏng không phải bị chặn, không ghi dấu dừng ngày). */
 export const maThoatLuot = ({ dungCaptcha, dungNgay, dungTinHieu }) => (dungCaptcha || dungNgay ? 2 : dungTinHieu ? 130 : 0);
+
+/** ZC40 (s06-thu-so-hong-phai-bao): bốn nhóm trạng thái tính vào mức hỏng của lượt —
+ *  trang mất (404/410), lỗi máy chủ (5xx), trang rỗng, không có nút. het-han (tin rời
+ *  danh sách), trang-khac, chan-*, khong-mo, co-so … KHÔNG tính. */
+export const laLoaiHong = (status) =>
+  status === "khong-nut" ||
+  status === "trang-rong" ||
+  (typeof status === "string" && (status.startsWith("trang-mat") || status.startsWith("loi-may-chu")));
+
+/** ZC40: luật hỏng của lượt — `cot` là dãy trạng thái THEO THỨ TỰ XONG (hai luồng xen kẽ
+ *  đếm theo thứ tự kết quả, không theo thứ tự hàng việc). Hỏng khi BA tin lỗi trang LIỀN
+ *  NHAU (ba loại khác nhau cũng hỏng), hoặc QUÁ NỬA số tin của lượt từ NĂM tin trở lên
+ *  lỗi trang. Lượt một, hai tin không bao giờ hỏng vì luật này. Thuần — E2 bảng ca. */
+export function luatHong(cot, tongTin) {
+  const soHong = cot.filter(laLoaiHong).length;
+  if (soHong === 0) return false;
+  let soLien = 0;
+  for (const st of cot) {
+    if (!laLoaiHong(st)) { soLien = 0; continue; }
+    soLien++;
+    if (soLien >= 3) return true;
+  }
+  return (tongTin >= 5 && soHong * 2 > tongTin);
+}
 
 /** 0312-19 vòng 4: một việc chỉ chạy MỘT lượt tại mỗi thời điểm — hai bên gọi chùng thì cùng đợi đúng lượt đó.
  *  main và handler tín hiệu cùng gọi bước nạp thì không nạp hai lần, không có bên nào đóng client giữa chừng.
@@ -501,6 +526,17 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
       const ra = res.headers()["retry-after"];
       return { status: `chan-${res.status()}${ra ? `-ra-${ra}s` : ""}` };
     }
+    // ZC40 (s06-thu-so-hong-phai-bao): tách loại trước khi tìm nút — 404/410 là
+    // «trang mất», 5xx là «lỗi máy chủ»; trước đây cả hai rơi chung «khong-nut»
+    // và lượt thoát 0 (thử 26/12: 25/25 lỗi mà sổ ghi xong). Trang trả 404/410
+    // nhưng nói rõ tin rời danh sách vẫn là het-han — không cộng vào mức hỏng.
+    const maHttp = res?.status() ?? 0;
+    if (maHttp === 404 || maHttp === 410) {
+      const body = (await page.content()).toLowerCase();
+      if (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán")) return { status: "het-han" };
+      return { status: `trang-mat-${maHttp}` };
+    }
+    if (maHttp >= 500) return { status: `loi-may-chu-${maHttp}` };
     await page.waitForTimeout(1200);
     const pathOk = page.url().includes(`/${viec.list_id}.htm`);
     if (!pathOk) {
@@ -516,6 +552,7 @@ export async function laySoTrang(page, viec, duocMo = () => true) {
       const body = (await page.content()).toLowerCase();
       if (body.includes("captcha")) return { status: "chan-captcha" };
       if (body.includes("không còn") || body.includes("hết hạn") || body.includes("đã bán")) return { status: "het-han" };
+      if (!body.trim()) return { status: "trang-rong" }; // ZC40: thân rỗng — tách khỏi «không có nút»
       return { status: "khong-nut" };
     }
     await nut.scrollIntoViewIfNeeded();
@@ -579,6 +616,48 @@ export async function main(cong = CONG_THAT) {
     console.log(`[đo] việc pha 1 còn lại: ${viec.length}`);
     await client.end();
     cong.thoat(0);
+  }
+  // ZC40 (AC-3): bản thu nạp hỏng nằm CHỜ trong sổ `cho-nap.json` cạnh kho bản thu —
+  // lượt sau nạp bù MỌI bản còn chờ TRƯỚC khi mở trang; nạp lần nữa không thêm dòng
+  // (importer đường seller-only UPDATE theo list_id, idempotent).
+  const TEP_CHO_NAP = join(SNAP_ROOT, "cho-nap.json");
+  const docChoNap = async () => {
+    try { return JSON.parse(await readFile(TEP_CHO_NAP, "utf8")); } catch { return []; }
+  };
+  const ghiChoNap = async (ds) => {
+    if (ds.length === 0) await rm(TEP_CHO_NAP, { force: true }).catch(() => {});
+    else await writeFile(TEP_CHO_NAP, JSON.stringify(ds, null, 2));
+  };
+  let napBuHong = false; // nạp (chờ đầu lượt hay cuối lượt) hỏng → lượt thoát khác 0
+  const napMotDir = async (d) => {
+    try {
+      await importDir(client, d);
+      return true;
+    } catch (e) {
+      console.log(`nạp ${d} lỗi: ${e.message}`);
+      return false;
+    }
+  };
+  // ZC40 (AC-3): nạp bù MỌI bản còn chờ từ sổ, TRƯỚC khi mở bất kỳ trang tin nào;
+  // DB vẫn hỏng → thoát khác 0 NGAY (mã 4, không phải 2 — không ghi dấu dừng ngày),
+  // không thu thêm khi kho không ghi được.
+  {
+    const choDau = await docChoNap();
+    if (choDau.length > 0) {
+      console.log(`nạp bù ${choDau.length} bản còn chờ (không mở trang)`);
+      let hongDau = false;
+      for (const d of choDau.slice()) {
+        const ok = await napMotDir(d);
+        if (ok) choDau.splice(choDau.indexOf(d), 1);
+        else hongDau = true;
+      }
+      await ghiChoNap(choDau);
+      if (hongDau) {
+        console.log("nạp bù hỏng — DB chưa ghi được; thoát 4, lượt sau nạp bù tiếp");
+        await client.end().catch(() => {});
+        cong.thoat(4);
+      }
+    }
   }
 
   // Chrome THẬT attach qua CDP (profile riêng tạm) — context launcher sạch bị
@@ -722,16 +801,28 @@ export async function main(cong = CONG_THAT) {
   // và giayMoiTin dùng thu cũng ném → mọi lượt thoát 1, mất [nấc]/[đối chiếu].
   const ketQua = { co_so: 0, khac_so: 0 };
   const errors = {};
+  const cotHong = []; // ZC40: dãy trạng thái THEO THỨ TỰ XONG — luật hỏng đọc cột này
   const batch = [];
   const flushTruocThoat = async () => {
     if (batch.length > 0) {
       const sid = await ghiSnapshot(batch.splice(0, batch.length), "vn");
       console.log(`flush ${sid}`);
     }
+    const cho = await docChoNap();
+    let hong = false;
     for (const d of daFlush.slice()) {
-      try { await importDir(client, d); } catch (e) { console.log(`nạp ${d} lỗi: ${e.message}`); }
+      const ok = await napMotDir(d);
+      if (ok) {
+        daFlush.splice(daFlush.indexOf(d), 1);
+        const i = cho.indexOf(d);
+        if (i >= 0) cho.splice(i, 1);
+      } else {
+        hong = true;
+        if (!cho.includes(d)) cho.push(d);
+      }
     }
-    daFlush.length = 0;
+    await ghiChoNap(cho);
+    if (hong) napBuHong = true;
   };
   const napMotLan = motLan(flushTruocThoat); // 0312-19 vòng 4: handler tín hiệu gọi chùng với main thì cùng đợi MỘT lượt nạp
   _flushTruocThoat = napMotLan;
@@ -774,6 +865,7 @@ export async function main(cong = CONG_THAT) {
       thu++;
 
       if (process.env.S06_DEBUG) console.log(`[dbg] tin ${v.list_id} → ${kq.status}${kq.phone ? " (có số)" : ""} · ${ms}ms`);
+      cotHong.push(kq.status);
       if (kq.status === "co-so") ketQua.co_so++;
       else if (kq.status === "so-khong-hop-le") ketQua.khac_so++;
       else errors[kq.status] = (errors[kq.status] ?? 0) + 1;
@@ -792,8 +884,9 @@ export async function main(cong = CONG_THAT) {
 
       // item v5 MỎNG (MỞ LẠI 0211-7 đB): lượt lấy số chỉ mang list_id + seller —
       // importer đường seller-only KHÔNG đụng captured_at/payload/cột khác.
-      // Lỗi trang (het-han/khong-nut) là `error` theo hợp đồng, không phải hidden_by_source.
-      if (kq.phone || kq.status === "het-han" || kq.status === "khong-nut" || kq.status === "trang-khac") {
+      // Lỗi trang (het-han/khong-nut + ZC40: trang-mat/loi-may-chu/trang-rong) là
+      // `error` theo hợp đồng, không phải hidden_by_source.
+      if (kq.phone || kq.status === "het-han" || kq.status === "khong-nut" || kq.status === "trang-khac" || laLoaiHong(kq.status)) {
         batch.push(dungItemSoNguoiBan(v, kq, {
           source: "chotot-ads",
         }));
@@ -849,10 +942,20 @@ export async function main(cong = CONG_THAT) {
   const duKienGio = (conLai * giayMoiTin * 1.0) / 3600; // cùng số luồng hiện tại
   const tiLeTrung = mau.da_do > 0 ? (mau.trung / (mau.trung + mau.khac || 1) * 100).toFixed(1) : null;
   const tongCoSo = Object.values(state.da_thu).filter((x) => x.phone).length;
+  // ZC40: lượt hỏng theo luật (ba tin lỗi trang liền / quá nửa) — vẫn chạy hết
+  // phần việc và nạp số đã lấy (đã chạy phía trên), chỉ khác MÃ THOÁT.
+  const luanHong = luatHong(cotHong, viec.length);
+  const hong = {
+    "trang-mat": cotHong.filter((s) => s.startsWith("trang-mat")).length,
+    "loi-may-chu": cotHong.filter((s) => s.startsWith("loi-may-chu")).length,
+    "trang-rong": cotHong.filter((s) => s === "trang-rong").length,
+    "khong-nut": cotHong.filter((s) => s === "khong-nut").length,
+  };
   console.log(
     `[nấc] ${JSON.stringify({
       pha: PHASE, luong: THREADS, tin_thu: thu, giay_moi_tin: +giayMoiTin.toFixed(1),
       co_so_luot: ketQua.co_so, tong_co_so_state: tongCoSo, errors,
+      hong, luat_hong: luanHong,
       mau_1tk_1so: mau.da_do ? { da_do: mau.da_do, trung_so: mau.trung, khac_so: mau.khac, ti_le_trung_phan_tram: tiLeTrung } : null,
       con_lai: conLai, gio_du_kien_xong: +duKienGio.toFixed(1), chan_lien_tiep: dungLuong.chanLienTiep,
     })}`,
@@ -868,6 +971,17 @@ export async function main(cong = CONG_THAT) {
     console.log(`[đối chiếu] state ${st} số · stg ${stg} số · lệch ${st - stg}${st !== stg ? " — CHẠY: node bu-seller-v5.mjs" : ""}`);
   } catch (e) { console.log('[đối chiếu] lỗi:', e.message); }
   // 0311-3 MỞ LẠI (1): 403/429 cũng thoát 2 · 0312-19 vòng 2: đọc CỜ DỪNG, không đọc bộ đếm
+  // ZC40 (AC-3): nạp cuối lượt hỏng → thoát 4 (≠0 ≠2 — không phải bị chặn, không dấu dừng ngày);
+  // bản thu nằm chờ trong sổ, lượt sau nạp bù trước khi mở trang.
+  if (napBuHong) {
+    console.log("nạp cuối lượt hỏng — thoát 4; số nằm chờ trong sổ, lượt sau nạp bù");
+    cong.thoat(4);
+  }
+  // ZC40 (AC-1/AC-2): lượt hỏng theo luật → 3 (≠0 ≠2, không dấu dừng ngày) — chỉ khi
+  // lượt không bị chặn/dừng (hỏng là lượt chạy hết phần việc).
+  if (luanHong && !dungLuong.dungCaptcha && !dungLuong.dungNgay && !dungLuong.dungTinHieu) {
+    cong.thoat(3);
+  }
   _veDichXong(); // 0312-19 vòng 4: phần kết đã chạy xong — handler tín hiệu không tự nạp
   cong.thoat(maThoatLuot(dungLuong));
 }
