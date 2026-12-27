@@ -149,6 +149,8 @@ export async function latCuaBai(itemId: number, q: Q = pool): Promise<string | n
   return (rows[0]?.lat as string | undefined) ?? null
 }
 
+/** 409: người này đã có nhãn ở thẻ, từ một lô họ chấp thuận. Khác câu «đã gắn tin này» để màn báo ra, không coi phần vừa sửa là đã lưu. */
+export const DA_CO_NHAN_TU_LO = "Tin này vừa có nhãn từ một lô anh đã chấp thuận"
 /** 409: nháp trong DB khác nháp người gắn đang thấy. Màn sang tin kế, tức chính thẻ này với nháp mới. */
 export const NHAP_DA_DOI = "Nháp của tin này vừa đổi"
 const giongNhap = (a: NhapMay | null, b: NhapMay | null) => {
@@ -203,11 +205,12 @@ export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number,
       return { ok: false, status: 400, error: "Tin không thuộc lát" }
     }
     const { rows: da } = await c.query(
-      `SELECT count(DISTINCT labeler_id)::int AS so, coalesce(bool_or(labeler_id = $2), false) AS cua_toi
-       FROM eval_labels WHERE item_id = $1`, [itemId, userId])
+      `SELECT count(DISTINCT labeler_id)::int AS so, coalesce(bool_or(labeler_id = $2), false) AS cua_toi,
+              coalesce(bool_or(labeler_id = $2 AND to_jsonb(l) ->> 'batch_id' IS NOT NULL), false) AS tu_lo
+       FROM eval_labels l WHERE item_id = $1`, [itemId, userId])
     if (da[0].cua_toi) {
       await c.query("ROLLBACK")
-      return { ok: false, status: 409, error: DA_GAN_CUA_TOI }
+      return { ok: false, status: 409, error: da[0].tu_lo ? DA_CO_NHAN_TU_LO : DA_GAN_CUA_TOI }
     }
     if (da[0].so >= (tin[0].double_label ? 2 : 1)) {
       await c.query("ROLLBACK")
