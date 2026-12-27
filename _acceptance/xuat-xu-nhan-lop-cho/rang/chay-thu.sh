@@ -6,7 +6,7 @@ set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 2
 /usr/bin/grep -Eq '^(export +)?VAI="?may-phat-trien' "${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" 2>/dev/null || { echo "dừng: chỉ chạy trên M5"; exit 3; }
 R=_acceptance/xuat-xu-nhan-lop-cho/rang
-O=("$@"); [ "$#" -gt 0 ] || O=(app-cu AC-1 AC-5 pipeline-cu AC-2 AC-6 so-that AC-3 AC-7 AC-4 AC-8 AC-9 ho-so-ap)
+O=("$@"); [ "$#" -gt 0 ] || O=(app-cu AC-1 AC-5 pipeline-cu pl35 AC-2 AC-6 so-that AC-3 AC-7 AC-4 AC-8 AC-9 ho-so-ap)
 L=$(mktemp -d); TAM=nb2-tam-rut-gon.csv; KHO_TAM="$HOME/.local/share/onehub/nb2"; da_chep=0
 don() { rm -rf "$L"; [ "$da_chep" = 0 ] || { rm -f "$TAM" "$KHO_TAM/xuat-xu-rut-gon.csv"; rmdir "$KHO_TAM" 2>/dev/null; }; }
 trap don EXIT; trap 'exit 143' TERM INT
@@ -25,7 +25,8 @@ mot() {
     ho-so-ap) bash "$R/ho-so-ap.sh" ;;
     app-cu) (cd app && bash ../db/db-thu.sh oneinvest_suite_nb2app --chay node --import tsx --test --test-concurrency=4 tests/labels*.test.ts tests/labels*.test.tsx tests/do-hang-ngay-labels.test.tsx \
       tests/che-ten-trong-chu-bai.test.tsx tests/khu-trung-anh.test.tsx tests/quyen-bon-vai.test.tsx tests/viewer-the-duyet.test.tsx tests/api-surface*.test.tsx) ;;
-    pipeline-cu) (cd pipeline && bash ../db/db-thu.sh oneinvest_suite_nb2pl --chay node --test --test-concurrency=2 --test-skip-pattern="$DAI" scripts/tap-nhan-hai-khu.itest.mjs scripts/do-hang-ngay.test.mjs scripts/label-ghep.test.mjs scripts/eval-classify-ghep.test.mjs) ;;
+    pipeline-cu) (cd pipeline && bash ../db/db-thu.sh oneinvest_suite_nb2pl --chay node --test --test-concurrency=2 --test-skip-pattern="$DAI" scripts/do-hang-ngay.test.mjs scripts/label-ghep.test.mjs scripts/eval-classify-ghep.test.mjs) ;;
+    pl35) (cd app && bash ../db/db-thu.sh oneinvest_suite_nb2pl35 --chay node --import tsx --test --test-concurrency=1 ../pipeline/scripts/tap-nhan-hai-khu.itest.mjs) ;;
     *) echo "ô lạ: $1"; return 2 ;;
   esac
 }
