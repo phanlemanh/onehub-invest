@@ -2,8 +2,8 @@
 // Tách khỏi deals.ts: deals.ts là đường đọc chung với cổng Invest và chỉ được đọc nút dự án (NPS-AC-6); tệp này chỉ cho Ops và đọc cả
 // nút phân khu, toà. Bảng vắng (cloud) → rỗng, không ném.
 import { pool } from "./db";
-import { COT_NGUOI_RAO, COT_NHOM, cotTin, ganMatBang, hoanTat, NOI_TEN_DU_AN, noiBai, SO_CAN_DU_AN, SO_NGUOI, toDealRow, truyVan, type DealRow } from "./deals";
-import { NGAY_TOI_DA, type HangToa } from "./deals-chi-tiet";
+import { COT_NGUOI_RAO, COT_NHOM, cotTin, docTinCungCan, ganMatBang, hoanTat, NOI_TEN_DU_AN, noiBai, SO_CAN_DU_AN, SO_NGUOI, toDealRow, truyVan, type DealRow } from "./deals";
+import { NGAY_TOI_DA, type HangToa, type KetQuaTinCungCan } from "./deals-chi-tiet";
 
 
 const KHOA_TOA = /^bld_[0-9A-HJKMNP-TV-Z]{26}$/;
@@ -83,6 +83,25 @@ export function dealsToaSql({ cloud = false }: { cloud?: boolean; coBang?: boole
      FROM base b
      ${bai.join}
      ORDER BY b.rank_pct, b.offer_id`;
+}
+
+/** Các tin cùng căn với `$3` trong đúng tập tin mà `dealsToaSql` đếm `so_tin` (GT19): hạng cấp toà, phân khu gồm cả căn không rẻ. */
+export const tinCungCanToaSql = () => `WITH tin AS (
+       SELECT o.offer_id, ${COT_NHOM('nh')} AS nhom,
+              coalesce((SELECT min(po.property_id)::text FROM property_offers po WHERE po.offer_id = o.offer_id), ${COT_NHOM('nh')}, o.offer_id) AS can_key
+       FROM offer_price_rank_toa h
+       JOIN sale_offers o ON o.offer_id = h.offer_id
+       LEFT JOIN offer_price_rank nh ON nh.offer_id = h.offer_id
+       WHERE h.cap = $1 AND h.nut = $2 AND h.hang_pct IS NOT NULL
+         AND o.last_seen >= now() - interval '${NGAY_TOI_DA} days'
+     )
+     SELECT t.offer_id, t.can_key = t.nhom AS tu_gom FROM tin t WHERE t.can_key = (SELECT can_key FROM tin WHERE offer_id = $3)`;
+
+/** Mục «Tin cùng căn» khi sheet mở từ danh sách theo toà hay phân khu (GT19). */
+export async function getTinCungCanToa(cap: "toa" | "phan_khu", nut: string, offerId: string): Promise<KetQuaTinCungCan | null> {
+  if (!(await coBangToa())) return null;
+  const { rows } = await truyVan(tinCungCanToaSql, [cap, nut, offerId]);
+  return docTinCungCan(rows, offerId);
 }
 
 /**

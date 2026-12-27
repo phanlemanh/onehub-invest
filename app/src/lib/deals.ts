@@ -32,7 +32,7 @@ import {
   thieuGi,
   CO_TRANG_DEAL,
   NHAN_SUY_RA,
-  THUOC_SUY_RA, type TabDeal } from "./deals-chi-tiet";
+  THUOC_SUY_RA, type KetQuaTinCungCan, type TabDeal, type TinCungCan } from "./deals-chi-tiet";
 import { maskSourceNames, type SourceNameEntry } from "./mask-source-names";
 import { fmtPhone, telHref } from "./ops/people";
 import { tenTin } from "./ten-tin";
@@ -823,25 +823,57 @@ export const khoaCanTinSql = () => `SELECT h.kind, ${COT_KHOA_CAN('h', 'h')}
 export const khoaCanTinSuyRaSql = () => `SELECT r.kind, ${COT_KHOA_CAN('r')}
          FROM offer_inferred_price_range r ${NOI_KHOA_CAN('r')} WHERE r.offer_id = $1 AND r.nhan = '${NHAN_SUY_RA}'`;
 
-/**
- * Trang của danh sách chứa một căn, theo `kind` của căn, không lọc, cỡ mặc định (CG17 AC-10): crumb ở trang một căn về đúng chỗ thay vì
- * dò 30 căn đầu của danh sách cũ. `null` khi căn không còn trong tập; `undefined` khi chưa có bảng hạng (người gọi lùi về cách cũ).
- */
-export async function trangCuaCan(offerId: string): Promise<{ kind: "sale" | "rent"; page: number; can: string } | null | undefined> {
-  if (!(await coBangHang())) return undefined;
+/** Khoá căn và danh sách (bán, thuê) của một tin; null khi tin không có nhãn nào. */
+async function khoaCuaTin(offerId: string, suyRa: boolean): Promise<{ kind: "sale" | "rent"; canKey: string } | null> {
   const { rows: k } = await pool.query(
     khoaCanTinSql(), [offerId]);
-  const suyRa = await coBangSuyRa();
   if (!k[0] && suyRa) {
     // CG16: tin thiếu m² mang «Giá tốt · suy ra» không có nhãn trong bảng hạng nhưng vẫn ở danh sách bán.
     const { rows: s } = await pool.query(
       khoaCanTinSuyRaSql(), [offerId]);
     if (s[0]) k.push(s[0]);
   }
-  if (!k[0]) return null;
-  const kind = k[0].kind === KIND.rent_lt ? "rent" : "sale";
+  return k[0] ? { kind: k[0].kind === KIND.rent_lt ? "rent" : "sale", canKey: k[0].can_key as string } : null;
+}
+
+/** Các tin của một căn (`$4`) trong đúng tập tin mà danh sách đếm `so_tin`, nên mục «Tin cùng căn» luôn đủ số ghi trên dòng (GT19). */
+export const tinCungCanSql = ({ suyRa = false }: { suyRa?: boolean } = {}) => `WITH tin AS (
+       ${tinNheSql({ suyRa })}
+     )
+     SELECT t.offer_id, t.can_key = t.nhom AS tu_gom FROM tin t WHERE t.can_key = $4`;
+
+/** Đọc giá, ngày thấy, tên đã che tên nguồn của các tin cùng căn; `null` khi chỉ còn một tin. */
+export async function docTinCungCan(ma: DealSqlRow[], offerId: string): Promise<KetQuaTinCungCan | null> {
+  if (ma.length < 2 || !ma.some((r) => r.offer_id === offerId)) return null;
+  const { rows, mayThu } = await truyVan(dealsTheoMaSql, [ma.map((r) => r.offer_id)]);
+  const tin = (await hoanTat(rows.map(toDealRow), mayThu)).rows
+    .map((d): TinCungCan => ({ offerId: d.offerId, priceVnd: d.priceVnd, lastSeen: d.lastSeen, sellerName: d.sellerName, dangXem: d.offerId === offerId }))
+    .sort((a, b) => (a.priceVnd ?? Infinity) - (b.priceVnd ?? Infinity) || new Date(b.lastSeen).getTime() - new Date(a.lastSeen).getTime() || a.offerId.localeCompare(b.offerId));
+  return { nguon: ma.some((r) => r.tu_gom) ? "nhom" : "nha", tin };
+}
+
+/** Mục «Tin cùng căn» của sheet (GT19): mọi tin đứng sau một dòng của danh sách. `null` khi căn chỉ có một tin hay đã rời danh sách. */
+export async function getTinCungCan(offerId: string): Promise<KetQuaTinCungCan | null> {
+  if (!(await coBangHang())) return null;
+  const suyRa = await coBangSuyRa();
+  const k = await khoaCuaTin(offerId, suyRa);
+  if (!k) return null;
+  const { rows } = await truyVan(({ cloud }) => tinCungCanSql({ suyRa: suyRa && !cloud }), [...dieuKienTap({ kind: k.kind, type: null }), k.canKey]);
+  return docTinCungCan(rows, offerId);
+}
+
+/**
+ * Trang của danh sách chứa một căn, theo `kind` của căn, không lọc, cỡ mặc định (CG17 AC-10): crumb ở trang một căn về đúng chỗ thay vì
+ * dò 30 căn đầu của danh sách cũ. `null` khi căn không còn trong tập; `undefined` khi chưa có bảng hạng (người gọi lùi về cách cũ).
+ */
+export async function trangCuaCan(offerId: string): Promise<{ kind: "sale" | "rent"; page: number; can: string } | null | undefined> {
+  if (!(await coBangHang())) return undefined;
+  const suyRa = await coBangSuyRa();
+  const k = await khoaCuaTin(offerId, suyRa);
+  if (!k) return null;
+  const { kind } = k;
   const { rows: nhe } = await truyVan((o) => dealsNheSql({ ...o, suyRa }), [...dieuKienTap({ kind, type: null }), null, null]);
-  const i = nhe.findIndex((r) => r.can_key === k[0].can_key);
+  const i = nhe.findIndex((r) => r.can_key === k.canKey);
   if (i < 0) return null;
   return { kind, page: Math.floor(i / CO_TRANG_DEAL[0]) + 1, can: nhe[i].offer_id as string };
 }

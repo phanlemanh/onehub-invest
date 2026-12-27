@@ -62,6 +62,11 @@ export type DealChiTiet = {
   khoangSuyRa?: KhoangSuyRa | null;
 };
 
+/** Một tin trong mục «Tin cùng căn» của sheet (GT19). `sellerName` trống khi tin thiếu tên hay vai không được xem liên hệ. */
+export type TinCungCan = { offerId: string; priceVnd: number | null; lastSeen: string; sellerName: string | null; dangXem: boolean };
+/** `nhom`: máy gom tin S03; `nha`: các tin của một căn đã nối nhà. Giá tăng dần, cùng giá thì tin thấy sau đứng trước. */
+export type KetQuaTinCungCan = { nguon: "nhom" | "nha"; tin: TinCungCan[] };
+
 /**
  * Một dòng offer_inferred_price_range (CG16): Khoảng giá/m² = giá ÷ [p90, p10] của dải dự án × PN; nhóm so cấp dự án × PN dựng từ m²
  * thật. `nhan` = «gia-tot-suy-ra» khi đầu đắt đạt ngưỡng Căn giá tốt và kiểm ngược đang bật; tin thuê không bao giờ có nhãn.

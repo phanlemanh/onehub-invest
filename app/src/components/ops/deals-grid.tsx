@@ -41,6 +41,7 @@ import { LABELS_VI } from "@/lib/vocab.generated"
 
 import { DealHangNhom, DiscountBar, DealThumb } from "./deals-cells"
 import { DealChoGhep } from "./deal-cho-ghep"
+import type { TaiTinCungCan } from "./deal-cung-can"
 import { DealSheet } from "./deal-sheet"
 import type { KetQuaCung, TaiCung } from "./deal-similar"
 
@@ -73,7 +74,9 @@ const COLUMNS: ColumnDef<DataGridFeatures, DealHangGhep>[] = [
           <Button variant="link" size="xs" className="max-w-full justify-start">
             <span className="truncate">{[loaiHinh(d.propertyType) ?? "Chưa rõ loại hình", d.areaM2 ? `${Math.round(d.areaM2)} m²` : null, d.bedrooms ? `${d.bedrooms}PN` : null].filter(Boolean).join(" · ")}</span>
           </Button>
-          <span className="text-muted-foreground max-w-full truncate ps-2 text-xs">{[d.block, d.phuong, chuSoTin(d)].filter(Boolean).join(" · ")}</span>
+          <span className="text-muted-foreground max-w-full truncate ps-2 text-xs">{[d.block, d.phuong].filter(Boolean).join(" · ")}</span>
+          {/* Dòng riêng: đi chung với toà và phường thì cột hẹp cắt mất số người rao. */}
+          {chuSoTin(d) && <span className="text-muted-foreground ps-2 text-xs tabular-nums" data-so-tin>{chuSoTin(d)}</span>}
           <div className="ps-2"><DealChoGhep ids={d.choGhep} /></div>
         </div>
       </div>
@@ -452,6 +455,8 @@ type DealsGridProps = {
   dangChuyen?: boolean
   /** Server action đọc «Căn cùng tiêu chí» trên toàn tập đã lọc (CG17); chỉ dùng khi có `trang`. */
   taiCung?: (offerId: string, thamSo: Partial<ThamSoDeal>, chiPhuong: boolean) => Promise<KetQuaCung | null>
+  /** Server action đọc mục «Tin cùng căn» của sheet (GT19). */
+  taiTinCungCan?: TaiTinCungCan
   /** Mở một căn không có trên trang đang xem: sang trang một căn (CG17 AC-6). */
   onMoNgoai?: (id: string) => void
 }
@@ -467,7 +472,7 @@ export function DealsGridTrang(props: DealsGridProps) {
   return <DealsGrid {...props} onDoi={onDoi} dangChuyen={dangChuyen} onMoNgoai={onMoNgoai} />
 }
 
-export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, mayThu, choGhep = KHONG_CHO_GHEP, xacMinh, trang, onDoi, dangChuyen = false, taiCung, onMoNgoai }: DealsGridProps) {
+export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, mayThu, choGhep = KHONG_CHO_GHEP, xacMinh, trang, onDoi, dangChuyen = false, taiCung, taiTinCungCan, onMoNgoai }: DealsGridProps) {
   const dacDiemTin = trang?.dacDiemTin
   const rows = useMemo<DealHangGhep[]>(() => tho.map((d) => {
     const ghep = choGhep[d.offerId], dacDiem = dacDiemTin?.[d.offerId]
@@ -640,7 +645,7 @@ export function DealsGrid({ rows: tho, moBanDau = null, locBanDau, xemNoiDung, m
           </FrameFooter>
         </Frame>
       </DataGrid>
-      <DealSheet d={mo} rows={rows} cung={mo ? trang?.cungTieuChi?.[mo.offerId] : undefined} tai={tai} choGhep={mo?.choGhep} xemNoiDung={xemNoiDung} mayThu={mayThu} viTri={viTri} tong={thuTu.length} onChuyen={chuyen} onMoCan={moCan} onOpenChange={(o) => !o && datMo(null)} />
+      <DealSheet d={mo} rows={rows} cung={mo ? trang?.cungTieuChi?.[mo.offerId] : undefined} tai={tai} taiTinCungCan={taiTinCungCan} choGhep={mo?.choGhep} xemNoiDung={xemNoiDung} mayThu={mayThu} viTri={viTri} tong={thuTu.length} onChuyen={chuyen} onMoCan={moCan} onOpenChange={(o) => !o && datMo(null)} />
     </>
   )
 }
