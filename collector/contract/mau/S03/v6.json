@@ -1,0 +1,137 @@
+{
+ "khoa": "S03",
+ "phienBan": 6,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "post-ban-that",
+   "hauTo": "agent",
+   "city": "hanoi",
+   "startedAt": "2001-01-06T00:00:01.000Z",
+   "finishedAt": "2001-01-07T00:00:02.000Z",
+   "coverage": {
+    "discovered": 900663,
+    "captured": 900664,
+    "failed": 0,
+    "methods": {
+     "agentReport": 900665
+    },
+    "notes": [
+     "mau-3662"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-3642",
+     "kind": "post",
+     "fetchedAt": "2001-01-03T00:00:06.000Z",
+     "payload": {
+      "text": "cho thue can ho mau gia",
+      "group": "mau-3643",
+      "agent_id": "mau-3644",
+      "senderName": "mau-3645",
+      "senderId": "900650",
+      "conversationId": "900651",
+      "media": [
+       {
+        "path": null,
+        "url": "https://example.invalid/mau-3648",
+        "type": "mau-3649"
+       }
+      ]
+     },
+     "meta": {
+      "city": "mau-3650",
+      "agent": "mau-3651",
+      "group": "mau-3652",
+      "ts": "2001-01-04T00:00:07.000Z",
+      "kev": {
+       "p": null,
+       "model": "mau-3653",
+       "threshold": 900658,
+       "at": "2001-01-05T00:00:08.000Z"
+      },
+      "mediaFiles": [
+       {
+        "url": "https://example.invalid/mau-3655",
+        "file": "mau-3656",
+        "sha256": "mau-3657",
+        "bytes": 900662
+       }
+      ],
+      "albumMeta": {
+       "group_layout_id": "mau-1200",
+       "id_in_group": "mau-1201",
+       "total_item_in_group": 900008
+      }
+     }
+    }
+   ]
+  },
+  {
+   "ten": "tai-bu-anh-2511-ban-that",
+   "hauTo": "agent",
+   "city": "hanoi",
+   "startedAt": "2001-01-09T00:00:04.000Z",
+   "finishedAt": "2001-01-01T00:00:05.000Z",
+   "coverage": {
+    "loai": "tai-bu-anh-2511",
+    "soBai": 900678,
+    "soUrlThu": 900679,
+    "taiDuoc": 0,
+    "loi404": 900680,
+    "loiKhac": {
+     "http-400": 900681,
+     "host-not-allowed": 900682
+    }
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-3663",
+     "fetchedAt": "2001-01-08T00:00:03.000Z",
+     "payload": {
+      "group": "mau-3664",
+      "author": "mau-3665",
+      "text": "tai bu anh mau gia",
+      "senderName": "mau-3666",
+      "senderId": "900671",
+      "conversationId": "900672",
+      "media": [
+       {
+        "url": "https://example.invalid/mau-3669",
+        "path": null,
+        "type": "mau-3670"
+       }
+      ],
+      "agent_id": "mau-3671"
+     },
+     "meta": {
+      "mediaFiles": [
+       {
+        "url": "https://example.invalid/mau-3672",
+        "error": "mau-3673"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S03 tin nhóm": {
+   "post.payload.text": "cho thue can ho mau gia",
+   "tai-bu-anh-2511.meta.mediaFiles": [
+    {
+     "url": "https://example.invalid/mau-3672",
+     "error": "mau-3673"
+    }
+   ]
+  }
+ }
+}
