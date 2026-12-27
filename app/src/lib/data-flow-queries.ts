@@ -239,7 +239,8 @@ const EMPTY_FACTS: FlowFacts = {
 };
 
 /** «Tin mới nhất»: mỗi nguồn tối đa 150 tin (S06 ~500 tin/ngày không đẩy tin nhóm khép ra khỏi bảng). Máy thu kèm bài
- * gốc sớm nhất (cắt 600 ký tự); máy chủ không có bảng bài nên `postText`/`postGroup` null (Hỏi-1 DF1). */
+ * gốc sớm nhất, nguyên bài (HT95: `data-flow-content.tsx` che tên nguồn rồi mới cắt 600 ký tự); máy chủ không có bảng bài nên
+ * `postText`/`postGroup` null (Hỏi-1 DF1). */
 const recordsSql = (withPost: boolean, withProject = false) => `
   SELECT o.offer_id, o.source, o.kind, o.property_type, o.price_vnd, o.area_m2, o.bedrooms, o.confidence,
          o.n_reposts, o.first_seen::text, o.last_seen::text,
@@ -269,7 +270,7 @@ const recordsSql = (withPost: boolean, withProject = false) => `
   ${
     withPost
       ? `LEFT JOIN LATERAL (
-    SELECT left(s.text, 600) AS text, s.group_name FROM stg_zalo_posts s
+    SELECT s.text, s.group_name FROM stg_zalo_posts s
     WHERE s.post_id = ANY (o.post_ids) ORDER BY s.posted_at LIMIT 1
   ) z ON TRUE`
       : ""

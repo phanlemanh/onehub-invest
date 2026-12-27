@@ -1,0 +1,10 @@
+{
+  "khoa": "S01",
+  "phienBan": 1,
+  "bang": [
+    {"ban": "listing-ban-that", "ten": "stg_abnb_listings", "soDong": 1, "theo": "listing_id", "dong": {"900002": {"payload.url": "https://example.invalid/mau-2"}}},
+    {"ban": "listing-ban-that", "ten": "stg_abnb_nights", "soDong": 4, "theo": "night", "dong": {"2001-01-04": {"available": "true", "min_nights": 900173}, "2001-01-05": {"available": "true", "min_nights": 900176}, "2001-01-07": {"available": "false", "min_nights": 900155}, "2001-01-08": {"available": "false", "min_nights": 900158}}},
+    {"ban": "listing-ref-ban-that", "ten": "stg_abnb_discovery", "soDong": 1, "theo": "listing_id", "dong": {"900195": {"title": "mau-1195", "href": "mau-1194", "price_label": null}}}
+  ],
+  "mangNghia": ["stg_abnb_nights.available", "stg_abnb_nights.min_nights", "stg_abnb_discovery.title"]
+}
