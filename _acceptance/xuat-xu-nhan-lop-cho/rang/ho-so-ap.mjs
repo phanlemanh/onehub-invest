@@ -70,7 +70,14 @@ try {
   const chu = readFileSync(path.join(DAY, "../ap-may-thu.md"), "utf8");
   const khoi = rut(chu);
   await quanTri.connect();
-  await quanTri.query(`CREATE DATABASE oneinvest TEMPLATE "${MAU}"`);
+  // Cụm dùng một lần còn phiên lạ nối vào DB mẫu ngay sau lúc dựng: cắt rồi thử lại, tối đa 10 lần.
+  for (let lan = 1; ; lan++) {
+    await quanTri.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1", [MAU]);
+    try { await quanTri.query(`CREATE DATABASE oneinvest TEMPLATE "${MAU}"`); break; } catch (e) {
+      if (e.code !== "55006" || lan === 10) throw e;
+      await new Promise((r) => setTimeout(r, 500));
+    }
+  }
   await c.connect();
   await c.query(readFileSync(path.join(KHO, "db/migrations/lui/lui-188.sql"), "utf8"));
   const cot0 = await cot();
@@ -88,7 +95,9 @@ try {
   const [, the, dong] = /trước khi áp: (\d+) thẻ có nhãn, (\d+) dòng nhãn/.exec(luu) ?? [];
   const khongRo = Number(the) - 698;
   const SO = `máy lưu 564 thẻ · người lưu 134 thẻ · không rõ ${khongRo} thẻ`;
-  doi(khoi.SO.includes(SO) && khoi.SO.includes(`${the} thẻ có nhãn, ${dong} dòng nhãn`), `mục «Số chạy thử» khác lượt này: ${the} thẻ có nhãn, ${dong} dòng nhãn; ${SO}`);
+  // 564 và 134 phải đúng; tổng thẻ và dòng chỉ tăng khi người gắn lưu thêm, nên số đã ghi được nhỏ hơn số lượt này.
+  const ghi = [/(\d+) thẻ có nhãn, (\d+) dòng nhãn/, /máy lưu 564 thẻ · người lưu 134 thẻ · không rõ (\d+) thẻ/].flatMap((m) => m.exec(khoi.SO)?.slice(1).map(Number) ?? [NaN]);
+  doi(ghi.length === 3 && ghi[0] <= Number(the) && ghi[1] <= Number(dong) && ghi[2] === ghi[0] - 698, `mục «Số chạy thử» khác lượt này: ${the} thẻ có nhãn, ${dong} dòng nhãn; ${SO}`);
 
   const ap = chay("AP", khoi.AP, env).split("\n").filter((x) => x.startsWith("ghi xuất xứ"));
   doi(ap.length === 2 && ap.every((x) => x.includes(SO)) && / dòng đổi \(chạy thử, đã hoàn tác\)$/.test(ap[0]) && / [1-9]\d* dòng đổi$/.test(ap[1]), `khối AP in: ${ap.join(" | ")}`);

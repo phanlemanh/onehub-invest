@@ -43,7 +43,13 @@ chạy lại bước ghi hay lùi theo mục 4.
 ## 3. Số chạy thử
 
 <!-- <<<SO -->
-CHƯA ĐO
+Đo trên bản chép DB máy thu ở M5, chiều 27/12: 750 thẻ có nhãn, 10390 dòng nhãn.
+
+- máy lưu 564 thẻ · người lưu 134 thẻ · không rõ 52 thẻ · 9492 dòng đổi
+- giờ duyệt: 105 thẻ máy lưu có giờ, 459 để rỗng; 134 thẻ người lưu lấy giờ lưu
+- chạy lại lần hai: 0 dòng đổi; cột cũ không đổi
+
+Lúc áp thật, số thẻ «không rõ» và số dòng nhãn có thể lớn hơn vì người gắn vẫn đang lưu; hai số 564 và 134 thì phải đúng.
 <!-- SO>>> -->
 
 ## 4. Cách lùi
