@@ -6,9 +6,12 @@ import { JOBS } from "./job.mjs";
 
 const TAC_VU_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07";
 const TRANSFORM_S03 = "sha256:67449d2022932d34eaee90884745827c9dd4d84a854e948b310882f7bc78d90a";
-const BUOC_S03 = ["truoc-lan-claude", TRANSFORM_S03, "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia"];
-const BUOC_S03_CU = BUOC_S03.filter((b) => b !== "phuong-tu-du-an");
+const BUOC_S03 = ["truoc-lan-claude", TRANSFORM_S03, "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia", "day-rieng"];
+const BUOC_S03_CU = BUOC_S03.filter((b) => !["phuong-tu-du-an", "day-rieng"].includes(b));
 const BUOC_DEM = ["doc-gop-hang-ngay", "enrich-run"];
+// PL22: bước đẩy riêng chỉ có khi công tắc `s03:lan-nhanh` là day. Công tắc bật thì lượt nhanh để ba bước ảnh, giá mồi, hạng giá cho nhịp 15 phút.
+const S03_TAT = BUOC_S03.slice(0, -1);
+const S03_BAT = BUOC_S03.slice(0, 3);
 
 export const THEO_LICH = [
   {
@@ -20,11 +23,11 @@ export const THEO_LICH = [
   },
   {
     schedule: "s03-nap-15phut", ten: "s03-nap-15phut", label: "com.oneinvest.s03-nap-15phut", job: TAC_VU_S03, source: "S03",
-    steps: BUOC_S03, oldSteps: BUOC_S03_CU,
+    steps: BUOC_S03, oldSteps: BUOC_S03_CU, shortForms: [S03_TAT, S03_BAT, [...S03_BAT, "day-rieng"]],
   },
   {
     schedule: "s03-nap-dem", ten: "s03-nap-dem", label: "sha256:835624ebfae1c278846ec8df8433539db9e93bbe6bc942bc4b4a460575fd57d1", job: TAC_VU_S03, source: "S03",
-    steps: [...BUOC_S03, ...BUOC_DEM], oldSteps: [...BUOC_S03_CU, ...BUOC_DEM],
+    steps: [...BUOC_S03, ...BUOC_DEM], oldSteps: [...BUOC_S03_CU, ...BUOC_DEM], shortForms: [[...S03_TAT, ...BUOC_DEM]],
   },
   {
     // Tác vụ con chạy trong lượt đêm, in vào cùng log.

@@ -143,6 +143,17 @@ test("SLM-AC-4 dấu kết lượt: đủ chuỗi, dạng ngắn, chuỗi cũ; c
   assert.deepEqual(ket(gom(chuoi(s3.oldSteps), s3)).at(-1), true);
 });
 
+test("PL22 dấu kết lượt S03 theo công tắc lượt nhanh: tắt, nap, day đều xong; đứt trước bước cuối thì không", () => {
+  const cuoi = (lich, ds) => ket(gom(chuoi(ds), { ...MUC_THAT.find((m) => m.schedule === lich), daCoBuocMoi: true })).at(-1);
+  const [truoc, dung, phuong, ...sau] = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut").steps;
+  const ba = sau.slice(0, 3);
+  assert.deepEqual([[truoc, dung, phuong, ...ba], [truoc, dung, phuong], [truoc, dung, phuong, "day-rieng"], [truoc, dung], [truoc, dung, phuong, ...ba.slice(0, 2)]]
+    .map((ds) => cuoi("s03-nap-15phut", ds)), [true, true, true, false, false]);
+  const dem = [truoc, dung, phuong, ...ba];
+  const model = ["doc-gop-hang-ngay", "enrich-run"];
+  assert.deepEqual([[...dem, ...model], [...dem, "day-rieng", ...model], dem].map((ds) => cuoi("s03-nap-dem", ds)), [true, true, false]);
+});
+
 test("ZC36 dấu kết lượt của năm lịch thu: đủ chuỗi và dạng ngắn thì xong; lượt đứt giữa chừng thì không", () => {
   const cuoi = (ten, ds) => ket(gom(chuoi(ds), MUC_THAT.find((m) => m.schedule === ten))).at(-1);
   // S02 hằng ngày: bản dựng thường đã có nên bước dựng không chạy. Chỉ có bước chọn vùng là lượt dở: bị giết lúc thu cũng để lại đúng dãy ấy.

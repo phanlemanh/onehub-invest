@@ -422,10 +422,17 @@ fi
 # (đầu ra có «lock timeout» / 55P03; ba bước đều một giao dịch nên lùi trọn) → dòng «BỎ LƯỢT», không tính vào mã thoát,
 # lượt sau làm; bỏ 8 lượt nhanh liền (sổ pipeline/logs/zalo-import-bo-luot.state, ≈2 giờ) → JOB FAIL, thoát 75. Lỗi khác
 # vẫn JOB FAIL như job_run. Lượt nhanh không bỏ bước nào, hay lượt 00:00, đặt lại sổ về 0.
+# PL22 duong-theo-tung-tin: công tắc `s03:lan-nhanh` (pipeline/lan-nhanh-s03.mjs), đọc một lần cho cả lượt. `tat`, tệp vắng hay đọc hỏng: mọi dòng
+# dưới chạy như trước vòng ấy. `nap`, `day`: bước dựng tin chỉ ghi phần đổi (lượt 00:00 thêm đối soát trọn), lượt nhanh để ba bước ảnh, giá mồi,
+# hạng giá cho scripts/s03-nhip-15.sh, chờ khoá DB lâu hơn vì bước giá mồi giữ dòng tin khoảng 25 giây. `day`: đẩy riêng tin S03 vừa đổi lên cloud.
+CHE_DO=tat
+LAN_NHANH="$ROOT/pipeline/lan-nhanh-s03.mjs"
+[ -f "$LAN_NHANH" ] && CHE_DO=$(node "$LAN_NHANH" che-do)
+case "$CHE_DO" in nap|day) ;; *) CHE_DO=tat ;; esac
 NHANH="${S03_LUOT_NHANH:-0}"
 SO_BO="$ROOT/pipeline/logs/zalo-import-bo-luot.state"
 BO_LUOT=0
-[ "$NHANH" = "1" ] && export PGOPTIONS="${PGOPTIONS:+$PGOPTIONS }-c lock_timeout=${S03_NHANH_LOCK_TIMEOUT:-10s}"
+[ "$NHANH" = "1" ] && export PGOPTIONS="${PGOPTIONS:+$PGOPTIONS }-c lock_timeout=${S03_NHANH_LOCK_TIMEOUT:-$([ "$CHE_DO" = tat ] && echo 10s || echo 45s)}"
 buoc_nhanh() {
   local job="$1" nhan="$2" ra rc t0 giay
   shift 2
@@ -436,7 +443,7 @@ buoc_nhanh() {
   giay=$(( $(date +%s) - t0 ))
   if [ "$giay" -lt 0 ]; then giay=0; fi
   job_step_ghi "$job" "$nhan" "$rc" "$giay"
-  if [ "$rc" -ne 0 ] && grep -qE 'lock timeout|55P03' "$ra"; then
+  if [ "$rc" -ne 0 ] && { grep -qE 'lock timeout|55P03' "$ra" || { [ "$CHE_DO" != tat ] && grep -qE '40P01|deadlock detected' "$ra"; }; }; then
     echo "BỎ LƯỢT [$job] bước $nhan: đụng khoá — lượt sau làm" >&2
     BO_LUOT=1
   elif [ "$rc" -ne 0 ]; then
@@ -446,15 +453,23 @@ buoc_nhanh() {
   rm -f "$ra"
   return 0
 }
-buoc() { if [ "$NHANH" = "1" ]; then buoc_nhanh "$@"; else job_run "$@"; fi; }
+BO_BUOC=""
+if [ "$NHANH" = 1 ] && [ "$CHE_DO" != tat ]; then BO_BUOC=" transform-media refresh-bait-gap xep-hang-gia "; fi
+buoc() {
+  case "$BO_BUOC" in *" $2 "*) return 0 ;; esac
+  if [ "$NHANH" = "1" ]; then buoc_nhanh "$@"; else job_run "$@"; fi
+}
 # DA45 phuong-tu-du-an-chay-that: phường kế thừa từ dự án cho bài S03 (luật DA9). Ba dòng liền nhau, không chen gì giữa: transform-zalo
 # (bước ghi dự án lên bài) → phuong-tu-du-an → transform-media (NH-AC-10 chỉ nhận đúng bước này chen giữa); trước xep-hang-gia (bước đọc
 # phường). --noi-tiep: chỉ ghi khi lượt đầu đã áp tay theo hồ sơ; chưa áp hay đã lùi thì bỏ qua.
-buoc zalo-import-daily transform-zalo node "$ROOT/pipeline/transform-zalo.mjs"
+DUNG_TIN=("$ROOT/pipeline/transform-zalo.mjs")
+if [ "$CHE_DO" != tat ]; then DUNG_TIN=("$LAN_NHANH" "$([ "$NHANH" = 1 ] && echo luot || echo doi-soat)"); fi
+buoc zalo-import-daily transform-zalo node "${DUNG_TIN[@]}"
 buoc zalo-import-daily phuong-tu-du-an node "$ROOT/pipeline/scripts/phuong-tu-du-an.mjs" --ghi --noi-tiep
 buoc zalo-import-daily transform-media node "$ROOT/pipeline/transform-media.mjs" S03 S05
 buoc zalo-import-daily refresh-bait-gap node "$ROOT/pipeline/refresh-bait-gap.mjs"
 buoc zalo-import-daily xep-hang-gia node "$ROOT/pipeline/xep-hang-gia.mjs"   # CG9: hạng giá sau định vị
+if [ "$CHE_DO" = day ]; then buoc zalo-import-daily day-rieng node "$LAN_NHANH" day; fi
 mkdir -p "$(dirname "$SO_BO")"
 # Lượt nhanh 15′ dừng ở đây: đọc gộp và enrich chỉ chạy ở lượt 00:00 (hàng s03-nap-nhanh). Khoá nạp nhả qua trap EXIT.
 if [ "$NHANH" = "1" ]; then
