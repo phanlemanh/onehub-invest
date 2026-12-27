@@ -58,7 +58,7 @@ const DUOI = /\.(tsx?|mts|jsx?)$/
 /** Tệp chạm bảng căn danh bạ và mọi tệp nhập nó lúc chạy, trực tiếp hay qua tệp khác; `import type` bị xoá khi dựng nên không tính. */
 function chuoiDoc(tep: Map<string, string>): string[] {
   const nhap = new Map([...tep].map(([p, chu]) => {
-    const ma = chu.replace(/\b(?:import|export)\s+type\b[^"']*?from\s*["'][^"']+["']/g, "")
+    const ma = chu.replace(/\b(?:import|export)\s+type\s+(?:\{[^}]*\}|\*(?:\s+as\s+\w+)?|\w+)\s*from\s*["'][^"']+["']/g, "")
     return [p, [...ma.matchAll(/(?:\bfrom|\bimport|\bimport\(|\brequire\()\s*["']([^"']+)["']/g)].map(([, m]) =>
       (m.startsWith("@/") ? m.slice(2) : m.startsWith(".") ? posix.join(posix.dirname(p), m) : "").replace(DUOI, ""))]
   }))
@@ -76,7 +76,7 @@ test("DA84-AC-10 phòng ngủ của căn danh bạ chỉ được đọc ở ph�
   const doc = chuoiDoc(tep)
   for (const p of ["lib/ops/thuoc-tinh-can.ts", "components/ops/registry/du-an-content.tsx"]) assert.ok(doc.includes(p), `phép tìm không thấy ${p}`)
   assert.deepEqual(ngoaiOps(doc), [], "chỗ đọc ngoài phần Ops")
-  // Chiều đỏ: trang Invest gọi hàm đọc của Ops, thẳng hoặc qua một tệp lib ở giữa.
-  const cay = new Map([...tep, ["lib/giua.ts", 'export { docThuocTinhCan } from "./ops/thuoc-tinh-can"'], ["app/vn/thu/page.tsx", 'import { docThuocTinhCan } from "@/lib/giua"'], ["app/vn/kieu/page.tsx", 'import type { ThuocTinhCan } from "@/lib/ops/thuoc-tinh-can"']])
-  assert.deepEqual(ngoaiOps(chuoiDoc(cay)).sort(), ["app/vn/thu/page.tsx", "lib/giua.ts"])
+  // Chiều đỏ: trang Invest gọi hàm đọc của Ops, thẳng, qua một tệp lib ở giữa, hay sau một khai báo kiểu.
+  const cay = new Map([...tep, ["lib/giua.ts", 'export { docThuocTinhCan } from "./ops/thuoc-tinh-can"'], ["app/vn/thu/page.tsx", 'import { docThuocTinhCan } from "@/lib/giua"'], ["app/vn/sau-kieu/page.tsx", 'export type P = { id: string }\nimport { docThuocTinhCan } from "@/lib/ops/thuoc-tinh-can"'], ["app/vn/kieu/page.tsx", 'import type { ThuocTinhCan } from "@/lib/ops/thuoc-tinh-can"']])
+  assert.deepEqual(ngoaiOps(chuoiDoc(cay)).sort(), ["app/vn/sau-kieu/page.tsx", "app/vn/thu/page.tsx", "lib/giua.ts"])
 })

@@ -44,8 +44,8 @@ async function can(toaKey, tang, ma, duAnNguon) {
 }
 let dong = 0;
 const nap = (d) => c.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom,
-    direction, balcony_direction, sale_price, area_using, area_building) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)`,
-  [SNAP, d.du_an, d.toa, d.ma, dong++, d.cao, d.loai, d.pn, d.wc, d.cua ?? "", d.bc ?? "", d.gia, d.tt, d.xd]);
+    direction, balcony_direction, sale_price, area_using, area_building, house_style) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+  [SNAP, d.du_an, d.toa, d.ma, dong++, d.cao, d.loai, d.pn, d.wc, d.cua ?? "", d.bc ?? "", d.gia, d.tt, d.xd, d.cao === "HIGH_RISE" && d.pn ? `${d.pn}_BEDROOMS` : null]);
 
 await c.query(`INSERT INTO source_registry (code, real_name, label_vi, status, since) VALUES ('S99', 'NguonGiaLap', 'Nguồn thử', 'active', current_date) ON CONFLICT DO NOTHING`);
 await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', '2026-11-18T01:00:00Z', '{}')`, [SNAP]);

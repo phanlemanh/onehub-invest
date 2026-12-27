@@ -14,6 +14,19 @@ export const cauLui = (ap) => mucAp(ap, "Cách lùi").match(/INSERT INTO field_a
 /** Cờ số dự kiến của lệnh áp: may-thu.mjs chạy đúng số đã khai, không phải số vừa đo. */
 export const coAp = (ap) => ap.match(/thuoc-tinh-can-s16\.mjs --ghi --db-that ((?:--du-kien-\w+ \d+ ?)+)/)?.[1].trim().split(" ") ?? null;
 const so = (s) => Number(String(s).replace(/[.*\s]/g, ""));
+/** Bảng của lượt chạy thử trong ap.md: [dự án, ô để trống, nguồn có khai số, lệnh rút, SQL đếm]. may-thu.mjs so từng ô với đầu ra của lệnh. */
+export const bangThu = (ap) => [...mucAp(ap, "Số chạy thử").matchAll(/^\| ([^|]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \|$/gm)].map((m) => [m[1].trim(), ...m.slice(2).map(so)]);
+/** So bảng ấy với giu_cho lệnh vừa in: mỗi dòng cho lệch 1% hay 5 ô, đúng ngưỡng dừng mà ap.md dặn người áp. */
+export function lechBangThu(ap, giuCho) {
+  const khoa = (t) => t.toLowerCase().replaceAll(" ", "-").replace(/-1$/, ""), ra = new Map([...giuCho.du_an.map((x) => [x.ten, x]), ["tổng", giuCho.tong]]);
+  const bang = new Map(bangThu(ap).map((d) => [khoa(d[0].replaceAll("*", "")), d])), loi = [];
+  for (const k of new Set([...ra.keys(), ...bang.keys()])) {
+    const x = ra.get(k), d = bang.get(k);
+    if (!x || !d) { loi.push(`${k}: ${x ? "ap.md" : "lệnh"} không có dòng này`); continue; }
+    for (const [i, cot] of [[1, "o"], [2, "khai"], [3, "rut"]]) if (Math.abs(d[i] - x[cot]) > Math.max(5, x[cot] / 100)) loi.push(`${k}, cột ${cot}: ap.md ${d[i]}, lệnh ${x[cot]}`);
+  }
+  return loi;
+}
 export function loiAp(ap) {
   const loi = [], muc = (t) => mucAp(ap, t);
   for (const t of ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách lùi", "Lệnh kiểm sau"]) if (muc(t).length < 40 || /___|TODO|chưa điền|điền sau/i.test(muc(t))) loi.push(`mục «${t}» trống hay chưa điền`);
@@ -23,9 +36,12 @@ export function loiAp(ap) {
   const tong = dong.find((d) => d[0].includes("Tổng"))?.[3], cong = dong.filter((d) => !d[0].includes("Tổng")).reduce((n, d) => n + d[3], 0);
   if (!tong || tong !== khai || cong !== tong) loi.push(`bảng số chạy thử cộng ra ${cong}, ghi tổng ${tong}, lệnh khai ${khai}`);
   // Số của chính lượt chạy thử, đứng cạnh số SQL: bảng năm cột, từng dự án rút bằng bảng trên, tổng bằng số khai.
-  const thu = [...muc("Số chạy thử").matchAll(/^\| ([^|]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \| ([\d.*]+) \|$/gm)].map((m) => [m[1].trim(), ...m.slice(2).map(so)]);
+  const thu = bangThu(ap);
   const lechThu = dong.filter((d) => { const t = thu.find((x) => x[0] === d[0]); return !t || t[3] !== d[3] || t[4] !== d[3]; }).map((d) => d[0]);
   if (!dong.length || thu.length !== dong.length || lechThu.length) loi.push(`số của lượt chạy thử thiếu hay lệch bảng SQL: ${lechThu.join(", ") || "số dòng"}`);
+  // Hai cột chỉ lệnh in ra: từng cột cộng đúng tổng, và ô để trống ≥ nguồn có khai ≥ rút. So với chính đầu ra của lệnh là việc của may-thu.mjs (E8).
+  for (const i of [1, 2, 3, 4]) { const tg = thu.find((d) => d[0].includes("Tổng"))?.[i], cg = thu.filter((d) => !d[0].includes("Tổng")).reduce((n, d) => n + d[i], 0); if (tg !== cg) loi.push(`bảng của lượt chạy thử, cột số ${i}: cộng ra ${cg}, ghi tổng ${tg}`); }
+  for (const d of thu) if (d[1] < d[2] || d[2] < d[3]) loi.push(`bảng của lượt chạy thử, dòng ${d[0]}: ô để trống ${d[1]}, nguồn có khai ${d[2]}, rút ${d[3]} sai thứ tự`);
   if (!new RegExp(`ô mới 0, ô đổi 0, ô mất ${khai.toLocaleString("de-DE")}, \`dong_moi 0\``).test(muc("Số chạy thử"))) loi.push("mục số chạy thử thiếu ô mới, ô đổi, ô mất của lượt chạy thử");
   if (!/pg_dump/.test(muc("Sao lưu trước"))) loi.push("sao lưu thiếu pg_dump");
   if (!(cauLui(ap) ?? "").includes("retract_reason = 'so-giu-cho:<run_id>'")) loi.push("câu lùi không lọc theo run_id của lượt");
@@ -66,6 +82,8 @@ if (process.argv[1]?.endsWith("tai-lieu.mjs")) {
     if (hong.some((x) => x.includes("«Cách lùi»"))) console.log(`chiều đỏ: ${hong[0]}`); else loi.push("chiều đỏ: xoá mục cách lùi mà phép kiểm không nêu tên mục");
     const cu = loiAp(ap.replace(/^Lệnh ở mục 1, chạy không cờ[\s\S]*?(?=^## 3\.)/m, ""));
     if (cu.some((x) => x.startsWith("số của lượt chạy thử"))) console.log(`chiều đỏ: ${cu[0]}`); else loi.push("chiều đỏ: bỏ số của lượt chạy thử mà phép kiểm không đỏ");
+    const doiCot = loiAp(ap.replace("| Ocean Park 2 | 10.530 | 10.396 |", "| Ocean Park 2 | 7 | 3 |"));
+    if (doiCot.some((x) => x.includes("cột số 1")) && doiCot.some((x) => x.includes("sai thứ tự"))) console.log(`chiều đỏ: ${doiCot[0]}`); else loi.push("chiều đỏ: đổi hai cột chỉ lệnh in ra mà phép kiểm không đỏ");
     const lot = TEN.filter((x) => !loiLo("bản cấy", `${ap}\n${x.realName}`).some((l) => l.includes("tên nguồn thật"))).length;
     if (TEN.length && !lot && loiLo("bản cấy", `${ap}\nzz-nguon__hn__2026-12-25T03-00`).length) console.log(`chiều đỏ: cấy tên lần thu và lần lượt ${TEN.length} tên nguồn thì phép soát đều nêu`); else loi.push(`chiều đỏ: phép soát tên để lọt ${lot} trên ${TEN.length} tên`);
   } else {
