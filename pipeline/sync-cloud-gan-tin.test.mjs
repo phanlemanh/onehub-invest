@@ -35,6 +35,9 @@ after(async () => { await c?.end(); });
 async function dungPhu(schema, bang) {
   await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE; CREATE SCHEMA ${schema}`);
   for (const [t, where] of Object.entries(bang)) await c.query(`CREATE TABLE ${schema}.${t} AS SELECT * FROM public.${t} ${where}`);
+  // Sổ băm RỖNG đi cùng bảng chép vài dòng: để sổ thật ở public thì lớp chặn xoá (HT85 AC-11) hiểu là máy thu mất cả bảng và dừng lượt,
+  // đúng thiết kế. Tình huống ấy có ca riêng: HT85-AC-11/so-day-bang-phu ở dưới.
+  for (const t of ["cloud_sync_ledger", "cloud_sync_ledger_meta"]) await c.query(`CREATE TABLE ${schema}.${t} (LIKE public.${t} INCLUDING ALL)`);
 }
 async function moPhu(schema) {
   const l = new pg.Client({ connectionString: DB, types: localTypes, options: `-c search_path=${schema},public` });
@@ -168,6 +171,24 @@ test("VT1-AC-4/cloud-thieu-bang", coDb, async () => {
       assert.ok(dong[0].includes(CATCHUP), `dòng cảnh báo ${t} phải nêu tệp DDL`);
     }
     assert.ok(r.staged.length > 0, "các bảng khác vẫn có câu nạp");
+  } finally {
+    await l.end();
+  }
+});
+
+// HT85 AC-11: cùng cách dựng, nhưng sổ băm đầy mà bảng tin co quá nửa → dừng ở lớp chặn xoá, không gửi dòng nào. Sổ rỗng thì đi tiếp.
+test("HT85-AC-11/so-day-bang-phu: sổ băm 10 tin, bảng phủ còn 1 tin → dừng pha shrink, 0 câu nạp; cùng bảng ấy mà sổ rỗng → tới câu nạp", coDb, async () => {
+  const { song } = await phuTinNghi("vt1s5");
+  const l = await moPhu("vt1s5");
+  try {
+    const rong = await chayLuot(l, { fill: ["sale_offers"] });
+    assert.ok(quaScan(rong), `đối chứng sổ rỗng: lượt phải tới câu nạp (pha ${rong.loi?.phase}: ${rong.loi?.message?.slice(0, 120)})`);
+    assert.deepEqual(rong.staged.map((x) => x.offer_id), [song], "tiền đề: bảng phủ còn đúng một tin");
+    await c.query("INSERT INTO vt1s5.cloud_sync_ledger (tbl, pk, h, run_id) SELECT 'sale_offers', 'cu-' || i, decode('00', 'hex'), 'thu' FROM generate_series(1, 10) i");
+    const day = await chayLuot(l, { fill: ["sale_offers"] });
+    assert.equal(day.loi?.phase, "shrink", `sổ đầy mà bảng co: phải dừng ở pha shrink (pha ${day.loi?.phase}: ${day.loi?.message?.slice(0, 120)})`);
+    assert.match(day.loi.message, /sale_offers \(10 khoá trên 10\)/);
+    assert.equal(day.soCauNap, 0, "lớp chặn xoá dừng mà vẫn có câu nạp");
   } finally {
     await l.end();
   }
