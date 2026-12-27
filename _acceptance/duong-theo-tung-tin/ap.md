@@ -63,7 +63,17 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 
 ## Số chạy thử
 
-Chưa đủ: chờ số của bản mã cuối (Việc 6 của kế hoạch), đo lại trên M5 với bước đẩy tính vào. Số nháp ngày 26/12 ở `discovery/do-nhap-2612.txt`.
+Đo trên M5 ngày 27/12/2026, bản mã `5d4db48b2`, bản chép DB máy thu 579.638 bài S03, ba lượt mỗi lượt 200 bài, tải máy 7 tới 10 trên 18 nhân. Đẩy vào một DB đóng vai cloud.
+
+| Phép đo | Trung vị | Trần |
+|---|---|---|
+| Từ lúc nạp tới lúc tin sẵn sàng | 106,2 giây | 120 giây |
+| Cả lượt gồm đẩy và soát sau ghi | 116,6 giây | 180 giây |
+| Mã trước vòng, cùng máy | 264,2 giây | |
+
+- Tin, phát biểu, lịch sử giá, tin trên cổng sau ba lượt: 0 khác so với ghi trọn.
+- Lần đo trước trong ngày, khi máy có bốn làn chạy, ra 125,3 giây, quá trần; mã cũ khi ấy 332,0 giây. Hai lần đo và điều kiện máy ở `discovery/do-nhap-2712.txt`.
+- Nhánh lấy thêm mã từ main thì đo lại và thay các số này trước khi trình.
 
 ## Sao lưu trước
 
