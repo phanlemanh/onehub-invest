@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // do-view.mjs — HT108: lượt đo trước khi chốt ngưỡng (AC-3, AC-4). Chỉ chạy trên DB riêng của lượt (db/db-thu.sh --chay, M5), chỉ đọc.
 // Thứ tự: từng phần và câu mới đo trước, một mình; câu cũ chạy một lần ở cuối, cùng lúc với ba câu chiếu còn lại..
-// Quá trần thì in «quá trần» và «chưa so được», không coi là khớp. Khoá băm là khoá thử sinh mỗi lượt, không in.
+// Quá trần thì in «quá trần» và «chưa so được», không coi là khớp. Câu lỗi thì in lỗi, chạy tiếp các câu sau, cuối lượt thoát 1.
+// HAN (giây epoch) là hạn của khe: câu cũ chạy cuối, được trọn phần còn lại. Khoá băm là khoá thử sinh mỗi lượt, không in.
 import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -12,7 +13,8 @@ const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
 const URL_DB = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_ht108\w*$/.test(URL_DB.split("?")[0])) { console.error("do-view: chỉ chạy trên DB của riêng lượt oneinvest_suite_ht108*"); process.exit(2); }
-const TRAN_CU = Number(process.env.TRAN_CU ?? 1200), T0 = Date.now();
+const HAN = Number(process.env.HAN ?? 0), T0 = Date.now();
+let loi = 0;
 
 const DEM = `SELECT ob.building_key, count(DISTINCT ob.offer_id)::int AS active_listing_count
     FROM offer_building ob JOIN sale_offers o ON o.offer_id = ob.offer_id
@@ -44,14 +46,16 @@ async function chay(k, ten, sql, tran, p) {
     in1(`${ten}: ${giay()}, ${rows.length === 1 && rows[0].n !== undefined ? rows[0].n : rows.length} dòng`);
     return rows;
   } catch (e) {
-    if (e.code !== "57014") throw e;
-    in1(`${ten}: quá trần ${tran} giây`);
+    if (e.code === "57014") in1(`${ten}: quá trần ${tran} giây`);
+    else { loi++; in1(`${ten}: LỖI ${e.code ?? ""} ${e.message}`); }
     return null;
   }
 }
 /** Kế hoạch ước: các nút nối và tổng chi phí. */
 async function uoc(k, ten, sql) {
-  const [{ "QUERY PLAN": [g] }] = (await k.query(`EXPLAIN (FORMAT JSON) ${sql}`)).rows, noi = [];
+  const r = await chay(k, `lập kế hoạch ${ten}`, `EXPLAIN (FORMAT JSON) ${sql}`, 60), noi = [];
+  if (!r) return;
+  const [g] = r[0]["QUERY PLAN"];
   const di = (n) => { if (/Join|Loop/.test(n["Node Type"])) noi.push(`${n["Node Type"]}(${n["Plan Rows"]})`); (n.Plans ?? []).forEach(di); };
   di(g.Plan);
   in1(`kế hoạch ước ${ten}: chi phí ${Math.round(g.Plan["Total Cost"])}; nút nối ngoài cùng trước: ${noi.slice(0, 8).join(" ")}`);
@@ -83,7 +87,8 @@ const ca = await chay(c, "bảng phủ ca", `WITH ob AS MATERIALIZED (SELECT * F
     FROM g`, 120);
 if (ca) in1(`số của bảng phủ ca: ${JSON.stringify(ca[0])}`);
 
-in1("từ đây bốn câu chạy cùng lúc");
+const TRAN_CU = HAN ? Math.max(60, Math.floor(HAN - Date.now() / 1000)) : 1200;
+in1(`từ đây bốn câu chạy cùng lúc, câu cũ có ${TRAN_CU} giây`);
 const [cu] = await Promise.all([["câu cũ, một lần", CU, TRAN_CU], ["tên toà", doc("v_chieu_building_names"), 600], ["căn", doc("v_chieu_units"), 600], ["mã băm", doc("v_chieu_code_hashes"), 600]]
   .map(async ([ten, sql, tran]) => { const k = await mo(); try { return await chay(k, ten, sql, tran); } finally { await k.end(); } }));
 const map = (rows) => new Map(rows.map((x) => [x.building_key, x.active_listing_count]));
@@ -93,3 +98,4 @@ for (const ten of ["câu mới", "câu dự phòng"]) {
   in1(`${ten} so với câu cũ: ${[...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k)).length} toà lệch trên ${a.size} toà, ${cu.reduce((s, x) => s + x.active_listing_count, 0)} tin`);
 }
 await c.end();
+if (loi) { in1(`${loi} câu lỗi`); process.exitCode = 1; }
