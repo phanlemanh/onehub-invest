@@ -60,6 +60,11 @@ const AC1 = {
   "khác số phòng ngủ": (m) => tach(m, cungHang("a"), cungHang("b", { pn: 3 }), "phòng ngủ"),
   "không phải mã hàng: ngày tháng": (m) => tach(m, doc(m, "a", "nhận nhà T122026 full đồ"), doc(m, "b", "bàn giao T122026"), "T122026"),
   "không phải mã hàng: tháng một chữ số": (m) => tach(m, doc(m, "a", "nhận nhà T62027"), doc(m, "b", "bàn giao T62027"), "T62027"),
+  "không phải mã hàng: quý và năm": (m) => tach(m, doc(m, "a", "miễn lãi tới Q42026"), doc(m, "b", "nhận nhà Q42026, N12026"), "Q42026"),
+  ...Object.fromEntries(["Q4.2026", "Q4-2026", "QUY4.2026", "LS2026", "HTLS2027", "N2026", "HTLS62027"].map((ma) => [`không phải mã căn: ${ma}`,
+    (m) => tach(m, tin("a", { maCan: S(ma) }), tin("b", { maCan: S(ma) }), ma)])),
+  "nhận: mã căn bốn phần": (m) => chung(m, tin("a", { maCan: S("S1.03", "S1.03.08.12") }), tin("b", { maCan: S("S1.03", "S1.03.08.12") }), "S1.03.08.12"),
+  "nhận: một mã căn hai cách viết": (m) => chung(m, tin("a", { maCan: S("S9.08", "S9.08.12") }), tin("b", { maCan: S("S9-0812") }), "S9.08.12 với S9-0812"),
   "không phải mã hàng: mã căn viết liền": (m) => tach(m, doc(m, "a", "Toà S9 căn S90812 tầng đẹp"), doc(m, "b", "bán S90812, toà S9"), "S90812"),
   "không phải mã hàng: mã căn có dấu chấm": (m) => assert.deepEqual(m.maHang("căn S9.0812 và S10-1203"), []),
   "không phải mã hàng: số điện thoại": (m) => tach(m, doc(m, "a", "LH 0912345678, ĐT091234"), doc(m, "b", "gọi 0912345678 ĐT091234"), "SĐT"),
@@ -96,6 +101,24 @@ const AC2 = {
     }
   }])),
 };
+// Hai mã cùng mức thì so ở mức ấy: chung tên toà không gỡ được chỗ trái ở số căn.
+const TRAI_MA = {
+  "chung toà, khác căn": [["S9", "S9.0812"], ["S9", "S9.0815"]],
+  "chung toà có đuôi số, khác căn": [["S1.03", "S1.03.08.12"], ["S1.03", "S1.03.15.12"]],
+  "chung toà, khác trục": [["S9", "S9.XX12"], ["S9", "S9.XX15"]],
+  "chung toà, một bên đủ căn, một bên chỉ có trục khác": [["S9", "S9.0812"], ["S9", "S9XX15"]],
+  "chung mốc năm, khác căn": [["LS2026", "S9.0812"], ["LS2026", "S9.0815"]],
+};
+const HOP_MA = {
+  "một bên chỉ có toà": [["S9", "S9.0812"], ["S9"]],
+  "một bên chỉ có trục": [["S9", "S9.0812"], ["S9", "S9.XX12"]],
+  "một bên chỉ có mốc năm": [["S9.0812"], ["Q4.2026"]],
+  "bài nhiều căn có căn chung": [["S9.0812", "S9.1015"], ["S9", "S9.1015"]],
+};
+Object.assign(AC2, Object.fromEntries([
+  ...Object.entries(TRAI_MA).map(([ten, [a, b]]) => [`mã trái: ${ten}`, (m) => { tach(m, cungHang("a", { maCan: S(...a) }), cungHang("b", { maCan: S(...b) }), ten); }]),
+  ...Object.entries(HOP_MA).map(([ten, [a, b]]) => [`mã hợp: ${ten}`, (m) => chung(m, cungHang("a", { maCan: S(...a) }), cungHang("b", { maCan: S(...b) }), ten)]),
+]));
 const HUONG = {
   "hướng: ghi đủ và viết tắt": (m) => {
     assert.deepEqual(m.huongTrongChu("Hướng ban công: Đông Nam, cửa mát"), ["DN"]);
@@ -104,6 +127,22 @@ const HUONG = {
     assert.deepEqual(m.huongTrongChu("khu Đông Nam thành phố, giá tốt"), []);
   },
 };
+
+/** Chữ ngẫu nhiên có hạt giống, ít từ để hai bài hay trùng nhau từng đoạn. */
+const chuNgau = (hat, n) => { let x = hat; return Array.from({ length: n }, () => { x = (x * 48271) % 2147483647; return `v${x % 5}`; }).join(" "); };
+test("GT19-AC-1 độ giống chữ bằng đúng doGiong của bộ gom tin", async () => {
+  const { doGiong } = await import("../lib/gom-tin-hai-tang.mjs");
+  const bai = ["", "  ", "một", "một hai", "một hai ba", "một  hai ba ", ...Array.from({ length: 30 }, (_, i) => chuNgau(i + 7, 3 + (i % 11) * 4))];
+  for (const x of bai) for (const y of bai) assert.equal(that.giongChu(tin("a", { chu: [x] }), tin("b", { chu: [y] })), doGiong(x, y), `«${x}» × «${y}»`);
+  const nhieu = [bai.slice(6, 12), bai.slice(12, 18)], cap = nhieu[0].slice(0, 4).flatMap((x) => nhieu[1].slice(0, 4).map((y) => doGiong(x, y)));
+  assert.equal(that.giongChu(tin("a", { chu: nhieu[0] }), tin("b", { chu: nhieu[1] })), Math.max(...cap));
+});
+test("GT19-AC-5 chữ của mỗi tin chỉ đọc một lần, dù so với bao nhiêu tin", () => {
+  let doc = 0;
+  const ds = Array.from({ length: 60 }, (_, i) => { const t = tin(`t${String(i).padStart(2, "0")}`), chu = [`${tu(20)} ${chuNgau(i + 3, 30)}`]; return Object.defineProperty(t, "chu", { get() { doc++; return chu; } }); });
+  that.gomCungCan(ds);
+  assert.ok(doc <= ds.length, `đọc chữ ${doc} lần cho ${ds.length} tin`);
+});
 
 for (const [ten, f] of Object.entries(AC1)) test(`GT19-AC-1 ${ten}`, () => f(that));
 for (const [ten, f] of Object.entries({ ...AC2, ...HUONG })) test(`GT19-AC-2 ${ten}`, () => f(that));
@@ -132,7 +171,8 @@ const PHA_1 = [
   ["siết diện tích", "dienTich: 0.03", "dienTich: 0.029", "biên diện tích: lệch đúng 3%"],
   ["nới chữ", "chu: 0.8", "chu: 0.78", "biên chữ: giống 0,79"],
   ["siết chữ", "chu: 0.8", "chu: 0.81", "biên chữ: giống đúng 0,8"],
-  ["bỏ bộ lọc tháng năm", "if (THANG_NAM.test(ma)) continue;", "", "không phải mã hàng: ngày tháng"],
+  ["bỏ bộ lọc tháng năm ở mã hàng", "if (MOC_THOI_GIAN.test(ma)) continue;", "", "không phải mã hàng: ngày tháng"],
+  ["bỏ bộ lọc tháng năm ở mã căn", ".filter((ma) => !MOC_THOI_GIAN.test(ma))", "", "không phải mã căn: LS2026"],
   ["bỏ bộ lọc mã căn viết liền", "if (laMaCanVietLien(ma, s)) continue;", "", "không phải mã hàng: mã căn viết liền"],
 ];
 for (const [ten, cu, moi, ca] of PHA_1) test(`GT19-AC-1 chiều đỏ: ${ten}`, async () => {
@@ -145,6 +185,10 @@ for (const [ten] of DAU_LOAI) test(`GT19-AC-2 chiều đỏ: bỏ dấu loại $
   const d = caDo(await banPha(`${dong}\n`, ""), AC2);
   assert.ok(d.includes(`trái ${ten}`), `bỏ ${ten}: ca «trái ${ten}» phải đỏ, đang đỏ: ${d.join(" · ") || "không ca nào"}`);
   assert.deepEqual(d.filter((x) => x.startsWith("trái ")), [`trái ${ten}`], "chỉ đúng dấu bị bỏ được đỏ");
+});
+test("GT19-AC-2 chiều đỏ: chung tên toà gỡ được chỗ trái ở số căn", async () => {
+  const d = caDo(await banPha("const muc = Math.min(mucCao(a), mucCao(b));", "const muc = 0;"), AC2);
+  assert.deepEqual(d, ["chung toà, khác căn", "chung toà có đuôi số, khác căn", "chung toà, khác trục", "chung toà, một bên đủ căn, một bên chỉ có trục khác"].map((t) => `mã trái: ${t}`));
 });
 test("GT19-AC-2 chiều đỏ: chỉ đòi hợp với một tin của nhóm", async () => {
   const d = caDo(await banPha("A.every((x) => B.every((y) => hopNhau(x, y)))", "A.some((x) => B.some((y) => hopNhau(x, y)))"), AC2);

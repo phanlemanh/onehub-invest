@@ -10,6 +10,7 @@
 |---|---|
 | Mạnh ký Cổng Bằng chứng GT19 | Mạnh |
 | PR đã gộp, checkout chính đã kéo `main`, `pipeline/` không sửa dở | phiên áp |
+| App ở máy thu đang chạy mã của `main` có GT19. Chưa phải thì bước mở `/ops/deals` ở mục 4 chưa kiểm được; các số đếm bằng lệnh vẫn đúng | phiên áp |
 | Khoá máy thu mang tên phiên áp, không lượt nạp hay lượt xếp hạng nào đang chạy | giám sát |
 
 Bước xếp hạng ở `main` chạy được cả khi chưa có cột (in «chưa áp 189 — bỏ nhóm cùng căn»), nên gộp trước rồi áp sau không làm hỏng lượt nào.
@@ -43,7 +44,8 @@ Migration chỉ thêm một cột trống, áp lại được. Bước xếp h�
 | Tin bán S03 trên màn | 718 | chưa đo | |
 | Dòng bán S03 trên màn | 543 | chưa đo | |
 | Dòng / tin | 75,6% | chưa đo | |
-| Số nhóm | 94 | chưa đo | |
+| Số nhóm có từ hai tin trên màn | chưa tách riêng | chưa đo | |
+| Số nhóm trong bảng hạng, kể cả tin không lên màn | 94 | chưa đo | |
 | Thời gian thêm của bước xếp hạng | khoảng 2 giây | chưa đo | |
 
 Số sau khi áp lệch quá 3 điểm phần trăm ở dòng / tin so với bản chép thì dừng và báo, không tự sửa cho khớp.
@@ -55,7 +57,8 @@ docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localh
 WITH t AS (SELECT h.offer_id, coalesce(h.same_home_group, h.offer_id) AS can FROM offer_price_rank h JOIN sale_offers o USING (offer_id)
   WHERE h.kind = 'sale' AND h.nhan IS NOT NULL AND o.source = 'S03' AND o.last_seen >= now() - interval '45 days' AND h.duoi_trung_vi_pct BETWEEN 5 AND 50)
 SELECT count(*) AS tin, count(DISTINCT can) AS dong, round(100.0 * count(DISTINCT can) / count(*), 1) AS phan_tram,
-  (SELECT count(DISTINCT same_home_group) FROM offer_price_rank) AS nhom FROM t;
+  (SELECT count(*) FROM (SELECT 1 FROM t GROUP BY can HAVING count(*) > 1) x) AS nhom_tren_man,
+  (SELECT count(DISTINCT same_home_group) FROM offer_price_rank) AS nhom_trong_bang FROM t;
 SQL
 ```
 

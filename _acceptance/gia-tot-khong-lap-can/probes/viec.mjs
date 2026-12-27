@@ -98,8 +98,8 @@ const VIEC = {
     const ds = (await docTruong(c, { moiTin: true })).filter((t) => !t.nhom && t.maCan.size === 1 && t.duAn);
     for (let i = 0; i < ds.length; i++) for (let j = i + 1; j < ds.length; j++) {
       const [x, y] = [ds[i], ds[j]].sort((p, q) => (p.id < q.id ? -1 : 1));
-      const [m, n] = [[...x.maCan][0], [...y.maCan][0]];
-      if (x.duAn !== y.duAn || m.startsWith(n) || n.startsWith(m)) continue;
+      const [m, n] = [[...x.maCan][0], [...y.maCan][0]].map((k) => k.replace(/[^A-Z0-9]/g, ""));
+      if (x.duAn !== y.duAn || m === n || ![m, n].every((k) => /^[A-Z]+\d{4,}$/.test(k) && !/20[23]\d$/.test(k))) continue;
       await c.query(`UPDATE offer_price_rank SET same_home_group = $1 WHERE offer_id = ANY($2)`, [x.id, [x.id, y.id]]);
       writeFileSync(tep, `${x.id} × ${y.id}: .*mã căn`);
       return;

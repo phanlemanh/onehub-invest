@@ -69,7 +69,7 @@ async function chinh() {
   const g = await rows(`SELECT h.same_home_group AS g, count(*)::int AS n, count(DISTINCT coalesce(o.seller_phone_hash, NULLIF(o.seller_ref, ''), o.offer_id))::int AS nguoi
     FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL GROUP BY 1`);
   const dem = (f) => JSON.stringify(Object.fromEntries([...Map.groupBy(g, f)].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k, v.length])));
-  console.log(`  nhóm ${g.length} · cỡ nhóm ${dem((x) => x.n)} · số người mỗi nhóm ${dem((x) => x.nguoi)}`);
+  console.log(`  nhóm trên màn ${s03.filter((r) => Number(r.so_tin) > 1).length} · nhóm trong bảng hạng ${g.length} · cỡ nhóm ${dem((x) => x.n)} · số người mỗi nhóm ${dem((x) => x.nguoi)}`);
   if (!g.length) sai("không có nhóm nào");
   const { docTinCungCan } = await nap("pipeline/lib/doc-tin-cung-can.mjs"), { traiNhau } = await nap("pipeline/lib/nhom-cung-can.mjs"), { doGiong } = await nap("pipeline/lib/gom-tin-hai-tang.mjs");
   const T = await docTinCungCan(c), theoMa = new Map();

@@ -4,7 +4,6 @@
 //
 // Hai tin là cùng căn khi hợp nhau (cùng chỗ, loại nhà, phòng ngủ, giá, diện tích; không trái dấu loại nào) và có một dấu nhận.
 // Thiếu trường ở một bên không phải là trái nhau. Tin chỉ vào nhóm khi hợp với MỌI tin đang ở trong nhóm, nên không bắc cầu.
-import { doGiong } from "./gom-tin-hai-tang.mjs";
 import { lopMa, MA_DAY_DU } from "./gom-tin-ma.mjs";
 
 /** Giá và diện tích: lệch tối đa so với số lớn hơn. Chữ: độ giống 3-gram từ tối thiểu. */
@@ -23,7 +22,9 @@ const SO_BAN_CHU = 4;
 
 // ---- Mã hàng: một chữ cái và 5–6 chữ số mà sàn môi giới gắn vào bài; người chép bài giữ nguyên ----
 const MA_HANG = /(?<![\p{L}\p{N}.\-])([A-Z])(\d{5,6})(?![\p{L}\p{N}]|[.,\-]\d)/gu;
-const THANG_NAM = /^T(0?[1-9]|1[0-2])20\d{2}$/; // T122026, T62027
+/** Mốc thời gian viết dính vào chữ trông như mã: T122026, Q42026, Q4.2026, LS2026 (lãi suất tới 2026), N2026. Nhiều bài cùng ghi một mốc nên không
+ *  bao giờ là dấu của căn. Căn thật ở tầng 20, số 20–39 của toà một chữ («A2026») cũng bị bỏ: mất một dấu còn hơn gộp nhầm. */
+const MOC_THOI_GIAN = /^(?:T(?:0?[1-9]|1[0-2])20\d{2}|[A-Z]{1,4}(?:0?[1-9]|1[0-2])?20[23]\d|Q(?:UY|UI)?[1-4][.\-]20[23]\d)$/;
 
 /** «S90812» trong bài có nhắc toà «S9» là toà + tầng + số căn viết liền, không phải mã hàng. */
 function laMaCanVietLien(ma, chuHoa) {
@@ -37,7 +38,7 @@ export function maHang(chu) {
   const ra = new Set();
   for (const m of s.matchAll(MA_HANG)) {
     const ma = m[1] + m[2];
-    if (THANG_NAM.test(ma)) continue;
+    if (MOC_THOI_GIAN.test(ma)) continue;
     if (laMaCanVietLien(ma, s)) continue;
     ra.add(ma);
   }
@@ -54,18 +55,51 @@ export function huongTrongChu(chu) {
   return [...ra].sort();
 }
 
+// ---- Mã căn: tách thành toà, tầng, trục để so đúng mức ----
+const TOA = "[A-Z]{1,3}\\d{1,3}(?:[A-Z]\\d)?";
+const DU_CAN = [new RegExp(`^(${TOA}(?:[._-]\\d{2})?)[._-](\\d{1,2})[._-]?(\\d{2}[A-Z]?)$`), /^([A-Z]{1,3}\d{1,2}(?:[A-Z]\d)?) ?(\d{2})[._-](\d{2}[A-Z]?)$/]; // S9.0812, S1.03.08.12 · S9 08.12, S923.05
+const CO_TRUC = new RegExp(`^(${TOA}(?:[._-]\\d{2})?)[._ -]?(?:[X*]{2}|[X*]\\.|\\d[X*])[._-]?(\\d{2})$`); // S9.XX12, S9 3X12
+
+/** Mức của mã: 2 đủ căn · 1 toà và trục · 0 chỉ toà. Mã đủ căn không tách được (A1205, LK1234) chỉ so nguyên chuỗi. */
+function tachMa(ma) {
+  const du = DU_CAN.map((re) => re.exec(ma)).find(Boolean);
+  if (du) return { khoa: `${du[1]}|${Number(du[2])}|${du[3]}`, muc: 2, toa: du[1], tang: Number(du[2]), truc: du[3] };
+  const tr = CO_TRUC.exec(ma);
+  if (tr) return { khoa: ma, muc: 1, toa: tr[1], tang: null, truc: tr[2] };
+  return { khoa: ma, muc: MA_DAY_DU.has(lopMa(ma)) ? 2 : 0, toa: ma, tang: null, truc: null };
+}
+/** Tập ba-từ-liền của một bản chữ, cùng cách với `doGiong` (gom-tin-hai-tang.mjs); chữ rỗng thì null. */
+function baTu(chu) {
+  const w = chu.split(" ").filter(Boolean);
+  if (!chu.trim()) return null;
+  return new Set(w.length < 3 ? [w.join(" ")] : w.slice(2).map((x, i) => `${w[i]} ${w[i + 1]} ${x}`));
+}
+/** Phần tính sẵn của mỗi tin: một tin so với hàng trăm tin khác nên tách mã và chữ đúng một lần. */
+const tinhSan = new WeakMap();
+function san(t) {
+  if (!tinhSan.has(t)) tinhSan.set(t, { ma: [...t.maCan].filter((ma) => !MOC_THOI_GIAN.test(ma)).map(tachMa), ban: t.chu.slice(0, SO_BAN_CHU).map(baTu).filter(Boolean) });
+  return tinhSan.get(t);
+}
+
 // ---- So hai tin ----
 const chung = (a, b) => [...a].some((x) => b.has(x));
 const roi = (a, b) => a.size > 0 && b.size > 0 && !chung(a, b);
 const khac = (a, b) => a != null && b != null && a !== b;
-/** «S9» và «S9.0812» không trái nhau: mã này là phần đầu của mã kia. */
-const noiTiep = (ngan, dai) => dai.startsWith(ngan) && /^[.\-X]/.test(dai.slice(ngan.length));
-const roiMa = (a, b) => a.size > 0 && b.size > 0 && ![...a].some((x) => [...b].some((y) => x === y || noiTiep(x, y) || noiTiep(y, x)));
+/** «S9» và «S9.08» không trái nhau: tên này là phần đầu của tên kia. */
+const noiTiep = (ngan, dai) => dai.startsWith(ngan) && /^[._\-X ]/.test(dai.slice(ngan.length));
+const hopMa = (x, y) => (x.toa === y.toa || noiTiep(x.toa, y.toa) || noiTiep(y.toa, x.toa)) && !khac(x.tang, y.tang) && !khac(x.truc, y.truc);
+const mucCao = (ds) => Math.max(...ds.map((x) => x.muc));
+/** So ở mức chi tiết nhất mà cả hai bên cùng có: chung tên toà không gỡ được chỗ trái ở số căn. */
+function roiMa(a, b) {
+  if (!a.length || !b.length) return false;
+  const muc = Math.min(mucCao(a), mucCao(b));
+  return !a.some((x) => x.muc >= muc && b.some((y) => y.muc >= muc && hopMa(x, y)));
+}
 /** Thiếu số ở một bên thì không so được, coi là lệch. Phần cộng rất nhỏ chặn sai số dấu phẩy động ở đúng biên. */
 const lech = (a, b, p) => a == null || b == null || Math.abs(a - b) > p * Math.max(Math.abs(a), Math.abs(b)) * (1 + 1e-12);
 
 const DAU_LOAI = [
-  ["ma-can", (a, b) => roiMa(a.maCan, b.maCan)],
+  ["ma-can", (a, b) => roiMa(san(a).ma, san(b).ma)],
   ["toa", (a, b) => khac(a.toa, b.toa)],
   ["truc", (a, b) => khac(a.truc, b.truc)],
   ["tang", (a, b) => roi(a.tang, b.tang)],
@@ -85,10 +119,17 @@ function hopNhau(a, b) {
   return ngan(a) !== null && ngan(a) === ngan(b) && !khac(a.pn, b.pn) && !lech(a.gia, b.gia, NGUONG.gia) && !lech(a.m2, b.m2, NGUONG.dienTich)
     && traiNhau(a, b).length === 0;
 }
-const chungMaCan = (a, b) => [...a.maCan].some((m) => b.maCan.has(m) && MA_DAY_DU.has(lopMa(m)));
-function giongChu(a, b) {
+const chungMaCan = (a, b) => san(a).ma.some((x) => x.muc === 2 && san(b).ma.some((y) => y.khoa === x.khoa));
+/** Độ giống Jaccard cao nhất giữa các bản chữ của hai tin, 0..1; bằng đúng `doGiong` trên từng cặp bản. @param {TinGom} a @param {TinGom} b */
+export function giongChu(a, b) {
   let max = 0;
-  for (const x of a.chu.slice(0, SO_BAN_CHU)) for (const y of b.chu.slice(0, SO_BAN_CHU)) max = Math.max(max, doGiong(x, y));
+  for (const x of san(a).ban) for (const y of san(b).ban) {
+    const [be, lon] = x.size < y.size ? [x, y] : [y, x];
+    if (be.size / lon.size <= max) continue; // không thể hơn mức đã có
+    let trung = 0;
+    for (const w of be) if (lon.has(w)) trung++;
+    max = Math.max(max, trung / (be.size + lon.size - trung));
+  }
   return max;
 }
 

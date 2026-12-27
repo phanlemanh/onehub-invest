@@ -1,28 +1,28 @@
 // doc-tay.mjs — E4 (AC-4): bảng hai người đọc tay mọi nhóm tin cùng căn.
 //   --kiem                          xét doc-tay.tsv; trước đó tự chạy các chiều đỏ ở đúng biên. Không cần DB.
-//   --xuat <thư mục ngoài kho>      (DB của lượt) ghi bài đọc cho hai người, mỗi người một thứ tự, và khung.json; quyền 600; không ghi mức giống, dấu nhận
+//   --xuat <thư mục ngoài kho>      (DB của lượt E3, sau kiem-nhom.mjs --ghi-luot; dem-that.sh gọi khi có GT19_BAI_DOC) ghi bài đọc cho hai người, mỗi người một thứ tự, và khung.json; quyền 600; không ghi mức giống, dấu nhận
 //   --gop <thư mục> <người 1> <người 2>   ghép hai tệp trả lời doc-1.tsv, doc-2.tsv (mã dòng, phân loại) thành doc-tay.tsv
 // Bảng trong kho chỉ có mã tin, phân loại, danh tính người đọc; không chữ bài.
-import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { dauLuat, dauTap, TEP_E3, TEP_LUOT } from "./dau.mjs";
 
 const BANG = fileURLToPath(new URL("../doc-tay.tsv", import.meta.url));
 const COT = ["ma_nhom", "ma_tin_goc", "ma_tin_so", "nhom_chi_dua_vao_chu", "nguoi_1", "phan_loai_1", "nguoi_2", "phan_loai_2"];
 const LOAI = new Set(["cùng căn", "khác căn", "chưa chắc"]), TRAN = 0.1;
 /** Cận trên Wilson 95% của tỉ lệ k/n. */
 export const wilson = (k, n) => { const z = 1.96, p = k / n; return (p + (z * z) / (2 * n) + z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / (1 + (z * z) / n); };
-const bam = (cap) => createHash("sha256").update([...new Set(cap)].sort().join("\n")).digest("hex").slice(0, 16);
-/** Dấu của lượt: mọi cặp nhóm, tin. */
-export const dauLuot = (d) => bam(d.flatMap((x) => [`${x.ma_nhom} ${x.ma_tin_goc}`, `${x.ma_nhom} ${x.ma_tin_so}`]));
+/** Dấu tập nhóm của bảng, cùng công thức với E3. */
+export const dauLuot = (d) => dauTap(d.flatMap((x) => [[x.ma_nhom, x.ma_tin_goc], [x.ma_nhom, x.ma_tin_so]]));
 
 /** @returns {{ loi: string[], dong: string[] }} */
 export function xet(d, luot) {
   const loi = [], dong = [];
   if (!d.length) return { loi: ["bảng rỗng"], dong };
   if (dauLuot(d) !== luot.dau) loi.push("bảng thiếu tin hoặc khác tập nhóm của lượt đo");
+  if (dauLuat() !== luot.luat) loi.push("luật gom đã đổi sau lượt đọc tay, phải đọc lại");
   for (const x of d) for (const k of ["phan_loai_1", "phan_loai_2"]) if (!LOAI.has(x[k])) loi.push(`${x.ma_tin_so}: ${k} «${x[k]}» không hợp lệ`);
   const ten = (k) => [...new Set(d.map((x) => x[k]))];
   const [a, b] = [ten("nguoi_1"), ten("nguoi_2")];
@@ -42,7 +42,7 @@ export function xet(d, luot) {
 /** Bảng bịa `n` nhóm hai tin, `k` nhóm sai theo người 2. */
 function bia(n, k) {
   const d = Array.from({ length: n }, (_, i) => ({ ma_nhom: `n${i}`, ma_tin_goc: `n${i}`, ma_tin_so: `m${i}`, nhom_chi_dua_vao_chu: "có", nguoi_1: "A", phan_loai_1: "cùng căn", nguoi_2: "B", phan_loai_2: i < k ? (i % 2 ? "khác căn" : "chưa chắc") : "cùng căn" }));
-  return [d, { dau: dauLuot(d) }];
+  return [d, { dau: dauLuot(d), luat: dauLuat() }];
 }
 function chieuDo() {
   const ca = [];
@@ -53,6 +53,8 @@ function chieuDo() {
   thu("bớt một tin", d0.slice(1), l0, /thiếu tin/);
   thu("một người đọc cả hai cột", d0.map((x) => ({ ...x, nguoi_2: "A" })), l0, /hai danh tính/);
   thu("một ô bỏ trống", d0.map((x, i) => (i ? x : { ...x, phan_loai_1: "" })), l0, /không hợp lệ/);
+  thu("bảng của lượt đo khác", d0, { ...l0, dau: l3.dau.replace(/^./, (x) => (x === "0" ? "1" : "0")) }, /khác tập nhóm/);
+  thu("luật gom đổi sau khi đọc", d0, { ...l0, luat: "0" }, /luật gom đã đổi/);
   return ca.every(Boolean);
 }
 const docBang = (s) => s.split("\n").filter((x) => x && !x.startsWith("#")).slice(1).map((x) => Object.fromEntries(x.split("\t").map((v, i) => [COT[i], v])));
@@ -60,8 +62,9 @@ const docBang = (s) => s.split("\n").filter((x) => x && !x.startsWith("#")).slic
 function kiem() {
   if (!chieuDo()) return 1;
   if (!existsSync(BANG)) { console.log("ĐỎ: chưa có doc-tay.tsv"); return 1; }
-  const s = readFileSync(BANG, "utf8"), dau = /^# lượt .*dấu ([0-9a-f]{16})$/m.exec(s)?.[1];
-  const { loi, dong } = xet(docBang(s), { dau });
+  if (!existsSync(TEP_E3)) { console.log("ĐỎ: chưa có luot-e3.json của lượt E3"); return 1; }
+  const s = readFileSync(BANG, "utf8");
+  const { loi, dong } = xet(docBang(s), JSON.parse(readFileSync(TEP_E3, "utf8")));
   console.log(`  ${s.split("\n")[0].slice(2)}`);
   for (const x of dong) console.log(`  ${x}`);
   for (const x of loi.slice(0, 5)) console.log(`ĐỎ: ${x}`);
@@ -70,7 +73,7 @@ function kiem() {
 }
 
 /** Xáo theo khoá cố định để hai người đọc hai thứ tự khác nhau mà lượt nào cũng dựng lại được. */
-const xao = (ds, khoa) => ds.map((x) => [bam([khoa + x.ma]), x]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => x[1]);
+const xao = (ds, khoa) => ds.map((x) => [dauTap([[khoa, x.ma]]), x]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => x[1]);
 async function xuat(ra) {
   if (!/\/oneinvest_suite_gt19_[a-z_]+_\d+$/.test(process.env.DATABASE_URL ?? "")) throw new Error("không phải DB của lượt");
   if (!ra || path.resolve(ra).startsWith(path.resolve(".") + path.sep)) throw new Error("thư mục bài đọc phải nằm ngoài kho");
@@ -98,7 +101,7 @@ async function xuat(ra) {
   const ghi = (ten, s) => { const p = path.join(ra, ten); writeFileSync(p, s, { mode: 0o600 }); chmodSync(p, 0o600); };
   const tin = (r) => `${(r.gia / 1e9).toFixed(3)} tỷ · ${r.m2} m² · ${r.pn ?? "?"} phòng ngủ\n${[...new Set(r.bai ?? [])].map((b) => `«${b.trim()}»`).join("\n--- bài khác của cùng tin ---\n")}`;
   for (const i of ["1", "2"]) ghi(`bai-${i}.txt`, xao(nhom, `nguoi-${i}`).map((n) => n.cap.map(({ ma, x, y }) => `===== ${ma} =====\n[Tin A] ${tin(x)}\n\n[Tin B] ${tin(y)}\n`).join("\n")).join("\n"));
-  ghi("khung.json", JSON.stringify({ xep: rows[0].xep.slice(0, 16), nhom: nhom.length, tin: rows.length, dong }));
+  ghi("khung.json", JSON.stringify({ xep: rows[0].xep.slice(0, 16), nhom: nhom.length, tin: rows.length, luot: JSON.parse(readFileSync(TEP_LUOT, "utf8")), dong }));
   console.log(`  xuất ${nhom.length} nhóm, ${rows.length} tin, ${dong.length} cặp cần đọc; ${nhom.filter((n) => dong.find((d) => d.ma === n.cap[0].ma).nhom_chi_dua_vao_chu === "có").length} nhóm chỉ dựa vào chữ`);
 }
 function gop(ra, n1, n2) {
@@ -106,7 +109,8 @@ function gop(ra, n1, n2) {
   const tra = [1, 2].map((i) => new Map(readFileSync(path.join(ra, `doc-${i}.tsv`), "utf8").trim().split("\n").map((x) => x.split("\t").map((v) => v.trim()))));
   for (const [i, m] of tra.entries()) if (m.size !== k.dong.length || k.dong.some((d) => !m.has(d.ma))) throw new Error(`tệp trả lời ${i + 1} không khớp ${k.dong.length} cặp`);
   const d = k.dong.map((x) => ({ ...x, nguoi_1: n1, phan_loai_1: tra[0].get(x.ma), nguoi_2: n2, phan_loai_2: tra[1].get(x.ma) }));
-  writeFileSync(BANG, `# lượt xếp hạng ${k.xep} · ${k.nhom} nhóm · ${k.tin} tin · dấu ${dauLuot(d)}\n${COT.join("\t")}\n${d.map((x) => COT.map((c) => x[c]).join("\t")).join("\n")}\n`);
+  writeFileSync(BANG, `# lượt xếp hạng ${k.xep} · ${k.nhom} nhóm · ${k.tin} tin\n${COT.join("\t")}\n${d.map((x) => COT.map((c) => x[c]).join("\t")).join("\n")}\n`);
+  writeFileSync(TEP_E3, `${JSON.stringify(k.luot)}\n`);
 }
 const [viec, ...a] = process.argv.slice(2);
 try {
