@@ -2,7 +2,7 @@
 
 Áp sau khi PR gộp, từ `main` ở checkout chính, theo chữ ký Cổng Bằng chứng. Việc áp lên DB máy thu và việc thêm cột trên cloud là **hai việc riêng**: chữ ký chỉ phủ việc thứ nhất.
 
-**Trạng thái: đủ năm mục. Số ở cột «Bản chép» đo trưa 27/12 ở M5, trên bản chép DB máy thu có lượt xếp hạng 07:07 sáng cùng ngày.**
+**Trạng thái: ĐÃ ÁP lên DB máy thu 27/12, 20:56–20:57 giờ VN (nhật ký `docs/ops/nhat-ky-ap/2026-12-27-gt19-can-gia-tot-khong-lap-can.md`). Cột trên cloud chưa thêm. Số ở cột «Bản chép» đo trưa 27/12 ở M5, trên bản chép DB máy thu có lượt xếp hạng 07:07 sáng cùng ngày.**
 
 ## 0. Điều kiện trước khi bắt đầu
 
@@ -41,12 +41,12 @@ Migration chỉ thêm một cột trống, áp lại được. Bước xếp h�
 
 | Số | Đo 26/12 trên DB máy thu, chỉ đọc | Bản chép ở M5, 27/12 | Sau khi áp |
 |---|---|---|---|
-| Tin bán S03 trên màn | 718 | 716 | |
-| Dòng bán S03 trên màn | 543 | 541 | |
-| Dòng / tin | 75,6% | 75,6% | |
-| Số nhóm có từ hai tin trên màn | 94 | 95 | |
-| Số nhóm trong bảng hạng, kể cả tin không lên màn | không đếm | 111, gồm 314 tin | |
-| Thời gian thêm của bước xếp hạng | khoảng 2 giây | 4,9–6,4 giây, trần 10 giây | |
+| Tin bán S03 trên màn | 718 | 716 | 701 |
+| Dòng bán S03 trên màn | 543 | 541 | 532 |
+| Dòng / tin | 75,6% | 75,6% | 75,9% |
+| Số nhóm có từ hai tin trên màn | 94 | 95 | 91 |
+| Số nhóm trong bảng hạng, kể cả tin không lên màn | không đếm | 111, gồm 314 tin | 108, gồm 308 tin |
+| Thời gian thêm của bước xếp hạng | khoảng 2 giây | 4,9–6,4 giây, trần 10 giây | 8,1 giây |
 
 Đọc tay cả 111 nhóm, hai trợ lý đọc riêng: không cặp nào là khác căn; 4 và 3 nhóm chưa chắc, cận trên 95% là 8,9% và 7,6% (trần 10%).
 
