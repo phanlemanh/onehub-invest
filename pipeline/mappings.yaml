@@ -485,7 +485,7 @@ sources:
     fields:
       area_using: "→ LivingArea (living_area; cao tầng thông thuỷ, thấp tầng sàn sử dụng)"
       area_building: "→ BuildingAreaTotal (building_area_total) ở toà cao tầng · LotSizeArea (lot_size_area) ở nhà thấp tầng"
-      bedroom: "→ BedroomsTotal (0 = chưa có)"
+      bedroom: "→ BedroomsTotal, chỉ ở HIGH_RISE có house_style nêu số phòng (DA84); nơi khác là số giữ chỗ, để trống (0 = chưa có)"
       bathroom: "→ BathroomsTotalInteger (0 = chưa có)"
       balcony_direction: "→ direction_faces ở toà cao tầng (hướng ban công, trục local GN1)"
       direction: "→ direction_faces ở nhà thấp tầng (hướng cửa)"
@@ -493,7 +493,7 @@ sources:
       sale_price: "→ ListPrice (giá chủ đầu tư — không phát biểu trên căn, đọc qua view v_s16_gia_cdt; ADR-0016 §7.1)"
       floor_number: "→ UnitFloorLocation — không phát biểu (tầng của căn ở units.floor, DA33); lệch thì đếm"
     chua_dua_sang_canonical:
-      - "house_style (kiểu căn, vd TWO_BEDROOMS_1_2_TOILET) — chữ mơ hồ, giữ ở staging"
+      - "house_style (kiểu căn, vd TWO_BEDROOMS_1_2_TOILET) — giữ ở staging; chỉ dùng để biết ô bedroom là số thật hay số giữ chỗ (DA84)"
       - "purchasePrice, purchaseDate, initialInvestmentCost, investmentCapital, loanAmount, juridicalStatus, deliveryStatus, furnitureStatus, houseStatus — chủ căn tự nhập, không có cột stg, chỉ ở raw snapshot"
 
 # --------------------------------------------------------------------------
