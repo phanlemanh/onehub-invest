@@ -509,7 +509,7 @@ test("C2-AC-7 chỉ đọc; DB chết thì thoát 2, không in số 0", async ()
   assert.equal((await doc(w)).length, n);
   const chet = dem(w, REPO, [], { DATABASE_URL: "postgres://x:x@localhost:1/oneinvest_suite_chet" });
   assert.deepEqual([chet.ma, chet.out], [2, ""]);
-  const xa = dem(w, REPO, [], { DATABASE_URL: "postgres://x:x@db.example.invalid/oneinvest" }), la = dem(w, REPO, ["--foo"]);
+  const xa = dem(w, REPO, [], { DATABASE_URL: "postgres://db.example.invalid/oneinvest" }), la = dem(w, REPO, ["--foo"]);
   assert.deepEqual([xa.ma, xa.err.trim(), la.ma, la.err.trim()], [2, "chuoi-dat: DATABASE_URL phải trỏ máy này", 2, "chuoi-dat: tham số không hợp lệ, xem đầu tệp lệnh"]);
 });
 test("C2-AC-7 chiều đỏ: bỏ qua ngày thiếu dòng", async () => {
