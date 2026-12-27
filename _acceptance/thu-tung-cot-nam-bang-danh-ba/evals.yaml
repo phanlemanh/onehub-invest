@@ -1,0 +1,74 @@
+schema_version: 1
+feature_slug: thu-tung-cot-nam-bang-danh-ba
+# Mọi eval chạy trong cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong), chấm trên M5. Không eval nào gọi cloud thật, chạm DB máy thu hay đọc tệp cấu hình thật.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh tung-cot,cot-la
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
+    expected: "In «63 cột (registry_projects 18 · registry_buildings 6 · offer_registry_link 13 · offer_area_band 6 · project_public_profiles 20), 151 thay đổi», kèm số theo từng kiểu đổi. Cột của máy thu đọc từ chính view do migration dựng, không chép từ lược đồ cloud. Mỗi vòng sửa một cột ở mỗi bảng: số dòng gửi, xoá bằng đúng số dòng đã sửa, 0 chỗ lệch theo phép so đọc thẳng hai DB và theo phép so băm. Số cột đã thử phải bằng số cột của lược đồ; mọi cột cho phép trống được thử đủ hai chiều. Chiều đỏ, ca cot-la: thêm cột chỉ ở view máy thu, và thêm cột có kiểu chưa khai giá trị ở cả hai phía, đều đỏ, nêu registry_projects và cot_la. Lượt không sửa gì gửi 0. Cột bị bỏ khỏi phần so thì đỏ: E2. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh chieu-do
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
+    expected: "Bản sao của sync-cloud.mjs bỏ lần lượt từng cột khỏi phần băm. Tiền đề: sau lượt trọn 0 lệch, sửa cột ấy thì lượt tăng dần gửi 0 dòng. Hai phép so cùng nêu đúng «bảng.cột» vừa bỏ, không nêu cột nào khác; đủ 58 cột không phải khoá. In «58 cột, cột nào cũng bị nêu đúng tên». Câu cần sửa trong sync-cloud.mjs không còn thì bản sao không dựng được, đỏ. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh them-xoa,duy-nhat
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
+    expected: "Thêm một dòng mỗi bảng: gửi 1, xoá 0, dòng có mặt trên cloud thử. Xoá một dòng mỗi bảng: gửi 0, xoá 1, dòng mất. Tin nghỉ: xoá đúng một nơi gắn và một dải diện tích, ba bảng kia 0. Tin cha đổi: nơi gắn còn nguyên. Đổi chéo UPI của hai toà và slug của hai dự án: gửi 2 mỗi bảng, không vỡ ràng buộc duy nhất. Dòng mới dùng lại UPI, slug của dòng vừa xoá: gửi 1, xoá 1. Ràng buộc duy nhất ngoài khoá chính và khoá ngoại đọc từ lược đồ: đúng hai, đã thử «2 trên 2»; thêm một ràng buộc thì đỏ. Sau mỗi bước 0 chỗ lệch theo hai phép so. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh lenh-so,chen-vao,bo-sot
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
+    expected: "Sửa một dòng ở máy thu sau lượt: 0 lệch, đếm 1 dòng «đổi sau lượt», 5 dòng đã so, thoát 0, dòng cuối nói «1 dòng khác sổ CHƯA KẾT LUẬN». Trên cloud thử sửa tay tên một toà, xoá một dải diện tích, thêm một nơi gắn lạ: đúng ba dòng lệch «registry_buildings.building_name: 1 dòng khác nội dung», «offer_registry_link: cloud thừa 1 dòng ngoài sổ», «offer_area_band: cloud thiếu 1 dòng của sổ», thoát 1; đầu ra không có giá trị đã sửa hay khoá dòng. Đang có lượt chạy, hay một lượt chạy trọn ở giữa lúc so: thoát 3, câu «KHÔNG KẾT LUẬN», không có chữ khớp hay LỆCH, không nhớ gì. Bỏ sót: bản sao sync-cloud.mjs thấy ba dòng đổi, mất, thêm mà không gửi, không ghi sổ; lần đo sau lượt ấy, biết lần đo trước, nói «bỏ sót 3 dòng», thoát 1; dòng của bảng khác đã được gửi thì không bị nêu; gửi đủ rồi thì hết. Đối chứng: không cho biết lần đo trước thì 0 lệch. Phần nhớ chỉ gồm băm. Mọi câu gửi cloud thử mở bằng BEGIN READ ONLY. Kết nối máy thu ghi được, hay lớp gửi cloud không chỉ đọc: từ chối, câu lỗi nêu phía nào đang «off». Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/tu-choi.sh
+    paths: [pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/tu-choi.sh]
+    expected: "Chạy bằng dòng lệnh trên bản chép kho, HOME giả, khoá giả, lời gọi mạng bị thay bằng bẫy thoát 9. Thiếu --chay: thoát 2, in cách dùng. Đối chứng dương, mã sạch: đi tới bẫy, thoát 9. Sửa lần lượt lệnh so, sync-cloud.mjs, một tệp pipeline/lib: thoát 2, câu «có sửa chưa commit, từ chối chạy», bẫy không bị chạm. Không lần nào in khoá giả. Hai vế còn lại của AC-5 (một phía ghi được thì từ chối, câu chỉ đọc và không in giá trị) do E8 đo; lời từ chối ấy ra cùng một đường lỗi với ca sửa chưa commit nên cùng thoát 2. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/ci.sh
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/tests/cum-rieng.mjs, pipeline/tests/cum-cloud.mjs, pipeline/test-nua.json, pipeline/package.json, pipeline/chay-nua.mjs, .github/workflows/ci-test.yml, _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/ci.sh]
+    expected: "Bộ thử có trong test-nua.json và npm test. Chặng 1: chạy chung với hai tệp thử khác của pipeline, 0 ca bỏ qua. Chặng 2: biến môi trường như CI GitHub, đúng 9 ca đạt, 0 bỏ qua. Chặng 3, chiều đỏ: CI mà không nhận ra cụm thì đỏ, câu «CI mà bộ thử không nhận ra cụm dùng một lần». Chặng 4: ngoài CI, ngoài cụm dùng một lần: 9 ca bỏ qua, cổng DB giả đếm 0 lần nối, đối chứng nối cố ý đếm được 1. Chặng 5: danh sách DB và role của cụm bằng trước lượt. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: node --test pipeline/scripts/chia-nua.test.mjs
+    paths: [pipeline/test-nua.json, pipeline/package.json, pipeline/scripts/chia-nua.test.mjs]
+    expected: "Hợp hai nửa bằng đúng tập tệp npm test chạy, không sót, không trùng. Tệp vào một nơi mà thiếu nơi kia thì đỏ. 2 ca đạt, thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh lenh-so
+    paths: [pipeline/sync-cloud-nam-bang-pg.test.mjs, pipeline/scripts/so-nam-bang-cloud.mjs, pipeline/tests/cum-cloud.mjs, pipeline/tests/cum-rieng.mjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, "docs/ops/cloud-schema-catchup-*", "docs/ops/cloud-grant-*", _acceptance/thu-tung-cot-nam-bang-danh-ba/probes/db.sh]
+    expected: "Kết nối máy thu ghi được: từ chối, câu «không ở chế độ chỉ đọc (máy thu off, cloud on)». Lớp gửi cloud không chỉ đọc: từ chối, câu «(máy thu on, cloud off)». Hơn 5 câu đã gửi cloud thử, câu nào cũng mở bằng BEGIN READ ONLY. Đầu ra khi lệch không có giá trị đã sửa tay hay khoá dòng. Thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

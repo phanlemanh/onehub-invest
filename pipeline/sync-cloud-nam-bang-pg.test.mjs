@@ -55,7 +55,7 @@ const daySau = (cot, i, bo = () => false) => Object.fromEntries([...cot].map(([c
 
 /** Cặp máy thu và cloud. Ở máy thu, năm view đọc từ bảng thu_<tên> để sửa được từng cột; vẫn là view, vẫn không khoá. Sáu dòng mỗi bảng: dòng 2 để
  *  NULL mọi cột được phép NULL. Trả kèm `cot`: bảng → Map(cột → { b, u, rong }). */
-async function capNam() {
+async function capNam({ cotLa } = {}) {
   const cap = await moCap();
   const tep = readdirSync(OPS);
   for (const b of NAM_BANG) await cap.admin.query(`DROP TABLE public.${q(b)} CASCADE`);
@@ -67,6 +67,11 @@ async function capNam() {
   for (const i of [7, 8, 9]) await themTin(cap.lc, `o${i}`);
   await cap.lc.query("INSERT INTO danh_ba_so_du_an_phien (lam_luc, so_dong, so_doi) VALUES (now(), 6, 0)");
   cap.cot = {};
+  if (cotLa) { // cột lạ: chỉ ở view của máy thu, hay ở cả hai phía với kiểu mà bộ thử chưa có giá trị
+    const { rows: [{ d }] } = await cap.lc.query("SELECT pg_get_viewdef('registry_projects'::regclass) AS d");
+    await cap.lc.query(`CREATE OR REPLACE VIEW registry_projects AS SELECT v.*, NULL::${cotLa.kieu} AS cot_la FROM (${d.replace(/;\s*$/, "")}) v`);
+    if (cotLa.haiPhia) await cap.admin.query(`ALTER TABLE registry_projects ADD COLUMN cot_la ${cotLa.kieu}`);
+  }
   for (const b of NAM_BANG) {
     await cap.lc.query(`CREATE TABLE thu_${b} AS SELECT * FROM ${q(b)} WITH NO DATA`);
     await cap.lc.query(`CREATE OR REPLACE VIEW ${q(b)} AS SELECT * FROM thu_${b}`);
@@ -112,7 +117,7 @@ const chiDoc = async (cap) => {
   await c.query("SET default_transaction_read_only = on");
   return (cap.doc = c);
 };
-const soHai = async (cap, boCot) => soNamBang({ sc: SC, local: await chiDoc(cap), exec: cap.exec, sourceEntries: TU_DIEN, ...(boCot ? { boCot } : {}) });
+const soHai = async (cap, boCot, them = {}) => soNamBang({ sc: SC, local: await chiDoc(cap), exec: cap.exec, sourceEntries: TU_DIEN, ...(boCot ? { boCot } : {}), ...them });
 /** Hai phép so phải cùng nói một điều; trả danh sách ấy. */
 async function lech(cap, boCot) {
   const [a, b] = [await soThang(cap), await soHai(cap, boCot)];
@@ -135,7 +140,7 @@ t("HT109/tung-cot: sửa lần lượt từng cột của năm bảng (giá tr�
   assert.equal(Math.max(...NAM_BANG.map((b) => ds[b].length)), CONG);
   const sai = [];
   const dem = moi(0);
-  let kieuDoi = 0;
+  const kieu = { "giá trị khác": 0, "trống thành có": 0, "có thành trống": 0, "đổi khoá": 0 };
   for (let k = 0; k < CONG; k++) {
     const [phaiGui, phaiXoa] = [moi(0), moi(0)];
     for (const b of NAM_BANG) {
@@ -147,27 +152,35 @@ t("HT109/tung-cot: sửa lần lượt từng cột của năm bảng (giá tr�
         await sua(cap, b, 6, c, khoaThu(b, 7));
         phaiGui[b]++;
         phaiXoa[b]++;
-        kieuDoi++;
+        kieu["đổi khoá"]++;
         continue;
       }
       const khac = giaTri(b, c, u, 1, 1);
-      if (khac !== undefined) { await sua(cap, b, 1, c, khac); phaiGui[b]++; }
+      if (khac !== undefined) { await sua(cap, b, 1, c, khac); phaiGui[b]++; kieu["giá trị khác"]++; }
       if (rong) {
         await sua(cap, b, 2, c, giaTri(b, c, u, 2, 0));
         await sua(cap, b, 3, c, null);
         phaiGui[b] += 2;
+        kieu["trống thành có"]++;
+        kieu["có thành trống"]++;
       }
       assert.ok(phaiGui[b] > 0, `${b}.${c}: không có thay đổi nào để thử`);
-      kieuDoi += phaiGui[b];
     }
     const r = await luot(cap, "tang-dan");
     for (const b of NAM_BANG) if (r.gui[b] !== phaiGui[b] || r.xoa[b] !== phaiXoa[b]) sai.push(`${b}.${ds[b][k]}: gửi ${r.gui[b]}/${phaiGui[b]}, xoá ${r.xoa[b]}/${phaiXoa[b]}`);
     sai.push(...(await lech(cap)).map((x) => `vòng ${k}: ${x}`));
   }
   const tongCot = NAM_BANG.reduce((n, b) => n + dem[b], 0);
-  console.log(`HT109/tung-cot: ${tongCot} cột (${NAM_BANG.map((b) => `${b} ${dem[b]}`).join(" · ")}), ${kieuDoi} thay đổi`);
+  console.log(`HT109/tung-cot: ${tongCot} cột (${NAM_BANG.map((b) => `${b} ${dem[b]}`).join(" · ")}), ${Object.values(kieu).reduce((a, n) => a + n, 0)} thay đổi: ${Object.entries(kieu).map(([k, n]) => `${k} ${n}`).join(", ")}`);
+  assert.equal(kieu["đổi khoá"], NAM_BANG.length);
+  assert.equal(kieu["trống thành có"], NAM_BANG.reduce((n, b) => n + [...cap.cot[b]].filter(([c, x]) => x.rong && c !== KHOA[b]).length, 0), "mọi cột cho phép trống phải thử đủ hai chiều");
   for (const b of NAM_BANG) assert.equal(dem[b], ds[b].length, `${b}: chưa thử đủ cột`);
   assert.deepEqual(sai, []);
+});
+
+t("HT109/cot-la: view máy thu thêm cột mà cloud chưa có, hay cột có kiểu chưa khai giá trị thử → đỏ, nêu đúng bảng và cột", async () => {
+  await assert.rejects(capNam({ cotLa: { kieu: "text" } }), (e) => /registry_projects: cột máy thu khác lược đồ cloud/.test(e.message) && e.actual.includes("cot_la") && !e.expected.includes("cot_la"));
+  await assert.rejects(capNam({ cotLa: { kieu: "inet", haiPhia: true } }), /kiểu cột chưa có giá trị thử: registry_projects\.cot_la inet/);
 });
 
 t("HT109/chieu-do: bỏ một cột khỏi phần băm rồi sửa cột ấy → phép thử nêu đúng bảng.cột, lần lượt mọi cột không phải khoá", async () => {
@@ -222,6 +235,11 @@ t("HT109/duy-nhat: hai dòng đổi chéo giá trị duy nhất, dòng mới dù
   const cap = await capNam();
   await luot(cap, "tron");
   const DN = { registry_buildings: "universal_property_id", project_public_profiles: "slug" };
+  // Đủ ràng buộc: mọi chỉ mục duy nhất ngoài khoá chính và mọi khoá ngoại của năm bảng, đọc từ lược đồ cloud.
+  const { rows: rb } = await cap.admin.query(`SELECT i.indrelid::regclass::text b, pg_get_indexdef(i.indexrelid) d FROM pg_index i WHERE i.indisunique AND NOT i.indisprimary AND i.indrelid = ANY($1::text[]::regclass[])
+    UNION ALL SELECT conrelid::regclass::text, pg_get_constraintdef(oid) FROM pg_constraint WHERE contype = 'f' AND (conrelid = ANY($1::text[]::regclass[]) OR confrelid = ANY($1::text[]::regclass[]))`, [NAM_BANG]);
+  console.log(`HT109/duy-nhat: đã thử ${Object.keys(DN).length} trên ${rb.length} ràng buộc duy nhất và khoá ngoại`);
+  assert.deepEqual(rb.map((x) => `${x.b} ${x.d.match(/\(([^)]*)\)/)[1]}`).sort(), Object.entries(DN).map(([b, c]) => `${b} ${c}`).sort());
   for (const [b, c] of Object.entries(DN)) {
     const g = (i) => giaTri(b, c, "text", i, 0);
     await sua(cap, b, 4, c, g(5));
@@ -245,7 +263,9 @@ t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thi�
   await sua(cap, "registry_projects", 1, "investor", "đổi sau lượt");
   let r = await soHai(cap);
   assert.deepEqual([r.lech, r.bang.registry_projects.doiSau, r.bang.registry_projects.daSo], [[], 1, 5]);
-  assert.equal(inKetQua(r, () => {}), 0);
+  const noi = [];
+  assert.equal(inKetQua(r, (s) => noi.push(s)), 0);
+  assert.match(noi.at(-1), /1 dòng khác sổ CHƯA KẾT LUẬN/);
   cap.ghiMgmt.length = 0;
   await cap.admin.query("UPDATE registry_buildings SET building_name = 'sửa tay' WHERE building_key = 'bld_thu_1'");
   await cap.admin.query("DELETE FROM offer_area_band WHERE offer_id = 'o2'");
@@ -258,8 +278,63 @@ t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thi�
   assert.ok(cap.ghiMgmt.length > 5 && cap.ghiMgmt.every((s) => /^BEGIN READ ONLY; SET LOCAL TimeZone = '[^']+'; SELECT /.test(s)), "mọi câu gửi cloud đều chỉ đọc");
   await cap.lc.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('dang_chay', 'x')");
   r = await soHai(cap);
-  assert.equal(inKetQua(r, () => {}), 3);
+  const im = [];
+  assert.equal(inKetQua(r, (s) => im.push(s)), 3);
+  assert.match(im.join("\n"), /^KHÔNG KẾT LUẬN/);
+  assert.doesNotMatch(im.join("\n"), /khớp/);
   // Kết nối ghi được ở một phía thì từ chối chạy.
   await assert.rejects(soNamBang({ sc: SC, local: await moLocal(cap), exec: cap.exec, sourceEntries: TU_DIEN }), /không ở chế độ chỉ đọc \(máy thu off, cloud on\)/);
   await assert.rejects(soNamBang({ sc: SC, local: await chiDoc(cap), exec: (s) => cap.exec(s.replace("BEGIN READ ONLY; ", "")), sourceEntries: TU_DIEN }), /không ở chế độ chỉ đọc \(máy thu on, cloud off\)/);
+});
+
+t("HT109/chen-vao: một lượt đồng bộ chạy trọn ở giữa lúc so → không kết luận, không nói khớp hay lệch", async () => {
+  const cap = await capNam();
+  await luot(cap, "tron");
+  let da = false;
+  const exec = async (s) => {
+    if (!da && /FROM public\."offer_area_band"/.test(s)) { // sổ đã đọc xong, ba bảng đầu đã so
+      da = true;
+      await sua(cap, "offer_area_band", 1, "muc", giaTri("offer_area_band", "muc", "text", 1, 1));
+      await luot(cap, "tang-dan");
+    }
+    return cap.exec(s);
+  };
+  const r = await soHai(cap, undefined, { exec });
+  assert.ok(da, "tiền đề: lượt đã chen vào");
+  const chu = [];
+  assert.equal(inKetQua(r, (s) => chu.push(s)), 3);
+  assert.match(chu.join("\n"), /^KHÔNG KẾT LUẬN/);
+  assert.doesNotMatch(chu.join("\n"), /khớp|LỆCH/);
+  assert.equal(r.nho, undefined, "lần đo không kết luận thì không được nhớ");
+});
+
+t("HT109/bo-sot: lượt tăng dần thấy dòng đổi, thêm, bớt mà không gửi → lần đo ở lượt sau nói bỏ sót; dòng đổi rồi được gửi thì không", async () => {
+  const cap = await capNam();
+  const mod = await dotBien([["    bangSo.set(ct, { pkCols, ...r });\n", "    bangSo.set(ct, { pkCols, ...r, ...(globalThis.HT109_SOT === ct ? { gui: [], guiPk: [], xoa: [] } : {}) });\n"]]);
+  await luot(cap, "tron");
+  const doi = async () => {
+    await sua(cap, "registry_projects", 1, "investor", "đổi, không được bỏ sót");
+    await cap.lc.query("DELETE FROM thu_registry_projects WHERE project_node_id = $1", [khoaThu("registry_projects", 3)]);
+    await them(cap, "registry_projects", daySau(cap.cot.registry_projects, 8));
+    await sua(cap, "registry_buildings", 1, "building_name", "toà đổi");
+  };
+  await doi();
+  const dau = await soHai(cap);
+  assert.deepEqual([dau.lech, dau.bang.registry_projects.doiSau, dau.bang.registry_buildings.doiSau, dau.nho.doi.length], [[], 3, 1, 4]);
+  assert.deepEqual((await soHai(cap, undefined, { nho: dau.nho })).lech, [], "đo lại khi chưa có lượt mới thì chưa kết luận");
+  globalThis.HT109_SOT = "registry_projects";
+  try {
+    assert.equal((await luot(cap, "tang-dan", { mod })).gui.registry_projects, 0, "tiền đề: lượt bỏ sót");
+  } finally {
+    delete globalThis.HT109_SOT;
+  }
+  await sua(cap, "registry_buildings", 2, "building_name", "đổi sau lượt mới");
+  assert.deepEqual((await soHai(cap)).lech, [], "không có lần đo trước thì không thấy: đúng điểm mù mà phần nhớ lấp");
+  const sau = await soHai(cap, undefined, { nho: dau.nho });
+  assert.deepEqual(sau.lech, ["registry_projects: lượt đồng bộ bỏ sót 3 dòng đã đổi từ trước lần đo trước"]);
+  assert.equal(sau.bang.registry_buildings.sot, 0);
+  assert.equal(inKetQua(sau, () => {}), 1);
+  assert.ok(sau.nho.doi.every((x) => /^[0-9a-f]{32}$/.test(x)), "phần nhớ chỉ có băm");
+  await luot(cap, "tang-dan");
+  assert.deepEqual((await soHai(cap, undefined, { nho: sau.nho })).lech, [], "gửi đủ rồi thì hết bỏ sót");
 });

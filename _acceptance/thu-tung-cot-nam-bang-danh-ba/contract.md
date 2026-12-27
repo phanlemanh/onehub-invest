@@ -1,0 +1,64 @@
+---
+schema_version: 1
+feature: Đồng bộ tăng dần được thử ở từng cột của năm bảng danh bạ, và có lệnh chỉ đọc so từng dòng năm bảng ấy giữa cloud và máy thu
+slug: thu-tung-cot-nam-bang-danh-ba
+owner: phanlemanh@gmail.com
+risk_tier: T2
+surfaces: [cli, ci]
+status: draft
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-27-thu-tung-cot-nam-bang-danh-ba-design.md
+---
+
+# Acceptance Contract: thu-tung-cot-nam-bang-danh-ba
+
+## Context
+
+Hàng HT109 «thử từng cột năm bảng danh bạ», giám sát giao tối 27/12. HT85 «bật lại đồng bộ tăng dần» ký cùng ngày với giới hạn Ngoài-4: năm bảng danh bạ không có khoá
+phía máy thu nên bài thử từng cột bỏ qua chúng. Nếu một cột ở đó đổi mà lượt tăng dần không gửi, dữ liệu trên cloud cũ tới lượt chép trọn 03:00 mà không ai biết.
+
+Mã đã viết trước hợp đồng này, theo lời giao: hai commit trên nhánh, chạy đạt trên M5 lúc 20:18 ngày 27/12. Phản biện hồ sơ tối cùng ngày chỉ ra lệnh so không thấy
+dòng bị bỏ sót; phần vá (AC-4) và ba ca thử thêm viết sau đó. Hợp đồng ghi điều phải đúng; lượt chấm chạy lại từ đầu.
+
+Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-trinh.json`; `_acceptance/bat-lai-dong-bo-tang-dan/contract.md`, Ngoài-4.
+
+## Criteria
+
+- **AC-1** (mọi cột) (cross-layer) Given hai DB của cụm dùng một lần đã bằng nhau sau một lượt chép trọn, When sửa lần lượt từng cột của năm bảng, mỗi cột đủ các kiểu đổi mà nó cho phép
+  (sang giá trị khác, trống thành có, có thành trống; cột khoá thì đổi khoá) rồi chạy một lượt tăng dần, Then lượt ấy gửi và xoá đúng những dòng đã sửa, và hai phía bằng nhau theo hai phép so viết riêng.
+  Số cột đã thử bằng số cột đọc từ lược đồ (63 lúc viết); thêm cột mà bộ thử chưa biết giá trị thì đỏ.
+- **AC-2** (bài thử bắt được lỗi) (cross-layer) Given bản đồng bộ bị sửa để bỏ một cột khỏi phần so, When sửa cột ấy, Then cả hai phép so nêu đúng tên bảng và cột, lần lượt cho mọi cột không phải khoá (58 lúc viết).
+- **AC-3** (thêm, xoá, đổi chéo) (cross-layer) Given năm bảng đã bằng nhau, When thêm một dòng, xoá một dòng, cho một tin nghỉ, đổi tin mà nơi gắn không đổi, đổi chéo hai giá trị duy nhất,
+  hay dòng mới dùng lại giá trị của dòng vừa xoá, Then lượt tăng dần chạy xong, gửi và xoá đúng số dòng, hai phía bằng nhau.
+- **AC-4** (lệnh so nói đúng) (cross-layer) Given một lượt vừa xong, When chạy phép so sau khi trên cloud có một dòng bị sửa, một dòng mất, một dòng thừa, Then nó nêu đúng bảng, cột và số dòng của từng chỗ, thoát 1.
+  Dòng máy thu khác sổ (đổi sau lượt, hay bị lượt bỏ sót) thì một lần đo không phân biệt được: nói rõ «chưa kết luận» và nhớ lại; nếu lượt kế vẫn không gửi nó thì lần đo sau nói «bỏ sót», thoát 1. Có lượt đồng bộ đang chạy hay chen vào thì nói «không kết luận», thoát 3, không nói khớp.
+- **AC-5** (lệnh so không gây hại) (cross-layer) Given lệnh so, When gõ thiếu `--chay`, khi một phía ghi được, hay khi lệnh so, `sync-cloud.mjs`, `pipeline/lib` có sửa chưa commit, Then nó từ chối, thoát 2, và ở hai ca đầu cuối không gửi câu nào lên cloud.
+  Mọi câu nó gửi lên cloud mở bằng `BEGIN READ ONLY`. Đầu ra không có giá trị ô, khoá dòng hay khoá truy cập.
+- **AC-6** (chạy ở mọi PR, không xanh giả) (cross-layer) Given `npm test` của pipeline trên CI GitHub và hai nửa `test:a`, `test:b`, When chạy, Then bộ thử chạy đủ ca, không ca nào bị bỏ qua, và cụm DB sau đó có đúng các DB và role như trước.
+  CI mà bộ thử không nhận ra cụm dùng một lần thì đỏ. `npm test` trên cụm DB dùng chung của máy thì bộ thử tự bỏ qua, không gửi câu nào.
+
+## Coverage
+
+- **Trục cột**: mọi cột của năm bảng, đọc từ lược đồ cloud đã áp, không gõ tay (AC-1, AC-2). [CE: `pg_attribute` của năm bảng, 18 + 6 + 13 + 6 + 20 = 63]
+- **Trục kiểu đổi ô**: giá trị khác · trống thành có · có thành trống · đổi khoá (AC-1). [CE: phân hoạch của trống/có, cộng cột khoá]
+- **Trục kiểu đổi dòng**: thêm · xoá · rời vì tin nghỉ · tin cha đổi · đổi chéo giá trị duy nhất · dùng lại giá trị vừa xoá (AC-3). [CE: ràng buộc duy nhất ngoài khoá chính và khoá ngoại, đọc từ lược đồ: đúng hai, đều duy nhất, không khoá ngoại]
+- **Trục lệch trên cloud**: khác nội dung · thiếu dòng · thừa dòng · dòng đổi bị bỏ sót · không lệch (AC-4). [CE: phân hoạch của sổ, máy thu, cloud: ba phía, bằng hay khác]
+- **Trục nơi chạy**: cụm của db-thu · CI GitHub · CI không nhận ra cụm · cụm dùng chung (AC-6). [CE: bốn đường gọi test của pipeline hôm nay]
+- **Ai đọc phía sau**: người trực và giám sát đọc đầu ra lệnh so ở ba lượt đầu sau khi bật HT85; không phần mềm nào đọc nó.
+
+## Out of scope
+
+- Chạy lệnh so trên cloud thật: thuộc bước bật của HT85, Mạnh đã cho bật lúc 20:59 ngày 27/12. Kết quả ba lần so ghi ở hồ sơ HT85; thời gian lệnh so trên dữ liệu thật chưa đo.
+- Sửa `pipeline/sync-cloud.mjs`, lược đồ hay dữ liệu. Bài thử lộ lỗi thì mở hàng sửa riêng.
+- Đưa lệnh so vào lịch chạy hằng ngày: chỉ chạy tay, có khoá máy thu.
+- Đưa ba bộ thử đồng bộ cũ (HT47, HT10, HT85) vào CI.
+- Câu dựng năm view ở máy thu: bộ thử thay thân view bằng bảng để sửa được từng cột, nên không chứng câu dựng view đúng.
+
+- Kiểu cột khác nhau giữa hai phía mà cùng tên: bộ thử so tên cột, không so kiểu.
+
+## Notes
+
+- Hàng nền, miễn số trên màn (ghi ở hàng lộ trình). Không có bước áp: gộp xong là xong.
+- Phần nhớ của lệnh so nằm ở `~/.local/share/onehub/so-nam-bang/khac-so.json` trên máy thu, quyền 600, chỉ gồm mã lượt và băm.
+- Dưới mục tiêu 8 tiêu chí của kit: một kết quả, không gộp được với hàng nào cùng nhóm.
