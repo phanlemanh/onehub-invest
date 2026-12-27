@@ -1,0 +1,106 @@
+schema_version: 1
+feature_slug: chin-phep-do-cu-do-san
+# E4, E5, E6, E9, E10 chạy trên cụm PostGIS dùng một lần (db-thu.sh --chay-trong). E1 và E12 đọc bảng nguồn của máy thu (chỉ đọc) qua phép 2 và phép 7,
+# nên chạy trên Mac mini khi giữ khoá. Các ca gài lỗi chạy trong bản chép tạm của kho, bộ soát tên và docker là bản giả, không chạm DB.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/chin-phep-do-cu-do-san/probes/sau-phep.sh
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs, _acceptance/s06-dung-som/probes/**, _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/pham-vi.sh, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/pham-vi.mjs, _acceptance/sao-luu-ma-hoa-b2/probes/**, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs, _acceptance/chin-phep-do-cu-do-san/probes/sau-phep.sh]
+    expected: "Chạy nguyên lệnh của sáu phép phạm vi (1, 2, 3, 5, 7, 10) ở hai chỗ: cây đang đứng, và một bản chép tạm có thêm commit chạm collector/ và một plist. Cả mười hai lượt thoát 0; mỗi lượt in số tệp đã soát lớn hơn 0; đầu ra hai chỗ của cùng một phép trùng nhau. Đỏ khi một phép còn so với origin/main (bản chép tạm làm nó đỏ hoặc đổi số tệp)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/chin-phep-do-cu-do-san/probes/gai-loi-pham-vi.mjs
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/pham-vi.mjs, _acceptance/s06-dung-som/probes/**, _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/pham-vi.sh, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/pham-vi.mjs, _acceptance/sao-luu-ma-hoa-b2/probes/**, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs, _acceptance/chin-phep-do-cu-do-san/probes/gai-loi-pham-vi.mjs]
+    expected: "Trong bản chép tạm, mỗi phép nhận một khoảng giả qua biến riêng của phép: (a) commit có tệp ngoài ranh giới, (b) commit có tên nguồn giả do bộ soát giả khai, (c) khoảng rỗng. Mỗi ca thoát khác 0 và in đúng tên tệp hay lỗi đã gài; đối chứng khoảng thật thoát 0 cùng lượt. In «GAI LOI OK: 6 phép, <số ca> ca đỏ đúng chỗ»; một ca xanh là eval đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/chin-phep-do-cu-do-san/probes/lich-khong-doi.mjs
+    paths: [_acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/pham-vi.sh, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/pham-vi.mjs, _acceptance/chin-phep-do-cu-do-san/probes/lich-khong-doi.mjs]
+    expected: "launchctl giả trên PATH, HOME tạm. Hai trạng thái đứng yên (đã cài, chưa cài) → phép 3 và phép 5 thoát 0, cùng đầu ra trừ dòng nói trạng thái. Phép 3 nhận script cài bị phá để ghi vào LaunchAgents thật giả, ba ca (thêm, xoá, sửa plist) → thoát khác 0, in «LICH DOI». launchctl lỗi → phép 3 thoát khác 0. Phép 5 không còn gọi launchctl."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    chay_rieng: true
+    long_running: 20
+    cmd: env -u S06_DUOI_DO bash db/db-thu.sh oneinvest_suite_s06tl --chay-trong node _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs
+    paths: [_acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs, _acceptance/chin-phep-do-cu-do-san/probes/lib/**, scripts/thu-duoi-s06.sh, pipeline/lib/thu-duoi-moc.mjs, pipeline/import-chotot.mjs, pipeline/collect-s06-duoi.mjs]
+    expected: "Thoát 0, dòng cuối «CHON-NAP OK», có dòng «dữ liệu mẫu: tự dựng bằng ghiSnapshot»; tập tên dòng kiểm bằng danh sách chép từ báo cáo đã ký của hồ sơ, không thiếu dòng nào; mỗi vòng có nạp ghi đúng một lời gọi chuyển đổi, sau bước nạp. Đỏ khi còn đọc thư mục dữ liệu mẫu cũ, khi mất một dòng kiểm, hay khi bước chuyển đổi không được gọi."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    chay_rieng: true
+    long_running: 20
+    cmd: env -u S06_DUOI_DO bash db/db-thu.sh oneinvest_suite_zc26 --chay-trong node _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs
+    paths: [_acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs, _acceptance/chin-phep-do-cu-do-san/probes/lib/**, scripts/thu-duoi-s06.sh, pipeline/lib/thu-duoi-moc.mjs, pipeline/import-chotot.mjs, pipeline/collect-s06-duoi.mjs]
+    expected: "Như E4 cho phép 6: thoát 0, đủ bảy lớp bản thu hỏng và mọi ca đột biến có sẵn của phép vẫn bị bắt, tập tên dòng kiểm bằng danh sách của báo cáo đã ký."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    chay_rieng: true
+    long_running: 30
+    cmd: bash db/db-thu.sh oneinvest_suite_ht99 --chay-trong node _acceptance/chin-phep-do-cu-do-san/probes/dot-bien-chon-nap.mjs
+    paths: [_acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs, _acceptance/chin-phep-do-cu-do-san/probes/lib/**, _acceptance/chin-phep-do-cu-do-san/probes/dot-bien-chon-nap.mjs, scripts/thu-duoi-s06.sh]
+    expected: "Trong bản chép tạm: (a) phép 4 với script hôm nay đổi câu tra airbnb_snapshots sang stg_chotot_ads thì đỏ ở dòng «NAP LAI: snapshot đã nạp bị nạp lại sau khi lượt quét đủ đè»; (b) phép 4 với script hôm nay chọn bản cũ nhất thay vì mới nhất thì đỏ ở «CHON-NAP DO vong 1»; (c) phép 6 với script ở d564f8e24 (trước ZC26) thì đỏ ở dòng kiểm về hàng đợi bị chặn; (d) cả hai phép với script hôm nay bỏ lời gọi transform-chotot thì đỏ ở dòng đếm lời gọi. Mỗi ca so đúng tên dòng kiểm đỏ, không chỉ mã thoát; đối chứng script hôm nay xanh cùng lượt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: script
+    cmd: config:executors.test.ht46_soat
+    paths: [_acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/soat-tien-trinh.md, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/soat.mjs, scripts/**, pipeline/**]
+    expected: "Thoát 0, dòng cuối «SOAT OK», không dòng «THIEU DONG» hay «THIEU KET LUAN»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-6
+    executor: script
+    cmd: node _acceptance/chin-phep-do-cu-do-san/probes/gai-bang-soat.mjs
+    paths: [_acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/soat-tien-trinh.md, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/soat.mjs, _acceptance/chin-phep-do-cu-do-san/probes/gai-bang-soat.mjs]
+    expected: "Trong bản chép tạm: bỏ lần lượt từng dòng trong 14 dòng mới → phép 8 đỏ và nêu đúng tệp ấy; thêm một tệp scripts/ có pgrep → đỏ, nêu tệp mới; ca này tự đếm mỗi tệp đúng một dòng trong bảng. Đối chứng không sửa gì thì xanh. Kết luận của 14 dòng mới so từng chữ với bảng ở thiết kế §4."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: script
+    chay_rieng: true
+    long_running: 20
+    cmd: config:executors.test.ht46_e2e
+    paths: [_acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/e2e-khi-quet-du-song.mjs, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, scripts/thu-duoi-s06.sh, pipeline/import-chotot.mjs]
+    expected: "Thoát 0, dòng cuối «E2E-CACH-LY OK»; có đủ bốn dòng: pgrep thật thấy tiến trình giả · bản cây 2 ca HT46 pass, 0 fail, 0 skip · bản 2beb7d6ba với script cùng commit đỏ ở «snapshot C mới thật phải được nạp» · cùng bản ấy với pgrep giả xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-7
+    executor: script
+    chay_rieng: true
+    long_running: 20
+    cmd: bash db/db-thu.sh oneinvest_suite_ht99b --chay-trong node _acceptance/chin-phep-do-cu-do-san/probes/dot-bien-e2e.mjs
+    paths: [_acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/e2e-khi-quet-du-song.mjs, _acceptance/chin-phep-do-cu-do-san/probes/dot-bien-e2e.mjs, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs]
+    expected: "Trong bản chép tạm: bỏ pgrep giả khỏi bản test hôm nay → phép 9 đỏ, in «BAN CAY DO»; đặt pgrep giả cho cả nhánh phải đỏ → phép 9 đỏ, in «BAN CU KHONG DO». Mỗi ca so đúng chữ, không chỉ mã thoát."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/chin-phep-do-cu-do-san/probes/do-truoc-hai-chieu.mjs
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs, _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs, collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-ghim-danh-sach.test.ts, pipeline/scripts/weekly-collect.sh, _acceptance/chin-phep-do-cu-do-san/probes/do-truoc-hai-chieu.mjs]
+    expected: "Phép 11 chạy trên cây đang đứng: thoát 0, «mã cũ: đúng 10 ca đỏ», «đúng 4 ca xanh», «mã mới: 14/14 xanh», cuối «DO-TRUOC OK». Hai ca trong bản chép tạm: đưa mã mới vào chỗ mã cũ → thoát 1, «0 ca đỏ»; phá hàm pickDiscoveryDir của cây hôm nay → thoát 1, dòng «mã mới» đỏ. Mã cũ không biên dịch được thì báo lỗi riêng, không tính là 10 ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-8
+    executor: script
+    cmd: node _acceptance/chin-phep-do-cu-do-san/probes/ranh-gioi-hang.mjs
+    paths: [_acceptance/chin-phep-do-cu-do-san/probes/ranh-gioi-hang.mjs]
+    expected: "Khoảng so: nếu hồ sơ này đã vào origin/main thì là commit gộp của nó, chưa thì là merge-base tới HEAD; khoảng rỗng thì đỏ. Mọi tệp đổi thuộc danh sách khai; trong sáu hồ sơ chỉ probes/, evals.yaml, soat-tien-trinh.md, mục Notes của contract.md và vật do lượt chấm lại ghi được đổi; khối Criteria và các dòng chữ ký trùng từng byte với trước hàng. Tự kiểm: thêm giả scripts/thu-duoi-s06.sh, sửa giả một AC, sửa giả một chữ ký → cả ba bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/**, _acceptance/s06-dung-som/**, _acceptance/s06-thu-duoi-lich-va-chon-snapshot/**, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/**, _acceptance/sao-luu-ma-hoa-b2/**, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/**, _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh]
+    expected: "Với từng hồ sơ trong sáu: lệnh xét bằng chứng của kit thoát 0 «bằng chứng còn mới», lưới trước khi gộp 0 vi phạm, và dòng ghim mới nhất có mã 0 cho mọi phép đo máy, gồm các phép đã sửa. Đỏ khi một hồ sơ còn ghim ở commit trước khi sửa phép đo. Tự kiểm: hạ commit ghim của một hồ sơ trong bản chép tạm → đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
