@@ -54,7 +54,7 @@ có thêm một «người» là máy.
 - `eval_label_pending`: giá trị từng ô của từng thẻ trong lô, kèm căn cứ và «không nêu».
 - `eval_label_pending_reasons`: lý do của từng thẻ, như `eval_label_reasons`.
 
-Nhãn còn chờ nằm ngoài `eval_labels`, nên 22 tệp đang đọc bảng ấy giữ nguyên và không chỗ nào đếm nhầm (danh sách ở §3). Cách kia, thêm cột trạng thái
+Nhãn còn chờ nằm ngoài `eval_labels`, nên 23 tệp đang đọc bảng ấy giữ nguyên và không chỗ nào đếm nhầm (danh sách ở §3). Cách kia, thêm cột trạng thái
 vào chính bảng nhãn, buộc sửa mọi chỗ đọc; sót một chỗ thì số ấy sai mà không báo gì.
 
 ### 2.3 Đường đi của một lô
@@ -121,7 +121,7 @@ Bốn sổ có chữ bài nên không vào kho. Tệp rút gọn cũng ở ngoà
 | Tệp đóng băng | đời trước, đời mới | 5 tệp trong `pipeline/eval-sets`, chưa tệp nào mang xuất xứ | AC-6 | bộ chấm ghép tin |
 | Nơi chạy | máy thu; cloud | cloud trả 503 | AC-9 | |
 
-Tệp đọc bảng nhãn, quét mã 26/12, 22 tệp:
+Tệp đọc bảng nhãn, quét mã 26/12, quét lại 27/12, 23 tệp:
 
 | Nhóm | Tệp | Đo ở AC-2 |
 |---|---|---|
@@ -130,7 +130,7 @@ Tệp đọc bảng nhãn, quét mã 26/12, 22 tệp:
 | Đo hằng ngày, báo cáo | `do-hang-ngay`, `do-lan-dang`, `do-mot-can-nha`, `lib/do-lam-giau-db`, `scripts/bao-cao-ngay` | có |
 | Sinh nháp, ghép | `label-nhap-ghep`, `label-ghep` | có |
 | Đọc gộp của tác tử | `the.ts`, `cham-lenh.ts` | có |
-| Script của hồ sơ đã đóng, trong `pipeline/scripts/` | `do-quy-uoc-nhom`, `tap-nhan-hai-khu-do`, `tap-nhan-hai-khu-ghi-thu`, `ghep-tin-danh-muc-cham`, `ghep-tin-truc-can-cham`, `ghep-tin-truc-can-soat-nhan` | không chạy lại; soát chữ: không tệp nào đọc bảng chờ |
+| Script của hồ sơ đã đóng, trong `agent/scripts/` và `pipeline/scripts/` | `doc-gop-3-model-s03.ts`, `do-quy-uoc-nhom`, `tap-nhan-hai-khu-do`, `tap-nhan-hai-khu-ghi-thu`, `ghep-tin-danh-muc-cham`, `ghep-tin-truc-can-cham`, `ghep-tin-truc-can-soat-nhan` | không chạy lại; soát chữ: không tệp nào đọc bảng chờ |
 
 Số ở hai dòng «Nháp lúc người lưu» và «Lát hai người gắn» đếm ngày 26/12 trên bản chép DB ở M5, dữ liệu tới 16:59Z ngày 25/12; số ở các ô khác
 đếm từ bốn sổ tạm và từ mã ngày 26/12. 221 nháp không mang model gồm 110 nháp `gn` và 111 nháp `bo-doc-luat`. Chưa thẻ nào có hai người gắn, nên ca

@@ -38,7 +38,7 @@ Source input: hàng NB2 trong `docs/plan/lo-trinh.json`; ROADMAP §3 mục 61.
 - Trục người lưu: người gắn mù | người lưu sau nháp | máy, người duyệt lô | không rõ [thước CE: khung §4.5 và bốn sổ tạm]
 - Trục trạng thái lô: chờ | chấp thuận | trả | rút [thước CE: §2.3 thiết kế]
 - Trục đường ghi: trang Gắn nhãn | nộp lô | ghi nhãn cũ | ghi thẳng DB [thước CE: quét mọi chỗ ghi `eval_labels` trong kho, 26/12]
-- Trục chỗ đọc: đóng băng | bộ chấm cách đọc | giữ nháp | hàng thẻ và tiến độ của màn | khớp hai người | báo cáo ngày | lát ghép tin và gắn căn | tác tử đọc gộp [thước CE: 22 tệp ở §3 thiết kế, cùng phép quét]
+- Trục chỗ đọc: đóng băng | bộ chấm cách đọc | giữ nháp | hàng thẻ và tiến độ của màn | khớp hai người | báo cáo ngày | lát ghép tin và gắn căn | tác tử đọc gộp [thước CE: 23 tệp ở §3 thiết kế, cùng phép quét]
 - Trục va chạm: người gắn trong lúc chờ | người chấp thuận đã gắn | nháp đổi khi thẻ đang mở | hai lần chấp thuận | một thẻ hai lô | nộp lại [thước CE: §2.3 thiết kế]
 - Trục thời gian: nhãn trước migration | nhãn sau migration | sau khi lùi [thước CE: đường áp của migration trong kho]
 - Bảng phủ ca kèm số ở §3 tài liệu thiết kế.
