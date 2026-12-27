@@ -4,7 +4,7 @@ import { boONhapCoTen, cheChu, docSoTenBatBuoc } from "./che-chu-bai"
 import { pool } from "./db"
 import { docGhep, type GhepHien } from "./labels-anh"
 import { docThe } from "./labels-cum"
-import { nhapTuDraft, type NhapMay } from "./labels-cuon-chieu"
+import { manHienNhap, nhapTuDraft, tachKhoaNhap, type NhapMay } from "./labels-cuon-chieu"
 import { BASIS_KHONG_DOI, DA_GAN_CUA_TOI, hienNhap, msgHangSaiLat, oCuaLat, type LabelRow } from "./labels-normalize"
 import { maskSourceNames } from "./mask-source-names"
 
@@ -149,18 +149,51 @@ export async function latCuaBai(itemId: number, q: Q = pool): Promise<string | n
   return (rows[0]?.lat as string | undefined) ?? null
 }
 
-/**
- * Ghi một lượt (đủ các trường đã chuẩn hoá, kèm lý do nếu có) trong MỘT giao dịch. Khoá dòng tin (FOR UPDATE) trước khi đếm
- * người đã gắn, nên hai người ghi cùng lúc thì người sau thấy số đã đổi → 409. `c` là client riêng (pool.connect()).
- */
-export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number, rowsVao: LabelRow[], reasonVao: string | null = null): Promise<KetQuaGhi> {
+/** 409: nháp trong DB khác nháp người gắn đang thấy. Màn sang tin kế, tức chính thẻ này với nháp mới. */
+export const NHAP_DA_DOI = "Nháp của tin này vừa đổi"
+const giongNhap = (a: NhapMay | null, b: NhapMay | null) => {
+  if (!a || !b) return a === b
+  const [x, y] = [Object.entries(a.o), Object.entries(b.o)]
+  return a.cachDoc === b.cachDoc && x.length === y.length && x.every(([f, v]) => f in b.o && b.o[f] === v)
+}
+
+/** Các dòng của một lượt mà lát này nhận: lát có khai ô chỉ giữ ô của nó, căn cứ và lý do rỗng. Lô nhãn máy (NB2) đi cùng luật. */
+export function dongCuaLat(lat: string, rowsVao: LabelRow[], reasonVao: string | null): { ok: true; rows: LabelRow[]; reason: string | null } | { ok: false; status: 400; error: string } {
   // Lát có khai ô: chỉ ghi đúng các ô của lát, căn cứ rỗng. Lát khác không được dùng căn cứ tạm của biểu mẫu rút gọn.
   const cuaLat = oCuaLat(lat)
   if (!cuaLat && rowsVao.some((r) => r.basis === BASIS_KHONG_DOI)) return { ok: false, status: 400, error: msgHangSaiLat(lat) }
   const thieu = cuaLat?.find((f) => !rowsVao.some((r) => r.field === f))
   if (thieu) return { ok: false, status: 400, error: `Thiếu ô ${thieu}` }
   const rows = cuaLat ? rowsVao.filter((r) => cuaLat.includes(r.field)).map((r) => ({ ...r, basis: null })) : rowsVao
-  const reason = cuaLat ? null : reasonVao
+  return { ok: true, rows, reason: cuaLat ? null : reasonVao }
+}
+
+/** DB đã có các cột xuất xứ (migration 188) chưa. Hỏi mỗi lượt, trong giao dịch lưu: áp hay lùi 188 không cần khởi động lại app. */
+async function coCotXuatXu(c: Q): Promise<boolean> {
+  const { rows } = await c.query(`SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('eval_labels') AND attname = 'saved_by' AND NOT attisdropped`)
+  if (!rows.length) console.warn("labels: DB chưa áp migration 188 — nhãn lưu không kèm người lưu, nấc, nguồn nháp")
+  return rows.length > 0
+}
+
+/** Nháp mà màn đang hiện cho thẻ này, tính lại từ DB. Sổ tên chỉ đọc khi thẻ có nháp. */
+async function nhapDangHien(c: Q, lat: string, itemId: number): Promise<NhapMay | null> {
+  const { rows } = await c.query(
+    `SELECT to_jsonb(i) -> 'draft' AS draft,
+            EXISTS (SELECT 1 FROM eval_label_items x WHERE x.lat = i.lat AND to_jsonb(x) ->> 'stratum' IS NOT NULL AND to_jsonb(x) -> 'ghep' ->> 'trung_voi' IS NULL) AS co_nhom
+     FROM eval_label_items i WHERE i.item_id = $1`, [itemId])
+  const the = rows[0]
+  return the.draft && manHienNhap(lat, the.co_nhom) ? boONhapCoTen(nhapChoLat(lat, the.draft), await docSoTenBatBuoc(c)) : null
+}
+
+/**
+ * Ghi một lượt (đủ các trường đã chuẩn hoá, kèm lý do nếu có) trong MỘT giao dịch. Khoá dòng tin (FOR UPDATE) trước khi đếm
+ * người đã gắn, nên hai người ghi cùng lúc thì người sau thấy số đã đổi → 409. `c` là client riêng (pool.connect()).
+ * `nhapThay` là nháp màn đang hiện lúc bấm Lưu (null: không hiện nháp); vắng thì tin nháp trong DB. Lưu kèm ai lưu, nấc, nguồn nháp, model (NB2).
+ */
+export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number, rowsVao: LabelRow[], reasonVao: string | null = null, nhapThay?: NhapMay | null): Promise<KetQuaGhi> {
+  const loc = dongCuaLat(lat, rowsVao, reasonVao)
+  if (!loc.ok) return loc
+  const { rows, reason } = loc
   await c.query("BEGIN")
   try {
     const { rows: tin } = await c.query(
@@ -180,10 +213,24 @@ export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number,
       await c.query("ROLLBACK")
       return { ok: false, status: 409, error: "Tin này vừa có người gắn" }
     }
+    const coCot = await coCotXuatXu(c)
+    const nhap = coCot ? await nhapDangHien(c, lat, itemId) : null
+    if (coCot && nhapThay !== undefined && !giongNhap(nhapThay, nhap)) {
+      await c.query("ROLLBACK")
+      return { ok: false, status: 409, error: NHAP_DA_DOI }
+    }
     for (const r of rows) {
       await c.query(
         `INSERT INTO eval_labels (item_id, labeler_id, field, value, not_stated, basis) VALUES ($1, $2, $3, $4, $5, $6)`,
         [itemId, userId, r.field, r.value, r.not_stated, r.basis])
+    }
+    if (coCot) {
+      const { model, promptVersion } = nhap ? tachKhoaNhap(nhap.cachDoc) : { model: null, promptVersion: null }
+      await c.query(
+        `UPDATE eval_labels SET saved_by = 'human', provenance_basis = 'at_save', reviewed_by = labeler_id, reviewed_at = labeled_at,
+                autonomy_level = $3, draft_source = $4, model = $5, prompt_version = $6
+         WHERE item_id = $1 AND labeler_id = $2`,
+        [itemId, userId, nhap ? 1 : 0, nhap?.cachDoc ?? null, model, promptVersion])
     }
     if (reason) {
       await c.query(`INSERT INTO eval_label_reasons (item_id, labeler_id, reason) VALUES ($1, $2, $3)`, [itemId, userId, reason])

@@ -22,7 +22,7 @@ export type KetCuc =
 
 export async function guiNhan(
   fetchFn: typeof fetch,
-  body: { lat: string; item_id: number; values: RawLabels; reason?: string },
+  body: { lat: string; item_id: number; values: RawLabels; reason?: string; draft?: { key: string; cells: Record<string, string | null> } | null },
 ): Promise<KetCuc> {
   let res: Response
   try {
