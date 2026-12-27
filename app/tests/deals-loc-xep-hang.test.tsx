@@ -235,7 +235,8 @@ before(async () => {
   await c.query(`UPDATE sale_offer_records SET seller_phone = $1, seller_name = $2, street_raw = $3, block_raw = $4, floor_raw = $5, unit_number = $6, street_number = $7, district_raw = $8`,
     [SDT, TEN, DUONG, TOA, TANG, CAN, SO_NHA, QUAN]);
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('cg3-snap', 'vn', 'cg3-thu', '{}'::jsonb) ON CONFLICT DO NOTHING`);
-  await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, group_name) SELECT p, 'cg3-snap', $1, $2 FROM sale_offer_records r CROSS JOIN LATERAL unnest(r.post_ids) p`, [BAI, NHOM]);
+  // Chữ mỗi bài một khác: tin chung chữ bài là tin cùng căn (GT19), màn gộp một dòng.
+  await c.query(`INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, group_name) SELECT p, 'cg3-snap', $1::text || ' ' || (SELECT string_agg(translate(md5(p || k), '0123456789', 'ghijklmnop'), ' ') FROM generate_series(1, 6) k), $2 FROM sale_offer_records r CROSS JOIN LATERAL unnest(r.post_ids) p`, [BAI, NHOM]);
   await c.query(`INSERT INTO media (media_key, resource_record_key, originating_system_name, originating_system_resource_record_key, media_url, media_order)
     SELECT md5(offer_id), offer_id, 'S03', offer_id, 'https://anh.thu/' || offer_id, 1 FROM sale_offer_records`);
   await m.xep(c, { log: () => {} });

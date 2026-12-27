@@ -4736,6 +4736,32 @@
       "dot": "dinh-vi-gom-tin-s03-1011"
     },
     {
+      "ma": "GT19",
+      "slug": "gia-tot-khong-lap-can",
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 10,
+      "nhom": "l07-mot-can-mot-dong",
+      "dung_tren": [
+        "GT17"
+      ],
+      "phu": [
+        "GT19"
+      ],
+      "cau_giao": "Người vận hành mở Căn giá tốt trên Ops và thấy mỗi căn S03 đang bán một dòng dù nhiều người cùng rao, dòng ghi số tin và số người rao, mở ra thấy từng tin",
+      "bat_khi": "Trên /ops/deals mục Bán, 718 tin S03 mang nhãn giá tốt còn khoảng 543 dòng (đo 26/12), 0 nhóm có hai tin trái mã căn, toà, trục, tầng, phân khu, hướng hay mã hàng; đọc tay mỗi nhóm một cặp, cận trên Wilson 95% của tỉ lệ sai không quá 10%",
+      "vi_sao": "Đo 26/12 sau khi GT17 áp: 100 dòng S03 đầu bảng chỉ có 69 căn; phần lớn là người khác chép lại bài của nhau, việc GT5, GT6, GT17 không chữa vì chỉ gom bài cùng người.",
+      "vung": [
+        "pipeline/lib/nhom-cung-can.mjs",
+        "pipeline/xep-hang-gia.mjs",
+        "db/migrations",
+        "app/src/lib/deals*.ts",
+        "app/src/components/ops/deal*.tsx"
+      ],
+      "ghi_chu": "Giám sát cấp mã 23/12, giao 26/12. Gom lúc hiện, không gộp tin (mục 41 Q1) và không phải bậc Gắn căn. Không sửa sync-cloud.mjs, dvhc.mjs, transform-zalo.mjs (PL22, HT98). Số migration giám sát cấp. Thêm cột trên cloud cần lời riêng của Mạnh.",
+      "dot": "dinh-vi-gom-tin-s03-1011"
+    },
+    {
       "ma": "GT7",
       "slug": "ngan-bai-da-gop",
       "hang": "T2",
@@ -9039,6 +9065,36 @@
         "docs/ops/canh-bao-day.md"
       ],
       "ghi_chu": "GS mở hàng 22/12 và chốt: không ghim lại hồ sơ VH5; sáu ca của VH5 ghi cứng số job được đổi sang rút từ bảng viết tay, không gỡ ca nào. Không sửa scripts/colima-tu-len và không đụng dịch vụ nền. 23/12 GS giao thêm: job so-luot-chay (BT5) vào bảng, ngưỡng 2; nhãn backup vào danh sách miễn; ghi chú JOB_BAT cũ ở chay.sh của BT5 là nợ, không sửa ở đây."
+    },
+    {
+      "ma": "HT85",
+      "slug": "bat-lai-dong-bo-tang-dan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT85"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [
+        "HT10"
+      ],
+      "cau_giao": "Mỗi lượt đồng bộ chỉ gửi lên cloud dòng đã đổi, tự chép trọn khi đổi quá nhiều hay khi lượt trước hỏng, bật tắt bằng một lệnh",
+      "bat_khi": "Trên máy thu, sau lời bật của Mạnh: trung vị thời gian một lượt từ 805 giây xuống dưới 240 giây trong 24 giờ, không quá một lượt vượt trần, số dòng mọi bảng bằng cloud ở lượt đối chiếu 03:00",
+      "vi_sao": "Đo 23/12: lượt chép lại 2,27 triệu dòng mất 805 giây trong khi gần tám giờ chỉ 130.747 dòng đổi. Đường tăng dần của HT10 đã ký, tắt từ 05/12 vì ngưỡng 70 giây. NG5 chờ hàng này.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lib/so-bam-cloud.mjs",
+        "pipeline/lib/cot-cam-cloud.mjs",
+        "pipeline/sync-cloud-bat-lai-pg.test.mjs",
+        "scripts/cloud-sync-kieu*",
+        "scripts/do-nhip-cloud-sync*",
+        "scripts/check-freshness.mjs",
+        "scripts/lib/canh-bao/**",
+        "pipeline/scripts/do-danh-ba-nguoi-cloud.mjs"
+      ],
+      "ghi_chu": "GS chốt hướng 23/12. Bật thật trên cloud và mức lùi mới là lời riêng của Mạnh. Chạy ổn ít nhất hai ngày rồi mới xin ba lời cloud của NG5. Không đổi hẹn giờ 15 phút."
     },
     {
       "ma": "HT74",
