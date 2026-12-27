@@ -504,3 +504,34 @@ test("ZC39 AC-2: thoát 0 không có tệp kết quả → vẫn ném (mã khác
     });
   } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
 });
+
+// ZC39 (phán zk-2612-11, bảng sáu dòng 27/12): dòng một — project_tree 0 (trang
+// không liệt kê dự án nào) là ô NGOÀI PHẠM VI (ZC37 từ chối bản rỗng trước nạp)
+// → không ném kể cả không có dòng báo xong.
+test("ZC39 AC-1 bảng dòng 1: project_tree 0, không dòng báo xong → không ném (ô ngoài phạm vi)", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-pt0-"));
+  const ego = `#!/bin/sh\nprintf '%s\\n' '{"project_tree":0}' >> "$S10_OUT_JSONL"\nexit 0\n`;
+  const { s10BangHang, ctx } = await collectZc39(thu, ego);
+  try {
+    const r = await s10BangHang.collect(ctx);
+    assert.equal(r.items.length, 0);
+    assert.equal(r.coverage.failed, 0);
+  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+});
+
+// ZC39 dòng năm — không có dòng project_tree VÀ không có dòng báo xong → ném.
+test("ZC39 AC-1 bảng dòng 5: không dòng project_tree, không dòng báo xong → ném DO-DANG", async () => {
+  const thu = await mkdtemp(join(tmpdir(), "s10-zc39-khong-pt-"));
+  const ego = `#!/bin/sh
+cat >> "$S10_OUT_JSONL" <<'J'
+{"source":"s10-bang-hang","sourceId":"p100-bt177","kind":"stock_table","fetchedAt":"2026-12-27T00:00:00Z","payload":{"a":1}}
+{"source":"s10-bang-hang","sourceId":"p100-bt178","kind":"stock_table","fetchedAt":"2026-12-27T00:00:01Z","payload":{"a":2}}
+J
+exit 0
+`;
+  const { s10BangHang, ctx } = await collectZc39(thu, ego);
+  try {
+    await assert.rejects(() => s10BangHang.collect(ctx), (e: any) =>
+      /^DO-DANG: dừng giữa chừng/.test(String(e?.message)) && /số dự án không rõ/.test(String(e?.message)) && /số bảng đã thu 2/.test(String(e?.message)));
+  } finally { donZc39({}); await rm(thu, { recursive: true, force: true }); }
+});

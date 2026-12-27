@@ -168,12 +168,12 @@ export const s10BangHang: Collector = {
       if (ma === 5) nem({}, `CHAN-403/429: ${dung ?? ""}`);
       if (ma === 6) nem({}, `CAPTCHA: ${dung ?? ""}`);
       if (ma !== 0) nem({}, `LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
-      // ZC39 (hồ sơ s10-bao-xong-khi-thu-do): thoát 0 mà chưa đi hết danh sách là
-      // dừng giữa chừng — không có dòng báo xong, hoặc duyệt ít hơn số dự án của
-      // lượt (sau trần) dù một. `nem` đính items + coverage: phần đã thu vẫn vào
-      // bản thu, lịch không nạp, sổ ghi «hỏng». Lượt không có project_tree mà
-      // báo xong 0 dự án vẫn không ném (soDuAn undefined).
-      if (!xong) nem({}, `DO-DANG: dừng giữa chừng — chưa có dòng báo xong (số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`);
+      // ZC39 (hồ sơ s10-bao-xong-khi-thu-do; phán zk-2612-11 bảng sáu dòng 27/12):
+      // thoát 0 mà chưa đi hết danh sách là dừng giữa chừng — `nem` đính items +
+      // coverage: phần đã thu vẫn vào bản thu, lịch không nạp, sổ ghi «hỏng».
+      // project_tree 0 = trang không liệt kê dự án nào — ô NGOÀI PHẠM VI (bước kiểm
+      // trước nạp của ZC37 đã từ chối bản rỗng): không ném kể cả không có báo xong.
+      if (!xong && (soDuAn === undefined || soDuAn > 0)) nem({}, `DO-DANG: dừng giữa chừng — chưa có dòng báo xong (số dự án ${soDuAn ?? "không rõ"}, số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`);
       if (soDuAn !== undefined && (daDuyet ?? 0) < soDuAn) nem({}, `DO-DANG: dừng giữa chừng — duyệt ${daDuyet ?? 0}/${soDuAn} dự án (số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`);
       // 0312-23 lần 3 điểm (4): nhánh thoát 0 cũng dùng coverage có failed = soDuAnHong —
       // lượt có dự án hỏng không được ghi failed 0 như lượt lành
