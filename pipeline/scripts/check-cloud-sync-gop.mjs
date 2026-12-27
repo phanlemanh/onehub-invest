@@ -260,6 +260,7 @@ async function chayVaGhi(ca, motLuc) {
   rmSync(path.join(GOC_RA, "luot.json"), { force: true });
   const viec = VIEC.filter((v) => can.has(v.ten)).map((v) => (process.env.CCS_GOP_LENH_THU ? { ten: v.ten, tran: v.tran, lenh: [process.execPath, "-e", process.env.CCS_GOP_LENH_THU] } : v)); // CCS_GOP_LENH_THU: lối thử của test, thay mọi lệnh con
   const thuGia = process.env.CCS_GOP_LENH_THU ? { thuMuc: mkdtempSync(path.join(tmpdir(), "ccs-gop-gia-")), dongBo: { tai: () => 0, ram: () => 99 }, nhipMo: 0 } : {};
+  console.log(`luot gop: ${ca.length} ca, ${viec.length} viec, toi da ${motLuc} mot luc; nguon ${nguonDb()}; cay ${cay}`);
   const ma = await chayThat({ viec, ca, motLuc, kqRa, ...thuGia });
   if (!process.env.CCS_GOP_LENH_THU) writeFileSync(path.join(GOC_RA, "luot.json"), JSON.stringify({ cay, luc, nguon: nguonDb(), motLuc, viec: Object.fromEntries([...kqRa].map(([t, k]) => [t, k.ma])), giay: Object.fromEntries([...kqRa].map(([t, k]) => [t, k.giay])) }, null, 1));
   return ma;
