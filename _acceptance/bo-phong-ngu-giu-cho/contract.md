@@ -5,7 +5,7 @@ slug: bo-phong-ngu-giu-cho
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-26
 design_doc: docs/superpowers/specs/2026-12-26-bo-phong-ngu-giu-cho-design.md
@@ -62,6 +62,7 @@ Duyệt phạm vi chưa phủ việc rút số trên máy thu và đưa thay đ�
 ## Notes
 
 - Áp lên DB máy thu sau khi gộp, từ `main`, theo `ap.md`, sau khi DA80 đã áp.
-- Ngoài-1 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Hôm nay người dùng không thấy gì sai. Nếu sau này cấu trúc bảng căn trên cloud đổi, sẽ không ai được nhắc kiểm lại rằng lượt đồng bộ vẫn để trống đúng ô phòng ngủ. — `_acceptance/bo-phong-ngu-giu-cho/evals.yaml`
-- Ngoài-2 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Khách dùng API và Danh bạ không bị ảnh hưởng. Khi phép kiểm trên máy thu lỗi giữa chừng, một bản lệnh ghi dữ liệu thiếu bước rút số có thể bị để lại trong kho mã và lỡ được lưu kèm. — `_acceptance/bo-phong-ngu-giu-cho/probes/may-thu.mjs`
-- Ngoài-3 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Số trong tờ áp hiện đang đúng. Nhưng nếu phần chia giữa nhà thấp tầng và gian hàng bị ghi sai, phép kiểm vẫn báo đạt và người ký có thể đọc số sai. — `_acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Ngoài-1: Hôm nay người dùng không thấy gì sai. Nếu sau này cấu trúc bảng căn trên cloud đổi, sẽ không ai được nhắc kiểm lại rằng lượt đồng bộ vẫn để trống đúng ô phòng ngủ. (`_acceptance/bo-phong-ngu-giu-cho/evals.yaml`)
+  - Ngoài-2: Khách dùng API và Danh bạ không bị ảnh hưởng. Khi phép kiểm trên máy thu lỗi giữa chừng, một bản lệnh ghi dữ liệu thiếu bước rút số có thể bị để lại trong kho mã và lỡ được lưu kèm. (`_acceptance/bo-phong-ngu-giu-cho/probes/may-thu.mjs`)
+  - Ngoài-3: Số trong tờ áp hiện đang đúng. Nhưng nếu phần chia giữa nhà thấp tầng và gian hàng bị ghi sai, phép kiểm vẫn báo đạt và người ký có thể đọc số sai. (`_acceptance/bo-phong-ngu-giu-cho/probes/tai-lieu.mjs`)

@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 8a8576661d48dc4c40e1281500c20f005463efd4
-human_signoff:
+human_signoff: Mạnh 2026-12-27
 ---
 
 # Evidence Report: bo-phong-ngu-giu-cho
