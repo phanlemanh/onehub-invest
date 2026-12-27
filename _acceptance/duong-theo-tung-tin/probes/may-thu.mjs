@@ -12,7 +12,7 @@ const URL_GOC = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_pl22_mt$/.test(URL_GOC)) { console.error("sai DB"); process.exit(2); }
 const url = (db) => URL_GOC.replace(/[^/]+$/, db);
 const A = "oneinvest_pl22_a", B = "oneinvest_pl22_b"; // A chạy mã trước vòng, B chạy lượt nhanh
-const lam = (v) => VIEC === "tat-ca" || VIEC === v;
+const lam = (v) => VIEC === "tat-ca" || VIEC.split(",").includes(v);
 const TRAN_SAN_SANG = 120, TRAN_CA_LUOT = 180, TRAN_TAI = 12, LO = 200;
 // Bài thả lại bằng một câu INSERT nên không đo được bước nạp snapshot: cộng p90 của 60 lượt trên máy thu tới 27/12, đọc từ nhật ký (JOB STEP truoc-lan-claude).
 const NAP_THAT = 4;
@@ -184,6 +184,18 @@ if (lam("do-phuong")) {
     const [g1, g2] = cay;
     const lechGan = g1.ds.filter((x, i) => JSON.stringify(x) !== JSON.stringify(g2.ds[i])).length, xaCu = g1.ds.filter((x) => x.cach === "bi-danh").length;
     dat(lechGan === 0 && xaCu > 0, `gắn phường trọn đường: ${g1.ds.length} bài, ${g1.ds.filter((x) => x.cach === "ten").length} theo tên, ${xaCu} theo tên xã cũ, ${lechGan} lệch · cũ ${g1.giay.toFixed(1)} s, mới ${g2.giay.toFixed(1)} s`);
+    // Tên phân khu trong bài: bước gom của lượt nhanh đọc mỗi chữ một lần; hai cây, mỗi cây dùng hàm và từ điển của mình, trên mọi bài thật.
+    const pk = [];
+    for (const goc of [CU, MOI]) {
+      const m = await import(path.join(goc, "pipeline/lib/gom-tin-phan-khu.mjs"));
+      const tuDien = await m.docTuDienPhanKhu(c);
+      t = performance.now();
+      pk.push({ m, tuDien, ds: bai.map((b) => m.tapPhanKhu(b.text ?? "", tuDien).join(",")), giay: (performance.now() - t) / 1000 });
+    }
+    const [k1, k2] = pk, coPk = k1.ds.filter(Boolean).length, lechPk = k1.ds.filter((x, i) => x !== k2.ds[i]).length;
+    dat(k1.ds.length === n && coPk > 0 && lechPk === 0, `đọc phân khu: ${k1.ds.length} trên ${n} bài, từ điển ${k1.tuDien.length} cụm, ${coPk} bài có phân khu, ${lechPk} lệch · cũ ${k1.giay.toFixed(1)} s, mới ${k2.giay.toFixed(1)} s`);
+    const mau = k1.ds.findIndex(Boolean), thieu = k2.tuDien.filter((x) => !k1.ds[mau].split(",").includes(x.khoa));
+    dat(mau >= 0 && k2.m.tapPhanKhu(bai[mau].text ?? "", thieu).join(",") !== k1.ds[mau], "chiều đỏ: bỏ phân khu của một bài khỏi từ điển thì bài ấy lệch");
     // Bài cấy trên một danh sách nhỏ, đáp án tính tay.
     const e = [["m1-tay-nam", "Phường Tây Nam", "m1"], ["m1-lang", "Phường Láng", "m1"], ["m1-hoa-binh", "Xã Hoà Bình", "m1"], ["m2-hoa-binh", "Phường Hoà Bình", "m2"], ["m2-an-a", "Phường An (A.1)", "m2"]].map(([id, name, market]) => ({ id, name, market }));
     const d = moi.dungDsPhuong(e);

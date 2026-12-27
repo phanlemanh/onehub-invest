@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# may-thu.sh <bang-nhau|do-phuong|thoi-gian|tat-ca> [--nhap] — PL22 E2, E3, E5: đo trên bản chép DB máy thu, CHỈ ở M5. Hai bản sao nằm trong cụm
+# may-thu.sh <bang-nhau|do-phuong|thoi-gian|do-phuong,thoi-gian|tat-ca> [--nhap] — PL22 E2, E3, E5: đo trên bản chép DB máy thu, CHỈ ở M5. Hai bản sao nằm trong cụm
 # PostGIS dùng một lần, xoá khi xong; nguồn oneinvest_may_thu chỉ được đọc. Không gọi cloud, không đọc khoá. Chỉ in số đếm, giây, tên cột.
 # --nhap: đo sớm khi HT85 chưa vào main (cây đối chứng khỏi đòi HT85, HT98).
 # Thoát 0 đạt · 1 đỏ · 2 gõ sai hay không phải M5 · 3 thiếu bản chép, thiếu ổ, thiếu cây đối chứng, hay máy bận (đo lại).
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 for B in $(compgen -e | /usr/bin/grep -E '^(SUPABASE_|SYNC_|CLOUD_)'); do unset "$B"; done
-case "${1:-}" in bang-nhau|do-phuong|thoi-gian|tat-ca) ;; *) echo "may-thu: cần bang-nhau, do-phuong, thoi-gian hay tat-ca"; exit 2 ;; esac
+case "${1:-}" in bang-nhau|do-phuong|thoi-gian|do-phuong,thoi-gian|tat-ca) ;; *) echo "may-thu: cần bang-nhau, do-phuong, thoi-gian hay tat-ca"; exit 2 ;; esac
 VAI=$(sed -n 's/^VAI=//p' "${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" 2>/dev/null | tail -1 | tr -d "\"' ")
 [ "$VAI" = may-phat-trien ] || { echo "may-thu: chỉ chạy trên M5 (vai máy này: «${VAI:-chưa khai}»)" >&2; exit 2; }
 o_con() { docker exec one-invest-db df -BG --output=avail /var/lib/postgresql 2>/dev/null | tail -1 | tr -dc 0-9; }
