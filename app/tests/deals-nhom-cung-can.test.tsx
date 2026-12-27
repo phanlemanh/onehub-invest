@@ -142,7 +142,7 @@ const DO: [string, "deals" | "deals-toa", string, string, string[]][] = [
     ["dealsNheSql.tong", "dealsNheSql.nhom", "dealsSoCanSql.huong", "dealsSoCanTabSql.huong", "dealsCaySql", "getDealsTrang.tong", "getDealsTrang.tongBaTab", "getDealsTrang.cay", "getDealsTrang.locHuong", "getDealsTrang.dong", "cungTieuChi.dong", "getCanCungTieuChi", "trangCuaCan"]],
   ["danh sách một lượt về khoá mã tin", "deals", "${COT_KHOA_CAN('o', 'h')}", "${COT_KHOA_CAN('o')}", ["dealsSql.tong", "dealsSql.nhom", "dealsSql.duAn"]],
   ["trang của căn về khoá mã tin", "deals", "SELECT h.kind, ${COT_KHOA_CAN('h', 'h')}", "SELECT h.kind, ${COT_KHOA_CAN('h')}", ["khoaCanTinSql", "trangCuaCan"]],
-  ["danh sách theo toà về khoá mã tin", "deals-toa", "${COT_NHOM('nh')}, o.offer_id) AS can_key", "o.offer_id) AS can_key", ["dealsToaSql.tong", "dealsToaSql.nhom"]],
+  ["danh sách theo toà về khoá mã tin", "deals-toa", "${COT_NHOM('nh')}, o.offer_id) AS can_key,\n", "o.offer_id) AS can_key,\n", ["dealsToaSql.tong", "dealsToaSql.nhom"]],
 ];
 for (const [ten, tep, tu, thanh, muon] of DO) test(`GT19-AC-6 chiều đỏ: ${ten} thì lệch đúng các câu ấy`, { timeout: 120_000 }, async () => {
   const { mod, don } = await banSao<Deals & Toa>(tep, tu, thanh);

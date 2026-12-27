@@ -6,9 +6,11 @@ import { maMoi } from "./gom-tin-ma.mjs";
 import { docTuDienPhanKhu, tapPhanKhu } from "./gom-tin-phan-khu.mjs";
 import { huongTrongChu, maHang } from "./nhom-cung-can.mjs";
 import { normText } from "./norm-text.mjs";
+import { DIRECTION_FACES } from "./vocab.generated.mjs";
 
 /** Hướng của tin đọc từ chữ bài khi nạp (enum direction_faces) → cùng mã với huongTrongChu; bốn hướng thẳng không dùng để loại. */
-const HUONG_COT = { southeast: "DN", northeast: "DB", southwest: "TN", northwest: "TB" };
+const { southeast, northeast, southwest, northwest } = DIRECTION_FACES;
+const HUONG_COT = { [southeast]: "DN", [northeast]: "DB", [southwest]: "TN", [northwest]: "TB" };
 
 const doc1 = (text, tuDien) => {
   const chu = gatSo(text);
