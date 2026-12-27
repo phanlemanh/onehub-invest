@@ -2,7 +2,7 @@
 # GT19: chạy nhiều phép đo trong một khe M5. Mỗi tham số là một chặng, các phép nối bằng dấu + chạy song song (nhiều nhất hai):
 #   chay.sh dem-that+khong-dung ghi-hai-lan+lui thieu-cot
 cd "$(dirname "$0")/../../.." || exit 2
-grep -qs '^\(export \)\{0,1\}VAI=may-phat-trien' "$HOME/.config/onehub/hai-may.env" || { echo "ĐỎ: không phải máy phát triển — không chạy"; exit 2; }
+. _acceptance/gia-tot-khong-lap-can/probes/may.sh; may_duoc_chay || exit 2
 G="$(mktemp -d)"; RC=0; trap 'kill $(jobs -p) 2>/dev/null; wait; rm -rf "$G"' EXIT; trap 'exit 130' INT TERM
 [ $# -gt 0 ] || { echo "ĐỎ: thiếu tên phép đo"; exit 2; }
 for chang in "$@"; do
