@@ -5,11 +5,11 @@ slug: phep-do-nguon-an-chay-lai-duoc
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-27-phep-do-nguon-an-chay-lai-duoc-design.md
 lo_trinh_ma: HT106
-approved_by:
-approved_at:
+approved_by: Mạnh
+approved_at: 2026-12-27
 ---
 
 # Acceptance Contract: phep-do-nguon-an-chay-lai-duoc
