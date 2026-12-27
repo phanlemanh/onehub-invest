@@ -25,6 +25,18 @@ test("HT109/0 chạy trong cụm dùng một lần, không có khoá cloud trong
   for (const k of ["SUPABASE_MGMT_TOKEN", "SYNC_SWAP_PASSWORD", "SYNC_SWAP_URL"]) assert.equal(process.env[k], undefined, `môi trường còn ${k}`);
 });
 
+// Ca thuần, không DB, nên chạy ở mọi nơi.
+test("HT109/ma-thoat: 0 khớp có mốc so · 1 lệch, có mốc hay không · 3 lượt chen vào · 4 chưa có mốc so, còn hay không còn dòng khác sổ", () => {
+  const xem = (o) => {
+    const chu = [];
+    return [inKetQua({ luot: "l", chen: false, bang: { registry_projects: { cloud: 5, daSo: 4, doiSau: o.khac ?? 1, gui: 0 } }, lech: [], soi: false, ...o }, (s) => chu.push(s)), chu.at(-1)];
+  };
+  assert.deepEqual([xem({}), xem({ khac: 0 }), xem({ soi: true }), xem({ soi: true, khac: 0 }), xem({ lech: ["x"] }), xem({ lech: ["x"], soi: true }), xem({ chen: true })].map((x) => x[0]), [4, 4, 0, 0, 1, 1, 3]);
+  assert.match(xem({})[1], /^CHƯA KẾT LUẬN ĐƯỢC: .*1 dòng đang khác sổ/);
+  assert.match(xem({ soi: true })[1], /^khớp: .*1 dòng vừa đổi, lần đo kế soi tiếp$/);
+  assert.match(xem({ chen: true })[1], /^KHÔNG KẾT LUẬN: có lượt đồng bộ/);
+});
+
 // ---------------------------------------------------------------- dữ liệu thử
 /** Cột có ràng buộc CHECK trên cloud: chỉ nhận các giá trị này. */
 const CHON = {
@@ -266,7 +278,7 @@ t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thi�
   await sua(cap, "registry_projects", 1, "investor", "đổi sau lượt");
   let r = await soHai(cap);
   const chua = [];
-  assert.equal(inKetQua(r, (s) => chua.push(s)), 3, "không có lần đo trước thì không được thoát 0");
+  assert.equal(inKetQua(r, (s) => chua.push(s)), 4, "không có lần đo trước thì không được thoát 0");
   assert.match(chua.at(-1), /^CHƯA KẾT LUẬN ĐƯỢC: .*1 dòng đang khác sổ/);
   r = await soHai(cap, undefined, { nho: NHO_RONG });
   assert.deepEqual([r.lech, r.bang.registry_projects.doiSau, r.bang.registry_projects.daSo], [[], 1, 5]);
@@ -349,14 +361,14 @@ t("HT109/bo-sot: lượt tăng dần thấy dòng đổi, thêm, bớt mà khôn
   }
   const dau = await soHai(cap);
   assert.deepEqual([dau.lech, demKhac(dau)], [[], moi(3)]);
-  assert.equal(inKetQua(dau, () => {}), 3, "lần đo đầu chưa kết luận");
+  assert.equal(inKetQua(dau, () => {}), 4, "lần đo đầu chưa kết luận");
   const lai = await soHai(cap, undefined, { nho: dau.nho });
-  assert.deepEqual([lai.lech, inKetQua(lai, () => {})], [[], 3], "đo lại khi chưa có lượt mới thì vẫn chưa kết luận");
+  assert.deepEqual([lai.lech, inKetQua(lai, () => {})], [[], 4], "đo lại khi chưa có lượt mới thì vẫn chưa kết luận");
   await luotSot(cap, mod, NAM_BANG);
   let r = await soHai(cap, undefined, { nho: dau.nho });
   assert.deepEqual(r.lech, NAM_BANG.map((b) => `${b}: lượt đồng bộ bỏ sót 3 dòng đã đổi từ trước lần đo trước`));
   assert.equal(inKetQua(r, () => {}), 1);
-  assert.equal(inKetQua(await soHai(cap), () => {}), 3, "mất phần nhớ thì không thấy bỏ sót, nên không được thoát 0");
+  assert.equal(inKetQua(await soHai(cap), () => {}), 4, "mất phần nhớ thì không thấy bỏ sót, nên không được thoát 0");
   await luot(cap, "tang-dan");
   r = await soHai(cap, undefined, { nho: r.nho });
   assert.deepEqual([r.lech, inKetQua(r, () => {})], [[], 0], "gửi đủ rồi thì hết bỏ sót");

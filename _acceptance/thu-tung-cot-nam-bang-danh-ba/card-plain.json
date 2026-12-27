@@ -48,8 +48,12 @@
    "p": "Chưa thử câu lệnh dựng ra năm bảng ấy trên máy thu."
   },
   {
-   "id": "OOS-6",
+   "id": "OOS-7",
    "p": "Chưa so kiểu dữ liệu của cột giữa hai phía, chỉ so tên cột."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Lệnh so có thể báo oan khi một dòng đổi đi rồi đổi lại đúng giá trị cũ giữa hai lần đo; khi ấy người trực đối chiếu tay."
   }
  ],
  "coverage_plain": [

@@ -8,7 +8,10 @@
 //   · dòng máy thu đã khác sổ thì hoặc đổi sau lượt, hoặc bị lượt ấy bỏ sót. Một lần đo không phân biệt được, nên chỉ đếm và nhớ băm của nó (tệp ở
 //     ngoài kho: tên bảng, băm khoá, băm dòng). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên, thì lượt giữa hai lần đo đã bỏ sót nó: lệch.
 //     Chưa có lần đo ở lượt trước để đối chiếu (lần đầu, mất tệp, đo hai lần cùng một lượt) thì không kết luận.
-// Chỉ in tên bảng, tên cột, số đếm; không in giá trị. Thoát 0 khớp · 1 lệch · 2 gõ sai hay lỗi · 3 chưa kết luận được, đo lại.
+//     Báo oan được trong một ca: dòng đổi, đổi về, rồi đổi lại đúng giá trị cũ giữa hai lần đo mà không lượt nào bắt được. Gặp «bỏ sót» thì đối chiếu tay
+//     dòng ấy trước khi kết luận.
+// Chỉ in tên bảng, tên cột, số đếm; không in giá trị. Thoát 0 khớp · 1 lệch · 2 gõ sai hay lỗi · 3 có lượt đồng bộ chen vào,
+// đo lại · 4 chưa kết luận: chưa có lần đo ở lượt trước, đo lại sau lượt kế.
 import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -184,7 +187,7 @@ export function inKetQua(r, out = console.log) {
   if (r.lech.length) return 1;
   if (!r.soi) {
     out(`CHƯA KẾT LUẬN ĐƯỢC: chưa có lần đo ở lượt trước để soi dòng bị bỏ sót; ${cho} dòng đang khác sổ, đo lại sau lượt kế. Mọi dòng so được thì bằng nhau.`);
-    return 3;
+    return 4;
   }
   out(`khớp: năm bảng, từng dòng, mọi cột; không dòng nào bị bỏ sót từ lần đo trước${cho ? `; ${cho} dòng vừa đổi, lần đo kế soi tiếp` : ""}`);
   return 0;
