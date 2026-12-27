@@ -1,0 +1,49 @@
+schema_version: 1
+slug: s06-thu-so-hong-phai-bao
+# Không gọi nguồn: trang tin là máy chủ giả trên máy chấm. Phép đo có DB chạy trên cụm dùng một lần ở M5.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/s06-thu-so-hong-phai-bao/probes/lich.sh loai
+    chay_rieng: true
+    paths: [pipeline/thu-so-s06.mjs, scripts/thu-so-s06-run.sh, scripts/lib/job-step.sh, pipeline/so-luot-chay/**, _acceptance/s06-thu-so-hong-phai-bao/probes/lich.sh]
+    expected: "exit 0, dòng «ZC40-AC-1 đạt: 6 loại». Tệp bọc S06 THẬT gọi `main()` thật, trang do máy chủ giả trả: 404, 410, 500, 503, thân rỗng, trang tin thật đã gỡ nút, mỗi loại 25 trên 25 tin → mã thoát khác 0; log vừa in đi qua bộ nạp sổ THẬT vào cụm dùng một lần thì view lượt chạy ghi «hỏng»; dòng tổng kết đếm 25 đúng loại và 0 ở ba loại kia. Đối chứng dương: cùng máy chủ, trang có nút → 25 số, mã 0, sổ ghi «xong». Chiều đỏ trong cùng lệnh: bản bộ thu trước vòng → cả sáu loại thoát 0, ghim câu «ZC40-AC-1 lượt hỏng vẫn báo xong»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test pipeline/scripts/thu-so-s06-hong.test.mjs
+    paths: [pipeline/thu-so-s06.mjs, pipeline/scripts/thu-so-s06-hong.test.mjs]
+    expected: "exit 0, 0 fail. Bảng viết trước, mỗi dòng một ca: 0, 1, 2 tin rời nhau trên 25 → 0; 2 liền trên 25 → 0; 3 liền trên 25 → hỏng; 3 liền gồm ba loại khác nhau → hỏng; 12 xen kẽ trên 25 → 0; 13 xen kẽ trên 25 → hỏng; 1 trên 1, 2 trên 2 và 2 trên 4 → 0; 3 trên 3 → hỏng; 2 rời nhau trên 5 → 0; 3 rời nhau trên 5 → hỏng; 3 liền là tin đã rời danh sách, trang trả 200 và trang trả 404 → 0; hai luồng xen kẽ đếm theo thứ tự xong. Ca hỏng vẫn chạy đủ số tin của lượt và nạp đủ số đã lấy. Chiều đỏ: ngưỡng 4 thay 3, và bỏ vế quá nửa, mỗi bản phá đỏ đúng ca của nó."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/s06-thu-so-hong-phai-bao/probes/nap-bu.sh
+    chay_rieng: true
+    paths: [pipeline/thu-so-s06.mjs, pipeline/import-chotot.mjs, pipeline/scripts/thu-so-s06-hong.itest.mjs, _acceptance/s06-thu-so-hong-phai-bao/probes/nap-bu.sh]
+    expected: "exit 0, dòng «ZC40-AC-3 đạt». Cụm dùng một lần, bộ nạp thật, lượt một lấy 5 số rồi bảng đích bị khoá quyền ghi → thoát khác 0, 0 số trong DB, bản thu còn nguyên. Mở quyền, chạy lượt hai với hàng việc rỗng → 5 số trong DB, máy chủ trang giả 0 lời gọi, thoát 0. Chạy lại → vẫn 5 dòng. Ca dồn: lượt một 5 số, lượt hai 3 số, cả hai nạp hỏng, lượt ba hàng việc rỗng mà DB vẫn hỏng → thoát khác 0; lượt bốn DB lành → đủ 8 số, 0 trang mở. Chiều đỏ: bản trước vòng → lượt một thoát 0 và sau lượt hai DB vẫn 0 số, ghim câu «ZC40-AC-3 số đã thu không vào DB»; bản phá chỉ nạp bản cuối → đỏ ở ca dồn."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/s06-thu-so-hong-phai-bao/probes/test-truoc-vong.sh
+    paths: [pipeline/thu-so-s06.mjs, scripts/thu-so-s06-run.sh, scripts/thu-so-s06-run.test.mjs, pipeline/scripts/thu-so-s06.test.mjs, pipeline/scripts/thu-so-s06-viec.test.mjs, _acceptance/s06-thu-so-hong-phai-bao/probes/test-truoc-vong.sh]
+    expected: "exit 0, 0 fail, 0 skipped. Ba tệp test lấy nguyên từ sha trước vòng, chạy trên mã của vòng: số ca bằng số ca ở sha trước. Chiều đỏ: bản phá bỏ dấu dừng ngày → bộ test cũ đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/s06-thu-so-hong-phai-bao/probes/lich.sh giu-nguyen
+    chay_rieng: true
+    paths: [pipeline/thu-so-s06.mjs, scripts/thu-so-s06-run.sh, _acceptance/s06-thu-so-hong-phai-bao/probes/lich.sh]
+    expected: "exit 0, dòng «ZC40-AC-4 đạt: 10 ca». Lượt lành; lành có 2 tin không có nút; ba tin liền đã rời danh sách, trang trả 200; bấm nút không ra số; hết giờ tải trang; bấm dừng lượt trước giờ; 403; 429; xác minh người đủ ngưỡng; tín hiệu dừng giữa lượt: mã thoát, dấu dừng ngày, số trang mở, số tin nạp bằng bản trước vòng trên cùng máy chủ giả. Lượt hỏng của E1 và E3 không có dấu dừng ngày; ca xác minh người có dấu (đối chứng dương của phép dò dấu). Chiều đỏ: bản phá trả mã 2 khi quá nửa không có nút → «ZC40-AC-4 lượt hỏng ghi dấu dừng ngày»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/s06-thu-so-hong-phai-bao/probes/pham-vi.sh
+    paths: [pipeline/thu-so-s06.mjs, scripts/thu-so-s06-run.sh, _acceptance/s06-thu-so-hong-phai-bao/probes/pham-vi.sh]
+    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng chỉ gồm bộ thu số S06, test của nó, tệp bọc lịch S06 và pipeline/test-nua.json; trần tin, ngưỡng xác minh, hàm nhịp nghỉ và cách dựng địa chỉ đọc từ mã đang chạy bằng bản trước vòng. Chiều đỏ: thêm một tệp ngoài danh sách, đổi trần 25 thành 26 → mỗi cái bị gọi tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
