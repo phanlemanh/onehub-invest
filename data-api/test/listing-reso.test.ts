@@ -118,7 +118,8 @@ test("PB2-AC-1 listings sale, rent_lt theo RESO", async () => {
     });
   }
   const la = theoKhoa((await goi(`/v1/listings?kind=sale&area=${PH}&limit=200`)).than.data, LA);
-  assert.equal(la.originatingSystemName, null, "PB2 listings sai giá trị originatingSystemName (nguồn lạ phải null)");
+  // BT11: nguồn không có trong sổ quyền thì tin không ra API (trước đó ra với originatingSystemName null).
+  assert.equal(la, undefined, "PB2 listings: tin của nguồn chưa khai vẫn ra API");
 });
 
 test("PB2-AC-2 listings rent_st theo RESO", async () => {

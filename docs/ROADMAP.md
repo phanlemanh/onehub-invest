@@ -200,7 +200,7 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   ghi phát biểu `source_field` cấp `Unit` (diện tích, PN, WC, hướng, loại hình, giá chủ đầu tư) cho căn danh bạ khớp mã căn S16; view
   `v_unit_thuoc_tinh`, `v_s16_gia_cdt` (118 loại mã mơ hồ toà); trang `/ops/registry/<id>` hiện ô phủ «Căn có thuộc tính». **Đã áp
   lên máy thu 19/11 15:30–15:52Z**: nạp 95.798, 441.193 phát biểu, 84.822 căn có thuộc tính / 111.331 căn có bí danh S16, khớp số đối
-  chiếu (nhật ký ở `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`). Không job đêm nào nạp lại hay ghi lại: lần thu S16 sau phải chạy tay. Chỉ local, không lên cloud.
+  chiếu (nhật ký ở `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`). Không job đêm nào nạp lại hay ghi lại: lần thu S16 sau phải chạy tay. Chỉ local, không lên cloud (quyền: mục 84).
 - Quy ước thuộc tính căn của nguồn kho (DA77, `_acceptance/chuan-hoa-thuoc-tinh-can`, migration 181 giữ số bù khỏi bản chiếu lên cloud): `docs/architecture/quy-uoc-thuoc-tinh-can.md`
   cho nghĩa cột S16, S10, S08, S17 theo nhà cao hay thấp tầng, khoá mã căn, ngưỡng (≥ 30 căn so được, ≥ 90% khớp S16, lệch ≤ 0,5 m²) và bốn điều kiện
   mở lại thu S17. Lệnh `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs` đối chiếu, bù ô S16 trống bằng phát biểu `observed`, rút khi hết đúng; S16
@@ -412,7 +412,7 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 | S05 · Mạng xã hội | paused | job vẫn chạy 00/06/12/18h (`apify-facebook`) — `paused` hôm nay chỉ tắt đo độ tươi, chưa script nào tuân (G1, TV2b) | Mạnh chốt 24/10: nhà cung cấp trả 402 hết credit từ ~21/10, chờ reset 7/11; 118 offers giữ |
 | S06 · Rao vặt công khai | active | 05:30 (`chotot`: collect → import → transform → refresh → resolve) | ruler 150 phường; phone reveal chưa làm |
 | S07 · Cổng rao | không có dòng | — | chưa có collector; tự build nếu cần |
-| S08 · Danh mục dự án | paused | — | chưa có collector, `stg_s08_inventory` 0 dòng; ≤ 1 lần/tuần, chỉ nội bộ (luật 5) |
+| S08 · Danh mục dự án | paused | — | chưa có collector, `stg_s08_inventory` 0 dòng; ≤ 1 lần/tuần; tin: chỉ nội bộ; thông tin dự án và giá chủ đầu tư: công khai (luật 5, mục 38, mục 84) |
 
 ### 2.4 Chạy đêm (launchd)
 Đo `launchctl list` 26/10 — 12 nhãn đang nạp.
@@ -501,6 +501,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    thật vẫn tầng A, ngoài `/ops/sources` chỉ mã `S0x` + vai trò. Tên tài khoản thu chưa chốt. Sửa đổi ADR-0007.
 15. **S08 như nguồn hiệu chuẩn** (24/10): chỉ đọc, ≤ 1 lần/tuần, chỉ nội bộ, không tái xuất lên cổng công khai
    (AGENTS.md cạnh luật 5). **Thay bởi mục 38 (08/11)** cho thông tin dự án: còn giữ ≤ 1 lần/tuần, chỉ đọc, `stg_*` không sync nguyên bảng.
+   Quyền từng loại dữ liệu của S08: mục 84.
 16. **Ops trên cloud đọc số tổng hợp do máy local tính sẵn** (24/10, «Chọn A», ADR-0014): `push-ops-facts.mjs` đẩy
    độ tươi/SLO, job, lockdown, bản ghi 24h, số thẻ chờ (chỉ tổng hợp + mã `S0x`, qua bộ soát tầng A), mỗi khối có mốc
    đo; trang cloud chỉ đọc bảng đó, facts cũ > 45′ báo «máy local không đẩy số». Loại sync bản gọt và tunnel.
@@ -542,7 +543,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    nút vật thể listing gắn vào, ở mức sâu nhất biết được; UPI neo toà hoặc thửa, đúc một lần. Kế thừa hai chiều theo năm
    luật (chỉ trường thuộc vật thể, không đè, không tự nuôi, mâu thuẫn ra thẻ, rút dây chuyền). Nhà phố/đất: một vật thể tạm
    mỗi tin, gộp theo bằng chứng — toạ độ S06 chỉ là tín hiệu phụ. S08: vật thể chỉ-S08 ở local, giá trị chỉ-S08 không lên
-   Invest (**thay bởi mục 38**, 08/11: thông tin dự án S08 lên cloud và Invest). Hàng code thay PL11, PL24 và thêm hàng Người — giám sát cắt vào lộ trình.
+   Invest (**thay bởi mục 38 và mục 84**, 08/11: thông tin dự án S08 lên cloud và Invest). Hàng code thay PL11, PL24 và thêm hàng Người — giám sát cắt vào lộ trình.
 23. **Quỹ hàng là sản phẩm SaaS riêng** (29/10, Mạnh chốt «Chốt app riêng» và «Chốt, viết ADR»; **ADR-0017**): ứng dụng
    quản lý hàng cho sàn môi giới, phía cung của Platform, **không phải cổng thứ ba** của Invest — `app/` không có route nào
    của nó; kho riêng tư `onehub-quy-hang`, cơ sở dữ liệu riêng. Nguyên tắc SaaS: cơ chế ở kiến trúc, mỗi kết nối là một
@@ -573,7 +574,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    Housing Dictionary của Beike. Tra căn khi giao dịch và xác nhận nằm ở Quỹ hàng, đội mình đi cùng đường như một công ty;
    trang Ops để kiểm độ phủ và vận hành. Máy thu kéo sự kiện lớp danh mục về, thành phát biểu qua cửa kiểm; Invest không mở
    cửa vào (ADR-0017 §6 sửa). Vật thể ra khỏi máy thu khi có tin hoặc có xác nhận; thứ chỉ từ S08 ở lại, kể cả tên toà
-   (ADR-0016 §9 sửa; vế «chỉ từ S08 ở lại» **thay bởi mục 38**, 08/11). Lát đầu Ocean Park 1 và Grand Park cao tầng, mở thêm bằng cấu hình. Không trả theo lượt; hai công ty độc
+   (ADR-0016 §9 sửa; vế «chỉ từ S08 ở lại» **thay bởi mục 38 và mục 84**, 08/11). Lát đầu Ocean Park 1 và Grand Park cao tầng, mở thêm bằng cấu hình. Không trả theo lượt; hai công ty độc
    lập cùng giá trị thì lên lớp sự thật. Hàng: DB1, DN1–DN4; mục chờ DN5–DN7.
 29. **S01 thu theo ID có trong danh sách S02** (03/11, Mạnh chốt «Cho dùng ID S02», sửa luật 5 và ADR-0009): tìm kiếm S01 chạm
     trần 15 trang nên chỉ phủ khoảng 2,3% số căn hoạt động ở 3 thành phố. Mở thẳng trang chi tiết theo ID; số S02 không lên cổng, doanh thu
@@ -581,7 +582,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 30. **Gắn tin S03 vào căn làm đầu tiên sau 05/11, diện tích đi theo** (04/11, Mạnh chốt «Gộp, làm đầu tiên»): chuỗi `GC0`, `GCQ1`, `GCQ2`, `GC1`, `DN1`, `DB1`,
     `PL13`, `PL20`, `GC2`, `GC3` (mốc `GCM1`), bắt đầu từ Ocean Park. Đo 04/11: 0/3.708 tin S03 gắn căn; chỉ 45/2.175 tin thiếu m² có trục.
     Diện tích tin ghi thành phát biểu, tin khác nhận dải kèm nhãn «suy ra», không vào `area_m2`, giá/m², thước giá. S08 chỉ đối chiếu nội
-    bộ, luật 5 và ADR-0016 §9 không đổi (vế này **thay bởi mục 38**, 08/11: giá trị S08 là thông tin dự án công khai; diện tích suy ra vẫn theo luật «suy ra» ở trên). Ba câu còn mở chốt ở Cổng Phạm vi của `GC3`: `docs/plan/pham-vi-gan-can-s03-0411.md`.
+    bộ, luật 5 và ADR-0016 §9 không đổi (vế này **thay bởi mục 38 và mục 84**, 08/11: giá trị S08 là thông tin dự án công khai; diện tích suy ra vẫn theo luật «suy ra» ở trên). Ba câu còn mở chốt ở Cổng Phạm vi của `GC3`: `docs/plan/pham-vi-gan-can-s03-0411.md`.
     Mạnh và đội kiểm tay theo từng nhóm trước, thống kê trường hợp rồi mới làm bộ đọc: đo 04/11 chưa có nhãn người nào.
     **Sửa Q4/H5** (Mạnh chốt «Cho ghi suy ra»): mỗi nhóm có quy ước chuẩn hoá; quy ước đã qua người và đạt eval theo nhóm được tự ghi giá trị kèm nhãn
     «suy ra» và căn cứ, chữ bài nói khác thì chữ bài thắng; người duyệt một lần cho mỗi phiên bản. Ngữ cảnh chưa qua eval vẫn không tự quyết. Hàng `GCQ1`, `GCQ2`.
@@ -886,7 +887,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       đã có — danh mục, tin rao và mã căn lấy bằng đăng nhập — vào đường ống. Mã căn S16 là nguồn tin cậy cao nhất khi dựng cây
       toà → căn ở các dự án của chủ đầu tư đó, xếp trên S08 và trên mã suy từ tin S03. **Chưa có lời**: thu định kỳ bằng phiên đăng
       nhập; hiện mã căn lấy bằng đăng nhập lên cổng Invest hay API công khai; hiện tin rao S16 lên cổng — mặc định **chỉ nội bộ** tới
-      khi Mạnh nói khác. Trường nguồn và tên thư mục bản thu mang tên thật nên chỉ ở máy thu; mọi thứ rời máy đổi về `S16`. Phiên
+      khi Mạnh nói khác (**thay bởi mục 84**, 25/12: thông tin dự án S16 ra cổng và API; tin rao, giá, quỹ căn S16 vẫn chỉ nội bộ). Trường nguồn và tên thư mục bản thu mang tên thật nên chỉ ở máy thu; mọi thứ rời máy đổi về `S16`. Phiên
       đăng nhập, định danh tài khoản thu vẫn là tầng A (luật 6). Hàng DA33: bộ nạp `import-s16*` vào bảng stg là làn thu (ZCode viết,
       Claude duyệt hợp đồng); Claude viết migration 103 và phần từ stg vào danh bạ.
     - **Nguyên tắc thu chung** (14/11, Mạnh ở phiên liên làn): «nơi nào dùng API để thu được thì để làn thu thu nhanh và thu hết,
@@ -989,7 +990,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
         ký (lệch → thẻ); hành vi mới là hàng nối tiếp dựng trên dữ liệu DA33, tính phân khu hiệu lực ở view `v_toa_nut_vung`
         (cột gốc của toà giữ nguyên vì rào chỉ-thêm 082).
       - **Q-C phân khu từ danh sách khu S16.** S16 đúc nút phân khu từ danh sách khu chủ đầu tư công bố, qua thẻ luật (mục 38:
-        phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud.
+        phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud (quyền: mục 84).
     - **«Trong hệ VGP»** (Mạnh gõ ở phiên P4, theo nhật ký giám sát 01:32Z): khi đếm bài lạc dự án trong nhóm S03 (TG2 AC-10),
       bài Masteri Centre Point và Lumière Boulevard tính trong hệ Grand Park. **Chỉ là cách chấm**, không gộp nút danh bạ; bài
       có chữ nêu rõ hai dự án này mà khớp nút riêng vẫn giữ dự án của chữ.
@@ -1827,6 +1828,23 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Hai lời này KHÔNG phủ:** mở lại TT2 đọc gộp S03 liên tục (vẫn xếp lại) · phạm vi và kế hoạch của PL22 (hạng T3, còn Cổng Phạm vi và
       Cổng 1.5) · bật thật đồng bộ tăng dần · đổi hẹn đồng bộ 15 phút xuống 2 phút · đổi nhịp nạp trên máy thu · mức p90 ≤ 30 phút (vẫn
       là số đề nghị) · tin chỉ có ảnh (giữ ở máy thu, không hiện trên cổng).
+
+84. **Quyền dùng của từng nguồn khai ở một sổ, theo từng loại dữ liệu** (25/12). Việc: BT11 quyền dùng của nguồn một chỗ, hồ sơ
+    `quyen-dung-cua-nguon-mot-cho`. Sổ: khối `source_rights` của `pipeline/mappings.yaml`.
+    - **Lời Mạnh:** 25/12, hai lần, gõ ở phiên của hàng. Lúc 17:02 (giờ Việt Nam), lệnh duyệt Cổng Phạm vi kèm chữ «duyệt», nhận cả bốn khuyến nghị dưới.
+      Lúc 17:26, Cổng 1.5: «BT11 kế hoạch: duyệt; bộ quét: chặn; đoạn luật 5: duyệt».
+    - **Bốn câu đã hỏi và khuyến nghị được nhận:**
+      - S16: thông tin dự án ra cổng ở mức tên toà, ra API ở mức tra từng căn, theo ba lần Mạnh ký sau mục 48; tin rao, giá và quỹ căn S16
+        chỉ nội bộ.
+      - S10: thông tin dự án, giá và quỹ căn chỉ nội bộ tới khi có lời. Mục 38 không kể tên S10.
+      - Nguồn chưa có lời nào: giữ đúng cái đang chạy. S04 (thông tin dự án) và tin rao S05 công khai; ảnh S05, tin rao S07, thông tin dự án
+        S12, S13, S14, S15, S17 chỉ nội bộ.
+      - S08: theo lời 08/11 (mục 38): thông tin dự án, giá chủ đầu tư, trạng thái quỹ căn công khai; tin rao S08 không bao giờ hiện.
+    - **Không phải câu hỏi, có trong bảng quyền Mạnh duyệt cùng lúc:** ảnh tin S01 ra cổng (trang thuê ngắn hạn, đang chạy), không ra API.
+    - **Thi hành:** nguồn hay loại dữ liệu chưa khai thì bị chặn. Đổi quyền là sửa sổ và cần lời riêng của Mạnh. CI chặn gộp khi mã ghi cứng
+      quyền theo mã nguồn ngoài sổ.
+    - **Chưa phủ:** đường lên cloud và view danh bạ chưa đọc sổ (BT11b); tới lúc ấy, tắt quyền thông tin dự án hay giá chủ đầu tư thì CI đỏ
+      và nêu đường phải sửa, chứ dữ liệu chưa tự ngừng ra.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 

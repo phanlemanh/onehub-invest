@@ -4,6 +4,7 @@
 // lớp inferred vào field_provenance dạng gợi ý (061). Thiết kế: docs/superpowers/specs/2026-12-02-dien-tich-suy-ra-toa-truc-design.md.
 
 import { readFileSync } from "node:fs";
+import { sourcesAllowed } from "./vocab.generated.mjs";
 
 export const RULE = Object.freeze({ truc: "dtsr-truc", toa: "dtsr-toa", phan_khu: "dtsr-phan-khu" });
 export const TAT_CA_RULE = Object.freeze(Object.values(RULE));
@@ -349,7 +350,7 @@ export const cauDemMan = ({ boDai = false } = {}) => `SELECT count(*) FILTER (WH
    AND o.property_type IS NOT NULL AND o.property_type <> 'unknown'
    AND o.price_vnd > 0 AND ${boDai ? "o.area_m2 > 0" : "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))"} AND o.area_id IS NOT NULL
    AND (o.price_vnd >= 500000 AND o.price_vnd < 500000000)
-   AND o.source <> ALL(ARRAY['S02', 'S08'])
+   AND o.source = ANY(ARRAY[${sourcesAllowed("listings", "portal").map((s) => `'${s}'`).join(", ")}]::text[])
    AND o.last_seen >= now() - interval '30 days'`;
 
 /** Số tin thuê S03 trên màn: `coSo` có m², `coDai` không m² mà có dải (0 khi `boDai`). */

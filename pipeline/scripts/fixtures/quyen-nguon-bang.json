@@ -1,0 +1,28 @@
+{
+  "_ghi": [
+    "BT11: bảng kỳ vọng của sổ source_rights (pipeline/mappings.yaml), chép tay từ thiết kế §2, KHÔNG sinh từ sổ: nó là lần nhìn thứ hai khi đổi quyền.",
+    "Đổi quyền một nguồn thì sửa dòng của nguồn ấy ở đây cùng PR. Các bước: thiết kế quyen-dung-cua-nguon-mot-cho §5 «Đổi quyền sau này».",
+    "Cột: tin rao · ảnh tin · thông tin dự án · giá, quỹ căn · chỉ số tổng hợp. CA cổng và API · C chỉ cổng · A chỉ API · H hiệu chuẩn · N nội bộ · - chưa khai.",
+    "nhom_duong: số cặp công khai mỗi nhóm của DUONG_DOC (pipeline/lib/quyen-nguon.mjs)."
+  ],
+  "bang": {
+    "S01": "CA C - - -",
+    "S02": "H - - - H",
+    "S03": "CA CA CA - -",
+    "S04": "- - CA - -",
+    "S05": "CA N - - -",
+    "S06": "CA CA CA - N",
+    "S07": "N - CA - N",
+    "S08": "N - CA CA -",
+    "S09": "- - CA CA -",
+    "S10": "- - N N -",
+    "S11": "- - CA - -",
+    "S12": "- - N - -",
+    "S13": "- - N - -",
+    "S14": "- - N - -",
+    "S15": "- - N - -",
+    "S16": "N - CA N -",
+    "S17": "- - N - -"
+  },
+  "nhom_duong": { "loc": 9, "chua-loc": 20, "chua-co": 4 }
+}

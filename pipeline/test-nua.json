@@ -6,6 +6,7 @@
   ],
   "a": [
     "lam-tuoi-so-du-an.test.mjs",
+    "scripts/quyen-nguon.test.mjs",
     "so-thuc-the/kiem.test.mjs",
     "scripts/assert-rut-thay.test.mjs",
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",

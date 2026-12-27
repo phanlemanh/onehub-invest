@@ -44,7 +44,7 @@ const { layerGrant } = await import("../src/middleware/layer-grant.js");
 const { quota } = await import("../src/middleware/quota.js");
 const { marketsRoute } = await import("../src/routes/markets.js");
 const { taoListingsRoute } = await import("../src/routes/listings.js");
-const { SOURCE_HIDDEN } = await import("../src/contract/vocab.generated.js");
+const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
 const { taoMeRoute } = await import("../src/routes/me.js");
 
 const ban = () => authMod.moiTruongBan() as "test" | "live";
@@ -80,7 +80,7 @@ a.use("*", taoRouteLayer(lopCuaRoute));
 a.use("*", layerGrant);
 a.use("*", quota);
 a.route("/v1/markets", marketsRoute);
-a.route("/v1/listings", taoListingsRoute(SOURCE_HIDDEN));
+a.route("/v1/listings", taoListingsRoute(SOURCE_RIGHTS));
 a.route("/v1/me", taoMeRoute(layDb, Date.now, pha === "me-live" ? () => "live" : authMod.moiTruongBan));
 a.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "Endpoint not found" } }, 404));
 
