@@ -66,15 +66,19 @@ const coNhan = (j) => ({ ...j, nhan: j.nhan ?? `ht93-gia-${j.ten}`, bamNhan: bam
 const CHUA = CHUA_BAT.map(coNhan);
 const BO_DAY = `${TIEN_TO}canh-bao-day`;
 
-/** Chạy một dãy lượt 5 phút. `maS16`: mã thoát của S16 ở từng lượt (null = máy không có lịch S16). 19 job kia luôn xanh. */
-function chay(bang, maS16) {
-  let trangThai = null;
+/**
+ * Chạy một dãy lượt 5 phút; 19 job kia luôn xanh. `maS16`: S16 ở từng lượt — mã thoát của lượt vừa xong, null = máy không có lịch S16,
+ * "cho" = đã nạp mà chưa chạy lượt nào. `trangThai`: tệp trạng thái có sẵn trước dãy lượt.
+ */
+function chay(bang, maS16, trangThai = null) {
+  let luotS16 = 0;
   const ra = { nhac: [], doS16: 0, doKhac: [], biet: 0 };
   maS16.forEach((ma, i) => {
     const print = (runs, m) => `\tstate = not running\n\truns = ${runs}\n\tlast exit code = ${m}`;
     const may = new Map([...bang, ...CHUA].filter((j) => j.ten !== S16).map((j) => [TIEN_TO + j.nhan, print(i + 1, 0)]));
     may.set(BO_DAY, `\tstate = running\n\truns = ${i + 1}\n\tlast exit code = 0`);
-    if (ma !== null) may.set(TIEN_TO + S16, print(i + 1, ma));
+    if (typeof ma === "number") luotS16++;
+    if (ma !== null) may.set(TIEN_TO + S16, print(luotS16, ma === "cho" ? "(never exited)" : ma));
     const goiLenh = { lietKe: () => [...may.keys()], inJob: (n) => may.get(n) ?? null, thuoc: () => ({ ma: 0, ra: "Đồng bộ cloud: ổn — giả\n", loi: "" }) };
     const k = xetJob({ goiLenh, trangThai, bayGio: new Date(Date.UTC(2026, 11, 27, 1, 5 * i)), bang, chuaBat: CHUA });
     trangThai = k.trangThaiMoi;
@@ -116,4 +120,24 @@ test("HT93-AC-3 thêm dòng theo sổ tay: mã 1 báo đỏ, năm lượt mã 40
   assert.equal(chay([...BANG_JOB, { ...dong, boQua: [] }].map(coNhan), [40]).doS16, 1, "chiều đỏ: quên boQua thì mã 40 báo đỏ");
   assert.throws(() => dongSoTay(chu.replace("## Bật lại một lịch đã bỏ", "## Khác")), /thiếu mục/);
   assert.throws(() => dongSoTay(chu.replace(`{ nhan: "${S16}"`, "{ nhan: \"khac\"")), /thiếu dòng/);
+});
+
+/** Vị trí các bước của mục bật lại: nạp lịch đứng sau bước gộp dòng vào bảng, và mang lệnh kiểm số lượt đã về 0. */
+function buocSoTay(chu) {
+  const muc = chu.split(/^## /m).find((m) => m.startsWith("Bật lại một lịch đã bỏ\n")) ?? "";
+  const buoc = muc.split(/^(?=\d+\. )/m).filter((b) => /^\d+\. /.test(b));
+  const tim = (mau) => buoc.findIndex((b) => mau.test(b));
+  return { gop: tim(/^\d+\. Gộp vào `main`/), nap: tim(/nạp lịch/), kiem: tim(/state\/canh-bao-day\.json.*"s16-thuoc-tinh"\]\.xong/) };
+}
+
+test("HT93-AC-3 tệp trạng thái còn số lượt cũ của lịch: nạp lịch sau khi có dòng thì lượt hỏng đầu tiên báo đỏ; sổ tay dặn đúng thứ tự ấy", () => {
+  // Trạng thái trên máy thu ngày 27/12: lịch đã gỡ mà mục cũ còn nguyên, đã đếm một lượt xong.
+  const cu = () => ({ job: { [S16]: { lien: 0, tu: null, ma: 0, biDung: false, tinHieu: null, deadlock: false, xong: 1 } }, luotDay: 0 });
+  const chu = readFileSync(path.join(ROOT, "docs/ops/canh-bao-day.md"), "utf8");
+  const bang = [...BANG_JOB, dongSoTay(chu)].map(coNhan);
+  assert.equal(chay(bang, ["cho", 1], cu()).doS16, 1, "bộ đẩy thấy lịch «chưa chạy» trước thì lượt hỏng đầu báo đỏ");
+  assert.equal(chay(bang, [1], cu()).doS16, 0, "chiều đỏ: lịch chạy xong trước khi bộ đẩy thấy thì lượt hỏng ấy lọt");
+  const b = buocSoTay(chu);
+  assert.ok(b.gop >= 0 && b.nap > b.gop && b.kiem === b.nap, `sổ tay sai thứ tự hay thiếu bước: ${JSON.stringify(b)}`);
+  assert.equal(buocSoTay(chu.replaceAll("nạp lịch", "x")).nap, -1);
 });

@@ -259,4 +259,14 @@ lại lịch phải thêm dòng ngay trong cùng việc.
 
 2. Thêm lại dòng S16 ở bảng viết tay `BANG_VIET_TAY` và bỏ S16 khỏi `DA_GO` trong `scripts/canh-bao-job.test.mjs`; xoá
    `scripts/canh-bao-bo-lich-s16.test.mjs`; thêm lại dòng S16 ở bảng của mục «Job hỏng» và bỏ đoạn «Đã bỏ» này.
-3. Gộp xong thì xem `pipeline/logs/canh-bao-day.log`: hết dòng «chưa theo dõi» của lịch ấy là đã theo dõi lại.
+3. Gộp vào `main`, kéo checkout chính về bản ấy.
+4. Rồi mới nạp lịch, trước giờ chạy đầu tiên ít nhất 10 phút và không chạy tay ngay. Tệp trạng thái còn giữ số lượt cũ của lịch đã bỏ; bộ đẩy
+   phải thấy lịch lúc chưa chạy lượt nào thì số ấy mới về 0, không thì lượt hỏng đầu tiên bị coi là lượt cũ và không báo. Kiểm trước giờ
+   chạy đầu, lệnh phải in `0`; in số khác thì chờ thêm 5 phút rồi xem lại:
+
+   ```bash
+   node -p 'JSON.parse(fs.readFileSync("state/canh-bao-day.json","utf8")).job.job["s16-thuoc-tinh"].xong'
+   ```
+
+   Lịch lỡ nạp hay lỡ chạy trước khi dòng vào `main` thì gỡ ra, nạp lại rồi kiểm như trên.
+5. Xem `pipeline/logs/canh-bao-day.log`: hết dòng «chưa theo dõi» của lịch ấy là đã theo dõi lại.

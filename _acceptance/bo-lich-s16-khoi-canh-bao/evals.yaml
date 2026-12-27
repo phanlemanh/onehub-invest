@@ -19,7 +19,7 @@ evals:
     executor: script
     cmd: bash _acceptance/bo-lich-s16-khoi-canh-bao/rang/ca.sh bat-lai
     paths: ["scripts/lib/canh-bao/**", "scripts/canh-bao-bo-lich-s16.test.mjs", "docs/ops/canh-bao-day.md", "_acceptance/bo-lich-s16-khoi-canh-bao/rang/**"]
-    expected: "Đếm được ít nhất hai ca HT93-AC-3 đã chạy. Ca một: ba lượt liền với launchctl giả có nhãn com.oneinvest.s16-thuoc-tinh thoát mã 1 mà bảng không có dòng thì ra đúng ba dòng «nhãn launchd «com.oneinvest.s16-thuoc-tinh» không ở bảng», không job nào báo đỏ; đối chứng không có nhãn ấy thì 0 dòng. Ca hai: rút dòng cần thêm từ chính mục «Bật lại một lịch đã bỏ» của sổ tay, đưa vào bảng: mã 1 thì job-fail:s16-thuoc-tinh báo đỏ, năm lượt mã 40 không báo. Sổ tay thiếu mục hay thiếu dòng ấy thì đỏ."
+    expected: "Đếm được ít nhất ba ca HT93-AC-3 đã chạy. Ca một: ba lượt liền với launchctl giả có nhãn com.oneinvest.s16-thuoc-tinh thoát mã 1 mà bảng không có dòng thì ra đúng ba dòng «nhãn launchd «com.oneinvest.s16-thuoc-tinh» không ở bảng», không job nào báo đỏ; đối chứng không có nhãn ấy thì 0 dòng. Ca hai: rút dòng cần thêm từ chính mục «Bật lại một lịch đã bỏ» của sổ tay, đưa vào bảng: mã 1 thì job-fail:s16-thuoc-tinh báo đỏ, năm lượt mã 40 không báo. Sổ tay thiếu mục hay thiếu dòng ấy thì đỏ. Ca ba: tệp trạng thái còn số lượt cũ của lịch; bộ đẩy thấy lịch «chưa chạy» trước thì lượt hỏng đầu báo đỏ, chiều đỏ là lịch chạy xong trước khi bộ đẩy thấy thì lượt ấy lọt; sổ tay phải dặn nạp lịch sau bước gộp kèm lệnh kiểm số lượt."
   - id: E4
     criterion: AC-4
     executor: script

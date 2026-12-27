@@ -28,7 +28,7 @@ dem() {
 
 case "${1:-}" in
   bang) VIEC=("$J|VH5-AC-3 |1" "$J|VH5-AC-4 |1" "$J|VH5-AC-8 |1" "$J|VH5-AC-9 chuỗi trích|1" "$M|HT93-AC-1 |1") ;;
-  bat-lai) VIEC=("$M|HT93-AC-3 |2") ;;
+  bat-lai) VIEC=("$M|HT93-AC-3 |3") ;;
   *) echo "ca.sh: đối số là «bang» hay «bat-lai»"; exit 2 ;;
 esac
 
