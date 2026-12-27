@@ -23,8 +23,8 @@ async function thu(snap: string, luc: string) {
   await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [snap, luc])
   for (const [i, ma] of ["QC1", "QC2"].entries()) {
     await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom,
-        direction, balcony_direction, sale_price, area_using, area_building)
-      VALUES ($1, $2, 'T1', $3, $4, 'HIGH_RISE', 'APARTMENT', 2, 1, '', 'NE', 0, 70, 75)`, [snap, DA, ma, i])
+        direction, balcony_direction, sale_price, area_using, area_building, house_style)
+      VALUES ($1, $2, 'T1', $3, $4, 'HIGH_RISE', 'APARTMENT', 2, 1, '', 'NE', 0, 70, 75, 'TWO_BEDROOMS')`, [snap, DA, ma, i])
   }
 }
 async function chayGhi() {
