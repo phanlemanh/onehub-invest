@@ -59,7 +59,7 @@ const LUOT = `async (p0) => {
     dang = "mở tin khác trong mục";
     const khac = g.nhom.tin.find((t) => !t.dangXem).id;
     g.mo = khac;
-    if (phim) { g.tabToiTin = await toi('[data-tin-cung-can="' + khac + '"] a'); await anh("ban-phim"); await page.keyboard.press("Enter"); }
+    if (phim) { g.tabToiTin = await toi('[data-tin-cung-can="' + khac + '"] a'); await page.waitForTimeout(600); await anh("ban-phim"); await page.keyboard.press("Enter"); }
     else await page.locator('[data-tin-cung-can="' + khac + '"] a').last().click();
     await page.waitForURL((u) => u.pathname === "/ops/deals/" + khac, { timeout: 120000 });
     // Chữ bài thử của mỗi tin mang mã của chính nó (man-nap.mjs): trang đúng tin thì có mã ấy và không có mã của hai tin kia.
