@@ -1,6 +1,6 @@
 {
- "feature_plain": "Mở Căn giá tốt trên Ops, mỗi căn S03 đang bán hiện một dòng dù nhiều môi giới cùng rao. Dòng ghi số tin và số người rao, mở ra thấy từng tin. Trên dữ liệu 26/12: 718 dòng còn 543.",
- "scope_plain": "Duyệt thẻ này chỉ cho viết mã và chấm. Chưa đổi gì trên máy thu hay trên cloud.",
+ "feature_plain": "Mở Căn giá tốt trên Ops, mỗi căn S03 đang bán hiện một dòng dù nhiều người cùng rao. Dòng ghi số tin và số người rao, mở ra thấy từng tin. Đo 27/12: 715 tin còn 541 dòng.",
+ "scope_plain": "Chữ ký phủ việc gộp và áp lên máy thu. Thêm cột trên cloud vẫn cần lời riêng của anh.",
  "will_do": [
   {
    "id": "AC-1",
