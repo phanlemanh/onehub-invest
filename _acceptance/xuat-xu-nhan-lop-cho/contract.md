@@ -5,9 +5,9 @@ slug: xuat-xu-nhan-lop-cho
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-xuat-xu-nhan-lop-cho-design.md
 ---
 
