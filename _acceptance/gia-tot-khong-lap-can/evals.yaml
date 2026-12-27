@@ -46,7 +46,9 @@ evals:
   - id: E6
     criterion: AC-6
     executor: test
+    chay_rieng: true
     cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_gt19_man --chay node --import tsx --test tests/deals-nhom-cung-can.test.tsx
+    long_running: 30
     layer: backend-effect
     paths: ["app/src/lib/deals.ts", "app/src/lib/deals-toa.ts", "app/src/lib/deals-chi-tiet.ts", "app/tests/deals-nhom-cung-can.test.tsx"]
     expected: >
@@ -55,13 +57,19 @@ evals:
     criterion: AC-6
     executor: ui-check
     layer: ui-observed
+    steps:
+      - "Ảnh do bash _acceptance/gia-tot-khong-lap-can/probes/man.sh chup .acceptance-runs/gia-tot-khong-lap-can/anh chụp trên M5 (phiên chính chạy ngay trước lượt chấm, app của đúng cây đang chấm, dữ liệu bịa trên cụm dùng một lần, tài khoản thử). Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/gia-tot-khong-lap-can/anh/ban-chay.json: sha phải bằng git rev-parse HEAD, cay_sach và dat là true, mã băm từng ảnh phải khớp shasum -a 256; lệch thì eval KHÔNG đạt. Ghi sha và url vào observed."
+      - "Mở danh-sach-1440-sang.png và danh-sach-375-sang.png, chép sang evidence/ thành E7-step1.png và E7-step2.png: đúng một dòng ghi «3 tin · 2 người rao», dòng của căn một tin không có chữ này, chữ không bị cắt."
+      - "Trong ban-chay.json, mọi lượt có soDong3 bằng 1 và soTin đúng hai mục (nhóm ba tin và căn S06 hai tin)."
     paths: ["app/src/components/ops/deals-grid.tsx", "app/src/app/ops/deals/**"]
     expected: >
       Mở /ops/deals trên DB thử có nhóm ba tin của hai người: đúng một dòng cho căn ấy, dòng phụ ghi «3 tin · 2 người rao»; căn một tin không có chữ này; chụp ở 1440 và 375.
   - id: E8
     criterion: AC-7
     executor: test
+    chay_rieng: true
     cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_gt19_sheet --chay node --import tsx --test tests/deals-tin-cung-can.test.tsx
+    long_running: 30
     layer: backend-effect
     paths: ["app/src/lib/deals.ts", "app/src/components/ops/deal-sheet.tsx", "app/src/components/ops/deal-cung-can.tsx", "app/tests/deals-tin-cung-can.test.tsx"]
     expected: >
@@ -70,6 +78,12 @@ evals:
     criterion: AC-7
     executor: ui-check
     layer: ui-observed
+    steps:
+      - "Ảnh do bash _acceptance/gia-tot-khong-lap-can/probes/man.sh chup .acceptance-runs/gia-tot-khong-lap-can/anh chụp trên M5 (phiên chính chạy ngay trước lượt chấm, app của đúng cây đang chấm, dữ liệu bịa trên cụm dùng một lần, tài khoản thử). Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/gia-tot-khong-lap-can/anh/ban-chay.json: sha phải bằng git rev-parse HEAD, cay_sach và dat là true, mã băm từng ảnh phải khớp shasum -a 256; lệch thì eval KHÔNG đạt. Ghi sha và url vào observed."
+      - "Mở nhom-ba-tin ở bốn bản (1440 và 375, sang và toi), chép sang evidence/ thành E9-step1.png đến E9-step4.png: mục «Tin cùng căn» ba dòng, đúng một dòng có nhãn «Đang xem», chữ đọc được ở cả hai nền, giá và ngày không bị đẩy ra ngoài ở 375."
+      - "Mở mo-tin-khac-1440-sang.png, chép thành E9-step5.png; trang riêng của tin vừa bấm; trong ban-chay.json, sauMo của mọi lượt là đúng một mã, bằng mo và khác g2."
+      - "Mở can-s06-1440-sang.png và can-s06-375-sang.png, chép thành E9-step6.png và E9-step7.png: đủ hai dòng, không có câu «Máy gom»."
+      - "Lượt có phim là true trong ban-chay.json: tabToiDong và tabToiTin là số, sai rỗng. Mở ban-phim-1440-sang.png, chép thành E9-step8.png: thấy viền chỗ đang đứng ở tên của tin sắp mở."
     paths: ["app/src/components/ops/deal-sheet.tsx", "app/src/components/ops/deal-cung-can.tsx"]
     expected: >
       Bấm dòng «3 tin · 2 người rao»: sheet có mục «Tin cùng căn» ba dòng, dòng đang xem được đánh dấu, bấm một dòng khác mở đúng tin ấy; mở thêm một căn S06 hai tin, đủ hai dòng, không có câu «Máy gom»; dùng được bằng bàn phím; chụp ở 1440 và 375, nền sáng và tối.
@@ -88,6 +102,7 @@ evals:
     executor: script
     chay_rieng: true
     cmd: bash _acceptance/gia-tot-khong-lap-can/probes/thieu-cot.sh
+    long_running: 30
     layer: backend-effect
     paths: ["app/src/lib/deals.ts", "pipeline/xep-hang-gia.mjs", "db/migrations/189_ma_nhom_cung_can.sql"]
     expected: >
@@ -106,6 +121,7 @@ evals:
   - id: E13
     criterion: AC-6
     executor: test
+    chay_rieng: true
     cmd: config:executors.suite.app_ui
     long_running: 60
     paths: ["app/src/lib/deals.ts", "app/src/lib/deals-toa.ts", "app/src/lib/deals-chi-tiet.ts"]
@@ -114,6 +130,7 @@ evals:
   - id: E14
     criterion: AC-5
     executor: test
+    chay_rieng: true
     cmd: config:executors.suite.pipeline_a
     long_running: 40
     paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/lib/doc-tin-cung-can.mjs", "pipeline/xep-hang-gia.mjs"]
