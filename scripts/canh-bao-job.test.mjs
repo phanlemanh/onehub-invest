@@ -16,12 +16,14 @@ import { docGoiTinWf } from "./canh-bao-day/cai-xu-ly.mjs";
 import { xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { dongGoi } from "./lib/canh-bao/gui.mjs";
-import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TEN_JOB, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./lib/canh-bao/job.mjs";
+import { BANG_CLOUD } from "./lib/canh-bao/bang-cloud.mjs";
+import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TEN_CHAN_XOA, TEN_JOB, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./lib/canh-bao/job.mjs";
 import { catLuot, docKhoang, xetChu } from "./lib/canh-bao/nhat-ky-luot.mjs";
 import { KHUON_DONG, RUNBOOK_JOB, soan } from "./lib/canh-bao/soan.mjs";
 import { docEntries, soat } from "./lib/canh-bao/soat.mjs";
 import { lapViec } from "./lib/canh-bao/so-viec.mjs";
 import { xetJob } from "./lib/canh-bao/xet-job.mjs";
+import { dongChan, lenhMo } from "../pipeline/lib/chan-xoa-cloud.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FX = path.join(ROOT, "_acceptance/don-bao-dong-gia/fixtures");
@@ -297,7 +299,6 @@ const BANG_VIET_TAY = [
   ["s08-danh-muc", "s08-danh-muc", 1, []],
   ["s09-danh-ba", "s09-danh-ba", 1, []],
   ["s10-bang-hang", "s10-bang-hang", 1, []],
-  ["s16-thuoc-tinh", "s16-thuoc-tinh", 1, [40]],
   ["thu-so-s06", "thu-so-s06", 1, [2]],
   ["do-chi-tieu-thu", "do-chi-tieu-thu", 1, []],
   ["sao-luu-ssd", "sao-luu-ssd", 1, []],
@@ -306,9 +307,11 @@ const BANG_VIET_TAY = [
   ["colima-tu-len", "colima-tu-len", 1, []],
   ["so-luot-chay", "so-luot-chay", 2, []],
 ];
+/** Job gỡ khỏi máy thu sau các bản chụp 21/12 (HT93, 24/12): còn trong bản chụp, không còn ở bảng. [nhãn, tên, mã không tính] */
+const DA_GO = [["s16-thuoc-tinh", "s16-thuoc-tinh", [40]]];
 const SO_JOB = BANG_VIET_TAY.length;
-/** Tên trong khoá và chữ issue: job đã bật + ba bước model. */
-const SO_TEN = SO_JOB + 3;
+/** Tên trong khoá và chữ issue: job đã bật + ba bước model + chặn xoá của đồng bộ cloud (HT85). */
+const SO_TEN = SO_JOB + 4;
 
 test("VH5-AC-3 thuần: bảng job so từng dòng với bảng viết tay", () => {
   assert.equal(BANG_JOB.length, SO_JOB);
@@ -354,8 +357,8 @@ test("VH5-AC-3 ngưỡng: mỗi job chuỗi ngưỡng−1 rồi xanh → 0 mở;
   assert.equal(soCa, 2 * SO_JOB);
 });
 
-test("VH5-AC-3 mã không tính: thu-so-s06 mã 2, s16-thuoc-tinh mã 40 không đỏ, không hồi, ghi «trạng thái đã biết»", () => {
-  for (const [ten, maBo] of [["thu-so-s06", 2], ["s16-thuoc-tinh", 40]]) {
+test("VH5-AC-3 mã không tính: thu-so-s06 mã 2 không đỏ, không hồi, ghi «trạng thái đã biết»", () => {
+  for (const [ten, maBo] of [["thu-so-s06", 2]]) {
     const k = `job-fail:${ten}`;
     const m = mayGia();
     const p = phien();
@@ -422,15 +425,19 @@ test("VH5-AC-3 chiều đỏ: >= thành > → mọi ca «bằng ngưỡng» đ�
 
 // ================================================================= AC-4 danh sách có tên
 test("VH5-AC-4 thuần: 23 nhãn chụp 21/12 — mỗi nhãn đúng một bảng, năm nhãn chưa bật có lý do", () => {
-  const nhan23 = JSON.parse(readFileSync(path.join(FX, "nhan-23.json"), "utf8"));
-  assert.equal(nhan23.length, 23);
+  const chup = JSON.parse(readFileSync(path.join(FX, "nhan-23.json"), "utf8"));
+  assert.equal(chup.length, 23);
+  const daGo = DA_GO.map(([n]) => bamNhan(TIEN_TO + n));
+  for (const b of daGo) assert.ok(chup.includes(b), "nhãn khai đã gỡ phải có trong bản chụp");
+  const nhan23 = chup.filter((b) => !daGo.includes(b));
   const bat = BANG_JOB.map((j) => j.bamNhan);
   const chua = CHUA_BAT.map((j) => j.bamNhan);
   assert.equal(new Set([...bat, ...chua]).size, bat.length + chua.length, "không nhãn nào ở hai bảng");
-  assert.deepEqual([...bat, ...chua].filter((b) => nhan23.includes(b)).sort(), [...nhan23].sort(), "đủ 23 nhãn chụp trong hai bảng");
+  assert.deepEqual([...bat, ...chua].filter((b) => nhan23.includes(b)).sort(), [...nhan23].sort(), "đủ mọi nhãn chụp còn lại trong hai bảng");
   // Nhãn cài sau bản chụp: đúng bằng các dòng của bảng viết tay mà bản chụp không có (dòng «băm …» đều thuộc bản chụp).
   const themTay = BANG_VIET_TAY.filter(([nhan]) => !nhan.startsWith("băm ")).map(([nhan]) => bamNhan(TIEN_TO + nhan)).filter((b) => !nhan23.includes(b));
   assert.deepEqual([...bat, ...chua].filter((b) => !nhan23.includes(b)).sort(), themTay.sort(), "nhãn ngoài bản chụp đúng bằng nhãn thêm tay");
+  for (const b of daGo) assert.ok(![...bat, ...chua].includes(b), "nhãn đã gỡ không còn ở bảng nào");
   assert.equal(CHUA_BAT.length, 5);
   for (const j of CHUA_BAT) assert.ok(j.lyDo && j.lyDo.trim().length > 0, `${j.ten}: thiếu lý do`);
   assert.equal(TEN_JOB.length, SO_TEN);
@@ -1645,7 +1652,7 @@ async function phatLai({ thuoc, bang = bangThu(), chuaBat = chuaBatThu(), thuan 
 
 test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, cửa sổ kết thúc ở lượt cloud-sync cuối đã xong", () => {
   // Cùng luật với --kiem-fixture của phat-lai-14-ngay.py: lượt mang mã không tính của job (bảng bật) không đếm.
-  const boQua = (t) => BANG_JOB.find((j) => j.ten === t)?.boQua ?? [];
+  const boQua = (t) => BANG_JOB.find((j) => j.ten === t)?.boQua ?? DA_GO.find(([, ten]) => ten === t)?.[2] ?? [];
   for (const [t, n] of Object.entries(CHUOI.soLuot)) assert.equal(CHUOI.luot[t].filter((r) => !boQua(t).includes(r.ma)).length, n, `${t}: số lượt`);
   // Băm ghi kèm, tính lại độc lập: cùng khuôn JSON với phat-lai-14-ngay.py (khoá xếp, dấu cách sau «:» và «,»).
   const py = (v) =>
@@ -1664,11 +1671,12 @@ test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, c
   }
   console.log(`lượt xong sau mốc cuối cửa sổ, không phát lại: ${JSON.stringify(sau)}`);
   const coDuLieu = Object.keys(CHUOI.luot).filter((t) => CHUOI.luot[t].length);
-  const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && !coDuLieu.includes(t));
-  const batCo = coDuLieu.filter((t) => BANG_JOB.some((j) => j.ten === t));
+  const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && t !== TEN_CHAN_XOA && !coDuLieu.includes(t));
+  const daGo = DA_GO.map(([, ten]) => ten);
+  const batCo = coDuLieu.filter((t) => daGo.includes(t) || BANG_JOB.some((j) => j.ten === t));
   assert.equal(batCo.length, 8, "13 đo trên 8 job đã bật có kết cục trích được");
   assert.deepEqual(coDuLieu.filter((t) => !batCo.includes(t)), ["nap-s05"], "ngoài 8 job ấy chỉ có S05, chưa bật, cho đối chứng");
-  assert.equal(khong.length, SO_JOB - 8);
+  assert.equal(khong.length, SO_JOB - (8 - daGo.length));
   console.log(`job có dữ liệu (${coDuLieu.length}, gồm nap-s05 chưa bật): ${coDuLieu.join(", ")}`);
   console.log(`job không có dữ liệu trong chuỗi (${khong.length}): ${khong.join(", ")}`);
 });
@@ -1727,4 +1735,143 @@ test("VH5-AC-9 chiều đỏ: ngưỡng cloud-sync 1 và 3 (tắt thước) → 
   assert.notEqual(r2.tong, 13, `bỏ mã không tính → ${r2.tong}`);
   // Phiên thuần và chayLuot cho cùng số khi bảng thật.
   assert.deepEqual((await phatLai({ thuoc: "tat", thuan: true })).dem, MONG_E9);
+});
+
+// ================================================================= HT85 AC-11: đồng bộ cloud dừng vì xoá quá nửa → issue riêng từ lượt đầu
+const K_CHAN = `job-fail:${TEN_CHAN_XOA}`;
+const K_CLOUD = "job-fail:cloud-sync";
+const TIN_CHAN = { ten: "sale_offers", xoa: 4, tren: 6 };
+const HANG_CHAN = { ten: "offer_price_rank", xoa: 90, tren: 100 };
+/** Phần thêm của một lượt bị chặn, dựng bằng chính hàm in của bộ đồng bộ (dongChan). `bo` bỏ dòng chặn, chỉ còn dòng SYNC FAIL. */
+const luotChan = (ds, { bo = false } = {}) =>
+  `JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0\nsync bắt đầu 2026-12-24T02:00:00.000Z\n  kiểu lượt: tron (tăng dần đang tắt)\n${bo ? "" : ds.map((c) => `${dongChan(c)}\n`).join("")}SYNC FAIL [shrink] 2026-12-24T02:03:00.000Z: máy thu mất quá nửa số dòng\nJOB STEP [cloud-sync] bước sync-cloud mã 1 giây 180 nhanh 0\nJOB FAIL [cloud-sync] bước sync-cloud mã 1\n`;
+const luotTot = () =>
+  "JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0\nsync bắt đầu 2026-12-24T02:00:00.000Z\nsync xong 2026-12-24T02:13:00.000Z (run r1): 10 dòng, 32 bảng\nJOB STEP [cloud-sync] bước sync-cloud mã 0 giây 780 nhanh 0\n";
+const luotHongKhac = () =>
+  "JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0\nsync bắt đầu 2026-12-24T02:00:00.000Z\nSYNC FAIL [stage] 2026-12-24T02:03:00.000Z: 502\nJOB STEP [cloud-sync] bước sync-cloud mã 1 giây 180 nhanh 0\nJOB FAIL [cloud-sync] bước sync-cloud mã 1\n";
+const thanCua = (v) => dongGoi(v, soan(v)).client_payload.than.split("\n");
+
+test("HT85-AC-11 cảnh báo: danh sách đóng tên bảng bằng đúng danh sách bảng của bộ đồng bộ; lệnh mở trên issue bằng chữ lệnh nhật ký in", async () => {
+  const { FILL, RENAME } = await import("../pipeline/sync-cloud.mjs");
+  assert.deepEqual([...BANG_CLOUD].sort(), FILL.map(RENAME).sort());
+  assert.equal(new Set(BANG_CLOUD).size, BANG_CLOUD.length);
+  for (const ten of BANG_CLOUD) {
+    const v = { khoa: K_CHAN, trang_thai: "do", nguon: null, viec: "mo", tinHieu: ["CHAN-XOA"], luc: "2026-12-24T02:10:00.000Z", job: { ma: 1, biDung: false, tinHieu: null, lien: 1, tu: "2026-12-24T02:10:00.000Z", chan: [{ bang: ten, xoa: 7 }] } };
+    assert.ok(thanCua(v).includes(`Lệnh mở: ${lenhMo({ ten, xoa: 7 })}`), ten);
+    for (const l of thanCua(v)) assert.ok(KHUON_DONG.some((re) => re.test(l)), `dòng lệch khuôn «${l}»`);
+    assert.deepEqual(soat([dongGoi(v, soan(v))], ENTRIES).chan, [], `${ten}: soát tầng A`);
+  }
+});
+
+/** Kết quả một chuỗi lượt cloud-sync: [mở chặn xoá, mở cloud-sync, đóng chặn xoá, phiên]. */
+function chuoiChan(ds, { X, issue = [] } = {}) {
+  const a = phienNhatKy({ X });
+  for (const k of issue) a.p.dieuKien[k] = { mo: true, moLuc: "2026-12-10T00:00:00.000Z", baoCuoi: "2026-12-10T00:00:00.000Z", hoiLien: 0, nguon: null };
+  for (const [chu, ma] of ds) a.luot("cloud-sync", chu, ma);
+  return { so: [a.p.so("mo", K_CHAN), a.p.so("mo", K_CLOUD), a.p.so("dong", K_CHAN)], a };
+}
+
+test("HT85-AC-11 cảnh báo: một lượt bị chặn mở issue riêng ngay, nêu mọi bảng, số khoá, lệnh mở; bỏ dòng chặn thì không mở", () => {
+  const { so, a } = chuoiChan([[luotChan([TIN_CHAN, HANG_CHAN]), 1]]);
+  assert.deepEqual(so, [1, 0, 0], "issue riêng mở ở lượt đầu, issue cloud-sync vẫn chờ hai lượt");
+  const v = a.p.mo[0];
+  const than = thanCua(v);
+  assert.ok(than.includes("canh-bao-khoa: job-fail:cloud-sync-chan-xoa"));
+  assert.ok(than.includes("Tín hiệu: CHAN-XOA"));
+  for (const c of [TIN_CHAN, HANG_CHAN]) {
+    assert.ok(than.includes(`Bảng bị chặn: ${c.ten}, ${c.xoa} khoá`), than.join("\n"));
+    assert.ok(than.includes(`Lệnh mở: ${lenhMo(c)}`), than.join("\n"));
+  }
+  for (const l of than) assert.ok(KHUON_DONG.some((re) => re.test(l)), `dòng lệch khuôn «${l}»`);
+  assert.equal(docGoiTinWf(JSON.stringify(dongGoi(v, soan(v)))).khoa, K_CHAN, "workflow nhận");
+  assert.deepEqual(chuoiChan([[luotChan([TIN_CHAN], { bo: true }), 1]]).so, [0, 0, 0], "chiều đỏ: không có dòng chặn thì lượt đầu không mở gì");
+});
+
+test("HT85-AC-11 cảnh báo: issue cloud-sync đang mở sẵn vẫn mở issue riêng; bị chặn nhiều lượt chỉ mở một; lượt đỏ vì lỗi khác vẫn chờ hai lượt", () => {
+  assert.deepEqual(chuoiChan([[luotHongKhac(), 1], [luotHongKhac(), 1], [luotChan([TIN_CHAN]), 1]]).so, [1, 1, 0]);
+  assert.deepEqual(chuoiChan([[luotChan([TIN_CHAN]), 1], [luotChan([TIN_CHAN]), 1], [luotChan([TIN_CHAN]), 1]]).so, [1, 1, 0]);
+  assert.deepEqual(chuoiChan([[luotHongKhac(), 1]]).so, [0, 0, 0]);
+  assert.deepEqual(chuoiChan([[luotHongKhac(), 1], [luotHongKhac(), 1]]).so, [0, 1, 0]);
+});
+
+test("HT85-AC-11 cảnh báo: chỉ lượt đồng bộ xong mới gỡ; lượt hỏng vì chuyện khác giữ issue; lượt xong mà bước khác đỏ vẫn gỡ", async () => {
+  const chan = [luotChan([TIN_CHAN]), 1];
+  const sau = (ds, X) => {
+    const r = chuoiChan([chan, ...ds], { X });
+    r.a.buoc(3);
+    return r.a.p.so("dong", K_CHAN);
+  };
+  const O = [
+    [[], 0],
+    [[[luotHongKhac(), 1]], 0],
+    [[[luotTot(), 0]], 1],
+    [[[`${luotTot()}JOB STEP [cloud-sync] bước trang-thai-chao mã 1 giây 1 nhanh 0\nJOB FAIL [cloud-sync] bước trang-thai-chao mã 1\n`, 1]], 1],
+  ];
+  const chay = (X) => O.map(([ds]) => sau(ds, X));
+  assert.deepEqual(chay(xetJob), O.map(([, m]) => m));
+  // Chiều đỏ: coi mọi lượt không có dòng chặn là hết chặn → lượt hỏng vì chuyện khác đóng nhầm.
+  const XJ = "scripts/lib/canh-bao/xet-job.mjs";
+  assert.deepEqual(chay((await import(banDotBien(XJ, "else if (cx) tt.chanXoa", "else if (x) tt.chanXoa")(XJ))).xetJob), [0, 1, 1, 1]);
+});
+
+test("HT85-AC-11 cảnh báo: mất tệp trạng thái khi issue đang mở → giữ tới khi thấy một lượt xong; tên bảng lạ in «bảng khác», không chép chữ lạ, không có lệnh mở", () => {
+  const g = chuoiChan([], { issue: [K_CHAN] });
+  g.a.buoc(3);
+  assert.equal(g.a.p.so("dong", K_CHAN), 0, "chưa biết gì thì không đóng");
+  g.a.luot("cloud-sync", luotTot(), 0);
+  g.a.buoc(2);
+  assert.equal(g.a.p.so("dong", K_CHAN), 1, "thấy lượt xong thì đóng");
+
+  const la = chuoiChan([[luotChan([{ ten: "bang_la_xyz", xoa: 9, tren: 10 }, TIN_CHAN]), 1]]);
+  assert.deepEqual(la.so, [1, 0, 0], "bảng lạ vẫn báo");
+  const than = thanCua(la.a.p.mo[0]);
+  assert.ok(than.includes("Bảng bị chặn: bảng khác, 9 khoá"));
+  assert.ok(!than.join("\n").includes("bang_la_xyz") && !JSON.stringify(la.a.p.tt).includes("bang_la_xyz"), "chữ lạ không lên issue, không vào trạng thái");
+  assert.equal(than.filter((l) => l.startsWith("Lệnh mở: ")).length, 1, "bảng lạ không có lệnh mở");
+  // Bộ soạn tự chặn lần nữa: trạng thái sửa tay mang tên lạ cũng không lên issue.
+  const v = structuredClone(la.a.p.mo[0]);
+  v.job.chan = [{ bang: "x; rm -rf", xoa: 1 }, { bang: "sellers", xoa: "1; id" }];
+  assert.deepEqual(thanCua(v).filter((l) => /^(?:Bảng bị chặn|Lệnh mở)/.test(l)), ["Bảng bị chặn: bảng khác, 1 khoá"]);
+});
+
+test("HT85-AC-11 cảnh báo: issue đang mở mà thêm bảng bị chặn → nhắc ngay nêu đủ bảng; cùng bảng chỉ đổi số thì chờ nhịp nhắc", () => {
+  const r = (ds) => {
+    const p = chuoiChan([[luotChan([TIN_CHAN]), 1], ...ds.map((d) => [luotChan(d), 1])]).a.p;
+    return p.nhac.filter((v) => v.khoa === K_CHAN);
+  };
+  assert.deepEqual(r([[{ ...TIN_CHAN, xoa: 5 }]]).length, 0, "chỉ đổi số");
+  const v = r([[TIN_CHAN, HANG_CHAN], [TIN_CHAN, HANG_CHAN]]);
+  assert.equal(v.length, 1, "thêm bảng: nhắc đúng một lần");
+  for (const c of [TIN_CHAN, HANG_CHAN]) assert.ok(thanCua(v[0]).includes(`Lệnh mở: ${lenhMo(c)}`));
+});
+
+test("HT85-AC-11 cảnh báo: hai lượt kết thúc giữa hai lần đọc nhật ký → lượt bị chặn trước lượt hỏng mạng vẫn mở; bị chặn rồi xong thì không", () => {
+  const doc = (chu, ma) => {
+    const a = phienNhatKy();
+    appendFileSync(a.tep("cloud-sync"), chu);
+    a.m.xong("cloud-sync", 0);
+    a.m.xong("cloud-sync", ma);
+    a.buoc();
+    return a.p.so("mo", K_CHAN);
+  };
+  assert.equal(doc(luotChan([TIN_CHAN]) + luotHongKhac(), 1), 1);
+  assert.equal(doc(luotChan([TIN_CHAN]) + luotTot(), 0), 0);
+});
+
+test("HT85-AC-11 cảnh báo: qua chayLuot với gh giả — lượt đầu bị chặn gửi đúng một gói mở mang khoá riêng, lượt xong thì gói đóng", async () => {
+  const h = hop();
+  const m = mayGia();
+  let t = Z("2026-12-24T01:00:00Z").getTime();
+  const chay = () => h.chay({ bayGio: new Date((t += 5 * PHUT)), goiLenh: m.goiLenh });
+  await chay();
+  h.noi("cloudSync", luotChan([TIN_CHAN]));
+  m.xong("cloud-sync", 1);
+  await chay();
+  await chay();
+  assert.deepEqual(h.mo(), [K_CHAN]);
+  h.noi("cloudSync", luotTot());
+  m.xong("cloud-sync", 0);
+  await chay();
+  await chay();
+  assert.deepEqual([h.dem("mo", K_CHAN), h.dem("dong", K_CHAN), h.dem("mo", K_CLOUD)], [1, 1, 0]);
 });

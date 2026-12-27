@@ -22,6 +22,7 @@ import { canAccessOps, xemNoiDungTin } from "@/lib/ops-access";
 import { loadPendingUnitMatches } from "@/lib/ops/review-cho-ghep";
 // Đường tuyệt đối: các ca test chép trang ra thư mục khác vẫn nạp được action.
 import { layCanCungTieuChi } from "@/app/ops/deals/actions";
+import { layTinCungCan } from "@/app/ops/deals/actions";
 import { InfoIcon } from "lucide-react";
 // CG11: chế độ toà / phân khu / dải tầng — dòng riêng để không đổi các dòng import mà ca test nguồn thay nguyên văn.
 import { DealsToaContent, tenToaPhanKhu } from "@/app/ops/deals/hang-toa";
@@ -63,7 +64,7 @@ async function DealsContent({ xemNoiDung, can }: { xemNoiDung: boolean; can: str
           Máy chủ chưa giữ hai phần này, nên căn không thiếu chúng. Mở cổng Ops trên máy thu để xem.
         </LocalOnlyAlert>
       )}
-      <DealsGrid rows={rows} moBanDau={can} xemNoiDung={xemNoiDung} mayThu={mayThu} choGhep={choGhep} xacMinh={xacMinh ?? undefined} />
+      <DealsGrid rows={rows} moBanDau={can} xemNoiDung={xemNoiDung} mayThu={mayThu} choGhep={choGhep} xacMinh={xacMinh ?? undefined} taiTinCungCan={layTinCungCan} />
     </>
   );
 }
@@ -106,7 +107,7 @@ async function DealsDuAnContent({ xemNoiDung, project }: { xemNoiDung: boolean; 
   const xm = await getXacMinh({ project: duAn.id });
   const xacMinh = xm && { tong: xm.tong, rows: xm.rows.map((d) => dealHang(dealTheoVai(d, { lienHe: xemNoiDung, noiDung: xemNoiDung }), { xemNoiDung, mayThu })) };
   const choGhep = await loadPendingUnitMatches(rows.map((d) => d.offerId));
-  return <DealsGrid rows={rows} xemNoiDung={xemNoiDung} mayThu={mayThu} choGhep={choGhep} xacMinh={xacMinh ?? undefined} />;
+  return <DealsGrid rows={rows} xemNoiDung={xemNoiDung} mayThu={mayThu} choGhep={choGhep} xacMinh={xacMinh ?? undefined} taiTinCungCan={layTinCungCan} />;
 }
 
 /**
@@ -133,7 +134,7 @@ async function DealsTrangContent({ xemNoiDung, can, thamSo }: { xemNoiDung: bool
           <AlertDescription>Khoảng giá/m² vẫn hiện; nhãn bật lại khi lượt chấm sau kiểm ngược đạt.</AlertDescription>
         </Alert>
       )}
-      <DealsGridTrang rows={rows} moBanDau={can} xemNoiDung={xemNoiDung} mayThu={mayThu} choGhep={choGhep} trang={trang} taiCung={layCanCungTieuChi} />
+      <DealsGridTrang rows={rows} moBanDau={can} xemNoiDung={xemNoiDung} mayThu={mayThu} choGhep={choGhep} trang={trang} taiCung={layCanCungTieuChi} taiTinCungCan={layTinCungCan} />
     </>
   );
 }
