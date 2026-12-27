@@ -494,5 +494,5 @@ test("DA80-AC-7 căn S16 khai shophouse thấp tầng mà lệnh S16 để trố
   const MONG = { giu: null, dat: "90", khac: "house" };
   assert.deepEqual(await lamCa(), MONG, "DA80-AC-7 ô shophouse DA81 để trống bị nguồn khác điền");
   await don();
-  await voiBanPha({ lenh: [['pbS16.bo.some((b) => b.ly_do === "shophouse")', "false"]] }, async (tep) => assert.deepEqual(await lamCa(tep), { ...MONG, giu: "house" }, "DA80-AC-7 bỏ bước giữ mà phép đo không phân biệt"));
+  await voiBanPha({ lenh: [['if (b.ly_do === "shophouse") giu[b.field]', "if (false) giu[b.field]"]] }, async (tep) => assert.deepEqual(await lamCa(tep), { ...MONG, giu: "house" }, "DA80-AC-7 bỏ bước giữ mà phép đo không phân biệt"));
 });
