@@ -43,7 +43,7 @@ Source input: hàng AU7 `docs/plan/lo-trinh.json` + `_acceptance/db-tu-khoi-dong
   như AC-3, Then container ra `exited` — đối chứng rằng AC-3 xanh nhờ dòng `restart` của file chứ
   không nhờ mặc định của Docker.
 - AC-5: Given máy này đang chạy, When chạy `live` (chỉ đọc), Then `one-invest-db` đang chạy với
-  `HostConfig.RestartPolicy.Name` ∈ {`unless-stopped`, `always`}, và LaunchAgent `homebrew.mxcl.colima`
+  `HostConfig.RestartPolicy.Name` ∈ {`unless-stopped`, `always`}, và LaunchAgent của nhãn colima đang dùng
   có `RunAtLoad` = true (đọc giá trị, không đọc chuỗi có mặt) và đang được `launchctl` nạp — tức máy
   khởi động lại rồi đăng nhập thì colima, dockerd và DB tự lên theo chuỗi. Cùng bộ đọc chạy trên bản
   chép của plist thật và JSON `docker inspect` thật đã làm hỏng (`RunAtLoad` false, policy `no`) thì đỏ.
