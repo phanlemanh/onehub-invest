@@ -11,7 +11,7 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ chạy trọn một lượt làm tươi bốn bảng danh bạ; lượt mới phải ngắn hơn lượt cũ ít nhất một mức (chưa đo, điền sau lượt đo 28/12)."
+   "p": "Sẽ chạy trọn một lượt làm tươi bốn bảng danh bạ; lượt mới phải ngắn hơn lượt cũ ít nhất 80%. Riêng câu đếm: 822 giây xuống 1,5 giây."
   },
   {
    "id": "AC-5",
@@ -29,7 +29,7 @@
  "wont_do": [
   {
    "id": "AC-3",
-   "p": "Chặn câu mới chậm trở lại: đọc ba lần trên dữ liệu thật, lần chậm nhất không được quá ngưỡng (chưa đo, điền sau lượt đo 28/12)."
+   "p": "Chặn câu mới chậm trở lại: đọc ba lần trên dữ liệu thật, lần chậm nhất không được quá 10 giây (đo tối 27/12: 1,5 giây)."
   },
   {
    "id": "AC-7",
@@ -37,7 +37,7 @@
   },
   {
    "id": "OOS-1",
-   "p": "Không sửa ba phép tính còn lại của lượt làm tươi; chỉ ghi thời gian của chúng."
+   "p": "Không sửa ba phép tính còn lại của lượt làm tươi: đo 27/12, cả ba cộng lại khoảng 6 giây."
   },
   {
    "id": "OOS-2",

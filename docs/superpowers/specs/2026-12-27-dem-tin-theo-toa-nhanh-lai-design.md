@@ -12,8 +12,12 @@ chiếu, và được bộ kiểm data-api đọc lại mỗi khi dựng dữ li
 | Một lần đọc câu này, bản chép ở M5 | quá 150 giây; sau `ANALYZE` vẫn quá 300 giây | chạy thử HT106, 27/12 |
 | Cùng câu ấy, trong một ca kiểm data-api | hơn 977 giây chưa xong, không bị khoá chặn | chạy thử HT106, 27/12 |
 | Một lượt làm tươi bốn bảng ở máy thu | 877–1.078 giây, tám lượt gần nhất | nhật ký cloud-sync |
-| Phần của riêng câu này trong lượt ấy | chưa đo | khe đo 28/12 |
-| Số giây của câu mới | chưa đo | khe đo 28/12 |
+| Câu cũ, đọc trọn, bản chép ở M5 | 821,7 giây | lượt đo 27/12, tải máy 4,3 → 3,1 |
+| Câu mới, ba lần | 1,5 · 1,4 · 1,4 giây | lượt đo 27/12, tải máy 4,4–4,6 |
+| Câu dự phòng, ba lần | 1,3 · 1,2 · 1,3 giây | lượt đo 27/12 |
+| Toà lệch giữa câu mới và câu cũ | 0 trên 152 toà, 7.023 tin; câu dự phòng cũng 0 | lượt đo 27/12 |
+| Ba câu chiếu còn lại | tên toà 0,4 · căn 1,4 · mã băm 4,0 giây | lượt đo 27/12 |
+| Trọn một lượt làm tươi sau khi có câu mới | chưa đo | E4 |
 
 Lược đồ mẫu công khai của data-api thiếu cột `field_assertions.value_low` mà migration 154 thêm ngày 02/12, nên phép so đã ký
 (`data-api-schema-mau-du-bang-property`, E3) đỏ một lệch.
@@ -27,7 +31,7 @@ Hai dấu vết cùng chỉ một chỗ:
 - Kế hoạch truy vấn 27/12: bộ tối ưu ước danh sách tin đã gắn toà chỉ có 1 dòng, nên chọn nối kiểu lặp với `registry_buildings`. Bên trong đó là phép
   tính vùng của mọi toà (`v_toa_nut_vung`), ước khoảng 40 nghìn đơn vị chi phí mỗi lần.
 
-Chưa đo trong hàng này: mỗi phần tốn bao nhiêu giây. Lượt đo 28/12 đo riêng từng phần trước khi chốt cách sửa.
+Lượt đo 27/12 xác nhận: tính riêng, phần gắn tin mất 1,6 giây và danh sách toà 0,7 giây. Hai phần đều nhanh; chậm là do cách nối.
 
 ## Cách sửa
 
@@ -45,7 +49,7 @@ SELECT building_key, active_listing_count FROM dem WHERE building_key IN (SELECT
   Chỉ dùng khi lượt đo cho thấy cách chính vẫn chậm, và khi đó ghi lại vào sổ quyết định rồi trình lại.
 - Lược đồ mẫu: thêm đúng một cột `value_low text`. Không chép trigger 154, vì lược đồ mẫu đã bỏ các trigger chỉ của máy thu.
 
-## Lượt đo trước khi chốt ngưỡng (khe M5 40 phút, trưa 28/12)
+## Lượt đo trước khi chốt ngưỡng (M5, 20:38–20:52 ngày 27/12)
 
 `rang/do-view.mjs` chạy trên một DB riêng của lượt, chép từ bản DB máy thu, chỉ đọc:
 
@@ -56,7 +60,8 @@ SELECT building_key, active_listing_count FROM dem WHERE building_key IN (SELECT
 
 Kịch bản chạy tự dừng trước khi hết khe. Câu nào quá trần thì in «quá trần», không coi là khớp.
 
-Ngưỡng của AC-3 và AC-4 điền từ số này trước khi trình thẻ Cổng Phạm vi. Trước lúc ấy hồ sơ ghi «chưa đo».
+Từ số này: AC-3 đặt 10 giây, chừa gần bảy lần cho lúc máy bận; AC-4 đòi giảm ít nhất 80%. Câu cũ đọc lọc ba toà mất 9,2 giây, sát 10 giây, nên
+chiều đỏ của AC-3 chỉ dùng lượt đọc trọn. Phương án dự phòng không dùng: chỉ nhanh hơn 0,2 giây mà phải chép luật toà.
 
 ## Áp và lùi
 

@@ -25,7 +25,7 @@ evals:
     chay_rieng: true
     long_running: 20
     paths: [db/migrations/190_*, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
-    expected: "exit 0. Ba lần đọc trọn câu mới và một lần đọc lọc theo ba toà, lần chậm nhất không quá ngưỡng: CHƯA ĐO, điền từ khe đo 28/12 trước khi trình thẻ. In từng lần và tải máy. Chiều đỏ cùng lượt: câu cũ bị cắt ở ngưỡng ấy; câu cũ xong trong ngưỡng → thoát 1 «thước không phân biệt»."
+    expected: "exit 0. Ba lần đọc trọn câu mới và một lần đọc lọc theo ba toà, lần chậm nhất không quá 10 giây (đo 27/12 trên M5: 1,5 giây, tải máy 4,4). In từng lần và tải máy. Chiều đỏ cùng lượt: câu cũ đọc trọn bị cắt ở 10 giây; câu cũ xong trong 10 giây → thoát 1 «thước không phân biệt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -34,7 +34,7 @@ evals:
     chay_rieng: true
     long_running: 60
     paths: [db/migrations/190_*, db/migrations/175_*, pipeline/tests/ban-chieu-tinh-san.itest.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
-    expected: "exit 0. Trên cùng bản chép: một lượt làm tươi trước 190, áp 190, một lượt sau; số giây sau thấp hơn trước ít nhất một mức: CHƯA ĐO, điền từ khe đo 28/12. Rồi chạy pipeline/tests/ban-chieu-tinh-san.itest.mjs: mọi ca đạt, 0 bỏ qua, bảng nào cũng bằng câu tính của nó. Khoá băm là khoá thử sinh mỗi lượt."
+    expected: "exit 0. Trên cùng bản chép: một lượt làm tươi trước 190, áp 190, một lượt sau; số giây sau thấp hơn trước ít nhất 80% (đo 27/12: câu này 822 giây, câu mới 1,5 giây). Rồi chạy pipeline/tests/ban-chieu-tinh-san.itest.mjs: mọi ca đạt, 0 bỏ qua, bảng nào cũng bằng câu tính của nó. Khoá băm là khoá thử sinh mỗi lượt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
