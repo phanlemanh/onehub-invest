@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 301582d211df572ad246aa0242d1cb0119fac633
+verified_commit: 094412e537964701b279de7e925b1872d7cf9051
 human_signoff: Mạnh 2026-12-28
 ---
 
@@ -236,3 +236,7 @@ none — không eval nào chạy nhiều lần với kết quả lẫn lộn.
 ## Iterations
 
 Round 1: E1 đến E11 và các lệnh suite đều đạt, không eval nào trượt. Verdict PENDING-JUDGMENT, chờ người quyết ở Cổng 2.
+
+### Re-pin lần 1 — 2026-12-28, do lấy main 9f5b40e42, sửa ca lùi 188 và ngoại lệ vùng sau chữ ký
+run_id: repin-20261228T193658Z-76345
+sha: 094412e537964701b279de7e925b1872d7cf9051 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · giữ theo phần đổi từ 301582d (paths không giao phần đổi, không chạy lại): E5←minted-xuat-xu-nhan-lop-cho-E5-r1, E6←minted-xuat-xu-nhan-lop-cho-E6-r1, E7←minted-xuat-xu-nhan-lop-cho-E7-r1, E8←minted-xuat-xu-nhan-lop-cho-E8-r1, E10←minted-xuat-xu-nhan-lop-cho-E10-r1, E11←minted-xuat-xu-nhan-lop-cho-E11-r1 · chạy lại theo phần đổi: E1 (vùng bị chạm: app/tests/xuat-xu-nhan.test.tsx), E2 (vùng bị chạm: app/tests/xuat-xu-nhan.test.tsx), E3 (vùng bị chạm: app/tests/xuat-xu-nhan.test.tsx), E4 (vùng bị chạm: app/tests/xuat-xu-nhan.test.tsx), E9 (lệnh mang biến shell — không biết lệnh đọc tệp nào)
