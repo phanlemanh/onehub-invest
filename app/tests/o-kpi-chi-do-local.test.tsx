@@ -292,7 +292,7 @@ describe("ON3-AC-2/AC-3 bản tin tươi", () => {
     ready()
     const p = await push()
     await ingest(p)
-    const m = mutantChain({ rel: "src/components/ops/collections/collections-view.tsx", fn: (s) => s.replace('cloud.records24h.filter((r) => r.code !== "S02").reduce((a, r) => a + r.n, 0)', "0") }, [...COL_PAGE])
+    const m = mutantChain({ rel: "src/components/ops/collections/collections-view.tsx", fn: (s) => s.replace('cloud.records24h.filter((r) => !isCalibrationOnly(r.code)).reduce((a, r) => a + r.n, 0)', "0") }, [...COL_PAGE])
     try {
       const want = (p.blocks.records24h.bySource as { n: number }[]).reduce((a, r) => a + r.n, 0)
       assert.notEqual(tileValue(await renderCollections(m.path), "Bản ghi 24h"), String(want))

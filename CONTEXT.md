@@ -755,6 +755,10 @@ _Avoid_: kênh dữ liệu
 **Trạng thái mã nguồn**: Vòng đời một mã nguồn trong danh mục nguồn (CHECK `source_registry_status_chk`, migration 047) — `draft` «Chưa thu» · `active` «Đang dùng» · `paused` «Tạm dừng» · `completed` «Đã xong» · `retired` «Đã ngừng». «Chưa thu» là mã đã đăng ký trong danh mục nhưng chưa thu; nhãn hiện ở `/ops/sources`.
 - Code: `source_registry.status (sourceStatusLabel)` · RESO: —
 
+**Quyền dùng của nguồn**: Nguồn được hiện ở mặt nào, khai theo từng loại dữ liệu: tin rao, ảnh tin, thông tin dự án, giá và quỹ căn chủ đầu tư, chỉ số tổng hợp. Giá trị: «Cổng và API» · «Chỉ cổng» · «Chỉ API» · «Chỉ hiệu chuẩn» · «Chỉ nội bộ» · «Chưa khai» (mã có trong danh mục nguồn mà sổ chưa khai: không mặt công khai nào nhận). «—» là nguồn không có loại dữ liệu ấy. Hiện ở `/ops/sources`.
+- Code: `source_rights` (`pipeline/mappings.yaml`), `SOURCE_RIGHTS` · RESO: — (chính sách, không phải field dữ liệu)
+_Avoid_: phân quyền nguồn (lẫn với vai người dùng), nguồn ẩn
+
 **Snapshot**: Bản ghi thô collector thu được — bất biến, chỉ ghi mới (luật 1). Mọi diễn giải nằm ở pipeline.
 - Code: `snapshot (raw)` · RESO: —
 _Avoid_: bản chụp, dump

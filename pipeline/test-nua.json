@@ -6,6 +6,7 @@
   ],
   "a": [
     "lam-tuoi-so-du-an.test.mjs",
+    "scripts/quyen-nguon.test.mjs",
     "so-thuc-the/kiem.test.mjs",
     "scripts/assert-rut-thay.test.mjs",
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
@@ -27,6 +28,8 @@
     "scripts/lich-nguon-kho-vao-db.test.mjs",
     "scripts/so-luot-chay-ket-luot.test.mjs",
     "scripts/so-luot-chay-ket-luot-thuan.test.mjs",
+    "scripts/so-luot-chay-them-buoc.test.mjs",
+    "scripts/so-luot-chay-them-buoc-thuan.test.mjs",
     "scripts/hang-viec-bong.test.mjs",
     "scripts/hang-viec-bong-thuan.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",

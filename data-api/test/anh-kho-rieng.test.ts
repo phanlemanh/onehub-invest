@@ -38,6 +38,9 @@ const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
 const { listingKeySecret } = await import("../src/lib/listing-key.js");
 const { LISTING_KEYS, MEDIA_KEYS } = await import("../src/contract/listing.js");
+const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
+/** BT11: nguồn có quyền ảnh ở API theo sổ quyền; nguồn khác thì `media` phải là null dù bảng ánh xạ có dòng. */
+const coQuyenAnh = (nguon: string) => SOURCE_RIGHTS.some((m) => m.code === nguon && (m.media as readonly string[]).includes("api"));
 
 /** Gốc thùng công khai giả của test — tên miền `.invalid` không bao giờ trùng host nguồn. */
 const GOC = "https://anh.pb4.invalid/kho/";
@@ -120,7 +123,10 @@ before(async () => {
       loiChon.push(`PB4 không có tin để cấy: ${kind} (${r.status}, ${d.length} tin)`);
       continue;
     }
-    for (const x of d.slice(0, SO_TIN[kind])) {
+    // Tin bán, thuê dài hạn chọn trong nguồn có quyền ảnh; tin ngắn hạn giữ nguyên để chứng nguồn không có quyền ra null.
+    const chon = d.filter((x) => kind === "rent_st" || coQuyenAnh(String(x.originatingSystemName ?? ""))).slice(0, SO_TIN[kind]);
+    if (chon.length < SO_TIN[kind]) loiChon.push(`PB4 không đủ tin của nguồn có quyền ảnh: ${kind} (${chon.length})`);
+    for (const x of chon) {
       const listingKey = String(x.listingKey);
       let khoa = listingKey;
       if (kind === "rent_st") {
@@ -133,7 +139,7 @@ before(async () => {
       }
       TIN.push({ kind, listingKey, nguon: String(x.originatingSystemName ?? ""), khoa, trang });
     }
-    DOI_CHUNG[kind] = d.slice(SO_TIN[kind]).map((x) => String(x.listingKey));
+    DOI_CHUNG[kind] = d.filter((x) => !chon.includes(x)).map((x) => String(x.listingKey));
   }
   for (const t of TIN) {
     for (const order of [3, 2, 1]) {
@@ -164,8 +170,11 @@ after(async () => {
   }
 });
 
-/** Mảng ảnh kỳ vọng của một tin theo các dòng hợp lệ và một gốc. */
+/** Số tin đã chọn có quyền ảnh: đúng ba (hai bán, một thuê dài hạn), tin ngắn hạn thì không. */
+const CO_ANH = 3;
+/** Mảng ảnh kỳ vọng của một tin theo các dòng hợp lệ và một gốc; nguồn không có quyền ảnh thì null. */
 function mong(t: Tin, g: string) {
+  if (!coQuyenAnh(t.nguon)) return null;
   return HOP.filter((d) => d.nguon === t.nguon && d.khoa === t.khoa)
     .sort((a, b) => a.order - b.order)
     .map((d) => ({ mediaKey: d.media_key, order: d.order, mediaUrl: g + d.object_key, mediaCategory: "Photo", imageWidth: d.w, imageHeight: d.h }));
@@ -345,7 +354,7 @@ test("PB4-AC-2 lưới chặn URL nguồn", async () => {
       }
     }
   }
-  if (phanTuAnh < TIN.length * 3) lech.push(`PB4 host ảnh khác gốc: đếm ${phanTuAnh} phần tử ảnh < ${TIN.length * 3}`);
+  if (phanTuAnh < CO_ANH * 3) lech.push(`PB4 host ảnh khác gốc: đếm ${phanTuAnh} phần tử ảnh < ${CO_ANH * 3}`);
   assert.deepEqual(lech, [], `PB4-AC-2 ${lech.length} ô lệch:\n${lech.join("\n")}`);
 });
 
@@ -372,11 +381,11 @@ test("PB4-AC-3 đóng khi thiếu", async () => {
       }
     }
     if (o.bang) {
-      // Đối chứng: cùng bảng cùng dòng với gốc hợp lệ ra mảng ở bốn tin.
+      // Đối chứng: cùng bảng cùng dòng với gốc hợp lệ ra mảng ở ba tin có quyền ảnh.
       datGoc(GOC);
       const dc = await anhBonTin();
       const co = new Set(dc.filter((x) => Array.isArray(x.media) && (x.media as unknown[]).length > 0).map((x) => x.t.listingKey));
-      if (co.size !== 4) lech.push(`PB4 ô môi trường ${o.o}: đối chứng hỏng (${co.size}/4 tin có mảng)`);
+      if (co.size !== CO_ANH) lech.push(`PB4 ô môi trường ${o.o}: đối chứng hỏng (${co.size}/${CO_ANH} tin có mảng)`);
     }
   }
   await boBang();
