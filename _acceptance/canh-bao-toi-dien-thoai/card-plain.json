@@ -1,0 +1,140 @@
+{
+ "feature_plain": "Khi S03 mất phiên đăng nhập, điện thoại của anh rung ngay, và mình đo được bao lâu thì có người biết.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ gán anh vào cảnh báo ngay khi S03 mất phiên, để app GitHub trên điện thoại báo. Tên người nhận nằm trong cấu hình, đổi được."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ nhắc tên anh ở mỗi lượt nhắc 6 giờ. S03 đứt vì lý do khác rồi mới thành mất phiên thì gọi ngay lúc đó. Hồi rồi thì không gọi."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên cảnh báo kể cả khi việc gọi điện thoại hỏng. Lượt gọi hỏng chỉ thấy ở trang chạy tự động của kho cảnh báo."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ thử hai lượt trên điện thoại thật đang khoá của anh, một lượt mở và một lượt nhắc. Anh xác nhận thấy cả hai thì mới đạt."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ đo từ lúc S03 hỏng tới lúc anh thả 👍 trên cảnh báo. Không có 👍 thì ghi «chưa ai biết», không lấy giờ máy báo thay vào."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ ghi sổ tay: năm chỗ phải kiểm trên điện thoại, cách báo đã thấy, cách đổi người nhận, cách lùi."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Chặn ồn: mọi loại cảnh báo khác, kể cả S03 đứt vì lý do khác, không gán ai, không nhắc tên ai."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không gọi điện thoại cho loại khác. Lưu ý: S02, S16 hỏng đăng nhập cũng cần người, chiếm 2 trong 7 cảnh báo và 8 trong 12 lượt nhắc hai tuần qua."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không ngừng nhắc khi anh đã thả 👍. Còn mất phiên thì cứ 6 giờ rung một lần."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không vượt qua chế độ ngủ của điện thoại. Muốn được gọi ban đêm thì anh cho phép app GitHub báo trong chế độ ngủ."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không thêm kênh khác như tin nhắn hay cuộc gọi. Chỉ xét khi thử mà điện thoại không rung."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không báo được khi máy thu chết hẳn, hoặc khi chính việc gọi bị hỏng."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không rút ngắn thời gian máy phát hiện; ngày 27/12 là 8 phút."
+  }
+ ],
+ "scope_plain": "Hàng nhỏ, chỉ sửa đường báo của S03 mất phiên.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ 11 loại cảnh báo; S03 tách theo lý do đứt."
+  },
+  {
+   "i": 1,
+   "p": "Đủ ba việc mở, nhắc, đóng, gồm cả cảnh báo mở sẵn và cảnh báo bị đóng tay."
+  },
+  {
+   "i": 2,
+   "p": "Gọi được, gọi hỏng bốn kiểu, và điện thoại thật."
+  },
+  {
+   "i": 3,
+   "p": "Máy thu và kho cảnh báo cập nhật lệch nhau, bên nào trước cũng chạy."
+  },
+  {
+   "i": 4,
+   "p": "Chín kiểu dấu của người, gồm cả không có dấu và đã đổi người nhận."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Dòng «đỏ từ lúc nào» làm phép so với bản cũ đỏ oan. Đã ghi đó là khác biệt duy nhất được phép."
+  },
+  {
+   "i": 1,
+   "p": "Phép thử chống ồn chưa thử nhịp nhắc. Đã thêm lượt so bản cũ và bản mới suốt 13 giờ."
+  },
+  {
+   "i": 2,
+   "p": "Tên người nhận sai thì lượt nhắc vẫn báo xanh. Đã thêm bước hỏi GitHub trước khi gọi."
+  },
+  {
+   "i": 3,
+   "p": "Gọi hỏng thì không ai được báo mà hồ sơ không nói. Đã ghi rõ ở phần không làm."
+  },
+  {
+   "i": 4,
+   "p": "Lúc thử thật thì máy thu còn chạy bản cũ. Đã thêm phép thử với bản cũ."
+  },
+  {
+   "i": 5,
+   "p": "Hồ sơ nói hai kiểu về lời cho phép đẩy. Đã gom về một câu riêng."
+  },
+  {
+   "i": 6,
+   "p": "Lời xác nhận của anh bị hẹn quá muộn. Nay lấy ngay sau lượt thử."
+  },
+  {
+   "i": 7,
+   "p": "Thiếu chế độ ngủ và quyền thông báo của điện thoại. Đã thêm vào danh sách kiểm."
+  },
+  {
+   "i": 8,
+   "p": "Chưa xét cảnh báo bị đóng tay. Đã thêm."
+  },
+  {
+   "i": 9,
+   "p": "Cảnh báo mở sẵn chưa gán ai thì chưa rõ gọi bằng gì. Nay gọi bằng nhắc tên."
+  },
+  {
+   "i": 10,
+   "p": "Vài mẫu thử phải viết tay vì chưa có mẫu thật. Đã ghi rõ và sẽ thay sau lượt thử điện thoại."
+  },
+  {
+   "i": 11,
+   "p": "Hồ sơ chưa nói là có thể điện thoại không rung. Đã thêm vào phần bối cảnh."
+  },
+  {
+   "i": 12,
+   "p": "Chưa liệt đủ loại cảnh báo. Đã liệt đủ 11 loại."
+  },
+  {
+   "i": 13,
+   "p": "Đổi người nhận thì số cũ bị sai. Nay tính theo người được gọi trên chính cảnh báo đó."
+  }
+ ]
+}

@@ -11920,6 +11920,30 @@
         "agent/src/agents/vlm-anh-s03.ts"
       ],
       "ghi_chu": "Đo lại ước 0,09 USD. Sau HT87, model không có dòng giá thì bị từ chối, nên đổi mã phải kèm dòng giá. Lượt đọc đêm dùng Haiku, không bị ảnh hưởng. Vẫn ghim đúng mã, không để mã tự nhảy bản."
+    },
+    {
+      "ma": "HT111",
+      "slug": "canh-bao-toi-dien-thoai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT111"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [],
+      "cau_giao": "S03 mất phiên thì điện thoại của người nhận rung ngay, và thước vòng canh đo tới lúc người biết",
+      "bat_khi": "Mạnh xác nhận điện thoại hiện thông báo ở cả lượt mở lẫn lượt nhắc của một cảnh báo thử; mọi loại cảnh báo khác không gán, không nhắc tên ai; lệnh đo in số phút từ lúc hỏng tới lúc người biết",
+      "vi_sao": "S03 mất phiên 22:02 ngày 27/12, issue mở 22:10 và nhắc 04:13, tới 07:16 mới có người thấy. Cả 7 issue của kho cảnh báo đều không gán ai và không nhắc tên ai, nên app GitHub trên điện thoại không đẩy. Giám sát cấp mã 28/12.",
+      "vung": [
+        "scripts/canh-bao-day.mjs",
+        "scripts/canh-bao-day/**",
+        "scripts/lib/canh-bao/**",
+        "scripts/canh-bao-dien-thoai.test.mjs",
+        "docs/ops/canh-bao-day.md",
+        "_acceptance/canh-bao-toi-dien-thoai/**"
+      ],
+      "ghi_chu": "Đẩy workflow lên kho cảnh báo riêng và gửi cảnh báo thử cần lời riêng của Mạnh. Hàng nền, miễn số trên màn. Không đổi plist, token, DB hay cloud."
     }
   ],
   "chan_troi": [

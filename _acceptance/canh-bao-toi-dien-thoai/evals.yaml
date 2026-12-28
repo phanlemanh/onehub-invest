@@ -1,0 +1,65 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+feature_slug: canh-bao-toi-dien-thoai
+# rang/ca.sh viết ở bước làm: chạy các ca theo tiền tố và tự đếm ca đã chạy (khuôn của bo-lich-s16-khoi-canh-bao); 0 ca, ca bỏ qua hay thiếu ca là đỏ.
+# Kho cảnh báo trong E1–E6 là `gh` giả ghi sổ mọi lời gọi, khuôn trả lời của issue và bình luận chụp từ GitHub thật, đã lọc.
+# Trả lời của lời gọi gán và của 👍 lúc đầu viết theo tài liệu GitHub, ghi rõ «mẫu viết tay» trong test; sau lượt thử điện thoại thì thay bằng mẫu thật và chạy lại E1, E4, E7. Không phép máy nào chạm kho cảnh báo thật, DB hay launchctl.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/canh-bao-toi-dien-thoai/rang/ca.sh mo
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, scripts/canh-bao-day/cai-workflow.yml, scripts/lib/canh-bao/**, scripts/canh-bao-dien-thoai.test.mjs, _acceptance/canh-bao-toi-dien-thoai/rang/**]
+    expected: "Ca HT111-AC-1 đủ và xanh. Bộ đẩy thật chạy trên gốc tạm với nhật ký heartbeat DOWN lý do session, đồng hồ giả, `gh` giả nối gói vào bộ xử lý thật. Sổ lời gọi: đúng 1 lệnh tạo issue, sau đó đúng 1 lời gọi gán, tên gán bằng người nhận. Người nhận «a-b» rồi «c-d» qua biến môi trường → tên gán đổi theo. Workflow đọc bằng bộ đọc YAML: biến NGUOI_NHAN lấy vars của kho, trống thì github.repository_owner. Quét bộ xử lý, workflow, can-nguoi.mjs: 0 chỗ có tên tài khoản. Thân issue có dòng «Đỏ từ» bằng giờ dòng DOWN đầu của chuỗi. Chiều đỏ trên bản chép: bỏ lời gọi gán → đỏ gọi «chưa gán»; ghi cứng một tên → đỏ gọi «ghi cứng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/canh-bao-toi-dien-thoai/rang/ca.sh nhac
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-dien-thoai.test.mjs, _acceptance/canh-bao-toi-dien-thoai/rang/**]
+    expected: "Ca HT111-AC-2 đủ và xanh, năm kịch bản chạy bộ đẩy thật nhịp 5 phút. (1) Mất phiên 13 giờ: 1 lần gán, đúng 2 bình luận nhắc, cả hai có «@người-nhận». (2) unknown từ đầu, thành session ở phút 60: trước phút 60 không gọi; lượt phút 60 có đúng 1 bình luận nhắc tên; lượt kế không thêm; lượt nhắc 6 giờ sau có tên. (3) session rồi đổi về unknown: lượt nhắc sau vẫn có tên, không gọi thêm ngoài lượt nhắc. (4) Hồi hai lượt: đóng, bình luận đóng không có «@». (5) Issue bị đóng tay ở giờ 3: lượt nhắc giờ 6 tạo đúng 1 issue mới và gán người nhận. Tệp trạng thái của bản cũ không có dấu «cần người» đang giữ một S03 mất phiên → lượt đầu của bản mới gọi đúng 1 lần, bằng nhắc tên, không gán. Kịch bản 2 cũng không có lời gọi gán nào. Chiều đỏ trên bản chép: bỏ phần nhắc tên → đỏ gọi «nhắc không có tên»; bỏ phần nhắc ngay → đỏ gọi «phút 60»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/canh-bao-toi-dien-thoai/rang/ca.sh yen
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-dien-thoai.test.mjs, _acceptance/canh-bao-toi-dien-thoai/rang/**]
+    expected: "Ca HT111-AC-3 đủ và xanh. Ma trận viết tay trong test, không sinh từ mã: 13 dòng (10 loại khác S03, S03 với stopped, unknown, không lý do) nhân 3 việc = 39 ô; test so danh sách 10 loại với bảng tên của soan.mjs, thừa hay thiếu là đỏ. Mỗi ô đi qua soạn, đóng gói và bộ xử lý thật: 0 lời gọi gán, 0 chữ «@» ở mọi tham số, gói không có trường can_nguoi. Chuỗi lời gọi gh của từng ô, gồm cả tiêu đề và thân, bằng chuỗi của toàn bộ mã cảnh báo ở commit da9a72909 (bộ soạn, đóng gói, xử lý đều là bản cũ); khác biệt duy nhất được phép là dòng «Đỏ từ» ở ba dòng S03. Lượt chạy theo thời gian: bộ đẩy cũ và bộ đẩy mới cùng nhận một chuỗi tín hiệu 13 giờ, nhịp 5 phút, gồm S03 đổi stopped sang unknown, một nguồn hỏng đăng nhập, một job hỏng, một lần hồi → hai bản có cùng số lời gọi, cùng thứ tự, cùng giờ. Đối chứng cùng khuôn: ô S03 session có gọi. Chiều đỏ: bản chép coi mọi S03 là cần người → đỏ gọi «s03 unknown»; bản chép nhắc ngay ở mọi lần đổi lý do → đỏ gọi «thừa lượt nhắc»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/canh-bao-toi-dien-thoai/rang/ca.sh hong
+    paths: [scripts/canh-bao-day/cai-xu-ly.mjs, scripts/lib/canh-bao/gui.mjs, scripts/lib/canh-bao/can-nguoi.mjs, scripts/canh-bao-dien-thoai.test.mjs, _acceptance/canh-bao-toi-dien-thoai/rang/**]
+    expected: "Ca HT111-AC-4 đủ và xanh. Ma trận viết trước, chạy bộ xử lý qua đường vào thật của workflow. Lúc mở, năm kiểu: tên trống; tên sai khuôn («a b», «-x», «x;y»); GitHub nói tên không gán được (404); gán trả 201 mà danh sách người được gán rỗng; lời gọi gán thoát 1. Lúc nhắc, ba kiểu đầu và lời hỏi tên thoát 1; hai kiểu riêng của việc gán không áp dụng. Cả chín ô: issue hay bình luận đã vào với chữ nguyên vẹn, không có «@», thoát 2, stderr một dòng «không gọi được người nhận» kèm kiểu hỏng; tên sai khuôn không có mặt trong lời gọi gh nào. Đối chứng: tên gán được thì cả hai lúc đều gọi, thoát 0. Hai cặp bản mã lệch: gửi cũ với nhận mới, gửi mới với nhận cũ → mở, nhắc, đóng đủ, thoát 0. Trường can_nguoi là chuỗi hay số → cả hai bộ đọc cùng từ chối với cùng câu lỗi, 0 lời gọi gh. Chiều đỏ: bản chép gộp người gán vào lệnh tạo issue → đỏ gọi «mất issue»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/canh-bao-toi-dien-thoai/rang/ca.sh thu
+    paths: [scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, scripts/lib/canh-bao/**, scripts/canh-bao-dien-thoai.test.mjs, _acceptance/canh-bao-toi-dien-thoai/rang/**]
+    expected: "Ca HT111-AC-5 đủ và xanh, phần máy của phép thử. --thu-dien-thoai mo, nhac, dong: mỗi lệnh đúng 1 gói khoá thu-dien-thoai; mo → 1 issue tiêu đề có chữ «Thử điện thoại, không có sự cố» và 1 lần gán; nhac → 1 bình luận có «@»; dong → đóng. Đang có issue s03 mở: số bình luận và người gán của nó không đổi. Tệp trạng thái giữ nguyên băm. Khi issue thử đang mở, bộ đẩy ở commit da9a72909 chạy ba lượt và bộ đẩy mới chạy ba lượt: 0 gói tin về khoá thử, thoát 0. Đối số khác ba chữ trên → thoát 4, 0 lời gọi gh. Chiều đỏ: bản chép dùng khoá s03 → đỏ gọi «issue s03 bị đụng»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: judgment
+    inputs: [_acceptance/canh-bao-toi-dien-thoai/evidence/dien-thoai.md]
+    question: "Tệp ghi lượt thử thật có đủ: giờ gửi mo và giờ gửi nhac cách nhau ít nhất 10 phút, điện thoại đang khoá ở cả hai lượt, giờ 👍 của người nhận trên issue và trên bình luận nhắc, giờ đóng, và nguyên văn lời Mạnh xác nhận điện thoại hiện thông báo ở cả hai lượt? Thiếu lời Mạnh, hay lời ấy chỉ nói về một lượt, là chưa đạt. Số giờ 👍 mà lệnh đo in ra có khớp giờ ghi trong tệp không?"
+    evidence_required: [verifier, verified_at, rationale]
+  - id: E7
+    criterion: AC-6
+    executor: script
+    cmd: bash _acceptance/canh-bao-toi-dien-thoai/rang/ca.sh thuoc
+    paths: [scripts/canh-bao-day/do-nguoi-biet.mjs, scripts/lib/canh-bao/can-nguoi.mjs, scripts/canh-bao-dien-thoai.test.mjs, _acceptance/canh-bao-toi-dien-thoai/rang/**]
+    expected: "Ca HT111-AC-6 đủ và xanh. Dữ liệu là trả lời thật của GitHub cho issue 4 và 7, rồi đổi từng dấu. Mười ô viết trước: 👍 của người nhận ở issue → số phút từ «Đỏ từ» tới 👍; 👍 ở bình luận nhắc → lấy dấu sớm nhất; chỉ có bình luận của người nhận → không tính; 👍 của tài khoản khác → không tính; không dấu, đã hồi → «chậm nhất» và số phút, không cộng vào trung vị; không dấu, chưa hồi → «chưa ai biết, đã N phút»; issue không có «Đỏ từ» → tính từ giờ báo và ghi «tính từ lúc máy báo»; lý do đổi sang session ở một lượt nhắc → vẫn là một dòng; đóng tay khi chưa có bình luận hồi → «đóng tay, không rõ lúc hồi»; issue gán «a-b» nhưng người nhận đang cấu hình là «c-d» → 👍 của «a-b» vẫn tính. Dòng cuối đếm issue không cần người, tách riêng. Lệnh chỉ gọi gh để đọc: 0 lời gọi có phương thức ghi. gh lỗi → thoát 2, không in bảng rỗng. Chiều đỏ: bản chép lấy giờ mở issue làm giờ người biết → đỏ gọi «giờ mở»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: judgment
+    inputs: [docs/ops/canh-bao-day.md, _acceptance/canh-bao-toi-dien-thoai/ap.md]
+    question: "Đọc hai tệp. Sổ tay có đủ năm điều: năm chỗ phải kiểm trên điện thoại (đăng nhập app; quyền thông báo của hệ điều hành; Direct mentions và Assignments; Working Hours; chế độ ngủ hay không làm phiền), cách báo đã thấy bằng 👍, câu cấm phiên máy thả 👍 ở kho cảnh báo, cách đổi người nhận bằng biến NGUOI_NHAN, và lệnh đo kèm nghĩa của ba kiểu dòng? Hồ sơ áp có đủ năm thứ (lệnh áp theo thứ tự, số chạy thử, trạng thái trước, cách lùi từng đầu, lệnh kiểm sau, gồm thử lại điện thoại sau mỗi lần đổi người nhận) và nói rõ bước nào cần lời riêng của Mạnh? Nêu câu nào thiếu hay mâu thuẫn."
+    evidence_required: [verifier, verified_at, rationale]
