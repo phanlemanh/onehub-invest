@@ -197,18 +197,18 @@ function moiTep(goc: string): string[] {
   di(goc);
   return ra;
 }
-// Tệp hằng MÁY SINH của PB7 khai danh sách nguồn ẨN (để LOẠI tin S02, S08 khỏi /v1/listings) — khai mã nguồn để loại không
-// phải đọc bảng S02. Chỉ miễn đúng dòng khai SOURCE_HIDDEN của đúng tệp ấy; mọi chuỗi khác trong tệp, và mọi tệp route, vẫn
+// Tệp hằng MÁY SINH mang sổ quyền dùng của nguồn (BT11), trong đó S02 chỉ để hiệu chuẩn — khai quyền không phải đọc bảng S02.
+// Chỉ miễn đúng dòng khai SOURCE_RIGHTS của đúng tệp ấy; mọi chuỗi khác trong tệp, và mọi tệp route, vẫn
 // quét như cũ (GS phán 28/11, ghép PB7 × HT20).
-const TEP_NGUON_AN = "src/contract/vocab.generated.ts";
-const DONG_NGUON_AN = /^export const SOURCE_HIDDEN = \[[^\]\n]*\] as const;$/m;
-const boDongNguonAn = (tuongDoi: string, noi: string) => (tuongDoi === TEP_NGUON_AN ? noi.replace(DONG_NGUON_AN, "") : noi);
+const TEP_SO_QUYEN = "src/contract/vocab.generated.ts";
+const DONG_SO_QUYEN = /^export const SOURCE_RIGHTS = \[[^\n]*\] as const;$/m;
+const boDongSoQuyen = (tuongDoi: string, noi: string) => (tuongDoi === TEP_SO_QUYEN ? noi.replace(DONG_SO_QUYEN, "") : noi);
 function raoTinh(thay: Record<string, string> = {}): string[] {
   const tep = [...moiTep(path.join(DATA_API, "src")), ...moiTep(path.join(DATA_API, "api"))];
   return tep
     .filter((p) => {
       const td = path.relative(DATA_API, p);
-      return viPhamTep(boDongNguonAn(td, thay[td] ?? readFileSync(p, "utf8")));
+      return viPhamTep(boDongSoQuyen(td, thay[td] ?? readFileSync(p, "utf8")));
     })
     .map((p) => `HT20 route đọc bảng S02: ${path.relative(path.dirname(DATA_API), p)}`);
 }
@@ -237,15 +237,15 @@ test("HT20-AC-5 không câu SQL nào đọc S02", async () => {
     if (r.length !== 1 || r[0] !== "HT20 route đọc bảng S02: data-api/src/routes/markets.ts") loi.push(`HT20-AC-5 đột biến «${ten}» không đỏ đúng một tệp: ${r.join(" | ")}`);
   }
   // Đối chứng vùng miễn (PB7): route thật tham chiếu bảng S02, hay viết tay danh sách mã S02 trong route → đỏ đúng tệp route;
-  // tệp hằng sinh có chuỗi S02 NGOÀI dòng SOURCE_HIDDEN → đỏ đúng tệp ấy.
+  // tệp hằng sinh có chuỗi S02 NGOÀI dòng SOURCE_RIGHTS → đỏ đúng tệp ấy.
   const listings = "src/routes/listings.ts";
   const gocL = readFileSync(path.join(DATA_API, listings), "utf8");
-  const gocV = readFileSync(path.join(DATA_API, TEP_NGUON_AN), "utf8");
-  if (!DONG_NGUON_AN.test(gocV)) loi.push("HT20-AC-5 tệp hằng sinh không còn dòng SOURCE_HIDDEN đúng khuôn — vùng miễn rỗng nghĩa");
+  const gocV = readFileSync(path.join(DATA_API, TEP_SO_QUYEN), "utf8");
+  if (!DONG_SO_QUYEN.test(gocV)) loi.push("HT20-AC-5 tệp hằng sinh không còn dòng SOURCE_RIGHTS đúng khuôn — vùng miễn rỗng nghĩa");
   const doiChung: [string, string, string][] = [
     ["route đọc bảng S02", listings, gocL + `\nconst _s = "SELECT total FROM ${BANG_DIEM}";\n`],
     ["route viết tay mã S02", listings, gocL + `\nexport const _an = ["S02", "S08"] as const;\n`],
-    ["tệp sinh ngoài dòng miễn", TEP_NGUON_AN, gocV + `\nexport const _q = "SELECT 1 FROM ${"area_sources"}";\n`],
+    ["tệp sinh ngoài dòng miễn", TEP_SO_QUYEN, gocV + `\nexport const _q = "SELECT 1 FROM ${"area_sources"}";\n`],
   ];
   for (const [ten, tep, noi] of doiChung) {
     const r = raoTinh({ [tep]: noi });

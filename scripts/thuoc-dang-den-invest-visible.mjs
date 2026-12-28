@@ -38,7 +38,7 @@ export function rutVisible(goc = ROOT) {
   };
   const thay = veThay(src);
   const s = m[1]
-    .replace(/\$\{OFFER_HIDDEN_SOURCES\.map\([\s\S]*?\.join\(", "\)\}/, h.OFFER_HIDDEN_SOURCES.map((x) => `'${x}'`).join(", "))
+    .replace(/\$\{OFFER_PORTAL_SOURCES\.map\([\s\S]*?\.join\(", "\)\}/, h.OFFER_PORTAL_SOURCES.map((x) => `'${x}'`).join(", "))
     .replace(/\$\{([A-Za-z_.]+)\}/g, (all, k) => {
       if (!(k in hang)) throw new Error(`VISIBLE có biểu thức lạ: ${all}`);
       return String(hang[k]);
@@ -49,4 +49,11 @@ export function rutVisible(goc = ROOT) {
     });
   if (s.includes("${")) throw new Error("VISIBLE còn biểu thức chưa thay");
   return s;
+}
+
+/** Bản 460 trước BT11 nhận ở $11 danh sách nguồn ẩn; đổi đúng vế ấy sang danh sách nguồn được phép để chạy chung tham số hôm nay. */
+export function cauCuThamSoMoi(sql) {
+  const cu = "o.source <> ALL($11::text[])";
+  if (sql.split(cu).length !== 2) throw new Error("câu 460 cũ không có đúng một vế nguồn ẩn ở $11");
+  return sql.replace(cu, "o.source = ANY($11::text[])");
 }
