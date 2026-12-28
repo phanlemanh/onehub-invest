@@ -8,6 +8,7 @@ import type { RecordCall } from "../../runtime/ai-call-log.js";
 import { duongDung, keHoach, KHOA_DUONG, napCauHinh, type Duong, type KeHoach, type NhomGoi } from "./cau-hinh.js";
 import { hoiGop, kiemTrich, type KetQuaGoi, type TaoAnthropic, type TaoModel } from "./doc.js";
 import { laLopDung } from "../../runtime/loi-nha-cung-cap.js";
+import { hetTranChung } from "../../runtime/tran-chung.js";
 import { FIELDS, type Field } from "./o.js";
 import { chuNguoiDung, HUONG_DAN, PROMPT_SHA, PROMPT_VERSION } from "./prompt.js";
 import { docTheTheoLat, docTheTheoPost, type Q, type The } from "./the.js";
@@ -27,6 +28,8 @@ export type TomTatChay = {
   chuyenDuong: string[];
   /** HT6: lượt ngừng phát vì tới mốc hết giờ; `bayMax` = số lời đang bay cùng lúc lớn nhất đã gặp. */
   hetGio: boolean; bayMax: number;
+  /** HT87: thông điệp khi lượt ngừng vì trần chung của kho (dungTran cũng true). */
+  tranChung?: string;
 };
 /** Dòng log khi lùi đường — để biết credit một đường đã cạn. */
 export const dongChuyenDuong = (gateway: string, tu: Duong, sang: Duong, lyDo: string): string =>
@@ -234,7 +237,15 @@ export async function chayLuot(o: {
         kq.bayMax = Math.max(kq.bayMax, dangBay);
         hoiGop({ gateway: n.gateway, duong: ds[0], gia: n.gia, the: t, taoModel: o.taoModel, taoAnthropic: o.taoAnthropic, recordCall: record, trace: runId })
           .then((k) => xuLy(i, k, ds))
-          .catch((e) => { loiNem ??= e; ngung = true; })
+          .catch((e) => {
+            const het = hetTranChung(e);
+            if (het) { // bài chưa được gửi: trả về hàng để tính vào phần còn lại
+              if (!kq.tranChung) log(het.message);
+              Object.assign(kq, { dungTran: true, tranChung: kq.tranChung ?? het.message });
+              lai.push(i);
+            } else loiNem ??= e;
+            ngung = true;
+          })
           .finally(() => { giu -= uocLoi; dangBay--; phat(); ketThuc(); });
       }
       ketThuc();

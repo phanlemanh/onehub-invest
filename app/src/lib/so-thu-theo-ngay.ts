@@ -4,22 +4,24 @@
  * `scorecard:so-thu-cu` do scripts/so-thu-cu.mjs dựng một lần cho ngày trước C2. Bảng đã trong danh sách gửi cloud nên hai nơi đọc cùng một câu.
  * Mọi phép gộp và câu chữ của một ngày dựng ở đây; React chỉ vẽ.
  */
+import { calibrationOnlyCodes } from "./source-rights"
+
 export const KIEM_CHUAN = "scorecard:chuan-dau-ra"
 export const KIEM_SO_CU = "scorecard:so-thu-cu"
 /** Số ngày dài nhất của hình. */
 export const SO_NGAY = 60
 
-/** Luật 5: số S02 chỉ ở trang Chất lượng, nên trang Thu thập loại S02 ngay trong câu SQL. */
+/** Luật 5: số của nguồn chỉ hiệu chuẩn (sổ quyền BT11, nay là S02) chỉ ở trang Chất lượng, nên trang Thu thập loại nó ngay trong câu SQL. $1: các mã ấy. */
 const cauSql = (loc: string) => `SELECT entity, check_name, detail, to_char(checked_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS ngay_ghi
   FROM dq_check_results
   WHERE ${loc} AND (check_name = '${KIEM_SO_CU}' OR (check_name = '${KIEM_CHUAN}'
     AND checked_at > (SELECT max(checked_at) FROM dq_check_results WHERE check_name = '${KIEM_CHUAN}') - interval '${SO_NGAY + 2} days'))
   ORDER BY checked_at, id`
-export const SO_THU_SQL = cauSql("entity <> 'S02'")
-export const SO_THU_S02_SQL = cauSql("entity = 'S02'")
+export const SO_THU_SQL = cauSql("entity <> ALL($1::text[])")
+export const SO_THU_S02_SQL = cauSql("entity = ANY($1::text[])")
 
 export type DongSoThu = { entity: string; check_name: string; detail: string | null; ngay_ghi: string }
-type Queryable = { query: (sql: string) => Promise<{ rows: unknown[] }> }
+type Queryable = { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
 
 export type OChuan = "shape" | "freshness" | "completeness" | "pacing"
 export type KetLuan = "dat" | "lech" | "khong-do-duoc" | "chua-khai"
@@ -230,7 +232,7 @@ export function gomSoThu(rows: DongSoThu[], nowMs: number): SoThu {
 
 export type PhamViSoThu = "khac-s02" | "s02"
 export async function docSoThu(db: Queryable, nowMs: number, phamVi: PhamViSoThu): Promise<SoThu> {
-  return gomSoThu((await db.query(phamVi === "s02" ? SO_THU_S02_SQL : SO_THU_SQL)).rows as DongSoThu[], nowMs)
+  return gomSoThu((await db.query(phamVi === "s02" ? SO_THU_S02_SQL : SO_THU_SQL, [calibrationOnlyCodes()])).rows as DongSoThu[], nowMs)
 }
 /** Đọc hỏng thì chỉ khối này báo lỗi; câu lỗi của DB ở lại máy chủ. */
 export async function docSoThuAnToan(db: Queryable, nowMs: number, phamVi: PhamViSoThu): Promise<SoThuKetQua> {

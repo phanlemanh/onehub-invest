@@ -48,7 +48,15 @@ try {
   xet("điểm nghỉ: bản cũ chạy lại không đổi gì", d0 === await dong() && s0 === await trangThai(), `${JSON.parse(d0).length} dòng`);
   xet("có dòng của cả hai bước", d0.includes("do3-thay-doi") && d0.includes("kho-luot-thu"));
   const nhu = async (ten, r, muon) => { xet(ten, r.ma === muon && d0 === await dong() && s0 === await trangThai(), `mã ${r.ma}, muốn ${muon}; ${r.giay.toFixed(1)} giây`); return r; };
-  await nhu("bản mới, bước mới chạy", chay(cay({ lenh: "process.exit(2)" }), [], { C2_NOW: `${GIO.toISOString().slice(0, 10)}T10:00:00Z` }), a.ma)
+  const ma = (await c.query("SELECT code FROM source_registry WHERE status = 'active' ORDER BY 1")).rows.map((x) => x.code);
+  const o = { verdict: "dat", reasons: [], note: "", measures: [{ verdict: "dat", denominator: 1 }] };
+  const j = { sources: ma.map((code) => ({ code, cells: { shape: o, freshness: o, completeness: o, pacing: o }, volume: { day: "x", channels: [{ channel: "scan" }] } })) };
+  const cuaMoi = async () => (await c.query("SELECT entity FROM dq_check_results WHERE check_name = 'scorecard:chuan-dau-ra' ORDER BY 1")).rows.map((x) => x.entity);
+  const truoc = await cuaMoi();
+  await nhu("bản mới, bước mới xong và ghi", chay(cay({ lenh: `console.log(JSON.stringify({ ...${JSON.stringify(j)}, now: process.argv[process.argv.indexOf("--now") + 1] }));` }), [], { C2_NOW: `${GIO.toISOString().slice(0, 10)}T10:00:00Z` }), a.ma)
+    .then(async (r) => { const co = await cuaMoi(); xet("bước mới ghi đủ mỗi nguồn đang thu một dòng, không cảnh báo", !truoc.length && ma.length > 0 && co.join() === ma.join() && canh(r) === 0, `${co.length} dòng, ${ma.length} nguồn`); });
+  await c.query("DELETE FROM dq_check_results WHERE check_name = 'scorecard:chuan-dau-ra'");
+  await nhu("bản mới, lệnh chuẩn đầu ra hỏng", chay(cay({ lenh: "process.exit(2)" }), [], { C2_NOW: `${GIO.toISOString().slice(0, 10)}T10:00:00Z` }), a.ma)
     .then((r) => xet("bước mới hỏng in đúng một dòng cảnh báo", canh(r) === 1));
   await nhu("bước mới thoát 9", chay(cay({ moiDem: "process.exit(9)" })), a.ma);
   await nhu("tệp bước mới biến mất", chay(cay({ moiDem: null })), a.ma);
@@ -61,9 +69,6 @@ try {
 
   // Phiên khác giữ bảng đúng lúc bước mới ghi: lệnh giả báo hiệu, phiên này khoá bảng, rồi lệnh trả kết quả.
   const hieu = path.join(TAM, "hieu"), tha = path.join(TAM, "tha");
-  const ma = (await c.query("SELECT code FROM source_registry WHERE status = 'active' ORDER BY 1")).rows.map((x) => x.code);
-  const o = { verdict: "dat", reasons: [], note: "", measures: [{ verdict: "dat", denominator: 1 }] };
-  const j = { sources: ma.map((code) => ({ code, cells: { shape: o, freshness: o, completeness: o, pacing: o }, volume: { day: "x", channels: [{ channel: "scan" }] } })) };
   const t = cay({ lenh: `import { existsSync, writeFileSync } from "node:fs"; writeFileSync(${JSON.stringify(hieu)}, "x");
     while (!existsSync(${JSON.stringify(tha)})) await new Promise((x) => setTimeout(x, 100));
     console.log(JSON.stringify({ ...${JSON.stringify(j)}, now: process.argv[process.argv.indexOf("--now") + 1] }));` });

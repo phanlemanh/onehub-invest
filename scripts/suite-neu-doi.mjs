@@ -37,6 +37,8 @@ const LOI_APP = [
 const LOI_PIPELINE = [
   "pipeline/**", "db/**", "scripts/**", "agent/**", "app/**", "collector/src/**", "collector/docs/**",
   "collector/scripts/**", "data-api/src/**", "tools/**", "CONTEXT.md", "LO-TRINH.html", "docs/ROADMAP.md",
+  // pipeline/lib/hop-dong-thu/nap.mjs (BT4) dựng bản thu từ bộ mẫu của khối thu rồi nạp; test bộ ghi S06 kiểm bằng lệnh kiểm và bảng khuôn ấy.
+  "collector/contract/**",
   "docs/ops/**",
   "docs/adr/**", "docs/research/pty-project-type-s06.md",
   // pipeline/sync-cloud-che.test.mjs (HT26 SCC-9) chạy mã của data-api bằng tsx của gói data-api — tham chiếu thư mục gốc gói;
@@ -92,6 +94,9 @@ const LOI_PIPELINE = [
   "_acceptance/do-mot-can-nha/rang/fixture.mjs", "_acceptance/do-mot-can-nha/rang/duong-do.sql",
   // pipeline/scripts/s01-gia.test.mjs, s01-gia.itest.mjs (HT76) đọc mẫu phản hồi thật và câu đặt lại giá đêm của tờ áp.
   "_acceptance/gia-mot-dem-s01/mau/**", "_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql",
+  // pipeline/scripts/quyen-nguon.test.mjs (BT11) tra căn cứ của sổ quyền: luật kho, năm hồ sơ được trỏ làm căn cứ, và bảng ô đo của hồ sơ.
+  "AGENTS.md", "_acceptance/data-api-tin-hien-thi/contract.md", "_acceptance/gan-tin-len-cloud/contract.md", "_acceptance/danh-ba-len-cloud/contract.md",
+  "_acceptance/trang-du-an-invest/contract.md", "_acceptance/data-api-du-an-cho-inventory/contract.md", "_acceptance/quyen-dung-cua-nguon-mot-cho/rang/o-do.mjs",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):
@@ -104,7 +109,7 @@ const VUNG_THAT = [
   "pipeline/scripts/ops-facts-so-tong-hop.test.mjs", "pipeline/scripts/install-collector-api.test.mjs",
   "pipeline/scripts/reassign-areas.test.mjs", "pipeline/scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
   "pipeline/scripts/ops-apply-plist.test.mjs", "pipeline/scripts/assert-rut-thay.test.mjs",
-  "pipeline/scripts/do-hang-ngay.test.mjs", "agent/config/doc-gop-s03.json", "agent/src/enrich/doc-gop-s03/prompt.ts",
+  "pipeline/scripts/do-hang-ngay.test.mjs", "agent/config/doc-gop-s03.json", "agent/config/tran-chung.json", "agent/src/enrich/doc-gop-s03/prompt.ts",
   "pipeline/scripts/capture-ops-facts.mjs", "pipeline/scripts/ops-facts-fixture.mjs", "pipeline/scripts/test-data-residue.mjs",
   "pipeline/*.mjs", "pipeline/*.sh", "pipeline/package.json", "pipeline/lib/**", "pipeline/sql/**", "pipeline/data/**",
   "pipeline/cron/com.oneinvest.collector-api.plist",

@@ -15,8 +15,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { lyDoTuChoi } from "../pipeline/lib/db-thu-chot.mjs";
-import { NGAY_MS, lietKe, ngayVn } from "./chuan-dau-ra/ban-thu.mjs";
-import { MOT_LUOT_MS } from "./chuan-dau-ra/xet.mjs";
+import { NGAY_MS, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
+import { MOT_LUOT_MS, ngayVn } from "./chuan-dau-ra/xet.mjs";
 
 export const TEN_KIEM = "scorecard:so-thu-cu";
 export const SO_NGAY = 60;

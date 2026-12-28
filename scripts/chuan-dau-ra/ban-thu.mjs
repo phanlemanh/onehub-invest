@@ -6,13 +6,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { MOT_LUOT_MS } from "./xet.mjs";
+import { MOT_LUOT_MS, ngayVn } from "./xet.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const LENH_KIEM = path.join(REPO, "collector/contract/kiem.mjs");
 export const NGAY_MS = 24 * 3600e3;
-const GIO_VN = 7 * 3600e3;
-export const ngayVn = (ms) => new Date(ms + GIO_VN).toISOString().slice(0, 10);
 
 const RE_GIO = /^(\d{4})-?(\d\d)-?(\d\d)T(\d\d)-?(\d\d)-?(\d\d)/;
 /** Giờ trong tên thư mục bản thu, ms; không đọc được → null. */

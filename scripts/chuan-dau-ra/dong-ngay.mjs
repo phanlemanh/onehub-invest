@@ -1,8 +1,7 @@
 // dong-ngay.mjs — C2 ghi chỉ số thu thập mỗi đêm: khuôn dòng `scorecard:chuan-dau-ra` của dq_check_results, dùng chung cho bước ghi (moi-dem.mjs) và
 // lệnh đếm (chuoi-dat.mjs). Mỗi nguồn đang thu một dòng mỗi ngày. «Ngày» là ngày giờ VN của GIỜ MỐC, nằm trong detail.day; không dùng giờ ghi.
 // Khuôn từng trường: docs/superpowers/specs/2026-12-26-chuan-dau-ra-moi-dem-design.md. Hồ sơ: _acceptance/chuan-dau-ra-moi-dem/.
-import { ngayVn } from "./ban-thu.mjs";
-import { KET_LUAN, O, gopKetLuan } from "./xet.mjs";
+import { KET_LUAN, O, gopKetLuan, ngayVn } from "./xet.mjs";
 
 export const TEN_KIEM = "scorecard:chuan-dau-ra";
 export const PHIEN_BAN = 1;

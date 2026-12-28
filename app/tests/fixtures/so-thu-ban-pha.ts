@@ -1,4 +1,4 @@
-// so-thu-ban-pha.ts — bản sao của lib/so-thu-theo-ngay.ts bị phá đúng một chỗ, để chứng minh ca thử biết đỏ. Tệp gốc không nhập gì nên chép ra thư mục tạm là chạy được.
+// so-thu-ban-pha.ts — bản sao của lib/so-thu-theo-ngay.ts bị phá đúng một chỗ, để chứng minh ca thử biết đỏ. Chép ra thư mục tạm nên chỗ nhập ./source-rights đổi thành đường tuyệt đối.
 import assert from "node:assert/strict"
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
@@ -9,6 +9,6 @@ export async function banPha(cu: string, moi: string): Promise<typeof import("..
   const src = readFileSync(GOC, "utf8")
   assert.equal(src.split(cu).length, 2, `chỗ phá phải có đúng một lần: ${cu}`)
   const tep = path.join(mkdtempSync(path.join(tmpdir(), "bt34-")), "ban-pha.ts")
-  writeFileSync(tep, src.replace(cu, () => moi))
+  writeFileSync(tep, src.replace(cu, () => moi).replace('"./source-rights"', () => JSON.stringify(path.join(path.dirname(GOC), "source-rights.ts"))))
   return import(tep)
 }

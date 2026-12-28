@@ -15,7 +15,7 @@ Cùng một tên cột mang nghĩa khác nhau ở nhà cao tầng và thấp t�
 | S16 | `lot_size_area` | — | `area_building` |
 | S16 | `direction_faces` | `balcony_direction` | `direction` |
 | S16 | `property_type` | `property_type` | `property_type` |
-| S16 | `bedrooms` | `bedroom` | `bedroom` |
+| S16 | `bedrooms` | `bedroom` | — |
 | S16 | `bathrooms` | `bathroom` | `bathroom` |
 | S10 | `living_area` | `lot_size_m2` | `building_area_m2` |
 | S10 | `building_area_total` | `building_area_m2` | — |
@@ -39,6 +39,23 @@ Cùng một tên cột mang nghĩa khác nhau ở nhà cao tầng và thấp t�
 | S17 | `bedrooms` | `phòng ngủ` | — |
 | S17 | `bathrooms` | `WC` | — |
 <!-- /NGHIA-COT -->
+
+- **Phòng ngủ của S16 chỉ dùng ở nhà cao tầng có mã kiểu nhà nêu số phòng** (`house_style` chứa `BEDROOM` hay `STUDIO`; hàng DA84, chốt 2026-12-26). Ở nhà thấp tầng và gian hàng tầng trệt, nguồn
+  ghi 1 hay bỏ trống theo cả khu: trong 24.992 nhà thấp tầng của lần thu 18/11 không căn nào có từ hai phòng ngủ, và căn nhỏ nhất mang số 1 đã rộng 169 m² sàn. Số ấy là số giữ chỗ nên ô để trống, và không nguồn nào điền thay: cột `number_of_room` của S08 ở nhà thấp tầng
+  chỉ được đọc để đếm số ô bỏ qua, không ghi vào căn. Ví dụ:
+
+<!-- PHONG-NGU-S16: probe tai-lieu.sh của hồ sơ bo-phong-ngu-giu-cho chạy từng dòng qua luật thật -->
+| Cao hay thấp | Mã kiểu nhà | Nguồn ghi | Phòng ngủ của căn |
+|---|---|---|---|
+| cao | `TWO_BEDROOMS` | 2 | 2 |
+| cao | `STUDIO` | 1 | 1 |
+| cao | `ONE_BEDROOM_1` | 0 | để trống |
+| cao | `SHOP` | 1 | để trống |
+| cao | trống | 1 | để trống |
+| thấp | `ROW_HOUSE` | 1 | để trống |
+| thấp | `TWO_BEDROOMS` | 2 | để trống |
+| không rõ | `TWO_BEDROOMS` | 2 | để trống |
+<!-- /PHONG-NGU-S16 -->
 
 - **Cao hay thấp tầng**: lấy `height_type` của S16; thiếu thì `project_type` của S08; thiếu nữa thì nhãn loại của S10. Không rõ thì không ghi gì.
 - `block_type` của S10 là tham số lọc của trang nguồn, không cho biết cao hay thấp. Lời chú ở migration 089 nói khác; bảng này đúng.
@@ -103,6 +120,7 @@ Căn rời bảng hàng khác với nguồn sửa số:
 | Mã còn, ô thành trống | nguồn bỏ số | rút số cũ | `nguon-bo-trong` |
 | S16 đã có số | số gốc thắng | rút số bù | `s16-da-co-so` |
 | Nhóm so tụt dưới 90% hay dưới 30 căn | nguồn hết đáng tin ở nhóm ấy | rút cả nhóm | `nhom-khong-dat` |
+| S16 chỉ ghi số giữ chỗ ở ô phòng ngủ (mục 1) | không ai biết số phòng ngủ | rút số cũ của S16 và số bù, để trống | `so-giu-cho` |
 
 Dòng rút ngoài bảng mang `khong-con-can-cu`, in kèm nguyên nhân: `trung-khac-so` (mã trùng khác số trong cùng lần thu), `chu-la` (chữ không đọc được), `mo-ho` (mã S16 trùng khoá hay ở hai toà), `mat-lien-ket` (mã hay dự án
 nguồn không còn nối), `cao-thap-doi` (nhà đổi giữa cao tầng và thấp tầng, hoặc không còn rõ), `hai-nguon-lech` (S08 và S10 cùng đạt mà cho hai số khác nhau). Thấy một dòng như vậy thì báo giám sát trước khi ghi.

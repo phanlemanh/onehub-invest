@@ -13,6 +13,7 @@ import { canCungTieuChi, chuKhoangGiaM2, type CungTieuChi, type DealHang } from 
 import { fmtCompact, fmtInt, fmtVnDate } from "@/lib/format"
 
 import { DealBody } from "./deal-body"
+import { DealCungCan, type TaiTinCungCan } from "./deal-cung-can"
 import { DealSimilar, type TaiCung } from "./deal-similar"
 import { DiscountBar } from "./deals-cells"
 
@@ -22,12 +23,14 @@ import { DiscountBar } from "./deals-cells"
  */
 const trM2 = (v: number | null) => (v ? `${fmtInt(v / 1e6)} tr/m²` : null)
 
-export function DealSheet({ d, rows, xemNoiDung, mayThu, viTri, tong, onChuyen, onMoCan, onOpenChange, choGhep, cung, tai }: {
+export function DealSheet({ d, rows, xemNoiDung, mayThu, viTri, tong, onChuyen, onMoCan, onOpenChange, choGhep, cung, tai, taiTinCungCan }: {
   d: DealHang | null
   /** Hai số «Căn cùng tiêu chí» của căn đang mở, đếm trên toàn tập đã lọc (CG17); vắng → đếm trong `rows`. */
   cung?: CungTieuChi
   /** Đọc danh sách cùng tiêu chí ở máy chủ (CG17). */
   tai?: TaiCung
+  /** Đọc mục «Tin cùng căn» ở máy chủ (GT19); vắng → sheet không có mục. */
+  taiTinCungCan?: TaiTinCungCan
   /** Thẻ Ghép căn còn chờ của căn đang mở (OD1 · ĐC7). */
   choGhep?: number[]
   rows: DealHang[]
@@ -96,6 +99,7 @@ export function DealSheet({ d, rows, xemNoiDung, mayThu, viTri, tong, onChuyen, 
             </SheetHeader>
             {/* key theo căn: đổi căn thì về đầu thân cuộn và trả lại trạng thái nới tiêu chí. */}
             <ScrollArea key={d.offerId} className="min-h-0 flex-1">
+              {tab === "chi-tiet" && taiTinCungCan && <DealCungCan d={d} tai={taiTinCungCan} xemNoiDung={xemNoiDung} />}
               {tab === "chi-tiet" ? <DealBody d={d} xemNoiDung={xemNoiDung} mayThu={mayThu} beMat="sheet" choGhep={choGhep} /> : <DealSimilar d={d} rows={rows} onMo={onMoCan} cung={cung} tai={tai} />}
             </ScrollArea>
             {xemNoiDung && (

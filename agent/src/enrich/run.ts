@@ -10,6 +10,7 @@
 // thật, lô quá hạn đo bù bị rút và ô của trường dừng (xet_han_ghi_tam, migration 129).
 // enrich-chay-sau-nap: mỗi tin hai pha — đọc + gọi LLM NGOÀI giao dịch, ghi trong giao dịch riêng của tin
 // (opts.giaoDich); tin ghi hỏng lui lại một mình. Bộ đếm cộng từ những gì thật sự ghi.
+import { hetTranChung } from "../runtime/tran-chung.js";
 import type pg from "pg";
 
 import type { ContextResult } from "../agents/context-resolver.js";
@@ -317,7 +318,17 @@ export async function runEnrich(opts: RunEnrichOpts): Promise<{
       dem.hetTran = { daChiUsd: opts.tran.daChi(), tranUsd: opts.tran.tranUsd };
       break;
     }
-    const llmRes = canLLM ? await opts.llm(text, ctx) : null;
+    let llmRes: Awaited<ReturnType<LlmFn>> | null = null;
+    if (canLLM) {
+      try {
+        llmRes = await opts.llm(text, ctx);
+      } catch (e) {
+        const het = hetTranChung(e);
+        if (!het) throw e;
+        dem.hetTran = { daChiUsd: het.daChiUsd, tranUsd: het.tranUsd };
+        break;
+      }
+    }
     if (llmRes) {
       dem.llmGoi++;
       if (llmRes.loi) dem.llmLoi++;

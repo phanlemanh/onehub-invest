@@ -330,7 +330,7 @@
         "BT8",
         "TT2",
         "PL22",
-        "PL31b",
+        "HT87",
         "HT68",
         "HT74",
         "ZC29"
@@ -3918,30 +3918,6 @@
       "ghi_chu": "Bên đọc đã có sẵn status và ten_soat ở app/src/lib/ops/quality-mot-can-nha.ts; theo mẫu khối «Làm giàu» cùng trang (lam-giau-bang.tsx). Không đổi pipeline. Căn cứ: _acceptance/do-mot-can-nha/review-findings.md, decisions.jsonl."
     },
     {
-      "ma": "PL31b",
-      "slug": "gia-model-gateway",
-      "hang": "T3",
-      "vai": "nen",
-      "tieu_chi": 6,
-      "dung_tren": [
-        "PL30"
-      ],
-      "phu": [
-        "PL31b"
-      ],
-      "dot": "mo-hinh-pipeline-0711",
-      "nhom": "nen-giu-nha",
-      "cau_giao": "Sổ cuộc gọi AI tính đúng tiền cho model gọi qua Vercel AI Gateway: ai_model_prices có giá ba model của bảng chọn PL30 (khoá khớp ai_calls.model «gateway:<mã>»), đồng bộ khi bảng chọn đổi giá, kèm tỉ giá USD→VND đã chốt",
-      "bat_khi": "Trang /ops/ai-calls và PL31 hiện chi phí khác 0 cho mọi lời gọi Gateway, khớp silver_labels.cost_usd trong sai số tỉ giá",
-      "vi_sao": "PL30 Ngoài-16 (Mạnh ký «mở hợp đồng mới» 07/11): ai_model_prices thiếu giá model Gateway nên ai_calls tính 0 USD; báo cáo số liệu ngày mục C4.",
-      "vung": [
-        "db/migrations",
-        "agent/config/**",
-        "pipeline/**"
-      ],
-      "ghi_chu": "Cần migration (seed) và một câu Hỏi cho Mạnh về tỉ giá cố định hay đổi đơn vị bảng (CHECK «VND/1M token»). Đi trước PL31. Bối cảnh (19/12; đợt mo-hinh-pipeline-0711 không có bản phạm vi): onehub-invest-tri-thuc:wiki/chu-de/mo-hinh-pipeline-mot-can-nha.md#ab7adc9c9461ebc62192c4f0fb261985a20f0907."
-    },
-    {
       "ma": "PL34",
       "slug": "doc-gop-hang-ngay",
       "hang": "T2",
@@ -3950,7 +3926,7 @@
       "dung_tren": [
         "PL30",
         "GN2",
-        "PL31b"
+        "HT87"
       ],
       "phu": [
         "PL34"
@@ -4757,6 +4733,32 @@
         "pipeline/lib/bai-anh-thanh-tin.mjs"
       ],
       "ghi_chu": "Giám sát cấp mã 23/12. Áp 176 cùng hàng này. Một chữ ký phủ cả hai công tắc, áp hai chặng: 176, gom hai tầng, một lượt nạp, kiểm; đúng mới bật đổi giá. Từ khi GT6 vào main tới khi hàng này gộp: không bật gom hai tầng.",
+      "dot": "dinh-vi-gom-tin-s03-1011"
+    },
+    {
+      "ma": "GT19",
+      "slug": "gia-tot-khong-lap-can",
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 10,
+      "nhom": "l07-mot-can-mot-dong",
+      "dung_tren": [
+        "GT17"
+      ],
+      "phu": [
+        "GT19"
+      ],
+      "cau_giao": "Người vận hành mở Căn giá tốt trên Ops và thấy mỗi căn S03 đang bán một dòng dù nhiều người cùng rao, dòng ghi số tin và số người rao, mở ra thấy từng tin",
+      "bat_khi": "Trên /ops/deals mục Bán, 718 tin S03 mang nhãn giá tốt còn khoảng 543 dòng (đo 26/12), 0 nhóm có hai tin trái mã căn, toà, trục, tầng, phân khu, hướng hay mã hàng; đọc tay mỗi nhóm một cặp, cận trên Wilson 95% của tỉ lệ sai không quá 10%",
+      "vi_sao": "Đo 26/12 sau khi GT17 áp: 100 dòng S03 đầu bảng chỉ có 69 căn; phần lớn là người khác chép lại bài của nhau, việc GT5, GT6, GT17 không chữa vì chỉ gom bài cùng người.",
+      "vung": [
+        "pipeline/lib/nhom-cung-can.mjs",
+        "pipeline/xep-hang-gia.mjs",
+        "db/migrations",
+        "app/src/lib/deals*.ts",
+        "app/src/components/ops/deal*.tsx"
+      ],
+      "ghi_chu": "Giám sát cấp mã 23/12, giao 26/12. Gom lúc hiện, không gộp tin (mục 41 Q1) và không phải bậc Gắn căn. Không sửa sync-cloud.mjs, dvhc.mjs, transform-zalo.mjs (PL22, HT98). Số migration giám sát cấp. Thêm cột trên cloud cần lời riêng của Mạnh.",
       "dot": "dinh-vi-gom-tin-s03-1011"
     },
     {
@@ -9065,6 +9067,36 @@
       "ghi_chu": "GS mở hàng 22/12 và chốt: không ghim lại hồ sơ VH5; sáu ca của VH5 ghi cứng số job được đổi sang rút từ bảng viết tay, không gỡ ca nào. Không sửa scripts/colima-tu-len và không đụng dịch vụ nền. 23/12 GS giao thêm: job so-luot-chay (BT5) vào bảng, ngưỡng 2; nhãn backup vào danh sách miễn; ghi chú JOB_BAT cũ ở chay.sh của BT5 là nợ, không sửa ở đây."
     },
     {
+      "ma": "HT85",
+      "slug": "bat-lai-dong-bo-tang-dan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT85"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 11,
+      "dung_tren": [
+        "HT10"
+      ],
+      "cau_giao": "Mỗi lượt đồng bộ chỉ gửi lên cloud dòng đã đổi, tự chép trọn khi đổi quá nhiều hay khi lượt trước hỏng, bật tắt bằng một lệnh",
+      "bat_khi": "Trên máy thu, sau lời bật của Mạnh: trung vị thời gian một lượt từ 805 giây xuống dưới 240 giây trong 24 giờ, không quá một lượt vượt trần, số dòng mọi bảng bằng cloud ở lượt đối chiếu 03:00",
+      "vi_sao": "Đo 23/12: lượt chép lại 2,27 triệu dòng mất 805 giây trong khi gần tám giờ chỉ 130.747 dòng đổi. Đường tăng dần của HT10 đã ký, tắt từ 05/12 vì ngưỡng 70 giây. NG5 chờ hàng này.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/lib/so-bam-cloud.mjs",
+        "pipeline/lib/cot-cam-cloud.mjs",
+        "pipeline/sync-cloud-bat-lai-pg.test.mjs",
+        "scripts/cloud-sync-kieu*",
+        "scripts/do-nhip-cloud-sync*",
+        "scripts/check-freshness.mjs",
+        "scripts/lib/canh-bao/**",
+        "pipeline/scripts/do-danh-ba-nguoi-cloud.mjs"
+      ],
+      "ghi_chu": "GS chốt hướng 23/12. Bật thật trên cloud và mức lùi mới là lời riêng của Mạnh. Chạy ổn ít nhất hai ngày rồi mới xin ba lời cloud của NG5. Không đổi hẹn giờ 15 phút."
+    },
+    {
       "ma": "HT74",
       "slug": "chan-chay-tran-test-moc-ops",
       "dot": "nen-ba-tang-1512",
@@ -9147,6 +9179,33 @@
         "scripts/kiem-tin-rao-gan-khu-vuc.test.mjs",
         "scripts/kiem-tin-rao-gan-khu-vuc.mjs"
       ]
+    },
+    {
+      "ma": "HT87",
+      "slug": "tran-chung-tien-model",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT87",
+        "PL31b"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "BT9"
+      ],
+      "cau_giao": "Mọi việc gọi model xin tiền ở một chỗ, cộng theo ngày và tháng, và dừng khi chạm trần 20 USD một ngày hay 500 USD một tháng; đọc lần hai dừng trước, đọc lần một dừng sau cùng",
+      "bat_khi": "Đặt trần bằng 0 thì không đường nào trong kho gửi được yêu cầu tới nhà cung cấp; trang Cuộc gọi AI hiện tiền hôm nay và tháng này bằng USD, 0 nhóm chưa có giá",
+      "vi_sao": "Mạnh duyệt trần chung 23/12 («Duyệt trần chung»). Kho chỉ có trần theo lượt hay theo việc, không chỗ nào cộng tiền theo ngày và tháng.",
+      "vung": [
+        "agent/src/runtime/**",
+        "agent/config/**",
+        "pipeline/lib/ai-calls.mjs",
+        "app/src/components/ops/ai-calls/**",
+        "scripts/lib/canh-bao/**"
+      ],
+      "ghi_chu": "Gồm cả PL31b giá model Gateway: cùng migration 183, cùng bảng giá; giám sát đồng ý gộp 23/12."
     },
     {
       "ma": "ZC29",
@@ -9957,6 +10016,34 @@
         "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs"
       ],
       "ghi_chu": "Giám sát chốt phạm vi 23/12: sửa ô trên trang; lệnh S16 đọc theo từng mã; lệnh DA77 đọc S08 theo từng mã, S10 theo từng cặp dự án và loại khối, kèm trần số ô mới. Soạn tới Cổng Phạm vi 24/12; viết mã sau khi DA81 (ghi-thuoc-tinh-s16-con-thieu) vào main vì chung tệp lệnh S16 và lớp đọc của trang. Tổng 2.307 lên 12.421 ghi lúc đầu gồm cả dự án mà trang không hiện ô này."
+    },
+    {
+      "ma": "DA84",
+      "slug": "bo-phong-ngu-giu-cho",
+      "dot": "chuan-hoa-thuoc-tinh-can-2212",
+      "nhom": "danh-ba-du-an",
+      "phu": [
+        "DA84"
+      ],
+      "hang": "T2",
+      "vai": "Khách API và người vận hành",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "DA80"
+      ],
+      "cau_giao": "Bỏ phòng ngủ giữ chỗ S16: danh bạ và API thôi nói nhà thấp tầng và gian hàng tầng trệt có một phòng ngủ khi nguồn chỉ ghi số giữ chỗ",
+      "bat_khi": "Trên DB máy thu: số dòng phòng ngủ S16 của nhà thấp tầng từ 17.920 về 0; bedroomsTotal của các căn ấy ở API từ 1 thành null sau lượt đồng bộ kế; phòng ngủ của căn hộ không đổi",
+      "vi_sao": "Lần thu 18/11 có 24.992 nhà thấp tầng, nguồn chỉ ghi 1 hoặc bỏ trống phòng ngủ, trong khi căn nhỏ nhất ghi 1 đã rộng 169 m² sàn. Số sai đã lên cloud và API đang trả cho khách.",
+      "vung": [
+        "pipeline/lib/thuoc-tinh-can-s16.mjs",
+        "pipeline/scripts/thuoc-tinh-can-s16.mjs",
+        "pipeline/lib/thuoc-tinh-can-chuan.mjs",
+        "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs",
+        "pipeline/tests/thuoc-tinh-can-s16*",
+        "app/tests/thuoc-tinh-can-giu-cho.test.tsx",
+        "docs/architecture/quy-uoc-thuoc-tinh-can.md"
+      ],
+      "ghi_chu": "Giám sát cho mở 26/12, ưu tiên cao, sau lượt áp DA81. Viết mã sau khi DA80 vào main vì chung tệp lệnh S16 và lệnh bù. Rút số và đưa lên cloud cần chữ ký Cổng Bằng chứng."
     },
     {
       "dot": "luat-cau-truc-0212",
@@ -11073,6 +11160,53 @@
       "ghi_chu": "Làn ZCode sửa bộ xoay vòng, tệp bọc và lệnh đăng nhập; làn Claude thêm điều kiện cảnh báo. Cùng sửa tệp bọc S02 với ZC36 nên đứng sau. Vòng phải đo trước: hạn thật của phiên (30 ngày mới là phỏng đoán từ một lần) và thế nào là «có dữ liệu» khi lượt chỉ thu được một phần."
     },
     {
+      "ma": "ZC39",
+      "slug": "s10-bao-xong-khi-thu-do",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC39"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 3,
+      "dung_tren": [
+        "ZC37"
+      ],
+      "cau_giao": "S10 báo xong khi thử dở: bộ thu S10 chỉ báo thành công khi script trình duyệt in dòng báo xong",
+      "bat_khi": "Script trình duyệt dừng giữa chừng mà thoát 0 thì bộ thu thoát khác 0, giữ phần đã thu, lịch không nạp và sổ ghi «hỏng» ở bước thu; ca đỏ chạy bộ thu thật với trình duyệt giả; lượt S10 thật kế tiếp vẫn thoát 0",
+      "vi_sao": "Bộ thu đọc được dòng báo xong nhưng không xét. Thử 26/12: 1 trên 120 dự án rồi thoát 0 thì bản được nhận, số hỏng ghi 0. Chưa thấy xảy ra thật; lần đứt 14/12 trình duyệt thoát 1 nên không lọt. Giám sát cấp mã 26/12.",
+      "vung": [
+        "collector/src/collectors/s10-*.ts",
+        "collector/src/test/s10-*.ts"
+      ],
+      "ghi_chu": "Làn zk. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "ZC40",
+      "slug": "s06-thu-so-hong-phai-bao",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC40"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "ZC37"
+      ],
+      "cau_giao": "S06 thu số hỏng phải báo: trang lỗi, trang rỗng, trang đổi nút hay nạp hỏng thì lượt không được ghi xong",
+      "bat_khi": "Trên máy thu: mọi tin của một lượt trả 404, 5xx, trang rỗng hay trang không còn nút thì lượt thoát khác 0 và sổ ghi «hỏng»; nhật ký ghi riêng từng loại; nạp số vào DB hỏng thì lượt thoát khác 0 và lượt sau nạp lại được số ấy; một lượt lành có vài tin không có nút vẫn thoát 0",
+      "vi_sao": "404, 500, 503, trang rỗng và trang đổi nút đều thành «không có nút», không tính là lỗi: thử 26/12, 25 trên 25 tin như vậy mà lượt thoát 0. Nạp hỏng chỉ in một dòng rồi thoát 0, và tài khoản đã bị coi là có số nên không thu lại. Giám sát cấp mã 26/12.",
+      "vung": [
+        "pipeline/thu-so-s06.mjs",
+        "pipeline/scripts/thu-so-s06*",
+        "scripts/thu-so-s06-run.sh"
+      ],
+      "ghi_chu": "Làn ZV. Không đổi trần tin, ngưỡng captcha, nhịp nghỉ hay dấu dừng ngày. Không chạm tệp tới khi xong ba lượt đo S06 ngày 27, 28, 29/12."
+    },
+    {
       "ma": "BT31",
       "slug": "lich-do-va-sao-luu-vao-so",
       "dot": "nen-ba-tang-1512",
@@ -11141,6 +11275,29 @@
         "db/migrations/**"
       ],
       "ghi_chu": "Đổi AC-4 của hồ sơ BT6 so-luot-chay-moi-job đã ký, nên cần Mạnh duyệt phạm vi; view đổi bằng migration mới. Lượt 4 bước của Đồng bộ máy chủ là đoạn đầu của lượt đủ 11 bước: vòng phải quyết cách phân biệt đã kết với đang chạy tiếp. Giám sát giao thêm hàng 24/12."
+    },
+    {
+      "ma": "BT35",
+      "slug": "them-buoc-cuoi-khong-hong-luot-cu",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "BT35"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "BT33",
+        "ZC37"
+      ],
+      "cau_giao": "Thêm một bước vào cuối chuỗi của một tác vụ thì lượt đã chạy trọn chuỗi cũ vẫn hiện «Xong» trên Ops, không thành «Dừng giữa chừng»",
+      "bat_khi": "Trên bản chép nhật ký thật, khai giả thêm một bước cuối: số lượt «Xong» thành dở từ mọi lượt về 0, trừ lượt mới nhất chưa quá 100 phút và lượt theo chuỗi cũ hơn một đời; ở lần thêm bước cuối thật đầu tiên, số lượt dở của tác vụ ấy trên Ops máy thu trước và sau bằng nhau",
+      "vi_sao": "Ngoài-6 của hồ sơ BT33, Mạnh chọn «mở hợp đồng mới» lúc ký 26/12: trạng thái sai trên màn Ops không tự gỡ được, nên phải xử lý trước lần thêm bước ở cuối chuỗi. Từ 26/10 tới nay các tệp bọc đổi chuỗi 25 lần, 10 lần là thêm ở cuối.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Chặn trước: hôm nay chưa lượt nào sai nên miễn «con số trên màn đổi». Không migration, không đổi màn. Giám sát giao mở 27/12 sau khi ZC37 vào main."
     },
     {
       "ma": "HT94",
@@ -13799,6 +13956,16 @@
         "BT25"
       ],
       "mo_lai_khi": "NB7 giao"
+    },
+    {
+      "ma": "BT26",
+      "dot": "nen-ba-tang-1512",
+      "cau_giao": "Căn S01 đã có giá không mất giá khi lượt thu mới không trả giá",
+      "ly_do": "Đo 21/12 (docs/research/gia-s01-khi-thu-trong-2112.md): chưa căn nào mất giá, lượt tuần không thu lại căn cũ, nên chưa gấp. Hướng làm: lấy giá từ bản thu gần nhất có giá, không lấp đêm mới bằng giá giữ lại, hạn tuổi 90 ngày để Mạnh chốt ở Cổng Phạm vi",
+      "phu": [
+        "BT26"
+      ],
+      "mo_lai_khi": "Trước lượt thu S01 theo tệp ID kế tiếp, hoặc khi sổ đã thu bị mất"
     },
     {
       "ma": "DAZ2",

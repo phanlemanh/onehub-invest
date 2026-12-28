@@ -119,7 +119,7 @@ export const KIEM_CHUAN_DAU_RA = "scorecard:chuan-dau-ra";
  * chứ không phải đạt; dòng của nguồn đã tạm dừng thì bỏ. `chuan`: mỗi nguồn đang thu một dòng { code, status }, `status` null khi chưa có dòng.
  */
 export const theoNguonDangThu = (dq, chuan) => [...dq.filter((r) => r.check_name !== KIEM_CHUAN_DAU_RA),
-  ...chuan.map((r) => ({ check_name: KIEM_CHUAN_DAU_RA, entity: r.code, status: r.status ?? "fail" }))];
+  ...chuan.map((r) => ({ check_name: KIEM_CHUAN_DAU_RA, entity: r.status === null ? `${r.code} (không có số)` : r.code, status: r.status ?? "fail" }))];
 
 /** Dòng kiểm đỏ tính vào Q1, từ trạng thái mới nhất của mỗi (kiểm, đối tượng). */
 export const dongDoQ1 = (rows) =>

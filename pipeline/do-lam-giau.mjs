@@ -269,8 +269,8 @@ async function nguonKhoAnToan(write) {
   }
 }
 
-/** C2 (chuan-dau-ra-moi-dem): chuẩn đầu ra của từng nguồn, một lần mỗi ngày. Tiến trình riêng vì `pipeline/` không nhập mã của `scripts/`; nó tự biết
- *  hôm nay đo chưa. Hỏng hay quá giờ thì chỉ in một dòng, không đổi mã thoát của bước này: chuỗi gửi cloud đứng sau nó. */
+/** C2 (chuan-dau-ra-moi-dem): chuẩn đầu ra của từng nguồn, một lần mỗi ngày. Tiến trình riêng để dừng được khi quá giờ và để lỗi của nó
+ *  không lan sang bước này; nó tự biết hôm nay đo chưa. Hỏng hay quá giờ thì chỉ in một dòng, không đổi mã thoát của bước này: chuỗi gửi cloud đứng sau nó. */
 const TRAN_CHUAN_DAU_RA_MS = 180e3;
 function chuanDauRaAnToan() {
   const r = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/chuan-dau-ra/moi-dem.mjs", import.meta.url))],

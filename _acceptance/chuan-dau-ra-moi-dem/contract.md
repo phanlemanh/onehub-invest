@@ -5,7 +5,7 @@ slug: chuan-dau-ra-moi-dem
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ops]
-status: approved
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-26
 design_doc: docs/superpowers/specs/2026-12-26-chuan-dau-ra-moi-dem-design.md
@@ -91,3 +91,14 @@ Quét bằng morphological-scan, preset ma trận kiểm (design doc mục «Kh�
 - Vòng này sửa tệp trong `paths` của hồ sơ BT21 đã ký, nên BT21 phải ghim lại trước khi gộp; phép đo E10 của BT21 cần khoá máy thu. `do-lam-giau.mjs`,
   `dq-labels.ts` và báo cáo buổi sáng cũng nằm trong `paths` của hồ sơ khác; danh sách thật và giờ máy chốt bằng lưới trước gộp ở bước kế hoạch.
 - Mốc `1f98ef2bb` trong phép đo chỉ dùng cho lượt chấm của hàng này.
+- Ngoài-1 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Người vận hành gõ tay lệnh ghi lại kèm một bộ mức chuẩn chưa duyệt thì kết quả hôm nay bị thay bằng số đo theo mức lạ. Bảng kiểm chất lượng và số ngày đạt liền không cho biết điều đó. — `scripts/chuan-dau-ra/moi-dem.mjs`
+- Ngoài-2 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Người dùng không thấy gì khác. Sau khi tính năng chạy thật, lượt kiểm lại hồ sơ này sẽ báo hỏng dù sản phẩm vẫn đúng. — `_acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Hiện số lượt thu được ghi đúng. Nếu sau này ai sửa làm số lượt bị đếm thành số bản thu thì bộ kiểm không phát hiện, và biểu đồ số thu sẽ hiện sai. — `scripts/chuan-dau-ra-moi-dem.test.mjs`
+- Ngoài-4 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Chưa thấy số nào sai. Một vài số đo chi tiết của vài nguồn chưa được bộ kiểm canh, nên nếu sau này bị gán nhầm mà kết luận đạt hay không đạt giữ nguyên thì không ai được báo. — `scripts/chuan-dau-ra-moi-dem.test.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Hiện các bước đo cũ vẫn chạy. Nếu một lần sửa sau làm mất một bước đo cũ thì phép kiểm của hồ sơ này vẫn báo đạt, và số của bước đó ngừng cập nhật mà không ai được báo từ phép kiểm này. — `_acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Ngoài-1: gõ tay lệnh ghi lại kèm bộ mức chuẩn chưa duyệt thì số hôm nay bị thay theo mức lạ mà không để dấu.
+  - Ngoài-2: phép đo E11 tự đỏ ở mọi lượt chấm lại sau khi C2 chạy thật; sửa ở BT36 ngay sau khi gộp.
+  - Ngoài-3: số lượt thu bị đếm nhầm thành số bản thu thì phép kiểm không báo.
+  - Ngoài-4: vài số đo chi tiết của vài nguồn chưa có phép kiểm canh giá trị.
+  - Ngoài-5: một bước đo cũ thôi chạy ở điểm nghỉ thì phép kiểm của hồ sơ này không báo.

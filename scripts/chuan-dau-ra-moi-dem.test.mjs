@@ -377,6 +377,10 @@ test("C2-AC-5 hỏng cả ngày: ba lần, cách nhau một giờ, một dòng c
   for (const i of [1, 2]) assert.ok(gio[i] - gio[i - 1] >= 3600e3);
   const sang = await baoCao(w, SANG_SAU);
   assert.deepEqual(sang.chuan, MA.map((c) => `${TEN_KIEM}:${c} (không có số)`));
+  // danh sách «đã biết» thật chỉ che nguồn đo được mà lệch, không che nguồn mất số
+  const that = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8")).da_biet.filter((x) => x.o.startsWith(TEN_KIEM));
+  assert.deepEqual(that.map((x) => x.o), ["S02", "S09"].map((c) => `${TEN_KIEM}:${c}`));
+  assert.deepEqual((await baoCao(w, SANG_SAU, that)).chuan, sang.chuan, "nguồn đã biết mà mất số vẫn phải đỏ");
   assert.equal(canhBao(nhip(w, g.t, vn("25", "11:00"))), 1);
   g.dat("tot");
   assert.equal(nhip(w, g.t, vn("25", "12:00")).ma, 0);
@@ -409,6 +413,17 @@ test("C2-AC-5 tệp đếm lần thử", async () => {
   for (let i = 0; i < 100 && !giet.goi().length; i++) await new Promise((x) => setTimeout(x, 100));
   p.kill("SIGKILL"); process.kill(Number(giet.goi()[0][1]), "SIGKILL");
   assert.equal(JSON.parse(readFileSync(tepLan(giet.t), "utf8"))[TEN_DB()].lan, 1, "lần bị giết vẫn được đếm");
+});
+for (const ma of ["S02", "S09"]) test(`C2-AC-5 ${ma} đang trong danh sách đã biết mà mất số cả ngày thì báo cáo sáng đỏ`, async () => {
+  const that = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8")).da_biet, nhan = `${TEN_KIEM}:${ma}`;
+  const du = await theGioiC2(); await ghiNgay(du, "2026-12-24", MA);
+  const lech = await theGioiC2(); await ghiNgay(lech, "2026-12-24", MA, { [ma]: { freshness: "lech" } });
+  const mat = await theGioiC2(); await ghiNgay(mat, "2026-12-24", MA.filter((m) => m !== ma));
+  const [d, l, m] = [await baoCao(du, SANG_SAU, that), await baoCao(lech, SANG_SAU, that), await baoCao(mat, SANG_SAU, that)];
+  assert.deepEqual([d.chuan, l.chuan, m.chuan], [[], [], [`${nhan} (không có số)`]]);
+  assert.deepEqual([l.q1 - d.q1, m.q1 - d.q1], [0, 1]);
+  assert.ok(l.daBiet.some((x) => x.includes(nhan)), "đo được mà lệch thì vẫn ở mục đã biết");
+  assert.ok(!m.daBiet.some((x) => x.includes(nhan)), "mất số thì không nằm ở mục đã biết");
 });
 test("C2-AC-5 chiều đỏ: coi thoát 2 như thoát 1", async () => {
   const w = await theGioiC2(), g = giaLenh(cay(["moi-dem.mjs", "code !== 0 && code !== 1", "code === null"]), 2);
@@ -494,6 +509,8 @@ test("C2-AC-7 chỉ đọc; DB chết thì thoát 2, không in số 0", async ()
   assert.equal((await doc(w)).length, n);
   const chet = dem(w, REPO, [], { DATABASE_URL: "postgres://x:x@localhost:1/oneinvest_suite_chet" });
   assert.deepEqual([chet.ma, chet.out], [2, ""]);
+  const xa = dem(w, REPO, [], { DATABASE_URL: "postgres://db.example.invalid/oneinvest" }), la = dem(w, REPO, ["--foo"]);
+  assert.deepEqual([xa.ma, xa.err.trim(), la.ma, la.err.trim()], [2, "chuoi-dat: DATABASE_URL phải trỏ máy này", 2, "chuoi-dat: tham số không hợp lệ, xem đầu tệp lệnh"]);
 });
 test("C2-AC-7 chiều đỏ: bỏ qua ngày thiếu dòng", async () => {
   const w = await theGioiChuoi();
@@ -540,17 +557,36 @@ test("C2-AC-8 chiều đỏ: mẫu số lấy từ dòng đã ghi", async () => 
 
 const TEN_CANH = "Kho Canh Tím", ID_CANH = "canhtimkho";
 const SO_CANH = [{ code: "S08", realName: TEN_CANH }, { code: "S08", realName: ID_CANH }, ...Object.entries(TEN).filter(([c]) => c !== "S08" && c !== "S09" && c !== "S10").map(([code, realName]) => ({ code, realName }))];
-test("C2-AC-9 không tên nguồn thật ở dòng ghi, nhật ký, --thu, lệnh đếm", async () => {
+/** Tên canh nằm ở tên tệp khai trong tệp mô tả: bộ kiểm khuôn nhắc lại tên tệp trong câu lệch, nên nó đi tới lý do của ô «đúng khuôn». */
+async function theGioiCanh() {
   const w = await theGioiC2({ so: SO.map((r) => (r.code === "S08" ? { ...r, real: TEN_CANH, ids: [TEN.S08, ID_CANH] } : r)) });
   ghiBan(w.goc, "S01", truoc(1), { sua: (m, i) => { delete i[0].sourceId; i[0].payload[ID_CANH] = TEN_CANH; } });
-  ghiBan(w.goc, "S08", truoc(1), { sua: (m) => { m.error = `lỗi ở ${TEN_CANH} ${ID_CANH}`; } });
-  const t = cay();
+  ghiBan(w.goc, "S08", truoc(1), { sua: (m) => { m.error = `lỗi ở ${TEN_CANH} ${ID_CANH}`; m.files = [{ name: `${TEN_CANH} ${ID_CANH}.json` }]; } });
+  return w;
+}
+const BO_CHE = ["chuan-dau-ra.mjs", "ketQua: cheSau(kq2, db.ten)", "ketQua: kq2"], BO_SOAT = ["moi-dem.mjs", "if (dong.some((d) => conTen(d, ten)))", "if (false)"];
+test("C2-AC-9 không tên nguồn thật ở dòng ghi, nhật ký, --thu, lệnh đếm", async () => {
+  const w = await theGioiCanh(), t = cay();
   const thu = goTay(w, t, "--thu"), ghi = goTay(w, t, "--ghi-lai"), d = dem(w, t);
   assert.deepEqual([thu.ma, ghi.ma, d.ma], [0, 0, 0], thu.err + ghi.err + d.err);
   assert.equal(thu.out.trim().split("\n").length, 7);
   const chu = [thu.out, thu.err, ghi.out, ghi.err, d.out, d.err, ...(await doc(w)).flatMap((r) => [r.check_name, r.entity, r.detail])];
   assert.deepEqual(chu.flatMap((x) => findSourceNames(x, SO_CANH)), []);
-  assert.ok(findSourceNames(`x ${TEN_CANH} y`, SO_CANH).length > 0, "đối chứng: bộ soát phải bắt được tên canh");
+  assert.match((await cua(w)).find((x) => x.entity === "S08").d.cells.shape.reasons.join("\n"), /manifest\.files 'S08/, "câu lệch mang tên tệp phải tới được dòng ghi, tên đã thành mã");
+});
+test("C2-AC-9 đối chứng: bỏ bộ che thì tên canh tới đúng đầu ra và dòng ghi, còn bước soát thì không dòng nào", async () => {
+  const w = await theGioiCanh(), ho = cay(BO_CHE, BO_SOAT);
+  const thu = goTay(w, ho, "--thu"); assert.equal(thu.ma, 0, thu.err);
+  assert.ok(findSourceNames(thu.out, SO_CANH).length > 0, "--thu");
+  assert.equal(goTay(w, ho, "--ghi-lai").ma, 0);
+  assert.ok((await cua(w)).some((x) => findSourceNames(x.detail, SO_CANH).length > 0), "dòng ghi");
+  const w2 = await theGioiCanh(), chan = cay(BO_CHE);
+  for (const co of ["--thu", "--ghi-lai"]) {
+    const r = goTay(w2, chan, co);
+    assert.notEqual(r.ma, 0, co);
+    assert.deepEqual(findSourceNames(r.out + r.err, SO_CANH), [], co);
+  }
+  assert.equal((await cua(w2)).length, 0);
 });
 const RO = async (t) => {
   const w = await theGioiC2({ so: SO.map((r) => (r.code === "S08" ? { ...r, real: TEN_CANH, ids: [TEN.S08, ID_CANH] } : r)) });
@@ -564,9 +600,15 @@ test("C2-AC-9 kết quả còn tên thật thì không ghi, cảnh báo không n
   assert.deepEqual(findSourceNames(r.out + r.err, SO_CANH), []);
 });
 test("C2-AC-9 chiều đỏ: bỏ bước soát", async () => {
-  assert.equal((await RO(cay(["moi-dem.mjs", "if (dong.some((d) => conTen(d, ten)))", "if (false)"]))).n, 7);
+  assert.equal((await RO(cay(BO_SOAT))).n, 7);
 });
 
+testThuan("C2 bản thu nạp xong sau giờ mốc: tuổi 0, không bao giờ âm", () => {
+  const h = (them) => xet.xetTuoi([{ code: "S06", city: "hcmc", last: null, ageHours: -1, sloHours: 36, status: "fresh", ...them }], { hanQuay: 192 });
+  assert.deepEqual([h().measures.map((m) => m.value), h().note, h().verdict], [[0], "0/36 giờ", "dat"]);
+  assert.deepEqual(h({ newestAgeHours: -1, oldestAgeHours: 5, cadenceHours: 24 }).measures.map((m) => m.value), [0, 5]);
+  assert.equal(h({ ageHours: null, status: "none" }).measures[0].value, null);
+});
 testThuan("C2 chuỗi ngày không vỡ khi nguồn chỉ có dòng của ngày mai", () => {
   assert.deepEqual(chuoiNgay([{ code: "S01", day: "2026-12-25", cells: {} }], "S01", HOM_NAY), { ngay: 0, dut: null, thieu: true, oHong: [] });
 });

@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mỗi ngày một lần, từ 11:00 sáng (Hỏi-1), máy tự kiểm từng nguồn đang thu theo bốn chuẩn (đúng khuôn, tươi, đủ, nhịp và trần) và lưu lại số đo cùng mức phải có. Từ đó đếm được nguồn nào đạt mấy ngày liền, và biểu đồ theo ngày trên Ops (BT34) có số để vẽ. Hàng nền: riêng vòng này chưa có biểu đồ.",
+ "feature_plain": "Mỗi ngày một lần, từ 11:00 sáng, máy tự kiểm từng nguồn đang thu theo bốn chuẩn (đúng khuôn, tươi, đủ, nhịp và trần) và lưu số đo cùng mức phải có. Từ đó đếm được nguồn nào đạt mấy ngày liền. Hàng nền: chưa có biểu đồ, biểu đồ là việc của BT34.",
  "will_do": [
   {
    "id": "AC-1",
@@ -147,5 +147,7 @@
    "i": 11,
    "p": "Phép so với nhánh chính có thể báo hỏng khi người khác sửa. Đã sửa: so với điểm tách nhánh."
   }
- ]
+ ],
+ "scope_plain": "Bảy việc dưới đây giữ ngoài vòng này, đúng như anh đã duyệt ở Cổng Phạm vi.",
+ "analyst_plain": "Lượt này không chạy lại 14 phép đo trên bản cũ. Hai phép thêm sau (E13, E14) chỉ chạy lại bộ test sẵn có, không kiểm thêm điều gì mới."
 }

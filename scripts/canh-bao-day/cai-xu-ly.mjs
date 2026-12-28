@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 const NHAN = "canh-bao";
 const PHIEN_BAN = 1;
 const VIEC = new Set(["mo", "nhac", "dong"]);
-const RE_KHOA = /^(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong)$/;
+const RE_KHOA = /^(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang))$/;
 
 /** Bộ đọc gói tin của workflow — lệch khuôn thì ném (cùng mười luật với docGoiTin của VH1). */
 export function docGoiTinWf(json) {

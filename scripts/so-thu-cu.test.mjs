@@ -4,7 +4,8 @@ import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { docNhip, lietKe, ngayVn } from "./chuan-dau-ra/ban-thu.mjs";
+import { docNhip, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
+import { ngayVn } from "./chuan-dau-ra/xet.mjs";
 import { TEN_KIEM as KIEM_C2, chuoiNgay, docDong } from "./chuan-dau-ra/dong-ngay.mjs";
 import { DB_URL, KHO_DIR, NOW, REPO, SO, TAM, TEN, db, ghiBan, iso, test, theGioi } from "./chuan-dau-ra/fixtures/the-gioi-thu.mjs";
 import { SO_NGAY, TEN_KIEM, gopNgay } from "./so-thu-cu.mjs";

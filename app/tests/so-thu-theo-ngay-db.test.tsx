@@ -135,7 +135,7 @@ test("BT34-AC-6/s02 không số S02 nào ở trang Thu thập và API; trang Ch�
   assert.deepEqual([r.lech, r.nguon], [[], ["S02"]])
   for (const n of CANH) assert.ok(s02.includes(`<data value="${n}">`), `trang Chất lượng phải có ${n}`)
 
-  const pha = await banPha(`cauSql("entity <> 'S02'")`, `cauSql("true")`)
+  const pha = await banPha(`cauSql("entity <> ALL($1::text[])")`, `cauSql("$1::text[] IS NOT NULL")`)
   assert.ok(dem((await trang("may-thu", pha)).html, CANH[0]) > 0, "bản sao bỏ điều kiện loại S02 phải lộ số để ca trên đỏ")
 })
 test("BT34-AC-6/trang-chat-luong trang Chất lượng gọi khối với đúng phạm vi S02", async () => {

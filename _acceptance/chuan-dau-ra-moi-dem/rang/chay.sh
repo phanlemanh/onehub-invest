@@ -12,11 +12,11 @@ case "$E" in
   E2) db 2 bash -c 'node "$0/chay-ca.mjs" scripts/chuan-dau-ra-moi-dem.test.mjs "C2-AC-2 " 4 && node "$0/chay-ca.mjs" "$0/ban-cu.test.mjs" "C2-E2 " 2' "$R" ;;
   E3) ca 3 5 ;;
   E4) ca 4 2 ;;
-  E5) ca 5 4 ;;
+  E5) ca 5 6 ;;
   E6) ca 6 3 ;;
   E7) ca 7 3 ;;
   E8) ca 8 2 ;;
-  E9) ca 9 3 ;;
+  E9) ca 9 4 ;;
   E10) bash "$R/nhan-ops.sh" ;;
   E11) bash "$R/chuoi-15-phut.sh" ;;
   E12) node "$R/do-that.mjs" ;;

@@ -149,6 +149,9 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    **Chỉ số tổng hợp công khai của S06/S07** (giá trung bình theo khu, thay đổi theo thời gian — khác tin rao từng căn) tạm
    cùng chính sách nội bộ (ROADMAP §3 mục 27): chỉ hiệu chuẩn và kiểm chiều; hiện có nhãn khi có văn bản cho phép của
    nguồn hoặc ý kiến pháp lý.
+   **Quyền dùng của từng nguồn khai ở một sổ** (Mạnh chốt 2026-12-25, ROADMAP §3 mục 84): khối `source_rights` trong
+   `pipeline/mappings.yaml`, theo từng loại dữ liệu, mỗi quyền công khai kèm căn cứ. Mã đọc quyền từ sổ, không ghi cứng mã
+   nguồn. Đổi quyền là sửa sổ và cần lời riêng của Mạnh. Đường lên cloud và view danh bạ chưa đọc sổ, chờ hàng BT11b.
 6. **SPL (ADR-0007)**: nguồn gọi bằng mã `S0x`. Tầng A gồm đúng bốn thứ: tên nguồn thật (kể cả tên miền,
    `real_name`, `source_ids`), hồ sơ người dùng app (`user_events/user_profile`), định danh tài khoản thu,
    phiên/khoá/QR/profile. Bốn thứ này KHÔNG rời máy local.

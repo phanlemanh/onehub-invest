@@ -1,0 +1,106 @@
+{
+ "feature_plain": "Trên trang Thu thập của Ops máy thu, một lượt Đồng bộ máy chủ kết sớm sẽ hiện «Xong» ở lần cập nhật sổ kế tiếp, thay vì «Đang chạy» tới hai giờ. Và khi một tác vụ có bước mới bị hỏng, đúng lượt đó hiện «Hỏng», không phải lượt trước.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ hiện «Xong» ngay cho lượt Đồng bộ máy chủ chỉ chạy một bước rồi kết."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ hiện «Xong» ngay cho lượt kết sau bốn bước, chỉ khi nhật ký có dòng báo đã bỏ các bước sau. Thiếu dòng ấy thì vẫn «Đang chạy», quá hai giờ là «Dừng giữa chừng»."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ tính bước mới, chưa khai với sổ, vào đúng lượt của nó; lượt trước đã xong thì không bị đổi thành «Hỏng». Ca này chưa từng xảy ra thật, chỉ thử bằng ca dựng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên kết quả của mọi lượt cũ. Chạy thử luật tách lượt trên khoảng 32 nghìn dòng nhật ký thật: 0 chỗ đổi."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chỉ đổi cách tính trạng thái ở cơ sở dữ liệu máy thu, không đổi dòng dữ liệu nào, lùi lại được bằng một tệp."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ hiện trên màn «Xong», «chạy 1/11 bước», và bỏ hẳn câu «có thể đã xong»."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Chưa rút nhịp cập nhật sổ 15 phút. Vì nhịp này, khoảng 45% thời gian màn vẫn nói chậm hơn thực tế về lượt gần nhất; đó là việc khác."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không sửa lệnh Đồng bộ máy chủ hay lịch chạy; dấu cần đọc đã có sẵn trong nhật ký."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Lượt S02 dừng vì hết thị trường để xoay vẫn hiện như lượt dở."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Khi lượt trước chết giữa chừng, hoặc hai lượt cách nhau dưới 60 giây, bước mới có thể vẫn bị tính vào lượt trước."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Bước mới đặt sau hai việc làm tươi ở cuối lượt một bước sẽ hiện thành một lượt riêng."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Bước mới vẫn phải được người khai với sổ; máy chỉ báo là có bước lạ."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Vòng này không tự đổi cơ sở dữ liệu máy thu; việc đó làm sau khi gộp."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét mọi hình dạng lượt trong 4.327 lượt thật. Lượt một bước mới có 1 lần, lượt bốn bước chưa lần nào."
+  },
+  {
+   "i": 1,
+   "p": "Đã xét bước mới ở đầu, giữa, cuối lượt và khi thiếu giờ; nhật ký thật chưa có ca nào nên là ca dựng."
+  },
+  {
+   "i": 2,
+   "p": "Đã xét lượt trước đã xong và lượt trước còn dở."
+  },
+  {
+   "i": 3,
+   "p": "Đã xét sổ cập nhật một lần nhiều dòng, từng dòng, và đúng giữa hai dòng cuối của lượt bốn bước."
+  },
+  {
+   "i": 4,
+   "p": "Đã xét lúc máy thu có mã mới mà chưa đổi cơ sở dữ liệu, và dòng do mã cũ ghi."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp vẫn đổ lỗi cho lượt trước khi bước mới hỏng hai lần liền. Đã viết lại luật và thêm ca thử."
+  },
+  {
+   "i": 1,
+   "p": "Gỡ bước hỏng đi rồi thì lượt tốt kế tiếp vẫn hiện «Hỏng». Đã sửa luật và thêm ca thử."
+  },
+  {
+   "i": 2,
+   "p": "Đổi cơ sở dữ liệu trước mã thì lượt đang chạy hiện «Xong» sớm. Đã đặt thứ tự bắt buộc và đo đúng thứ tự ấy."
+  },
+  {
+   "i": 3,
+   "p": "Ngoại lệ hai lượt cách nhau dưới 60 giây chưa được nói ra. Đã ghi vào phần không làm."
+  },
+  {
+   "i": 4,
+   "p": "Con số 60 giây quên hai việc không in giờ ở cuối lượt một bước. Đã sửa câu và ghi thành giới hạn."
+  }
+ ],
+ "scope_plain": "Vòng này không rút nhịp cập nhật sổ 15 phút, không sửa lịch chạy, và chưa tự đổi cơ sở dữ liệu máy thu (làm sau khi gộp).",
+ "decisions": [],
+ "analyst_plain": "Bảy phép đo mới không so được với mã cũ, vì công cụ đo chưa có ở bản cũ. Chiều sai được thử bằng các ca dựng trong chính phép đo."
+}
