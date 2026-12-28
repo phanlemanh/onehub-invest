@@ -20,40 +20,43 @@ evals:
   - id: E3
     criterion: AC-3
     executor: script
-    cmd: config:executors.script.db_autostart_restart
-    expected: "exit 0; PASS trước khởi động lại: policy=unless-stopped, running (compose của cây); PASS sau khi dockerd cách ly khởi động lại: running, không lệnh tay; chiều đỏ ở E4 cùng lượt cùng daemon"
-    paths: ["db/docker-compose.yml", "scripts/check-db-autostart.sh"]
+    cmd: bash _acceptance/db-tu-khoi-dong/rang/tren-m5.sh restart
+    chay_rieng: true
+    expected: "exit 0; PASS vai máy: M5; PASS trước khởi động lại: policy=unless-stopped, running (compose của cây); PASS sau khi dockerd cách ly khởi động lại: running, không lệnh tay; chiều đỏ ở E4 cùng lượt cùng daemon"
+    paths: ["db/docker-compose.yml", "scripts/check-db-autostart.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.sh"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E4
     criterion: AC-4
     executor: script
-    cmd: config:executors.script.db_autostart_restart
-    expected: "exit 0; PASS đối chứng: compose bỏ dòng restart → policy=no, sau khởi động lại exited; nếu bản đối chứng lại running thì FAIL đối chứng — thước không phân biệt được (exit 1)"
-    paths: ["db/docker-compose.yml", "scripts/check-db-autostart.sh"]
+    cmd: bash _acceptance/db-tu-khoi-dong/rang/tren-m5.sh restart
+    chay_rieng: true
+    expected: "exit 0; PASS vai máy: M5; PASS đối chứng: compose bỏ dòng restart → policy=no, sau khởi động lại exited; nếu bản đối chứng lại running thì FAIL đối chứng — thước không phân biệt được (exit 1)"
+    paths: ["db/docker-compose.yml", "scripts/check-db-autostart.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.sh"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E5
     criterion: AC-5
     executor: script
     cmd: config:executors.script.db_autostart_live
-    expected: "exit 0; PASS one-invest-db running, HostConfig.RestartPolicy.Name=unless-stopped|always (jq trên JSON docker inspect); PASS LaunchAgent homebrew.mxcl.colima RunAtLoad=true (plutil -extract RunAtLoad raw); PASS homebrew.mxcl.colima đang nạp trong launchctl; chỉ đọc (không docker update/start/stop); chiều đỏ ở E9"
+    expected: "exit 0; PASS one-invest-db running, HostConfig.RestartPolicy.Name=unless-stopped|always (jq trên JSON docker inspect); PASS LaunchAgent của nhãn colima đang dùng RunAtLoad=true (plutil -extract RunAtLoad raw); PASS nhãn colima đang dùng đang nạp trong launchctl; chỉ đọc (không docker update/start/stop); chiều đỏ ở E9"
     paths: ["scripts/check-db-autostart.sh"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E6
     criterion: AC-6
     executor: script
-    cmd: config:executors.script.db_autostart_cleanup
-    expected: "exit 0; PASS lượt ép thoát lỗi sau khi dựng dind (AU7_FAIL_AFTER=dind) — không còn container au7-dind-*; PASS lượt lỗi thoát bằng return rồi mới exit (AU7_FAIL_AFTER=compose) — không còn container au7-dind-*; PASS lượt bị SIGTERM sau khi dựng dind — không còn container au7-dind-*; PASS one-invest-db StartedAt đọc được (không rỗng, parse ra thời điểm) và không đổi qua cả ba lượt; đối chứng dương: PASS thấy container au7-dind-* khi lượt bị SIGTERM đang chạy (thước đếm-sót phân biệt được); đối chứng dương của thước StartedAt (StartedAt daemon cách ly đổi sau khởi động lại) nằm ở đầu ra của E3"
-    paths: ["scripts/check-db-autostart.sh"]
+    cmd: bash _acceptance/db-tu-khoi-dong/rang/tren-m5.sh cleanup
+    chay_rieng: true
+    expected: "exit 0; PASS vai máy: M5; one-invest-db là container DB của M5 (Mạnh cho sửa cách đo 27/12), không phải DB máy thu; ở máy thu lệnh từ chối trước khi gọi docker; PASS lượt ép thoát lỗi sau khi dựng dind (AU7_FAIL_AFTER=dind) — không còn container au7-dind-*; PASS lượt lỗi thoát bằng return rồi mới exit (AU7_FAIL_AFTER=compose) — không còn container au7-dind-*; PASS lượt bị SIGTERM sau khi dựng dind — không còn container au7-dind-*; PASS one-invest-db StartedAt đọc được (không rỗng, parse ra thời điểm) và không đổi qua cả ba lượt; đối chứng dương: PASS thấy container au7-dind-* khi lượt bị SIGTERM đang chạy (thước đếm-sót phân biệt được); đối chứng dương của thước StartedAt (StartedAt daemon cách ly đổi sau khởi động lại) nằm ở đầu ra của E3"
+    paths: ["scripts/check-db-autostart.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.sh"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
 
   - id: E7
     criterion: AC-7
     executor: judgment
     inputs: ["docs/ops/runtime-map.md", "db/docker-compose.yml", "scripts/check-db-autostart.sh"]
-    question: "Trong docs/ops/runtime-map.md, mục «DB local tự khởi động» có đủ năm điều không, đối chiếu với db/docker-compose.yml và scripts/check-db-autostart.sh: (1) chuỗi đăng nhập → LaunchAgent homebrew.mxcl.colima → dockerd → restart policy khai trong db/docker-compose.yml, và policy ghi trong tài liệu trùng giá trị trong compose; (2) lệnh kiểm `bash scripts/check-db-autostart.sh live`, và chế độ `live` có thật trong script; (3) cách triển khai sau merge — không cần tạo lại container ngay, lần `docker compose up` kế tiếp tự tạo lại và DB gián đoạn vài giây; (4) giới hạn — cần đăng nhập macOS, `docker stop` có chủ đích thì không tự bật; (5) không câu nào bảo tạo lại container ngay hay bảo agent tự khởi động lại colima hoặc Docker của máy? Thiếu điều nào hoặc tài liệu nói khác compose/script thì FAIL."
+    question: "Trong docs/ops/runtime-map.md, mục «DB local tự khởi động» có đủ năm điều không, đối chiếu với db/docker-compose.yml và scripts/check-db-autostart.sh: (1) chuỗi đăng nhập → LaunchAgent của nhãn colima đang dùng → dockerd → restart policy khai trong db/docker-compose.yml, và policy ghi trong tài liệu trùng giá trị trong compose; (2) lệnh kiểm `bash scripts/check-db-autostart.sh live`, và chế độ `live` có thật trong script; (3) cách triển khai sau merge — không cần tạo lại container ngay, lần `docker compose up` kế tiếp tự tạo lại và DB gián đoạn vài giây; (4) giới hạn — cần đăng nhập macOS, `docker stop` có chủ đích thì không tự bật; (5) không câu nào bảo tạo lại container ngay hay bảo agent tự khởi động lại colima hoặc Docker của máy? Thiếu điều nào hoặc tài liệu nói khác compose/script thì FAIL."
     expected: "đủ năm điều; lệnh và policy trong tài liệu khớp compose và script"
     paths: ["docs/ops/runtime-map.md", "db/docker-compose.yml", "scripts/check-db-autostart.sh"]
     evidence_required: [run_id, verdict, judges, verified_at]
@@ -70,6 +73,14 @@ evals:
     criterion: AC-5
     executor: script
     cmd: config:executors.script.db_autostart_live_selftest
-    expected: "exit 0; fixture rút từ vật thật (bản chép plist ~/Library/LaunchAgents/homebrew.mxcl.colima.plist + JSON docker inspect one-invest-db của máy); đối chứng dương: PASS bản chép nguyên vẹn xanh; phải-bắn: PASS RunAtLoad=false đỏ — FAIL colima RunAtLoad=false; PASS RestartPolicy.Name=no đỏ — FAIL one-invest-db policy=no; chỉ ghi vào thư mục tạm"
+    expected: "exit 0; fixture rút từ vật thật (bản chép plist của nhãn colima đang dùng trong ~/Library/LaunchAgents + JSON docker inspect one-invest-db của máy); đối chứng dương: PASS bản chép nguyên vẹn xanh; phải-bắn: PASS RunAtLoad=false đỏ — FAIL colima RunAtLoad=false; PASS RestartPolicy.Name=no đỏ — FAIL one-invest-db policy=no; chỉ ghi vào thư mục tạm"
     paths: ["scripts/check-db-autostart.sh"]
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E10
+    criterion: AC-6
+    executor: test
+    cmd: node --test _acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs
+    expected: "exit 0; 7 ca đạt; đối chứng dương: vai M5 thì chạy đúng chế độ và trả nguyên mã thoát của script kiểm; vai khác, vắng tệp vai, Docker không trả lời hay thiếu ảnh thì FAIL có tên và không chạy script kiểm, riêng sai vai thì 0 lần gọi docker; chiều đỏ: gỡ dòng chặn vai thì ca thử thấy lệnh gọi docker ở máy thu; lệnh tải ảnh chỉ tải hai ảnh Mạnh cho và chỉ trên M5; docker trong ca là đồ giả"
+    paths: ["_acceptance/db-tu-khoi-dong/rang/tren-m5.sh", "_acceptance/db-tu-khoi-dong/rang/tai-anh-m5.sh", "_acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs"]
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
