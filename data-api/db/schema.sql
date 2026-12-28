@@ -585,6 +585,7 @@ CREATE TABLE IF NOT EXISTS field_assertions (
                    'builder_name', 'area_id', 'floor_raw', 'floor_band', 'project_node_id', 'subzone_node_id', 'living_area',
                    'building_area_total', 'direction_faces', 'lot_size_area', 'universal_property_id')),
   value          text NOT NULL,
+  value_low      text,
   value_key      text GENERATED ALWAYS AS (assertion_value_key(value)) STORED,
   evidence_tier  text NOT NULL CHECK (evidence_tier IN ('fact', 'observed', 'inferred')),
   method         text NOT NULL CHECK (method IN ('hitl', 'source_field', 'parser', 'e1_rule', 'e2_llm', 'legacy', 'registry_inherit')),
