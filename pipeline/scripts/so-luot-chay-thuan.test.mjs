@@ -154,6 +154,8 @@ test("SLC-AC-3 giá trị Postgres không nhận được (NUL trong tên bướ
   assert.deepEqual([rows.length, rejects.map((r) => r.lineNo)], [1, [1, 2]]);
 });
 
+const NHAC = ". Thêm bước thì ghi chuỗi trước đó vào oldSteps, cùng PR";
+
 /**
  * Dãy bước rút từ chính tệp bọc, so với khai của job. Lấy MỌI lời gọi ghi dòng JOB STEP ngoài chú thích, dù thụt lề,
  * đứng sau lệnh khác hay tên job viết kiểu khác: lời gọi nào không đọc ra đúng tên job thì cũng là lệch.
@@ -162,7 +164,7 @@ function kiemChuoiBuoc(chuTepBoc, khai) {
   const ma = chuTepBoc.replace(/(^|\s)#.*$/gm, "$1");
   const goi = [...ma.matchAll(/\bjob_(?:run|step|step_ghi)\s+(\S+)\s+(\S+)/g)].map((m) => [m[1], m[2]]);
   assert.ok(goi.length > 0, "không rút được bước nào từ tệp bọc");
-  assert.deepEqual(goi, khai.steps.map((b) => [khai.job, b]), "SLC-AC-7 chuỗi bước lệch tệp bọc");
+  assert.deepEqual(goi, khai.steps.map((b) => [khai.job, b]), `SLC-AC-7 chuỗi bước lệch tệp bọc: ${khai.schedule}${NHAC}`);
 }
 
 test("SLC-AC-7 khai job đúng tên, nguồn, log và chuỗi bước của tệp bọc", () => {
@@ -182,7 +184,7 @@ test("SLC-AC-7 khai job đúng tên, nguồn, log và chuỗi bước của tệ
     "tên job qua biến": 'job_run "$TEN_JOB" buoc-moi node x.mjs',
   };
   for (const [cach, dong] of Object.entries(them)) {
-    assert.throws(() => kiemChuoiBuoc(`${chu}\n${dong}\n`, khai), /SLC-AC-7 chuỗi bước lệch tệp bọc/, `lọt: ${cach}`);
+    assert.throws(() => kiemChuoiBuoc(`${chu}\n${dong}\n`, khai), /SLC-AC-7 chuỗi bước lệch tệp bọc: s06-ngay\. .*oldSteps/, `lọt: ${cach}`);
   }
   kiemChuoiBuoc(`${chu}\n# job_run ${JOB} buoc-cu node x.mjs\ntrue # job_run ${JOB} buoc-cu\n`, khai);
 });

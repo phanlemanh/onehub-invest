@@ -47,14 +47,21 @@ const LUOT_CUOI = `SELECT c.id, c.run_key, c.step, c.ended_at, c.ends_run, c.lin
 
 /**
  * Dòng cuối của sổ đã kết lượt chưa, tính lại theo log đang có và ghi lại khi khác: dòng dấu có thể tới sau lần nạp đã ghi bước ấy, và bản mã
- * trước BT33 bật ô này không cần dấu. Dòng không còn trong log, ô trống, hay bước chưa khai thì không có gì để tính lại.
+ * trước BT33 bật ô này không cần dấu. Dòng không còn trong log, ô trống, hay bước chưa khai thì không có gì để tính lại. Lượt trọn chuỗi cũ đã ghi
+ * là kết (`daKet`) thì giữ: khai báo đổi không làm nó dở lại (BT35).
  */
 async function ketCuoi(client, cuoi, rows, { dauKet, ...dang }) {
   const dong = rows.find((r) => khoaDong(r) === `${cuoi.line_hash}#${cuoi.repeat_no}`);
   if (!dong || cuoi.ends_run === null || !dang.steps.includes(cuoi.step)) return Boolean(cuoi.ends_run);
-  const ket = hetDay({ day: cuoi.steps.filter((s) => dang.steps.includes(s)) }, dang, coDauKet(dong, dauKet));
+  const ket = hetDay({ day: cuoi.steps.filter((s) => dang.steps.includes(s)), daKet: cuoi.ends_run }, dang, coDauKet(dong, dauKet));
   if (ket !== cuoi.ends_run) await client.query("UPDATE job_step_runs SET ends_run = $2 WHERE id = $1", [cuoi.id, ket]);
   return ket;
+}
+
+/** Tên thật của tác vụ khai bằng băm khi log không còn dòng nào của nó: log vừa bị cắt thì lượt cuối trong sổ vẫn phải được cho kết. */
+async function tenTrongSo(client, schedule, khai) {
+  const { rows } = await client.query("SELECT DISTINCT job FROM job_step_runs WHERE schedule = $1", [schedule]);
+  return rows.find((r) => khopTen(r.job, khai))?.job;
 }
 
 /** Lỗi biết trước, in đúng câu và thoát đúng mã, không kèm vết lỗi. */
@@ -75,16 +82,16 @@ async function doiDaAp(client) {
 /**
  * Nạp một mục trong một giao dịch. `loiMoi`, `buocLa` chỉ gồm dòng vào sổ ở chính lượt này. `tenLa`: log có dòng ghim mà không dòng nào của
  * các tác vụ khai trên log ấy (`cungLog`); khi `soCuoi`, cả lúc dòng ghim CUỐI mang tên không khai: log nối thêm nên sau khi tệp bọc đổi tên, dòng
- * tên cũ vẫn còn đầy trong log. `ma` là 3 khi một trong ba có thật.
+ * tên cũ vẫn còn đầy trong log. `ma` là 3 khi một trong ba có thật. `luc`: giờ nạp, chỉ ca thử mới đặt khác.
  */
-export async function napJob(client, khai, { log, thu = false, cungLog = [khai.job], soCuoi = false }) {
+export async function napJob(client, khai, { log, thu = false, cungLog = [khai.job], soCuoi = false, luc = Date.now() }) {
   const { source } = khai;
   const schedule = lichCua(khai);
   await client.query("BEGIN");
   try {
     // Khoá trước, đọc log sau: đọc log trước thì lượt chờ khoá có thể cầm bản log cũ hơn sổ và gom sai lượt.
     await client.query("SELECT pg_advisory_xact_lock(hashtext('so-luot-chay'))");
-    const job = (laBam(khai.job) ? tenThat(readFileSync(log), khai.job) : null) ?? khai.job;
+    const job = (laBam(khai.job) ? tenThat(readFileSync(log), khai.job) ?? await tenTrongSo(client, schedule, khai.job) : null) ?? khai.job;
     const { rows, rejects } = docLog(readFileSync(log), job);
     const daKhai = (t) => cungLog.some((j) => khopTen(t, j));
     const ten0 = rows.length + rejects.length === 0 ? tenTrongLog(readFileSync(log)) : [];
@@ -100,12 +107,16 @@ export async function napJob(client, khai, { log, thu = false, cungLog = [khai.j
     const dang = { steps, oldSteps, shortForms: khai.shortForms?.map(giai), dauKet: khai.dauKet };
     const daCoBuocMoi = Boolean(oldSteps) && daCo.some((r) => steps.includes(r.step) && !oldSteps.includes(r.step));
     const ket = cuoi && await ketCuoi(client, cuoi, rows, { ...dang, conChuoiCu: Boolean(oldSteps) && !daCoBuocMoi });
+    const luotCuoi = cuoi ? { runKey: cuoi.run_key, stepNo: cuoi.step_no, endedAt: cuoi.ended_at, steps: cuoi.steps, ket } : null;
     const moi = ganLuot(rows.filter((r) => !daNap.has(khoaDong(r))), {
       ...dang,
-      cuoi: cuoi ? { runKey: cuoi.run_key, stepNo: cuoi.step_no, endedAt: cuoi.ended_at, steps: cuoi.steps, ket } : null,
+      cuoi: luotCuoi,
       daCo: new Set(daCo.map((r) => r.run_key)),
       daCoBuocMoi,
+      luc: new Date(luc),
     });
+    // ganLuot cho lượt đã nằm trong sổ kết: nó trọn chuỗi cũ, và lượt sau đã mở hay đã hết mức chờ bước mới.
+    if (luotCuoi?.ket && !ket) await client.query("UPDATE job_step_runs SET ends_run = true WHERE id = $1", [cuoi.id]);
     const ten = path.basename(log);
     const buocLa = new Set();
     const loiMoi = [];
