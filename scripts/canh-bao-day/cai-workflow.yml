@@ -28,3 +28,5 @@ jobs:
         run: node .github/canh-bao/xu-ly.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # HT111: ai được gọi khi cảnh báo cần người. Đổi bằng biến NGUOI_NHAN của kho; chưa đặt thì là chủ kho.
+          NGUOI_NHAN: ${{ vars.NGUOI_NHAN || github.repository_owner }}

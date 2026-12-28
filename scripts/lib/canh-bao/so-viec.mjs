@@ -6,7 +6,7 @@ import path from "node:path";
 import { NGUONG } from "./dieu-kien.mjs";
 
 /**
- * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}, tien?: {chi: number, tran: number, dung: string[]}}} Viec
+ * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}, tien?: {chi: number, tran: number, dung: string[]}, canNguoi?: boolean, tu?: string}} Viec
  */
 
 /** @returns {{viec: Viec[], trangThaiMoi: object}} */
@@ -14,6 +14,8 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   const viec = [];
   const moi = {};
   const luc = bayGio.toISOString();
+  // HT111: `canNguoi` — chỉ người xử được, kho cảnh báo sẽ gọi người nhận; `tu` — giờ hỏng.
+  const them = (v, canNguoi) => ({ ...(v.tu ? { tu: v.tu } : {}), ...(canNguoi ? { canNguoi: true } : {}) });
   const nhacMs = NGUONG.nhacGio * 3600 * 1000;
   const cu = phaThu === "bo-khu-trung" ? {} : trangThaiCu;
   const dangMoIssue = phaThu === "bo-khu-trung" ? new Set() : issueMo;
@@ -21,16 +23,19 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
   for (const [khoa, v] of doMap) {
     const s = cu[khoa];
     if (!s && !dangMoIssue.has(khoa)) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), luc });
-      moi[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon, ...(v.muc ? { muc: v.muc } : {}) };
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "mo", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), ...them(v, v.canNguoi), luc });
+      moi[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon, ...(v.muc ? { muc: v.muc } : {}), ...(v.canNguoi ? { canNguoi: true } : {}) };
       continue;
     }
     const st = s ?? { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: v.nguon };
     // HT85: `muc` là các mục issue đã nêu (bảng bị chặn). Có mục chưa nêu thì nhắc ngay, không chờ nhịp nhắc; chỉ đổi số thì chờ.
     const mucMoi = (v.muc ?? []).some((m) => !(st.muc ?? []).includes(m));
-    if (mucMoi || bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), luc });
-      moi[khoa] = { ...st, baoCuoi: luc, hoiLien: 0, ...(v.muc ? { muc: v.muc } : {}) };
+    // HT111: đã cần người thì giữ tới khi đóng, dù lý do đổi qua lại. Vừa thành cần người (hay tệp cũ chưa có dấu) thì gọi ngay một lần.
+    const canNguoi = Boolean(st.canNguoi || v.canNguoi);
+    const vuaCanNguoi = canNguoi && !st.canNguoi;
+    if (mucMoi || vuaCanNguoi || bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs) {
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), ...them(v, canNguoi), luc });
+      moi[khoa] = { ...st, baoCuoi: luc, hoiLien: 0, ...(v.muc ? { muc: v.muc } : {}), ...(canNguoi ? { canNguoi } : {}) };
     } else moi[khoa] = { ...st, hoiLien: 0 };
   }
 

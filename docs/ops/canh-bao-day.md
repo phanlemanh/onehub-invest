@@ -146,6 +146,8 @@ khoá lạ làm workflow thoát 1, không mở issue, trong khi bộ đẩy ở 
 - `gửi: mo s03` — đã gửi gói mở; issue do workflow tạo.
 - `WARN canh-bao: nguồn «…» vắng` — tệp nguồn không có, bỏ điều kiện dựa trên nó, không đóng issue đang mở.
 - `canh-bao-boc: token vắng | quyền … khác 600 | chủ … | đọc tệp token lỗi …` — thoát 5; sửa tệp token theo mục Token.
+- `WARN canh-bao: không ghi được trạng thái — chưa gọi người cho s03` — S03 mất phiên, issue đang mở, nhưng tệp trạng thái không ghi được nên máy
+  không biết đã gọi chưa và không gọi, tránh rung mỗi 5 phút. Sửa chỗ ghi (đĩa đầy, quyền); lượt sau gọi.
 - `canh-bao: LỖI GỬI` — thoát 4; xem token còn hạn, kho còn riêng tư, token chọn đúng kho nhận.
 - `canh-bao: kho điều phối bị cấm` — thoát 4; ai đó trỏ `--kho` về kho điều phối, bỏ cờ ấy.
 - `canh-bao: đổi kho … → … — gửi lại mọi điều kiện đang đỏ` — lượt đầu sau khi đích gửi đổi: bộ đẩy bỏ phần điều kiện của tệp
@@ -165,6 +167,78 @@ sang kho nhận. Thứ tự đầy đủ, số đo và cách lùi: `_acceptance/
 5. Mạnh thu hồi token cũ; `--kiem-thu-hoi` trên tệp cũ trả 401; Mạnh xoá tệp cũ.
 6. Người vận hành xoá `.github/workflows/canh-bao.yml` và `.github/canh-bao/xu-ly.mjs` khỏi `phanlemanh/onehub-coord`, đóng tay issue
    `canh-bao` còn mở ở đó sau khi issue mới đã có ở kho nhận.
+
+## Cảnh báo tới điện thoại
+
+HT111. S03 mất phiên thì chỉ người quét mã đăng nhập lại mới xử được, nên cảnh báo ấy gọi người nhận qua app GitHub trên điện thoại: gán vào
+issue lúc mở, nhắc tên ở mỗi lượt nhắc 6 giờ. S03 đang đứt vì lý do khác mà chuyển sang mất phiên thì gọi ngay ở lượt đó. Loại cảnh báo khác
+không gọi ai. Bảng loại cần người: `scripts/lib/canh-bao/can-nguoi.mjs`.
+
+**Thấy thông báo thì thả 👍** ở issue, hoặc ở bình luận vừa nhắc tên. Đó là dấu duy nhất được tính là «người đã biết». Thả 👍 không làm ngừng
+nhắc: lượt nhắc chạy tới khi S03 hồi.
+
+**Phiên máy không bao giờ thả 👍 ở kho cảnh báo**, kể cả khi được nhờ xem hay đóng issue. Phiên máy dùng chung tài khoản GitHub với người nhận,
+nên một 👍 của máy là một số đo giả.
+
+### Năm chỗ phải kiểm trên điện thoại
+
+Sai một chỗ là điện thoại im, và máy không biết điều đó.
+
+1. App GitHub đã đăng nhập đúng tài khoản người nhận.
+2. Hệ điều hành cho app GitHub gửi thông báo.
+3. Trong app GitHub, phần cài đặt thông báo: bật «Direct mentions» và «Assignments».
+4. Cũng trong app: tắt «Working Hours», hoặc đặt trọn ngày. Ngoài giờ ấy app không báo.
+5. Chế độ ngủ hay không làm phiền của điện thoại: cho phép app GitHub, nếu muốn được gọi ban đêm.
+
+### Đổi người nhận
+
+Người nhận là biến `NGUOI_NHAN` của kho `phanlemanh/onehub-canh-bao` (Settings → Secrets and variables → Actions → Variables). Chưa đặt thì là chủ
+kho. Người mới phải có quyền ở kho ấy, không thì GitHub không cho gán. Mỗi lần đổi người nhận hay đổi điện thoại, chạy lại lượt thử dưới đây.
+
+### Thử điện thoại
+
+Khoá điện thoại, gửi `mo`, chờ rung rồi thả 👍 ở issue. Ít nhất 10 phút sau, điện thoại lại khoá, gửi `nhac`, chờ rung rồi thả 👍 ở bình luận.
+Xong thì gửi `dong` (không rung).
+
+```bash
+CANH_BAO_TOKEN_TEP=~/.config/onehub/canh-bao-day.token node scripts/canh-bao-day/cai-boc.mjs --thu-dien-thoai mo
+```
+
+```bash
+CANH_BAO_TOKEN_TEP=~/.config/onehub/canh-bao-day.token node scripts/canh-bao-day/cai-boc.mjs --thu-dien-thoai nhac
+```
+
+```bash
+CANH_BAO_TOKEN_TEP=~/.config/onehub/canh-bao-day.token node scripts/canh-bao-day/cai-boc.mjs --thu-dien-thoai dong
+```
+
+Issue thử tên «Thử điện thoại, không có sự cố», khoá riêng `thu-dien-thoai`: không lẫn vào issue S03 và không đụng tệp trạng thái của bộ đẩy.
+
+### Đo tới lúc người biết
+
+```bash
+node scripts/canh-bao-day/do-nguoi-biet.mjs --tu 2026-12-28
+```
+
+Lệnh chỉ đọc, dùng `gh` đang đăng nhập. Thêm `--den <ngày>` để chặn cuối, `--thu-dien-thoai` để đo issue thử. Mỗi lần S03 mất phiên một dòng:
+
+- `người biết <giờ> · N phút` — có 👍 của người nhận. Chỉ kiểu này vào trung vị.
+- `không có 👍, chậm nhất <giờ> · tối đa N phút` — S03 đã hồi mà không ai thả 👍. N là chặn trên, không phải số đo.
+- `chưa ai biết, đã N phút` — còn đứt, chưa ai thả 👍.
+
+Issue bị đóng tay lúc còn đứt ghi `đóng tay, không rõ lúc hồi`. Issue mở trước HT111 không có dòng `Đỏ từ` nên ghi `tính từ lúc máy báo`.
+Không đọc được GitHub thì lệnh thoát 2 và không in bảng.
+
+### Gọi hỏng
+
+Cảnh báo vẫn vào kho, nhưng lượt workflow đỏ với dòng `không gọi được người nhận: …`. Lượt đỏ chỉ thấy ở trang Actions của kho cảnh báo; không có
+gì báo cho ai.
+
+| Chữ trong dòng lỗi | Việc cần làm |
+|---|---|
+| `tên trống`, `tên sai khuôn` | sửa biến `NGUOI_NHAN` |
+| `không gán được trong kho`, `gán xong mà tên không có trong danh sách` | mời người ấy vào kho, hoặc đổi biến |
+| `lời gọi gh lỗi` | thường là GitHub lỗi tạm; lượt nhắc sau gọi lại |
 
 ## Tiền model
 

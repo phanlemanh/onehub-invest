@@ -1,0 +1,50 @@
+[
+ {
+  "id": 8130604976,
+  "created_at": "2026-12-27T21:13:20Z",
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "body": "canh-bao-khoa: s03\nViệc: nhắc (còn đỏ sau 6 giờ)\nĐiều kiện: Kênh S03 đứt\nLúc: 04:13 28/12/2026 giờ VN (2026-12-27T21:13:00.941Z)\nNgưỡng: L6 a/b/d, hoặc heartbeat DOWN liền ≥ 30′ ban ngày (07–22 giờ VN) / ≥ 60′ ban đêm\nTín hiệu: L6(b), L6(d), heartbeat-DOWN\nLý do heartbeat: session\nRunbook: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6",
+  "reactions": {
+   "+1": 0
+  }
+ },
+ {
+  "id": 8137668276,
+  "created_at": "2026-12-28T03:15:42Z",
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "body": "canh-bao-khoa: s03\nViệc: nhắc (còn đỏ sau 6 giờ)\nĐiều kiện: Kênh S03 đứt\nLúc: 10:15 28/12/2026 giờ VN (2026-12-28T03:15:20.169Z)\nNgưỡng: L6 a/b/d, hoặc heartbeat DOWN liền ≥ 30′ ban ngày (07–22 giờ VN) / ≥ 60′ ban đêm\nTín hiệu: L6(a), L6(b), L6(d), heartbeat-DOWN\nLý do heartbeat: session\nRunbook: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6",
+  "reactions": {
+   "+1": 0
+  }
+ },
+ {
+  "id": 8145490537,
+  "created_at": "2026-12-28T09:18:00Z",
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "body": "canh-bao-khoa: s03\nViệc: nhắc (còn đỏ sau 6 giờ)\nĐiều kiện: Kênh S03 đứt\nLúc: 16:17 28/12/2026 giờ VN (2026-12-28T09:17:37.922Z)\nNgưỡng: L6 a/b/d, hoặc heartbeat DOWN liền ≥ 30′ ban ngày (07–22 giờ VN) / ≥ 60′ ban đêm\nTín hiệu: L6(a), L6(b), L6(d), heartbeat-DOWN\nLý do heartbeat: session\nRunbook: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6",
+  "reactions": {
+   "+1": 0
+  }
+ },
+ {
+  "id": 8150901930,
+  "created_at": "2026-12-28T12:54:38Z",
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "body": "canh-bao-khoa: s03\nViệc: đã hồi — đóng\nĐiều kiện: Kênh S03 đứt\nLúc: 19:54 28/12/2026 giờ VN (2026-12-28T12:54:00.826Z)\nNgưỡng: L6 a/b/d, hoặc heartbeat DOWN liền ≥ 30′ ban ngày (07–22 giờ VN) / ≥ 60′ ban đêm\nTín hiệu: —\nRunbook: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6",
+  "reactions": {
+   "+1": 0
+  }
+ }
+]

@@ -1,0 +1,36 @@
+[
+ {
+  "number": 7,
+  "title": "[canh-bao] Kênh S03 đứt",
+  "body": "canh-bao-khoa: s03\nViệc: mở\nĐiều kiện: Kênh S03 đứt\nLúc: 22:10 27/12/2026 giờ VN (2026-12-27T15:10:36.158Z)\nNgưỡng: L6 a/b/d, hoặc heartbeat DOWN liền ≥ 30′ ban ngày (07–22 giờ VN) / ≥ 60′ ban đêm\nTín hiệu: L6(b)\nLý do heartbeat: session\nRunbook: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6",
+  "state": "closed",
+  "created_at": "2026-12-27T15:10:54Z",
+  "closed_at": "2026-12-28T12:54:39Z",
+  "comments": 4,
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "assignees": [],
+  "reactions": {
+   "+1": 0
+  }
+ },
+ {
+  "number": 4,
+  "title": "[canh-bao] Kênh S03 đứt",
+  "body": "canh-bao-khoa: s03\nViệc: mở\nĐiều kiện: Kênh S03 đứt\nLúc: 21:11 22/12/2026 giờ VN (2026-12-22T14:11:54.443Z)\nNgưỡng: L6 a/b/d, hoặc heartbeat DOWN liền ≥ 30′ ban ngày (07–22 giờ VN) / ≥ 60′ ban đêm\nTín hiệu: L6(d)\nLý do heartbeat: unknown\nRunbook: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §6",
+  "state": "closed",
+  "created_at": "2026-12-22T14:12:23Z",
+  "closed_at": "2026-12-22T14:32:29Z",
+  "comments": 1,
+  "user": {
+   "login": "github-actions[bot]",
+   "type": "Bot"
+  },
+  "assignees": [],
+  "reactions": {
+   "+1": 0
+  }
+ }
+]

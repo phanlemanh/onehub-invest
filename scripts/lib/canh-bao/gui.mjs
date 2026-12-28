@@ -14,7 +14,7 @@ export const laKhoCam = (kho) => String(kho ?? "").trim().toLowerCase() === KHO_
 export const NHAN = "canh-bao";
 export const GOI_TIN_PHIEN_BAN = 1;
 const VIEC = new Set(["mo", "nhac", "dong"]);
-const RE_KHOA = /^(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang))$/;
+const RE_KHOA = /^(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang)|thu-dien-thoai)$/;
 
 export class LoiGui extends Error {}
 
@@ -30,6 +30,7 @@ export function dongGoi(viec, noiDung) {
       viec: viec.viec,
       tieu_de: noiDung.tieu_de,
       than: noiDung.than,
+      ...(viec.canNguoi ? { can_nguoi: true } : {}), // HT111: chỉ có khi cần gọi người; kho nhận bản cũ bỏ qua trường này
     },
   };
 }
@@ -46,7 +47,8 @@ export function docGoiTin(json) {
   if (typeof p.tieu_de !== "string" || typeof p.than !== "string" || !p.than.startsWith(`canh-bao-khoa: ${p.khoa}\n`)) {
     throw new Error("goi-tin: nội dung lệch khuôn");
   }
-  return { khoa: p.khoa, trang_thai: p.trang_thai, nguon: p.nguon, viec: p.viec, tieu_de: p.tieu_de, than: p.than };
+  if (p.can_nguoi !== undefined && typeof p.can_nguoi !== "boolean") throw new Error("goi-tin: can_nguoi lệch khuôn");
+  return { khoa: p.khoa, trang_thai: p.trang_thai, nguon: p.nguon, viec: p.viec, tieu_de: p.tieu_de, than: p.than, ...(p.can_nguoi ? { can_nguoi: true } : {}) };
 }
 
 /** Mã HTTP từ dòng trạng thái đầu stdout của `gh api --include` (`HTTP/2.0 204 No Content`); không có → null. */

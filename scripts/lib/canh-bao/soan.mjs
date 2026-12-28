@@ -32,6 +32,12 @@ const NGUONG_CHU = Object.freeze({
   "tran-tien-dung-thang": "có lời gọi bị từ chối vì trần tháng",
 });
 
+/** HT111: lượt thử điện thoại (--thu-dien-thoai) — khoá riêng, không phải điều kiện nào của bộ đẩy. */
+export const KHOA_THU = "thu-dien-thoai";
+export const CHU_THU = "Thử điện thoại, không có sự cố";
+export const RUNBOOK_DIEN_THOAI = "docs/ops/canh-bao-day.md §Cảnh báo tới điện thoại";
+const VIEC_THU = Object.freeze({ mo: "thử mở", nhac: "thử nhắc", dong: "thử đóng" });
+
 const VIEC_CHU = Object.freeze({ mo: "mở", nhac: `nhắc (còn đỏ sau ${NGUONG.nhacGio} giờ)`, dong: "đã hồi — đóng" });
 export const TU_TIN_HIEU = Object.freeze([
   "L6(a)",
@@ -96,7 +102,7 @@ function dongTien({ chi, tran, dung }) {
 
 export const goc = (khoa) => (khoa.startsWith("auth-fail-") ? "auth-fail" : khoa.startsWith("job-fail:") ? "job-fail" : khoa);
 
-const RE_KHOA = String.raw`(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang))`;
+const RE_KHOA = String.raw`(?:s03|l5b-db|facts-cu|model-hong|auth-fail-S\d{2}|job-fail:[a-z0-9-]+|khoa-luot-hong|tran-tien-(?:80|dung)-(?:ngay|thang)|${KHOA_THU})`;
 const RE_MA_LOI = /^[A-Z0-9]+$/;
 const RE_TEN_JOB = TEN_JOB.map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const nguongVH5 = TEN_JOB.map((t) => nguongJob(t).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
@@ -130,6 +136,10 @@ export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^Runbook: ${RUNBOOK_TIEN.replace(/[.§]/g, "\\$&")}$`),
   new RegExp(String.raw`^Runbook: ${RUNBOOK.replace(/[.§]/g, "\\$&")}$`),
   new RegExp(String.raw`^Runbook: ${RUNBOOK_JOB.replace(/[.§]/g, "\\$&")}$`),
+  new RegExp(String.raw`^\[canh-bao\] ${CHU_THU}$`),
+  new RegExp(String.raw`^Việc: (?:${Object.values(VIEC_THU).join("|")})$`),
+  new RegExp(String.raw`^Điều kiện: ${CHU_THU}$`),
+  new RegExp(String.raw`^Runbook: ${RUNBOOK_DIEN_THOAI.replace(/[.§]/g, "\\$&")}$`),
   /^$/,
 ]);
 
@@ -137,6 +147,14 @@ function gioVN(iso) {
   const d = new Date(new Date(iso).getTime() + 7 * 3600 * 1000);
   const p = (n) => String(n).padStart(2, "0");
   return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())} ${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+}
+
+const dongLuc = (nhan, iso) => `${nhan}: ${gioVN(iso)} giờ VN (${new Date(iso).toISOString()})`;
+
+/** HT111: nội dung một lượt thử điện thoại. */
+export function soanThu({ viec, luc }) {
+  const than = [`canh-bao-khoa: ${KHOA_THU}`, `Việc: ${VIEC_THU[viec]}`, `Điều kiện: ${CHU_THU}`, dongLuc("Lúc", luc), `Runbook: ${RUNBOOK_DIEN_THOAI}`].join("\n");
+  return { tieu_de: `[canh-bao] ${CHU_THU}`, than };
 }
 
 /** @param {import('./so-viec.mjs').Viec} viec */
@@ -154,6 +172,7 @@ export function soan(viec) {
     `Điều kiện: ${nhan}${sx ? ` — nguồn ${sx}` : ""}`,
     `Lúc: ${gioVN(viec.luc)} giờ VN (${new Date(viec.luc).toISOString()})`,
     `Ngưỡng: ${NGUONG_CHU[g]}`,
+    ...(viec.tu ? [dongLuc("Đỏ từ", viec.tu)] : []),
     `Tín hiệu: ${tinHieu.length ? tinHieu.join(", ") : "—"}`,
     ...(viec.reason && /^(session|stopped|unknown)$/.test(viec.reason) ? [`Lý do heartbeat: ${viec.reason}`] : []),
     ...(viec.ma && RE_MA_LOI.test(viec.ma) ? [`Mã lỗi: ${viec.ma}`] : []),

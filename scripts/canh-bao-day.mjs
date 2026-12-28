@@ -5,6 +5,7 @@
 //
 //   node scripts/canh-bao-day.mjs [--thu] [--gio-gia <ISO>] [--goc <dir>] [--home <dir>] [--trang-thai <tệp>] [--kho <o/r>]
 //   VH5: lượt thật (không --gio-gia) xét thêm kết cục job nền qua launchctl và thước «Đồng bộ cloud» (scripts/canh-bao-day/goi-lenh.mjs).
+//   node scripts/canh-bao-day.mjs --thu-dien-thoai <mo|nhac|dong> [--kho <o/r>]   (HT111: gửi một cảnh báo thử, gọi điện thoại người nhận)
 //   node scripts/canh-bao-day.mjs --kiem-quyen | --kiem-thu-hoi [--kho <o/r>]   (VH17: phép thử quyền token, chạy qua bọc token)
 //
 // Mã thoát: 0 bình thường · 3 soát tầng A chặn (không gửi gì) · 4 gửi hỏng / kho không riêng tư / kho điều phối bị cấm / gh lỗi ·
@@ -15,11 +16,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { taoGoiLenh } from "./canh-bao-day/goi-lenh.mjs";
+import { ganCanNguoi } from "./lib/canh-bao/can-nguoi.mjs";
 import { KHOA_LUOT_HONG, xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { NGUON_MAC_DINH, docAiCallsPg, docAiSpendPg, docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { dongGoi, KHO_MAC_DINH, LoiGui, taoBoGui } from "./lib/canh-bao/gui.mjs";
 import { layKhoa, traKhoa } from "./lib/canh-bao/khoa-luot.mjs";
-import { soan } from "./lib/canh-bao/soan.mjs";
+import { KHOA_THU, soan, soanThu } from "./lib/canh-bao/soan.mjs";
 import { docEntries, soat } from "./lib/canh-bao/soat.mjs";
 import { docTrangThai, ghiTrangThai, lapViec } from "./lib/canh-bao/so-viec.mjs";
 import { laKhoaVH5, xetJob } from "./lib/canh-bao/xet-job.mjs";
@@ -53,6 +55,23 @@ export function chayKiem(o = {}) {
   dong.push(r.dat ? "kiem-quyen: ĐẠT" : `kiem-quyen: LỆCH — ${r.ket.filter((k) => !k.dat).map((k) => k.dong.split(" — ").pop()).join("; ")}`);
   return { ma: r.dat ? 0 : MA_KIEM_LECH, dong };
 }
+
+/** HT111: `--thu-dien-thoai`. Một gói khoá riêng; không khoá lượt, không đọc nguồn, không đọc hay ghi trạng thái. */
+function chayThuDienThoai({ thuDienThoai: viec, kho = KHO_MAC_DINH, ghBin, tranGiay, bayGio = new Date(), entries }) {
+  const v = { khoa: KHOA_THU, trang_thai: viec === "dong" ? "hoi" : "do", nguon: null, viec, canNguoi: viec !== "dong", luc: bayGio.toISOString() };
+  const goi = dongGoi(v, soanThu(v));
+  const { chan } = soat([goi], entries ?? docEntries(ROOT));
+  if (chan.length) return { ma: 3, dong: chan.map((c) => `CHẶN [tầng A] ${c.path || "(gói tin)"} ${c.code}`) };
+  try {
+    const boGui = taoBoGui({ kho, ghBin, ...(tranGiay ? { tranGiay } : {}) });
+    if (!boGui.kiemRiengTu()) return { ma: 4, dong: [`canh-bao: kho ${kho} KHÔNG riêng tư — từ chối gửi`] };
+    boGui.gui(goi);
+    return { ma: 0, dong: [`gửi: ${viec} ${KHOA_THU}`] };
+  } catch (e) {
+    if (!(e instanceof LoiGui)) throw e;
+    return { ma: 4, dong: [`canh-bao: LỖI GỬI — ${e.message}`] };
+  }
+}
 const NHUONG = "canh-bao: lượt trước còn chạy — bỏ lượt này";
 /** URL DB của lượt: biến môi trường, vắng thì DB máy thu mặc định — không bao giờ tắt im model-hong. */
 export const dbUrlCuaLuot = (env) => env.DATABASE_URL || DB_MAC_DINH;
@@ -65,6 +84,7 @@ export const DB_MAC_DINH = "postgres://oneinvest:oneinvest@localhost:5433/oneinv
  */
 export async function chayLuot(o = {}) {
   if (o.kiemQuyen || o.kiemThuHoi) return chayKiem(o);
+  if (o.thuDienThoai) return chayThuDienThoai(o);
   const goc = o.goc ?? ROOT;
   const home = o.home ?? os.homedir();
   const bayGio = o.bayGio ?? new Date();
@@ -135,6 +155,7 @@ async function luot(o) {
   const dangMo = new Set([...Object.keys(trangThai.dieuKien), ...issueMo]);
   const { do: doMap, warn, khongXet } = xet(tinHieu, bayGio, { jobBat: JOB_BAT, dangMo, phaThu });
   dong.push(...warn);
+  ganCanNguoi(doMap, tinHieu.heartbeat);
   // VH5: kết cục job nền do launchd khởi. Vắng goiLenh (mọi test cũ, lượt đồng hồ giả) thì không đọc job.
   let jobMoi = trangThai.job;
   if (o.goiLenh) {
@@ -162,7 +183,19 @@ async function luot(o) {
       cuDieuKien[khoa] = { mo: true, moLuc: luc, baoCuoi: luc, hoiLien: 0, nguon: null };
     }
   }
-  const { viec, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: cuDieuKien, issueMo, bayGio, phaThu });
+  const { viec: viecLap, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: cuDieuKien, issueMo, bayGio, phaThu });
+  // HT111: issue đang mở mà tệp trạng thái không có khoá thì không biết đã gọi người chưa. Ghi thử trước: không ghi được thì đừng gọi,
+  // không thì lượt 5 phút nào cũng tưởng là lần đầu và điện thoại rung mãi. Cảnh báo lúc mở đã gọi rồi.
+  const goiKhongDau = viecLap.filter((v) => v.canNguoi && v.viec === "nhac" && !cuDieuKien[v.khoa]);
+  let viec = viecLap;
+  if (!thu && goiKhongDau.length) {
+    try {
+      ghiTrangThai(tepTrangThai, { ...trangThai, kho });
+    } catch {
+      viec = viecLap.filter((v) => !goiKhongDau.includes(v));
+      for (const v of goiKhongDau) dong.push(`WARN canh-bao: không ghi được trạng thái — chưa gọi người cho ${v.khoa}`);
+    }
+  }
 
   const soanViec = o.soanThu ?? soan; // o.soanThu: chỗ tiêm của test AC-5 (nội dung cấy), lượt thật không truyền
   const goi = viec.map((v) => ({ v, goi: dongGoi(v, soanViec(v)) }));
@@ -189,6 +222,7 @@ async function luot(o) {
       // Không ghi «đã gửi»: lượt sau làm lại đúng việc này.
       if (v.viec === "mo") delete moi[v.khoa];
       else if (cuDieuKien[v.khoa]) moi[v.khoa] = cuDieuKien[v.khoa];
+      else delete moi[v.khoa]; // HT111: lượt gọi ngay khi tệp trạng thái đã mất — giữ dấu thì lượt sau không gọi lại
     }
   }
   if (!thu) {
@@ -215,13 +249,16 @@ function thamSo(argv) {
     else if (a === "--kho") o.kho = argv[++i];
     else if (a === "--kiem-quyen") o.kiemQuyen = true;
     else if (a === "--kiem-thu-hoi") o.kiemThuHoi = true;
-    else throw new Error(`canh-bao-day: tham số lạ ${a}`);
+    else if (a === "--thu-dien-thoai") {
+      o.thuDienThoai = argv[++i];
+      if (!["mo", "nhac", "dong"].includes(o.thuDienThoai)) throw new Error("--thu-dien-thoai nhận mo, nhac hay dong");
+    } else throw new Error(`canh-bao-day: tham số lạ ${a}`);
   }
   if (o.bayGio && Number.isNaN(o.bayGio.getTime())) throw new Error("canh-bao-day: --gio-gia không phải ISO");
   // Chiều đỏ của harness chỉ mở khi chạy đồng hồ giả — lượt thật không bao giờ đọc biến này.
   if (o.bayGio && process.env.CANH_BAO_PHA_THU) o.phaThu = process.env.CANH_BAO_PHA_THU;
   // VH5: lượt thật đọc launchd; đồng hồ giả không đi với kết cục thật (mọi test cũ gọi CLI đều truyền --gio-gia).
-  if (!o.kiemQuyen && !o.kiemThuHoi && !o.bayGio) o.goiLenh = taoGoiLenh();
+  if (!o.kiemQuyen && !o.kiemThuHoi && !o.thuDienThoai && !o.bayGio) o.goiLenh = taoGoiLenh();
   return o;
 }
 
