@@ -1933,6 +1933,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | DA40 | Thuộc tính căn S16 (diện tích, PN, WC, hướng, loại hình, giá chủ đầu tư) trên Danh bạ Ops máy thu — `_acceptance/thuoc-tinh-can-s16` (T2, 113 + 118) | ✅ gộp PR #491; áp lên máy thu 19/11 15:30–15:52Z, số thật khớp số đối chiếu (+2 căn grand-park, lời Mạnh 02:39Z), nhật ký `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`; việc theo sau: DA48 rút thuộc tính khi căn thành mơ hồ toà |
 | GT5 | Gom tin S03 hai tầng sau công tắc `gom-tin:hai-tang` (mặc định tắt): bản chữ → tin theo mã toà/căn, phân khu, người đăng — `_acceptance/khoa-gom-hai-tang` (T3) | ✅ bật trên máy thu 26/12 cùng GT17 |
 | GT17 | Bật đổi giá cùng căn: áp 176, bật gom hai tầng rồi đổi giá trên máy thu — `_acceptance/bat-doi-gia-cung-can` (T3, 176) | ✅ áp 26/12 22:08–22:29, kiểm XANH; nhật ký `docs/ops/nhat-ky-ap/2026-12-26-gt17-bat-doi-gia-cung-can.md` |
+| GT19 | Căn giá tốt không lặp căn: các tin bán S03 đang rao cùng một căn thành một dòng ở `/ops/deals`, kèm mục «Tin cùng căn» — `_acceptance/gia-tot-khong-lap-can` (T3, 189) | ✅ gộp PR #899, áp máy thu 27/12 20:56–20:57: 701 tin thành 532 dòng; cột trên cloud thêm 27/12 21:58 theo lời riêng của Mạnh; nhật ký `docs/ops/nhat-ky-ap/2026-12-27-gt19-can-gia-tot-khong-lap-can.md` |
 | G-3 | Kev-V media gate + VLM collage + LLM judge (≡ A2) | ⬜ |
 | R2-R4 | asset_nodes mở rộng (subzone/building; geo-polygon; dedup căn) | ⬜ |
 

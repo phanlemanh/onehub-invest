@@ -1,0 +1,63 @@
+{
+ "feature_plain": "Lượt thu bảng hàng S10 bị đứt giữa chừng thì hiện «hỏng», không còn hiện «xong» và không ghi đè số của tuần trước.",
+ "will_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ nguyên mọi lượt đi hết danh sách, kể cả lượt có vài dự án hỏng: vẫn «xong», vẫn vào kho."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ chỉ sửa bộ thu S10 và bài kiểm của nó; nhịp gọi nguồn và câu hỏi gửi nguồn không đổi."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-1",
+   "p": "Chặn lượt thu dở, dù chỉ thiếu một dự án: lượt hiện «hỏng», không vào kho, phần đã thu vẫn giữ trong bản thu."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không tự chạy lại phần còn thiếu trong ngày; tuần sau thu lại, hoặc người chạy tay."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đưa phần thu dở vào kho."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đổi mức «bao nhiêu dự án hỏng thì cả lượt hỏng»."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét lượt kết thúc thế nào và để lại gì. Số đếm lấy từ năm lượt S10 thật."
+  },
+  {
+   "i": 10,
+   "p": "Sau vòng này, lịch S10, sổ lượt chạy và trang lượt chạy trên Ops cùng đọc kết quả mới."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Một phép thử đòi điều mà bản cũ đã làm đúng sẵn; đã bỏ ca ấy khỏi chiều đỏ."
+  },
+  {
+   "i": 1,
+   "p": "Thiếu ca sát mức «thiếu đúng một dự án»; đã thêm."
+  },
+  {
+   "i": 2,
+   "p": "Chưa nói rõ thế nào là «đã duyệt»; đã định nghĩa và thêm ca lượt chạy có trần."
+  },
+  {
+   "i": 3,
+   "p": "Không biết máy thu đang chạy bản mới hay bản cũ; đã thêm bước so bản dựng."
+  },
+  {
+   "i": 4,
+   "p": "Chưa thử chữ «hỏng» trong sổ thật; đã cho kết quả đi qua sổ thật."
+  }
+ ]
+}
