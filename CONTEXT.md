@@ -390,6 +390,10 @@ _Avoid_: giá tốt (dành cho cấp dự án trở xuống)
 - Nhãn kết quả: «Đạt» · «Cảnh báo» · «Không đạt» · «Bỏ qua»
 _Avoid_: DQ check, test dữ liệu
 
+**Chuẩn đầu ra của nguồn**: Kiểm chất lượng chạy một lần mỗi ngày từ 11:00 cho từng nguồn đang thu, gồm bốn ô: «đúng khuôn» (bản thu khớp hợp đồng dữ liệu), «tươi» (lần thu mới nhất trong hạn), «đủ» (số thu được so với mức), «nhịp và trần» (không thu quá trần). Mỗi ô có số đo, mức và kết luận «đạt», «lệch», «chưa khai chuẩn» hay «không đo được»; nguồn chỉ «Đạt» khi cả bốn ô đạt.
+- Code: `scorecard:chuan-dau-ra` (`dq_check_results.check_name`) · `scripts/chuan-dau-ra/` · RESO: không có — chỉ số nội bộ
+_Avoid_: scorecard, điểm nguồn, độ khoẻ nguồn
+
 **Có số tham chiếu**: Nhãn kết quả của kiểm độ phủ tham chiếu (`truthful-coverage`) khi thị trường có số tham chiếu tươi để đối chiếu. KHÔNG có nghĩa là độ phủ đạt — độ phủ thật đọc ở cột «Chi tiết». Khi thiếu số tham chiếu (hoặc số cũ) nhãn là «Thiếu số tham chiếu». Kiểm này không bao giờ mang «Đạt» xanh lá.
 - Code: `dqResult("truthful-coverage", "pass")` (`app/src/lib/dq-checks.ts`) · RESO: không có — chỉ số nội bộ
 _Avoid_: «Đạt» (cho kiểm này), độ phủ đạt
@@ -750,6 +754,10 @@ _Avoid_: kênh dữ liệu
 
 **Trạng thái mã nguồn**: Vòng đời một mã nguồn trong danh mục nguồn (CHECK `source_registry_status_chk`, migration 047) — `draft` «Chưa thu» · `active` «Đang dùng» · `paused` «Tạm dừng» · `completed` «Đã xong» · `retired` «Đã ngừng». «Chưa thu» là mã đã đăng ký trong danh mục nhưng chưa thu; nhãn hiện ở `/ops/sources`.
 - Code: `source_registry.status (sourceStatusLabel)` · RESO: —
+
+**Quyền dùng của nguồn**: Nguồn được hiện ở mặt nào, khai theo từng loại dữ liệu: tin rao, ảnh tin, thông tin dự án, giá và quỹ căn chủ đầu tư, chỉ số tổng hợp. Giá trị: «Cổng và API» · «Chỉ cổng» · «Chỉ API» · «Chỉ hiệu chuẩn» · «Chỉ nội bộ» · «Chưa khai» (mã có trong danh mục nguồn mà sổ chưa khai: không mặt công khai nào nhận). «—» là nguồn không có loại dữ liệu ấy. Hiện ở `/ops/sources`.
+- Code: `source_rights` (`pipeline/mappings.yaml`), `SOURCE_RIGHTS` · RESO: — (chính sách, không phải field dữ liệu)
+_Avoid_: phân quyền nguồn (lẫn với vai người dùng), nguồn ẩn
 
 **Snapshot**: Bản ghi thô collector thu được — bất biến, chỉ ghi mới (luật 1). Mọi diễn giải nằm ở pipeline.
 - Code: `snapshot (raw)` · RESO: —

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // vocab.mjs — CLI của sổ từ vựng một nguồn (PL6). Sổ: khối `enums:` của pipeline/mappings.yaml.
-//   --write                    sinh hằng pipeline/agent/app + khối CONTEXT.md
-//   --check                    tệp sinh khớp sổ chưa (lệch → thoát 1, nêu tệp)
+//   --write                    sinh hằng pipeline/agent/app/data-api + khối CONTEXT.md (căn cứ quyền nguồn sai → không ghi gì)
+//   --check                    tệp sinh khớp sổ chưa, căn cứ quyền nguồn có thật không, ô đã tắt còn đường chưa lọc không
+//                              (lệch → thoát 1, nêu tệp hay nêu nguồn)
 //   --lint                     danh sách enum viết tay ngoài sổ (đỏ → thoát 1)
 //   --check-db                 DB (ref_lookup, ref_field_lookup, CHECK của `columns`) khớp sổ (DATABASE_URL)
 //   --emit-seed                in SQL nạp ref_* — dán vào migration mới khi sổ đổi
@@ -12,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { kiemCanCu, kiemDuongDoc } from "./lib/quyen-nguon.mjs";
 import { checkDb, checkFieldTargets, checkTargets, emitSeed, lintTree, readMappings, renderTargets, spliceContext, VocabError } from "./lib/vocab-core.mjs";
 
 function args(argv) {
@@ -26,7 +28,19 @@ function args(argv) {
   return o;
 }
 
+/** Căn cứ quyền nguồn trỏ tới chỗ có thật (BT11); in lỗi, trả số lỗi. */
+function soatCanCu(root, reg, lenh) {
+  const loi = kiemCanCu(root, reg.sourceRights);
+  if (loi === null) {
+    console.log(`vocab --${lenh}: không tra căn cứ quyền nguồn — gốc này không có AGENTS.md`);
+    return 0;
+  }
+  for (const l of loi) console.error(`vocab --${lenh}: ${l}`);
+  return loi.length;
+}
+
 function write(root, reg) {
+  if (soatCanCu(root, reg, "write")) return 1;
   const ctxPath = join(root, "CONTEXT.md");
   const out = [];
   for (const t of renderTargets(reg)) {
@@ -43,6 +57,9 @@ function write(root, reg) {
 }
 
 function check(root, reg) {
+  const duong = kiemDuongDoc(reg.sourceRights);
+  for (const l of duong) console.error(`vocab --check: ${l}`);
+  const quyenSai = soatCanCu(root, reg, "check") + duong.length;
   const lech = checkTargets(root, reg);
   const n = renderTargets(reg).length;
   if (lech.length) {
@@ -51,7 +68,7 @@ function check(root, reg) {
     return 1;
   }
   console.log(`vocab --check: ${n}/${n} đích khớp sổ`);
-  return 0;
+  return quyenSai ? 1 : 0;
 }
 
 function lint(root, reg) {
