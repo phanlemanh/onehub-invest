@@ -70,6 +70,6 @@ Dựng, sao lưu, tiền kiểm, cài, khởi động lại theo `docs/ops/runbo
 có mã album, và chỉ thay thư mục `dist` (handler, tệp khai báo không đổi). Lệnh cụ thể nằm ở `ap.md`, viết trong vòng làm. Khởi động lại gateway là
 lời riêng của Mạnh.
 
-## Lời đề nghị cho lộ trình
+## Lộ trình
 
-Hàng VHZ3 cần đổi câu giao, điều kiện xong và bỏ «đứng trên VHZ2». Giám sát sửa tệp lộ trình; lời đề nghị gửi kèm báo cáo Cổng Phạm vi.
+Dòng VHZ3 đã đổi câu giao, điều kiện xong, lý do và bỏ «đứng trên VHZ2», theo lời giám sát ngày 29/12.
