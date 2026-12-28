@@ -79,7 +79,7 @@
   },
   {
    "i": 3,
-   "p": "Đã liệt đủ 22 tệp đọc nhãn: 16 tệp được chạy lại khi có lô chờ để chắc số không đổi, sáu script của hồ sơ đã đóng chỉ soát chữ."
+   "p": "Đã liệt đủ 23 tệp đọc nhãn: 16 tệp được chạy lại khi có lô chờ để chắc số không đổi, bảy tệp còn lại chỉ soát chữ."
   },
   {
    "i": 4,
@@ -133,7 +133,7 @@
   },
   {
    "i": 9,
-   "p": "Chưa liệt đủ chỗ đọc nhãn. Đã liệt 22 tệp, 16 tệp chạy thật."
+   "p": "Chưa liệt đủ chỗ đọc nhãn. Đã liệt 23 tệp, 16 tệp chạy thật."
   },
   {
    "i": 10,
@@ -143,5 +143,6 @@
    "i": 11,
    "p": "Chưa đo quyền của việc trả và rút lô. Đã thêm đủ bốn ca bị từ chối."
   }
- ]
+ ],
+ "scope_plain": "Phần để lại cho hàng sau, giữ như đã duyệt ở Cổng Phạm vi:"
 }
