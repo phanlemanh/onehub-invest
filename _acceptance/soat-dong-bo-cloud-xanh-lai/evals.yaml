@@ -17,6 +17,7 @@ evals:
     executor: test
     cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --rang dung
     chay_rieng: true
+    long_running: 30
     paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync*"]
     expected: "exit 0; DB nguồn là cụm dùng một lần cấy thêm một trigger, một view thay bảng và một khoá ngoại ra ngoài danh sách: ca stage dựng và xanh; ca sellers-view đỏ và gọi đúng tên trigger cấy, tên khoá ngoại cấy. Chiều đỏ thứ hai: bỏ một trigger 059 khỏi nguồn thì sellers-view đỏ và gọi tên trigger thiếu. Đối chứng dương: nguồn không cấy thì cả hai ca xanh"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -59,6 +60,7 @@ evals:
     executor: test
     cmd: bash _acceptance/soat-dong-bo-cloud-xanh-lai/probes/tren-m5.sh bash db/db-thu.sh oneinvest_suite_ht107e --chay-trong node --test pipeline/sync-cloud-swap-pg.test.mjs
     chay_rieng: true
+    long_running: 30
     paths: ["pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; cả 12 ca E1 tới E12; ca E12 so 24 bảng đã ghim; với bảng thêm sau thì chạy các tệp lệnh đã khai theo thứ tự rồi hỏi quyền đọc của hai vai công khai trên từng bảng, số phép so bằng số bảng nhân hai, in tên (16 bảng ở main 56a1c7958). Đối chứng dương: trước khi chạy lệnh thu quyền, vai công khai đọc được. Chiều đỏ, trong ca: bảng không khai lệnh tạo, tệp khai không tạo bảng, thu quyền nhầm bảng, cấp lại sau khi thu cho bốn câu lỗi riêng, gọi tên bảng"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
