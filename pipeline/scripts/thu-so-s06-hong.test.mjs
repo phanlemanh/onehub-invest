@@ -422,6 +422,14 @@ for (const ma of [200, 404, 410, 500, 503]) {
   }
 }
 
+// ═══ MỞ LẠI lần 5 việc 2 — trang chuyển hướng (pathOk sai), không chữ gì đặc biệt: gắn theo mã. Xoá hai dòng nhãn ở nhánh ấy thì bốn ca này đỏ.
+for (const [ma, nhan] of [[404, "trang-mat-404"], [410, "trang-mat-410"], [500, "loi-may-chu-500"], [503, "loi-may-chu-503"]]) {
+  test(`ZC40 lần 5 · pathOk sai mã ${ma}, trang thường → ${nhan}`, async () => {
+    const kq = await boThuChinh.laySoTrang(new TrangGia([{ http: ma, noiDung: "trang chủ", list_id: 77 }]), { list_id: 9, area: "a", region: "b", st: "t" });
+    assert.equal(kq.status, nhan);
+  });
+}
+
 // ═══ MỞ LẠI lần 3 điểm 2 — 404/5xx thân rỗng gắn THEO MÃ TRƯỚC khi xét rỗng
 // (máy chủ lỗi hay trả thân rỗng — xếp vào «trang rỗng» là sai loại).
 test("ZC40 lần 3 điểm 2 · 404 thân rỗng → trang-mat-404 (không phải trang-rong)", async () => {

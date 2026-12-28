@@ -661,8 +661,8 @@ export async function main(cong = CONG_THAT) {
   // ZC40 MỞ LẠI lần 5 (việc 1, AC-3): Postgres restart giữa lượt — pg Client phát
   // sự kiện 'error'; KHÔNG nghe thì EventEmitter văng ngay, tiến trình chết mã 1
   // không qua finally: số vừa thu nằm ngoài DB mà không ai biết, lượt sau coi đã
-  // xong. Nghe để SỐNG SÓT — lỗi này có thể tới hơn một lần; kết nối phụ ở dòng
-  // đối chiếu cuối lượt tự chịu được (khối try/catch riêng).
+  // xong. Nghe để SỐNG SÓT — lỗi này có thể tới hơn một lần. Kết nối phụ ở dòng đối
+  // chiếu cuối lượt cũng phải tự nghe: try/catch không bắt được sự kiện 'error'.
   let napBuHong = false; // DB đứt giữa lượt (nạp hỏng) → lượt thoát 4
   if (typeof client.on === "function") {
     client.on("error", (e) => {
@@ -1030,6 +1030,7 @@ export async function main(cong = CONG_THAT) {
   // mất ở bước flush/nạp (đã mất 71 số một lần) → chạy node bu-seller-v5.mjs
   try {
     const c2 = new cong.pg.Client({ connectionString: DB_URL });
+    c2.on?.("error", () => {}); // câu truy vấn đang chạy tự ném vào catch bên dưới; đối chiếu chỉ để báo, không đổi mã thoát
     await c2.connect();
     const stg = Number((await c2.query("SELECT count(*) n FROM stg_chotot_ads WHERE seller->>'phone' LIKE '+84%'")).rows[0].n);
     await c2.end();
