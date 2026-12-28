@@ -77,7 +77,7 @@ evals:
   - id: E11
     criterion: AC-10
     executor: script
-    cmd: config:executors.script.sl_ranh_gioi
+    cmd: node _acceptance/sao-luu-ma-hoa-b2/probes/ranh-gioi-luc-gop.mjs   # HT99: chạy công cụ của commit gộp 8b4405212 trên đúng khoảng của hàng; lệnh cũ (config executors.script.sl_ranh_gioi) đo nhánh đang đứng
     expected: "sync_cloud_doi=0 collector_doi=0 plist=0 nap_lich=0 lenh_tai_khac=0 kho_tu_xa_trong_test=0 ten_nguon=0, mã 0; đối chứng --thu-ten-nguon gài tên trong tệp giả thì đỏ"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
     paths: ["scripts/**", "_acceptance/sao-luu-ma-hoa-b2/**", "docs/superpowers/**"]
