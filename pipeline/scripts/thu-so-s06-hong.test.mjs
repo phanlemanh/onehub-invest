@@ -5,7 +5,8 @@
 // Tệp test cũ KHÔNG đụng (E4 chạy nguyên bản cũ trên mã mới).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync } from "node:fs";
+import { EventEmitter } from "node:events";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -93,13 +94,16 @@ function cdpHaiLuong(kichBanTheoTab, ids) {
 }
 
 function dbGia(viec, { napLoi = false } = {}) {
-  const db = { viec, soDaNap: new Set(), lenh: [], napLoiLan: 0 };
-  class Client {
-    async connect() {}
+
+  const db = { viec, soDaNap: new Set(), lenh: [], napLoiLan: 0, hong: false, client: null };
+  class Client extends EventEmitter {
+    async connect() { db.client = this; }
     async end() {}
     async query(text, values = []) {
       const t = String(text);
       db.lenh.push(t.trim().split("\n")[0]);
+      // ZC40 MỞ LẠI lần 5 việc 1: DB đứt giữa lượt — mọi câu sau đó ném như pg thật
+      if (db.hong) throw new Error("Connection terminated (giả: DB đứt)");
       if (t.includes("AS aid FROM stg_chotot_ads")) return { rows: [] };
       if (t.includes("GROUP BY")) return { rows: db.viec };
       if (t.includes("SELECT count(*) n FROM stg_chotot_ads")) return { rows: [{ n: String(db.soDaNap.size) }] };
@@ -178,12 +182,20 @@ async function boThuDoi(thay) {
     assert.ok(ma.includes(cu), `bản đột biến: không thấy chuỗi để thay: ${cu.slice(0, 60)}`);
     ma = ma.replace(cu, moi);
   }
-  const tep = join(dirname(BO_THU_DUONG), `.bo-thu-doi-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.mjs`);
-  writeFileSync(tep, ma);
+  // MỞ LẠI lần 5 việc 2: ghi bản đổi vào THƯ MỤC TẠM (như banChep0319 của tệp
+  // test cũ), không ghi vào pipeline/; nối lại import tương đối bằng URL tuyệt đối
+  const tam = mkdtempSync(join(tmpdir(), "s06-ban-"));
+  const tep = join(tam, "thu-so-s06.ban.mjs");
+  writeFileSync(
+    tep,
+    ma
+      .replace('"./import-chotot.mjs"', JSON.stringify(pathToFileURL(join(dirname(BO_THU_DUONG), "import-chotot.mjs")).href))
+      .replace('from "pg"', `from ${JSON.stringify(import.meta.resolve("pg"))}`),
+  );
   try {
     return await import(pathToFileURL(tep).href);
   } finally {
-    rmSync(tep, { force: true });
+    rmSync(tam, { recursive: true, force: true });
   }
 }
 
@@ -274,6 +286,56 @@ test("ZC40 main(): ba liền là tin đã rời danh sách (404 nhưng trang nó
   const r = await chayMain(kb);
   assert.deepEqual(r.thoatMa, [0], `tin rời danh sách không cộng — nhận ${JSON.stringify(r.thoatMa)}\n${r.dong.join("\n")}`);
 });
+// ═══ MỞ LẠI lần 5 việc 1 — DB ĐỨT GIỮA LƯỢT (ca đỏ): client giả phát sự kiện
+// «error» đúng lúc mở tin thứ ba trên năm. Bản hiện nay KHÔNG nghe sự kiện —
+// EventEmitter văng ngay trong ca (đỏ). Bản đã sửa: main nghe, sống sót, mở đủ
+// 5 tin, ghi bản thu vào sổ chờ, thoát 4 (không phải 2 — không phải bị chặn).
+test("ZC40 lần 5 việc 1 · DB đứt giữa lượt lúc mở tin 3/5 → sống sót, mở đủ 5 tin, bản thu vào sổ chờ, thoát 4", { timeout: 40_000 }, async () => {
+  const { EventEmitter } = await import("node:events");
+  // module RIÊNG qua boThuDoi([]) — daFlush/biến module-level của lượt trước
+  // (các ca chạy chung một tiến trình test) không dính vào lượt này; trong thực
+  // tế mỗi lượt là một tiến trình mới nên đây là mô phỏng đúng
+  const argvGoc = process.argv;
+  process.argv = [...argvGoc];
+  const mod = await boThuDoi([]);
+  process.argv = argvGoc;
+  rmSync(process.env.S06_STATE_DIR, { recursive: true, force: true });
+  rmSync(process.env.S06_SNAP_ROOT, { recursive: true, force: true });
+  mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
+  mkdirSync(process.env.S06_SNAP_ROOT, { recursive: true });
+  const { db, Client } = dbGia([1, 2, 3, 4, 5].map((n) => tinGia(n)));
+  const cdp = cdpGia([1, 2, 3, 4, 5].map((n) => ({ coNut: true, list_id: n })));
+  const tp = tienTrinhGia(mod);
+  const thoatMa = []; const dong = [];
+  const logGoc = console.log; const loiGoc = console.error;
+  console.log = (...a) => { dong.push(a.map(String).join(" ")); };
+  console.error = (...a) => { dong.push(a.map(String).join(" ")); };
+  const dauGoc = process.env.S06_TU_WRAPPER;
+  process.env.S06_TU_WRAPPER = "1";
+  const p = mod.main({
+    pg: { Client }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
+    sleep: async () => {}, kill: () => {},
+    thoat: (ma) => { thoatMa.push(ma); throw DA_THOAT; },
+  }).catch((e) => { if (e !== DA_THOAT && !String(e?.message ?? "").startsWith("Connection terminated")) dong.push("[loi] " + (e?.stack ?? e)); });
+  const cho = async (dk, ten) => { for (let k = 0; k < 20000 && !dk(); k++) await new Promise((r) => setTimeout(r, 2)); assert.ok(dk(), `hết chờ: ${ten}`); };
+  try {
+    await cho(() => cdp.tabs[0]?.gotoDaGoi >= 3, "tin 3 đang mở");
+    db.hong = true; // mọi câu SQL từ đây ném như pg thật
+    db.client.emit("error", new Error("Connection terminated (giả: DB đứt)"));
+    await p; // đợi main chạy hết (mọi log — kể cả [nấc] — vào dong) trước khi khôi phục console
+  } finally {
+    console.log = logGoc; console.error = loiGoc;
+    if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
+    for (const t of cdp.tabs) t.dangTai?.resolve();
+  }
+  assert.deepEqual(thoatMa, [4], `thoát 4 (nạp hỏng giữa lượt) — nhận ${JSON.stringify(thoatMa)}\n${dong.join("\n")}`);
+  const nac = nacCua(dong);
+  assert.equal(nac.tin_thu, 5, "vẫn mở đủ 5 tin");
+  const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
+  const sổChờ = JSON.parse(readFileSync(tepCho, "utf8"));
+  assert.equal(sổChờ.length, 1, "một bản thu nằm trong sổ chờ");
+});
+
 test("ZC40 main(): lượt lành có 2 tin không có nút trong 25 → mã 0 (dưới mọi ngưỡng)", { timeout: 30_000 }, async () => {
   const kb = loaiKichBan(25, { coNut: true, tuDong: true });
   kb[7] = { http: 200, noiDung: "trang thường" };
@@ -358,6 +420,14 @@ for (const ma of [200, 404, 410, 500, 503]) {
       assert.equal(kq.status, "chan-captcha", `mã ${ma} pathOk sai kèm captcha phải là chan-captcha — nhận ${kq.status}`);
     });
   }
+}
+
+// ═══ MỞ LẠI lần 5 việc 2 — trang chuyển hướng (pathOk sai), không chữ gì đặc biệt: gắn theo mã. Xoá hai dòng nhãn ở nhánh ấy thì bốn ca này đỏ.
+for (const [ma, nhan] of [[404, "trang-mat-404"], [410, "trang-mat-410"], [500, "loi-may-chu-500"], [503, "loi-may-chu-503"]]) {
+  test(`ZC40 lần 5 · pathOk sai mã ${ma}, trang thường → ${nhan}`, async () => {
+    const kq = await boThuChinh.laySoTrang(new TrangGia([{ http: ma, noiDung: "trang chủ", list_id: 77 }]), { list_id: 9, area: "a", region: "b", st: "t" });
+    assert.equal(kq.status, nhan);
+  });
 }
 
 // ═══ MỞ LẠI lần 3 điểm 2 — 404/5xx thân rỗng gắn THEO MÃ TRƯỚC khi xét rỗng
