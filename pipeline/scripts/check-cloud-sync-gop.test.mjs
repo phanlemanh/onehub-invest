@@ -1,7 +1,7 @@
 // HT107 AC-9: lệnh gộp của bộ soát đồng bộ cloud, đo bằng lệnh con giả (không DB, không Docker).
 // Chạy: node --test pipeline/scripts/check-cloud-sync-gop.test.mjs
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -206,3 +206,30 @@ test("hồ sơ HT107: phép đo nào nạp thư viện của bộ soát thì kha
   assert.ok(nap.includes("E1") && nap.includes("E8"), `phép rút mù: chỉ thấy ${nap.join(", ")}`);
   assert.deepEqual(thieu, []);
 });
+
+for (const [ten, doi] of [["--rang atomic", ["--rang", "atomic"]], ["--nhom tat-ca", ["--nhom", "tat-ca"]]]) {
+  test(`${ten} nhận SIGTERM: ngắt cả lệnh con lờ tín hiệu, không mở thêm lệnh nào, thoát 143 trong 8 giây`, async () => {
+    const dau = path.join(tam, `ngat${doi[1]}`), vai = path.join(tam, "vai-ngat.env");
+    writeFileSync(dau, "");
+    writeFileSync(vai, "VAI=may-phat-trien\n");
+    const mo = () => readFileSync(dau, "utf8").split("\n").filter(Boolean).map(Number);
+    const song = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+    const p = spawn(process.execPath, [GOP, ...doi], { stdio: "ignore", env: { ...process.env, HAI_MAY_ENV: vai,
+      CCS_GOP_LENH_THU: `process.on('SIGTERM',()=>{});require('fs').appendFileSync('${dau}',process.pid+'\\n');setTimeout(()=>{},60000)` } });
+    const thoat = new Promise((r) => p.on("exit", (ma, th) => r(ma ?? th)));
+    try {
+      const can = doi[1] === "atomic" ? 2 : 3;
+      for (let i = 0; i < 100 && mo().length < can; i++) await new Promise((r) => setTimeout(r, 50));
+      assert.equal(mo().length, can, "đối chứng: lệnh con đã mở");
+      const t0 = Date.now();
+      p.kill("SIGTERM");
+      const ma = await Promise.race([thoat, new Promise((r) => setTimeout(r, 8000, "chưa thoát").unref())]);
+      assert.equal(ma, 143, `sau ${Date.now() - t0} ms, đã mở ${mo().length} lệnh`);
+      assert.equal(mo().length, can, "không mở thêm lệnh sau tín hiệu");
+      assert.deepEqual(mo().filter(song), [], "không lệnh con nào còn sống");
+    } finally {
+      p.kill("SIGKILL");
+      for (const pid of mo()) if (song(pid)) process.kill(pid, "SIGKILL");
+    }
+  });
+}

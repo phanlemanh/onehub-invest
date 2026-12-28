@@ -3,7 +3,7 @@
 //   node pipeline/scripts/check-cloud-sync-gop.mjs --rang dung|atomic|ca               chiều đỏ: thước có bắt được lỗi không
 // Chạy trên máy phát triển (M5), nguồn là bản chép DB máy thu; trên máy thu thì đòi khoá s4 của chính worktree này. Không gọi cloud.
 // Mỗi việc một container, một DB, một thư mục tạm; mở việc khi tải một phút dưới 9 và RAM trống từ 12 GB (giám sát cho tối đa ba ca một lúc, 27/12).
-// Thoát: 0 mọi ca đạt · 1 có ca đỏ, hay có lỗi thật đã khai · 2 từ chối chạy.
+// Thoát: 0 mọi ca đạt · 1 có ca đỏ, hay có lỗi thật đã khai · 2 từ chối chạy · 143 bị ngắt.
 import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, globSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
@@ -139,8 +139,12 @@ export async function chayGop({ viec, ca, motLuc = 3, ghi = console.log, thuMuc,
   const luot = `${process.pid}-${Date.now()}`;
   const song = new Map();
   let dung = false;
-  const ngat = (th) => { dung = true; for (const p of song.values()) try { process.kill(-p.pid, th); } catch { /* đã thoát */ } };
-  const batNgat = () => ngat("SIGTERM");
+  // Nhận tín hiệu dừng: ngắt mọi lệnh con, lệnh nào lờ TERM thì 3 giây sau bị KILL (bộ dừng của kit chỉ chờ 10 giây), không mở thêm việc, trả 143.
+  const ngat = (th) => { for (const p of song.values()) try { process.kill(-p.pid, th); } catch { /* đã thoát */ } };
+  let baoNgat;
+  const daNgat = new Promise((r) => { baoNgat = r; });
+  const cho = (ms) => Promise.race([nghi(ms), daNgat]);
+  const batNgat = () => { if (dung) return; dung = true; baoNgat(); ngat("SIGTERM"); setTimeout(() => ngat("SIGKILL"), 3000); };
   process.on("SIGTERM", batNgat).on("SIGINT", batNgat);
   const chay = (v) => new Promise((xong) => {
     const tep = path.join(thuMuc, `${v.ten}.txt`);
@@ -188,7 +192,7 @@ export async function chayGop({ viec, ca, motLuc = 3, ghi = console.log, thuMuc,
   let mo = 0;
   for (const v of hang) {
     while (dang.size >= motLuc) await Promise.race(dang);
-    if (mo++ && dang.size) await nghi(nhipMo); // tải một phút phản ứng chậm: giãn hai lần mở
+    if (mo++ && dang.size) await cho(nhipMo); // tải một phút phản ứng chậm: giãn hai lần mở
     const han = Date.now() + choToiDa * 1000;
     let bao = false, baoRam = false;
     // Docker bận thì phép đọc RAM ném lỗi: coi như chưa đủ RAM, chờ rồi đọc lại. Để lỗi thoát ra thì các việc đang chạy thành mồ côi.
@@ -198,7 +202,7 @@ export async function chayGop({ viec, ca, motLuc = 3, ghi = console.log, thuMuc,
     while (!dung && (dongBo.tai() >= (dang.size ? TAI_CHUNG : TAI_TRAN) || thieuRam())) {
       if (!bao) { ghi(`cho tai: ${v.ten}, tai ${dongBo.tai().toFixed(1)}`); bao = true; }
       if (Date.now() > han) break;
-      await nghi(nhipCho);
+      await cho(nhipCho);
     }
     if (dung) break;
     if (Date.now() > han) { ghi(`bo ${v.ten}: cho tai qua ${choToiDa} s`); continue; }
@@ -210,7 +214,8 @@ export async function chayGop({ viec, ca, motLuc = 3, ghi = console.log, thuMuc,
   inCa(true);
   const [doN, that] = [ketQua.filter((k) => !k.dat && !k.loiThat).length, ketQua.filter((k) => k.loiThat).length];
   ghi(`do ${doN} tren ${ca.length}${that ? `, loi that da khai ${that}` : ""}`);
-  return doN || that || dung ? 1 : 0;
+  if (dung) { ghi("da ngat theo tin hieu"); return 143; }
+  return doN || that ? 1 : 0;
 }
 
 /** Ca nào trong `ten` không in đủ dòng đối chứng đã khai. `ra`: ca → chữ đã in. */
@@ -247,8 +252,14 @@ const dauCay = () => {
   return `${g("rev-parse", "HEAD").trim()}:${createHash("sha256").update(g("diff", "HEAD", "--", "pipeline", "db", "docs/ops", "scripts") + la.join("")).digest("hex").slice(0, 12)}`;
 };
 const GOC_RA = path.join(ROOT, ".acceptance-runs", SLUG, "gop");
-const chayThat = (o) => chayGop({ thuMuc: GOC_RA, ...o,
-  env: { CLOUD_SYNC_SRC_DB: nguonDb(), DB_THU_NGUON: nguonDb(), ...o.env } });
+/** Bị ngắt thì thoát hẳn: các bước --rang chạy nhiều lượt nối nhau, trả về là lượt kế mở tiếp (28/12: --rang atomic nhận TERM vẫn chạy trọn 12 ca). */
+const chayThat = async (o) => {
+  const gia = process.env.CCS_GOP_LENH_THU; // lối thử của test: thay mọi lệnh con, không DB, không Docker, không ghi vào thư mục kết quả thật
+  const thu = gia ? { viec: o.viec.map((v) => ({ ten: v.ten, tran: v.tran, lenh: [process.execPath, "-e", gia] })), thuMuc: mkdtempSync(path.join(tmpdir(), "ccs-gop-gia-")), dongBo: { tai: () => 0, ram: () => 99 }, nhipMo: 0 } : {};
+  const ma = await chayGop({ thuMuc: GOC_RA, ...o, env: { CLOUD_SYNC_SRC_DB: nguonDb(), DB_THU_NGUON: nguonDb(), ...o.env }, ...thu });
+  if (ma === 143) process.exit(143);
+  return ma;
+};
 
 /** Đầu ra của 12 ca: đọc lại từ lượt gộp vừa chạy trên đúng cây này (dưới 12 giờ), không có thì chạy. */
 async function dauRa12(motLuc) {
@@ -264,10 +275,9 @@ async function chayVaGhi(ca, motLuc) {
   const kqRa = new Map();
   const [cay, luc] = [dauCay(), new Date().toISOString()];
   if (!process.env.CCS_GOP_LENH_THU) rmSync(path.join(GOC_RA, "luot.json"), { force: true });
-  const viec = VIEC.filter((v) => can.has(v.ten)).map((v) => (process.env.CCS_GOP_LENH_THU ? { ten: v.ten, tran: v.tran, lenh: [process.execPath, "-e", process.env.CCS_GOP_LENH_THU] } : v)); // CCS_GOP_LENH_THU: lối thử của test, thay mọi lệnh con
-  const thuGia = process.env.CCS_GOP_LENH_THU ? { thuMuc: mkdtempSync(path.join(tmpdir(), "ccs-gop-gia-")), dongBo: { tai: () => 0, ram: () => 99 }, nhipMo: 0 } : {};
+  const viec = VIEC.filter((v) => can.has(v.ten));
   console.log(`luot gop: ${ca.length} ca, ${viec.length} viec, toi da ${motLuc} mot luc; nguon ${nguonDb()}; cay ${cay}`);
-  const ma = await chayThat({ viec, ca, motLuc, kqRa, ...thuGia });
+  const ma = await chayThat({ viec, ca, motLuc, kqRa });
   if (!process.env.CCS_GOP_LENH_THU) writeFileSync(path.join(GOC_RA, "luot.json"), JSON.stringify({ cay, luc, nguon: nguonDb(), motLuc, viec: Object.fromEntries([...kqRa].map(([t, k]) => [t, k.ma])), giay: Object.fromEntries([...kqRa].map(([t, k]) => [t, k.giay])) }, null, 1));
   return ma;
 }
