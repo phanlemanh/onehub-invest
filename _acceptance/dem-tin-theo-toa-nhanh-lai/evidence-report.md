@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 002f4abbf6a2c021aeffc02a968cb89e8f1566f1
+verified_commit: f9d06eec5e572b504133b76dedf8b82bc929fec9
 human_signoff: Mạnh 2026-12-28
 ---
 
@@ -197,3 +197,7 @@ none — không có eval nào chạy nhiều lần với kết quả lẫn lộn
 ## Iterations
 
 Round 1: E1–E7 và các lệnh suite đạt; không có lệnh hỏng ngoài eval. E8 chờ người quyết ở Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-28, do lấy main 9f5b40e42: BT11 đổi mã data-api, E5 đo lại
+run_id: repin-20261228T193344Z-77702
+sha: f9d06eec5e572b504133b76dedf8b82bc929fec9 · suites: 9 lệnh exit 0 · evals: 7/7 eval máy đạt kỳ vọng · ngoài làn máy: E8 · AC không có chốt máy: AC-8 · giữ theo phần đổi từ 002f4ab (paths không giao phần đổi, không chạy lại): E1←r1-l1-1-20261228065949759, E2←minted-dem-tin-theo-toa-nhanh-lai-E2-r1, E3←r1-l3-1-20261228065949759, E4←minted-dem-tin-theo-toa-nhanh-lai-E4-r1, E6←minted-dem-tin-theo-toa-nhanh-lai-E6-r1, E7←minted-dem-tin-theo-toa-nhanh-lai-E7-r1 · chạy lại theo phần đổi: E5 (vùng bị chạm: data-api/src/app.ts)
