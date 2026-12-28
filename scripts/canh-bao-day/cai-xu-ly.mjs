@@ -57,10 +57,23 @@ function tenNguoiNhan(x) {
   return ten;
 }
 
+/** Lời gọi để gọi người: lỗi tạm mà bỏ thì 6 giờ sau mới có lượt nhắc, nên thử tối đa ba lần. 404 là câu trả lời, không thử lại. */
+function goiBen(gh, args) {
+  for (const cho of [1000, 3000]) {
+    try {
+      return gh(args);
+    } catch (e) {
+      if (/HTTP 404/.test(e.message)) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, cho);
+    }
+  }
+  return gh(args);
+}
+
 /** Hỏi GitHub tên này có gán được trong kho không: 204 là được, 404 là không. */
 function kiemGanDuoc(gh, kho, ten) {
   try {
-    gh(["api", `repos/${kho}/assignees/${ten}`]);
+    goiBen(gh, ["api", `repos/${kho}/assignees/${ten}`]);
   } catch (e) {
     throw /HTTP 404/.test(e.message) ? hong(`tên «${ten}» không gán được trong kho`) : loiGh(e);
   }
@@ -70,7 +83,7 @@ function kiemGanDuoc(gh, kho, ten) {
 function ganNguoi(gh, kho, so, ten) {
   let ds;
   try {
-    ds = JSON.parse(gh(["api", `repos/${kho}/issues/${so}/assignees`, "--method", "POST", "-f", `assignees[]=${ten}`])).assignees ?? [];
+    ds = JSON.parse(goiBen(gh, ["api", `repos/${kho}/issues/${so}/assignees`, "--method", "POST", "-f", `assignees[]=${ten}`])).assignees ?? [];
   } catch (e) {
     throw loiGh(e);
   }

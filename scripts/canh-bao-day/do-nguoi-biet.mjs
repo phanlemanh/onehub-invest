@@ -3,7 +3,7 @@
 //   node scripts/canh-bao-day/do-nguoi-biet.mjs --tu <YYYY-MM-DD> [--den <YYYY-MM-DD>] [--thu-dien-thoai]     (ngày giờ VN)
 // Chỉ đọc, qua `gh` đang đăng nhập. Một dòng cho mỗi lần S03 mất phiên. «Người biết» là lúc người nhận thả 👍 ở issue hay ở một bình
 // luận nhắc; bình luận tay và việc đóng issue không tính, vì phiên máy dùng chung tài khoản GitHub với người.
-// Không có 👍: đã hồi → «chậm nhất» (giờ máy báo hồi, không vào trung vị) · chưa hồi → «chưa ai biết» · đóng tay → không rõ.
+// Không có 👍 trước lúc hồi: đã hồi → «chậm nhất» (giờ máy báo hồi, không vào trung vị) · chưa hồi → «chưa ai biết» · đóng tay → không rõ.
 // --thu-dien-thoai: đo issue thử của `canh-bao-day.mjs --thu-dien-thoai` thay cho S03. Thoát 0, hoặc 2 khi không đo được.
 import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
@@ -22,44 +22,51 @@ const doTuCua = (than) => {
 };
 const somNhat = (ds) => (ds.length ? new Date(Math.min(...ds)) : null);
 
-/** Một issue → những gì cần để đo; null khi không phải lần cần người. */
+/** Một issue của khoá đang đo → những gì cần để đo. */
 function docIssue(it, { binhLuan, dau, khoa }) {
   // Chỉ tin bình luận do máy viết: người có thể chép lại chữ của máy.
   const may = (binhLuan[it.number] ?? []).filter((b) => b.user.type === "Bot" && khoaCua(b.body) === khoa);
   const than = [it.body, ...may.map((b) => b.body)];
-  if (khoa !== KHOA_THU && !than.some((t) => laCanNguoi(khoa, lyDoCua(t)))) return null;
+  const nhac = may.filter((b) => /^Việc: (?:nhắc|thử nhắc)/m.test(b.body));
   const hoi = may.find((b) => /^Việc: (?:đã hồi|thử đóng)/m.test(b.body));
   return {
     so: it.number,
     mo: new Date(it.created_at),
+    canNguoi: khoa === KHOA_THU || than.some((t) => laCanNguoi(khoa, lyDoCua(t))),
     doTu: somNhat(than.map(doTuCua).filter(Boolean)),
     hoi: hoi ? new Date(hoi.created_at) : null,
     dongTay: !hoi && it.state === "closed" ? new Date(it.closed_at) : null,
-    nguoi: [...it.assignees.map((n) => n.login), ...may.flatMap((b) => [...b.body.matchAll(/^Gọi @([A-Za-z0-9_-]+):/gm)].map((m) => m[1]))],
-    dau: [...(dau.issue[it.number] ?? []), ...may.flatMap((b) => dau.binhLuan[b.id] ?? [])].filter((d) => d.content === "+1"),
+    nguoi: [...it.assignees.map((n) => n.login), ...nhac.flatMap((b) => [...b.body.matchAll(/^Gọi @([A-Za-z0-9_-]+):/gm)].map((m) => m[1]))],
+    dau: [...(dau.issue[it.number] ?? []), ...nhac.flatMap((b) => dau.binhLuan[b.id] ?? [])].filter((d) => d.content === "+1"),
   };
 }
 
 /**
- * @param {object} o issues, binhLuan {số issue: []}, dau {issue: {số: []}, binhLuan: {id: []}} đúng khuôn trả lời của GitHub.
+ * @param {object} o issues, binhLuan {số issue: []}, dau {issue: {số: []}, binhLuan: {id: []}} đúng khuôn trả lời của GitHub; `tu`, `den`
+ *   lọc theo giờ mở của issue đầu, sau khi đã ghép, để không cắt đôi một lần đứt.
  * @returns {{dong: object[], trungVi: number|null, khongCanNguoi: number}}
  */
-export function doNguoiBiet({ issues, binhLuan, dau, nguoiCauHinh, bayGio, khoa = "s03" }) {
-  const lan = [];
+export function doNguoiBiet({ issues, binhLuan, dau, nguoiCauHinh, bayGio, khoa = "s03", tu = null, den = null }) {
+  const trongKhoang = (luc) => (!tu || luc >= tu) && (!den || luc < den);
+  const moiLan = [];
   let khongCanNguoi = 0;
   for (const it of [...issues].sort((a, b) => a.number - b.number)) {
     const k = khoaCua(it.body);
-    const d = k === khoa ? docIssue(it, { binhLuan, dau, khoa }) : null;
-    if (!d) {
-      if (k !== KHOA_THU) khongCanNguoi++;
+    if (k !== khoa) {
+      if (k !== KHOA_THU && trongKhoang(new Date(it.created_at))) khongCanNguoi++;
       continue;
     }
+    const d = docIssue(it, { binhLuan, dau, khoa });
     // Đóng tay lúc còn đứt thì máy mở issue mới ở lượt nhắc sau: vẫn là lần đứt ấy, vì nó đỏ từ trước lúc đóng tay.
-    const truoc = lan.at(-1);
+    const truoc = moiLan.at(-1);
     if (truoc?.at(-1).dongTay && d.doTu && d.doTu <= truoc.at(-1).dongTay) truoc.push(d);
-    else lan.push([d]);
+    else moiLan.push([d]);
   }
-  const dong = lan.map((ds) => {
+  const lan = moiLan.filter((ds) => trongKhoang(ds[0].mo));
+  // Lý do heartbeat có thể đã đổi khi issue sau mở; máy vẫn gọi người, nên chỉ cần một issue của lần đứt nêu mất phiên.
+  const canNguoi = lan.filter((ds) => ds.some((d) => d.canNguoi));
+  khongCanNguoi += lan.filter((ds) => !canNguoi.includes(ds)).flat().length;
+  const dong = canNguoi.map((ds) => {
     const [dau0, cuoi] = [ds[0], ds.at(-1)];
     const doTu = somNhat(ds.map((d) => d.doTu).filter(Boolean));
     const tuLucBao = !doTu || doTu > dau0.mo;
@@ -67,7 +74,8 @@ export function doNguoiBiet({ issues, binhLuan, dau, nguoiCauHinh, bayGio, khoa 
     const ten = ds.flatMap((d) => d.nguoi);
     const nhan = new Set((ten.length ? ten : [nguoiCauHinh]).map((t) => t.toLowerCase()));
     const dauSom = somNhat(ds.flatMap((d) => d.dau).filter((x) => nhan.has(x.user.login.toLowerCase())).map((x) => new Date(x.created_at)));
-    const [kieu, biet] = dauSom ? ["biet", dauSom] : cuoi.hoi ? ["cham-nhat", cuoi.hoi] : cuoi.dongTay ? ["dong-tay", null] : ["chua", null];
+    // 👍 thả sau khi đã hồi không nói được người biết lúc nào: chỉ còn chặn trên là lúc hồi.
+    const [kieu, biet] = dauSom && !(cuoi.hoi && dauSom > cuoi.hoi) ? ["biet", dauSom] : cuoi.hoi ? ["cham-nhat", cuoi.hoi] : cuoi.dongTay ? ["dong-tay", null] : ["chua", null];
     const phut = kieu === "dong-tay" ? null : phutGiua(hong, biet ?? bayGio);
     return { so: ds.map((d) => d.so), hong, tuLucBao, mo: dau0.mo, kieu, biet, phut };
   });
@@ -86,7 +94,7 @@ function gioVN(d) {
 export function inBang({ dong, trungVi, khongCanNguoi }) {
   const chu = {
     biet: (d) => `người biết ${gioVN(d.biet)} · ${d.phut} phút`,
-    "cham-nhat": (d) => `không có 👍, chậm nhất ${gioVN(d.biet)} (lúc hồi) · tối đa ${d.phut} phút`,
+    "cham-nhat": (d) => `không có 👍 trước lúc hồi, chậm nhất ${gioVN(d.biet)} (lúc hồi) · tối đa ${d.phut} phút`,
     chua: (d) => `chưa ai biết, đã ${d.phut} phút`,
     "dong-tay": () => "đóng tay, không rõ lúc hồi",
   };
@@ -126,12 +134,9 @@ function chay(argv) {
     else throw new Error(`tham số lạ ${argv[i]}`);
   }
   if (!o.tu) throw new Error("thiếu --tu <YYYY-MM-DD>");
-  const het = o.den ? o.den.getTime() + 24 * 3600_000 : Infinity;
+  const den = o.den ? new Date(o.den.getTime() + 24 * 3600_000) : null;
   const goc = `repos/${KHO_MAC_DINH}`;
-  const issues = docApi(`${goc}/issues?labels=${NHAN}&state=all&per_page=100`, { trang: true }).filter((i) => {
-    const luc = new Date(i.created_at).getTime();
-    return luc >= o.tu.getTime() && luc < het;
-  });
+  const issues = docApi(`${goc}/issues?labels=${NHAN}&state=all&per_page=100`, { trang: true });
   const nguoiCauHinh = docApi(`${goc}/actions/variables/NGUOI_NHAN`, { vang404: true })?.value || KHO_MAC_DINH.split("/")[0];
   const binhLuan = {};
   const dau = { issue: {}, binhLuan: {} };
@@ -141,7 +146,7 @@ function chay(argv) {
     dau.issue[it.number] = docDau(it, it.number);
     for (const b of binhLuan[it.number]) dau.binhLuan[b.id] = docDau(b, `comments/${b.id}`);
   }
-  return inBang(doNguoiBiet({ issues, binhLuan, dau, nguoiCauHinh, bayGio: new Date(), khoa: o.khoa }));
+  return inBang(doNguoiBiet({ issues, binhLuan, dau, nguoiCauHinh, bayGio: new Date(), khoa: o.khoa, tu: o.tu, den }));
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

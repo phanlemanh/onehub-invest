@@ -57,11 +57,12 @@ export function chayKiem(o = {}) {
 }
 
 /** HT111: `--thu-dien-thoai`. Một gói khoá riêng; không khoá lượt, không đọc nguồn, không đọc hay ghi trạng thái. */
-function chayThuDienThoai({ thuDienThoai: viec, kho = KHO_MAC_DINH, ghBin, tranGiay, bayGio = new Date(), entries }) {
+function chayThuDienThoai({ thuDienThoai: viec, thu, kho = KHO_MAC_DINH, ghBin, tranGiay, bayGio = new Date(), entries }) {
   const v = { khoa: KHOA_THU, trang_thai: viec === "dong" ? "hoi" : "do", nguon: null, viec, canNguoi: viec !== "dong", luc: bayGio.toISOString() };
   const goi = dongGoi(v, soanThu(v));
   const { chan } = soat([goi], entries ?? docEntries(ROOT));
   if (chan.length) return { ma: 3, dong: chan.map((c) => `CHẶN [tầng A] ${c.path || "(gói tin)"} ${c.code}`) };
+  if (thu) return { ma: 0, dong: [`thu: ${viec} ${KHOA_THU}`] };
   try {
     const boGui = taoBoGui({ kho, ghBin, ...(tranGiay ? { tranGiay } : {}) });
     if (!boGui.kiemRiengTu()) return { ma: 4, dong: [`canh-bao: kho ${kho} KHÔNG riêng tư — từ chối gửi`] };
@@ -184,16 +185,16 @@ async function luot(o) {
     }
   }
   const { viec: viecLap, trangThaiMoi } = lapViec({ do: doMap, khongXet, trangThaiCu: cuDieuKien, issueMo, bayGio, phaThu });
-  // HT111: issue đang mở mà tệp trạng thái không có khoá thì không biết đã gọi người chưa. Ghi thử trước: không ghi được thì đừng gọi,
-  // không thì lượt 5 phút nào cũng tưởng là lần đầu và điện thoại rung mãi. Cảnh báo lúc mở đã gọi rồi.
-  const goiKhongDau = viecLap.filter((v) => v.canNguoi && v.viec === "nhac" && !cuDieuKien[v.khoa]);
+  // HT111: không ghi được trạng thái thì lượt 5 phút nào cũng tưởng mình là lần đầu, và điện thoại rung mãi. Nên ghi thử trước khi
+  // nhắc tên; hỏng thì lượt gọi ngay bỏ hẳn, lượt nhắc tới hạn vẫn vào nhưng không gọi tên. Lúc mở issue thì vẫn gọi: chỉ có một lần.
+  const nhacNguoi = viecLap.filter((v) => v.canNguoi && v.viec === "nhac");
   let viec = viecLap;
-  if (!thu && goiKhongDau.length) {
+  if (!thu && nhacNguoi.length) {
     try {
       ghiTrangThai(tepTrangThai, { ...trangThai, kho });
     } catch {
-      viec = viecLap.filter((v) => !goiKhongDau.includes(v));
-      for (const v of goiKhongDau) dong.push(`WARN canh-bao: không ghi được trạng thái — chưa gọi người cho ${v.khoa}`);
+      viec = viecLap.flatMap((v) => (!nhacNguoi.includes(v) ? [v] : v.goiNgay ? [] : [{ ...v, canNguoi: false }]));
+      for (const v of nhacNguoi) dong.push(`WARN canh-bao: không ghi được trạng thái — chưa gọi người cho ${v.khoa}`);
     }
   }
 
@@ -221,7 +222,7 @@ async function luot(o) {
       dong.push(`canh-bao: LỖI GỬI ${v.viec} ${v.khoa} — ${e.message}`);
       // Không ghi «đã gửi»: lượt sau làm lại đúng việc này.
       if (v.viec === "mo") delete moi[v.khoa];
-      else if (cuDieuKien[v.khoa]) moi[v.khoa] = cuDieuKien[v.khoa];
+      else if (cuDieuKien[v.khoa]) moi[v.khoa] = { ...cuDieuKien[v.khoa], ...(v.goiNgay ? { canNguoi: "chua-goi" } : {}) }; // HT111: giữ dấu cần người dù lượt sau đổi lý do
       else delete moi[v.khoa]; // HT111: lượt gọi ngay khi tệp trạng thái đã mất — giữ dấu thì lượt sau không gọi lại
     }
   }

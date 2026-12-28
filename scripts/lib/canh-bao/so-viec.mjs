@@ -6,7 +6,7 @@ import path from "node:path";
 import { NGUONG } from "./dieu-kien.mjs";
 
 /**
- * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}, tien?: {chi: number, tran: number, dung: string[]}, canNguoi?: boolean, tu?: string}} Viec
+ * @typedef {{khoa: string, trang_thai: 'do'|'hoi', nguon: string|null, viec: 'mo'|'nhac'|'dong', tinHieu: string[], reason?: string, ma?: string, luc: string, job?: {ma: number|null, biDung: boolean, tinHieu: number|null, lien: number, tu: string}, tien?: {chi: number, tran: number, dung: string[]}, canNguoi?: boolean, goiNgay?: boolean, tu?: string}} Viec
  */
 
 /** @returns {{viec: Viec[], trangThaiMoi: object}} */
@@ -32,9 +32,11 @@ export function lapViec({ do: doMap, khongXet = new Set(), trangThaiCu = {}, iss
     const mucMoi = (v.muc ?? []).some((m) => !(st.muc ?? []).includes(m));
     // HT111: đã cần người thì giữ tới khi đóng, dù lý do đổi qua lại. Vừa thành cần người (hay tệp cũ chưa có dấu) thì gọi ngay một lần.
     const canNguoi = Boolean(st.canNguoi || v.canNguoi);
-    const vuaCanNguoi = canNguoi && !st.canNguoi;
-    if (mucMoi || vuaCanNguoi || bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs) {
-      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), ...them(v, canNguoi), luc });
+    // Dấu "chua-goi" (canh-bao-day.mjs ghi khi gửi hỏng) cũng là chưa gọi.
+    const vuaCanNguoi = canNguoi && st.canNguoi !== true;
+    const toiHan = bayGio.getTime() - new Date(st.baoCuoi).getTime() >= nhacMs;
+    if (mucMoi || vuaCanNguoi || toiHan) {
+      viec.push({ khoa, trang_thai: "do", nguon: v.nguon, viec: "nhac", tinHieu: v.tinHieu, ...(v.reason ? { reason: v.reason } : {}), ...(v.ma ? { ma: v.ma } : {}), ...(v.job ? { job: v.job } : {}), ...(v.tien ? { tien: v.tien } : {}), ...them(v, canNguoi), ...(vuaCanNguoi && !toiHan ? { goiNgay: true } : {}), luc });
       moi[khoa] = { ...st, baoCuoi: luc, hoiLien: 0, ...(v.muc ? { muc: v.muc } : {}), ...(canNguoi ? { canNguoi } : {}) };
     } else moi[khoa] = { ...st, hoiLien: 0 };
   }

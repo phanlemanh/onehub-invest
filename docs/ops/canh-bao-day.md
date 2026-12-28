@@ -146,8 +146,8 @@ khoá lạ làm workflow thoát 1, không mở issue, trong khi bộ đẩy ở 
 - `gửi: mo s03` — đã gửi gói mở; issue do workflow tạo.
 - `WARN canh-bao: nguồn «…» vắng` — tệp nguồn không có, bỏ điều kiện dựa trên nó, không đóng issue đang mở.
 - `canh-bao-boc: token vắng | quyền … khác 600 | chủ … | đọc tệp token lỗi …` — thoát 5; sửa tệp token theo mục Token.
-- `WARN canh-bao: không ghi được trạng thái — chưa gọi người cho s03` — S03 mất phiên, issue đang mở, nhưng tệp trạng thái không ghi được nên máy
-  không biết đã gọi chưa và không gọi, tránh rung mỗi 5 phút. Sửa chỗ ghi (đĩa đầy, quyền); lượt sau gọi.
+- `WARN canh-bao: không ghi được trạng thái — chưa gọi người cho s03` — S03 mất phiên, issue đang mở, nhưng tệp trạng thái không ghi được. Máy
+  không nhắc tên ai để điện thoại khỏi rung mỗi 5 phút, nên lúc này có thể chưa ai biết. Sửa chỗ ghi ngay (đĩa đầy, quyền); lượt sau máy gọi.
 - `canh-bao: LỖI GỬI` — thoát 4; xem token còn hạn, kho còn riêng tư, token chọn đúng kho nhận.
 - `canh-bao: kho điều phối bị cấm` — thoát 4; ai đó trỏ `--kho` về kho điều phối, bỏ cờ ấy.
 - `canh-bao: đổi kho … → … — gửi lại mọi điều kiện đang đỏ` — lượt đầu sau khi đích gửi đổi: bộ đẩy bỏ phần điều kiện của tệp
@@ -198,7 +198,7 @@ kho. Người mới phải có quyền ở kho ấy, không thì GitHub không c
 ### Thử điện thoại
 
 Khoá điện thoại, gửi `mo`, chờ rung rồi thả 👍 ở issue. Ít nhất 10 phút sau, điện thoại lại khoá, gửi `nhac`, chờ rung rồi thả 👍 ở bình luận.
-Xong thì gửi `dong` (không rung).
+Xong thì gửi `dong` (không rung). Đừng đóng tay issue thử giữa hai lượt: khi ấy `nhac` mở issue mới và gán, nên chưa thử được đường nhắc tên.
 
 ```bash
 CANH_BAO_TOKEN_TEP=~/.config/onehub/canh-bao-day.token node scripts/canh-bao-day/cai-boc.mjs --thu-dien-thoai mo
@@ -223,10 +223,12 @@ node scripts/canh-bao-day/do-nguoi-biet.mjs --tu 2026-12-28
 Lệnh chỉ đọc, dùng `gh` đang đăng nhập. Thêm `--den <ngày>` để chặn cuối, `--thu-dien-thoai` để đo issue thử. Mỗi lần S03 mất phiên một dòng:
 
 - `người biết <giờ> · N phút` — có 👍 của người nhận. Chỉ kiểu này vào trung vị.
-- `không có 👍, chậm nhất <giờ> · tối đa N phút` — S03 đã hồi mà không ai thả 👍. N là chặn trên, không phải số đo.
+- `không có 👍 trước lúc hồi, chậm nhất <giờ> · tối đa N phút` — S03 đã hồi mà chưa ai thả 👍. N là chặn trên, không phải số đo. 👍 thả sau
+  lúc hồi không đổi dòng này.
 - `chưa ai biết, đã N phút` — còn đứt, chưa ai thả 👍.
 
-Issue bị đóng tay lúc còn đứt ghi `đóng tay, không rõ lúc hồi`. Issue mở trước HT111 không có dòng `Đỏ từ` nên ghi `tính từ lúc máy báo`.
+Số phút luôn tính từ lúc S03 đứt, kể cả khi lúc đầu đứt vì lý do khác và máy chỉ gọi khi thấy mất phiên. Issue bị đóng tay lúc còn đứt thì máy mở
+issue mới ở lượt nhắc sau, và lệnh ghép cả hai vào một dòng; không có issue mới thì ghi `đóng tay, không rõ lúc hồi`. Issue mở trước HT111 không có dòng `Đỏ từ` nên ghi `tính từ lúc máy báo`.
 Không đọc được GitHub thì lệnh thoát 2 và không in bảng.
 
 ### Gọi hỏng
@@ -238,7 +240,7 @@ gì báo cho ai.
 |---|---|
 | `tên trống`, `tên sai khuôn` | sửa biến `NGUOI_NHAN` |
 | `không gán được trong kho`, `gán xong mà tên không có trong danh sách` | mời người ấy vào kho, hoặc đổi biến |
-| `lời gọi gh lỗi` | thường là GitHub lỗi tạm; lượt nhắc sau gọi lại |
+| `lời gọi gh lỗi` | máy đã thử ba lần. Lượt nhắc kế, tới 6 giờ sau, mới gọi lại: xem S03 ngay |
 
 ## Tiền model
 

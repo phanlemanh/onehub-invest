@@ -26,11 +26,11 @@ dem() {
 
 case "${1:-}" in
   mo) n=1 so=3 ;;
-  nhac) n=2 so=8 ;;
+  nhac) n=2 so=10 ;;
   yen) n=3 so=2 ;;
-  hong) n=4 so=4 ;;
-  thu) n=5 so=3 ;;
-  thuoc) n=6 so=6 ;;
+  hong) n=4 so=5 ;;
+  thu) n=5 so=4 ;;
+  thuoc) n=6 so=10 ;;
   *) echo "ca.sh: đối số là mo, nhac, yen, hong, thu hay thuoc"; exit 2 ;;
 esac
 

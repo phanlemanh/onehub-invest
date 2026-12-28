@@ -304,6 +304,34 @@ test("HT111-AC-2 không ghi được trạng thái: đã gán lúc mở thì kh�
   assert.equal(m.ma.at(-1), 5);
 });
 
+test("HT111-AC-2 trạng thái đọc được mà ghi hỏng giữa chừng: không rung mỗi 5 phút, cảnh báo vẫn vào", async () => {
+  // [ca, lý do trước phút 60, đời mã trước phút 60, phút cuối]
+  for (const [ca, truoc, doi, cuoi] of [["unknown thành session", "unknown", MOI, 90], ["tệp của bản cũ", "session", CU, 90], ["tới hạn nhắc 6 giờ", "session", MOI, 420]]) {
+    const m = mayThu();
+    mkdirSync(path.join(m.d, "tt"));
+    m.trangThai = path.join(m.d, "tt/trang-thai.json");
+    await m.chay(doi, 0, 55, () => truoc);
+    chmodSync(path.join(m.d, "tt"), 0o555);
+    await m.chay(MOI, 60, cuoi, () => "session");
+    assert.equal(m.kho.goiTen().length, 0, `${ca}: rung lại mỗi 5 phút`);
+    assert.equal(m.ma.at(-1), 5, ca);
+    assert.equal(m.kho.nhac().length > 0, cuoi === 420, `${ca}: lượt nhắc 6 giờ vẫn vào, chỉ không gọi tên`);
+    chmodSync(path.join(m.d, "tt"), 0o755);
+    await m.chay(MOI, cuoi + 5, cuoi + 15, () => "session");
+    assert.equal(m.kho.goiTen().length, 1, `${ca}: ghi lại được thì gọi đúng một lần`);
+  }
+});
+
+test("HT111-AC-2 gửi hỏng đúng lượt mất phiên rồi lý do đổi về unknown: vẫn là việc cần người, lượt sau gọi", async () => {
+  const m = mayThu();
+  await m.chay(MOI, 0, 55, () => "unknown");
+  writeFileSync(path.join(m.d, "hong"), "");
+  await m.chay(MOI, 60, 60, () => "session");
+  rmSync(path.join(m.d, "hong"));
+  await m.chay(MOI, 65, 90, () => "unknown");
+  assert.equal(m.kho.goiTen().length, 1);
+});
+
 test("chiều đỏ HT111-AC-2: bỏ phần nhắc tên → «nhắc không có tên»; bỏ phần nhắc ngay → «phút 60»", async () => {
   const khongTen = await nap(gocChep({ [XU_LY]: [["`${goi.than}\\n\\nGọi @${ten}: ", "`${goi.than}\\n\\nGọi: "]] }));
   await assert.rejects(() => kbNhac13(khongTen), /nhắc không có tên/);
@@ -451,6 +479,7 @@ if (a[1] === "comment" || a[1] === "close") {
   if (a[1] === "comment") it.binhLuan.push(co("--body")); else it.state = "closed";
   ghi(); ra("");
 }
+if (hong === "mot-lan" && a[0] === "api") { const t = path.join(D, "da-loi"); if (!fs.existsSync(t)) { fs.writeFileSync(t, ""); loi("gh: Bad Gateway (HTTP 502)"); } }
 if (/\\/assignees\\/[^/]+$/.test(a[1])) { if (hong === "404") loi("gh: Not Found (HTTP 404)"); if (hong === "hoi-loi") loi("gh: Bad Gateway (HTTP 502)"); ra(""); }
 if (/\\/issues\\/\\d+\\/assignees$/.test(a[1])) {
   if (hong === "gan-loi") loi("gh: Bad Gateway (HTTP 502)");
@@ -516,6 +545,14 @@ test("HT111-AC-4 đối chứng: tên gán được thì gọi được ở cả
   assert.ok(nhac.issues[0].binhLuan[0].startsWith(`${THAN}\n`), "nội dung nhắc đứng trước dòng gọi");
   assert.match(nhac.issues[0].binhLuan[0], /@a-b\b/);
   assert.equal(nhac.issues[0].gan.length, 0);
+});
+test("HT111-AC-4 GitHub lỗi tạm một lần: thử lại rồi gọi được; tên không gán được (404) thì không thử lại", () => {
+  const mo = workflow({ goi: goiS03("mo"), hong: "mot-lan" });
+  assert.deepEqual([mo.ma, mo.issues.length, mo.issues[0].gan], [0, 1, ["a-b"]], mo.loi);
+  const nhac = workflow({ goi: goiS03("nhac"), hong: "mot-lan", issues: dangMo() });
+  assert.deepEqual([nhac.ma, nhac.issues[0].binhLuan.length], [0, 1], nhac.loi);
+  assert.match(nhac.issues[0].binhLuan[0], /@a-b\b/);
+  assert.equal(workflow({ goi: goiS03("mo"), hong: "404" }).so.filter((a) => a[0] === "api").length, 1);
 });
 test("HT111-AC-4 hai đầu lệch đời mã: mở, nhắc, đóng vẫn đủ", () => {
   const { can_nguoi, ...khongCo } = goiS03("mo");
@@ -614,6 +651,11 @@ test("HT111-AC-5 lượt thử vẫn từ chối kho không riêng tư và kho �
   assert.equal((await m.luot(MOI, T0, { thuDienThoai: "mo", kho: MOI.gui.KHO_CAM })).ma, 4);
   assert.deepEqual(m.goi, []);
 });
+test("HT111-AC-5 kèm --thu thì chỉ in, không gửi", async () => {
+  const m = mayThu();
+  const r = await m.luot(MOI, T0, { thuDienThoai: "mo", thu: true });
+  assert.deepEqual([r.ma, r.dong, m.goi], [0, ["thu: mo thu-dien-thoai"], []]);
+});
 test("chiều đỏ HT111-AC-5: lượt thử dùng khoá s03 → «issue s03 bị đụng»", async () => {
   const d = await nap(gocChep({ "scripts/lib/canh-bao/soan.mjs": [['KHOA_THU = "thu-dien-thoai"', 'KHOA_THU = "s03"']] }));
   await assert.rejects(() => kbThu(d), /issue s03 bị đụng/);
@@ -697,6 +739,55 @@ test("HT111-AC-6 đóng tay rồi máy mở issue mới cho cùng một lần đ
   assert.deepEqual(kq.dong.map((d) => [d.so, d.kieu, d.phut]), [[[7, 8], "biet", 738]]);
 });
 
+/** Một issue S03 dựng từ issue 7 thật: đổi số, giờ, lý do. */
+const issueNhu7 = (x, so, mo, { doTu, dong = null, lyDo = "session", gan = [] }) => {
+  const than = docFx("issues.json").find((i) => i.number === 7).body.replace("heartbeat: session", `heartbeat: ${lyDo}`);
+  const it = { ...structuredClone(x.i7), number: so, created_at: mo, closed_at: dong, state: dong ? "closed" : "open", body: `${than}\nĐỏ từ: 00:00 01/01/2026 giờ VN (${doTu})`, assignees: gan.map((login) => ({ login })) };
+  x.issues.push(it);
+  x.binhLuan[so] = [];
+  return it;
+};
+const dongIn = (kq) => kq.dong.map((d) => [d.so, d.kieu, d.phut]);
+test("HT111-AC-6 đóng tay lúc lý do đã đổi về unknown: issue mới không có chữ session vẫn thuộc lần ấy", () => {
+  const x = duLieu((y) => {
+    y.issues.splice(0);
+    issueNhu7(y, 8, "2026-12-27T15:10:00Z", { doTu: HONG_LUC, dong: "2026-12-27T18:00:00Z", gan: ["a-b"] });
+    issueNhu7(y, 9, "2026-12-27T21:10:00Z", { doTu: HONG_LUC, lyDo: "unknown", gan: ["a-b"] });
+    y.dau.issue[9] = [like("a-b", "2026-12-27T21:42:00Z")];
+  });
+  const kq = thuoc.doNguoiBiet(x);
+  assert.deepEqual([dongIn(kq), kq.khongCanNguoi], [[[[8, 9], "biet", 400]], 0]);
+  // --tu rơi vào giữa hai issue: lần đứt tính theo issue đầu, không cắt đôi
+  assert.deepEqual(thuoc.doNguoiBiet({ ...x, tu: new Date("2026-12-27T20:00:00Z") }).dong, []);
+  assert.equal(thuoc.doNguoiBiet({ ...x, den: new Date("2026-12-27T20:00:00Z") }).dong[0].kieu, "biet");
+});
+test("HT111-AC-6 đóng tay rồi đứt lần khác sau đó: hai dòng", () => {
+  const x = duLieu((y) => {
+    y.issues.splice(0);
+    issueNhu7(y, 8, "2026-12-27T15:10:00Z", { doTu: HONG_LUC, dong: "2026-12-27T18:00:00Z" });
+    issueNhu7(y, 9, "2026-12-28T10:10:00Z", { doTu: "2026-12-28T09:40:00.000Z" });
+  });
+  assert.deepEqual(dongIn(thuoc.doNguoiBiet(x)), [[[8], "dong-tay", null], [[9], "chua", 200]]);
+});
+test("HT111-AC-6 👍 sau lúc hồi, hay ở bình luận hồi, không thành số đo: vẫn là «chậm nhất»", () => {
+  for (const dat of [(x, d) => (x.dau.issue[7] = d), (x, d) => (x.dau.binhLuan[x.hoi.id] = d)]) {
+    const kq = thuoc.doNguoiBiet(duLieu((x) => { x.doTu(HONG_LUC); x.i7.assignees = [{ login: "a-b" }]; dat(x, [like("a-b", "2026-12-28T12:59:00Z")]); }));
+    assert.deepEqual([dongIn(kq), kq.trungVi], [[[[7], "cham-nhat", 1313]], null]);
+  }
+});
+test("HT111-AC-6 chỉ 👍, chỉ bình luận của máy, và «Đỏ từ» muộn hơn giờ báo thì tính từ giờ báo", () => {
+  const khac = thuoc.doNguoiBiet(duLieu((x) => { x.doTu(HONG_LUC); x.dau.issue[7] = [{ ...like("c-d", "2026-12-27T15:32:00Z"), content: "eyes" }]; }));
+  assert.equal(khac.dong[0].kieu, "cham-nhat", "cảm xúc khác 👍");
+  const tay = thuoc.doNguoiBiet(duLieu((x) => {
+    x.doTu(HONG_LUC);
+    x.chuaHoi();
+    x.binhLuan[7].push({ ...structuredClone(x.hoi), id: 2, user: { login: "c-d", type: "User" } });
+  }));
+  assert.equal(tay.dong[0].kieu, "chua", "người chép lại chữ của máy không phải là hồi");
+  const muon = thuoc.doNguoiBiet(duLieu((x) => { x.doTu("2026-12-27T16:00:00.000Z"); }));
+  assert.deepEqual([muon.dong[0].tuLucBao, muon.dong[0].phut], [true, 1304]);
+});
+
 /** `gh` giả chỉ đọc: trả mẫu theo đường API, ghi sổ; E2E_LOI là mẫu đường thì lỗi. */
 const GH_DOC = `#!/usr/bin/env node
 const fs = require("fs"), path = require("path");
@@ -732,6 +823,7 @@ test("HT111-AC-6 lệnh đo đọc qua gh: đúng số, chỉ đọc, người n
   assert.match(chayThuoc(["--tu", "2026-12-20", "--den", "2026-12-28"], { x }).ra, /^#7 .*chậm nhất/m, "không có biến: chủ kho, không phải người vừa thả");
   for (const a of r.so) {
     assert.equal(a[0], "api");
+    if (!a[1].includes("/variables/")) assert.ok(a.includes("--paginate") && a.includes("--slurp"), `không đọc hết các trang: ${a.join(" ")}`);
     assert.ok(!a.some((t) => ["--method", "-X", "-f", "-F", "--field", "--raw-field", "--input"].includes(t)), `lời gọi ghi: ${a.join(" ")}`);
   }
   // khoảng ngày theo giờ VN: issue 7 mở 22:10 ngày 27/12

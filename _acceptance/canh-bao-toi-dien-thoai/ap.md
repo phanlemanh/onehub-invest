@@ -26,8 +26,9 @@ Từ lúc đẩy, mọi cảnh báo thật đi qua bộ xử lý mới. Bộ đ�
 Ngay sau đó, Mạnh kiểm năm chỗ trên điện thoại (`docs/ops/canh-bao-day.md`, mục «Cảnh báo tới điện thoại»), rồi:
 
 1. Điện thoại khoá, gửi `--thu-dien-thoai mo`. Mạnh thả 👍 ở issue.
-2. Ít nhất 10 phút sau, điện thoại khoá, gửi `--thu-dien-thoai nhac`. Mạnh thả 👍 ở bình luận.
-3. Gửi `--thu-dien-thoai dong`.
+2. Ít nhất 10 phút sau, điện thoại khoá, gửi `--thu-dien-thoai nhac`. Phải thấy một bình luận mới ở chính issue ấy, không phải
+   issue mới. Mạnh thả 👍 ở bình luận.
+3. Sau khi có đủ hai 👍, gửi `--thu-dien-thoai dong`.
 4. Mạnh nói đã thấy thông báo ở lượt nào. Lời ấy và các giờ vào `evidence/dien-thoai.md`.
 5. Chép trả lời thật của lời gọi gán và của 👍 vào `scripts/canh-bao-day/fixtures/kho-nhan/` (lọc, soát tầng A), chạy lại E1, E4, E7.
 
