@@ -34,6 +34,7 @@ export const VANG_CO_CHU_Y = Object.freeze({
   cloud_sync_ledger_meta: "đi cùng sổ băm",
   stg_zalo_posts: "chỉ đọc khi có bộ lọc tin đọc từ ảnh, ngoài vùng của 12 ca (design §7)",
   s03_image_post_reads: "như trên",
+  s03_image_offer_ids: "mã tự kiểm view của migration 119 (coAnh), không có thì không lọc",
   stg_s16_can: "mã tự kiểm bảng có hay không trước khi soát chữ S16",
   stg_s16_khu: "như trên",
   stg_s16_toa: "như trên",
@@ -112,11 +113,11 @@ export function cayTepNap(root, goc) {
   return [...thay].sort();
 }
 
-/** Tên bảng, view đứng sau FROM hay JOIN trong mã SQL viết hoa của một tệp; bỏ bảng hệ thống, sync_stage và tên của mệnh đề WITH. */
+/** Tên bảng, view đứng sau FROM hay JOIN trong mã SQL viết hoa của một tệp, viết trần, bọc nháy hay bọc q("tên"); tên nằm trong biến thì không thấy; bỏ bảng hệ thống, sync_stage và tên của mệnh đề WITH. */
 export function quanHeDoc(chu) {
   const sach = boChuThichJs(chu).replace(/\bFETCH\s+\S+\s+FROM\s+\w+/g, "");
   const tam = new Set([...sach.matchAll(/\b(\w+)(?:\s*\([\w\s,]*\))?\s+AS\s+(?:NOT\s+|MATERIALIZED\s+)*\(/g)].map((m) => m[1]));
-  const ten = [...sach.matchAll(/\b(?:FROM|JOIN)\s+(?:ONLY\s+)?(?:public\.)?([a-z_][a-z0-9_]*)\b(?!\s*[.(])/g)].map((m) => m[1]);
+  const ten = [...sach.matchAll(/\b(?:FROM|JOIN)\s+(?:ONLY\s+)?(?:public\.)?(?:\$\{q\(["'](\w+)["']\)\}|"(\w+)"|([a-z_][a-z0-9_]*)\b)(?!\s*[.(])/g)].map((m) => m[1] ?? m[2] ?? m[3]);
   return [...new Set(ten)].filter((t) => !tam.has(t) && !/^pg_/.test(t) && !["information_schema", "unnest", "now"].includes(t)).sort();
 }
 

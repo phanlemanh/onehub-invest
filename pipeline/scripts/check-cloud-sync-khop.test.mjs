@@ -60,6 +60,9 @@ test("quan hệ đọc: đường đẩy chỉ đọc bảng mà bộ soát dự
   assert.deepEqual(docNgoai(tep), []);
   assert.deepEqual(docNgoai({ ...tep, [DAY]: `${tep[DAY]}\nawait local.query("SELECT count(*) FROM bang_moi_doc");` }),
     [`${DAY} đọc bang_moi_doc: khai ở QUAN_HE_DOC_THEM hay VANG_CO_CHU_Y của ${KHAI}`]);
+  // Tên bọc nháy hay bọc bằng hàm q() cũng phải thấy: sync-cloud.mjs viết nhiều câu đọc theo lối q("tên").
+  for (const ten of ['public."bang_moi_doc"', '"bang_moi_doc"', '${q("bang_moi_doc")}', 'public.${q("bang_moi_doc")}', "${q('bang_moi_doc')}"])
+    assert.deepEqual(docNgoai({ [DAY]: `x(\`SELECT 1 FROM ${ten} b\`)` }), [`${DAY} đọc bang_moi_doc: khai ở QUAN_HE_DOC_THEM hay VANG_CO_CHU_Y của ${KHAI}`], ten);
 });
 
 /** Bảng gửi cloud không có trong danh mục cloud đã ghim (HT47) mà cũng không khai tệp lệnh tạo nó. */
