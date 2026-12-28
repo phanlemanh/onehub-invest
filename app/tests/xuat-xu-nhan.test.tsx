@@ -51,7 +51,7 @@ function chep(rel: string, doi: [string, string][] = [], thay: Record<string, st
 // ---- DB, dựng ở ca đầu cần tới ----
 type Nguoi = { id: string; email: string; cookie: string }
 type Khung = { dungMau: () => Promise<void>; dbCa: () => Promise<pg.Client>; donHet: () => Promise<void> }
-type DbThu = { MAY_CHU: string; GOC: string; apTep: (ten: string, tep: string) => string }
+type DbThu = { MAY_CHU: string }
 type Db = { c: pg.Client; pool: pg.Pool; ten: string; u1: Nguoi; u2: Nguoi; xem: Nguoi; thu: DbThu }
 let khung: Khung | null = null
 let dang: Promise<Db> | null = null
@@ -191,8 +191,10 @@ test("NB2-AC-1 nháp đổi khi thẻ đang mở thì 409, không ghi dòng nào
 })
 
 test("NB2-AC-1 sổ tên không đọc được, hay DB đã lùi 188: thẻ không nháp vẫn lưu", async () => {
-  const { c, u1, ten, thu } = await db()
+  const { c, u1 } = await db()
   const r = await routeThat()
+  // qua kết nối pg, không qua psql trong container: job app của CI chỉ có máy chủ DB
+  const apTep = (tep: string) => c.query(readFileSync(path.join(GOC, "db/migrations", tep), "utf8"))
   const luuMoi = async (lat: string) => {
     const id = await the(lat)
     const kq = await luu(r, u1, { lat, item_id: id, values: giaTri(lat, true), draft: null })
@@ -200,7 +202,7 @@ test("NB2-AC-1 sổ tên không đọc được, hay DB đã lùi 188: thẻ kh�
   }
   await c.query("ALTER TABLE source_registry RENAME TO source_registry_an")
   try { assert.equal((await luuMoi("nb2-so-ten")).ma, 200) } finally { await c.query("ALTER TABLE source_registry_an RENAME TO source_registry") }
-  thu.apTep(ten, path.join(thu.GOC, "db/migrations/lui/lui-188.sql"))
+  await apTep("lui/lui-188.sql")
   const canh = console.warn
   const cau: string[] = []
   console.warn = (...a: unknown[]) => void cau.push(a.join(" "))
@@ -210,7 +212,7 @@ test("NB2-AC-1 sổ tên không đọc được, hay DB đã lùi 188: thẻ kh�
     assert.equal(cau.filter((x) => x.includes("188")).length, 1, "phải nói một dòng rằng DB chưa có cột xuất xứ")
   } finally {
     console.warn = canh
-    thu.apTep(ten, path.join(thu.GOC, "db/migrations/188_xuat_xu_nhan.sql"))
+    await apTep("188_xuat_xu_nhan.sql")
   }
   const lai = await luuMoi("nb2-ap-lai")
   assert.deepEqual([lai.ma, lai.dong[0].saved_by], [200, "human"], "áp lại xong thì lượt kế ghi xuất xứ, không cần khởi động lại")
