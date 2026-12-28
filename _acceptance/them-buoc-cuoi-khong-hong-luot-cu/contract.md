@@ -5,7 +5,7 @@ slug: them-buoc-cuoi-khong-hong-luot-cu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-27-them-buoc-cuoi-khong-hong-luot-cu-design.md
 approved_by: Mạnh
 approved_at: 2026-12-27
@@ -73,3 +73,8 @@ Bảng phủ ca có số thật và người đọc phía sau: design doc §4.
 - Ngoài-2 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Sau này nếu phần ghi nhật ký hoặc phần đọc trạng thái lượt đổi, hệ thống có thể không nhắc chấm lại tính năng này. Trang Thu thập hiện tại không bị ảnh hưởng. — `_acceptance/them-buoc-cuoi-khong-hong-luot-cu/evals.yaml`
 - Ngoài-4 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Một vài kiểu nhật ký, như dòng không ghi giờ, chưa được kiểm là cho cùng trạng thái dù nạp một lần hay nhiều lần. Nếu có sai ở đó, trang Thu thập có thể hiện trạng thái lượt khác nhau tuỳ thời điểm nạp. — `pipeline/scripts/so-luot-chay-them-buoc.test.mjs`
 - Ngoài-5 (máy định tuyến 2026-12-27, đề xuất S4 known-limits): Người dùng không gặp gì trực tiếp. Phép đo trên nhật ký thật chưa được thử cho trường hợp một mục bị trống, nên chưa chắc nó sẽ báo thiếu khi điều đó xảy ra. — `_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/log-that.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-28:
+  - Ngoài-1: một hàm gom lượt sửa thẳng dữ liệu được đưa vào; hôm nay không sai gì, nhưng lần sửa sau dễ làm một lượt đã xong không được ghi là xong.
+  - Ngoài-2: phần ghi nhật ký hoặc phần đọc trạng thái lượt thay đổi thì không ai được nhắc chấm lại hồ sơ này.
+  - Ngoài-4: ca thử trong kho chưa phủ nhật ký không ghi giờ và bước cuối cũ hỏng khi nạp nhiều lần; đã thử riêng một lần, 24 trên 24 ô đúng.
+  - Ngoài-5: phép đo trên nhật ký thật chưa thử trường hợp một mục bị trống, nên chưa chắc nó báo thiếu.
