@@ -113,10 +113,29 @@ function sauCau(d: typeof m.deals): [string, string, unknown[]][] {
 
 /** Tập tin (trước gộp căn) của bước đọc nhẹ: rút CTE `tin` của câu, trả (offer_id, can_key). */
 const tinCua = (ds: string) => `WITH tin AS (${ds.slice(ds.indexOf("WITH tin AS (") + 13, ds.indexOf("\n     ), dem AS ("))}) SELECT offer_id, can_key FROM tin`;
-/** Khoá căn kỳ vọng, tính độc lập: căn có property_id nhỏ nhất, tin chưa gắn căn thì chính mã tin. */
+/**
+ * Khoá căn kỳ vọng, tính độc lập bằng SQL viết riêng: căn có property_id nhỏ nhất, rồi mã nhóm tin cùng căn (GT19, cột 189), rồi chính mã
+ * tin. Mã nhóm chỉ tính khi tin có nhãn trong bảng hạng: tin chỉ có «Giá tốt · suy ra» không mang nhóm nên vẫn là chính nó.
+ */
 async function khoaKyVong(): Promise<Map<string, string>> {
-  const { rows } = await c.query(`SELECT o.offer_id, (SELECT min(property_id)::text FROM property_offers p WHERE p.offer_id = o.offer_id) AS pid FROM sale_offer_records o`);
-  return new Map(rows.map((r) => [r.offer_id as string, (r.pid as string | null) ?? (r.offer_id as string)]));
+  const { rows } = await c.query(`SELECT o.offer_id, (SELECT min(property_id)::text FROM property_offers p WHERE p.offer_id = o.offer_id) AS pid,
+      (SELECT h.same_home_group FROM offer_price_rank h WHERE h.offer_id = o.offer_id AND h.nhan IS NOT NULL) AS nhom
+    FROM sale_offer_records o`);
+  return new Map(rows.map((r) => [r.offer_id as string, (r.pid as string | null) ?? (r.nhom as string | null) ?? (r.offer_id as string)]));
+}
+/** So khoá căn của mọi tin trong ba tập (bán, bán kèm suy ra, thuê) và tập căn của cây vị trí với `ky`; lệch thì ném, nêu mã tin và hai khoá. */
+async function kiemKhoa(d: typeof m.deals, ky: Map<string, string>) {
+  for (const [kind, suyRa] of [["sale", false], ["sale", true], ["rent_lt", false]] as const) {
+    const ds = d.dealsNheSql(suyRa ? { suyRa } : { cloud: true });
+    const { rows } = await c.query(ds, [kind, 5, null, null, null]);
+    assert.ok(rows.length > 0, `đối chứng: đọc nhẹ ${kind} có dòng`);
+    const { rows: thuong } = await c.query(tinCua(ds), [kind, 5, null]);
+    assert.ok(thuong.length > 0, `đối chứng: tập tin ${kind} có dòng`);
+    for (const r of thuong) assert.equal(r.can_key, ky.get(r.offer_id), `CG19-AC-2 tin ${r.offer_id}: khoá kỳ vọng ${ky.get(r.offer_id)}, nhận ${r.can_key}`);
+    // Cây vị trí: tập khoá căn bằng tập khoá kỳ vọng của các tin trong tập.
+    const { rows: cay } = await c.query(d.dealsCaySql({ cloud: !suyRa, suyRa }), [kind, 5, null]);
+    assert.deepEqual([...new Set(cay.map((r) => r.can_key))].sort(), [...new Set(thuong.map((r) => ky.get(r.offer_id)))].sort(), `CG19-AC-2 cây vị trí ${kind}: tập căn lệch`);
+  }
 }
 
 // Job app của CI không có Postgres và không đặt DATABASE_URL (db-thu --chay chạy thẳng lệnh): bốn ca cần cụm DB bỏ qua có lý do.
@@ -166,15 +185,15 @@ test("CG19-AC-1 khoá căn không quét property_offers theo từng tin (lược
       assert.deepEqual(loiKeHoach(await keHoach(sql, vals)), [], `CG19-AC-1 ${ten}: kế hoạch còn quét property_offers theo từng tin`);
     }
     // Đối chứng dương: câu con cũ dựng lại cho kế hoạch CÓ SubPlan đọc property_offers — bộ dò thấy được cái nó tìm.
-    const cu = m.deals.dealsCaySql({ cloud: true }).replace(/WITH t0 AS \(([\s\S]*?)\n     \)\n     SELECT t0\.\*, coalesce\(pk\.pid, t0\.offer_id\) AS can_key\n     FROM t0\n     LEFT JOIN [\s\S]*?pk ON pk\.offer_id = t0\.offer_id/,
-      (_x, trong: string) => trong.replace("kv.parent_id AS cha\n", `kv.parent_id AS cha,\n              ${CAU_CON_CU("o")}\n`));
+    const cu = m.deals.dealsCaySql({ cloud: true }).replace(/WITH t0 AS \(([\s\S]*?)\n     \)\n     SELECT t0\.\*, coalesce\(pk\.pid, t0\.nhom, t0\.offer_id\) AS can_key\n     FROM t0\n     LEFT JOIN [\s\S]*?pk ON pk\.offer_id = t0\.offer_id/,
+      (_x, trong: string) => trong.replace("kv.parent_id AS cha,\n", `kv.parent_id AS cha,\n              ${CAU_CON_CU("o")},\n`));
     assert.ok(cu.includes("FROM property_offers po WHERE po.offer_id = o.offer_id"), "đối chứng: không dựng lại được câu con cũ");
     assert.ok(loiKeHoach(await keHoach(cu, ["rent_lt", 5, null])).includes("SubPlan property_offers"), "đối chứng dương: câu con cũ phải có SubPlan property_offers");
   } finally { await c.query("ROLLBACK"); }
 });
 
 test("CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ gọi tên câu", CO_DB, async () => {
-  const { mod, don } = await banChep("${COT_KHOA_CAN('h')}", CAU_CON_CU("h"));
+  const { mod, don } = await banChep("${COT_KHOA_CAN('h', 'h')}", CAU_CON_CU("h"));
   try {
     await c.query("BEGIN");
     try {
@@ -186,20 +205,38 @@ test("CG19-AC-1 phá thử: chèn lại câu con ở một chỗ thì ca đỏ g
   } finally { don(); }
 });
 
-test("CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất hay chính mã tin", CO_DB, async () => {
+test("CG19-AC-2 khoá căn từng tin đúng căn nhỏ nhất, mã nhóm cùng căn hay chính mã tin", CO_DB, async () => {
   const ky = await khoaKyVong();
   assert.equal(ky.get("s-0"), canMot, "đối chứng dương: tin gắn căn có khoá là căn của nó");
   assert.equal(ky.get("s-3"), "s-3", "đối chứng dương: tin chưa gắn căn có khoá là chính mã tin");
-  for (const [kind, ds] of [["sale", m.deals.dealsNheSql({ cloud: true })], ["sale", m.deals.dealsNheSql({ suyRa: true })], ["rent_lt", m.deals.dealsNheSql({ cloud: true })]] as const) {
-    const { rows } = await c.query(ds, [kind, 5, null, null, null]);
-    assert.ok(rows.length > 0, `đối chứng: đọc nhẹ ${kind} có dòng`);
-    const { rows: thuong } = await c.query(tinCua(ds), [kind, 5, null]);
-    assert.ok(thuong.length > 0, `đối chứng: tập tin ${kind} có dòng`);
-    for (const r of thuong) assert.equal(r.can_key, ky.get(r.offer_id), `CG19-AC-2 tin ${r.offer_id}: khoá kỳ vọng ${ky.get(r.offer_id)}, nhận ${r.can_key}`);
-    // Cây vị trí: tập khoá căn bằng tập khoá kỳ vọng của các tin trong tập.
-    const { rows: cay } = await c.query(m.deals.dealsCaySql({ cloud: !ds.includes("UNION ALL"), suyRa: ds.includes("UNION ALL") }), [kind, 5, null]);
-    assert.deepEqual([...new Set(cay.map((r) => r.can_key))].sort(), [...new Set(thuong.map((r) => ky.get(r.offer_id)))].sort(), `CG19-AC-2 cây vị trí ${kind}: tập căn lệch`);
-  }
+  await kiemKhoa(m.deals, ky);
+});
+
+test("CG19-AC-2 nhóm tin cùng căn (GT19): hai tin chung mã nhóm chung một khoá, tin suy ra vẫn là chính nó; ba chiều phá đỏ", CO_DB, async () => {
+  await c.query("BEGIN");
+  try {
+    // s-2, s-3 có nhãn (ca crumb dưới cũng đòi), gỡ s-2 khỏi căn rồi cấy chung mã nhóm; sr-1 gỡ khỏi căn để thành tin suy ra đứng một mình.
+    const [a, b] = ["s-2", "s-3"];
+    await c.query(`DELETE FROM property_offers WHERE offer_id = ANY($1)`, [[a, "sr-1"]]);
+    const { rowCount } = await c.query(`UPDATE offer_price_rank SET same_home_group = $1 WHERE offer_id = ANY($2) AND nhan IS NOT NULL`, [a, [a, b]]);
+    assert.equal(rowCount, 2, "đối chứng: hai tin có nhãn và nhận mã nhóm");
+    const ky = await khoaKyVong();
+    assert.deepEqual([ky.get(a), ky.get(b), ky.get("sr-1")], [a, a, "sr-1"], "đối chứng: kỳ vọng viết trước của ba tin");
+    await kiemKhoa(m.deals, ky);
+    const { rows: ds } = await c.query(m.deals.dealsNheSql({ cloud: true }), ["sale", 5, null, null, null]);
+    assert.deepEqual(ds.filter((r) => r.can_key === a).map((r) => Number(r.so_tin)), [2], "CG19-AC-2 nhóm hai tin: phải đúng một dòng, so_tin = 2");
+    for (const id of [a, b]) assert.equal((await c.query(m.deals.khoaCanTinSql(), [id])).rows[0]?.can_key, a, `CG19-AC-2 crumb tin ${id}: khoá kỳ vọng ${a}`);
+    // Phá 1: kỳ vọng hai nấc như trước GT19 → chính thước cũ phải lệch ở tin b, kể cả khi DB chỉ có fixture.
+    await assert.rejects(kiemKhoa(m.deals, new Map(ky).set(b, b)), new RegExp(`CG19-AC-2 tin ${b}: khoá kỳ vọng ${b}, nhận ${a}`));
+    // Phá 2: sản phẩm bỏ mã nhóm khỏi khoá. Phá 3: sản phẩm gán nhóm cho tin suy ra.
+    for (const [tu, thanh, mong] of [
+      ["coalesce(pk.pid, t0.nhom, t0.offer_id) AS can_key", "coalesce(pk.pid, t0.offer_id) AS can_key", "tin ([^ ]+): khoá kỳ vọng (?!\\1,)[^ ]+, nhận \\1"],
+      ["NULL::text AS nhom", `'${a}'::text AS nhom`, `tin [^ ]+: khoá kỳ vọng [^ ]+, nhận ${a}`],
+    ] as const) {
+      const { mod, don } = await banChep(tu, thanh);
+      try { await assert.rejects(kiemKhoa(mod, ky), new RegExp(`CG19-AC-2 ${mong}`)); } finally { don(); }
+    }
+  } finally { await c.query("ROLLBACK"); }
 });
 
 // Hai ca dưới giả định DB của lượt CHỈ có fixture (cụm dùng một lần, executor cg19_ac2). Bộ chung `npm test` chạy trên bản chép
@@ -276,7 +313,7 @@ test("CG19-AC-2 tin gắn hai căn (lược đồ giống cloud, không ràng bu
 });
 
 test("CG19-AC-2 phá thử: bỏ nhánh «tin chưa gắn căn» thì ca đỏ, nêu mã tin và khoá nhận", RIENG, async () => {
-  const { mod, don } = await banChep("coalesce(pk.pid, t0.offer_id) AS can_key", "pk.pid AS can_key");
+  const { mod, don } = await banChep("coalesce(pk.pid, t0.nhom, t0.offer_id) AS can_key", "pk.pid AS can_key");
   try {
     const ky = await khoaKyVong();
     const { rows } = await c.query(tinCua(mod.dealsNheSql({ cloud: true })), ["sale", 5, null]);

@@ -27,6 +27,7 @@ import type {
 import { fmtInt, vnDayKey } from "@/lib/format"
 import { sloSummaryKey, sloSummaryText } from "@/lib/freshness"
 import { LOCKDOWN_LAYERS, type getLockdownStatus, type SourceFeedHealth } from "@/lib/ops-queries"
+import { isCalibrationOnly } from "@/lib/source-rights"
 import type { Vai } from "@/lib/auth"
 import type { CloudOpsView } from "@/lib/ops-cloud"
 import type { NguonKhoKetQua } from "@/lib/nguon-kho"
@@ -61,10 +62,10 @@ export type CollectionsData = {
   luotChay?: ReactNode
 }
 
-/** ON6 (luật 5): số bản ghi S02 không rời server — hàng S02 truyền xuống component client (FeedsGrid, CollectionsTiles,
+/** ON6 (luật 5): số bản ghi của nguồn chỉ hiệu chuẩn (sổ quyền, BT11) không rời server — hàng của nó truyền xuống component client (FeedsGrid, CollectionsTiles,
  * tuần tự hoá vào luồng RSC của HTML) đã bỏ số; trạng thái và độ tươi giữ. Ô của hàng hiện «Xem Chất lượng». */
-function anSoS02(feeds: SourceFeedHealth[]): SourceFeedHealth[] {
-  return feeds.map((f) => (f.code === "S02" ? { ...f, items24h: 0, stgRows: 0, offers: null } : f))
+function hideCalibrationCounts(feeds: SourceFeedHealth[]): SourceFeedHealth[] {
+  return feeds.map((f) => (isCalibrationOnly(f.code) ? { ...f, items24h: 0, stgRows: 0, offers: null } : f))
 }
 
 /**
@@ -90,13 +91,13 @@ export function CollectionsView(props: CollectionsData) {
         stats={[sloSummaryText(slo), `Hôm nay ${days[0]?.day ?? "—"}`, ...(factsAgeMin !== null ? [`Máy thu ${fmtInt(factsAgeMin)}′ trước`] : [])]}
         description={DESCRIPTION}
       />
-      <CollectionsTiles feeds={anSoS02(feedHealth)} funnel={funnel} layers={lockdown.layers} agentTurnsToday={lockdown.agentTurnsToday} roles={roles} />
+      <CollectionsTiles feeds={hideCalibrationCounts(feedHealth)} funnel={funnel} layers={lockdown.layers} agentTurnsToday={lockdown.agentTurnsToday} roles={roles} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <SyncActivity days={days} roles={roles} className="min-w-0 lg:col-span-2" />
         <AttentionList issues={issues} roles={roles} className="min-w-0" />
       </div>
       {/* Máy thu: lưới đọc source_registry trực tiếp — lệnh áp trước lúc render đã có trong số, mốc là lúc render. */}
-      <NguonVaLenh feeds={anSoS02(feedHealth)} vai={vai} actor={actor} factsPushedAt={new Date(nowMs).toISOString()} />
+      <NguonVaLenh feeds={hideCalibrationCounts(feedHealth)} vai={vai} actor={actor} factsPushedAt={new Date(nowMs).toISOString()} />
       {luotChay}
       {nguonKho ? <NguonKho ketQua={nguonKho} /> : null}
       <LockdownGrid layers={lockdown.layers} lastWatchdogAt={lockdown.lastWatchdogAt} />
@@ -147,15 +148,15 @@ function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles =
         </LocalOnlyAlert>
       ) : null}
       <CollectionsTiles
-        feeds={anSoS02(feedHealth)}
+        feeds={hideCalibrationCounts(feedHealth)}
         funnel={funnel}
         layers={lockdown?.layers ?? []}
         agentTurnsToday={lockdown?.agentTurnsToday ?? null}
         roles={roles}
         cloud={{
           feedsMeasured: cloud.feeds !== null,
-          // ON6 (luật 5): «Bản ghi 24h» không tính S02.
-          records24h: cloud.records24h ? cloud.records24h.filter((r) => r.code !== "S02").reduce((a, r) => a + r.n, 0) : null,
+          // ON6 (luật 5): «Bản ghi 24h» không tính nguồn chỉ hiệu chuẩn.
+          records24h: cloud.records24h ? cloud.records24h.filter((r) => !isCalibrationOnly(r.code)).reduce((a, r) => a + r.n, 0) : null,
           stale,
           funnelMeasured: cloud.state !== "none",
           lockdown: lockdown ? { stale: lockdown.stale } : null,
@@ -168,7 +169,7 @@ function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles =
           <AttentionList issues={viec.issues} chuaDo={viec.chuaDo} roles={roles} />
         </div>
       )}
-      <NguonVaLenh feeds={anSoS02(feedHealth)} stale={stale} vai={vai} actor={actor} factsPushedAt={cloud.measuredAt ?? factsPushedAt} />
+      <NguonVaLenh feeds={hideCalibrationCounts(feedHealth)} stale={stale} vai={vai} actor={actor} factsPushedAt={cloud.measuredAt ?? factsPushedAt} />
       {nguonKho ? <NguonKho ketQua={nguonKho} cloud stale={cloud.state !== "fresh"} /> : null}
       {cloud.state === "none" ? null : (
         <div id="luong" className="scroll-mt-4">

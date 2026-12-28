@@ -7,7 +7,7 @@
 --   $2  date    từ ngày đăng (VN), $3 date tới ngày đăng (VN), lấy cả hai đầu
 --   $4  text    KIND.sale            $5  text    KIND.rent_lt         $6  text    PROPERTY_TYPE.unknown
 --   $7  numeric OFFER_SALE_MIN_VND   $8  numeric OFFER_RENT_MIN_VND   $9  numeric OFFER_RENT_MAX_VND
---   $10 int     OFFER_RECENT_DAYS    $11 text[]  OFFER_HIDDEN_SOURCES
+--   $10 int     OFFER_RECENT_DAYS    $11 text[]  OFFER_PORTAL_SOURCES (nguồn có quyền tin rao ở cổng, sổ quyền BT11)
 --
 -- Ba mốc của một tin:
 --   dang      S06: stg_chotot_ads.list_time; S03: bài sớm nhất trong post_ids (tin gộp từ nhiều bài lấy bài sớm nhất)
@@ -36,7 +36,7 @@ ung_vien AS (
       AND o.area_id IS NOT NULL
       AND (o.kind <> $4 OR o.price_vnd >= $7)
       AND (o.kind <> $5 OR (o.price_vnd >= $8 AND o.price_vnd < $9))
-      AND o.source <> ALL($11::text[])
+      AND o.source = ANY($11::text[])
       AND o.last_seen >= now() - make_interval(days => $10),
       false) AS hien_duoc
   FROM sale_offers o

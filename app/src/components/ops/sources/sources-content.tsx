@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { LocalOnlyAlert } from "@/components/ops/local-only-alert";
 import { RegistryTable, type RegistryRow } from "@/components/ops/sources/registry-table";
+import { RightsTable } from "@/components/ops/sources/rights-table";
 import { SoDonVi } from "@/components/ops/sources/so-don-vi";
 import { SourceGroups, type GroupRow } from "@/components/ops/sources/source-groups";
 import { ZaloAccounts } from "@/components/ops/sources/zalo-accounts";
@@ -10,9 +11,26 @@ import { docNhomThu } from "@/lib/che-do-thu";
 import { homNayVN } from "@/lib/che-do-thu-luat";
 import { pool } from "@/lib/db";
 import { localOnlyTable } from "@/lib/ops-queries";
+import { rightsRows } from "@/lib/source-rights";
 import { docDanhMuc, docSoDonVi, type DanhMuc, type DonViRow } from "@/lib/so-don-vi";
 
 const crumbs = [{ label: "Vận hành", href: "/ops" }, { label: "Nguồn dữ liệu" }];
+
+/**
+ * Máy chủ không có danh mục: vai trò lấy từ bản tin máy thu, đọc thẳng ở đây. Không đi qua `getSourceRoles`: đường ấy kéo theo hàm nạp
+ * bảng tên nguồn, trong khi bảng quyền chỉ cần mã và vai trò. Chưa có bản tin hay đọc lỗi thì cột Vai trò là «—».
+ */
+async function rolesFromHeartbeat(): Promise<Record<string, string>> {
+  try {
+    const { rows } = await pool.query<{ runs: { code: string; label_vi: string | null }[] | null }>(
+      "SELECT payload->'sourceRuns' AS runs FROM ops_heartbeat WHERE id = 'primary'",
+    );
+    return Object.fromEntries((rows[0]?.runs ?? []).flatMap((r) => (r.label_vi ? [[r.code, r.label_vi]] : [])));
+  } catch (e) {
+    console.error("[ops/sources] không đọc được vai trò nguồn từ bản tin:", e);
+    return {};
+  }
+}
 
 /**
  * Nội dung /ops/sources sau bước kiểm admin (page.tsx). Bảng giải mã mã↔tên thật (source_registry) là tầng A, chỉ có
@@ -20,9 +38,11 @@ const crumbs = [{ label: "Vận hành", href: "/ops" }, { label: "Nguồn dữ l
  */
 export async function SourcesContent() {
   if (await localOnlyTable("source_registry")) {
+    const roles = await rolesFromHeartbeat();
     return (
       <div className="flex flex-col gap-6">
         <PageHeader crumbs={crumbs} title="Nguồn dữ liệu" stats={["Chỉ quản trị ở máy thu"]} description="Quản trị nguồn: tài khoản Zalo, nhóm thu — chỉ quyền quản trị, không đồng bộ lên máy chủ." />
+        <RightsTable rows={rightsRows(Object.keys(roles), roles)} />
         <LocalOnlyAlert title="Nguồn dữ liệu chỉ quản trị ở máy thu">
           Bảng giải mã mã nguồn và nhóm thu là tầng A nên không lên máy chủ. Quản trị ở cổng Ops trên máy thu.
         </LocalOnlyAlert>
@@ -45,17 +65,24 @@ export async function SourcesContent() {
   } catch {
     soLoi = true;
   }
-  const { rows } = await pool.query<RegistryRow>(
-    `SELECT code, real_name, label_vi, status, since::text, retired_at::text
-     FROM source_registry ORDER BY code`,
-  );
+  // Đọc danh mục lỗi: bảng quyền vẫn dựng từ sổ (cột Vai trò «—»), chỗ danh mục hiện lỗi có Thử lại.
+  let rows: RegistryRow[] | null = null;
+  try {
+    ({ rows } = await pool.query<RegistryRow>(
+      `SELECT code, real_name, label_vi, status, since::text, retired_at::text
+       FROM source_registry ORDER BY code`,
+    ));
+  } catch (e) {
+    console.error("[ops/sources] không đọc được source_registry:", e); // màn hiện lỗi có Thử lại (rows null)
+  }
+  const roles = Object.fromEntries((rows ?? []).map((r) => [r.code, r.label_vi]));
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         crumbs={crumbs}
         title="Nguồn dữ liệu"
-        stats={[`${rows.length} mã nguồn`, `${groupRows.length} nhóm thu`]}
+        stats={[...(rows ? [`${rows.length} mã nguồn`] : []), `${groupRows.length} nhóm thu`]}
         description="Quản trị nguồn: tài khoản Zalo, nhóm thu — chỉ quyền quản trị, không đồng bộ lên máy chủ."
         actions={
           <Link prefetch={false} href="/ops/collections" className="text-muted-foreground hover:text-foreground text-sm underline transition-colors">
@@ -63,6 +90,7 @@ export async function SourcesContent() {
           </Link>
         }
       />
+      <RightsTable rows={rightsRows(Object.keys(roles), roles)} />
       <RegistryTable rows={rows} />
       <ZaloAccounts isCloud={process.env.VERCEL === "1"} />
       <SourceGroups initial={groupRows} homNay={homNayVN(new Date())} />

@@ -222,3 +222,17 @@ test("ACT-AC-4 lệnh dựng từ chối model ngoài ba model trước khi ch�
   await assert.rejects(dungAnhCongKhai(client, { model: "gpt-5", goiModel: async () => ({}), dich: {} }),
     (e) => { assert.match(e.message, /ngoài ba model/, `ACT-AC-4: lệnh dựng nhận model ngoài trước khi chạm DB — ${e.message}`); return true; });
 });
+
+test("BT11 lượt dựng: gọi tên nguồn không có quyền ảnh thì dừng trước mọi câu DB; không gọi tên thì đi tiếp", async () => {
+  const { dungAnhCongKhai } = await import("../anh-cong-khai.mjs");
+  const cau = [];
+  const client = { query: async (t, v) => { cau.push([String(t), v]); throw new Error("chạm DB"); } };
+  const o = { model: "haiku", goiModel: async () => ({}), dich: {} };
+  for (const nguon of [["S05"], ["S03", "S02"], ["S99"], [""]]) {
+    const la = nguon.filter((x) => x !== "S03").join(", ");
+    await assert.rejects(dungAnhCongKhai(client, { ...o, nguon }), { message: `nguồn ${la} không có quyền ảnh` });
+  }
+  assert.deepEqual(cau, []);
+  await assert.rejects(dungAnhCongKhai(client, { ...o, nguon: ["S03", "S06"] }), /chạm DB/); // đối chứng: nguồn có quyền đi tiếp
+  await assert.rejects(dungAnhCongKhai(client, o), /chạm DB/);
+});

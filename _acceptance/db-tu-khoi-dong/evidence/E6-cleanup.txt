@@ -1,0 +1,11 @@
+Lượt chấm 3, commit e20df787d7993c8d55a96c64710350da755c6531; các dòng kết quả của lệnh, bỏ dòng dựng cây.
+PASS vai máy: M5 (may-phat-trien); one-invest-db dưới đây là container DB của M5, không phải DB máy thu
+PASS one-invest-db StartedAt đọc được trước lượt: 2026-12-14T07:51:05.681886253Z
+PASS lượt ép thoát lỗi (rc=3) — không còn container au7-dind-*
+PASS lượt lỗi thoát bằng return (rc=1) — không còn container au7-dind-*
+PASS đối chứng dương: thấy 1 container au7-dind-* khi lượt đang chạy
+PASS lượt bị SIGTERM (rc=143) — không còn container au7-dind-*
+PASS one-invest-db StartedAt không đổi qua ba lượt (2026-12-14T07:51:05.681886253Z)
+check-db-autostart cleanup: ĐẠT
+may-phu-xuat-xu: M5-2 phu-2
+__EXIT=0

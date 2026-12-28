@@ -1,0 +1,135 @@
+schema_version: 1
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+feature_slug: quyen-dung-cua-nguon-mot-cho
+# E2–E6 cần Postgres nên chạy trên M5: E2–E5 trên cụm dùng một lần có dữ liệu cấy, E6 trên bản chép DB máy thu. «Mã trước vòng» là cây ở
+# commit ghi ở rang/goc.txt (073e49710, nhánh chính ngay sau DA83; sổ quyết định dòng S2). Cấy quyền luôn làm trên bản sao của kho: sửa đúng tệp sổ, chạy bộ sinh, rồi so
+# `git diff --name-only` của bản sao chỉ gồm sổ và tệp máy sinh. Mọi lệnh in mã S0x, cờ, số đếm; không in tên thật, SĐT hay chữ bài.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh so
+    paths: [pipeline/mappings.yaml, pipeline/lib/quyen-nguon.mjs, pipeline/lib/vocab-error.mjs, pipeline/scripts/quyen-nguon.test.mjs, pipeline/scripts/fixtures/quyen-nguon-bang.json, pipeline/lib/vocab-core.mjs, pipeline/vocab.mjs, pipeline/scripts/vocab.test.mjs, app/src/lib/vocab.generated.ts, data-api/src/contract/vocab.generated.ts, pipeline/lib/vocab.generated.mjs, agent/src/vocab.generated.ts, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Ca «BT11-AC-1»: sổ thật có 17 mã S01–S17, 85 ô (17 nguồn × 5 loại) bằng bảng kỳ vọng chép tay từ thiết kế §2 trong tệp test, số assert bằng 85; mỗi ô công khai có căn cứ, và căn cứ trỏ tới mục luật, mục ROADMAP hay hồ sơ có thật trong kho (hồ sơ phải có approved_by). Bộ sinh --check sạch ở bốn đích. Chiều đỏ, mỗi kiểu một ca và ghim thông điệp nêu mã nguồn: thiếu căn cứ ở một ô công khai, căn cứ trỏ hồ sơ không có, mã thường, mã trùng, loại dữ liệu lạ, giá trị lạ, internal đứng cùng api, calibration đứng cùng portal, thiếu hẳn một nguồn trong S01–S17. Ở mọi ca đỏ này bộ sinh --write cũng thoát khác 0 và không ghi tệp nào. Sửa tay một đích → --check đỏ nêu đúng tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh cong
+    chay_rieng: true
+    long_running: 20
+    paths: [pipeline/mappings.yaml, pipeline/lib/vocab-core.mjs, app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, app/src/lib/projects-public.ts, app/src/lib/vocab.generated.ts, app/src/app/api/v1/listings/**, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Dữ liệu cấy: S03, S05, S06 mỗi nguồn ít nhất 3 tin đủ điều kiện hiện, có tin gắn một dự án, có SĐT. Ma trận 3 nguồn × 5 mặt (Bán, Cho thuê, chi tiết, Xem số, trang dự án) = 15 ô. Trước khi cấy quyền: mỗi ô > 0. Lần lượt đổi listings của từng nguồn thành calibration và sinh lại: nguồn ấy = 0 ở cả năm mặt, chi tiết và Xem số trả không tìm thấy; hai nguồn kia đúng số cũ, cùng tập id. Tệp đổi trong bản sao chỉ gồm sổ và tệp máy sinh. In đủ 15 dòng; thiếu một dòng → exit 3."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh api
+    chay_rieng: true
+    long_running: 20
+    paths: [pipeline/mappings.yaml, pipeline/lib/vocab-core.mjs, data-api/src/app.ts, data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/src/contract/vocab.generated.ts, data-api/test/**, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Ma trận viết trước: 4 nguồn cấy (S01, S03, S05, S06) × 4 mặt (danh sách, giá tốt, thuê ngắn hạn, một tin) = 16 ô; ô nguồn không có ở mặt ấy khai «không áp dụng» kèm lý do, không quá 5 ô. Cấy S03, S05, S06: listings thành calibration. Cấy S01: listings chỉ còn portal, để ô cổng chưa lọc không bị tắt; cả bốn ca bộ sinh thoát 0. Mỗi ô còn lại: trước cấy > 0, sau cấy = 0, nguồn khác cùng tập khoá. Sổ rỗng, thiếu, sai khuôn, trùng mã → 503 HIDDEN_SOURCES_NOT_CONFIGURED trước khi chạm DB, bốn ca; sổ lành → 200."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh chua-khai
+    chay_rieng: true
+    long_running: 20
+    paths: [app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Cấy tin nguồn S99 đủ mọi điều kiện hiện khác. Mã trước vòng: cổng và API đều trả tin S99 (chiều đỏ, cùng dữ liệu). Mã sau vòng: 0 ở cả hai, tin S03 cùng lượt vẫn ra. Mã trước vòng không trả S99 → exit 3, phép đo rỗng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh anh
+    chay_rieng: true
+    long_running: 20
+    paths: [pipeline/anh-cong-khai.mjs, pipeline/lib/anh-cong-khai*.mjs, data-api/src/lib/anh-kho-rieng.ts, data-api/src/routes/listings.ts, pipeline/mappings.yaml, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. S03 và S06 mỗi nguồn có ảnh đủ điều kiện và một dòng ảnh công khai. Sổ thật: lượt dựng nhận cả hai, API trả ảnh cả hai. Đổi S06.media thành internal: lượt dựng nhận 0 tin S06, API trả tin S06 với media null; S03 vẫn có ảnh ở cả hai chỗ. Làm lại với S03, đối xứng. Model giả, thùng ảnh giả, không gọi ra ngoài."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh that
+    chay_rieng: true
+    long_running: 40
+    paths: [pipeline/mappings.yaml, app/src/lib/offers-filters.ts, app/src/lib/offers-public.ts, data-api/src/routes/listings.ts, data-api/src/lib/anh-kho-rieng.ts, pipeline/anh-cong-khai.mjs, pipeline/lib/dien-tich-suy-ra.mjs, db/migrations/**, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Trên bản chép DB máy thu, chỉ đọc, một ảnh chụp giao dịch cho cả hai mã: tập khoá tin cổng, tập khoá tin API (bán, thuê dài hạn, thuê ngắn hạn), tập tin có ảnh ở API, tập nguồn của lượt dựng ảnh, hai số của lệnh đếm dải diện tích — lệch 0 giữa mã trước và sau vòng, mỗi số > 0. In số dòng theo nguồn của từng tập; nguồn được phép mà 0 dòng → exit 3, trừ khi bảng gốc đếm bằng câu riêng, không qua sổ, cũng 0 (tin trong hạn hiện 30 ngày với cổng, ảnh công khai với ảnh ở API) — khi ấy in rõ ô và lý do. Tập ảnh so tới từng ảnh, kèm số đếm của lượt dựng. In thêm danh sách mã nguồn khác nhau trong bảng tin; mã không có trong sổ → exit 1 nêu mã. AC-9 vế hai, đếm nguồn thật góp vào phần danh bạ ra ngoài: tên toà chính, mọi tên toà, căn và thuộc tính căn, mã băm, tin làm dự án có trang; mỗi nhóm in số dòng theo nguồn, > 0; nguồn không có quyền tương ứng (thông tin dự án, hay tin rao với nhóm cuối) → exit 1 nêu nhóm và mã; cấy một tên toà nguồn S10 vào bản chép trong giao dịch rồi hoàn lại → phải đỏ. Chiều đỏ trong cùng lệnh: rút quyền tin S06 và quyền ảnh S03, S06 ở bản sao → mỗi tập phải báo lệch đúng các nguồn bị rút."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh trang
+    chay_rieng: true
+    paths: [app/src/components/ops/sources/**, app/src/app/ops/sources/**, app/src/lib/source-rights.ts, pipeline/mappings.yaml, pipeline/scripts/fixtures/quyen-nguon-bang.json, app/src/lib/source-roles.ts, app/src/lib/vocab.generated.ts, app/tests/quyen-nguon.test.tsx, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Dựng nội dung trang ở hai cảnh, máy thu và máy chủ (không có danh mục nguồn): bảng có 17 hàng, chữ của 85 ô bằng nhãn suy từ bảng kỳ vọng của E1. Danh mục có thêm S99 → hàng S99 ghi «Chưa khai» đủ năm ô. Tên thật giả cấy vào danh mục có trong bảng danh mục cũ (đối chứng dương) và không có trong khung bảng quyền. Người không phải quản trị viên → không tìm thấy trang."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    steps:
+      - "Bản chạy: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/man.sh dung — cụm dùng một lần, danh mục 17 nguồn với tên giả, bản sản xuất của worktree (next build rồi next start trên 127.0.0.1), tài khoản quản trị thử. Không chạm DB máy thu, không in mật khẩu."
+      - "1280 px sáng, /ops/sources → evidence/E8-step1.png: bảng «Quyền dùng của nguồn» ngay dưới tiêu đề."
+      - "375 px tối → evidence/E8-step2.png; ghi scrollWidth và clientWidth của documentElement; cuộn ngang trong bảng → evidence/E8-step3.png."
+      - "man.sh chua-khai (thêm S99 vào danh mục), tải lại → evidence/E8-step4.png. man.sh may-chu (bỏ danh mục), tải lại → evidence/E8-step5.png."
+      - "man.sh may-thu (trả danh mục, bỏ S99). 1280 px, /ops/collections của cùng bản chạy, dữ liệu cấy S02 có 777 bản ghi và S06 có 555 → evidence/E8-step6.png."
+      - "Dọn: man.sh xoa."
+    paths: [app/src/components/ops/sources/**, app/src/app/ops/sources/**, app/src/components/insight/insight-grid.tsx, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/man.sh]
+    expected: "Bảng có 17 hàng; hàng S02 đọc được «Chỉ hiệu chuẩn», hàng S16 đọc được «Cổng và API» ở thông tin dự án và «Chỉ nội bộ» ở giá; S99 đọc được «Chưa khai»; cảnh máy chủ có cả bảng quyền lẫn thông báo quản trị ở máy thu. Ở 375 px trang không tràn ngang (scrollWidth bằng clientWidth), cột Mã đứng yên khi cuộn; chữ đọc được ở nền tối. Trang Thu thập: không chỗ nào có 777, hàng S02 trỏ sang trang Chất lượng, hàng S06 có 555."
+    evidence_required: [run_id, screenshot, observed, verifier, verified_at]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh quet
+    paths: [scripts/quet-quyen-nguon.mjs, scripts/quet-quyen-nguon.test.mjs, pipeline/scripts/quyen-nguon.test.mjs, pipeline/scripts/do-s03-len-cong.mjs, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh, app/src/**, data-api/src/**, pipeline/*.mjs, pipeline/lib/**, pipeline/sql/**, db/migrations/**, agent/src/**, .github/workflows/ci-test.yml]
+    expected: "exit 0. In ba số: chỗ khai quyền ngoài sổ = 0; chỗ của BT11b = đúng danh sách ghim (view 164, 173, 181; sync-cloud; s16-soat); chỗ có mã nguồn vì lý do khác, mỗi chỗ có lý do. Đối chứng dương: chạy bộ quét trên mã trước vòng phải nêu đủ các chỗ Q1–Q8 của thiết kế §4. Chiều đỏ: cấy lần lượt bốn dạng ghi cứng (so khác một mã, ALL với danh sách, danh sách JS hai mã, IN trong SQL) vào bản sao → đỏ, nêu tệp:dòng. Miễn không lý do hoặc miễn không còn khớp → đỏ. Viết tay lại danh sách vào chính tệp lối ra của cổng và của API → đỏ đúng tệp. Lệnh đo tin S03 lấy nguồn từ sổ: tắt S06 thì lệnh bỏ S06, ghi cứng danh sách thì ca đỏ, danh sách rỗng thì dừng có tên. Test có trong CI."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh chua-loc
+    paths: [pipeline/mappings.yaml, pipeline/lib/quyen-nguon.mjs, pipeline/lib/vocab-error.mjs, pipeline/scripts/quyen-nguon.test.mjs, pipeline/scripts/fixtures/quyen-nguon-bang.json, pipeline/lib/vocab-core.mjs, pipeline/vocab.mjs, pipeline/scripts/vocab.test.mjs, db/migrations/**, data-api/src/lib/**, data-api/src/routes/**, app/src/lib/offers-public.ts, app/src/lib/projects-public.ts, app/src/lib/queries.ts, pipeline/sql/500_asset_stats.sql, pipeline/xep-hang-gia.mjs, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Danh sách cặp suy từ sổ, không chép tay: 33 cặp ô × mặt công khai = 9 lọc theo sổ + 20 chưa lọc + 4 chưa có đường đọc, mỗi cặp đúng một nhóm; in ba số. Tắt lần lượt cả 33 cặp trong bản sao: nhóm chưa lọc → --write thoát 0, --check thoát khác 0, thông điệp có mã nguồn, loại dữ liệu, mặt và tên đường; bảy cặp tin rao lọc theo sổ mà số tổng hợp chưa hỏi sổ → --check cũng đỏ và nêu tệp phải sửa; các cặp còn lại → --check thoát 0; số assert bằng 33. Tệp đọc tin mà không hỏi sổ (route của data-api, câu dựng giá theo phường, hạng giá) phải trùng danh sách khai; bỏ một khai → đỏ. View có GROUP BY tính từ tin rao mà mã công khai đọc (bốn cặp view × mặt, tìm từ migration) cũng phải trùng danh sách khai, đúng nguồn từng view; bỏ một view → đỏ. Mỗi cặp nhóm lọc theo sổ phải nằm trong ma trận của E2, E3 hoặc E5 (đối chiếu tên ca), thiếu → đỏ. Chiều đỏ của chính bảng: bỏ một dòng khỏi bảng đường đọc → --check đỏ nêu cặp thiếu; thêm một ô công khai mới mà không khai đường đọc → đỏ. Bốn mã rút từ chữ của view tên toà chính và thứ tự tên toà của API đều có quyền thông tin dự án ở mặt đọc nó; số mã rút được bằng 4, ít hơn → exit 3; thêm S10 vào bản sao của view → đỏ nêu S10."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh soat-ten
+    chay_rieng: true
+    paths: [AGENTS.md, docs/ROADMAP.md, CONTEXT.md, data-api/**, app/src/**, scripts/check-*-tier-a.mjs, scripts/data-api-*ten-nguon*, pipeline/mappings.yaml, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Chạy năm bộ soát có sẵn (Invest, Ops, mã data-api, tài liệu data-api, bề mặt API) và in mã thoát từng bộ, cả năm bằng 0. Kiểm chữ: luật 5 có đường dẫn tới source_rights; ROADMAP có mục BT11 với lời Mạnh; các dòng ROADMAP và ghi chú policy nói về S08, S10, S16 mang con trỏ tới mục ấy. Chiều đỏ: bỏ con trỏ ở một bản sao → đỏ nêu dòng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-7
+    executor: script
+    cmd: config:executors.design.floor
+    paths: [app/src/components/ops/**, app/src/app/ops/sources/**]
+    expected: "exit 0; 0 hex thô trên tệp giao diện vòng này chạm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh thu-thap
+    chay_rieng: true
+    paths: [app/src/components/ops/collections/**, app/src/lib/source-rights.ts, app/src/lib/vocab.generated.ts, app/tests/collections-khong-so-s02.test.tsx, app/tests/quyen-nguon.test.tsx, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0. Dựng trang Thu thập trên cùng dữ liệu cấy ở mã trước và sau vòng, hai cảnh máy thu và máy chủ: chữ hiện giống hệt nhau; số S02 cấy (777) vắng ở cả bốn chỗ Q7 và ở dữ liệu gửi xuống trình duyệt, số S06 cấy (555) có mặt. Bản sao đổi S06.listings thành calibration: 555 biến mất ở đúng các chỗ ấy. Test sẵn có collections-khong-so-s02 vẫn xanh, số ca > 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+
+  - id: E14
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/quyen-dung-cua-nguon-mot-cho/rang/chay.sh pha-api
+    chay_rieng: true
+    long_running: 20
+    paths: [data-api/src/routes/listings.ts, data-api/src/lib/nguon-an.ts, data-api/src/contract/vocab.generated.ts, data-api/test/nguon-an-dong.test.ts, _acceptance/quyen-dung-cua-nguon-mot-cho/rang/**]
+    expected: "exit 0; «E14 đủ 4 ô». Mã gốc xanh. Bỏ chốt đóng của route → ca PB10-AC-2 đỏ ở đủ mười hai kiểu sổ hỏng. Bộ kiểm nhận sổ hỏng → ca PB10-AC-1 đỏ ở đủ mười hai kiểu. Bỏ điều kiện nguồn → ca PB10-AC-4 đỏ đúng bốn chỗ: S02 và S08 ở đường không lọc loại, S02 ở bán, S08 ở thuê dài hạn. Phá trên bản sao, không đụng cây làm việc."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
