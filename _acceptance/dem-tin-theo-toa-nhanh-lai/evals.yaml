@@ -8,14 +8,14 @@ evals:
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh khop
     chay_rieng: true
     long_running: 40
-    paths: [db/migrations/190_*, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
     expected: "exit 0. Trên bản chép DB máy thu, thân cũ là pg_get_viewdef của chính bản chép khi nó chưa có 190, không thì tệp lùi (E7 đã so tệp lùi với bản thật); thân mới từ migration 190: hiệu hai chiều (EXCEPT ALL) 0 và 0, số toà lớn hơn 0, in cả hai số dòng. Câu cũ quá trần → thoát 2, không coi là khớp. Chiều đỏ: bản thử đếm cả tin đã nghỉ → lệch lớn hơn 0; dữ liệu thật không có tin nghỉ gắn toà thì cấy một tin vào DB của lượt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: test
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh ca
-    paths: [db/migrations/190_*, pipeline/tests/dem-tin-theo-toa.itest.mjs]
+    paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, pipeline/tests/dem-tin-theo-toa.itest.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
     expected: "exit 0 trên cụm dùng một lần. Lược đồ giả đứng trước public trong search_path, có ba bảng offer_building, sale_offers, registry_buildings; câu lệnh tạo view lấy nguyên văn từ migration 190. Mỗi điều kiện có một dòng chỉ vi phạm đúng điều kiện ấy (tin nghỉ; mức vùng mà có khoá toà; trạng thái xung đột mà có khoá toà; hai dòng cùng tin cùng toà; toà ngoài bản chiếu), kèm toà không tin. Tám ca viết trước, số ca đã kiểm bằng 8; thân cũ trên cùng dữ liệu cho cùng kết quả. Chiều đỏ: lần lượt bỏ năm điều kiện (tin đang rao, mức toà, trạng thái gắn, mỗi tin một lần, toà trong bản chiếu) → năm lượt đỏ, đúng ca của điều kiện; mẫu cắt không khớp đúng một chỗ → thoát 2. Chuỗi gắn tin thật do ca DN4-AC-9 trong E5 canh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -24,7 +24,7 @@ evals:
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh nhanh
     chay_rieng: true
     long_running: 20
-    paths: [db/migrations/190_*, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
     expected: "exit 0. Ba lần đọc trọn câu mới và một lần đọc lọc theo ba toà, lần chậm nhất không quá 10 giây (đo 27/12 trên M5: 1,5 giây, tải máy 4,4). In từng lần và tải máy. Chiều đỏ cùng lượt: câu cũ đọc trọn bị cắt ở 10 giây; câu cũ xong trong 10 giây → thoát 1 «thước không phân biệt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -33,7 +33,7 @@ evals:
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh lam-tuoi
     chay_rieng: true
     long_running: 60
-    paths: [db/migrations/190_*, db/migrations/175_*, pipeline/tests/ban-chieu-tinh-san.itest.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
+    paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, db/migrations/175_*, pipeline/lib/ap-danh-ba-cloud.mjs, pipeline/tests/ban-chieu-tinh-san.itest.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
     expected: "exit 0. Trên cùng bản chép: một lượt làm tươi trước 190, áp 190, một lượt sau; số giây sau thấp hơn trước ít nhất 80% (đo 27/12: câu này 822 giây, câu mới 1,5 giây). Rồi chạy pipeline/tests/ban-chieu-tinh-san.itest.mjs: mọi ca đạt, 0 bỏ qua, bảng nào cũng bằng câu tính của nó. Khoá băm là khoá thử sinh mỗi lượt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -42,7 +42,7 @@ evals:
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh data-api
     chay_rieng: true
     long_running: 90
-    paths: [db/migrations/190_*, data-api/test/**, data-api/src/**, data-api/db/schema.sql]
+    paths: [db/migrations/190_*, data-api/test/**, data-api/src/**, data-api/db/schema.sql, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**]
     expected: "exit 0. Áp 190 lên bản chép rồi chạy test/*.test.ts của data-api tuần tự: «ℹ fail 0», số tệp chạy bằng số tệp trong thư mục, in tổng số phút. Lệnh chép đúng lệnh trọn bộ của data-api-nguon-an-dong-khi-so-rong. Ca DN4-AC-9 phải có tên trong đầu ra và đạt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6

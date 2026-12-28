@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # chay.sh <khop|ca|nhanh|lam-tuoi|data-api|luoc-do-mau|ap-lui> — HT108: bảy phép đo của evals.yaml, mỗi phép một DB của riêng lượt.
-# Cần Postgres: chạy ở khe phụ M5, hay ở máy thu khi giữ khoá s4.
+# Cần Postgres: chỉ chạy ở khe phụ M5.
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 R=_acceptance/dem-tin-theo-toa-nhanh-lai/rang
@@ -22,7 +22,7 @@ case "${1:-}" in
     # Khúc trong sh -c là lệnh của executors.test.dapi_nad, thêm một bộ báo cáo để đếm tệp đã chạy.
     thu api --chay sh -c 'node '"$R"'/ap-190.mjs && cd data-api && node --import tsx --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=../pipeline/thoi-luong-tep.mjs --test-reporter-destination="$HT108_TAM/tep" --test-concurrency=1 test/*.test.ts' \
       > "$T/ra" 2>&1 || r=$?
-    grep -aE '^(ap-190|db-thu|✖|ℹ )|HT108' "$T/ra" | head -120 || true
+    grep -aE '^(ap-190|db-thu|✖|﹣|ℹ )|HT108' "$T/ra" | head -120 || true
     [ "$r" -eq 0 ] || tail -40 "$T/ra"
     echo "data-api: mã $r, $(( ($(date +%s) - t0) / 60 )) phút"
     [ -f "$T/tep" ] || { echo "data-api: bộ kiểm không chạy tới bước báo cáo"; exit 1; }

@@ -1,7 +1,7 @@
 # Hồ sơ áp — dem-tin-theo-toa-nhanh-lai (HT108 đếm tin theo toà chạy nhanh lại)
 
 Chỉ máy thu (`oneinvest`, container `one-invest-db`). **Không câu nào chạm cloud, không đổi dòng dữ liệu nào**: migration 190 thay thân một view tính, giữ tên view, tên cột, kiểu cột.
-Áp SAU khi PR gộp và đã kéo `main` về checkout chính, dưới khoá `s4` ngắn, ngoài giờ lượt làm tươi bản chiếu. Kéo mã trước khi áp không hỏng gì: mã gọi view theo tên.
+Áp SAU khi PR gộp và đã kéo `main` về checkout chính, dưới khoá `s4` ngắn, tránh lúc lượt làm tươi bản chiếu đang chạy. Kéo mã trước khi áp không hỏng gì: mã gọi view theo tên.
 
 Đặt sẵn, dùng cho mọi lệnh dưới:
 
@@ -31,6 +31,14 @@ chạy cùng.
 
 ## 3. Lệnh áp
 
+Xem lượt làm tươi gần nhất. Lượt kế chạy ở lần đồng bộ đầu tiên sau khi `lam_luc` quá 20 giờ; sắp tới giờ ấy thì đợi nó xong:
+
+```bash
+"${Q[@]}" -c "SELECT lam_luc, giay, now() - lam_luc AS tuoi FROM danh_ba_chieu_phien"
+```
+
+Áp:
+
 ```bash
 cd ~/dev/onehub-invest && git log -1 --format='%H %s' && test -f db/migrations/190_dem_tin_theo_toa_nhanh.sql && "${Q[@]}" -1 -c "SET LOCAL lock_timeout = '5s'" -f - < db/migrations/190_dem_tin_theo_toa_nhanh.sql
 ```
@@ -39,18 +47,20 @@ Một giao dịch. Lượt làm tươi đang chạy giữ view thì lệnh dừn
 
 ## 4. Kiểm ngay sau khi áp
 
-```bash
-"${Q[@]}" -c '\timing on' -c "WITH m AS (SELECT * FROM v_chieu_listing_counts), c AS (SELECT building_key, active_listing_count FROM registry_building_listing_counts) SELECT (SELECT count(*) FROM m) AS toa_moi, (SELECT count(*) FROM c) AS toa_bang_chieu, (SELECT count(*) FROM m FULL JOIN c USING (building_key) WHERE m.active_listing_count IS DISTINCT FROM c.active_listing_count) AS lech"
-```
-
-Phải xong trong 10 giây. Bảng chiếu là số của lượt làm tươi trước, cũ tới 20 giờ, nên lệch vài toà do tin mới là bình thường. Quá 10 giây, hay số toà lệch hơn một phần mười số
-toà, thì lùi và báo giám sát.
-
-Có toà lệch thì đếm lại đúng các toà ấy bằng câu cũ, phải ra 0 dòng:
+Đọc câu mới, phải xong trong 10 giây:
 
 ```bash
-"${Q[@]}" -c "WITH m AS MATERIALIZED (SELECT * FROM v_chieu_listing_counts), l AS MATERIALIZED (SELECT building_key, m.active_listing_count AS moi FROM m FULL JOIN registry_building_listing_counts c USING (building_key) WHERE m.active_listing_count IS DISTINCT FROM c.active_listing_count), cu AS (SELECT ob.building_key, count(DISTINCT ob.offer_id)::int AS so FROM offer_building ob JOIN sale_offers o ON o.offer_id = ob.offer_id WHERE ob.muc = 'toa' AND ob.status = 'gan' AND o.offer_status = 'active' GROUP BY 1) SELECT l.*, cu.so AS cu FROM l LEFT JOIN cu USING (building_key) WHERE l.moi IS DISTINCT FROM cu.so AND l.building_key IN (SELECT building_key FROM registry_buildings)"
+"${Q[@]}" -c '\timing on' -c "SELECT count(*) AS toa FROM v_chieu_listing_counts"
 ```
+
+So câu mới với nguyên văn câu cũ, cột `lech` phải bằng 0:
+
+```bash
+"${Q[@]}" -f - < ~/dev/onehub-invest/_acceptance/dem-tin-theo-toa-nhanh-lai/rang/kiem-sau-ap.sql
+```
+
+Quá 10 giây, hay `lech` khác 0, thì lùi theo mục 6 và báo giám sát. Cột `khac_bang_chieu` chỉ để biết, không phải lý do lùi: bảng chiếu là số của lượt làm tươi trước, cũ tới
+20 giờ, nên nhiều toà có thể khác vì tin mới.
 
 ## 5. Kiểm sau lượt làm tươi kế
 

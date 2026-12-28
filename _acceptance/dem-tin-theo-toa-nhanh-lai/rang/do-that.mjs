@@ -3,6 +3,7 @@
 // Thoát 0 đạt · 1 không đạt · 2 thước không đo được (câu cũ quá trần, không cấy được chiều đỏ).
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -63,7 +64,20 @@ async function khop() {
   await c.query("RESET search_path");
   const toaLech = await mot(`SELECT count(DISTINCT building_key)::int FROM ((TABLE kq_dung EXCEPT ALL TABLE kq_pha) UNION ALL (TABLE kq_pha EXCEPT ALL TABLE kq_dung)) x`);
   in1(`chiều đỏ: đếm cả tin nghỉ → HT108-AC-1 lệch ${toaLech} toà`);
-  if (toaLech !== 1 || (await soLech("kq_dung", "kq_moi")) === 0) dung(2, "thước không đỏ đúng một toà");
+  const trung = await mot("SELECT EXISTS (SELECT 1 FROM ((TABLE kq_pha EXCEPT ALL TABLE kq_dung)) x WHERE building_key = $1)", [tin.building_key]);
+  if (toaLech < 1 || !trung || (await soLech("kq_dung", "kq_moi")) === 0) dung(2, "thước không đỏ ở toà vừa cấy");
+  // Lệnh kiểm của ap.md mục 4: sau khi áp 190 phải ra 0; view đọc bản tin đã cấy thì phải ra 1.
+  const sauAp = async () => (await c.query(readFileSync(path.join(GOC, "_acceptance/dem-tin-theo-toa-nhanh-lai/rang/kiem-sau-ap.sql"), "utf8"))).flatMap((x) => x.rows)[0];
+  await c.query(sql190());
+  const t = performance.now(), k = await sauAp();
+  in1(`lệnh kiểm sau áp: ${JSON.stringify(k)} (${((performance.now() - t) / 1000).toFixed(1)} giây)`);
+  await c.query("SET search_path = gia_ht108, public");
+  await c.query(`CREATE OR REPLACE VIEW public.${VIEW} AS ${moi}`);
+  await c.query("RESET search_path");
+  const kd = await sauAp();
+  in1(`chiều đỏ lệnh kiểm sau áp: lệch ${kd.lech} toà`);
+  if (kd.lech !== 1) dung(2, "lệnh kiểm sau áp không đỏ khi câu đếm sai một toà");
+  if (k.lech !== 0 || k.toa_moi !== b) dung(1, `HT108-AC-1 lệnh kiểm sau áp lệch ${k.lech} toà`);
   if (thua || thieu || !a) dung(1, `HT108-AC-1 thừa ${thua}, thiếu ${thieu}, ${a} toà`);
 }
 
