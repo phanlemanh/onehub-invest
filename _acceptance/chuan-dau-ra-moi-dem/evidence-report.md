@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c85148d6b07f9dd7d1b91c5f7f20f66c737cd27d
+verified_commit: e9aa6bf60f314ca0d10eff758a9a814208d2086b
 human_signoff: Mạnh 2026-12-27
 ---
 
@@ -237,3 +237,7 @@ Round 1: E12 không đạt — một trong 80 số không khớp đường tính
 Round 2: E1–E12 đạt. Bị chặn vì `app_ui` và `pipeline_a` không lấy được kết quả; `pipeline_that` đỏ.
 
 Round 3: thêm E13 và E14 cho hai bộ test chạy lâu, sửa ca SLT-DC-7. E1–E14 và 7 lệnh suite đạt.
+
+### Re-pin lần 1 — 2026-12-28, do lấy main có bản sửa CG19-AC-2, sau lượt đỏ repin-20261227T151026Z-71565; trọn làn trên Mac mini vì E10 của BT21 buộc máy thu
+run_id: repin-20261228T155523Z-80460
+sha: e9aa6bf60f314ca0d10eff758a9a814208d2086b · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · giữ theo phần đổi từ c85148d (paths không giao phần đổi, không chạy lại): E1←minted-chuan-dau-ra-moi-dem-E1-r3, E2←minted-chuan-dau-ra-moi-dem-E2-r3, E3←minted-chuan-dau-ra-moi-dem-E3-r3, E4←minted-chuan-dau-ra-moi-dem-E4-r3, E5←minted-chuan-dau-ra-moi-dem-E5-r3, E6←c85148d, E7←minted-chuan-dau-ra-moi-dem-E7-r3, E8←minted-chuan-dau-ra-moi-dem-E8-r3, E9←minted-chuan-dau-ra-moi-dem-E9-r3, E11←minted-chuan-dau-ra-moi-dem-E11-r3, E12←minted-chuan-dau-ra-moi-dem-E12-r3 · chạy lại theo phần đổi: E10 (vùng bị chạm: CONTEXT.md), E13 (lệnh trùng một suite chung — suite luôn chạy), E14 (lệnh trùng một suite chung — suite luôn chạy)
