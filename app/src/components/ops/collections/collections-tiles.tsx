@@ -10,6 +10,7 @@ import type { GateFunnel } from "@/lib/collections-queries"
 import { fmtInt } from "@/lib/format"
 import type { LockdownLayer, SourceFeedHealth } from "@/lib/ops-queries"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
+import { calibrationOnlyCodes, isCalibrationOnly } from "@/lib/source-rights"
 
 import { sloSummaryKey } from "@/lib/freshness"
 
@@ -45,8 +46,9 @@ export function CollectionsTiles({
   const count = (s: ReturnType<typeof feedState>) => states.filter((x) => x === s).length
   // Cùng con số với ô «Đạt SLO» của /ops (AU6): nguồn đạt khi mọi thị trường đạt; y = nguồn active có SLO.
   const slo = feedSloSummary(feeds)
-  // ON6 (luật 5): «Bản ghi 24h» không tính S02 — số S02 chỉ ở /ops/quality (cloud: tổng đã lọc ở collections-view).
-  const counted = feeds.filter((f) => f.code !== "S02")
+  // ON6 (luật 5): «Bản ghi 24h» không tính nguồn chỉ hiệu chuẩn — số của nó chỉ ở /ops/quality (cloud: tổng đã lọc ở collections-view).
+  const counted = feeds.filter((f) => !isCalibrationOnly(f.code))
+  const excluded = calibrationOnlyCodes()
   const items24h = cloud ? cloud.records24h : counted.reduce((sum, f) => sum + (f.items24h || 0), 0)
   const muted = cloud?.stale ?? false
   // Số cũ (ADR-0014 hàng «Cũ»): thanh phân đoạn cũng mờ, không tô màu trạng thái — số là lần đo cuối, không phải bây giờ.
@@ -81,7 +83,7 @@ export function CollectionsTiles({
         title="Bản ghi 24h"
         period="24 giờ"
         value={items24h === null ? "—" : fmtInt(items24h)}
-        basis={items24h === null ? "Chưa có số" : `${busiest && busiest.items24h ? `Nhiều nhất: ${busiest.code} (${fmtInt(busiest.items24h)})` : "Chưa có bản ghi trong 24 giờ"} · không tính S02`}
+        basis={items24h === null ? "Chưa có số" : `${busiest && busiest.items24h ? `Nhiều nhất: ${busiest.code} (${fmtInt(busiest.items24h)})` : "Chưa có bản ghi trong 24 giờ"}${excluded.length ? ` · không tính ${excluded.join(", ")}` : ""}`}
         muted={muted}
         action={{ label: "Xem luồng 7 ngày", href: cloud && !cloud.flowShown ? CLOUD_ANCHOR : "#luong" }}
       />

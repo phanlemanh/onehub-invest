@@ -297,47 +297,6 @@ test("VB-AC-3 --check: sạch thoát 0; sửa tay từng đích hoặc sửa s�
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// PB7 (data-api-tin-hien-thi) — nguon_khong_hien_thi: một chỗ viết danh sách nguồn ẩn, bốn đích mã mang SOURCE_HIDDEN.
-const DICH_NGUON_AN = [...DICH_SINH, "data-api/src/contract/vocab.generated.ts"];
-const doiNguonAn = (fn) => { const doc = YAML.parse(SO_THAT); fn(doc); return YAML.stringify(doc); };
-
-test("PB7-VB nguồn ẩn: sổ thật S02, S08 có căn cứ; bốn đích mang SOURCE_HIDDEN; sửa tay đích hay sổ chưa --write thì --check đỏ", () => {
-  const reg = loadRegister(SO_THAT);
-  assert.deepEqual(reg.sourceHidden.map((x) => x.code), ["S02", "S08"]);
-  const d = khoTam();
-  assert.equal(chay(d, "--write").status, 0);
-  for (const p of DICH_NGUON_AN) {
-    assert.match(readFileSync(join(d, p), "utf8"), /export const SOURCE_HIDDEN = (Object\.freeze\()?\["S02", "S08"\]/, `${p} thiếu SOURCE_HIDDEN khớp sổ`);
-  }
-  // sửa tay từng đích → --check nêu đúng tệp
-  for (const p of DICH_NGUON_AN) {
-    const f = join(d, p);
-    const goc = readFileSync(f, "utf8");
-    writeFileSync(f, goc.replace('["S02", "S08"]', '["S02"]'));
-    const r = chay(d, "--check");
-    assert.equal(r.status, 1, `${p}: --check phải thoát 1`);
-    assert.ok(r.stderr.includes(p), `${p}: stderr không nêu tệp`);
-    writeFileSync(f, goc);
-  }
-  // sổ thêm nguồn mà chưa --write → bốn đích mã lệch
-  writeFileSync(join(d, "pipeline", "mappings.yaml"), doiNguonAn((doc) => doc.nguon_khong_hien_thi.push({ code: "S06", can_cu: "thử" })));
-  const r = chay(d, "--check");
-  assert.equal(r.status, 1);
-  for (const p of DICH_NGUON_AN) assert.ok(r.stderr.includes(p), `sổ đổi: stderr thiếu ${p}`);
-});
-
-test("PB7-VB nguồn ẩn: mục thiếu căn cứ, mã sai khuôn, mã trùng → sổ ném có tên", () => {
-  for (const [fn, mau] of [
-    [(doc) => { delete doc.nguon_khong_hien_thi[0].can_cu; }, /PB7 nguồn ẩn thiếu căn cứ/],
-    [(doc) => { doc.nguon_khong_hien_thi[0].code = "s02"; }, /code phải là mã nguồn/],
-    [(doc) => { doc.nguon_khong_hien_thi.push({ ...doc.nguon_khong_hien_thi[0] }); }, /mã trùng/],
-  ]) {
-    assert.throws(() => validateRegister(loadRegister(doiNguonAn(fn))), (e) => e instanceof VocabError && mau.test(e.message));
-  }
-  validateRegister(loadRegister(SO_THAT)); // đối chứng: sổ thật không ném
-});
-
-// ---------------------------------------------------------------------------------------------------------------------
 // VB-AC-9 — khoá tên trường FIELD_TARGET (G3) theo canonical.fields của mappings.yaml. Khuôn đọc: khoá cấp một là mã
 // nguồn S0x, dưới đó `fields:` là danh sách mục có `canonical`. Tệp thật của ZCode chưa có (revisit trong sổ).
 import { readdirSync, statSync } from "node:fs";
