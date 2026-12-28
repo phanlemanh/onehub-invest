@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 
 import { METHOD_VERSION, RULE, TAT_CA_RULE } from "../pipeline/lib/dien-tich-suy-ra.mjs";
 import { dungDbRieng, noiDung } from "./lib/thuoc-dang-den-db-rieng.mjs";
-import { rutVisible } from "./thuoc-dang-den-invest-visible.mjs";
+import { cauCuThamSoMoi, rutVisible } from "./thuoc-dang-den-invest-visible.mjs";
 import {
   PHAN,
   cauDo,
@@ -165,7 +165,7 @@ const VI_PHAM_E3 = {
   OFFER_RENT_MIN_VND: { kind: "rent_lt", price_vnd: 400_000 },
   OFFER_RENT_MAX_VND: { kind: "rent_lt", price_vnd: 500_000_000 },
   OFFER_RECENT_DAYS: { last_seen: new Date(Date.now() - 40 * NGAY_MS) },
-  OFFER_HIDDEN_SOURCES: { source: "S02" },
+  OFFER_PORTAL_SOURCES: { source: "S02" },
 };
 
 // HT86: sáu loại tin của bảng phủ ca (design HT86 §4), viết trước, và hai tin `chiMoc` chỉ cho ca mốc AC-2. `hien`: cổng có cho hiện không; `phut`: «đăng → hiện» tính tay.
@@ -317,7 +317,7 @@ ca("E1 chiều đỏ: SQL còn tính nhãn đọc gộp vào mốc S03 → ca đ
   // cùng cửa sổ lượt như doTre
   const tuMs = Date.parse(`${congNgay(D1, -2)}T00:00:00Z`);
   const runs = LUOT.filter((l) => l.bat_dau.getTime() >= tuMs).map((l) => [l.bat_dau.toISOString(), l.xong.toISOString()]);
-  const r = await chayChiDoc(c, sqlCu.stdout, [JSON.stringify(runs), D1, D2, ...thamSoVisible(HANG_SO)]);
+  const r = await chayChiDoc(c, cauCuThamSoMoi(sqlCu.stdout), [JSON.stringify(runs), D1, D2, ...thamSoVisible(HANG_SO)]);
   const loi = kiemE1(dungBang(r.rows, [D1, D2], HOM_NAY));
   assert.ok(loi.includes(`S03 ${D1} p50`), loi.join(", "));
 });
@@ -373,6 +373,15 @@ ca("E3 hằng số lệnh dùng bằng giá trị trong offers-filters.ts", () =
   }
 });
 
+ca("E3 chiều đỏ: sổ quyền thôi cho S06 lên cổng → lệnh mất đúng tin S06", async () => {
+  const goc = await tapCuaLenh();
+  const con = await tapCuaLenh(undefined, { ...HANG_SO, OFFER_PORTAL_SOURCES: HANG_SO.OFFER_PORTAL_SOURCES.filter((x) => x !== "S06") });
+  const mat = [...goc].filter((x) => !con.has(x));
+  assert.ok(mat.length > 0 && con.size > 0, "đồ thử thiếu tin S06 hay tin S03 đạt");
+  const { rows } = await c.query("SELECT DISTINCT source FROM sale_offers WHERE offer_id = ANY($1::text[])", [mat]);
+  assert.deepEqual(rows.map((x) => x.source), ["S06"]);
+});
+
 ca("E3 chiều đỏ: SQL bỏ điều kiện area_id → ca đỏ «area_id»", async () => {
   const sql = readFileSync(SQL_PATH, "utf8").replace(" AND o.area_id IS NOT NULL", "");
   const lech = kiemTap(await tapCuaLenh(sql), await tapCuaApp(rutVisible()));
@@ -400,7 +409,7 @@ const SAU_LOAI = Object.keys(TIN_HT86).filter((ten) => !TIN_HT86[ten].chiMoc);
 function sqlO(sha) {
   const r = spawnSync("git", ["show", `${sha}:pipeline/sql/460_thuoc-do-tre.sql`], { cwd: ROOT, encoding: "utf8" });
   assert.equal(r.status, 0, `không đọc được câu đo ở ${sha}: ${r.stderr}`);
-  return r.stdout;
+  return cauCuThamSoMoi(r.stdout);
 }
 
 ca("HT86-AC-1 tập tin thước bằng tập cổng: sáu loại tin theo diện tích và dải", async () => {

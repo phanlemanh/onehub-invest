@@ -268,6 +268,14 @@ const NGOAI_LE = [
   // NG5 (21/12): cùng tiền lệ DA42 — ca NG5-AC-5/ap-md của itest đọc tờ áp để thử đủ năm mục; itest chạy qua eval riêng, không thuộc npm test.
   { suite: "pipeline_a", duong: "_acceptance/danh-ba-nguoi-len-cloud/ap.md", ly_do: "danh-ba-nguoi-ddl.itest.mjs đọc tờ áp của hồ sơ NG5 để thử đủ năm mục; itest không thuộc npm test" },
   { suite: "pipeline_b", duong: "_acceptance/danh-ba-nguoi-len-cloud/ap.md", ly_do: "như pipeline_a" },
+  // NB2 (28/12): cùng tiền lệ DA42 — itest đọc sha của mã gốc để so số chung; itest chạy qua eval riêng, không thuộc npm test.
+  { suite: "pipeline_a", duong: "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt", ly_do: "xuat-xu-nhan.itest.mjs đọc sha của mã gốc để so số chung; itest không thuộc npm test" },
+  { suite: "pipeline_b", duong: "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt", ly_do: "như pipeline_a" },
+  // NB2 (28/12): ca quét mã tìm tệp đọc bảng nhãn đi qua hai cây này; S4V-AC-3 giữ collector/src ngoài vùng app. Chỗ đọc mới ở đó do job app của CI bắt (chạy trọn mọi PR).
+  { suite: "app", duong: "collector/src", ly_do: "xuat-xu-nhan.test.tsx: ca quét mã NB2-AC-2 tìm tệp đọc bảng nhãn, không nạp mã; CI chạy trọn suite app ở mọi PR" },
+  { suite: "app", duong: "tools", ly_do: "như collector/src" },
+  { suite: "app_ui", duong: "collector/src", ly_do: "như app" },
+  { suite: "app_ui", duong: "tools", ly_do: "như app" },
   { suite: "agent", duong: "app", ly_do: "agent/src/memory/store.ts: giá trị enum source «app», không phải đường dẫn" },
   // Nhận main 16/11: bốn đường mới là chú thích, danh sách bỏ qua, hay thư mục GHI ra — không phải tệp suite nạp.
   { suite: "app", duong: "_acceptance/sao-luu-ma-hoa-b2", ly_do: "scripts/lib/sao-luu-ngoai-may.mjs: chuỗi trong khối chú thích đầu tệp (trỏ hồ sơ), không phải đường lúc chạy" },

@@ -20,7 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { tenDbThu } from "../pipeline/lib/db-thu-chot.mjs";
-import { rutVisible } from "./thuoc-dang-den-invest-visible.mjs";
+import { cauCuThamSoMoi, rutVisible } from "./thuoc-dang-den-invest-visible.mjs";
 import { NGUON, cauDo, chonLuotHien, cuaSo, docHangSoVisible, docLuotSync, dungBang, moClient, ngayVN, tepLogMacDinh } from "./thuoc-dang-den-invest.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -172,7 +172,7 @@ if (goc.split(VE_DAI).length !== 2) {
   console.error("E9: câu đo không còn vế mốc dải để dựng chiều đỏ");
   process.exit(2);
 }
-const sqlCu = execFileSync("git", ["-C", DIR, "show", `${SHA_TRUOC_HT86}:pipeline/sql/460_thuoc-do-tre.sql`], { encoding: "utf8" });
+const sqlCu = cauCuThamSoMoi(execFileSync("git", ["-C", DIR, "show", `${SHA_TRUOC_HT86}:pipeline/sql/460_thuoc-do-tre.sql`], { encoding: "utf8" }));
 
 const sqlMocCu = goc.replace(VE_DAI, "min(f.created_at)");
 const sqlDo = { "--cay-sql-cu": sqlCu, "--cay-moc-cu": sqlMocCu }[cay] ?? goc;

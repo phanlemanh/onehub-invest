@@ -1,6 +1,6 @@
 /**
  * PB7 (`_acceptance/data-api-tin-hien-thi`): /v1/listings không bao giờ trả tin của nguồn không hiển thị công khai
- * (`SOURCE_HIDDEN` — sinh từ `nguon_khong_hien_thi` của pipeline/mappings.yaml; hôm nay S02, S08).
+ * (không có quyền `listings` · `api` trong `SOURCE_RIGHTS` — sinh từ `source_rights` của pipeline/mappings.yaml; ca này cấy S02, S08).
  *
  * Ma trận ô viết trước: mỗi ô kiểm (a) không tin ẩn nào lọt, (b) tin S06 đối chứng của ô có mặt. Mọi lỗi gom rồi báo một lần
  * (không dừng ở ô đầu) để probe pha.mjs đếm được thông điệp theo từng ô.

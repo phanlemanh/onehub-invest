@@ -1,0 +1,99 @@
+schema_version: 1
+feature_slug: xuat-xu-nhan-lop-cho
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# Mọi eval chạm DB chạy trên cụm dùng một lần hoặc DB của riêng lượt, chỉ ở M5 qua khe chấm. Bản sao mã nói ở «chiều đỏ» do chính phép đo dựng trong thư mục tạm.
+# E9 cần tệp rút gọn từ bốn sổ ở máy thu: chép sang M5 qua đường nội bộ, không vào kho, băm và số dòng ghi trong hồ sơ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-1
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "app/src/lib/labels-queries.ts", "app/src/lib/labels-cuon-chieu.ts", "app/src/lib/che-chu-bai.ts", "app/src/app/api/v1/ops/labels/**", "app/src/components/ops/labels/**", "app/tests/xuat-xu-nhan.test.tsx", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
+    expected: "exit 0; lưu qua POST /api/v1/ops/labels thật với phiên vai Vận hành, đọc lại mọi dòng bằng SQL. Năm thẻ: nháp doc-gop:gateway:<model>:<phiên bản> → human, nấc 1, đúng model, phiên bản, nguồn nháp; nháp bo-doc-luat → nấc 1, model rỗng, nguồn nháp đúng; lát khai ô gắn mù mà DB có nháp → nấc 0, ba ô rỗng; không nháp → như gắn mù; nháp mọi ô bị che hết tên nguồn → theo đúng thứ gửi ra màn. Đổi nháp trong DB sau khi lấy thẻ rồi lưu bằng khoá nháp cũ → 409, 0 dòng; lưu không kèm khoá → theo nháp trong DB. Biểu mẫu thật dựng trong jsdom gửi đúng khoá nháp nó đang hiện, và khoá rỗng khi không hiện nháp. reviewed_at = labeled_at, reviewed_by = người lưu, provenance_basis = at_save. Chiều đỏ: bản sao đọc thẳng cột draft thay vì hàm chọn nháp của màn phải đỏ ở lát gắn mù; bản sao luôn ghi nấc 0 phải đỏ ở thẻ có nháp"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-2
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "app/src/lib/labels-batches.ts", "app/scripts/nop-lo-nhan.ts", "app/src/lib/labels-normalize.ts", "app/src/lib/autonomy-levels.ts", "app/tests/xuat-xu-nhan.test.tsx", "_acceptance/xuat-xu-nhan-lop-cho/rang/**", "app/src/lib/labels-queries.ts"]
+    expected: "exit 0; nộp một lô 6 thẻ qua lệnh thật rồi chạy lại từng chỗ đọc nhãn: 16 tệp ghi «có» ở bảng §3 thiết kế, mỗi tệp ít nhất một đầu ra khác rỗng; mọi đầu ra giống hệt trước khi nộp, số dòng eval_labels không đổi. Quét mã: danh sách tệp đọc bảng nhãn bằng đúng 23 tệp viết trước, không tệp nào trong đó nhắc bảng chờ. Mười một ca bị từ chối trọn (thiếu từng ô trong bốn ô, nấc 0, 1, 3, 4, ô chưa ký nấc 2, một thẻ có giá trị sai, thẻ đang ở lô chờ khác); danh sách ô đã ký giao kèm mã là rỗng nên lô hợp lệ cũng bị từ chối, ca nộp được dùng danh sách thử: thoát khác 0, nêu ô hay mã thẻ, 0 dòng ở cả ba bảng chờ. Nộp lại y hệt → 0 dòng thêm; cùng mã khác một giá trị → từ chối. Chiều đỏ: bản sao nộp thẳng vào eval_labels phải làm đổi đầu ra của cả 16 tệp, tệp nào không đổi thì phép đo đỏ và gọi tên tệp ấy"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-3
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "app/src/lib/labels-batches.ts", "app/scripts/nop-lo-nhan.ts", "app/src/lib/labels-normalize.ts", "app/src/lib/autonomy-levels.ts", "app/src/lib/labels-queries.ts", "app/src/lib/labels-cuon-chieu.ts", "app/src/lib/che-chu-bai.ts", "app/src/app/api/v1/ops/labels/**", "app/src/components/ops/labels/**", "app/tests/xuat-xu-nhan.test.tsx", "_acceptance/xuat-xu-nhan-lop-cho/rang/**", "app/src/lib/api-surface.ts"]
+    expected: "exit 0; chấp thuận qua route thật: mọi ô của lô thành nhãn với giá trị, căn cứ, lý do viết tay; machine, model, phiên bản, nấc, mã lô, người duyệt, giờ duyệt đúng. labeler_id là người chấp thuận. Hai thẻ bị bỏ qua, kết quả nêu đúng mã: một thẻ người khác đã gắn trong lúc chờ, một thẻ lát hai người mà chính người chấp thuận đã gắn; nhãn cũ của cả hai giữ nguyên, số khớp hai người của lát không đổi. Người lưu đè lên thẻ đã thành nhãn từ lô → 409. Không đăng nhập 401, vai viewer 403, mã máy 403, VERCEL=1 503, và 0 dòng nhãn ở cả bốn ca. Hai lời gọi song song trên hai kết nối: một 200, một 409, số dòng bằng một lần. Cấy lỗi ở thẻ thứ ba: 0 dòng nhãn, lô vẫn chờ. Chiều đỏ: bản sao bỏ khoá dòng lô phải đỏ ở ca song song; bản sao ghi từng thẻ một giao dịch phải đỏ ở ca cấy lỗi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-4
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "app/src/lib/labels-batches.ts", "app/scripts/nop-lo-nhan.ts", "app/src/lib/labels-normalize.ts", "app/src/lib/autonomy-levels.ts", "app/src/lib/labels-queries.ts", "app/src/lib/labels-cuon-chieu.ts", "app/src/lib/che-chu-bai.ts", "app/src/app/api/v1/ops/labels/**", "app/src/components/ops/labels/**", "app/tests/xuat-xu-nhan.test.tsx", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
+    expected: "exit 0; hai lô và ba thẻ người gắn. Trả lô chờ rồi chấp thuận lại → 409, 0 nhãn. Rút lô đã chấp thuận: đúng các dòng của lô rời eval_labels và lý do của chúng, băm mọi dòng còn lại không đổi, dòng lô ghi người rút và giờ rút, bản chờ còn nguyên. Tệp đóng băng sinh trước khi rút giữ nguyên byte. Dựng lại từ bản chờ ra đúng từng ô của mọi dòng đã rời. Rút lô đang chờ và trả lô đã chấp thuận đều 409. Không đăng nhập, vai viewer, mã máy, VERCEL=1 cho cả trả và rút: 401, 403, 403, 503, 0 dòng đổi. Chiều đỏ: bản sao rút theo mã thẻ thay vì mã lô phải đỏ vì mất nhãn khác"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-5
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
+    expected: "exit 0; INSERT và UPDATE thẳng bằng SQL: machine at_save thiếu reviewed_at, machine thiếu reviewed_by, human thiếu reviewed_at, human thiếu reviewed_by, nấc 5, nấc 0 kèm nguồn nháp, giá trị saved_by lạ → mỗi ca bị từ chối đúng tên ràng buộc; INSERT không khai saved_by → unknown. Đối chứng: dòng machine đủ ô vào được, dòng machine ledger thiếu reviewed_at vào được. Chiều đỏ: gỡ từng ràng buộc thì đúng ca ấy lọt"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-6
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/label-dong-bang.mjs", "pipeline/eval-sets/**", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**", "pipeline/lib/xuat-xu-nhan.mjs"]
+    expected: "exit 0; lát 9 thẻ dựng tay: tệp có đúng 7 dòng, 0 thẻ của lô chờ, 1 thẻ hai người lệch bị loại; xuất xứ và model từng dòng bằng bảng viết tay; hai người trùng nhãn khác xuất xứ → xuất xứ yếu hơn, thử đủ sáu cặp. Năm tệp đang có trong pipeline/eval-sets và một tệp do mã ở commit gốc của nhánh sinh ra: tệp nào docTapDongBang đọc được trước hàng này thì sau vẫn đọc được, băm không đổi, xuất xứ đọc ra unknown. Chiều đỏ: bản sao lấy cả bảng chờ phải đỏ; bản sao lấy xuất xứ của người đầu tiên phải đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-7
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/lib/eval-classify.mjs", "pipeline/eval-classify.mjs", "pipeline/lib/do-hang-ngay.mjs", "pipeline/do-hang-ngay.mjs", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**", "pipeline/lib/xuat-xu-nhan.mjs"]
+    expected: "exit 0; dữ liệu dựng tay có đủ bốn xuất xứ. Với từng số của hai phép đo: tổng n và tổng số đúng của các nhóm bằng số chung; số chung bằng đầu ra của mã ở commit gốc của nhánh trên cùng DB. Số từng nhóm bằng bảng viết tay. Chiều đỏ: bản sao bỏ nhóm unknown khỏi phần tách phải đỏ ở phép cộng"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-8
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/label-xuat-xu-rut-so.mjs", "pipeline/label-xuat-xu-ghi.mjs", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**", "pipeline/scripts/xuat-xu-nhan-so-gia.mjs"]
+    expected: "exit 0; bốn sổ giả đúng khuôn cột của sổ thật, đủ ca: máy lưu có giờ duyệt, máy lưu chỉ có số lô, duyệt bù, người lưu, sổ không ghi kết quả, thẻ không có sổ. Từng thẻ ra đúng bảng viết tay, kể cả draft_source, nấc và batch_id rỗng, giờ duyệt rỗng ở thẻ sổ chỉ có số lô, giờ duyệt bằng giờ lưu ở thẻ người lưu. Đóng băng sau đó: thẻ người lưu ra human_after_draft. Băm của ô, giá trị, căn cứ, người gắn, giờ lưu mọi dòng cũ không đổi. Chạy lần hai: 0 dòng đổi. Sổ sai băm, mã thẻ lạ, thẻ đã có xuất xứ lúc lưu: thoát khác 0 và 0 dòng đổi. Tệp rút gọn chỉ có bảy cột đã khai. Chiều đỏ: bản sao ghi human cho thẻ không có sổ phải đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: NB2_TEP_RUT_GON="$HOME/.local/share/onehub/nb2/xuat-xu-rut-gon.csv" NB2_BAM_RUT_GON=737ecb36609b068321f1b0dab8a857566ee9b22354fbd00c1607cfae72b995f2 bash _acceptance/xuat-xu-nhan-lop-cho/rang/so-that.sh
+    chay_rieng: true
+    long_running: 30
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/label-xuat-xu-rut-so.mjs", "pipeline/label-xuat-xu-ghi.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**", "pipeline/lib/xuat-xu-nhan.mjs"]
+    expected: "exit 0 trên M5: DB của riêng lượt chép từ bản DB máy thu, tệp rút gọn từ bốn sổ thật có băm ghim trong hồ sơ, đường dẫn truyền bằng biến môi trường. Áp 188 rồi ghi xuất xứ: máy 564 thẻ, người 134, không rõ bằng tổng thẻ có nhãn trừ 698; giờ duyệt có ở 105 thẻ máy, rỗng ở 459 thẻ máy, bằng giờ lưu ở 134 thẻ người; 0 trong 698 thẻ ra human_blind; băm các cột cũ không đổi; chạy lần hai 0 dòng đổi; lùi 188 ngay sau đó chạy được, lược đồ và nhãn cũ bằng trước khi áp. Thiếu biến hay sai băm → thoát 2, không phải đạt. Chỉ in số đếm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/do.sh AC-9
+    chay_rieng: true
+    paths: ["db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/sync-cloud.mjs", "pipeline/lib/bang-cam-cloud.mjs", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
+    expected: "exit 0; áp 188 hai lần trên DB có nhãn cũ cho cùng lược đồ; lùi: cột, bảng, ràng buộc, view và mọi dòng nhãn cũ bằng ảnh chụp trước khi áp; còn một lô chờ hay một nhãn sinh từ lô → lệnh lùi dừng, nêu đúng số, không đổi gì; áp lại sau khi lùi vẫn chạy. Danh sách bảng lên cloud không có eval_labels và ba bảng của lô; cấy từng tên vào bản sao danh sách thì bộ soát đỏ gọi đúng tên"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/xuat-xu-nhan-lop-cho/rang/ho-so-ap.sh
+    chay_rieng: true
+    long_running: 30
+    paths: ["_acceptance/xuat-xu-nhan-lop-cho/ap-may-thu.md", "db/migrations/188_*", "db/migrations/lui/lui-188.sql", "pipeline/label-xuat-xu-ghi.mjs", "_acceptance/xuat-xu-nhan-lop-cho/rang/**"]
+    expected: "exit 0; hồ sơ áp có đủ năm mục: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; trên cụm dùng một lần, chạy nguyên văn từng lệnh theo thứ tự (chỉ đổi địa chỉ DB) cho đúng số ghi trong hồ sơ; CONTEXT.md có tên code cho Nấc tự chủ và Lớp chờ. Chiều đỏ: bỏ một mục thì thoát 1 và gọi tên mục"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

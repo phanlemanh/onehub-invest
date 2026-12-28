@@ -1,3 +1,4 @@
 {
-  "feature_plain": "Sau khi Docker hay máy khởi động lại, DB local tự chạy lại mà không cần ai gõ lệnh — không lặp lại vụ DB nằm chết 8 giờ đêm 22/10."
+  "feature_plain": "Sau khi Docker hay máy khởi động lại, DB local tự chạy lại mà không cần ai gõ lệnh. Lượt này chấm lại vì tên tác vụ tự khởi động trên Mac mini đã đổi, và ba phép thử có dựng môi trường riêng nay chỉ chạy trên máy M5.",
+  "analyst_plain": "Năm phép đo (E1, E2, E5, E8, E9) cũng xanh trên mã cũ vì script kiểm đã gộp từ trước; ở lượt này chúng chỉ chứng rằng không có gì hỏng đi."
 }

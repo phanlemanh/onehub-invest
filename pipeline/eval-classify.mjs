@@ -9,7 +9,8 @@ import { randomBytes } from "node:crypto";
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { chamO, docNhanNguoi, docTapMau, ghiKetQua } from "./lib/eval-classify.mjs";
+import { CAN_CU_NGOAI_TIN, chamO, docNhanNguoi, docTapMau, ghiKetQua } from "./lib/eval-classify.mjs";
+import { COT_XUAT_XU, XUAT_XU, xuatXu, yeuNhat } from "./lib/xuat-xu-nhan.mjs";
 
 function docCo(argv) {
   const co = { split: "test", dry: false };
@@ -39,6 +40,39 @@ function inBang(o) {
   console.log(`${o.length} ô · ${dem("pass")} đạt · ${dem("fail")} không đạt · ${dem("skip")} bỏ qua`);
 }
 
+/**
+ * Xuất xứ của từng tin (NB2): yếu nhất trong các dòng nhãn đã vào phép chấm, tức ô còn trong `nhan` của tin (bỏ ô bất đồng) và không
+ * lấy căn cứ ngoài tin. @returns {Map<string, string>} id tin → xuất xứ
+ */
+export function xuatXuTheoTin(tin, dong) {
+  return new Map(tin.map((t) => [t.id, yeuNhat(dong
+    .filter((d) => d.ref_id === t.id && d.basis !== CAN_CU_NGOAI_TIN && t.nhan[d.field]).map(xuatXu))]));
+}
+
+/** `chamO` trên từng nhóm xuất xứ. Mỗi tin ở đúng một nhóm, nên n và số đúng của các nhóm cộng lại bằng `chamO` trên cả tập. */
+export function chamTheoXuatXu(tin, theoTin, { cachDoc } = {}) {
+  return Object.fromEntries(XUAT_XU.map((x) => [x, chamO({ tin: tin.filter((t) => theoTin.get(t.id) === x), cachDoc })]));
+}
+
+/** Dòng nhãn kèm xuất xứ của một lát + split. Câu riêng, để `docNhanNguoi` trả đúng như trước; DB chưa áp 188 thì mọi dòng là unknown. */
+export async function docXuatXuNhan(client, { lat, split = "test" }) {
+  const { rows } = await client.query(
+    `SELECT i.ref_id, l.field, l.basis, ${COT_XUAT_XU}
+       FROM eval_labels l JOIN eval_label_items i USING (item_id)
+      WHERE i.lat = $1 AND i.split = $2`, [lat, split]);
+  return rows;
+}
+
+/** Cùng các ô «tat-ca» tách theo xuất xứ nhãn (NB2): chỉ in, không ghi DB. */
+function inTheoXuatXu(tin, dong) {
+  const theo = xuatXuTheoTin(tin, dong);
+  console.log("theo xuất xứ nhãn (n các nhóm cộng lại bằng n chung):");
+  for (const [x, o] of Object.entries(chamTheoXuatXu(tin, theo))) {
+    console.log(`  ${x}: ${[...theo.values()].filter((v) => v === x).length} tin`);
+    for (const r of o) if (r.phan_khuc === "tat-ca" && r.n > 0) console.log(`    ${r.cach_doc}|${r.truong}  n ${r.n}  đúng ${r.dung ?? "—"}`);
+  }
+}
+
 async function main() {
   const co = docCo(process.argv.slice(2));
   if (co["tap-mau"]) {
@@ -58,6 +92,7 @@ async function main() {
     const run = `ecw-${new Date().toISOString().replace(/[-:.]/g, "").slice(0, 15)}-${randomBytes(3).toString("hex")}`;
     console.log(`eval-classify: nhãn người · lát ${co.lat} · split ${co.split} · ${tin.length} tin · bất đồng ${bat_dong} · mất chữ ${mat_chu} · không tin chữ ${khong_chu} · dòng trùng có nhãn ${trung_co_nhan} · danh_muc_cdt ${danh_muc_cdt} · run ${run}`);
     inBang(o);
+    inTheoXuatXu(tin, await docXuatXuNhan(client, { lat: co.lat, split: co.split }));
     if (co.dry) console.log("--dry: không ghi dq_check_results");
     else console.log(`đã ghi ${await ghiKetQua(client, o, { lat: co.lat, run, tap: "nguoi", split: co.split, bat_dong, mat_chu })} dòng dq_check_results`);
   } finally {
