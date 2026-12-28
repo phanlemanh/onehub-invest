@@ -5,7 +5,7 @@ slug: xuat-xu-nhan-lop-cho
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-xuat-xu-nhan-lop-cho-design.md
@@ -63,3 +63,13 @@ Source input: hàng NB2 trong `docs/plan/lo-trinh.json`; ROADMAP §3 mục 61.
 - Bốn sổ tạm có chữ bài nên không vào kho; hồ sơ chỉ giữ băm và số đếm. Kiểm 26/12: băm khớp bản nháp.
 - Chữ ký Cổng Bằng chứng phủ việc áp migration và ghi xuất xứ nhãn cũ lên DB máy thu khi hồ sơ có đủ năm thứ của ROADMAP §3 mục 50.
 - Hàng gộp sau HT95 che tên nguồn trong chữ bài.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-28:
+  - Ngoài-1: phép kiểm mới cần phần agent mà job app của CI chưa cài; Mạnh đồng ý thêm một dòng cài đặt trước khi mở PR (Xin-2).
+  - Ngoài-2: tệp lô ghi số ở chỗ cần chữ thì lô bị từ chối nhưng lỗi in ra không nêu thẻ, ô nào.
+  - Ngoài-3: cùng ca ấy, lỗi của các thẻ còn lại trong lô không được liệt kê.
+  - Ngoài-4: ba số chạy thử 9492, 105, 459 trong hồ sơ áp không có phép đo so tự động; đã so tay với nhật ký lượt chấm 1, khớp.
+  - Ngoài-5: số khớp hai người khi lô còn chờ chưa được thử trên dữ liệu có hai người gắn thật.
+  - Ngoài-6: phần in giữ nháp theo xuất xứ trong báo cáo ngày chưa có ca nào chạy tới.
+  - Ngoài-7: phép kiểm chưa đọc nháp đang hiện trên màn để so với nháp được ghi kèm khi lưu.
+  - Ngoài-8: ba chỗ đọc nhãn mới thêm chưa được canh chuyện đọc nhầm nhãn còn chờ.
+  - Xin-3 (trong hợp đồng, AC-2): lát có khai ô nhận giá trị sai kiểu thay vì từ chối thẻ; phải sửa trước khi ký ô nấc 2 đầu tiên. Hôm nay danh sách ô nấc 2 rỗng nên mọi lô đều bị từ chối.
