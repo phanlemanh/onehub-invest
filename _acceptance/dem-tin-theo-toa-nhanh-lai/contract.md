@@ -5,7 +5,7 @@ slug: dem-tin-theo-toa-nhanh-lai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-27-dem-tin-theo-toa-nhanh-lai-design.md
 lo_trinh_ma: HT108
 approved_by: Mạnh
@@ -83,3 +83,7 @@ Số dòng đếm trên bản chép DB máy thu ở M5, lượt đo tối 27/12.
 - Chỉ máy thu. Không DDL cloud, không ghi dữ liệu.
 - Phép đo chạm cơ sở dữ liệu chỉ chạy trên M5.
 - HT106 chờ hàng này gộp, áp ở máy thu và bản chép ở M5 làm mới.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-28:
+  - Ngoài-2: người chấm hồ sơ áp chưa đối chiếu số chạy thử với kết quả đo thật và chưa đọc câu kiểm chạy sau khi áp.
+  - Ngoài-3: trường hợp toà đã ngừng chưa được thử tách riêng; nó được thử giống hệt một toà không nằm trong danh sách hiển thị.
+  - Ngoài-4: phép kiểm bước lùi chỉ đếm số dòng trên cơ sở dữ liệu trống, nên nếu bước lùi lỡ sửa hay xoá dữ liệu thì có thể không phát hiện.

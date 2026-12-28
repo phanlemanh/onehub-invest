@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: dem-tin-theo-toa-nhanh-lai
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 002f4abbf6a2c021aeffc02a968cb89e8f1566f1
-human_signoff:
+human_signoff: Mạnh 2026-12-28
 ---
 
 # Evidence Report: dem-tin-theo-toa-nhanh-lai
@@ -111,7 +111,7 @@ E8 là mục judgment của hợp đồng T3: hội đồng đề xuất PASS (3
   rationale: Hội đồng ba người chấm đều đề xuất PASS; vì hợp đồng T3 nên mục này chờ người quyết trực tiếp, máy không tự chốt.
   required_evidence:
     - (judge không nêu bằng-chứng-thiếu)
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2026-12-28 — Đạt
 
 Đề xuất của hội đồng cho E8: PASS.
 
