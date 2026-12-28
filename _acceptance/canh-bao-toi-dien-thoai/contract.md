@@ -5,9 +5,11 @@ slug: canh-bao-toi-dien-thoai
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
 design_doc: docs/superpowers/specs/2026-12-28-canh-bao-toi-dien-thoai-design.md
 lo_trinh_ma: HT111
+approved_by: Mạnh
+approved_at: 2026-12-28
 ---
 
 # Acceptance Contract: canh-bao-toi-dien-thoai
