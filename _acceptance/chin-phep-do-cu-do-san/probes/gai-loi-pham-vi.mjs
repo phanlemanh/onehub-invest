@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // gai-loi-pham-vi.mjs — E2 (AC-2) của HT99: sáu phép phạm vi phải đỏ đúng chỗ khi khoảng được so có lỗi.
 // Mỗi ca dựng một commit gài lỗi ngay trên commit gộp thật của hàng, đưa khoảng ấy qua PHAM_VI_KHOANG. Đối chứng: khoảng thật xanh cùng lượt.
+// Phép 2 và 7 có thêm ca danh sách tên nguồn rỗng: phải đỏ, không được xanh vì không có gì để so.
 // Chạy trong bản chép tạm; bộ soát tên và docker là bản giả, không chạm DB.
+import { join } from "node:path";
 import { chay, cuoi, khoTam, moiTruongTenGia, songSong, TEN_GIA } from "./lib/kho-tam.mjs";
 
 const A = "_acceptance";
@@ -26,13 +28,14 @@ const GAI = {
 const kho = khoTam("ht99-gai-");
 let hong = 0, caDo = 0;
 try {
-  const env = moiTruongTenGia(kho.goc);
+  const env = moiTruongTenGia(kho.goc), rong = moiTruongTenGia(join(kho.goc, "rong"), []);
   const viec = [];
   for (const p of PHEP) {
     const [lenh, ...args] = p.lenh;
-    const ca = (ten, khoang, muon) => viec.push(async () => ({ p, ten, muon, ...(await chay(lenh, args, { cwd: kho.dir, env: { ...env, ...(khoang ? { PHAM_VI_KHOANG: khoang } : {}) } })) }));
+    const ca = (ten, khoang, muon, moi = env) => viec.push(async () => ({ p, ten, muon, ...(await chay(lenh, args, { cwd: kho.dir, env: { ...moi, ...(khoang ? { PHAM_VI_KHOANG: khoang } : {}) } })) }));
     ca("đối chứng: khoảng thật", null, null);
     for (const [ten, tep, muon] of GAI[p.so]) ca(ten, `${p.gop}^1..${kho.commitTren(p.gop, tep)}`, muon);
+    if (p.so === 2 || p.so === 7) ca("danh sách tên rỗng", null, "TU DIEN RONG", rong);
     ca("khoảng rỗng", `${p.gop}..${p.gop}`, "KHOANG RONG");
   }
   for (const r of await songSong(viec, 8)) {

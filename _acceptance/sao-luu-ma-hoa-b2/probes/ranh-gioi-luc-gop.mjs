@@ -27,9 +27,15 @@ let ma = 2;
 try {
   git(ROOT, "clone", "--quiet", "--shared", "--no-checkout", ROOT, join(T, "kho"));
   git(join(T, "kho"), "checkout", "--quiet", "--detach", dau);
-  const r = spawnSync(process.execPath, ["scripts/lib/sao-luu-ngoai-may.mjs", "--ranh-gioi", "--base", base], { cwd: join(T, "kho"), encoding: "utf8", timeout: 120_000 });
+  const congCu = (...them) => spawnSync(process.execPath, ["scripts/lib/sao-luu-ngoai-may.mjs", "--ranh-gioi", "--base", base, ...them], { cwd: join(T, "kho"), encoding: "utf8", timeout: 120_000 });
+  const r = congCu();
   process.stdout.write(`${r.stdout ?? ""}${r.stderr ?? ""}`);
   ma = r.status ?? 2;
+  if (ma === 0) { // đối chứng: công cụ gài một tên lấy từ chính danh sách; danh sách rỗng thì không gài được gì và lượt trên «sạch» vô nghĩa
+    const dc = congCu("--thu-ten-nguon");
+    if (dc.status !== 0 && /ten_nguon=[1-9]/.test(`${dc.stdout}${dc.stderr}`)) console.log("đối chứng: gài một tên của danh sách → đỏ (đúng)");
+    else { console.log("TU DIEN RONG: gài tên nguồn mà công cụ không đỏ"); ma = 2; }
+  }
 } catch (e) { console.log(`PROBE HONG: ${e.message}`); }
 finally { rmSync(T, { recursive: true, force: true }); }
 if (ma === 0) for (const f of doi) console.log(`ok ${f}`); // danh sách chỉ in khi công cụ xác nhận sạch

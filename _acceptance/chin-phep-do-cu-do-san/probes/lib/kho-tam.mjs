@@ -30,17 +30,17 @@ export function khoTam(nhan = "ht99-") {
 }
 
 /** Bộ soát tên giả (đúng mặt ngoài của tin-soat.mjs: đọc mẩu tách bằng NUL ở stdin, xuất soat và napTuDien) và docker giả (bảng nguồn có
- *  đúng một tên TEN_GIA). Trả biến môi trường cho phép 2 và phép 7. Không chạm DB nào. */
-export function moiTruongTenGia(goc) {
+ *  đúng một tên TEN_GIA; `ten` rỗng thì cả hai rỗng). Trả biến môi trường cho phép 2 và phép 7. Không chạm DB nào. */
+export function moiTruongTenGia(goc, ten = [TEN_GIA]) {
   const b = join(goc, "bin"); mkdirSync(b, { recursive: true });
   const luoi = join(goc, "luoi-gia.mjs");
   writeFileSync(luoi, `import { readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-export const napTuDien = () => ["${TEN_GIA}"];
+export const napTuDien = () => ${JSON.stringify(ten)};
 export const soat = (s, td) => td.filter((t) => s.includes(t)).map(() => ({ code: "S99", lop: 1 }));
 if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) process.exit(soat(readFileSync(0, "utf8"), napTuDien()).length ? 1 : 0);
 `);
-  writeFileSync(join(b, "docker"), `#!/bin/sh\ncat >/dev/null\necho ${TEN_GIA}\n`); chmodSync(join(b, "docker"), 0o755);
+  writeFileSync(join(b, "docker"), `#!/bin/sh\ncat >/dev/null\n${ten.map((t) => `echo ${t}\n`).join("")}`); chmodSync(join(b, "docker"), 0o755);
   return { TIN_SOAT: luoi, PATH: `${b}:${process.env.PATH}` };
 }
 
