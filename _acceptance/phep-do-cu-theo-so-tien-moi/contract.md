@@ -5,7 +5,7 @@ slug: phep-do-cu-theo-so-tien-moi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-phep-do-cu-theo-so-tien-moi-design.md
@@ -64,3 +64,12 @@ Source input: dòng sổ `d-20261224T151411Z-33` của `tran-chung-tien-model` v
 - AC-5 sửa ngày 28/12, sau khi lượt chấm vòng 1 trả lại: Mạnh chọn «Ghi ngoại lệ» cho E1 của PL29. Vế nói rõ DB của E9 do máy thêm khi soát đủ 13 phép đo, chờ Mạnh phê ở Cổng Bằng chứng.
 - Mọi phép đo chạm DB chạy trên M5, không chạy trên Mac mini.
 - `probes/pham-vi.sh` cần hai commit `48cfb8473` và `a30e4bc52`; bản chép kho cạn lịch sử sẽ thoát 2.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-29:
+  - AC-5 (mục trong hợp đồng, vòng 2): E5 chỉ kiểm tên DB của test HT68, không kiểm lược đồ. Khi bản chép DB thiếu cột của migration 122 hay 140, test còn ghi vào lược đồ `public` của chính DB thử ấy; DB chung không bị đụng vì test từ chối mọi DB không phải DB thử.
+  - Ngoài-1: bước «ai-calls.test.mjs không nối DB nào» luôn báo đạt, nên không báo được nếu sau này test ấy bắt đầu nối DB.
+  - Ngoài-2: danh sách tệp của E1 và E5 còn thiếu, nên khi các tệp ấy đổi, lưới không đòi đo lại.
+  - Ngoài-3: cùng một lỗi với Ngoài-1, do làn soát khác tìm ra.
+  - Ngoài-4: hai bước thử cố ý gây lỗi của phép đo trang có thể tính là bắt được lỗi cả khi trang chỉ không đọc được sổ.
+  - Ngoài-5: E5 có thử nối cổng 5433 vào một DB không tồn tại dù nói không chạm máy chủ nào, và vẫn báo đạt khi hai trong ba ca bên trong đỏ.
+  - Ngoài-6: phép đo trang Cuộc gọi AI chưa đối chiếu từng con số hiện trên màn; trang hiện nhầm cột hay sai đơn vị tiền vẫn có thể báo đạt.
+  - Ngoài-7: phép đo không nhận ra nếu cảnh báo «số đã cũ» biến mất khỏi trang.
