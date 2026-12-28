@@ -2,7 +2,7 @@
 // Mọi vế «so với bản gốc» đọc commit cố định ở moc.json: goc (main lúc mở hàng), nen (main đã lấy về gần nhất), chot (commit cuối
 // trước lượt ghim), chot_ghim và run_id (lượt ghim của so-cuoc-goi-ai).
 import { spawnSync, execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
@@ -247,10 +247,11 @@ function cayGia() {
   const GHI = `require("node:fs").appendFileSync(${JSON.stringify(so)}, JSON.stringify(o) + "\\n")`;
   const PG = `const ten = (u) => { try { return new URL(u).pathname.slice(1) } catch { return "?" } };
 const ghi = (o) => ${GHI};
+let soNoi = 0;
 class Client {
-  constructor(o) { this.db = ten(o.connectionString); ghi({ url: o.connectionString }) }
+  constructor(o) { this.db = ten(o.connectionString); this.noi = process.pid + "." + ++soNoi; ghi({ url: o.connectionString, noi: this.noi }) }
   async connect() {} async end() {} on() {}
-  async query(q) { const s = typeof q === "string" ? q : q.text; ghi({ db: this.db, sql: s }); return { rows: /current_database\\(\\)/.test(s) ? [{ d: this.db, db: this.db, co: true }] : [] } }
+  async query(q) { const s = typeof q === "string" ? q : q.text; ghi({ db: this.db, sql: s, noi: this.noi }); if (process.env.HT97_HONG && s.includes(process.env.HT97_HONG)) throw new Error("lỗi tiêm"); return { rows: /current_database\\(\\)/.test(s) ? [{ d: this.db, db: this.db, co: true }] : [] } }
 }
 module.exports = { Client, Pool: Client };\n`;
   for (const g of ["app", "pipeline"]) { viet(`${g}/package.json`, "{}\n"); viet(`${g}/node_modules/pg/index.js`, PG); }
@@ -262,9 +263,9 @@ appendFileSync(${JSON.stringify(so)}, JSON.stringify({ url: process.env.DATABASE
 writeFileSync(process.argv[process.argv.indexOf("--ra") + 1], JSON.stringify({ blocks: { aiCalls: { nhom: [{ ngay: "2001-01-01", viec: "x", model: "y", tokenVao: 1 }] } } }));
 console.log("ops-facts khô: sạch, 0 chỗ chặn");\n`);
   viet("bin/docker", "#!/bin/sh\necho 1\n", 0o755);
-  const goi = (doi, env = {}) => {
+  const goi = (doi, env = {}, cwd = d) => {
     writeFileSync(so, "");
-    const r = chay(process.execPath, doi, { cwd: d, env: { PATH: `${path.join(d, "bin")}:${process.env.PATH}`, SCA_PG_SERVER: CUM, ...env } });
+    const r = chay(process.execPath, doi, { cwd, env: { PATH: `${path.join(d, "bin")}:${process.env.PATH}`, SCA_PG_SERVER: CUM, ...env } });
     return { ...r, so: dong(readFileSync(so, "utf8")).map((x) => JSON.parse(x)) };
   };
   return { d, viet, goi };
@@ -274,8 +275,131 @@ const boChuThich = (s) => s.replace(/--.*$/gm, "").trim();
 const cauGhi = (r) => r.so.filter((x) => x.sql && LENH_GHI.test(boChuThich(x.sql)));
 const tenDb = (u) => new URL(u).pathname.slice(1);
 
+/** Mọi phép đo của PL29, viết trước: lệnh nó chạy và nơi nó được ghi. Thêm, bớt hay đổi lệnh một phép đo thì E5 đỏ. */
+const SCA_AGENT = "cd agent && node --import tsx --test tests/ai-call-log.test.ts";
+const PHEP_DO_PL29 = {
+  E1: ["script.sca_migration", `node ${PROBES}/migration.mjs`, "hoàn tác"],
+  E2: ["test.sca_agent", SCA_AGENT, "DB thử"], E3: ["test.sca_agent", SCA_AGENT, "DB thử"],
+  E4: ["test.sca_agent", SCA_AGENT, "DB thử"], E13: ["test.sca_agent", SCA_AGENT, "DB thử"],
+  E5: ["test.sca_tong_hop", "node --test pipeline/lib/ai-calls.test.mjs", "không DB"],
+  E6: ["design.ui_check", null, "DB thử, mồi bằng seed.mjs"],
+  E7: ["script.sca_trang", `node ${PROBES}/trang.mjs`, "DB thử"],
+  E8: ["script.sca_facts", `node ${PROBES}/facts.mjs`, "DB thử"],
+  E9: ["test.app_ui", "cd app && npm test", "DB của lượt"],
+  E10: ["design.sca_gate", null, "không DB"],
+  E11: ["script.sca_duong", `bash ${PROBES}/duong.sh`, "không DB"],
+  E12: ["script.sca_pham_vi", `bash ${PROBES}/pham-vi.sh`, "không DB"],
+};
+/** Mọi tệp trong probes/ của PL29. doi-chieu.mjs không là phép đo, chỉ đọc. */
+const TEP_PROBES = ["_db.mjs", "_render.mts", "doi-chieu.mjs", "duong.sh", "facts.mjs", "migration.mjs", "pham-vi.sh", "seed.mjs", "trang.mjs"];
+/** Lệnh executors.<nhóm>.<khoá> của _acceptance/config.yaml. */
+function lenhCauHinh(khoa) {
+  const [nhom, ten] = khoa.split(".");
+  const y = readFileSync(path.join(KHO, "_acceptance/config.yaml"), "utf8");
+  const khoi = (y.match(/^executors:.*\n((?:[ #].*\n|\n)*)/m) ?? [])[1] ?? "";
+  const phan = (khoi.match(new RegExp(`^  ${nhom}:.*\\n((?:    .*\\n|\\s*#.*\\n|\\n)*)`, "m")) ?? [])[1] ?? "";
+  const m = phan.match(new RegExp(`^    ${ten}: ("(?:[^"\\\\]|\\\\.)*")`, "m"));
+  return m ? JSON.parse(m[1]) : null;
+}
+/** Phép đo và lệnh khai trong evals.yaml của PL29, theo thứ tự tệp. */
+const phepDoKhai = (chu) => chu.split(/^  - id: /m).slice(1).map((k) => [k.match(/^\S+/)[0], (k.match(/^    cmd: config:executors\.(\S+)$/m) ?? [])[1], k]);
+
+const LENH_GIAO_DICH = /(^|;)\s*(begin|start\s+transaction|commit|end|rollback|abort|savepoint|release|prepare\s+transaction)\b/i;
+/** Lỗi của các kết nối tự hứa «lược đồ tạm trong giao dịch luôn hoàn tác»; rỗng là đạt. */
+function loiHoanTac(so) {
+  const loi = [], noi = [...new Set(so.map((x) => x.noi))];
+  for (const n of noi) {
+    const cau = so.filter((x) => x.noi === n && x.sql).map((x) => boChuThich(x.sql));
+    const [mo, tao, dat, ...con] = cau, cuoiCung = con.pop();
+    const ld = (tao ?? "").match(/^CREATE SCHEMA (sca_tam_[a-z0-9_]+)$/)?.[1];
+    if (mo !== "BEGIN") loi.push(`không mở giao dịch trước câu đầu: ${mo}`);
+    if (!ld || dat !== `SET LOCAL search_path TO ${ld}`) loi.push(`không vào lược đồ tạm trước khi ghi: ${tao} · ${dat}`);
+    if (cuoiCung !== "ROLLBACK") loi.push(`câu cuối không hoàn tác: ${cuoiCung}`);
+    for (const c of con) {
+      if (LENH_GIAO_DICH.test(c)) loi.push(`lệnh giao dịch chen giữa: ${c.slice(0, 60)}`);
+      if (/\bpublic\s*\./i.test(c) || /\bsearch_path\b/i.test(c)) loi.push(`ra ngoài lược đồ tạm: ${c.slice(0, 60)}`);
+    }
+  }
+  if (!noi.length) loi.push("không có kết nối nào");
+  return loi;
+}
+
+/** Lớp phép đo của PL29: đủ mọi phép đo và mọi tệp, mỗi phép đo ghi đúng nơi AC-5 cho. */
+function e5LopPl29({ d, viet, goi }) {
+  const chuEvals = readFileSync(path.join(KHO, `${PL29}evals.yaml`), "utf8");
+  const khai = phepDoKhai(chuEvals);
+  const lechKhai = (k) => [
+    ...k.filter(([id, cmd]) => PHEP_DO_PL29[id]?.[0] !== cmd).map(([id, cmd]) => `${id} ${cmd}`),
+    ...Object.keys(PHEP_DO_PL29).filter((id) => !k.some(([x]) => x === id)).map((id) => `${id} vắng`),
+  ];
+  dat(khai.length === 13 && !lechKhai(khai).length, `đủ ${khai.length} phép đo của PL29 trong bảng nơi ghi`, lechKhai(khai).join(", "));
+  const themE14 = phepDoKhai(`${chuEvals}\n  - id: E14\n    cmd: config:executors.script.sca_moi\n`);
+  dat(lechKhai(themE14).join() === "E14 script.sca_moi", "chiều đỏ, thêm một phép đo ngoài bảng: đỏ, gọi tên E14", lechKhai(themE14).join());
+  const lenhLech = Object.entries(PHEP_DO_PL29).filter(([, [k, l]]) => l && lenhCauHinh(k) !== l).map(([id, [k]]) => `${id} «${lenhCauHinh(k)}»`);
+  dat(!lenhLech.length, "lệnh của từng phép đo đúng như bảng", lenhLech.join(", "));
+  const tep = readdirSync(path.join(KHO, PROBES)).sort();
+  dat(tep.join() === TEP_PROBES.join(), `đủ ${tep.length} tệp trong probes/`, tep.filter((f) => !TEP_PROBES.includes(f)).join(", "));
+
+  // E1: ngoại lệ có tên. Ghi trong lược đồ tạm, giao dịch nào cũng kết bằng hoàn tác, kể cả khi câu áp lỗi giữa chừng.
+  const M = `${PROBES}/migration.mjs`, goc = readFileSync(path.join(KHO, M), "utf8");
+  const e1 = (env = {}) => goi([M], { DATABASE_URL: undefined, ...env });
+  let r = e1();
+  const noi = new Set(r.so.map((x) => x.noi)).size;
+  dat(noi === 2 && cauGhi(r).length >= 6 && !loiHoanTac(r.so).length, `E1 (migration.mjs): ${noi} kết nối, ${cauGhi(r).length} câu ghi, giao dịch nào cũng hoàn tác`, loiHoanTac(r.so).join(" · ") || cuoi(r.ra));
+  r = e1({ HT97_HONG: "CREATE TABLE IF NOT EXISTS ai_calls" });
+  const hong = [...new Set(r.so.map((x) => x.noi))].map((n) => r.so.filter((x) => x.noi === n && x.sql).at(-1)?.sql);
+  dat(r.ra.includes("AP LOI: lỗi tiêm") && hong.length === 2 && hong.every((c) => c === "ROLLBACK"), "E1, câu áp lỗi giữa chừng: vẫn hoàn tác", `${hong.join()} ${cuoi(r.ra)}`);
+  for (const [ten, a, b, mong] of [
+    ["kết bằng COMMIT", 'c.query("ROLLBACK")', 'c.query("COMMIT")', "câu cuối không hoàn tác: COMMIT"],
+    ["không mở giao dịch", '    await c.query("BEGIN")\n', "", "không mở giao dịch trước câu đầu"],
+    ["COMMIT chen giữa", "    await c.query(sql) // lần hai", '    await c.query("COMMIT")\n    await c.query(sql) // lần hai', "lệnh giao dịch chen giữa: COMMIT"],
+    ["bỏ search_path", "    await c.query(`SET LOCAL search_path TO ${schema}`)\n", "", "không vào lược đồ tạm trước khi ghi"],
+  ]) {
+    viet(M, goc);
+    thay(path.join(d, M), [a, b]);
+    const l = loiHoanTac(e1().so);
+    dat(l.some((x) => x.includes(mong)), `chiều đỏ, E1 ${ten}: đỏ, nêu «${mong}»`, l.join(" · "));
+  }
+  viet(M, goc);
+
+  // E2, E3, E4, E13: một tệp test, chép sang cây tạm với pg giả. Ca «DB treo» nối vào cổng TCP do chính test mở.
+  for (const t of ["src", "config", "package.json", "tsconfig.json", "tests/ai-call-log.test.ts"]) cpSync(path.join(KHO, "agent", t), path.join(d, "agent", t), { recursive: true });
+  for (const g of readdirSync(path.join(KHO, "agent/node_modules"))) if (g !== "pg") {
+    mkdirSync(path.join(d, "agent/node_modules"), { recursive: true });
+    symlinkSync(path.join(KHO, "agent/node_modules", g), path.join(d, "agent/node_modules", g));
+  }
+  cpSync(path.join(d, "app/node_modules/pg"), path.join(d, "agent/node_modules/pg"), { recursive: true });
+  const agent = () => goi(["--import", "tsx", "--test", "tests/ai-call-log.test.ts"], { DATABASE_URL: `${CUM}/oneinvest` }, path.join(d, "agent"));
+  r = agent();
+  const cuaTreo = (u) => { const x = new URL(u); return x.hostname === "127.0.0.1" && x.port !== "5433" && x.pathname === "/treo"; };
+  const ngoaiDbThu = (us) => us.filter((u) => !cuaTreo(u) && !/^(postgres|oneinvest_p4_sca_test_\d+)$/.test(tenDb(u)));
+  const url = r.so.filter((x) => x.url).map((x) => x.url), lac = ngoaiDbThu(url);
+  const quanTri = r.so.filter((x) => x.db === "postgres" && x.sql && !/^(DROP DATABASE IF EXISTS|CREATE DATABASE) oneinvest_p4_sca_test_\d+$/.test(x.sql));
+  dat(url.length > 4 && cauGhi(r).length > 5 && !lac.length && !quanTri.length, `E2, E3, E4, E13 (ai-call-log.test.ts): ${url.length} lần nối, chỉ ghi vào DB thử oneinvest_p4_sca_test_*`, `${lac.join(", ")} ${quanTri.map((x) => x.sql).join(" ; ")} ${cuoi(r.ra)}`);
+  thay(path.join(d, "agent/tests/ai-call-log.test.ts"), ["const TEST_DB_URL = `${SERVER}/${TEN_DB}`", "const TEST_DB_URL = `${SERVER}/oneinvest`"]);
+  const lacDo = ngoaiDbThu(agent().so.filter((x) => x.url).map((x) => x.url));
+  dat(lacDo.length > 0 && lacDo.every((u) => tenDb(u) === "oneinvest"), "chiều đỏ, ai-call-log.test.ts trỏ oneinvest: đỏ, gọi tên DB", lacDo.join(", "));
+
+  // Phép đo không DB: E5 chạy với pg giả thì sổ trống; ba phép đo kia không có lối nào tới DB trong lệnh hay tệp.
+  r = goi(["--test", "pipeline/lib/ai-calls.test.mjs"], { DATABASE_URL: `${CUM}/oneinvest` });
+  dat(r.ma === 0 && !r.so.length, "E5 (ai-calls.test.mjs): không nối DB nào", cuoi(r.ra));
+  const LOI_DB = /\bpsql\b|\bdocker\b|DATABASE_URL|db-thu|require\(["']pg["']\)|from ["']pg["']|_db\.mjs|postgres(ql)?:/i;
+  for (const [id, chu] of [["E10", lenhCauHinh("design.sca_gate") ?? "DATABASE_URL"], ["E11", readFileSync(path.join(KHO, PROBES, "duong.sh"), "utf8")], ["E12", readFileSync(path.join(KHO, PV), "utf8")]])
+    dat(!LOI_DB.test(chu), `${id}: không có lối nào tới DB`, chu.match(LOI_DB)?.[0]);
+  dat(["docker exec one-invest-db psql -c x", 'import pg from "pg"', "node x.mjs --url $DATABASE_URL"].every((c) => LOI_DB.test(c)), "chiều đỏ, lệnh có lối tới DB: mẫu dò bắt được");
+  // E9: bộ test app chạy qua db-thu.sh trên DB của lượt.
+  const npmTest = JSON.parse(readFileSync(path.join(KHO, "app/package.json"), "utf8")).scripts.test;
+  dat(npmTest.startsWith("bash ../db/db-thu.sh oneinvest_suite_app --chay "), "E9 (bộ test app): chạy trên DB của lượt oneinvest_suite_app_*", npmTest.slice(0, 80));
+  // E6: phép đo giao diện, các bước chỉ nêu DB thử.
+  const dbE6 = [...(khai.find(([id]) => id === "E6")?.[2] ?? "").matchAll(/postgres:\/\/[^\s"')]+/g)].map((m) => tenDb(m[0]));
+  dat(dbE6.length > 0 && dbE6.every((x) => /^oneinvest_p4_sca_/.test(x)), `E6 (giao diện): các bước chỉ nêu DB thử ${[...new Set(dbE6)].join(", ")}`, dbE6.join(", "));
+  // doi-chieu.mjs không là phép đo, đọc sổ thật: không câu ghi nào.
+  r = goi([`${PROBES}/doi-chieu.mjs`], { DATABASE_URL: undefined });
+  dat(r.so.some((x) => x.sql) && !cauGhi(r).length, "doi-chieu.mjs: chỉ đọc", cuoi(r.ra));
+}
+
 function e5ChonDb() {
-  const { d, viet, goi } = cayGia();
+  const gia = cayGia(), { d, viet, goi } = gia;
   try {
     // Tệp test HT68: bản thật đứng trong cây tạm, pg giả.
     rmSync(path.join(d, "pipeline/lib"));
@@ -313,6 +437,7 @@ function e5ChonDb() {
       const ben = r.so.some((x) => x.ben === "dựng trang") && (f === "trang.mjs" || r.so.some((x) => x.ben === "push-ops-facts"));
       dat(url.length > 2 && ben && !lac.length && !cauLac.length, `${f}: ${url.length} lần nối đều vào DB thử oneinvest_p4_sca_*`, `${lac.join(", ")} ${cauLac.join(" ; ")} ${cuoi(r.ra)}`);
     }
+    e5LopPl29(gia);
   } finally { xoa(d); }
 }
 

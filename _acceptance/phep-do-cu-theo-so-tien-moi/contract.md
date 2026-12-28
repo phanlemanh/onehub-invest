@@ -40,7 +40,8 @@ Source input: dòng sổ `d-20261224T151411Z-33` của `tran-chung-tien-model` v
 - **AC-5** (chỉ sửa phép đo) Then so với commit gốc `39f0e333a`, tệp đổi ngoài hồ sơ này chỉ gồm: `pipeline/lib/ops-facts-moc.test.mjs`; sáu tệp `_db.mjs`, `trang.mjs`,
   `facts.mjs`, `seed.mjs`, `_render.mts`, `pham-vi.sh` trong `_acceptance/so-cuoc-goi-ai/probes/`; `run-log.jsonl` và `evidence-report.md` của `so-cuoc-goi-ai`; tài liệu thiết
   kế và kế hoạch của hàng này; `PRODUCT-MAP.md`, `LO-TRINH.html`. Hợp đồng và danh sách phép đo của hai hồ sơ đã ký giống từng chữ. Phép đo của PL29 chỉ ghi vào DB tên
-  `oneinvest_p4_sca_*`; test của HT68 chỉ ghi vào lược đồ tạm trong DB của lượt (`oneinvest_suite_*`).
+  `oneinvest_p4_sca_*`, riêng bộ test app (E9) ghi vào DB của lượt (`oneinvest_suite_app_*`). Một ngoại lệ có tên: E1 (`probes/migration.mjs`) mặc định nối DB
+  `oneinvest`, nhưng chỉ ghi vào lược đồ tạm trong giao dịch luôn hoàn tác nên không để lại gì. Test của HT68 chỉ ghi vào lược đồ tạm trong DB của lượt (`oneinvest_suite_*`).
 - **AC-6** (bằng chứng PL29 còn mới) When ghim lại `so-cuoc-goi-ai` trên M5, Then mọi bộ kiểm và cả 12 phép đo máy (E1 đến E5, E7 đến E13) đạt, chữ ký của Mạnh 29/10 giữ nguyên.
 
 ## Out of scope
@@ -60,5 +61,6 @@ Source input: dòng sổ `d-20261224T151411Z-33` của `tran-chung-tien-model` v
 ## Notes
 
 - AC-4 đổi cách đo của một phép đã ký (E12): từ «nhánh đang đứng» sang «nhánh gốc của PL29». Vì thế hàng này cần Mạnh duyệt phạm vi. Sau khi ghim, phép đo ấy là bằng chứng của lúc ký, không canh thay đổi mới.
+- AC-5 sửa ngày 28/12, sau khi lượt chấm vòng 1 trả lại: Mạnh chọn «Ghi ngoại lệ» cho E1 của PL29. Vế nói rõ DB của E9 do máy thêm khi soát đủ 13 phép đo, chờ Mạnh phê ở Cổng Bằng chứng.
 - Mọi phép đo chạm DB chạy trên M5, không chạy trên Mac mini.
 - `probes/pham-vi.sh` cần hai commit `48cfb8473` và `a30e4bc52`; bản chép kho cạn lịch sử sẽ thoát 2.
