@@ -12,7 +12,7 @@ Hai bước tách nhau, mỗi bước lùi được riêng. Không migration, kh
 ### A. Kho cảnh báo
 
 ```bash
-git clone git@github.com:phanlemanh/onehub-canh-bao.git <thư mục tạm>
+gh repo clone phanlemanh/onehub-canh-bao <thư mục tạm>
 node scripts/canh-bao-day/cai.mjs xuat-workflow --dich <thư mục tạm>
 git -C <thư mục tạm> diff --stat
 git -C <thư mục tạm> commit -am "ops: gọi người nhận khi S03 mất phiên (HT111)"
