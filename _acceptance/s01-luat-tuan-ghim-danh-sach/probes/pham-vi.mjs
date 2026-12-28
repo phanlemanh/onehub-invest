@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// pham-vi.mjs — s01-luat-tuan-ghim-danh-sach AC-11: tệp đổi so với điểm chung origin/main nằm trong ranh giới của lời giao
+// pham-vi.mjs — s01-luat-tuan-ghim-danh-sach AC-11: tệp hàng này đổi lúc gộp nằm trong ranh giới của lời giao
 // (chỉ bộ thu chi tiết S01, script tuần của nó, tệp test mới, dòng executor của hồ sơ, hàng nối hồ sơ trong tệp lộ trình
 // và hai tệp máy sinh từ hồ sơ); không migration, không DATA-CONTRACT, không plist/launchd, không script chạy theo lịch
 // khác; script tuần không đổi số đợt và giờ ngủ.
@@ -24,8 +24,17 @@ const hopLe = (f) => CHO_PHEP.some((r) => r.test(f));
 let loi = 0;
 const git = (...a) => execFileSync("git", ["-C", ROOT, ...a], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-const base = git("merge-base", "HEAD", "origin/main").trim();
-const doi = git("diff", "--name-only", base, "HEAD").split("\n").filter(Boolean);
+// Khoảng so cố định (HT99, d-20261228T121914Z-10): hàng đã gộp ở ef37bcc6a, nên phép xác nhận phạm vi của chính commit gộp ấy, không so
+// nhánh đang đứng với main. PHAM_VI_KHOANG=<gốc>..<đầu> chỉ dành cho ca gài lỗi của hồ sơ chin-phep-do-cu-do-san.
+const KHOANG = process.env.PHAM_VI_KHOANG ?? "ef37bcc6a^1..ef37bcc6a";
+const commit = (ref) => {
+  try { return git("rev-parse", "--verify", "--quiet", `${ref}^{commit}`).trim(); }
+  catch { console.log(`KHONG CO COMMIT «${ref}» — bản chép kho thiếu lịch sử?`); process.exit(1); }
+};
+const [base, dau] = KHOANG.split("..").map(commit);
+const doi = git("diff", "--name-only", base, dau).split("\n").filter(Boolean);
+console.log(`đã soát ${doi.length} tệp trong khoảng ${base.slice(0, 9)}..${dau.slice(0, 9)}`);
+if (doi.length === 0) { console.log("KHOANG RONG: không có tệp nào để soát"); loi++; }
 for (const f of doi) {
   if (hopLe(f)) console.log(`ok ${f}`);
   else {
@@ -41,16 +50,16 @@ for (const f of ["collector/src/test/s01-ghim-danh-sach.test.ts", "pipeline/scri
 }
 
 // _acceptance/config.yaml: chỉ được thêm dòng executor của hồ sơ này
-const cfg = git("diff", base, "HEAD", "--", "_acceptance/config.yaml").split("\n").filter((l) => /^[+-](?![+-])/.test(l));
+const cfg = git("diff", base, dau, "--", "_acceptance/config.yaml").split("\n").filter((l) => /^[+-](?![+-])/.test(l));
 if (cfg.length && !cfg.every((l) => /^\+\s+s01_ghim_[a-z_]+: "/u.test(l))) {
   console.log("CONFIG ĐỔI NGOÀI DÒNG EXECUTOR CỦA HỒ SƠ");
   loi++;
 } else console.log(`_acceptance/config.yaml: ${cfg.length ? `chỉ thêm ${cfg.length} dòng executor s01_ghim_*` : "không đổi"}`);
 
 // docs/plan/lo-trinh.json: chỉ thêm đúng một hàng, mang slug của hồ sơ; hạng và số tiêu chí bằng hợp đồng
-const dongLoTrinh = git("diff", base, "HEAD", "--", "docs/plan/lo-trinh.json").split("\n").filter((l) => /^[+-](?![+-])/.test(l));
-const hang = JSON.parse(readFileSync(resolve(ROOT, "docs/plan/lo-trinh.json"), "utf8")).hang.filter((h) => h && h.slug === SLUG);
-const soTieuChi = (readFileSync(resolve(ROOT, `_acceptance/${SLUG}/contract.md`), "utf8").match(/^- AC-\d+:/gmu) ?? []).length;
+const dongLoTrinh = git("diff", base, dau, "--", "docs/plan/lo-trinh.json").split("\n").filter((l) => /^[+-](?![+-])/.test(l));
+const hang = JSON.parse(git("show", `${dau}:docs/plan/lo-trinh.json`)).hang.filter((h) => h && h.slug === SLUG);
+const soTieuChi = (git("show", `${dau}:_acceptance/${SLUG}/contract.md`).match(/^- AC-\d+:/gmu) ?? []).length;
 const hangDung = dongLoTrinh.length > 0 && dongLoTrinh.every((l) => l.startsWith("+")) && hang.length === 1 && hang[0].hang === "T2" && hang[0].tieu_chi === soTieuChi;
 if (hangDung) console.log(`lộ trình: chỉ thêm một hàng mang slug hồ sơ, hạng T2, ${soTieuChi} tiêu chí bằng hợp đồng`);
 else {
