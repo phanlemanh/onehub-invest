@@ -14,9 +14,9 @@ KHOANG="${PHAM_VI_KHOANG:-be9fc94cd^1..be9fc94cd}"
 BASE=$(git rev-parse --verify --quiet "${KHOANG%%..*}^{commit}") || { echo "KHONG CO COMMIT «${KHOANG%%..*}» — bản chép kho thiếu lịch sử?"; exit 2; }
 DAU=$(git rev-parse --verify --quiet "${KHOANG##*..}^{commit}") || { echo "KHONG CO COMMIT «${KHOANG##*..}» — bản chép kho thiếu lịch sử?"; exit 2; }
 # Từ điển rỗng thì mọi tệp đều «sạch»: đỏ thay vì xanh (HT99). Chỉ in số đếm, không in tên.
-CUM=$(node --input-type=module -e 'import { pathToFileURL } from "node:url";
-const { napTuDien } = await import(pathToFileURL(process.argv[1]).href); const t = napTuDien(() => {});
-console.log(Array.isArray(t) ? t.length : t.brands.length + t.domains.length);' "$S" 2>/dev/null) || CUM=0
+CUM=$(LUOI="$S" node --input-type=module -e 'import { pathToFileURL } from "node:url";
+const { napTuDien } = await import(pathToFileURL(process.env.LUOI).href); const t = napTuDien(() => {});
+console.log(Array.isArray(t) ? t.length : t.brands.length + t.domains.length);' </dev/null 2>/dev/null) || CUM=0
 [ "${CUM:-0}" -gt 0 ] || { echo "TU DIEN RONG: lưới không nạp được tên nguồn nào"; exit 2; }
 echo "từ điển: $CUM cụm"
 n=0; trung=0
