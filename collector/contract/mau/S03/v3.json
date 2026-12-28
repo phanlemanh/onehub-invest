@@ -1,0 +1,75 @@
+{
+ "khoa": "S03",
+ "phienBan": 3,
+ "goc": "ban-that",
+ "banThu": [
+  {
+   "ten": "post-ban-that",
+   "hauTo": "agent",
+   "city": "hanoi",
+   "startedAt": "2001-01-05T00:00:07.000Z",
+   "finishedAt": "2001-01-06T00:00:08.000Z",
+   "coverage": {
+    "discovered": 900626,
+    "captured": 900627,
+    "failed": 0,
+    "methods": {
+     "agentReport": 900628
+    },
+    "notes": [
+     "mau-3625"
+    ]
+   },
+   "error": null,
+   "tepPhu": [],
+   "items": [
+    {
+     "source": "{TEN}",
+     "sourceId": "mau-3604",
+     "kind": "post",
+     "fetchedAt": "2001-01-02T00:00:04.000Z",
+     "payload": {
+      "text": "cho thue can ho mau gia",
+      "group": "mau-3605",
+      "agent_id": "mau-3606",
+      "senderName": "mau-3607",
+      "senderId": "900612",
+      "conversationId": "900613",
+      "media": [
+       {
+        "path": null,
+        "url": "https://example.invalid/mau-3610",
+        "type": "mau-3611"
+       }
+      ]
+     },
+     "meta": {
+      "city": "mau-3612",
+      "agent": "mau-3613",
+      "group": "mau-3614",
+      "ts": "2001-01-03T00:00:05.000Z",
+      "kev": {
+       "p": 900619,
+       "model": "mau-3616",
+       "threshold": 900621,
+       "at": "2001-01-04T00:00:06.000Z"
+      },
+      "mediaFiles": [
+       {
+        "url": "https://example.invalid/mau-3618",
+        "file": "mau-3619",
+        "sha256": "mau-3620",
+        "bytes": 900625
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "vangThu": {
+  "S03 tin nhóm": {
+   "post.payload.text": "cho thue can ho mau gia"
+  }
+ }
+}

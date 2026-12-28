@@ -167,6 +167,8 @@ before(async () => {
   try {
     await admin.connect()
     await dungLuocDo(S, TABLES)
+    // HT95: sổ tên rỗng thì trang có chữ bài báo lỗi.
+    await admin.query(`INSERT INTO "${S}".source_registry (code, label_vi, real_name) VALUES ('S99', 'nguồn thử', 'Zorvanegia')`)
     await napThe(S)
     await napDongChay(S)
   } catch (e) {

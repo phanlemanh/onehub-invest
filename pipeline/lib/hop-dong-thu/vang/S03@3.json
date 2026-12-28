@@ -1,0 +1,8 @@
+{
+  "khoa": "S03",
+  "phienBan": 3,
+  "bang": [
+    {"ban": "post-ban-that", "ten": "stg_zalo_posts", "soDong": 1, "theo": "post_id", "dong": {"mau-3604": {"text": "cho thue can ho mau gia", "group_name": "mau-3605", "author_hash": "mau-3606", "agent_id": "mau-3606", "sender_name": "mau-3607", "sender_id": "900612", "conversation_id": "900613", "media.0.url": "https://example.invalid/mau-3610", "media_files.0.file": "mau-3619", "media_files.0.bytes": 900625}}}
+  ],
+  "mangNghia": ["stg_zalo_posts.text", "stg_zalo_posts.sender_name", "stg_zalo_posts.media.0.url"]
+}

@@ -1,0 +1,451 @@
+{
+ "S01@1": {
+  "listing.payload.pdpBookIt": [
+   {
+    "mau-105": 900003
+   }
+  ],
+  "listing.payload.pdpBookIt.*": [
+   "cho 2 đêm"
+  ],
+  "listing.payload.calendar": [
+   {
+    "data": {
+     "node": {
+      "pdpAvailabilityCalendar": {
+       "calendarMonths": [
+        {
+         "days": [
+          {
+           "available": true,
+           "calendarDate": "2001-01-02"
+          },
+          {
+           "available": true,
+           "calendarDate": "2001-01-03"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "listing-ref.meta.page": [
+   1
+  ],
+  "listing.meta.hasPrice": [
+   true
+  ]
+ },
+ "S01@2": {
+  "listing.payload.pdpBookIt": [
+   {
+    "mau-105": 900003
+   }
+  ],
+  "listing.payload.pdpBookIt.*": [
+   "cho 2 đêm"
+  ],
+  "listing.payload.calendar": [
+   {
+    "data": {
+     "node": {
+      "pdpAvailabilityCalendar": {
+       "calendarMonths": [
+        {
+         "days": [
+          {
+           "available": true,
+           "calendarDate": "2001-01-02"
+          },
+          {
+           "available": true,
+           "calendarDate": "2001-01-03"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "listing-ref.meta.page": [
+   1
+  ],
+  "listing.meta.hasPrice": [
+   true
+  ]
+ },
+ "S01@3": {
+  "listing-ref.meta.page": [
+   1
+  ]
+ },
+ "S01@4": {
+  "listing.payload.pdpBookIt": [
+   {
+    "mau-105": 900003
+   }
+  ],
+  "listing.payload.pdpBookIt.*": [
+   "cho 2 đêm"
+  ],
+  "listing.payload.calendar": [
+   {
+    "data": {
+     "node": {
+      "pdpAvailabilityCalendar": {
+       "calendarMonths": [
+        {
+         "days": [
+          {
+           "available": true,
+           "calendarDate": "2001-01-02"
+          },
+          {
+           "available": true,
+           "calendarDate": "2001-01-03"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "listing-ref.meta.page": [
+   1
+  ],
+  "listing.meta.hasPrice": [
+   true
+  ]
+ },
+ "S01@17": {
+  "listing.payload.pdpBookIt": [
+   {
+    "cho-2-dem": 900003
+   }
+  ],
+  "listing.payload.pdpBookIt.*": [
+   "900.002.000 ₫",
+   "cho 2 đêm"
+  ],
+  "listing.payload.calendar": [
+   {
+    "data": {
+     "node": {
+      "pdpAvailabilityCalendar": {
+       "calendarMonths": [
+        {
+         "days": [
+          {
+           "available": true,
+           "calendarDate": "2001-01-02"
+          },
+          {
+           "available": true,
+           "calendarDate": "2001-01-03"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "listing.payload.pageOutcome": [
+   "live",
+   "gone"
+  ],
+  "listing.payload.deferredState.*": [
+   1
+  ],
+  "listing.payload.pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.price": [
+   "900.002.000 ₫"
+  ],
+  "listing.payload.pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.qualifier": [
+   "cho 2 đêm"
+  ]
+ },
+ "S02@1": {
+  "*.meta.apiPath": [
+   "/v1/market/900001"
+  ],
+  "*.payload.data.payload.market_id": [
+   "900001"
+  ],
+  "*.payload.data.payload.buckets.*.category": [
+   "total_score"
+  ]
+ },
+ "S02@2": {
+  "*.meta.apiPath": [
+   "/v1/market/900001"
+  ],
+  "*.payload.data.payload.market_id": [
+   "900001"
+  ],
+  "*.payload.data.payload.buckets.*.category": [
+   "total_score"
+  ],
+  "{TEN_DAU}-v2-timeseries.payload.url": [
+   "https://example.invalid/market/900001/metrics/revenue"
+  ],
+  "*.payload.data.payload.id": [
+   "900001"
+  ]
+ },
+ "S02@3": {
+  "*.meta.apiPath": [
+   "/v1/market/900001"
+  ],
+  "*.payload.data.payload.market_id": [
+   "900001"
+  ],
+  "*.payload.data.payload.buckets.*.category": [
+   "total_score"
+  ],
+  "{TEN_DAU}-v2-timeseries.payload.url": [
+   "https://example.invalid/market/900001/metrics/adr"
+  ],
+  "*.payload.data.payload.id": [
+   "900001"
+  ]
+ },
+ "S02@4": {
+  "*.meta.apiPath": [
+   "/v1/market/900001"
+  ],
+  "*.payload.data.payload.market_id": [
+   "900001"
+  ],
+  "*.payload.data.payload.buckets.*.category": [
+   "total_score"
+  ],
+  "{TEN_DAU}-v2-timeseries.payload.url": [
+   "https://example.invalid/market/900001/metrics/adr"
+  ],
+  "*.payload.data.payload.id": [
+   "900001"
+  ]
+ },
+ "S03@1": {
+  "post.payload.text": [
+   "cho thue can ho mau gia"
+  ]
+ },
+ "S03@3": {
+  "post.payload.text": [
+   "cho thue can ho mau gia"
+  ]
+ },
+ "S03@4": {
+  "post.payload.text": [
+   "cho thue can ho mau gia"
+  ]
+ },
+ "S03@6": {
+  "post.payload.text": [
+   "cho thue can ho mau gia"
+  ],
+  "tai-bu-anh-2511.payload.text": [
+   "tai bu anh mau gia"
+  ],
+  "tai-bu-anh-2511.meta.mediaFiles": [
+   []
+  ],
+  "tai-bu-anh-2511-ban-that.payload.text": [
+   "tai bu anh mau gia"
+  ],
+  "post-ban-that.payload.text": [
+   "cho thue can ho mau gia"
+  ],
+  "banThu.coverage.loai": [
+   "tai-bu-anh-2511"
+  ],
+  "post.meta.albumMeta": [
+   {
+    "group_layout_id": "mau-1200",
+    "id_in_group": "mau-1201",
+    "total_item_in_group": 900008
+   }
+  ]
+ },
+ "S06@1": {
+  "ad.payload.region_v2": [
+   900123
+  ],
+  "ad.payload.price": [
+   900004000
+  ],
+  "ad.payload.size": [
+   900.5
+  ],
+  "ad.payload.rooms": [
+   2
+  ],
+  "ad.payload.list_id": [
+   900126
+  ],
+  "ad.meta.page": [
+   1
+  ]
+ },
+ "S06@5": {
+  "ad.payload.list_id": [
+   "900126"
+  ],
+  "ad.seller.phoneStatus": [
+   "available"
+  ]
+ },
+ "s08-danh-muc@4": {
+  "inventory_unit.meta.state": [
+   "notSold",
+   "sold",
+   "detail"
+  ],
+  "inventory_unit/detail.meta.state": [
+   "detail"
+  ],
+  "project_catalog.meta.state": [
+   "catalog"
+  ],
+  "inventory_unit.payload.apartment_price": [
+   900004000
+  ],
+  "project_catalog.payload.out_of_stock": [
+   900005
+  ],
+  "project_catalog.meta.productCode": [
+   "project-900163"
+  ],
+  "inventory_unit.meta.source": [
+   "S08"
+  ],
+  "project_catalog.meta.source": [
+   "S08"
+  ],
+  "inventory_unit/detail.meta.source": [
+   "S08"
+  ],
+  "project_catalog.payload.project_id": [
+   900163
+  ]
+ },
+ "s09-danh-ba@15": {
+  "danh-muc.meta.soDuAn": [
+   900006
+  ],
+  "quy-can.meta.soCanNhan": [
+   900007
+  ]
+ },
+ "s09-danh-ba@16": {
+  "quy-can.meta.soCanNhan": [
+   1
+  ]
+ },
+ "s10-bang-hang@4": {
+  "stock_table.meta.request.area_max": [
+   "100000"
+  ],
+  "stock_table.meta.request.price_max": [
+   "999.000.000.000"
+  ],
+  "stock_table.meta.rows": [
+   2
+  ],
+  "project_tree.sourceId": [
+   "project_tree"
+  ],
+  "stock_table.payload.html": [
+   "<table><tr class=\"p_row\"><!-- ?stock_id=900001 --><td>mau-1</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class=\"p_row\"><!-- ?stock_id=900002 --><td>mau-2</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>"
+  ],
+  "stock_table.meta.request.block_type": [
+   "177"
+  ]
+ },
+ "s10-bang-hang@8": {
+  "stock_table.meta.request.area_max": [
+   "100000"
+  ],
+  "stock_table.meta.request.price_max": [
+   "999.000.000.000"
+  ],
+  "stock_table.meta.rows": [
+   2
+  ],
+  "stock_table.payload.html": [
+   "<table><tr class=\"p_row\"><!-- ?stock_id=900001 --><td>mau-1</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr><tr class=\"p_row\"><!-- ?stock_id=900002 --><td>mau-2</td><td>mau-101</td><td>mau-102</td><td>mau-103</td><td>900.5 m</td><td>901.5 m</td><td>mau-104</td><td>mau-105</td><td></td><!-- <td>900.001.000</td> --><td></td><td></td><td></td><td>1/1/2001</td><td></td><td></td><td></td><td></td><td>mau-106</td><td></td><td>mau-107</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr></table>"
+  ],
+  "stock_table.meta.request.block_type": [
+   "177"
+  ]
+ },
+ "s16-thuoc-tinh@14": {
+  "mngt-can-chi-tiet.payload.unitNumber": [
+   "mau-101"
+  ],
+  "mngt-can-chi-tiet.payload.salePrice": [
+   900009000
+  ],
+  "mngt-can-chi-tiet.payload.areaBuilding": [
+   900002
+  ],
+  "mngt-can-chi-tiet.payload.heightType": [
+   "HIGH_RISE"
+  ],
+  "mngt-can-chi-tiet.payload.propertyType": [
+   "APARTMENT"
+  ],
+  "mngt-can-chi-tiet.payload.direction": [
+   "Đ-B"
+  ],
+  "mngt-can-chi-tiet.payload.balconyDirection": [
+   "B-N"
+  ],
+  "mngt-can-chi-tiet.meta.khu": [
+   "khu-1"
+  ],
+  "mngt-can-chi-tiet.payload.khu": [
+   "khu-1"
+  ],
+  "mngt-can-chi-tiet.payload.editableFields": [
+   [
+    "areaUsing",
+    "salePrice"
+   ]
+  ],
+  "mngt-can-chi-tiet.payload.editableFields.*": [
+   "areaUsing",
+   "salePrice"
+  ],
+  "mngt-can-chi-tiet.sourceId": [
+   "mau-900|mau-101",
+   "mau-900|mau-110"
+  ],
+  "mngt-can-chi-tiet.payload._ht": [
+   "HIGH_RISE"
+  ],
+  "mngt-can-chi-tiet.payload._pt": [
+   "APARTMENT"
+  ],
+  "mngt-can-chi-tiet.payload.areaClusterAlias": [
+   "khu-1"
+  ],
+  "mngt-can-chi-tiet.payload.bedroom": [
+   2,
+   3
+  ],
+  "mngt-can-chi-tiet.payload.bathroom": [
+   1,
+   2
+  ]
+ }
+}
