@@ -52,6 +52,7 @@ export const API_SURFACE: ApiSurfaceEntry[] = [
   { route: "v1/ops/review/[id]/decide", methods: ["POST"], mode: "ops-session", note: "quyết thẻ duyệt — review.decide: vai ops, không bearer (TV1)" },
   { route: "v1/ops/labels", methods: ["GET", "POST"], mode: "ops-session", note: "gắn nhãn đánh giá mù — label.write: vai ops, không bearer; chỉ máy thu (PL7)" },
   { route: "v1/ops/labels/[itemId]/review", methods: ["GET", "POST"], mode: "ops-session", note: "lượt hai sau khi lưu nhãn: so với máy đọc, ghi trường hợp — label.write: vai ops, không bearer; chỉ máy thu (GC0)" },
+  { route: "v1/ops/labels/batches/[batchId]", methods: ["POST"], mode: "ops-session", note: "chấp thuận, trả, rút một lô nhãn máy ở lớp chờ — label.write: vai ops, không bearer; chỉ máy thu (NB2)" },
   { route: "v1/ops/source-groups", methods: ["GET", "POST"], mode: "ops", methodModes: { POST: "admin" }, note: "nhóm nguồn — GET ops.read; mọi action POST là unit.* chỉ admin (TV1)" },
   { route: "v1/ops/source-groups/title", methods: ["GET", "POST"], mode: "ops-session", note: "tiêu đề, mô tả đơn vị sổ nhóm và lịch sử — unit.title_edit: vai ops, không bearer; chỉ máy thu (ON19)" },
   { route: "v1/ops/api-clients", methods: ["POST"], mode: "admin", note: "khách API: tạo khách, cấp/xoay/thu hồi khoá, sửa thoả thuận, tắt/bật — api_client.*: thu hồi, tắt từ admin; còn lại chỉ owner; không bearer; khoá thô chỉ trong thân trả về của create/issue_key/rotate_key (PB16)" },

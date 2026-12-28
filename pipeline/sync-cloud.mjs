@@ -42,6 +42,7 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
+import { BANG_NHAN_MAY_THU } from "./lib/bang-cam-cloud.mjs";
 import { cheO, docJson } from "./lib/che-ten-nguon-gia-tri.mjs";
 import { cheNguoiBan, FOLD_MAP, maskedSourceExpr } from "./lib/che-nguoi-ban.mjs";
 import { tachDong } from "./lib/dong-json.mjs";
@@ -659,8 +660,8 @@ export async function soatSoDuAn(local, fill = FILL) {
 // Bảng KHÔNG BAO GIỜ vào FILL (AC1 AC-6): media mang URL ảnh S06 theo tên miền nguồn và đường kho thô; media_anh_kiem là sổ kiểm
 // của cổng ảnh, chỉ máy thu (Hỏi-5 Mạnh 02/12). Chặn lúc nạp mô-đun.
 export const BANG_CAM_FILL = Object.freeze(["media", "media_anh_kiem"]);
-/** Bảng cấm đang nằm trong FILL — rỗng là sạch. */
-export const bangCamTrongFill = (fill = FILL) => BANG_CAM_FILL.filter((t) => fill.includes(t));
+/** Bảng cấm (gồm bảng nhãn của lib/bang-cam-cloud.mjs) đang nằm trong FILL — rỗng là sạch. */
+export const bangCamTrongFill = (fill = FILL) => [...BANG_CAM_FILL, ...BANG_NHAN_MAY_THU].filter((t) => fill.includes(t));
 if (bangCamTrongFill().length) throw new Error(`FILL chứa bảng cấm lên cloud: ${bangCamTrongFill().join(",")}`);
 
 /** Dòng ở lại máy thu dù bảng có trong FILL. SM1: số mốc S03 lên cloud trong khối `dataFlow`, không màn cloud nào đọc dòng này (Hỏi-4, Mạnh 18/11). */
