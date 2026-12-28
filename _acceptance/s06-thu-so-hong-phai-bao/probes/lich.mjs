@@ -168,9 +168,10 @@ if (process.argv[2] === "loai") {
   });
   // hai luồng, 25 tin: sau mỗi tin là một quãng nghỉ 8 tới 15 giây, trừ tin cuối của mỗi luồng
   const coNghi = (ten, r) => { assert.equal(r.kq.trang, 25, `ZC40-AC-5 ${ten}: không đủ 25 trang\n${r.chu}`); assert.ok(r.nghi >= 23, `ZC40-AC-5 bộ thu không nghỉ giữa hai tin: ${ten}, ${r.nghi} quãng nghỉ trên 25 tin`); };
-  coNghi("bản trước vòng", ra[0]); coNghi("bản của vòng", ra[1]);
+  const lanh = cap.findIndex(([ten]) => ten === "lượt lành") * 2; // khoá số 403, 429 đứng đầu danh sách nên không lấy theo vị trí
+  coNghi("bản trước vòng", ra[lanh]); coNghi("bản của vòng", ra[lanh + 1]);
   assert.throws(() => coNghi("bản phá", khongNghiRa), /ZC40-AC-5 bộ thu không nghỉ giữa hai tin: bản phá, 0 quãng/, "ZC40-AC-5 chiều đỏ lọt: bỏ quãng nghỉ mà không ai thấy");
-  console.log(`nhịp nghỉ: trước vòng ${ra[0].nghi}, của vòng ${ra[1].nghi}, bản phá ${khongNghiRa.nghi} quãng trên 25 tin`);
+  console.log(`nhịp nghỉ: trước vòng ${ra[lanh].nghi}, của vòng ${ra[lanh + 1].nghi}, bản phá ${khongNghiRa.nghi} quãng trên 25 tin`);
   assert.throws(() => khongDau("bản phá", sai), /ZC40-AC-4 lượt hỏng ghi dấu dừng ngày/, "ZC40-AC-4 chiều đỏ lọt: bản phá trả mã 2 mà không ai thấy dấu");
   console.log("chiều đỏ: ZC40-AC-4 lượt hỏng ghi dấu dừng ngày");
   console.log(`ZC40-AC-4 đạt: ${cap.length} ca`);
