@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: e20df787d7993c8d55a96c64710350da755c6531
-human_signoff:
+human_signoff: Mạnh 2026-12-28
 ---
 
 # Evidence Report: db-tu-khoi-dong

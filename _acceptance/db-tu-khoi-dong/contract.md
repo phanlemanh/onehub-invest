@@ -5,7 +5,7 @@ slug: db-tu-khoi-dong
 owner: phanlemanh@gmail.com
 risk_tier: T2      # db/docker-compose.yml + scripts/ + docs — không chạm t3_paths
 surfaces: [config, docs]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-10-23-db-tu-khoi-dong-design.md
 approved_by: Mạnh
 approved_at: 2026-10-23
@@ -97,3 +97,9 @@ containers automatically» — restart policies `no|on-failure|always|unless-sto
   - Ngoài-2: Phép kiểm máy thật mới được thử chiều đỏ cho hai trong bốn điều kiện (chính sách tự khởi động, colima tự bật); «DB đang chạy» và «colima đang nạp» chưa có lượt thử đỏ.
 - Lượt chấm lại sau 27/12 chạy E3, E4, E6 trên M5 (Mạnh cho sửa cách đo E6). Phần «DB thật không bị khởi động lại» của AC-6 vì thế chứng trên container
   `one-invest-db` của M5, không trên máy thu. E5 vẫn đọc máy thu, chỉ đọc.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-28:
+  - Ngoài-1: Khi `scripts/check-db-autostart.sh` đổi, ca thử của lệnh bọc M5 (E10) có thể không được chạy lại, vì tệp ấy chưa nằm trong `paths` của E10.
+  - Ngoài-2: Hai lối gọi cũ `db_autostart_restart` và `db_autostart_cleanup` trong cấu hình vẫn dựng được container đặc quyền trên máy thu; hiện không phép đo nào dùng chúng.
+  - Ngoài-3: Cùng một hạn chế với Ngoài-1, do lượt soát thứ hai nêu lại.
+  - Ngoài-4: Ca thử từ chối chế độ lạ đọc danh sách từ dòng hướng dẫn của script, nên chế độ mới thêm mà quên ghi ở đó thì ca thử không thấy.
+  - Ngoài-5: Tên hai ảnh Docker chép tay trong ca thử, nên đổi phiên bản ảnh ở một chỗ thì ca thử không báo lệch.
