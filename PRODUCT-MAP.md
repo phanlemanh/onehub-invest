@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>367 việc"]
+  GB --> DG["Đã giao<br/>368 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>234 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
 ```
@@ -632,6 +632,7 @@ flowchart TD
 - Thẻ gắn nhãn hiện người đăng bài (tên và ID) cạnh nhóm và giờ đăng (`the-gan-nhan-nguoi-dang`)
 - Thẻ gắn hai người chưa ai gắn xếp cuối nhóm, không chặn người gắn duy nhất (`the-hai-nguoi-xep-sau`)
 - Thẻ luật S09 chỉ nối đúng tập cặp dự án → nút mang băm đã duyệt; cặp mới ra thẻ phần thêm, không tự nối (`the-luat-s09-theo-mau-bam`)
+- Thêm một bước vào cuối chuỗi của một tác vụ thì lượt đã chạy trọn chuỗi cũ vẫn hiện «Xong» (`them-buoc-cuoi-khong-hong-luot-cu`)
 - Job tự bật lại DB sau khi máy thu khởi động, và job nạp sổ lượt chạy, hỏng thì kho cảnh báo riêng tư có đúng một issue cho job ấy; job nền mới có dấu vết trong kho mà chưa xếp vào bảng theo dõi thì test đỏ (`theo-doi-job-db-tu-len`)
 - collector S08 thu danh mục quỹ căn (gồm OCP1) vào raw — chỉ đọc, cấu hình nguồn ở máy local, không lộ nguồn trong kho công khai (`thu-danh-muc-ocp1`)
 - Test thu đuôi S06 không còn đỏ oan khi lượt nạp ngày thật của máy thu đang chạy — cách ly ca e2e khỏi tiến trình thật, giữ nhánh nhường lượt có phép đo (`thu-duoi-nhuong-luot-khong-dung-may-that`)
