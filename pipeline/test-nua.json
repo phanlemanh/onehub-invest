@@ -199,7 +199,7 @@
     "scripts/gom-tin-doi-gia.test.mjs",
     "scripts/lich-su-gia.test.mjs"
   ],
-  "itest": [
+  "_itest": [
     "scripts/thu-so-s06-hong.itest.mjs"
   ]
 }

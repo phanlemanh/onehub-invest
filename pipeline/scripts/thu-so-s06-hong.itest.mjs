@@ -10,7 +10,7 @@
 // (chotDbThu thoát 2, không bỏ qua).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, readdirSync } from "node:fs";
+import { mkdtempSync, rmSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -161,7 +161,8 @@ test("ZC40 AC-3 E3 · lượt một: 5 số thu được, nạp hỏng → thoá
   await c.end();
   await batKhoaNap();
   const r = await chayLuot([1, 2, 3, 4, 5].map(tinCoNut));
-  assert.ok(r.thoatMa[0] !== 0 && r.thoatMa[0] !== 2, `lượt một nạp hỏng → thoát khác 0 khác 2 — nhận ${JSON.stringify(r.thoatMa)}`);
+  assert.deepEqual(r.thoatMa, [4], `lượt một nạp hỏng → thoát 4 — nhận ${JSON.stringify(r.thoatMa)}`);
+  assert.equal(r.loi, null, `lượt một không lỗi ngoài lệnh thoát: ${r.loi}`);
   assert.equal(r.soTrangMo, 5, "đúng 5 trang mở");
   assert.equal(await soTrongDb(), 0, "0 số vào DB khi nạp hỏng");
   const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
@@ -193,13 +194,15 @@ test("ZC40 AC-3 E3 · ca dồn: 5 rồi 3 cùng nạp hỏng → lượt ba DB v
   await gieoHangViec(c, [11, 12, 13, 14, 15]); await c.end();
   await batKhoaNap();
   const r1 = await chayLuot([11, 12, 13, 14, 15].map(tinCoNut));
-  assert.ok(r1.thoatMa[0] !== 0 && r1.thoatMa[0] !== 2, `lượt một dồn hỏng — ${JSON.stringify(r1.thoatMa)}`);
+  assert.deepEqual(r1.thoatMa, [4], `lượt một dồn nạp hỏng → thoát 4 — nhận ${JSON.stringify(r1.thoatMa)}`);
+  assert.equal(r1.loi, null, `lượt một dồn không lỗi ngoài lệnh thoát: ${r1.loi}`);
   // lượt hai (dồn): 3 tin mới, vẫn hỏng
   c = new pg.Client({ connectionString: DATABASE_URL }); await c.connect();
   await gieoHangViec(c, [16, 17, 18]); await c.end();
   await new Promise((x) => setTimeout(x, 1100)); // tên bản thu chính xác tới giây
   const r2 = await chayLuot([16, 17, 18].map(tinCoNut));
-  assert.ok(r2.thoatMa[0] !== 0 && r2.thoatMa[0] !== 2, `lượt hai dồn hỏng — ${JSON.stringify(r2.thoatMa)}`);
+  assert.deepEqual(r2.thoatMa, [4], `lượt hai dồn nạp hỏng → thoát 4 — nhận ${JSON.stringify(r2.thoatMa)}`);
+  assert.equal(r2.loi, null, `lượt hai dồn không lỗi ngoài lệnh thoát: ${r2.loi}`);
   const tepCho = join(process.env.S06_SNAP_ROOT, "cho-nap.json");
   assert.equal(JSON.parse((await import("node:fs")).readFileSync(tepCho, "utf8")).length, 2, "hai bản chờ trong sổ");
   // lượt ba: hàng việc RỖNG (8 tài khoản đã xử — state het-han) mà DB VẪN hỏng —
@@ -213,4 +216,127 @@ test("ZC40 AC-3 E3 · ca dồn: 5 rồi 3 cùng nạp hỏng → lượt ba DB v
   assert.deepEqual(r4.thoatMa, [0], `lượt bốn lành — ${JSON.stringify(r4.thoatMa)}`);
   assert.equal(r4.soTrangMo, 0, "lượt bốn không mở trang");
   assert.equal(await soTrongDb(), 8, "đủ 8 số dồn vào DB");
+});
+
+// ═══ BỔ SUNG 2812-7 — HAI ca DB đứt bằng pg_terminate_backend (client pg thật) ═══
+// Cắt ĐÚNG kết nối của lượt: ClientCat đếm UPDATE seller thành công; đạt ngưỡng thì
+// pg_terminate_backend chính pid của kết nối ấy qua kết nối phụ — câu query đang
+// chạy ném, importDir ném, bộ thu sống sót theo đúng hợp đồng AC-3.
+const soTrongDbThuc = async () => {
+  const c = new pg.Client({ connectionString: DATABASE_URL });
+  await c.connect();
+  const r = await c.query("SELECT count(*)::int n FROM stg_chotot_ads WHERE seller->>'phone' LIKE '+84%'");
+  await c.end();
+  return r.rows[0].n;
+};
+const demSnapshots = async () => {
+  const c = new pg.Client({ connectionString: DATABASE_URL });
+  await c.connect();
+  const r = await c.query("SELECT count(*)::int n FROM airbnb_snapshots");
+  await c.end();
+  return r.rows[0].n;
+};
+async function chayLuotCat(kichBan, catSauUpdateThu) {
+  const mod = await import(`${pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), "..", "thu-so-s06.mjs")).href}?luot=cat-${catSauUpdateThu}-${++soLuot}`);
+  const { Client } = pg;
+  const clientDaTao = [];
+  let daUpdate = 0;
+  let daCat = false;
+  class ClientCat extends Client {
+    async connect() { clientDaTao.push(this); return super.connect(); }
+    async query(text, values = []) {
+      const r = await super.query(text, values);
+      if (!daCat && String(text).includes("UPDATE stg_chotot_ads SET seller")) {
+        daUpdate += 1;
+        if (daUpdate >= catSauUpdateThu) {
+          daCat = true;
+          const me = await super.query("SELECT pg_backend_pid() AS pid");
+          const c2 = new pg.Client({ connectionString: DATABASE_URL });
+          await c2.connect();
+          await c2.query("SELECT pg_terminate_backend($1)", [me.rows[0].pid]);
+          await c2.end();
+        }
+      }
+      return r;
+    }
+  }
+  const cdp = cdpGia(kichBan);
+  const tp = tienTrinhGia(mod);
+  const thoatMa = [];
+  const logGoc = console.log; const loiGoc = console.error;
+  console.log = () => {}; console.error = (...a) => { loiGoc("[itest]", ...a); };
+  const dauGoc = process.env.S06_TU_WRAPPER;
+  process.env.S06_TU_WRAPPER = "1";
+  try {
+    await mod.main({
+      pg: { Client: ClientCat }, chromium: () => cdp.chromium, spawn: tp.spawn, execFile: tp.execFile,
+      sleep: async () => {}, kill: () => {}, thoat: (ma) => { thoatMa.push(ma); throw DA_THOAT; },
+    }).catch((e) => { if (e !== DA_THOAT) loi = e; });
+  } finally {
+    console.log = logGoc; console.error = loiGoc;
+    if (dauGoc === undefined) delete process.env.S06_TU_WRAPPER; else process.env.S06_TU_WRAPPER = dauGoc;
+    for (const cl of clientDaTao) await cl.end().catch(() => {});
+    for (const t of cdp.tabs) t.dangTai?.resolve();
+  }
+  return { thoatMa, soTrangMo: cdp.tabs.reduce((a, t) => a + t.gotoDaGoi, 0), loi };
+}
+const tepChoIt = () => join(process.env.S06_SNAP_ROOT, "cho-nap.json");
+const docSoChoIt = () => JSON.parse(readFileSync(tepChoIt(), "utf8"));
+
+test("ZC40 bổ sung · DB đứt giữa lúc nạp cuối lượt (sau 2/5 số) → thoát 4, bản thu còn trong sổ chờ; lượt sau lành: đủ 5 số, 0 trang mở, thoát 0, airbnb_snapshots vẫn một dòng", { timeout: 120_000 }, async () => {
+  rmSync(process.env.S06_STATE_DIR, { recursive: true, force: true });
+  rmSync(process.env.S06_SNAP_ROOT, { recursive: true, force: true });
+  mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
+  mkdirSync(process.env.S06_SNAP_ROOT, { recursive: true });
+  const c0 = new pg.Client({ connectionString: DATABASE_URL });
+  await c0.connect();
+  await c0.query("DELETE FROM stg_chotot_ads; DELETE FROM airbnb_snapshots;");
+  await gieoHangViec(c0, [1, 2, 3, 4, 5]);
+  await c0.end();
+  await batKhoaNap();
+  const r1 = await chayLuotCat([1, 2, 3, 4, 5].map(tinCoNut), 2);
+  assert.deepEqual(r1.thoatMa, [4], `nạp hỏng giữa chừng → thoát 4 — nhận ${JSON.stringify(r1.thoatMa)}`);
+  await moKhoaNap();
+  assert.equal(await soTrongDbThuc(), 2, "đúng 2 số đã nạp trước khi cắt");
+  assert.equal(docSoChoIt().length, 1, "bản thu còn trong sổ chờ");
+  const r2 = await chayLuot([]); // hàng việc rỗng sau nạp bù — chỉ nạp bù, không mở trang
+  assert.deepEqual(r2.thoatMa, [0], `lượt hai nạp bù lành — ${JSON.stringify(r2.thoatMa)}`);
+  assert.equal(r2.soTrangMo, 0, "0 trang mở");
+  assert.equal(await soTrongDbThuc(), 5, "đủ 5 số sau nạp bù");
+  assert.equal(await demSnapshots(), 1, "airbnb_snapshots vẫn một dòng cho bản ấy");
+});
+
+test("ZC40 bổ sung · DB đứt giữa lúc nạp bù đầu lượt, sổ có hai bản → thoát khác 0 khác 2, cả hai bản còn trong sổ; lượt sau lành: đủ số của cả hai bản", { timeout: 150_000 }, async () => {
+  rmSync(process.env.S06_STATE_DIR, { recursive: true, force: true });
+  rmSync(process.env.S06_SNAP_ROOT, { recursive: true, force: true });
+  mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
+  mkdirSync(process.env.S06_SNAP_ROOT, { recursive: true });
+  const c0 = new pg.Client({ connectionString: DATABASE_URL });
+  await c0.connect();
+  await c0.query("DELETE FROM stg_chotot_ads; DELETE FROM airbnb_snapshots;");
+  await gieoHangViec(c0, [1, 2, 3, 4, 5, 6, 7, 8]);
+  await c0.end();
+  await batKhoaNap();
+  const rA = await chayLuot([1, 2, 3, 4, 5].map(tinCoNut));
+  assert.deepEqual(rA.thoatMa, [4], `lượt A nạp hỏng — ${JSON.stringify(rA.thoatMa)}`);
+  const rB = await chayLuot([6, 7, 8].map(tinCoNut));
+  assert.deepEqual(rB.thoatMa, [4], `lượt B nạp hỏng — ${JSON.stringify(rB.thoatMa)}`);
+  assert.equal(docSoChoIt().length, 2, "sổ có đúng hai bản chờ");
+  // lượt C: hàng việc rỗng (state het-han cho 8 tk) + DB VẪN hỏng — nạp bù đầu lượt
+  // bị cắt giữa (pg_terminate_backend sau 1/2 bản) → thoát 4, 0 trang mở, cả hai bản còn sổ
+  const fsIt = await import("node:fs");
+  fsIt.mkdirSync(process.env.S06_STATE_DIR, { recursive: true });
+  const daThu = {};
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) daThu[String(n)] = { phone: null, status: "het-han", at: new Date().toISOString() };
+  fsIt.writeFileSync(join(process.env.S06_STATE_DIR, "state.json"), JSON.stringify({ da_thu: daThu }));
+  const rC = await chayLuotCat([], 1);
+  assert.deepEqual(rC.thoatMa, [4], `lượt C nạp bù cắt giữa → thoát 4 — nhận ${JSON.stringify(rC.thoatMa)}`);
+  assert.equal(rC.soTrangMo, 0, "0 trang mở");
+  assert.equal(docSoChoIt().length, 2, "cả hai bản còn trong sổ");
+  // lượt D: DB lành → đủ số của cả hai bản, 0 trang mở
+  await moKhoaNap();
+  const rD = await chayLuot([]);
+  assert.deepEqual(rD.thoatMa, [0], `lượt D lành — ${JSON.stringify(rD.thoatMa)}`);
+  assert.equal(rD.soTrangMo, 0, "0 trang mở");
+  assert.equal(await soTrongDbThuc(), 8, "đủ số của cả hai bản");
 });

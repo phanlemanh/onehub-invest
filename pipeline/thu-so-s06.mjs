@@ -305,7 +305,7 @@ export async function chayNhieuLuong({
 /** 0312-19 vòng 2 + vòng 4: mã thoát của lượt đọc CỜ DỪNG, không đọc bộ đếm — bộ đếm đã bị tin lành của
  *  luồng kia đưa về 0 ngay sau khi đạt ngưỡng. Bị chặn → 2; dừng vì tín hiệu → 130 (cùng mã như khi handler
  *  tự thoát), kể cả khi luồng chính về đích trước handler. ZC40: lượt hỏng theo luật KHÔNG qua hàm này —
- *  main thoát 3 trên đường riêng trước lời gọi này (hỏng không phải bị chặn, không ghi dấu dừng ngày). */
+ *  main thoát 7 trên đường riêng trước lời gọi này (hỏng không phải bị chặn, không ghi dấu dừng ngày). */
 export const maThoatLuot = ({ dungCaptcha, dungNgay, dungTinHieu }) => (dungCaptcha || dungNgay ? 2 : dungTinHieu ? 130 : 0);
 
 /** ZC40 (s06-thu-so-hong-phai-bao): bốn nhóm trạng thái tính vào mức hỏng của lượt —
@@ -658,9 +658,20 @@ export async function main(cong = CONG_THAT) {
   console.log(`[thu-so-s06] state: ${STATE_DIR} · bản thu: ${SNAP_ROOT}`);
   const client = new cong.pg.Client({ connectionString: DB_URL });
   await client.connect();
+  // ZC40 MỞ LẠI lần 5 (việc 1, AC-3): Postgres restart giữa lượt — pg Client phát
+  // sự kiện 'error'; KHÔNG nghe thì EventEmitter văng ngay, tiến trình chết mã 1
+  // không qua finally: số vừa thu nằm ngoài DB mà không ai biết, lượt sau coi đã
+  // xong. Nghe để SỐNG SÓT — lỗi này có thể tới hơn một lần; kết nối phụ ở dòng
+  // đối chiếu cuối lượt tự chịu được (khối try/catch riêng).
+  let napBuHong = false; // DB đứt giữa lượt (nạp hỏng) → lượt thoát 4
+  if (typeof client.on === "function") {
+    client.on("error", (e) => {
+      napBuHong = true;
+      console.log(`DB mất kết nối giữa lượt — giữ phần đã thu trong sổ chờ, cuối lượt thoát 4: ${e.message}`);
+    });
+  } // Client giả không phải EventEmitter (một số ca test cũ) → bỏ qua nghe, hành vi cũ
   const state = await docState();
   // ZC40 (AC-3): sổ chờ dùng hàm module (docChoNap/ghiChoNap ở đầu tệp).
-  let napBuHong = false; // nạp (chờ đầu lượt hay cuối lượt) hỏng → lượt thoát khác 0
   const napMotDir = async (d) => {
     try {
       await importDir(client, d);
