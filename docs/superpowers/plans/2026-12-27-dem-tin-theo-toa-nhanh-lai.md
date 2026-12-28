@@ -31,7 +31,7 @@ Phục vụ E2, E7 (AC-2, AC-7) · `independent: false`
 **Tệp:** tạo `db/migrations/190_dem_tin_theo_toa_nhanh.sql`, `db/migrations/lui/lui-190.sql`, `pipeline/tests/dem-tin-theo-toa.itest.mjs`,
 `_acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh`, `…/rang/ap-lui.mjs`.
 
-**Đưa ra cho việc sau:** `rang/than.mjs` với `thanMoi(): string` (câu SELECT của 190), `thanCu(): string` (câu SELECT của tệp lùi),
+**Đưa ra cho việc sau:** `pipeline/tests/dem-tin-theo-toa.than.mjs` với `thanMoi(): string` (câu SELECT của 190), `thanCu(): string` (câu SELECT của tệp lùi),
 `boDieuKien(sql, ten): string` với `ten` ∈ `dang-rao | muc-toa | trang-thai-gan | mot-tin-mot-lan | trong-ban-chieu` (cắt đúng một chỗ, không thì ném lỗi).
 
 - [ ] Viết `dem-tin-theo-toa.itest.mjs` trước. Lược đồ `gia` có ba bảng `offer_building(offer_id, building_key, muc, status)`,
@@ -73,7 +73,7 @@ tạo `rang/luoc-do-mau.mjs`; thêm phần `luoc-do-mau` vào `chay.sh`.
 
 ## Việc 3. Ba phép đo trên bản chép dữ liệu thật
 
-Phục vụ E1, E3, E4 (AC-1, AC-3, AC-4) · `independent: false`, cần `than.mjs` của Việc 1
+Phục vụ E1, E3, E4 (AC-1, AC-3, AC-4) · `independent: false`, cần `dem-tin-theo-toa.than.mjs` của Việc 1
 
 **Tệp:** tạo `rang/do-that.mjs <khop|nhanh|lam-tuoi>`; thêm ba phần vào `chay.sh` (qua `--chay`).
 

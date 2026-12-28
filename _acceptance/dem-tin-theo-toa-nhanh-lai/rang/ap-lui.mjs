@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 
-import { GOC, VIEW, dbLuot, sql190, sqlLui } from "./than.mjs";
+import { GOC, VIEW, dbLuot, sql190, sqlLui } from "../../../pipeline/tests/dem-tin-theo-toa.than.mjs";
 
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
 const c = new pg.Client({ connectionString: dbLuot() });

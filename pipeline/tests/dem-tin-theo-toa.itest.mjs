@@ -7,7 +7,7 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
-import { DIEU_KIEN, boDieuKien, dbLuot, thanCu, thanMoi } from "../../_acceptance/dem-tin-theo-toa-nhanh-lai/rang/than.mjs";
+import { DIEU_KIEN, boDieuKien, dbLuot, thanCu, thanMoi } from "./dem-tin-theo-toa.than.mjs";
 
 /** [toà, số đúng hoặc null khi không được có dòng]. */
 const CA = {

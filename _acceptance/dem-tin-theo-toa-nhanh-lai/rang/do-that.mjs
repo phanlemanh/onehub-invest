@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
-import { GOC, VIEW, boDieuKien, dbLuot, sql190, sqlLui, thanCu, thanMoi } from "./than.mjs";
+import { GOC, VIEW, boDieuKien, dbLuot, sql190, sqlLui, thanCu, thanMoi } from "../../../pipeline/tests/dem-tin-theo-toa.than.mjs";
 
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
 const PHAN = process.argv[2], NGUONG = 10, GIAM = 0.8, TRAN_CU = 1200;

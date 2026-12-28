@@ -7,7 +7,7 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
-import { GOC, dbLuot } from "./than.mjs";
+import { GOC, dbLuot } from "../../../pipeline/tests/dem-tin-theo-toa.than.mjs";
 
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
 const url = dbLuot(), HINH = "_acceptance/data-api-schema-mau-du-bang-property/probes/hinh.mjs", MAU = "data-api/db/schema.sql";

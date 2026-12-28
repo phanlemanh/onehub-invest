@@ -11913,7 +11913,7 @@
         "db/migrations/190_*",
         "db/migrations/lui/lui-190.sql",
         "data-api/db/schema.sql",
-        "pipeline/tests/dem-tin-theo-toa.itest.mjs",
+        "pipeline/tests/dem-tin-theo-toa.*",
         "_acceptance/dem-tin-theo-toa-nhanh-lai/**"
       ],
       "ghi_chu": "Chỉ máy thu, không DDL cloud. HT106 chờ hàng này để chấm E11."

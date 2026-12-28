@@ -1,9 +1,9 @@
-// than.mjs — HT108: thân câu đếm lấy nguyên văn từ migration 190 và từ tệp lùi; mọi phép đo của hồ sơ đọc ở đây, không chép câu ra chỗ khác.
+// dem-tin-theo-toa.than.mjs — HT108: thân câu đếm lấy nguyên văn từ migration 190 và từ tệp lùi; mọi phép đo của hồ sơ đọc ở đây, không chép câu ra chỗ khác.
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+export const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 // HT108_GOC_MIG chỉ để thử thước trên bản nháp; phép đo thật không đặt.
 const MIG = process.env.HT108_GOC_MIG || path.join(GOC, "db/migrations");
 export const TEP_190 = path.join(MIG, "190_dem_tin_theo_toa_nhanh.sql");
