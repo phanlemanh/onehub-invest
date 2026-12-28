@@ -14,9 +14,9 @@ dung() { # tên, sha
   git archive "$TRUOC" "${TEP[@]}" | tar -x -C "$TAM/$1"
 }
 dung truoc "$TRUOC"; dung vong HEAD; dung pha HEAD
-W="$TAM/pha/scripts/thu-so-s06-run.sh"; A='printf '"'"'%s\n'"'"' "$NGAY" > "$MARK"'
-[ "$(grep -cF "$A" "$W")" = 1 ] || { echo "bản phá: không thấy đúng một chỗ ghi dấu" >&2; exit 2; }
-A="$A" node -e 'const fs=require("fs"),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,"utf8").replace(process.env.A,()=>"true"))' "$W"
+W="$TAM/pha/scripts/thu-so-s06-run.sh"; A="    DA_GHI=1"
+[ "$(grep -cF "$A" "$W")" = 1 ] || { echo "bản phá: không thấy đúng một chỗ nhận là đã ghi dấu" >&2; exit 2; }
+A="$A" node -e 'const fs=require("fs"),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,"utf8").replace(process.env.A,()=>`    rm -f "$MARK"; DA_GHI=1`))' "$W"
 chay() { # tên cây, tệp… → <cây>.<k>
   local t="$1" k="$2"; shift 2; mkdir -p "$TAM/$t.$k.tmp"
   (cd "$TAM/$t" && env -u S06_WEB_BASE -u S06_GOC HOME="$TAM/$t.$k.tmp" TMPDIR="$TAM/$t.$k.tmp" node --test --test-reporter=tap "$@") > "$TAM/$t.$k" 2>&1; echo "MA $?" >> "$TAM/$t.$k"
@@ -32,6 +32,6 @@ for t in truoc vong; do
   fi
 done
 [ "$(so vong tests)" -gt 100 ] && [ "$(so truoc tests)" = "$(so vong tests)" ] || { echo "ZC40-AC-4 số ca lệch: trước $(so truoc tests), của vòng $(so vong tests)"; exit 1; }
-grep -qE '^ *not ok' "$TAM/pha.2" || { echo "ZC40-AC-4 chiều đỏ lọt: bỏ dấu dừng ngày mà bộ test cũ vẫn xanh" >&2; exit 1; }
+grep -qF ': phải ghi dấu' "$TAM/pha.2" || { echo "ZC40-AC-4 chiều đỏ lọt: bỏ dấu dừng ngày mà bộ test cũ không gọi tên dấu" >&2; exit 1; }
 echo "chiều đỏ: bỏ dấu dừng ngày thì bộ test cũ đỏ $(grep -cE '^ *not ok' "$TAM/pha.2") dòng"
 echo "ZC40-AC-4 bộ test cũ đạt: $(so vong tests) ca"

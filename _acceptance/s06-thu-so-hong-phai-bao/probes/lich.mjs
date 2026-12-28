@@ -81,7 +81,7 @@ async function luot(ban, trang, { tinHieu, khoaNap = false } = {}) {
   const f = (t) => path.join(dau, t);
   con = spawn("/bin/bash", [path.join(GOC, "scripts/thu-so-s06-run.sh"), "--tran-tin", "25"], { stdio: ["ignore", "pipe", "pipe"], env: {
     PATH: `${path.dirname(process.execPath)}:/usr/bin:/bin:/usr/sbin:/sbin`, HOME: dau, TMPDIR: dau, LANG: "en_US.UTF-8", DATABASE_URL: url,
-    NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, "nap-truoc.mjs")).href}`, ZC40_WEB: `http://127.0.0.1:${may.address().port}`, ZC40_COLLECTOR: path.join(GOC, "collector/package.json"),
+    NODE_OPTIONS: `--import=${pathToFileURL(path.join(import.meta.dirname, "nap-truoc.mjs")).href}`, ZC40_WEB: `http://127.0.0.1:${may.address().port}`, ZC40_COLLECTOR: path.join(GOC, "collector/package.json"), ZC40_NGHI: f("nghi"),
     THU_SO_S06_GOC: f("goc"), THU_SO_S06_MARK_DIR: f("dau"), THU_SO_S06_LOG: f("boc.log"), THU_SO_S06_ENV_TEP: envTep, THU_SO_S06_SCRIPT: ban,
     ONEHUB_TRINH_DUYET: "cft", ONEHUB_BROWSER_CFT: CFT, S06_TIN_TRONG_NGAY: "4", S06_GOC: f("s06"), S06_CDP_PORT: String(23000 + (process.pid % 900) * 40 + so) } });
   let chu = ""; for (const o of [con.stdout, con.stderr]) o.setEncoding("utf8").on("data", (c) => { chu += c; });
@@ -96,7 +96,7 @@ async function luot(ban, trang, { tinHieu, khoaNap = false } = {}) {
   assert.deepEqual([nap.loiMoi.length, nap.buocLa, nap.tenLa], [0, [], false], `sổ báo dòng lạ\n${chu}`);
   const soLuot = (await db.query("SELECT status, failed_step AS buoc FROM job_runs WHERE schedule = 'thu-so-s06'")).rows;
   await db.end();
-  return { kq, nac, soLuot, chu };
+  return { kq, nac, soLuot, chu, nghi: existsSync(f("nghi")) ? readFileSync(f("nghi"), "utf8").length : 0 };
 }
 /** Chạy các lượt, mỗi lúc ba lượt. */
 async function cungLuc(viec) {
@@ -150,12 +150,13 @@ if (process.argv[2] === "loai") {
   };
   const cap = Object.entries(CA);
   const dauSai = pha("dau-sai", "cong.thoat(7);", "cong.thoat(2);");
+  const khongNghi = pha("khong-nghi", "cong.sleep(jitter())", "cong.sleep(0)");
   const ra = await cungLuc([
-    () => luot(moi, () => matNut), () => luot(moi, (n, id) => coNut(id), { khoaNap: true }), () => luot(dauSai, () => matNut),
+    () => luot(khongNghi, (n, id) => coNut(id)), () => luot(moi, () => matNut), () => luot(moi, (n, id) => coNut(id), { khoaNap: true }), () => luot(dauSai, () => matNut),
     ...cap.flatMap(([, [t, o]]) => [() => luot(cu, t, o), () => luot(moi, t, o)]),
   ]);
   const khongDau = (ten, r) => assert.equal(r.kq.dau, false, `ZC40-AC-4 lượt hỏng ghi dấu dừng ngày: ${ten}\n${r.chu}`);
-  const [hong, napHong, sai] = ra.splice(0, 3);
+  const [khongNghiRa, hong, napHong, sai] = ra.splice(0, 4);
   inCa("lượt hỏng vì trang", hong); inCa("lượt nạp hỏng", napHong);
   assert.deepEqual([hong.kq.ma, napHong.kq.ma, napHong.kq.soDb], [7, 4, 0], `ZC40-AC-4 mã lượt hỏng\n${hong.chu}\n${napHong.chu}`);
   khongDau("vì trang", hong); khongDau("nạp hỏng", napHong);
@@ -165,6 +166,11 @@ if (process.argv[2] === "loai") {
     for (const k of Object.keys(mong)) assert.equal(a.kq[k], mong[k], `ZC40-AC-4 ${ten}: bản trước vòng không ra ${k} như chờ\n${a.chu}`);
     assert.deepEqual([b.kq, b.soLuot], [a.kq, a.soLuot], `ZC40-AC-4 ${ten} khác bản trước vòng\n${b.chu}`);
   });
+  // hai luồng, 25 tin: sau mỗi tin là một quãng nghỉ 8 tới 15 giây, trừ tin cuối của mỗi luồng
+  const coNghi = (ten, r) => { assert.equal(r.kq.trang, 25, `ZC40-AC-5 ${ten}: không đủ 25 trang\n${r.chu}`); assert.ok(r.nghi >= 23, `ZC40-AC-5 bộ thu không nghỉ giữa hai tin: ${ten}, ${r.nghi} quãng nghỉ trên 25 tin`); };
+  coNghi("bản trước vòng", ra[0]); coNghi("bản của vòng", ra[1]);
+  assert.throws(() => coNghi("bản phá", khongNghiRa), /ZC40-AC-5 bộ thu không nghỉ giữa hai tin: bản phá, 0 quãng/, "ZC40-AC-5 chiều đỏ lọt: bỏ quãng nghỉ mà không ai thấy");
+  console.log(`nhịp nghỉ: trước vòng ${ra[0].nghi}, của vòng ${ra[1].nghi}, bản phá ${khongNghiRa.nghi} quãng trên 25 tin`);
   assert.throws(() => khongDau("bản phá", sai), /ZC40-AC-4 lượt hỏng ghi dấu dừng ngày/, "ZC40-AC-4 chiều đỏ lọt: bản phá trả mã 2 mà không ai thấy dấu");
   console.log("chiều đỏ: ZC40-AC-4 lượt hỏng ghi dấu dừng ngày");
   console.log(`ZC40-AC-4 đạt: ${cap.length} ca`);

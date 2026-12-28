@@ -18,7 +18,7 @@ const moi = readFileSync(path.join(GOC, "pipeline/thu-so-s06.mjs"), "utf8");
 const cu = execFileSync("git", ["show", `${TRUOC}:pipeline/thu-so-s06.mjs`], { cwd: GOC, encoding: "utf8", maxBuffer: 1 << 26 });
 const NAP_BU = "for (const d of choDau.slice()) {";
 assert.equal(moi.split(NAP_BU).length, 2, "bản phá: không thấy đúng một chỗ nạp bù để đổi");
-const BAN = { moi, cu, "chi-ban-cuoi": moi.replace(NAP_BU, "for (const d of choDau.splice(0).slice(-1)) {") };
+const BAN = { moi, cu, "chi-ban-cuoi": moi.replace(NAP_BU, "for (const d of choDau.slice(-1)) {") };
 
 await dungMau();
 
@@ -50,5 +50,6 @@ assert.match(b.chu, /lượt một nạp hỏng → thoát khác 0 khác 2 — n
 assert.match(b.chu, /đủ 5 số nạp bù vào DB/, `ZC40-AC-3 bản trước vòng đỏ vì lý do khác\n${b.chu}`);
 console.log("bản trước vòng: ZC40-AC-3 số đã thu không vào DB");
 assert.deepEqual(c.dat.map((x) => x[0]), [true, true, false], `ZC40-AC-3 chiều đỏ không ra như chờ: bản chỉ nạp bản cuối\n${c.chu}`);
+assert.match(c.chu, /đủ 8 số dồn vào DB/, `ZC40-AC-3 bản chỉ nạp bản cuối đỏ vì lý do khác\n${c.chu}`);
 console.log("bản phá chỉ nạp bản cuối: đỏ đúng ca dồn");
 console.log("ZC40-AC-3 đạt");
