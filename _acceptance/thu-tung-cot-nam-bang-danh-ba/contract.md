@@ -5,7 +5,7 @@ slug: thu-tung-cot-nam-bang-danh-ba
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ci]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-28
 design_doc: docs/superpowers/specs/2026-12-27-thu-tung-cot-nam-bang-danh-ba-design.md
