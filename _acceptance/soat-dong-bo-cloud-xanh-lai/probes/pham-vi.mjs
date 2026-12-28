@@ -1,6 +1,6 @@
 // pham-vi.mjs — HT107 AC-10: nhánh chỉ chạm tệp đã khai; mọi tên ca đã ký còn nguyên; khẳng định, ngưỡng cũ nào biến mất thì phải có trong
 // bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
-//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi năm cây tạm cấy lỗi phải đỏ đúng luật
+//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi tám cây tạm cấy lỗi phải đỏ đúng luật
 //   … --phu <thư mục> [--ten-gia <tên>]                                        soát cây phủ thư mục ấy lên (dùng nội bộ cho cây tạm)
 //   … --liet-ke                                                                in các khẳng định cũ đã biến mất (để điền bảng)
 import { execFileSync, spawnSync } from "node:child_process";
@@ -28,8 +28,9 @@ const truoc = (f) => { try { return execFileSync("git", ["show", `${goc}:${f}`],
 const sau = (f) => { const p = phu.includes(f) ? path.join(PHU, f) : path.join(ROOT, f); return existsSync(p) ? readFileSync(p, "utf8") : ""; };
 
 const gon = (d) => d.trim().replace(/\s+/g, " ");
-/** Dòng mang khẳng định hay ngưỡng: đổi hoặc bỏ một dòng như vậy là đổi phép đo đã ký. */
-const KHANG_DINH = /\bassert[.(]|\b(pass|fail)\(|\bexpectFail\(|\bproblems\.push\(|^(export )?const \w+ = -?[\d_.]+;|\bcell\(|timeout: *[\d_]+/;
+/** Dòng mang khẳng định, ngưỡng hay điều kiện: đổi hoặc bỏ một dòng như vậy là đổi phép đo đã ký. Lấy rộng (mọi if, throw, push, phép so), vì điều kiện
+ * hay nằm khác dòng với pass() và phép so của ca fidelity báo lỗi qua bad.push(). Dòng chú thích không tính. */
+const KHANG_DINH = /^(?!\/\/|\*|\/\*).*(\bassert[.(]|\b(pass|fail)\(|\bexpectFail\(|\.push\(|\bthrow\b|\b(if|while) \(|\belse\b|===|!==|>=|<=|&&|\|\||^(export )?const \w+ = -?[\d_.]+;|\bcell\(|timeout: *[\d_]+)/;
 const demDong = (chu) => { const m = new Map(); for (const d of chu.split("\n").map(gon)) if (KHANG_DINH.test(d)) m.set(d, (m.get(d) ?? 0) + 1); return m; };
 /** Dòng khẳng định của bản gốc không còn ở bản sau (tính cả số lần). */
 function dongMat(f) {
@@ -111,7 +112,7 @@ for (const l of loi) console.log(`FAIL ${l}`);
 console.log(`${loi.length ? "FAIL" : "PASS"} phạm vi: ${so}`);
 if (PHU) process.exit(loi.length ? 1 : 0);
 
-// Năm cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy.
+// Tám cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy.
 const CCS = "pipeline/scripts/check-cloud-sync.mjs", SN = "pipeline/scripts/so-nhom.itest.mjs", E = "pipeline/sync-cloud-swap-pg.test.mjs";
 const thay1 = (f, a, b) => { const c = sau(f); if (c.split(a).length !== 2) throw new Error(`mẫu cấy không khớp đúng một chỗ ở ${f}: ${a}`); return { [f]: c.replace(a, () => b) }; };
 // Tên giả sinh lúc chạy: viết sẵn trong tệp thì chính tệp này mang tên ấy.
@@ -122,6 +123,9 @@ const CAY = [
   ["xoá một ca", "mat-ca", () => thay1(SN, 'test("SN-AC-7 ', 'test("SN-AC-7x ')],
   ["hạ một ngưỡng", "khang-dinh", () => thay1(CCS, "if (rd.reads.length >= 20) pass(", "if (rd.reads.length >= 2) pass(")],
   ["đổi «đúng bằng» sang «chứa» ở ca ngoài bảng", "khang-dinh", () => thay1(E, "assert.deepEqual([pol, trg], [catalog.policy.length, catalog.trigger.length]);", "assert.ok([pol, trg].includes(catalog.policy.length));")],
+  ["tắt phép so ngày (báo qua bad.push)", "khang-dinh", () => thay1(CCS, "if (x !== y) bad.push(", "if (false) bad.push(")],
+  ["tắt điều kiện nằm khác dòng với pass", "khang-dinh", () => thay1(CCS, "if (left > 0 && killedAfter === 0 && youngAfter === 1)", "if (true)")],
+  ["bỏ một câu dừng (throw)", "khang-dinh", () => thay1(CCS, 'if (!DDL_SELLERS_022) throw new Error("không rút được CREATE TABLE sellers từ 022");', "")],
   ["cấy tên giả", "ten-nguon", () => ({ [SN]: `${sau(SN)}\n// ${GIA}\n` })],
 ];
 let sai = 0;

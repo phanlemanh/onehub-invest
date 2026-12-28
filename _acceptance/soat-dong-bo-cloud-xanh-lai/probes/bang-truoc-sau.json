@@ -1,5 +1,5 @@
 {
- "_ghi": "Bản máy đọc của bảng ở design §3. bo = dòng khẳng định của bản gốc đã đổi hay bỏ, chép nguyên văn; pham-vi.mjs đòi tập này đúng bằng tập đếm được từ git.",
+ "_ghi": "Bản máy đọc của bảng ở design §3. bo = dòng khẳng định, ngưỡng hay điều kiện của bản gốc đã đổi hay bỏ, chép nguyên văn; pham-vi.mjs đòi tập này đúng bằng tập đếm được từ git.",
  "dong": [
   {
    "ca": "check-cloud-sync-sellers-view, đối chứng trigger",
@@ -19,7 +19,8 @@
    "ghi": "CÓ NỚI: danh sách từ 3 lên 18; tiêu chí đã ký viết «chỉ trigger lịch sử 059». 15 tên thêm là rào của máy thu (chỉ thêm dòng, kiểm gộp, cấp lớp), không tệp lệnh cloud nào tạo chúng. Trigger ngoài danh sách thì ca này đỏ và gọi tên",
    "bo": [
     "if (JSON.stringify(bo) === JSON.stringify([...TRIGGER_DA_BIET].sort())) pass(`bỏ đúng tập trigger lịch sử 059 (${bo.length}, kể cả bảng)`);",
-    "else fail(`tập trigger bỏ khỏi dump lệch tập 059: ${bo.join(\", \") || \"(không bỏ trigger nào — phép đo mù)\"}`);"
+    "else fail(`tập trigger bỏ khỏi dump lệch tập 059: ${bo.join(\", \") || \"(không bỏ trigger nào — phép đo mù)\"}`);",
+    "console.log(`note: trigger bỏ khỏi dump: ${bo.join(\", \") || \"(không)\"}`);"
    ]
   },
   {
@@ -37,8 +38,12 @@
    "truoc": "DB mô phỏng chép bảng, dừng khi gặp trigger lạ",
    "sau": "view thành bảng, thêm bốn quan hệ sync có đọc, bật sáu bảng Người, in số dòng đã đẩy của sáu bảng",
    "noi": false,
-   "ghi": "không; phủ thêm sáu bảng, bảng 0 dòng là đỏ",
-   "bo": []
+   "ghi": "phủ thêm sáu bảng, bảng 0 dòng là đỏ. Trigger lạ trước đây làm mọi ca dừng, nay chỉ ca sellers-view đỏ và gọi tên",
+   "bo": [
+    "for (const t of tables) if (!(SELLERS_VIEW && t === \"sellers\")) args.push(\"-t\", `public.${BAN_GHI[t] ?? t}`);",
+    "if (!TRIGGER_DA_BIET.includes(`${bang}.${ten}`)) throw new Error(`TRIGGER LA trên bảng FILL: ${bang}.${ten} — thêm vào TRIGGER_DA_BIET nếu bỏ được khỏi DB mô phỏng`);",
+    "TRIGGER_BO.push(`${bang}.${ten}`);"
+   ]
   },
   {
    "ca": "cùng các hồ sơ trên",
@@ -56,7 +61,11 @@
    "sau": "số dòng chênh đúng bằng số dòng luật đã ký giữ lại, đếm bằng câu riêng; ô khác nhau phải là ô mang tên nguồn ở máy thu và không còn ở cloud; mọi ô khác giống hệt",
    "noi": true,
    "ghi": "CÓ NỚI: tiêu chí đã ký viết «cùng số dòng và cùng md5»; hai luật che và giữ lại đều ký sau nó",
-   "bo": []
+   "bo": [
+    "const local = cols.filter((r) => r.t === t).map((r) => r.c);",
+    "if (a.n !== b.n || a.h !== b.h) bad.push(`${ct} (local ${a.n}, cloud ${b.n})`);",
+    "for (const { c } of cols.filter((r) => r.t === t && r.d === \"date\" && send.includes(r.c))) {"
+   ]
   },
   {
    "ca": "cloud-sync-atomic AC-3, đối chứng số bị cắt",
@@ -85,7 +94,9 @@
    "sau": "chờ tới khi thấy dòng đã gửi rồi mới ngắt; không thấy thì ca đỏ",
    "noi": false,
    "ghi": "không",
-   "bo": []
+   "bo": [
+    "if ((await stagingCount(C, \"killed\")) > 0) break;"
+   ]
   },
   {
    "ca": "cloud-sync-atomic AC-11, soat-tang-a (allow)",
@@ -102,8 +113,12 @@
    "truoc": "dữ liệu chép qua một chuỗi trong bộ nhớ",
    "sau": "dữ liệu chảy thẳng từ DB nguồn sang DB thử; lược đồ vẫn qua bộ lọc",
    "noi": false,
-   "ghi": "không; cùng dữ liệu, cùng thứ tự",
-   "bo": []
+   "ghi": "không; cùng dữ liệu, cùng thứ tự. Ca anon chạy hai nửa, lệnh gộp đòi tổng đủ 9 ô",
+   "bo": [
+    "if (++ok >= 5) return;",
+    "if (schemaOnly) args.push(\"-s\");",
+    "if (pre === \"0\") {"
+   ]
   },
   {
    "ca": "so-ghep-s06-nhan-danh-ba AC-6",
@@ -113,7 +128,9 @@
    "noi": false,
    "ghi": "không; vẫn soát đủ mọi gói",
    "bo": [
-    "} else fail(`SG-fp-khong-toi: có mẻ tin ${Boolean(dongSg)}, cột cloud ${cotCloud.includes(\"field_provenance\")}, báo ${cotBaoLai}`);"
+    "} else fail(`SG-fp-khong-toi: có mẻ tin ${Boolean(dongSg)}, cột cloud ${cotCloud.includes(\"field_provenance\")}, báo ${cotBaoLai}`);",
+    "await runSync(L, C, { log: (m) => w2.push(m), exec: cloudExec(C, { hook: (sql) => { if (sql.startsWith(\"INSERT INTO sync_stage.rows\")) goi.push(sql); } }) });",
+    "if (dongSg && !goi.some((x) => x.includes(\"s06-cung-tai-khoan\")) && !cotCloud.includes(\"field_provenance\") && cotBaoLai) {"
    ]
   },
   {
@@ -124,7 +141,8 @@
    "noi": false,
    "ghi": "không",
    "bo": [
-    "if (cases.has(\"sync-pii.test.mjs\")) problems.push(\"tệp test không nạp được (import lỗi)\");"
+    "if (cases.has(\"sync-pii.test.mjs\")) problems.push(\"tệp test không nạp được (import lỗi)\");",
+    "return problems.length === 0;"
    ]
   },
   {
