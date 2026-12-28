@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { cayTepNap, FK_BO, khoaCloud, moKhoiTrao, quanHeDoc, tepLenhBang, TRIGGER_059, TRIGGER_BO } from "../lib/check-cloud-sync-khai.mjs";
+import { cayTepNap, cauCoHan, FK_BO, kemThongKe, khoaCloud, moKhoiTrao, quanHeDoc, tepLenhBang, TRIGGER_059, TRIGGER_BO } from "../lib/check-cloud-sync-khai.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const tam = mkdtempSync(path.join(tmpdir(), "ccs-khai-"));
@@ -85,4 +85,21 @@ test("danh sách khai: trigger đã ký 059 nằm trong danh sách bỏ, không 
   assert.equal(TRIGGER_059.length, 3);
   for (const ds of [TRIGGER_BO, FK_BO]) assert.equal(new Set(ds).size, ds.length);
   for (const t of TRIGGER_059) assert.ok(TRIGGER_BO.includes(t), t);
+});
+
+test("kemThongKe: câu chèn của ba bảng mà view đọc đi cùng ANALYZE trong một lời gọi; câu khác giữ nguyên", () => {
+  for (const t of ["properties", "property_offers", "sale_offers"])
+    assert.equal(kemThongKe(`INSERT INTO public."${t}" ("x") SELECT 1;`), `INSERT INTO public."${t}" ("x") SELECT 1;\nANALYZE public."${t}";`);
+  for (const cau of ['INSERT INTO public."areas" ("x") SELECT 1;', 'DELETE FROM public."sale_offers";', 'INSERT INTO public."sale_offers_cu" ("x") SELECT 1;', "SELECT pg_sleep(2);"])
+    assert.equal(kemThongKe(cau), cau);
+});
+
+test("cauCoHan: câu bị DB cắt vì quá hạn thì lỗi nói đúng lý do; lỗi khác giữ nguyên", async () => {
+  const gui = [];
+  const c = (loi) => ({ query: async (sql) => { gui.push(sql); if (loi && !sql.startsWith("SET ")) throw loi; return { rows: [{ n: 1 }] }; } });
+  assert.deepEqual((await cauCoHan(c(), "SELECT 1", 300, "câu đếm")).rows, [{ n: 1 }]);
+  assert.deepEqual(gui, ["SET statement_timeout = 300000", "SELECT 1"]);
+  await assert.rejects(cauCoHan(c(Object.assign(new Error("canceling"), { code: "57014" })), "SELECT 1", 300, "câu đếm"), /^Error: TREO: câu đếm chạy quá 300 giây.*thống kê.*chờ khoá/);
+  const khac = Object.assign(new Error("mất nối"), { code: "57P01" });
+  await assert.rejects(cauCoHan(c(khac), "SELECT 1", 300, "câu đếm"), (e) => e === khac);
 });

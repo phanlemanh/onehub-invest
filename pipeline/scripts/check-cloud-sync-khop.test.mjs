@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
-import { BAN_GHI, cayTepNap, FK_BO, moKhoiTrao, QUAN_HE_DOC_THEM, quanHeDoc, tachCauTrao, tepLenhBang, TRIGGER_BO, VANG_CO_CHU_Y } from "../lib/check-cloud-sync-khai.mjs";
+import { BAN_GHI, BANG_THONG_KE, cauCoHan, cayTepNap, FK_BO, kemThongKe, moKhoiTrao, QUAN_HE_DOC_THEM, quanHeDoc, tachCauTrao, tepLenhBang, TRIGGER_BO, VANG_CO_CHU_Y } from "../lib/check-cloud-sync-khai.mjs";
 import { BANG_TUY_CHON, buildSwapSql, FILL, planTables, RENAME } from "../sync-cloud.mjs";
 import { localDbUrl } from "./capture-ops-facts.mjs";
 
@@ -49,6 +49,28 @@ test("khối tráo: đối chứng của ca atomic, fail mở được câu xoá
   assert.deepEqual(bangKhongMo(sql, bang), []);
   // Bản phá: câu chèn đổi hình trong khối thì phép mở ném, gọi tên khối và tệp phải sửa.
   assert.throws(() => bangKhongMo(sql.replaceAll("  INSERT INTO public.", "  EXECUTE $x$INSERT INTO public."), bang), new RegExp(`khối tráo đổi hình.*${KHAI}`));
+});
+
+/** Bảng của BANG_THONG_KE mà câu chèn mở từ khối tráo không nhận được ANALYZE đi kèm. */
+const thieuThongKe = (sql) => {
+  const cau = moKhoiTrao(tachCauTrao(sql).find((x) => x.startsWith("DO $chk$"))).map(kemThongKe);
+  return BANG_THONG_KE.filter((t) => cau.filter((x) => x.startsWith(`INSERT INTO public."${t}" `) && x.endsWith(`;\nANALYZE public."${t}";`)).length !== 1);
+};
+test("thống kê: bản cấy tráo từng câu cập nhật thống kê ngay trong câu chèn của ba bảng mà luồng đọc đếm qua view", () => {
+  const sql = buildSwapSql({ runId: "khop", readAt: "2026-12-01T00:00:00Z", plan: planTables({ fill: FILL.map(RENAME), fks: [], pks: {} }), counts: {}, columns: Object.fromEntries(FILL.map((t) => [RENAME(t), ["id", "ten"]])), pause: 1 });
+  assert.deepEqual(thieuThongKe(sql), []);
+  // Bản phá: đường đẩy đổi lối viết tên bảng thì gọi tên bảng mất thống kê.
+  assert.deepEqual(thieuThongKe(sql.replace('INSERT INTO public."properties" ', 'INSERT INTO public.properties ')), ["properties"]);
+});
+test("câu có hạn: DB thật cắt đúng hạn và lỗi nói TREO, không chờ tới trần của ca", async () => {
+  const c = new pg.Client({ connectionString: process.env.DATABASE_URL ?? localDbUrl() });
+  await c.connect();
+  try {
+    await assert.rejects(cauCoHan(c, "SELECT pg_sleep(20)", 0.3, "câu đếm"), /TREO: câu đếm chạy quá 0\.3 giây/);
+    assert.equal((await cauCoHan(c, "SELECT 1 AS n", 5, "câu đếm")).rows[0].n, 1);
+  } finally {
+    await c.end();
+  }
 });
 
 /** Quan hệ mà đường đẩy đọc nhưng DB mô phỏng không dựng và cũng không khai là vắng có chủ ý. */

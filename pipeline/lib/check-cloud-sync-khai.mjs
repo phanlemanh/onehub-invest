@@ -92,6 +92,28 @@ export function moKhoiTrao(khoi) {
   return cau;
 }
 
+/** Ba bảng mà hai view của luồng đọc nối với nhau. */
+export const BANG_THONG_KE = Object.freeze(["properties", "property_offers", "sale_offers"]);
+
+/** Bản cấy lưu từng câu nên có lúc bảng rỗng thật; tiến trình dọn bảng tự động mà cập nhật thống kê đúng lúc ấy thì thống kê ghi 0 dòng, và câu đếm view sau khi
+ * chèn đi theo kế hoạch cho bảng rỗng: đo 28/12 quá 150 giây, thường dưới 1 giây. ANALYZE đi CÙNG lời gọi với câu chèn (một giao dịch ngầm) nên người đọc
+ * không bao giờ thấy dữ liệu mới kèm thống kê cũ. Không đổi điều luồng đọc thấy: các bảng vẫn rỗng, vẫn lẫn cũ và mới giữa các câu. */
+export function kemThongKe(cau) {
+  const t = cau.match(/^INSERT INTO public\."(\w+)" /)?.[1];
+  return BANG_THONG_KE.includes(t) ? `${cau}\nANALYZE public."${t}";` : cau;
+}
+
+/** Chạy một câu có hạn; quá hạn thì lỗi gọi tên lý do, để ca đỏ ngay chứ không chờ tới trần của ca. */
+export async function cauCoHan(c, sql, giay, ten) {
+  await c.query(`SET statement_timeout = ${Math.round(giay * 1000)}`);
+  try {
+    return await c.query(sql);
+  } catch (e) {
+    if (e.code !== "57014") throw e;
+    throw new Error(`TREO: ${ten} chạy quá ${giay} giây — kế hoạch xấu vì thống kê ghi bảng rỗng, hoặc chờ khoá`, { cause: e });
+  }
+}
+
 // Bỏ chú thích dòng trước: chú thích dòng hay chuỗi có thể chứa dấu mở khối (vd snapshots/*/), bỏ khối trước thì nuốt cả mã phía sau.
 const boChuThichJs = (chu) => chu.replace(/(^|\s)\/\/[^\n]*/g, "$1").replace(/(^|[\s(,{])\/\*[\s\S]*?\*\//g, "$1");
 

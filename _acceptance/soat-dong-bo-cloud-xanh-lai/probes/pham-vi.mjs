@@ -1,9 +1,9 @@
 // pham-vi.mjs — HT107 AC-10: nhánh chỉ chạm tệp đã khai; mọi tên ca đã ký còn nguyên; khẳng định, ngưỡng cũ nào biến mất thì phải có trong
-// bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
-//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi tám cây tạm cấy lỗi phải đỏ đúng luật
+// bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; dòng thêm nào có thể làm một ca không chạy cũng phải khai; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
+//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi mười hai cây tạm cấy lỗi phải đỏ đúng luật
 //   … --phu <thư mục> [--ten-gia <tên>]                                        soát cây phủ thư mục ấy lên (dùng nội bộ cho cây tạm)
 //   … --liet-ke                                                                in các khẳng định cũ đã biến mất (để điền bảng)
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import path from "node:path";
@@ -36,6 +36,14 @@ const demDong = (chu) => { const m = new Map(); for (const d of chu.split("\n").
 function dongMat(f) {
   const [a, b] = [demDong(truoc(f)), demDong(sau(f))];
   return [...a].flatMap(([d, n]) => Array(Math.max(0, n - (b.get(d) ?? 0))).fill(d));
+}
+/** Dòng THÊM có thể làm một ca hay một đoạn ca không chạy: thoát sớm, bỏ qua, rẽ nhánh mới, mở khối chú thích. Mỗi dòng phải khai lý do ở `re_nhanh`.
+ * Lấy rộng: `return` của một hàm mới cũng phải khai. Không thấy: phép rẽ nhánh viết trong biểu thức (a && f(), a ? f() : 0) và lệnh chọn ca ở ngoài các tệp này. */
+const RE_NHANH = /^(?!\/\/|\*(?!\/)|\/\*\*).*(\breturn\b|\bskip\b|\btodo\b|\bonly\b|\bprocess\.exit\b|\bbreak\b|\bcontinue\b|\b(if|for|while|switch) ?\(.*\{$|^\/\*|\/\*[^*]*$)/;
+function dongReNhanh(f) {
+  const dem = (chu) => { const m = new Map(); for (const d of chu.split("\n").map(gon)) if (RE_NHANH.test(d)) m.set(d, (m.get(d) ?? 0) + 1); return m; };
+  const [a, b] = [dem(truoc(f)), dem(sau(f))];
+  return [...b].flatMap(([d, n]) => Array(Math.max(0, n - (a.get(d) ?? 0))).fill(d));
 }
 const tenCa = (chu) => [...chu.matchAll(/^\s*(?:test|t)\(\s*(["'`])(.+?)\1\s*,|^\s{2}"?([a-z][a-z-]*)"?: case\w+,|\bcell\(\s*(["'`])(.+?)\4/gm)].map((m) => m[2] ?? m[3] ?? m[5]);
 
@@ -87,13 +95,19 @@ function soat() {
   }
   if (soCa < 30) loi.push(`[mat-ca] chỉ rút được ${soCa} tên ca ở bản gốc — phép rút mù`);
 
-  const bang = JSON.parse(readFileSync(path.join(HERE, "bang-truoc-sau.json"), "utf8")).dong;
+  const { dong: bang, re_nhanh: reNhanh } = JSON.parse(readFileSync(path.join(HERE, "bang-truoc-sau.json"), "utf8"));
   const khai = bang.flatMap((x) => x.bo.map((d) => `${x.tep}\t${gon(d)}`)).sort();
   const thay = THUOC.flatMap((f) => dongMat(f).map((d) => `${f}\t${d}`)).sort();
   const tru = (x, y) => { const con = [...y]; return x.filter((d) => { const i = con.indexOf(d); if (i >= 0) con.splice(i, 1); return i < 0; }); };
   const [chuaKhai, thua] = [tru(thay, khai), tru(khai, thay)];
   if (chuaKhai.length) loi.push(`[khang-dinh] ${chuaKhai.length} khẳng định hay ngưỡng cũ đổi mà không khai: ${chuaKhai[0].replace("\t", ": ").slice(0, 220)}`);
   if (thua.length) loi.push(`[khang-dinh] ${thua.length} dòng khai mà bản gốc không đổi: ${thua[0].replace("\t", ": ").slice(0, 220)}`);
+
+  const khaiRe = reNhanh.flatMap((x) => x.dong.map((d) => `${x.tep}\t${gon(d)}`)).sort();
+  const thayRe = THUOC.flatMap((f) => dongReNhanh(f).map((d) => `${f}\t${d}`)).sort();
+  const [reChuaKhai, reThua] = [tru(thayRe, khaiRe), tru(khaiRe, thayRe)];
+  if (reChuaKhai.length) loi.push(`[bo-qua] ${reChuaKhai.length} dòng thêm có thể làm một ca không chạy mà không khai: ${reChuaKhai[0].replace("\t", ": ").slice(0, 220)}`);
+  if (reThua.length) loi.push(`[bo-qua] ${reThua.length} dòng rẽ nhánh đã khai mà không có trong bản sau: ${reThua[0].replace("\t", ": ").slice(0, 220)}`);
 
   const { nap, thieu } = thieuPaths();
   if (!nap.includes("E1") || !nap.includes("E8")) loi.push(`[paths] phép rút mù: chỉ thấy ${nap.join(", ") || "(không)"}`);
@@ -125,11 +139,12 @@ function soat() {
     });
   }
   if (soTen) loi.push(`[ten-nguon] ${soTen} dòng thêm mang tên nguồn`);
-  return { loi, so: `${tepDoi.length} tệp đổi, ${soCa} tên ca, ${thay.length} chỗ đổi khẳng định trong ${khai.length} dòng khai (${bang.length} mục, ${bang.filter((x) => x.noi).length} có nới), ${soDong} dòng thêm, ${soTen} tên nguồn` };
+  return { loi, so: `${tepDoi.length} tệp đổi, ${soCa} tên ca, ${thay.length} chỗ đổi khẳng định trong ${khai.length} dòng khai (${bang.length} mục, ${bang.filter((x) => x.noi).length} có nới), ${thayRe.length} dòng rẽ nhánh mới đã khai ${khaiRe.length}, ${soDong} dòng thêm, ${soTen} tên nguồn` };
 }
 
 if (process.argv.includes("--liet-ke")) {
   for (const f of THUOC) for (const d of dongMat(f)) console.log(`${f}\t${d}`);
+  for (const f of THUOC) for (const d of dongReNhanh(f)) console.log(`re-nhanh\t${f}\t${d}`);
   process.exit(0);
 }
 const { loi, so } = soat();
@@ -137,7 +152,7 @@ for (const l of loi) console.log(`FAIL ${l}`);
 console.log(`${loi.length ? "FAIL" : "PASS"} phạm vi: ${so}`);
 if (PHU) process.exit(loi.length ? 1 : 0);
 
-// Tám cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy.
+// Mười hai cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy.
 const CCS = "pipeline/scripts/check-cloud-sync.mjs", SN = "pipeline/scripts/so-nhom.itest.mjs", E = "pipeline/sync-cloud-swap-pg.test.mjs";
 const thay1 = (f, a, b) => { const c = sau(f); if (c.split(a).length !== 2) throw new Error(`mẫu cấy không khớp đúng một chỗ ở ${f}: ${a}`); return { [f]: c.replace(a, () => b) }; };
 // Tên giả sinh lúc chạy: viết sẵn trong tệp thì chính tệp này mang tên ấy.
@@ -151,14 +166,23 @@ const CAY = [
   ["tắt phép so ngày (báo qua bad.push)", "khang-dinh", () => thay1(CCS, "if (x !== y) bad.push(", "if (false) bad.push(")],
   ["tắt điều kiện nằm khác dòng với pass", "khang-dinh", () => thay1(CCS, "if (left > 0 && killedAfter === 0 && youngAfter === 1)", "if (true)")],
   ["bỏ một câu dừng (throw)", "khang-dinh", () => thay1(CCS, 'if (!DDL_SELLERS_022) throw new Error("không rút được CREATE TABLE sellers từ 022");', "")],
+  ["bỏ qua hẳn một ca (skip)", "bo-qua", () => ({ [SN]: sau(SN).replace(/^(test\("SN-AC-7 .*?",)/m, "$1 { skip: true },") })],
+  ["thoát sớm ở đầu một ca", "bo-qua", () => thay1(CCS, "async function caseOverlap() {", "async function caseOverlap() {\n  return;")],
+  ["gói một ca vào điều kiện môi trường", "bo-qua", () => thay1(CCS, "async function caseOverlap() {", "async function caseOverlap() {\n  if (process.env.DU_CA) {")],
+  ["mở khối chú thích quanh một ca", "bo-qua", () => thay1(CCS, "async function caseOverlap() {", "async function caseOverlap() {\n/*")],
   ["cấy tên giả", "ten-nguon", () => ({ [SN]: `${sau(SN)}\n// ${GIA}\n` })],
 ];
 let sai = 0;
-for (const [ten, luat, tao] of CAY) {
+const cayThu = async ([ten, luat, tao]) => {
   const dir = mkdtempSync(path.join(tmpdir(), "ht107-pv-"));
   try {
     for (const [f, chu] of Object.entries(tao())) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), chu); }
-    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), "--phu", dir, "--ten-gia", GIA], { encoding: "utf8" });
+    const r = await new Promise((xong) => {
+      const con = spawn(process.execPath, [fileURLToPath(import.meta.url), "--phu", dir, "--ten-gia", GIA], { stdio: ["ignore", "pipe", "ignore"] });
+      let stdout = "";
+      con.stdout.on("data", (d) => { stdout += d; });
+      con.on("close", (status) => xong({ status, stdout }));
+    });
     const goi = [...r.stdout.matchAll(/^FAIL \[([a-z-]+)\]/gm)].map((m) => m[1]);
     const dat = r.status === 1 && goi.length === 1 && goi[0] === luat;
     if (!dat) sai++;
@@ -166,5 +190,7 @@ for (const [ten, luat, tao] of CAY) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-}
+};
+const cho = [...CAY];
+await Promise.all([1, 2, 3, 4].map(async () => { while (cho.length) await cayThu(cho.shift()); }));
 process.exit(loi.length || sai ? 1 : 0);

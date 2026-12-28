@@ -25,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import v8 from "node:v8";
 import pg from "pg";
 import { dungTen, dungTuDau, taoDoGoi, xetOHaiVe } from "../lib/check-cloud-sync-chia.mjs";
-import { FK_BO, khoaCloud, moKhoiTrao, QUAN_HE_DOC_THEM, tachCauTrao, TRIGGER_059, TRIGGER_BO } from "../lib/check-cloud-sync-khai.mjs";
+import { cauCoHan, FK_BO, kemThongKe, khoaCloud, moKhoiTrao, QUAN_HE_DOC_THEM, tachCauTrao, TRIGGER_059, TRIGGER_BO } from "../lib/check-cloud-sync-khai.mjs";
 
 // Ca overlap giữ hai lượt đẩy trong một tiến trình, đỉnh 8,2 GB (đo 27/12); trần mặc định của Node khoảng 4 GB. Lời gọi không khai trần thì
 // tự chạy lại chính mình với trần 12 GB, để mọi khoá lệnh cũ dùng tiếp được.
@@ -506,6 +506,8 @@ async function countsOf(db) {
   }
 }
 
+/** Một lần đếm thường dưới vài giây; hạn 300 giây bằng hạn mỗi câu của lượt đẩy thật. */
+const HAN_DOC_GIAY = 300;
 /** Luồng đọc: mỗi `everyMs` một snapshot REPEATABLE READ đếm mọi bảng + view; gắn pha
  * «tráo-mở» khi có phiên đang giữ khoá advisory của lượt tráo. */
 function startReader(db, everyMs = 50) {
@@ -521,7 +523,7 @@ function startReader(db, everyMs = 50) {
           `SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objid = ${sync.ADVISORY_KEY} AND granted
             AND database = (SELECT oid FROM pg_database WHERE datname = current_database())) AS open`,
         );
-        const { rows } = await c.query(sql);
+        const { rows } = await cauCoHan(c, sql, HAN_DOC_GIAY, "câu đếm của luồng đọc");
         await c.query("COMMIT");
         reads.push({ open: lk[0].open, counts: Object.fromEntries(rows.map((r) => [r.t, r.n])) });
         await sleep(everyMs);
@@ -530,6 +532,7 @@ function startReader(db, everyMs = 50) {
       await c.end();
     }
   })();
+  done.catch(() => {}); // luồng đọc gãy giữa lượt đẩy thì lỗi ra ở stop(), không làm sập cả tiến trình
   return { reads, stop: async () => ((stop = true), await done) };
 }
 
@@ -565,7 +568,7 @@ function legacyExec(db) {
     await base(`TRUNCATE ${CLOUD.join(", ")} RESTART IDENTITY CASCADE`);
     for (const st of splitSwap(sql)) {
       if (!st.startsWith("INSERT INTO public.")) continue;
-      await base(st);
+      await base(kemThongKe(st));
       await base("SELECT pg_sleep(0.3)");
     }
     return [];
@@ -579,7 +582,7 @@ function splitExec(db) {
     if (!sql.startsWith("BEGIN;")) return base(sql, opts);
     for (const st of splitSwap(sql)) {
       if (st === "BEGIN;" || st === "COMMIT;" || st.startsWith("SET LOCAL") || st.startsWith("SELECT pg_advisory")) continue;
-      await base(st);
+      await base(kemThongKe(st));
     }
     return [];
   };

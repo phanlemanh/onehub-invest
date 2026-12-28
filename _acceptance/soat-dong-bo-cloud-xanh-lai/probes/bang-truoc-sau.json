@@ -88,6 +88,15 @@
    "bo": []
   },
   {
+   "ca": "cloud-sync-atomic AC-1, luồng đọc và hai bản cấy",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "câu đếm của luồng đọc không có hạn; hai bản cấy (bộ nạp kiểu cũ, tráo từng câu) để thống kê tuỳ lúc tiến trình dọn bảng tự động chạy",
+   "sau": "câu đếm quá 300 giây thì ca đỏ, gọi tên lý do; hai bản cấy cập nhật thống kê ba bảng trong cùng lời gọi với câu chèn",
+   "noi": false,
+   "ghi": "siết ở hạn 300 giây; bản cấy vẫn phải bị bắt vì để lộ bảng rỗng hay lẫn cũ mới, điều kiện đỏ giữ nguyên. Thêm sau Cổng Phạm vi, 28/12",
+   "bo": []
+  },
+  {
    "ca": "cloud-sync-atomic AC-2, vế ngắt cứng",
    "tep": "pipeline/scripts/check-cloud-sync.mjs",
    "truoc": "chờ một khoảng cố định rồi ngắt",
@@ -222,6 +231,150 @@
    "noi": false,
    "ghi": "không",
    "bo": []
+  }
+ ],
+ "re_nhanh_ghi": "Dòng thêm có thể làm một ca hay một đoạn ca không chạy (thoát sớm, bỏ qua, rẽ nhánh). pham-vi.mjs đòi tập này đúng bằng tập đếm được từ git.",
+ "re_nhanh": [
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "tệp tự gọi lại chính nó với bộ nhớ lớn hơn, rồi thoát bằng đúng mã của lần chạy ấy",
+   "dong": [
+    "if (process.argv[2] !== \"__child\" && v8.getHeapStatistics().heap_size_limit < TRAN_MB * 0.9e6) {",
+    "process.exit(await new Promise((xong) => con.on(\"exit\", (ma, th) => xong(ma ?? (th ? 143 : 1)))));"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "chờ cụm thử sẵn sàng: cùng điều kiện cũ, thêm phần đặt cấu hình trước khi trả về",
+   "dong": [
+    "if (++ok >= 5) {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "ca sellers-view: nguồn chưa áp 060 thì ca ĐỎ rồi mới dừng",
+   "dong": [
+    "return;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "dựng bảng từ view: view 0 dòng thì không có gì để nạp, bảng vẫn được dựng",
+   "dong": [
+    "for (const t of VIEW_FILL) {",
+    "if (!data) continue;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "hàm dựng DB mô phỏng trả kết quả, không nằm trong thân ca",
+   "dong": [
+    "return args;",
+    "return ra",
+    "if (co.has(dich)) return m;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "phép so dữ liệu: bảng khớp cả số dòng lẫn băm thì khỏi tìm từng ô; trả kết quả so",
+   "dong": [
+    "return kq;",
+    "return kq;",
+    "if (chiBang && !chiBang.includes(t)) continue;",
+    "if (ga.n === gb.n && ga.h === gb.h) continue;",
+    "for (let i = 0; i < lech.length; i += 2000) {",
+    "for (const d of x.rows) gui.forEach((c, j) => {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "hàm chờ có hạn choToi: hết hạn trả sai, ca gọi nó tự đỏ",
+   "dong": [
+    "while (!(await dat())) { if (Date.now() > han) return false; await sleep(100); }",
+    "return true;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "tách câu tráo cho bản cấy; nhánh tach-cau-cu là bản phá của --rang atomic",
+   "dong": [
+    "if (PHA === \"tach-cau-cu\") return tachCauTrao(sql);",
+    "return tachCauTrao(s).flatMap((x) => (x.startsWith(\"DO $chk$\") ? moKhoiTrao(x) : [x]));"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "phép so ô: bỏ cột không gửi cloud, trả bảng đếm",
+   "dong": [
+    "for (const { t, c } of cols) {",
+    "if (!co.has(`${ct}.${c}`) || !sync.selectList(t, [c]).cols.length) continue;",
+    "return o;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "ca anon chạy tách hai nửa; lệnh gộp chạy cả hai nửa và đòi đủ 4 + 5 = 9 ô",
+   "dong": [
+    "else if (pre === \"0\") {",
+    "if (dau) {",
+    "if (dau) {",
+    "if (sau) {",
+    "if (nua) {",
+    "if (!sau) return;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "điều kiện của một phép đạt; vế còn lại là fail",
+   "dong": [
+    "if (dongSg && !lotLuat && !cotCloud.includes(\"field_provenance\") && cotBaoLai) {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "in số dòng sáu bảng Người khi đã có lượt đẩy chạy xong",
+   "dong": [
+    "if (soLuotXong) {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/sync-pii-mutation.mjs",
+   "vi": "chép tệp cho bản đột biến; bo là bản phá của --rang",
+   "dong": [
+    "for (const f of tepChep(goc)) {",
+    "if (f === bo) continue;",
+    "return { dat: problems.length === 0, vanDe: problems };"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/sync-pii-mutation.mjs",
+   "vi": "chế độ --rang của phép đột biến; lượt thường không vào",
+   "dong": [
+    "if (!im) {",
+    "if (process.argv.includes(\"--rang\")) {",
+    "for (const bo of [\"pipeline/import-s08-row.mjs\", \"pipeline/tep-nap-moi.mjs\"]) {"
+   ]
+  },
+  {
+   "tep": "pipeline/sync-cloud-trang-du-an.test.mjs",
+   "vi": "hàm rút danh sách bảng; rút thiếu thì trả lời lỗi, ca đỏ",
+   "dong": [
+    "if (!khoi) return null;",
+    "return mang(khoi[1]);",
+    "if (goc.length <= 25 || !goc.includes(\"parties\")) return [`rút FILL của main thiếu (${goc.length} bảng) — phép so mù`];",
+    "return [",
+    "return rutFill(src);"
+   ]
+  },
+  {
+   "tep": "pipeline/sync-cloud-swap-pg.test.mjs",
+   "vi": "hàm so quyền; bảng không dựng được thì ghi lỗi, ca đỏ",
+   "dong": [
+    "for (const b of co) {",
+    "if (!(await c.query(\"SELECT to_regclass($1) r\", [`public.${b}`])).rows[0].r) { loi.push(`${b}: tệp khai ${khai.get(b)} không tạo bảng`); continue; }",
+    "for (const vai of [\"anon\", \"authenticated\"]) {",
+    "return { loi: [...loi, ...mo], soSanh, mo };"
+   ]
   }
  ]
 }
