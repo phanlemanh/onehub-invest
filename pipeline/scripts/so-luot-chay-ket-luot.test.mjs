@@ -76,14 +76,15 @@ const iso = (ms) => new Date(ms).toISOString().replace(/\.\d{3}Z$/, "Z");
 const luot = (tu, buoc, { muc = CS, hong = null } = {}) => buoc.map((b, i) =>
   `JOB STEP [${muc.job}] bước ${b} mã ${b === hong ? 7 : 0} giây 1 nhanh 0 luc ${iso(Math.floor(tu / 1000) * 1000 + (i + 1) * 1000)}\n`).join("");
 
-/** Máy giả: đủ tệp lịch và log. Lịch không nêu trong `chu` có một lượt lành để `--kiem` có dòng so; `buocCua` chọn chuỗi bước của lượt ấy. */
-function dungMay(chu = {}, buocCua = (m) => m.steps) {
+/** Máy giả: đủ tệp lịch và log. Lịch không nêu trong `chu` có một lượt lành để `--kiem` có dòng so; `luotCua` chọn chuỗi bước và tuổi (phút) của lượt ấy. */
+function dungMay(chu = {}, luotCua = (m) => ({ buoc: m.steps, tuoi: 10 })) {
   const lich = thuMucTam();
   const log = {};
   for (const m of MUC_THAT) {
     log[m.schedule] ??= path.join(lich, `${m.schedule}.log`);
     writeFileSync(path.join(lich, `${m.label}.plist`), chuPlist(m.label, log[m.schedule]));
-    appendFileSync(log[m.schedule], chu[m.schedule] ?? luot(Date.now() - 10 * PHUT, buocCua(m), { muc: m }));
+    const { buoc, tuoi } = luotCua(m);
+    appendFileSync(log[m.schedule], chu[m.schedule] ?? luot(Date.now() - tuoi * PHUT, buoc, { muc: m }));
   }
   return { log, args: ["--lich", lich] };
 }
@@ -328,10 +329,9 @@ test("BT33-AC-5 bộ nạp mới chạy trên view 182: thoát 0, --kiem 0, mọ
   const kq = [];
   for (const tep of [napGoc(), NAP]) {
     const { client, url } = await schemaRieng("viewcu", SQL_182());
-    // Bộ nạp của commit gốc chưa biết bước đẩy riêng (PL22): lịch S03 đêm lấy chuỗi trước bước ấy, chuỗi cả hai bộ nạp coi là xong. Lịch 15 phút
-    // không còn chuỗi nào như vậy nên lấy lượt mới xong hai bước, cả hai bộ nạp coi là đang chạy.
-    const chuoiChung = { "s03-nap-15phut": (m) => m.steps.slice(0, 2), "s03-nap-dem": (m) => m.oldSteps };
-    const may = dungMay({ "cloud-sync": chu }, (m) => (m.steps.includes("day-rieng") ? chuoiChung[m.schedule](m) : m.steps));
+    // Bộ nạp của commit gốc chưa biết bước đẩy riêng (PL22) nên hai lịch S03 lấy chuỗi trước bước ấy. Lượt ba giờ tuổi: với bộ nạp mới, view 182 còn
+    // coi lượt mới nhất thiếu bước là đang chạy trong hai giờ.
+    const may = dungMay({ "cloud-sync": chu }, (m) => (m.steps.includes("day-rieng") ? { buoc: m.oldSteps, tuoi: 180 } : { buoc: m.steps, tuoi: 10 }));
     const nap = await chay(tep, may.args, url);
     const kiem = await chay(tep, [...may.args, "--kiem"], url);
     assert.deepEqual([nap.ma, kiem.ma], [0, 0], nap.ra + kiem.ra);

@@ -383,19 +383,20 @@ test("SLM-AC-3 chiều đỏ: gom chỉ theo tên, hay gom chỉ theo lịch, đ
 // ---- AC-4: ma trận mục × hình dạng lượt ----
 
 const bo = (ds, b) => ds.filter((x) => x !== b);
+/** Chuỗi nay là chuỗi cũ nối thêm đúng một bước cuối: lượt trọn chuỗi cũ còn «đang chạy» tới khi quá mức chờ bước mới, rồi là xong (BT35). */
+const cuLaDoanDau = (m) => m.oldSteps?.length === m.steps.length - 1 && m.oldSteps.every((b, i) => b === m.steps[i]);
 /**
  * Bảng viết trước: mỗi mục × mỗi dạng của trục B một ô. Ô `null`: mục không có dạng ấy, khai báo cũng phải không có. Hai trạng thái là của lượt
  * vừa xong và của cùng lượt khi đã quá ba giờ.
  */
 const DANG = {
   "đủ chuỗi nay": (m) => ({ buoc: m.steps, doi: ["ok", "ok"] }),
-  // Chuỗi cũ là đoạn đầu của chuỗi nay (bước mới nối vào cuối) thì một lượt đứng một mình chưa biết đã xong hay đang chạy bước mới.
-  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: m.oldSteps.every((b, i) => b === m.steps[i]) ? ["open", "incomplete"] : ["ok", "ok"] },
+  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: cuLaDoanDau(m) ? ["open", "ok"] : ["ok", "ok"] },
   "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["ok", "ok"] },
   // Đoạn đầu của chuỗi dài hơn và nhật ký không có dòng tệp bọc in lúc bỏ bước đo: lượt đang chạy hoặc đã chết (BT33).
   "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "incomplete"] },
   "mới xong bước đầu": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, 1), doi: ["open", "incomplete"] } : null),
-  "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", "incomplete"] } : null),
+  "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", cuLaDoanDau(m) ? "ok" : "incomplete"] } : null),
   "thiếu bước giữa": (m) => (m.steps.length > 2 ? { buoc: bo(m.steps, m.steps[1]), doi: ["open", "incomplete"] } : null),
   "hỏng bước đầu": (m) => ({ buoc: m.steps, ma: { [m.steps[0]]: 7 }, doi: ["failed", "failed"] }),
   "hỏng bước cuối": (m) => ({ buoc: m.steps, ma: { [m.steps.at(-1)]: 9 }, doi: ["failed", "failed"] }),
