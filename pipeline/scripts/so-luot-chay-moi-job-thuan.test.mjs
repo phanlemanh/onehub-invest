@@ -95,10 +95,11 @@ test("log của mục: theo lịch đang cài, rồi mới tới đường khai;
 // ---- Chuỗi bước khai báo so với tệp bọc ----
 
 /** `chu`: chữ tệp bọc, đã cắt theo phần mà lịch ấy chạy. Tác vụ khác trong cùng tệp cũng là lệch. */
+const NHAC = ". Thêm bước thì ghi chuỗi trước đó vào oldSteps, cùng PR";
 function kiemChuoi(chu, m) {
   const goi = bocBuoc(chu);
   const lech = goi.length !== m.steps.length || goi.some(([job, buoc], i) => !khopTen(job, m.job) || !khopTen(buoc, m.steps[i]));
-  if (lech) throw new Error(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}`);
+  if (lech) throw new Error(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}${NHAC}`);
 }
 const phanCua = (m, chu) => (m.schedule === "s03-nap-15phut" ? phanLuotNhanh(chu) : chu);
 
@@ -114,7 +115,7 @@ test("SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của 
 test("SLM-AC-7 chiều đỏ: bản sao tệp bọc thêm, bớt hay đổi chỗ một bước thì đỏ, gọi tên lịch", () => {
   for (const m of MUC) {
     const chu = phanCua(m, tepBocCua(m).chu);
-    const doi = new RegExp(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}$`);
+    const doi = new RegExp(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}${NHAC}$`);
     const ten = MUC_THAT[MUC.indexOf(m)].job;
     for (const them of [`job_run ${ten} buoc-moi node x.mjs`, `if true; then\n  job_step ${ten} buoc-moi true\nfi`, 'job_run "$TEN" buoc-moi true', "job_run tac-vu-khac b true"]) {
       assert.throws(() => kiemChuoi(`${chu}\n${them}\n`, m), doi);

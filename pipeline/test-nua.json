@@ -27,6 +27,8 @@
     "scripts/lich-nguon-kho-vao-db.test.mjs",
     "scripts/so-luot-chay-ket-luot.test.mjs",
     "scripts/so-luot-chay-ket-luot-thuan.test.mjs",
+    "scripts/so-luot-chay-them-buoc.test.mjs",
+    "scripts/so-luot-chay-them-buoc-thuan.test.mjs",
     "scripts/hang-viec-bong.test.mjs",
     "scripts/hang-viec-bong-thuan.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
