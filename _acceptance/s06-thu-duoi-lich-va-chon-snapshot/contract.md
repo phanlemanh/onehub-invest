@@ -149,4 +149,4 @@ PL38 nối transform, resolve, sync-cloud theo nhịp. Hồ sơ này chỉ bảo
   - AC-9 (E9): vế «không có lịch `com.oneinvest.thu-duoi-s06`» thôi đo, vì lịch đã cài ngày 29/11 theo lời Mạnh ở Cổng Phạm vi của chính hồ sơ này
     (`d-20261127T012410Z-34`). Thay bằng: bước cài thử và test cách ly của phép không làm lịch thật đổi. Vế phạm vi so đúng commit gộp `c644f2a50`: xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau.
   - AC-5 (E5, cùng lệnh với E1c, E3c, E4c, E6c, E11, E12): vế «bản thật do bộ thu ghi» nay là tệp do hàm ghi thật của bộ thu tạo, chữ trong tin là giả; thư mục
-    231 bản thu của phép đo 24 giờ đã bị dọn. Đặt `S06_DUOI_DO` thì vẫn chạy trên bản thu thật. Bước chuyển đổi (script thu gọi từ 05/12) thay bằng bản giả đếm lời gọi.
+    231 bản thu của phép đo 24 giờ nằm ngoài kho, không còn trên Mac mini (M5 còn đủ 231 bản, đo 28/12). Đặt `S06_DUOI_DO` thì vẫn chạy trên bản thu thật. Bước chuyển đổi (script thu gọi từ 05/12) thay bằng bản giả đếm lời gọi.

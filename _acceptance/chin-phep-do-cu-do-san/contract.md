@@ -65,6 +65,9 @@ Sáu phép phạm vi (1, 2, 3, 5, 7, 10) sau khi sửa **xác nhận lại phạ
 
 ## Notes
 
+- Đính chính 28/12: hồ sơ ghi thư mục 231 bản thu thật «đã bị dọn». Đo trên M5: thư mục còn đủ 231 bản ở đó, chỉ Mac mini không còn. Bản gốc của phép 4 và 6 chạy
+  trên M5 với bản thu thật vẫn đỏ, vì bước chuyển đổi dừng khi DB chưa cắt chuyển. Bản sửa xanh cả với dữ liệu tự dựng lẫn với 231 bản thu thật (đặt `S06_DUOI_DO`).
+- Với dữ liệu tự dựng, bước chuyển đổi thật chọn 0 tin nên không dừng; bản giả cần cho lúc chạy trên bản thu thật và để đếm lời gọi.
 - Ba tiêu chí đã ký giữ nguyên lời nhưng nay đo theo nghĩa mới: AC-9 của `s06-thu-duoi-lich-va-chon-snapshot` và AC-8 của `s06-thu-duoi-snapshot-hong-khong-chan` (vế «không có lịch» thôi đo, vì lịch đã cài theo lời anh); AC-5 của `s06-thu-duoi-lich-va-chon-snapshot` (vế «bản thật do bộ thu ghi»: tệp do hàm thật ghi, chữ trong tin là giả).
 - Phép 8 lập danh sách từ mã của ngày chạy, nên hàng sau thêm tệp gọi `pgrep` mà quên thêm dòng thì phép lại đỏ. Đó là việc của nó; không có gì tự nhắc người thêm dòng.
 - Ba phép 4, 6, 9 cần DB dùng một lần nên nguyên nhân mới kết luận từ đọc mã, chưa chạy lại. Lượt chạy đầu sau khi duyệt sẽ xác nhận trước khi sửa.

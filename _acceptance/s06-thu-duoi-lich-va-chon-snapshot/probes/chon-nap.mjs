@@ -4,7 +4,7 @@
 // Chạy wrapper THẬT scripts/thu-duoi-s06.sh với bộ nạp THẬT pipeline/import-chotot.mjs trên DB của riêng lượt.
 // Thay ba thứ: bộ thu (collect-s06-duoi.mjs → stub không gọi mạng, snapshot đặt sẵn), pgrep (không thấy lượt quét đủ, để kết quả
 // không phụ thuộc giờ chạy), và bước chuyển đổi (transform-chotot.mjs → bản giả ghi lời gọi). Snapshot do hàm ghi thật của bộ thu tạo.
-// HT99 (d-20261228T121914Z-10): trước đây lấy 231 bản thu của phép đo 24 giờ ở một worktree đã bị dọn, và nối sang bước chuyển đổi thật
+// HT99 (d-20261228T121914Z-10): trước đây lấy 231 bản thu của phép đo 24 giờ ở một worktree ngoài kho, không còn trên Mac mini (M5 còn), và nối sang bước chuyển đổi thật
 // (script thu gọi nó từ 05/12), bước ấy dừng trên DB chưa cắt chuyển.
 //
 // Kịch bản:

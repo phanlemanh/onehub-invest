@@ -1,5 +1,5 @@
 // du-lieu-mau.mjs — dữ liệu mẫu tự dựng cho chon-nap.mjs (ZC18) và bo-qua-hong.mjs (ZC26). HT99, d-20261228T121914Z-10: thư mục 231 bản thu
-// của phép đo 24 giờ nằm ở một worktree đã bị dọn. Bản thu ở đây do CHÍNH hàm ghi của bộ thu tạo (taoItemS06, ghiSnapshot): đúng khuôn tên,
+// của phép đo 24 giờ nằm ở một worktree ngoài kho, không còn trên Mac mini (M5 còn, đo 28/12). Bản thu ở đây do CHÍNH hàm ghi của bộ thu tạo (taoItemS06, ghiSnapshot): đúng khuôn tên,
 // manifest, băm và nén. Chữ trong tin là giả. Không mạng, không DB.
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";

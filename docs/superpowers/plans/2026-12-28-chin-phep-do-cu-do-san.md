@@ -37,9 +37,9 @@
 - [x] **4. Phép 7.** Tạo `_acceptance/sao-luu-ma-hoa-b2/probes/ranh-gioi-luc-gop.mjs`: `git clone --shared` ở `8b4405212`, chạy công cụ của commit ấy với `--base <gốc>`. `evals.yaml` E11 trỏ sang. Với `docker` giả: thoát 0; DB không đọc được thoát 2.
 - [x] **5. Phép 8.** Thêm 14 dòng của thiết kế §4 vào `soat-tien-trinh.md`. `SOAT OK`.
 - [x] **6. Phép 11.** Phần mã cũ dựng ở `ef37bcc6a` (`banChep` nhận gốc cây), hai tệp lấy ở `^1`. Lỗi biên dịch in `MA CU KHONG BIEN DICH`.
-- [ ] **7. Chạy nguyên trạng phép 4, 6, 9** trên DB dùng một lần khi giám sát cho chỗ. Nguyên nhân khác thiết kế §2 thì dừng và báo.
-- [ ] **8. Phép 9.** `git archive 2beb7d6ba scripts pipeline` vào thư mục tạm, nối `pipeline/node_modules`, chạy test cũ ở đó.
-- [ ] **9. Phép 4, 6.** Dùng `dungPhepDo` khi không có `S06_DUOI_DO`; bỏ `transform-chotot.mjs` khỏi danh sách nối, đặt bản giả; thêm dòng kiểm lời gọi; cuối lượt so tập dòng kiểm với `lib/dong-kiem.json`.
-- [ ] **10. Phép đo của HT99 (E1, E2, E3, E6, E8, E10, E11, E12, E13)** theo `expected` trong `evals.yaml`.
+- [x] **7. Chạy nguyên trạng phép 4, 6, 9** trên DB dùng một lần khi giám sát cho chỗ. Nguyên nhân khác thiết kế §2 thì dừng và báo.
+- [x] **8. Phép 9.** `git archive 2beb7d6ba scripts pipeline` vào thư mục tạm, nối `pipeline/node_modules`, chạy test cũ ở đó.
+- [x] **9. Phép 4, 6.** Dùng `dungPhepDo` khi không có `S06_DUOI_DO`; bỏ `transform-chotot.mjs` khỏi danh sách nối, đặt bản giả; thêm dòng kiểm lời gọi; cuối lượt so tập dòng kiểm với `lib/dong-kiem.json`.
+- [x] **10. Phép đo của HT99 (E1, E2, E3, E6, E8, E10, E11, E12, E13)** theo `expected` trong `evals.yaml`.
 - [x] **11. Ghi chú sáu hồ sơ.** Mục Notes: phép nào đổi, mã quyết định `d-…` của sổ này, tiêu chí nào đo theo nghĩa mới; `expected` của phép đổi nói đúng việc nó đo.
 - [ ] **12. Chấm lại sáu hồ sơ rồi chấm HT99.** Theo lượt giám sát xếp.
