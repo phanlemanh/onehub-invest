@@ -1,0 +1,95 @@
+{
+ "feature_plain": "Kênh S03 đứt vì lỗi mạng thì tự nối lại, không nằm chết chờ người. Đây là việc phòng ngừa: KHÔNG cứu được ca 27/12, vì phiên bị máy chủ đẩy ra thì chỉ có quét QR.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ giữ kênh S03 nghe tin khi mạng chớp. Nếu kênh đã đứt, nó tự nối lại chậm nhất 15 phút sau khi hết lỗi, dù lỗi kéo dài 3 giờ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ chỉ báo «mất phiên» khi máy chủ từ chối thật hoặc máy không có phiên. Lúc ấy kênh đứng yên chờ quét QR."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ ghi một dòng nhật ký mỗi lần hỏi phiên hỏng, nên không lần nào kênh bị bỏ qua mà im lặng. Dòng này không lộ khoá hay tên tài khoản."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên năm chỗ khác đang hỏi phiên, trong đó có chỗ nhắn người đã ghép. Không có đường gửi tin nào mở thêm."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ giữ nguyên bảy lớp khoá gửi tin nhóm và chứng minh bằng phép đo trên bản chép."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ diễn tập cài rồi lùi ở thư mục thử và viết sẵn hồ sơ áp. Gateway thật không bị chạm."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG cứu được phiên bị máy chủ đẩy ra, như ca 27/12. Ca ấy vẫn phải quét QR."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG cài lên máy thu hay khởi động lại gateway. Việc đó cần lời riêng của anh, ngay lúc làm."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG sửa lõi hay cấu hình gateway."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG cho bộ canh tự khởi động lại gateway. Đó là việc VHZ2, làm sau."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG thu bù bài lỡ trong lúc đứt."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét mọi kết quả khi gateway hỏi phiên, ở từng lúc nó hỏi. Số lần lấy từ nhật ký thật, 25/11 tới 29/12: kết nối đóng 12 lần, 11 lần tự nối lại, một lần mất phiên thật (27/12)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản đầu quên rằng gateway hỏi phiên mỗi phút, và lượt hỏi hỏng còn tắt kết nối đang sống. Đã đo lại, viết lại ba tiêu chí đầu."
+  },
+  {
+   "i": 1,
+   "p": "Bản đầu hứa ghi mã lỗi của máy chủ, nhưng đọc mã ấy phải chạm đường gửi tin. Đã bỏ lời hứa này."
+  },
+  {
+   "i": 2,
+   "p": "Kho phiên bận một nhịp cũng bị coi là mất phiên. Đã tách riêng và thêm ca thử."
+  },
+  {
+   "i": 3,
+   "p": "Phép đo khoá an toàn dùng bộ canh thật, vốn có lệnh tắt gateway. Đã thêm rào để nó không chạm được gateway thật."
+  },
+  {
+   "i": 4,
+   "p": "Thiếu một ca có thể mở thêm đường gửi tin mà phép đo vẫn xanh. Đã thêm ca và bản phá riêng."
+  },
+  {
+   "i": 5,
+   "p": "Một dạng lỗi đăng nhập được xếp vào hai chỗ trái nhau. Đã chọn một chỗ và thêm ca thử."
+  },
+  {
+   "i": 6,
+   "p": "Số lần kết nối đóng tính sai ngày bắt đầu. Đã đếm lại từ 25/11."
+  },
+  {
+   "i": 7,
+   "p": "Bản đầu nói quá về cảnh báo. Gateway khởi động ban đêm lúc mất mạng chỉ còn một đường báo, nhịp 15 phút."
+  },
+  {
+   "i": 8,
+   "p": "Dòng nhật ký mới có thể làm bộ canh báo nhầm. Đã cấm mọi chữ bộ canh đang dò."
+  }
+ ]
+}
