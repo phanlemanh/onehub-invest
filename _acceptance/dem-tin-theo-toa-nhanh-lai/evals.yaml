@@ -1,3 +1,4 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 schema_version: 1
 feature_slug: dem-tin-theo-toa-nhanh-lai
 # E1–E6 cần Postgres, chỉ chạy trên M5 qua db/db-thu.sh, DB của riêng lượt. rang/ viết ở bước làm; rang/do-view.mjs có trước để đo ngưỡng.
@@ -15,6 +16,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh ca
+    chay_rieng: true
     paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, pipeline/tests/dem-tin-theo-toa.itest.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**, pipeline/tests/dem-tin-theo-toa.than.mjs]
     expected: "exit 0 trên cụm dùng một lần. Lược đồ giả đứng trước public trong search_path, có ba bảng offer_building, sale_offers, registry_buildings; câu lệnh tạo view lấy nguyên văn từ migration 190. Mỗi điều kiện có một dòng chỉ vi phạm đúng điều kiện ấy (tin nghỉ; mức vùng mà có khoá toà; trạng thái xung đột mà có khoá toà; hai dòng cùng tin cùng toà; toà ngoài bản chiếu), kèm toà không tin. Tám ca viết trước, số ca đã kiểm bằng 8; thân cũ trên cùng dữ liệu cho cùng kết quả. Chiều đỏ: lần lượt bỏ năm điều kiện (tin đang rao, mức toà, trạng thái gắn, mỗi tin một lần, toà trong bản chiếu) → năm lượt đỏ, đúng ca của điều kiện; mẫu cắt không khớp đúng một chỗ → thoát 2. Chuỗi gắn tin thật do ca DN4-AC-9 trong E5 canh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -49,6 +51,7 @@ evals:
     criterion: AC-6
     executor: script
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh luoc-do-mau
+    chay_rieng: true
     paths: [data-api/db/schema.sql, data-api/seed.sql, _acceptance/data-api-schema-mau-du-bang-property/probes/hinh.mjs, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**, pipeline/tests/dem-tin-theo-toa.than.mjs]
     expected: "exit 0. Phép so đã ký của data-api-schema-mau-du-bang-property chạy nguyên văn: không dòng «PB8 lệch hình cột», chiều đỏ units.floor đúng một lệch. Áp schema.sql rồi seed.sql lên DB trống không lỗi. Chiều đỏ thêm: bản sao bỏ dòng value_low → đỏ nêu field_assertions.value_low."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -56,6 +59,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: bash _acceptance/dem-tin-theo-toa-nhanh-lai/rang/chay.sh ap-lui
+    chay_rieng: true
     paths: [db/migrations/190_*, db/migrations/lui/lui-190.sql, _acceptance/dem-tin-theo-toa-nhanh-lai/rang/**, pipeline/tests/dem-tin-theo-toa.than.mjs]
     expected: "exit 0 trên cụm dùng một lần, DB dựng từ bản sao thư mục migration đã bỏ 190 (ci-db-init --migrations); pg_get_viewdef và chú thích lúc ấy là mốc. Áp 190 hai lần không lỗi; tên cột và kiểu cột không đổi; thân câu khác mốc; lùi thì thân câu và chú thích bằng đúng mốc; danh sách bảng và số dòng mọi bảng trước, sau bằng nhau. Chiều đỏ: tệp lùi bị sửa một điều kiện → so với mốc đỏ. Migration 190 chỉ có câu CREATE OR REPLACE VIEW và COMMENT."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
