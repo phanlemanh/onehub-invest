@@ -13,7 +13,7 @@ const DIR = mkdtempSync(join(tmpdir(), "pl22-ln-"));
 after(() => rmSync(DIR, { recursive: true, force: true }));
 const tep = (chu) => { const p = join(DIR, `c${Math.random()}`); writeFileSync(p, chu, { mode: 0o600 }); return p; };
 const DOC = (chu) => Object.fromEntries([...chu.matchAll(/^([A-Z_]+)=(.*)$/gm)].map((m) => [m[1], m[2]]));
-const DB_CHET = "postgres://khong:khong@127.0.0.1:1/khong";
+const DB_CHET = "postgres://127.0.0.1:1/khong";
 
 test("PL22-V3 đọc lệnh: đủ cờ thì nhận, thiếu hay lạ thì từ chối", () => {
   assert.deepEqual(docLenh(["luot"]), { lenh: "luot" });

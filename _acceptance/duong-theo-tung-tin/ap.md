@@ -5,7 +5,7 @@ Chạy SAU khi PR gộp, từ checkout chính ở `main`, trên Mac mini. Lệch
 | Bậc | Việc | Lời cần có |
 |---|---|---|
 | 1 | Gộp PR: công tắc vắng nên lượt nạp và đồng bộ cloud chạy như trước | chữ ký Cổng Bằng chứng |
-| 2 | Lượt nhanh chỉ ghi phần đổi, lịch nạp 5 phút cả ngày đêm, ba bước ảnh, giá mồi, hạng giá sang lịch 15 phút | **cần lời riêng của Mạnh** (đổi lịch nạp) |
+| 2 | Lượt nhanh chỉ ghi phần đổi, lịch nạp 5 phút cả ngày đêm (trừ mốc 23:55 và 00:00), ba bước ảnh, giá mồi, hạng giá sang lịch 15 phút | **cần lời riêng của Mạnh** (đổi lịch nạp) |
 | 3 | Đẩy riêng tin S03 vừa đổi lên cloud | **cần lời riêng của Mạnh** (ghi dữ liệu cloud theo đường mới) |
 
 Gộp PR không bật gì. Ba điều khác ngay sau gộp, không điều nào chạm dữ liệu:
@@ -34,8 +34,15 @@ node pipeline/lan-nhanh-s03.mjs bat --toi nap --ly-do "<lời của Mạnh, gi�
 grep -E 'LƯỢT NHANH S03 trọn lượt|LƯỢT NHANH S03 xong|BỎ LƯỢT|bỏ lượt|JOB FAIL' pipeline/logs/s03-nap-15phut.log | tail -9
 ```
 
-Lượt đầu sau khi bật phân xử mọi tin một lần nên dài hơn các lượt sau; đọc số từ lượt thứ hai. Đổi lịch là việc của làn thu (phiên điều phối liên làn giao ZV): lịch nạp nhanh sang 5 phút một lượt, cài lịch mới `s03-nhip-15` chạy
-`scripts/s03-nhip-15.sh` ở phút 7, 22, 37, 52, để không khởi cùng lúc với lượt 00:00. Cùng lượt giao ấy thêm `s03-nhip-15` vào bảng job của bộ đẩy cảnh báo (`scripts/lib/canh-bao/job.mjs`) và sổ lượt chạy (`pipeline/so-luot-chay/job-theo-lich.mjs`).
+Lượt đầu sau khi bật phân xử mọi tin một lần nên dài hơn các lượt sau; đọc số từ lượt thứ hai. Bật vào ban ngày: lượt đầu dài, phải xong trước lượt 00:00.
+
+**Lịch mới.** Lượt nạp nhanh chạy 5 phút một lần, cả ngày đêm, **trừ mốc 23:55 và 00:00**. Lượt 00:00 chỉ chờ khoá nạp 5 phút rồi thoát; gặp một lượt nhanh dài hơn thế thì mất cả đêm đối soát, đọc gộp và làm giàu.
+Lịch `s03-nhip-15` chạy `scripts/s03-nhip-15.sh` ở phút 7, 22, 37, 52 mỗi giờ.
+
+**Đổi lịch đi bằng một PR riêng**, soạn xong và xanh CI TRƯỚC khi xin lời của Mạnh cho bậc 2. PR ấy có bốn chỗ: tệp lịch mẫu `pipeline/cron/com.oneinvest.s03-nap-15phut.plist` sửa sang nhịp mới, tệp lịch mẫu của `s03-nhip-15`, một dòng trong bảng job của
+bộ đẩy cảnh báo (`scripts/lib/canh-bao/job.mjs`), một dòng trong sổ lượt chạy (`pipeline/so-luot-chay/job-theo-lich.mjs`). Hai tệp lịch mẫu do làn thu soạn. Ca `HT93-AC-1` ghim bảng job đúng 19 dòng, nên thêm dòng là đổi phép đo đã ký: nêu cùng lúc xin lời. Có lời của Mạnh thì làn thu cài hai lịch trên máy thu, rồi gộp PR ấy ngay: khai `s03-nhip-15` trước khi cài thì bộ nạp sổ báo «lịch vắng». Gộp xong kiểm bằng
+`node pipeline/so-luot-chay/nap.mjs --phu`: không lịch nào lạ, không lịch nào thiếu.
+
 Bật bậc 2 mà chưa cài lịch 15 phút thì ảnh, giá mồi, hạng giá chỉ chạy ở lượt 00:00: không để qua một giờ.
 
 Bậc 3, chỉ khi có lời riêng của Mạnh. Lệnh tự từ chối khi đồng bộ tăng dần đang tắt:
@@ -71,6 +78,7 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 | Mã trước vòng, cùng máy | 264,2 giây | |
 
 - Tin, phát biểu, lịch sử giá, tin trên cổng sau ba lượt: 0 khác so với ghi trọn.
+- Máy thu chậm hơn M5 nhiều nên đừng lấy số trên làm dự báo. 182 lượt nạp nhanh của máy thu ngày 26–28/12, mã cũ (phiên liên làn đọc nhật ký): cả lượt trung vị 431 giây, p90 557, lâu nhất 1.132; riêng bước dựng tin trung vị 297, p90 402, lâu nhất 863. Mức dừng 240 giây giữ nguyên.
 - Lần đo trước trong ngày, khi máy có bốn làn chạy, ra 125,3 giây, quá trần; mã cũ khi ấy 332,0 giây. Hai lần đo và điều kiện máy ở `discovery/do-nhap-2712.txt`.
 - Nhánh lấy thêm mã từ main thì đo lại và thay các số này trước khi trình.
 

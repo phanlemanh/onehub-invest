@@ -420,7 +420,7 @@ fi
 # s03-len-nhanh-nac-1 (Mạnh duyệt 10/11): lượt nhanh 15′ (S03_LUOT_NHANH=1) cho ba bước transform chờ khoá DB tối đa
 # S03_NHANH_LOCK_TIMEOUT (mặc định 10s) qua PGOPTIONS — bước nạp phía trên và lượt 00:00 không nhận. Bước hỏng vì khoá
 # (đầu ra có «lock timeout» / 55P03; ba bước đều một giao dịch nên lùi trọn) → dòng «BỎ LƯỢT», không tính vào mã thoát,
-# lượt sau làm; bỏ 8 lượt nhanh liền (sổ pipeline/logs/zalo-import-bo-luot.state, ≈2 giờ) → JOB FAIL, thoát 75. Lỗi khác
+# lượt sau làm; bỏ 8 lượt nhanh liền (sổ pipeline/logs/zalo-import-bo-luot.state; ≈2 giờ ở nhịp 15′, ≈40 phút ở nhịp 5′) → JOB FAIL, thoát 75. Lỗi khác
 # vẫn JOB FAIL như job_run. Lượt nhanh không bỏ bước nào, hay lượt 00:00, đặt lại sổ về 0.
 # PL22 duong-theo-tung-tin: công tắc `s03:lan-nhanh` (pipeline/lan-nhanh-s03.mjs), đọc một lần cho cả lượt. `tat`, tệp vắng hay đọc hỏng: mọi dòng
 # dưới chạy như trước vòng ấy. `nap`, `day`: bước dựng tin chỉ ghi phần đổi (lượt 00:00 thêm đối soát trọn), lượt nhanh để ba bước ảnh, giá mồi,
