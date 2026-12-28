@@ -14,7 +14,18 @@ export async function moCum() {
   let so = 0;
   return {
     /** Tạo tuần tự các DB trước khi chạy: bản mẫu không được có ai nối vào. */
-    async taoDb() { const t = `${ten}_c${++so}`; await ql.query(`CREATE DATABASE ${t} TEMPLATE ${ten}`); return u(t); },
+    async taoDb() {
+      const t = `${ten}_c${++so}`;
+      // Tiến trình nền của cụm (pg_cron) giữ một kết nối vào bản mẫu → «being accessed by other users». Khoá cửa vào, ngắt kết nối cũ, chép, mở lại.
+      await ql.query(`ALTER DATABASE ${ten} ALLOW_CONNECTIONS false`);
+      try {
+        for (let lan = 1; ; lan++) {
+          await ql.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()", [ten]);
+          try { await ql.query(`CREATE DATABASE ${t} TEMPLATE ${ten}`); break; } catch (e) { if (e.code !== "55006" || lan >= 5) throw e; }
+        }
+      } finally { await ql.query(`ALTER DATABASE ${ten} ALLOW_CONNECTIONS true`); }
+      return u(t);
+    },
     dong: () => ql.end(),
   };
 }
