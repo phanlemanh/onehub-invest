@@ -52,6 +52,27 @@ function tenNguon() {
   return JSON.parse(ra);
 }
 
+/** Phép đo nào nạp thư viện của bộ soát (pipeline/lib/check-cloud-sync*) mà không khai nó ở `paths`: sửa thư viện thì phép đo ấy không chạy lại.
+ * Lần theo lệnh nạp; sync-pii-mutation.mjs có chuỗi cấy lỗi trỏ tệp không tồn tại nên tệp vắng thì bỏ qua. */
+function thieuPaths() {
+  const cay = (f, thay = new Set()) => {
+    const chu = thay.has(f) ? "" : sau(f);
+    if (!chu) return thay;
+    thay.add(f);
+    for (const m of chu.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g)) cay(path.posix.join(path.posix.dirname(f), m[1]), thay);
+    return thay;
+  };
+  const nap = [], thieu = [];
+  for (const k of sau("_acceptance/soat-dong-bo-cloud-xanh-lai/evals.yaml").split(/^ {2}- id: /m).slice(1)) {
+    const tep = [...k.match(/^ {4}cmd: (.*)$/m)[1].matchAll(/\bpipeline\/[\w./-]+\.mjs\b/g)].map((m) => m[0]);
+    const mau = [...k.match(/^ {4}paths: \[(.*)\]$/m)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+    const lib = tep.flatMap((f) => [...cay(f)]).filter((f) => f.startsWith("pipeline/lib/check-cloud-sync"));
+    if (lib.length) nap.push(k.split("\n")[0].trim());
+    if (lib.some((f) => !mau.some((g) => path.matchesGlob(f, g)))) thieu.push(k.split("\n")[0].trim());
+  }
+  return { nap, thieu };
+}
+
 function soat() {
   const loi = [];
   const ngoai = tepDoi.filter((f) => !THUOC.includes(f) && !DUOC.some((m) => m.test(f)));
@@ -73,6 +94,10 @@ function soat() {
   const [chuaKhai, thua] = [tru(thay, khai), tru(khai, thay)];
   if (chuaKhai.length) loi.push(`[khang-dinh] ${chuaKhai.length} khẳng định hay ngưỡng cũ đổi mà không khai: ${chuaKhai[0].replace("\t", ": ").slice(0, 220)}`);
   if (thua.length) loi.push(`[khang-dinh] ${thua.length} dòng khai mà bản gốc không đổi: ${thua[0].replace("\t", ": ").slice(0, 220)}`);
+
+  const { nap, thieu } = thieuPaths();
+  if (!nap.includes("E1") || !nap.includes("E8")) loi.push(`[paths] phép rút mù: chỉ thấy ${nap.join(", ") || "(không)"}`);
+  if (thieu.length) loi.push(`[paths] ${thieu.join(", ")} nạp thư viện của bộ soát mà không khai ở paths`);
 
   const ten = tenNguon();
   if (!ten?.length) { console.error("không có sổ tên nguồn để soát — dừng"); process.exit(2); }

@@ -184,29 +184,6 @@ test("docker lỗi lúc đọc RAM: chờ rồi đọc lại, không mất kết
   assert.match(mai.ra, /^ca b: DO .*việc b không chạy/m);
 });
 
-test("hồ sơ HT107: phép đo nào nạp thư viện của bộ soát thì khai thư viện ấy ở paths", () => {
-  const goc = path.join(path.dirname(GOP), "../..");
-  const khoi = readFileSync(path.join(goc, "_acceptance/soat-dong-bo-cloud-xanh-lai/evals.yaml"), "utf8").split(/^ {2}- id: /m).slice(1);
-  // Lần theo lệnh nạp; sync-pii-mutation.mjs có chuỗi cấy lỗi trỏ tệp không tồn tại nên tệp vắng thì bỏ qua.
-  const cay = (f, thay = new Set()) => {
-    if (thay.has(f) || !existsSync(path.join(goc, f))) return thay;
-    thay.add(f);
-    for (const m of readFileSync(path.join(goc, f), "utf8").matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)["'](\.{1,2}\/[^"']+)["']/g)) cay(path.posix.join(path.posix.dirname(f), m[1]), thay);
-    return thay;
-  };
-  const thieu = [], nap = [];
-  for (const k of khoi) {
-    const ten = k.split("\n")[0].trim();
-    const tep = [...k.match(/^ {4}cmd: (.*)$/m)[1].matchAll(/\bpipeline\/[\w./-]+\.mjs\b/g)].map((m) => m[0]);
-    const mau = [...k.match(/^ {4}paths: \[(.*)\]$/m)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    const lib = tep.flatMap((f) => [...cay(f)]).filter((f) => f.startsWith("pipeline/lib/check-cloud-sync"));
-    if (lib.length) nap.push(ten);
-    if (lib.some((f) => !mau.some((g) => path.matchesGlob(f, g)))) thieu.push(ten);
-  }
-  assert.ok(nap.includes("E1") && nap.includes("E8"), `phép rút mù: chỉ thấy ${nap.join(", ")}`);
-  assert.deepEqual(thieu, []);
-});
-
 for (const [ten, doi] of [["--rang atomic", ["--rang", "atomic"]], ["--nhom tat-ca", ["--nhom", "tat-ca"]]]) {
   test(`${ten} nhận SIGTERM: ngắt cả lệnh con lờ tín hiệu, không mở thêm lệnh nào, thoát 143 trong 8 giây`, async () => {
     const dau = path.join(tam, `ngat${doi[1]}`), vai = path.join(tam, "vai-ngat.env");
