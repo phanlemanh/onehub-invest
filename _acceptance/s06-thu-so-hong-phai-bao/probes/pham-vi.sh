@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 GOC=9ea91f1cd
-CUOI=15140d67f6daef8ce7c49f6b091ff9e2f9a867f2
+CUOI=c023bfc47431ba5138c15ca543606bb0b8c5d9de
 MA=(app agent collector data-api db pipeline scripts tools)
 BO_THU=pipeline/thu-so-s06.mjs
 BOC=scripts/thu-so-s06-run.sh
