@@ -5,7 +5,7 @@ slug: dem-tin-theo-toa-nhanh-lai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-27-dem-tin-theo-toa-nhanh-lai-design.md
 lo_trinh_ma: HT108
 approved_by: Mạnh

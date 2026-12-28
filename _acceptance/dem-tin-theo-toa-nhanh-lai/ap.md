@@ -19,7 +19,7 @@ Tệp phải có thân câu cũ (có chữ `registry_buildings rb`) và một d�
 
 ## 2. Số chạy thử
 
-Đo 28/12, 12:48 tới 13:06, trên bản chép DB máy thu ở M5 (riêng dòng cuối trên cụm trống dựng từ migration). Tải máy 1 phút từ 2,9 tới 4,0, có một lượt chấm của việc khác
+Đo 28/12, 12:48 tới 13:23, trên bản chép DB máy thu ở M5 (riêng dòng cuối trên cụm trống dựng từ migration). Tải máy 1 phút từ 2,9 tới 6,9, có một lượt chấm của việc khác
 chạy cùng.
 
 | Số | Giá trị |
@@ -27,6 +27,8 @@ chạy cùng.
 | Toà lệch giữa câu cũ và câu mới | 0 trên 152 toà, cả hai chiều |
 | Đọc câu mới, lần chậm nhất trong ba | 1,6 giây; đọc riêng ba toà 1,4 giây |
 | Một lượt làm tươi, câu cũ → câu mới | 919,7 giây → 5,6 giây (giảm 99%); số dòng bốn bảng không đổi |
+| Lệnh kiểm mục 4 | `lech` 0, `khac_bang_chieu` 5, xong trong 4,6 giây; cấy sai một toà thì ra 1 |
+| Trọn bộ kiểm data-api sau khi áp | 237 ca đạt, 0 hỏng, 5 ca bỏ qua đã khai, 16 phút |
 | Áp hai lần rồi lùi | lần hai không lỗi, lùi về đúng thân và chú thích cũ, 130 bảng không đổi dòng nào |
 
 ## 3. Lệnh áp
