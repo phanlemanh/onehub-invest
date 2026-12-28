@@ -140,5 +140,13 @@
    "i": 13,
    "p": "Phép thử lùi chưa so câu chú thích. Đã thêm."
   }
- ]
+ ],
+ "decisions": [
+  {
+   "id": "E8",
+   "q": "Hồ sơ áp đã đủ để áp ở máy thu sau khi gộp chưa?",
+   "why": "Khuyên: Đạt. Hồ sơ có lệnh áp, số chạy thử, sao lưu, cách lùi và lệnh kiểm ngay sau khi áp; không chạm cloud, không đổi dòng dữ liệu nào, lùi bằng một lệnh. Số chạy thử so với số lượt chấm: toà lệch 0/152 và 0/152; đọc chậm nhất 1,6 và 2,7 giây (trần 10); làm tươi giảm 99% ở cả hai lượt (919,7 còn 5,6 giây; 1.063,6 còn 9,1 giây). Lượt chấm chậm hơn vì máy có việc khác chạy cùng."
+  }
+ ],
+ "analyst_plain": "Không đo được trên mã cũ vì các phép đo này mới viết ở việc này. Thay vào đó, từng phép tự thử chiều sai trong cùng lượt: đếm cả tin đã nghỉ thì lệch 1 toà, câu cũ bị cắt ở 10 giây."
 }
