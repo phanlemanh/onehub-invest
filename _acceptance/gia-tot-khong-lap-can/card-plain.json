@@ -1,0 +1,148 @@
+{
+ "feature_plain": "Mở Căn giá tốt trên Ops, mỗi căn S03 đang bán hiện một dòng dù nhiều người cùng rao. Dòng ghi số tin và số người rao, mở ra thấy từng tin. Lượt chấm 27/12: 709 tin còn 537 dòng.",
+ "scope_plain": "Chữ ký phủ việc gộp và áp lên máy thu. Thêm cột trên cloud vẫn cần lời riêng của anh.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ coi hai tin là cùng căn khi chung mã căn, chung mã hàng của sàn, hoặc bài gần như chép nguyên của nhau, và giá, diện tích gần bằng nhau. Ngày tháng, số điện thoại hay giá không bị nhầm thành mã hàng."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG BAO GIỜ gom hai tin trái nhau về mã căn, toà, trục, tầng, phân khu, hướng, mã hàng hay số phòng ngủ, kể cả khi có tin thứ ba nối chúng lại."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ bớt khoảng một phần tư số dòng S03 trên dữ liệu thật (718 còn 543), đếm bằng đúng câu mà màn đang dùng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ có hai trợ lý máy đọc độc lập mọi tin của mọi nhóm trước khi trình ký. Tỉ lệ nhóm sai có thể vượt 10% thì dừng và hỏi anh có lùi về chỉ gom theo mã không (613 dòng)."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ tính nhóm ngay trong bước xếp hạng giá. Phần gom hỏng thì hạng giá vẫn ra như thường."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ đếm mỗi nhóm là một căn ở mọi con số của màn: tổng, từng tab, từng ô lọc, cây vị trí, danh sách theo toà."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ liệt kê đủ từng tin của căn khi mở ra: người rao, giá, ngày thấy, nút mở tin. Áp cho cả căn S06 nhiều tin."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG đổi hạng giá, nhãn, bậc dữ liệu hay cổng Invest."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ chạy như hôm nay ở nơi chưa được thêm cột mới, kể cả trên cloud."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ quay lại mỗi tin một dòng được bằng một tệp lùi, không cần triển khai lại app, và giữ như thế ở các lượt sau."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Ai rao: cùng một người, hoặc nhiều người khác nhau (AC-1, AC-6)."
+  },
+  {
+   "i": 1,
+   "p": "Dấu nhận ra cùng căn: mã căn, mã hàng, bài chép gần nguyên. Bài chỉ hơi giống thì không gom (AC-1)."
+  },
+  {
+   "i": 2,
+   "p": "Dấu cho thấy hai căn khác nhau: bảy thông tin, trái ở một cái là tách. Thiếu thông tin không tính là trái (AC-2)."
+  },
+  {
+   "i": 3,
+   "p": "Giá: bằng nhau, lệch tới 5%, lệch hơn 5% (AC-1)."
+  },
+  {
+   "i": 4,
+   "p": "Cỡ nhóm: một tin, hai tin, từ ba tin (AC-2, AC-6)."
+  },
+  {
+   "i": 5,
+   "p": "Nơi chạy: máy thu và cloud, trước và sau khi thêm cột (AC-9, AC-10)."
+  },
+  {
+   "i": 6,
+   "p": "Chỗ dùng kết quả: các con số của màn, phần mở căn, lượt đẩy lên cloud. Thước giá và cổng Invest không dùng (AC-6 tới AC-9)."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Không áp gì khi duyệt thẻ này. Áp trên máy thu theo chữ ký Cổng Bằng chứng, thêm cột trên cloud cần lời riêng của anh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi cổng Invest. Ở đó 709 tin đang hiện 369 thẻ, gom thêm theo căn thì còn khoảng 305."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không gom hết mọi dòng lặp. Trong 100 dòng S03 đầu bảng, ước tính còn 6–9 dòng lặp (hôm nay 32–34)."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không gom tin cho thuê: 1.761 tin thuê S03 vẫn mỗi tin một dòng."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không gom tin S03 với tin S06, và không gom tin thiếu diện tích."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không gom hai tin chung mã hàng mà giá lệch quá 5%, vì chưa biết giá nào còn đúng."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không sửa cách tính giá trung vị. Hai tin cùng căn vẫn được đếm hai lần trong thước giá."
+  },
+  {
+   "id": "OOS-8",
+   "p": "Không coi nhóm này là đã xác định được căn nào."
+  },
+  {
+   "id": "OOS-9",
+   "p": "Chưa có nút để người vận hành tách tay một nhóm sai."
+  },
+  {
+   "id": "OOS-10",
+   "p": "Không đụng hai công tắc gom tin đang bật và phần việc của hai dãy khác."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Cách quay lại ban đầu không bền: lượt xếp hạng sau sẽ gom lại. Đã đổi sang tệp lùi bỏ hẳn cột, và phép đo chạy thêm một lượt để chứng minh."
+  },
+  {
+   "i": 1,
+   "p": "Tin thứ ba có thể nối hai tin khác số phòng ngủ hoặc lệch giá quá xa. Đã thêm vào tiêu chí và bốn ca thử."
+  },
+  {
+   "i": 2,
+   "p": "Chưa nói chuỗi nào không phải mã hàng, nên ngày tháng có thể bị nhầm. Đã thêm bốn ca chống nhầm; trên dữ liệu thật không có mã nào giống ngày tháng."
+  },
+  {
+   "i": 3,
+   "p": "Đọc một cặp mỗi nhóm không bắt được tin lạ trong nhóm lớn. Đã đổi thành đọc mọi tin, tính theo nhóm, ghi rõ ai đọc."
+  },
+  {
+   "i": 4,
+   "p": "Số trình anh nói chắc hơn bằng chứng, như «100 dòng đầu hết lặp». Đã đo lại và ghi khoảng, kèm giới hạn của phép đọc tay."
+  },
+  {
+   "i": 5,
+   "p": "Căn S06 nhiều tin chưa có phép đo và sẽ mang câu giải thích sai. Đã thêm cả hai."
+  },
+  {
+   "i": 6,
+   "p": "Phép so lấy nhánh chính đang đổi làm mốc, nên việc của dãy khác có thể làm đỏ. Đã đổi mốc về gốc của nhánh."
+  }
+ ]
+}

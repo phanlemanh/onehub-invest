@@ -720,7 +720,7 @@ t("PL22-AC-6/treo: lời gọi cloud không bao giờ trả lời thì tiến tr
 // ---------------------------------------------------------------- thước đăng đến Invest (AC-9, E11)
 const PHUT = 60_000;
 const doi = (ms) => new Promise((ok) => setTimeout(ok, ms));
-const SHA_THUOC_TRUOC = "9bb6d02bb7ca533344e9d0c031927ecaac628ff6"; // 460 ngay trước PL22 (BT11)
+const SHA_THUOC_TRUOC = "c69f28aa8638b89f818e1bcb004984bddad1e034"; // 460 ngay trước PL22 (BT11 vào main, PR 893)
 const thayMot = (s, a, b) => {
   assert.equal(s.split(a).length, 2, `460 không còn đúng một chỗ «${a}»`);
   return s.replace(a, () => b);

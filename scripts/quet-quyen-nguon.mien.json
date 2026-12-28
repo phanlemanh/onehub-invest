@@ -25,6 +25,7 @@
   {"path":"app/src/lib/data-flow-queries.ts","dong":"export const FLOW_SOURCES: readonly FlowSource[] = [\"S03\", \"S05\", \"S06\"];","so_lan":1,"loai":"khac","ly_do":"nguồn tin rao mà thước dòng chảy dữ liệu đếm"},
   {"path":"app/src/lib/data-flow-queries.ts","dong":"FROM sale_offers WHERE first_seen >= $1 AND source IN ('S03', 'S05', 'S06')","so_lan":1,"loai":"khac","ly_do":"nguồn tin rao mà thước dòng chảy dữ liệu đếm"},
   {"path":"app/src/lib/deals.ts","dong":"JOIN sale_offers o ON o.offer_id = h.offer_id AND o.source = 'S03'","so_lan":1,"loai":"khac","ly_do":"mặt bằng giá S03 so S06 ở trang Ops"},
+  {"path":"app/src/lib/deals.ts","dong":"CASE WHEN o.source = 'S03' THEN ${COT_NHOM(\"h\")} END AS nhom, ${COT_NGUOI_RAO}","so_lan":1,"loai":"khac","ly_do":"gộp các tin S03 cùng căn thành một dòng ở trang Ops (GT19), không phải quyền hiển thị"},
   {"path":"app/src/lib/deals.ts","dong":"const mb = await matBangCho(rows.filter((d) => d.source === \"S03\" && d.rank?.level === \"du_an\").map((d) => d.offerId));","so_lan":1,"loai":"khac","ly_do":"mặt bằng giá S03 so S06 ở trang Ops"},
   {"path":"app/src/lib/do-hang-ngay.ts","dong":"export const NGUON_MUC_GAN = [\"S03\", \"S05\", \"S06\"] as const","so_lan":1,"loai":"khac","ly_do":"nguồn mà thước mức gắn đếm"},
   {"path":"app/src/lib/labels-luot-hai.ts","dong":"q.query(`SELECT listing_intent, kind FROM silver_labels WHERE source_code = 'S03' AND post_id = $1 AND json_ok","so_lan":1,"loai":"khac","ly_do":"trang gắn nhãn đọc bài S03"},

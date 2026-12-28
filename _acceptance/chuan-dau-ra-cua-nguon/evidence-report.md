@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: dd60f2f16a819734d812da132ff5d92c35d9076b
+verified_commit: e9aa6bf60f314ca0d10eff758a9a814208d2086b
 human_signoff: Mạnh 2026-12-25
 ---
 
@@ -211,3 +211,7 @@ Round 3: E1–E10 và các lệnh suite đều đạt ở commit 2ff50a40.
 ### Re-pin lần 1 — 2026-12-25, do lấy main 13042250b sau chữ ký; trọn làn trên Mac mini vì E10 buộc máy thu
 run_id: repin-20261225T164029Z-15512
 sha: dd60f2f16a819734d812da132ff5d92c35d9076b · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (vùng bị chạm: collector/contract/hop-dong.mjs), E2 (vùng bị chạm: collector/contract/hop-dong.mjs), E3 (vùng bị chạm: collector/contract/hop-dong.mjs), E4 (vùng bị chạm: collector/contract/hop-dong.mjs), E5 (vùng bị chạm: collector/contract/hop-dong.mjs), E6 (vùng bị chạm: collector/contract/hop-dong.mjs), E7 (vùng bị chạm: collector/contract/hop-dong.mjs), E8 (vùng bị chạm: collector/contract/hop-dong.mjs), E9 (vùng bị chạm: collector/contract/hop-dong.mjs), E10 (vùng bị chạm: collector/contract/hop-dong.mjs)
+
+### Re-pin lần 2 — 2026-12-28, do lấy main có bản sửa CG19-AC-2, sau lượt đỏ repin-20261227T151026Z-71565; trọn làn trên Mac mini vì E10 của BT21 buộc máy thu
+run_id: repin-20261228T155523Z-80460
+sha: e9aa6bf60f314ca0d10eff758a9a814208d2086b · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (vùng bị chạm: collector/contract/hop-dong.mjs), E2 (vùng bị chạm: collector/contract/hop-dong.mjs), E3 (vùng bị chạm: collector/contract/hop-dong.mjs), E4 (vùng bị chạm: collector/contract/hop-dong.mjs), E5 (vùng bị chạm: collector/contract/hop-dong.mjs), E6 (vùng bị chạm: collector/contract/hop-dong.mjs), E7 (vùng bị chạm: collector/contract/hop-dong.mjs), E8 (vùng bị chạm: collector/contract/hop-dong.mjs), E9 (vùng bị chạm: collector/contract/hop-dong.mjs), E10 (vùng bị chạm: collector/contract/hop-dong.mjs)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // thuoc-tinh-can-s16-that.mjs — hồ sơ thuoc-tinh-can-s16 (DA40), thước «TTC-AC-11» (E13) trên dữ liệu thật. Ngoài CI.
 // Chỉ đọc (giao dịch READ ONLY): DATABASE_URL, mặc định DB máy thu :5433/oneinvest. Không import pipeline/lib/thuoc-tinh-can-s16.mjs
-// — luật trường viết lại bằng SQL ở đây để là phép đếm độc lập. DA80: mỗi mã đọc ở lần thu mới nhất có mã đó.
+// — luật trường viết lại bằng SQL ở đây để là phép đếm độc lập. DA80: mỗi mã đọc ở lần thu mới nhất có mã đó. DA84: phòng ngủ chỉ đếm ở căn hộ.
 // Bốn cột mỗi ô của năm dự án đã nối: «đếm thẳng» (stg + bí danh) · «view» (v_unit_thuoc_tinh, v_s16_gia_cdt) · «chạy thử»
 // (khối ```chay-thu của _acceptance/thuoc-tinh-can-s16/ap-may-thu.md, nếu có) · «bảng phủ ca» (bang-phu-ca.md §1, đếm từ tệp
 // thu gốc 18/11 — chỉ so khi snapshot là lượt 18/11).
@@ -74,7 +74,7 @@ n AS (SELECT k.* FROM k JOIN registry_aliases a ON a.source = 'S16' AND a.kind =
 SELECT du_an, count(*)::int AS noi,
   count(*) FILTER (WHERE area_using > 0)::int AS living_area,
   count(*) FILTER (WHERE area_building > 0 AND height_type IN ('HIGH_RISE', 'LOW_RISE'))::int AS dien_tich_2,
-  count(*) FILTER (WHERE bedroom > 0)::int AS bedrooms,
+  count(*) FILTER (WHERE bedroom > 0 AND height_type = 'HIGH_RISE' AND upper(house_style) ~ 'BEDROOM|STUDIO')::int AS bedrooms,
   count(*) FILTER (WHERE bathroom > 0)::int AS bathrooms,
   count(*) FILTER (WHERE upper(CASE height_type WHEN 'HIGH_RISE' THEN balcony_direction WHEN 'LOW_RISE' THEN direction END)
                    ~ '^(N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST)(_(N|S|E|W|NE|NW|SE|SW|NORTH|SOUTH|EAST|WEST))?$')::int AS direction_faces,

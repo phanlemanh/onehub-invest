@@ -1,0 +1,97 @@
+{
+ "feature_plain": "Khi một tác vụ chạy nền được thêm bước ở cuối, các lượt đã chạy trọn chuỗi bước cũ vẫn hiện «Xong» trên trang Thu thập của Ops máy thu, không bị đổi thành «Dừng giữa chừng».",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ hiện «Xong» cho lượt chạy trọn chuỗi cũ ngay khi lượt sau mở, kể cả lịch S02 hằng ngày vốn chạy chuỗi ngắn hơn, và kể cả khi lượt sau đã chạy bước mới."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ hiện «Đang chạy» cho lượt mới nhất trong tối đa 115 phút, rồi thành «Xong». Không lúc nào nó hiện «Dừng giữa chừng»; bước mới tới muộn mà hỏng thì chính lượt ấy hiện «Hỏng»."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ vẫn báo «Dừng giữa chừng» khi bước mới đã từng chạy mà một lượt sau dừng trước bước ấy."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên trạng thái mọi lượt hôm nay, đo trên bản chép nhật ký thật của bảy tác vụ; bốn tác vụ còn lại đo thẳng trên nhật ký của máy thu."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ cho cùng một kết quả dù sổ được cập nhật một lần hay nhiều lần; lượt Đồng bộ máy chủ chết giữa chừng vẫn hiện là dở; không đổi cơ sở dữ liệu hay màn hình."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ nhắc người sửa ghi lại chuỗi cũ khi họ thêm bước mà chưa khai với sổ."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Lượt đầu tiên có bước mới mà chết đúng trước bước ấy sẽ hiện «Xong» nhầm. Tối đa một lượt mỗi lần thêm bước."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Lần đầu bước mới chạy lâu hơn 100 phút thì lượt hiện «Xong» sớm hơn thực tế."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Nếu có ngày phải dựng lại sổ từ đầu, sau khi S03 đổi chuỗi thêm lần nữa, thì 259 lượt cũ của S03 sẽ hiện «Dừng giữa chừng»."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Người sửa quên ghi chuỗi cũ mà đã khai chuỗi mới thì máy không nhắc được."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Một ca hiếm đã ghi hạn chế ở BT33 vẫn giữ nguyên."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Sáu kiểu lượt, lấy từ 5.201 lượt thật ngày 27/12."
+  },
+  {
+   "i": 1,
+   "p": "Lượt vào sổ trước, sau, hay đúng lúc chuỗi bước đổi."
+  },
+  {
+   "i": 2,
+   "p": "Phía sau lượt có lượt khác, có bước mới, hay chưa có gì."
+  },
+  {
+   "i": 3,
+   "p": "Bước mới chưa từng chạy, đã chạy ở lượt trước, hay chạy ở lượt sau."
+  },
+  {
+   "i": 4,
+   "p": "Dòng nhật ký có giờ, không giờ, hay đã bị cắt."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Luật mới có thể làm lượt Đồng bộ máy chủ chết giữa chừng hiện «Xong». Đã thêm điều kiện loại ca này và phép thử canh nó."
+  },
+  {
+   "i": 1,
+   "p": "Chưa có phép thử cho bước mới chạy lâu rồi mới hỏng. Đã thêm tám ca, đòi đúng lượt ấy hiện «Hỏng»."
+  },
+  {
+   "i": 2,
+   "p": "Chưa thử ca hai lượt được cập nhật cùng lúc mà lượt sau đã chạy bước mới. Đã thêm vào tiêu chí và phép thử."
+  },
+  {
+   "i": 3,
+   "p": "Chưa thử lịch S02 và nhật ký đã bị cắt khi phải chờ quá 100 phút. Đã thêm tám ca."
+  },
+  {
+   "i": 4,
+   "p": "Hồ sơ kể thiếu các phép thử cũ phải chạy lại, và có hai tiêu chí nói ngược nhau. Đã sửa cả hai."
+  }
+ ],
+ "scope_plain": "Năm ca dưới đây đã duyệt ở Cổng Phạm vi ngày 27/12 và không đổi.",
+ "analyst_plain": "Lượt chấm không chạy được bảy phép đo trên bản cũ, vì chính các phép đo là mới. Thay vào đó mỗi phép tự chạy bản cũ hoặc bản cố ý làm hỏng, và đòi nó báo sai."
+}

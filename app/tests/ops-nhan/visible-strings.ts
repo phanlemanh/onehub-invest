@@ -91,6 +91,7 @@ export const SCAN_FILES = [
   "src/components/ops/deal-body.tsx",
   "src/components/ops/deal-seen-note.tsx",
   "src/components/ops/deal-cho-ghep.tsx",
+  "src/components/ops/deal-cung-can.tsx",
   "src/components/ops/deal-sheet.tsx",
   "src/components/ops/deal-similar.tsx",
   "src/components/ops/deal-skeleton.tsx",

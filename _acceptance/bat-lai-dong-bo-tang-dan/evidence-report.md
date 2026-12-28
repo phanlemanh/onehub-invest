@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: cd4d411c3ab4f5fe97952f80b19b424952610e53
-human_signoff:
+human_signoff: Mạnh 2026-12-27
 ---
 
 # Evidence Report: bat-lai-dong-bo-tang-dan

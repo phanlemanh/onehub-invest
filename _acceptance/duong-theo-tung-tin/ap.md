@@ -11,7 +11,7 @@ Chạy SAU khi PR gộp, từ checkout chính ở `main`, trên Mac mini. Lệch
 Gộp PR không bật gì. Ba điều khác ngay sau gộp, không điều nào chạm dữ liệu:
 
 - Cảnh báo lượt nạp S03 hỏng mở sau ba lượt liền, trước là hai.
-- Trang lượt chạy ở Ops đếm bảy bước cho lượt nạp S03 thay vì sáu: có thêm bước «Đẩy tin mới lên máy chủ», đang là bước rỗng. Lượt nạp chạy đúng lúc gộp có thể hiện dở một lần.
+- Trang lượt chạy ở Ops đếm bảy bước cho lượt nạp S03 thay vì sáu: có thêm bước «Đẩy tin mới lên máy chủ», đang là bước rỗng. Lượt nạp cuối của chuỗi sáu bước hiện «đang chạy» tới khi lượt sau mở, rồi thành xong (luật của BT35).
 - Thước đăng đến Invest chấm S03 theo p50 10, p90 30 phút, trước là 15 và 60; bảng có thêm cột «kẹt quá 30′» và phần làm giàu in riêng.
 
 Bậc 3 chỉ hỏi khi đồng bộ tăng dần của HT85 đã bật và chạy ổn, kèm số đo của bậc 2.
@@ -55,11 +55,10 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 | Dự trữ đọc ghi đĩa của cloud | 3 | bảng theo dõi của nhà cung cấp cloud | dưới 30% |
 | Phút từ lúc bài vào máy tới lúc tin hiện | 3 | lệnh thước ở mục «Lệnh kiểm sau» | sau 24 giờ vẫn p50 quá 10 hay p90 quá 30: không giữ là đạt, tìm nguyên nhân trước |
 
-**Ba giới hạn khi đọc các số này**
+**Hai giới hạn khi đọc các số này**
 
 - Đối soát đêm chỉ so tin ở máy thu. Tin lệch trên cloud do lượt đồng bộ thường sửa, và phép so cloud nằm ở E5, không chạy hằng đêm.
 - «Hiện» của một tin tính từ lượt đẩy đầu tiên bắt đầu sau khi tin đủ trường. Tin sửa giá sau đó không tính lại.
-- Ngay sau khi gộp, lượt nạp cũ chưa vào sổ lượt chạy (chuỗi sáu bước, chưa có bước đẩy riêng) có thể hiện «dở». Lượt mới không bị.
 
 ## Số chạy thử
 

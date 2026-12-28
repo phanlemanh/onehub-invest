@@ -72,7 +72,7 @@ try {
       continue;
     }
     const dung = JOBS.every((j) => r.jobs[j] === (j === m ? "failure" : "success"));
-    check(dung, `ci-probe/${m}: ${dung ? `đúng job ${m} failure, bốn job còn lại success` : JOBS.map((j) => `${j}=${r.jobs[j]}`).join(" · ")} (run ${r.id})`);
+    check(dung, `ci-probe/${m}: ${dung ? `đúng job ${m} failure, ${JOBS.length - 1} job còn lại success` : JOBS.map((j) => `${j}=${r.jobs[j]}`).join(" · ")} (run ${r.id})`);
   }
 } catch (e) {
   check(false, `dừng giữa chừng: ${e.message.split("\n")[0]}`);

@@ -323,7 +323,7 @@ test("BT33-AC-5 migration 186 chỉ đổi định nghĩa view, áp hai lần nh
   await phaiDo(kiemMigration("migrationdo", pha(sql186(), "last_step, schedule\n  FROM xep", "last_step, schedule, ends_run\n  FROM xep")), "BT33 view đổi cột");
 });
 
-test("BT33-AC-5 bộ nạp mới chạy trên view 182: thoát 0, --kiem 0, mọi lượt cùng trạng thái với bộ nạp cũ", async () => {
+test("BT33-AC-5 bộ nạp mới chạy trên view 182: thoát 0, --kiem 0, mọi lượt của lịch cũ cùng trạng thái với bộ nạp cũ", async () => {
   const chu = luot(Date.now() - 60 * PHUT, CS.steps) + luot(Date.now() - 30 * PHUT, CS.steps.slice(0, 5)) + sinhLogDongBo("mot-buoc");
   const kq = [];
   for (const tep of [napGoc(), NAP]) {
@@ -337,7 +337,10 @@ test("BT33-AC-5 bộ nạp mới chạy trên view 182: thoát 0, --kiem 0, mọ
     assert.deepEqual([nap.ma, kiem.ma], [0, 0], nap.ra + kiem.ra);
     kq.push((await client.query("SELECT schedule, status, steps_seen, count(*)::int AS n FROM job_runs GROUP BY 1, 2, 3 ORDER BY 1, 2, 3")).rows);
   }
-  assert.deepEqual(kq[1], kq[0]);
+  // Bộ nạp cũ không biết lịch khai sau commit gốc: phần chung phải y hệt, phần thêm phải đúng là các lịch ấy và lành.
+  const cu = new Set(kq[0].map((r) => r.schedule)), them = kq[1].filter((r) => !cu.has(r.schedule));
+  assert.deepEqual(kq[1].filter((r) => cu.has(r.schedule)), kq[0]);
+  assert.deepEqual(them.map((r) => [r.schedule, r.status]), [...new Set(MUC_THAT.map((m) => m.schedule))].filter((l) => !cu.has(l)).sort().map((l) => [l, "ok"]));
   assert.ok(kq[1].some((r) => r.schedule === "cloud-sync" && r.status === "open"));
 });
 

@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: d9381d0eeda1f007437847b8b9302ab818c7599a
+verified_commit: 8d26a269dc9c1189e4b6326bb2041bc8e0add178
 human_signoff: Mạnh 2026-12-27
 ---
 
@@ -294,3 +294,7 @@ Round 2: E1–E13 đạt; `app_ui` và `pipeline_a` đều đạt. Chờ ngườ
 
 Round 3: E1–E14 đạt, chín lệnh suite đạt; không còn phát hiện nào trong hợp đồng.
 
+
+### Re-pin lần 1 — 2026-12-27, do lấy main fb61a2538 sau chữ ký
+run_id: repin-20261227T222138Z-36438
+sha: 8d26a269dc9c1189e4b6326bb2041bc8e0add178 · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · ngoài làn máy: E8 · giữ theo phần đổi từ d9381d0 (paths không giao phần đổi, không chạy lại): E4←r3-l4-1-20261226184051, E13←minted-quyen-dung-cua-nguon-mot-cho-E13-r3, E14←minted-quyen-dung-cua-nguon-mot-cho-E14-r3 · chạy lại theo phần đổi: E1 (vùng bị chạm: pipeline/mappings.yaml), E2 (vùng bị chạm: pipeline/mappings.yaml), E3 (vùng bị chạm: pipeline/mappings.yaml), E5 (vùng bị chạm: pipeline/mappings.yaml), E6 (vùng bị chạm: db/migrations/185_hang_viec.sql), E7 (vùng bị chạm: pipeline/mappings.yaml), E9 (vùng bị chạm: .github/workflows/ci-test.yml), E10 (vùng bị chạm: db/migrations/185_hang_viec.sql), E11 (vùng bị chạm: CONTEXT.md), E12 (lệnh mang biến shell — không biết lệnh đọc tệp nào)

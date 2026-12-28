@@ -5,7 +5,7 @@ slug: bat-lai-dong-bo-tang-dan
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-24
 design_doc: docs/superpowers/specs/2026-12-23-bat-lai-dong-bo-tang-dan-design.md
@@ -98,3 +98,12 @@ HT10 (`cloud-sync-tang-dan-va-tran`) đã ký. Các lời dưới đổi; lời 
 
 - Áp sau khi gộp, từ `main`, theo `ap.md`. Bước bật chờ lời riêng của Mạnh.
 - Nguyên nhân lượt 96 giây ngày 05/12 chưa tách được giữa số dòng đổi và cloud bận.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-27:
+  - Ngoài-1: việc gọi model nhiều bước bị chặn giữa chừng vì hết trần tiền thì các bước đã trả tiền không được đếm vào số cuộc và chi phí theo việc; tổng tiền vẫn đúng.
+  - Ngoài-2: hai lần chụp bản tin cho cùng một thời điểm có thể ra số tiền model khác nhau nếu giữa đó có lời gọi mới.
+  - Ngoài-3: chạy lại tay bộ thử của tính năng ảnh tin thì một mục báo hỏng, và việc chọn đúng model Haiku không còn được chứng bằng ca thử ngược.
+  - Ngoài-4: bài thử chưa kiểm từng cột của một số bảng danh bạ không có khoá phía máy thu; nếu có lỗi ở đó, dữ liệu trên cloud có thể cũ tới lượt chép trọn 03:00.
+  - Ngoài-5: ca thử về trần tiền model bị đổi tên hay bỏ qua thì phép kiểm vẫn báo đạt.
+  - Ngoài-6: các lệnh điều khiển đồng bộ ghi trong hướng dẫn áp chưa được chạy thử; lệnh ghi sai chỉ lộ lúc gõ.
+  - Ngoài-8: đổi chữ trong nhật ký đồng bộ thì bài thử vẫn đạt với chữ cũ, và thước theo dõi có thể đọc sai mà không ai được báo.
+  - Ngoài-9: thu hẹp phạm vi soát thì một đường gọi model không qua trần tiền có thể lọt mà bài thử không báo.
