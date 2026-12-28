@@ -85,3 +85,5 @@ AC-4, AC-10.
   - Ngoài-5: Bài kiểm tra chặn lệnh tải ra ngoài chỉ có đối chứng cho curl; bốn lệnh còn lại chưa có ca thử riêng.
   - Ngoài-6: Bài kiểm tra bản ghi trạng thái chỉ đo lượt thành công; lượt lỗi chưa được chứng minh sạch khoá và đủ trường.
   - Ngoài-7: Bài kiểm tra cảnh báo quá hạn dùng tệp trạng thái viết tay, chưa đọc tệp do lệnh chay ghi ra.
+- HT99 (hồ sơ `chin-phep-do-cu-do-san`, Mạnh duyệt 28/12, `d-20261228T121914Z-10`) sửa E11 (AC-10); lời tiêu chí và chữ ký giữ nguyên: phép chạy công cụ của commit gộp `8b4405212` trên đúng khoảng của hàng,
+  thay vì đo nhánh đang đứng. Phép xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau; danh sách tên nguồn vẫn là bản mới nhất. Công cụ sao lưu không đổi.

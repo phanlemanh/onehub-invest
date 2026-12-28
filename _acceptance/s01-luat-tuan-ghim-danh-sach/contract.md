@@ -114,3 +114,6 @@ Bỏ morphological-scan — ba trục liệt kê tay ở trên, phép đo đột
 - Việc triển khai cần build lại `collector/dist` ở checkout chính và cần lời Mạnh riêng: xem `trien-khai.md`.
 - [GIẢ ĐỊNH] Dòng tổng kết của bộ thu giữ hình dạng `done: N items, N file(s) → <tên bản>`; ca AC-7 đỏ ở lần thử kế nếu
   bộ thu đổi dòng ấy.
+- HT99 (hồ sơ `chin-phep-do-cu-do-san`, Mạnh duyệt 28/12, `d-20261228T121914Z-10`) sửa hai phép đo; lời tiêu chí và chữ ký giữ nguyên:
+  - E11 (AC-11) so đúng commit gộp `ef37bcc6a` thay vì so nhánh đang đứng với main: xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau. Phần soát script tuần vẫn đọc mã hôm nay.
+  - E10 (AC-10) lấy mã cũ ở cha đầu của `ef37bcc6a`, cả cây đứng ở commit ấy; phần mã mới vẫn chạy trên cây hôm nay.

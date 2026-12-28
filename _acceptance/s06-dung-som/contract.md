@@ -62,3 +62,5 @@ Source input: GIAO claudedp-0312-19, hai lần MỞ LẠI, phán của GS 03/12.
   - Ngoài-10: tin đang dở kéo quá 25 giây khi dừng có thể sót một lô chưa nạp; số còn trong state và snapshot, bù bằng bu-seller-v5.
   - Ngoài-11: nhận tín hiệu lúc khởi động vẫn có thể mở trình duyệt rồi tắt, không mở tin nào.
   - Ngoài-12: không ghi được dấu thì script thoát 5, che mã gốc của bộ thu; lý do còn trong nhật ký.
+- HT99 (hồ sơ `chin-phep-do-cu-do-san`, Mạnh duyệt 28/12, `d-20261228T121914Z-10`) sửa E6 (AC-6); lời tiêu chí và chữ ký giữ nguyên: soát phần hàng này thêm ở commit gộp `be9fc94cd` thay vì phần nhánh
+  đang đứng thêm so với main. Phép xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau; danh sách tên nguồn vẫn là bản mới nhất.

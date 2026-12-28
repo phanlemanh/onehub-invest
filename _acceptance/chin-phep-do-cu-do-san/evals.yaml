@@ -31,7 +31,7 @@ evals:
     long_running: 20
     cmd: env -u S06_DUOI_DO bash db/db-thu.sh oneinvest_suite_s06tl --chay-trong node _acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs
     paths: [_acceptance/s06-thu-duoi-lich-va-chon-snapshot/probes/chon-nap.mjs, _acceptance/chin-phep-do-cu-do-san/probes/lib/**, scripts/thu-duoi-s06.sh, pipeline/lib/thu-duoi-moc.mjs, pipeline/import-chotot.mjs, pipeline/collect-s06-duoi.mjs]
-    expected: "Thoát 0, dòng cuối «CHON-NAP OK», có dòng «dữ liệu mẫu: tự dựng bằng ghiSnapshot»; tập tên dòng kiểm bằng danh sách chép từ báo cáo đã ký của hồ sơ, không thiếu dòng nào; mỗi vòng có nạp ghi đúng một lời gọi chuyển đổi, sau bước nạp. Đỏ khi còn đọc thư mục dữ liệu mẫu cũ, khi mất một dòng kiểm, hay khi bước chuyển đổi không được gọi."
+    expected: "Thoát 0, dòng cuối «CHON-NAP OK», có dòng «dữ liệu mẫu: tự dựng bằng ghiSnapshot»; tập tên dòng kiểm phủ đủ danh sách rút từ chính phép ở bản đã ký (commit gộp c644f2a50; báo cáo đã ký chỉ ghi dòng cuối), không thiếu dòng nào; mỗi vòng có nạp ghi đúng một lời gọi chuyển đổi, sau bước nạp. Đỏ khi còn đọc thư mục dữ liệu mẫu cũ, khi mất một dòng kiểm, hay khi bước chuyển đổi không được gọi."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-4
@@ -40,7 +40,7 @@ evals:
     long_running: 20
     cmd: env -u S06_DUOI_DO bash db/db-thu.sh oneinvest_suite_zc26 --chay-trong node _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs
     paths: [_acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs, _acceptance/chin-phep-do-cu-do-san/probes/lib/**, scripts/thu-duoi-s06.sh, pipeline/lib/thu-duoi-moc.mjs, pipeline/import-chotot.mjs, pipeline/collect-s06-duoi.mjs]
-    expected: "Như E4 cho phép 6: thoát 0, đủ bảy lớp bản thu hỏng và mọi ca đột biến có sẵn của phép vẫn bị bắt, tập tên dòng kiểm bằng danh sách của báo cáo đã ký."
+    expected: "Như E4 cho phép 6: thoát 0, đủ bảy lớp bản thu hỏng và mọi ca đột biến có sẵn của phép vẫn bị bắt, tập tên dòng kiểm phủ đủ danh sách rút từ phép ở bản đã ký (aaab1819e)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-5
@@ -102,5 +102,5 @@ evals:
     executor: script
     cmd: bash _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh
     paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/**, _acceptance/s06-dung-som/**, _acceptance/s06-thu-duoi-lich-va-chon-snapshot/**, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/**, _acceptance/sao-luu-ma-hoa-b2/**, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/**, _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh]
-    expected: "Với từng hồ sơ trong sáu: lệnh xét bằng chứng của kit thoát 0 «bằng chứng còn mới», lưới trước khi gộp 0 vi phạm, và dòng ghim mới nhất có mã 0 cho mọi phép đo máy, gồm các phép đã sửa. Đỏ khi một hồ sơ còn ghim ở commit trước khi sửa phép đo. Tự kiểm: hạ commit ghim của một hồ sơ trong bản chép tạm → đỏ."
+    expected: "Xét cây đang đứng khi hàng chưa gộp, xét commit gộp của hàng khi đã gộp. Với từng hồ sơ trong sáu: lệnh xét bằng chứng của kit thoát 0 «bằng chứng còn mới», lưới trước khi gộp 0 vi phạm, và dòng ghim mới nhất có mã 0 cho mọi phép đo máy, gồm các phép đã sửa. Đỏ khi một hồ sơ còn ghim ở commit trước khi sửa phép đo. Tự kiểm: hạ commit ghim của một hồ sơ trong bản chép tạm → đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
