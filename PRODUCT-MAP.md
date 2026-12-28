@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>364 việc"]
+  GB --> DG["Đã giao<br/>366 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>234 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
 ```
@@ -332,6 +332,7 @@ flowchart TD
 - Mỗi lượt đồng bộ chỉ gửi lên cloud dòng đã đổi, tự chép trọn khi đổi quá nhiều hay khi lượt trước hỏng, bật tắt bằng một lệnh (`bat-lai-dong-bo-tang-dan`)
 - Bốn tên viết tắt phân khu (ori, rb, bs, gh) vào danh bạ qua thẻ luật có băm, đảo được, để GT5 đọc phân khu từ danh bạ (`bi-danh-viet-tat-phan-khu`)
 - Bộ canh kênh S03 tắt gateway khi có lượt agent mới dù lượt đó chạy nhanh, nhờ đếm trên kho phiên thay vì dò chuỗi trong log (`bo-canh-dem-luot-agent`)
+- Bộ cảnh báo không còn theo dõi lịch thu thuộc tính S16 đã gỡ khỏi máy thu, và vẫn nhắc nếu lịch ấy chạy lại (`bo-lich-s16-khoi-canh-bao`)
 - Trang Thu thập (Ops, máy thu và cloud) và audit-all thôi hiện lớp, hàng, dòng đỏ của Kev; phễu hook gọi đúng tên và thôi đếm đôi (`bo-lop-kev-o-ops-va-audit`)
 - Danh bạ và API thôi nói nhà thấp tầng và gian hàng tầng trệt có một phòng ngủ khi nguồn chỉ ghi số giữ chỗ (`bo-phong-ngu-giu-cho`)
 - ca E4b đối chiếu tin rao nạp danh sách che qua hàm chung có cờ khớp nguyên cụm — main thôi đỏ sau khi áp che-ten (`ca-doi-chieu-tin-rao-nap-co-khop-cum`)
@@ -588,6 +589,7 @@ flowchart TD
 - Sửa hồi quy bộ nạp S08 — snapshot chỉ căn thiếu 094 vẫn nạp và đánh dấu; snapshot có danh mục dự án hoãn khi thiếu 094 (`s08-nap-sua`)
 - bộ thu và bộ nạp S08 không nuốt lỗi token, không trùng sourceId danh mục, không đọc nhầm số (`s08-noi-tiep`)
 - Bảng hàng chủ đầu tư S10 vào stg (migration 089) và nối được vào nút dự án của danh bạ (`s10-bang-hang-vao-danh-ba`)
+- Lượt thu bảng hàng S10 chỉ được báo thành công khi trình duyệt đã đi hết danh sách dự án và ghi dòng báo xong; dừng giữa chừng mà thoát 0 thì tính là hỏng (`s10-bao-xong-khi-thu-do`) — đã giao — máy thông, bằng chứng xanh-sạch
 - Lượt chấm S4 và ghim lại chỉ chạy suite có vùng bị nhánh đổi, và một lệnh dựng worktree chấm đủ .env, node_modules, kiểu của app (`s4-suite-theo-vung`) — đã giao — máy thông, cửa veto còn mở
 - công cụ sao lưu và lùi tập gắn toà của tin S03, có sẵn ở main để lời áp DA75 gọi được trước khi gộp và sau khi hoàn lại (`sao-luu-lui-gan-toa`)
 - Máy thu có công cụ sao lưu hằng ngày ra kho restic mã hoá trên máy (đích B2), thử khôi phục định kỳ và cảnh báo quá hạn — chứng minh trên dữ liệu giả (`sao-luu-ma-hoa-b2`)
