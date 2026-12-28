@@ -9,7 +9,7 @@ evals:
     cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --nhom tat-ca
     chay_rieng: true
     long_running: 180
-    paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; 12 dòng ca (stage, atomic, fail, fidelity, keep, pii, overlap, allow, anon, pii-cot, so-ghep, sellers-view), mỗi ca thoát 0, 0 dòng FAIL, số dòng PASS không ít hơn số ghim trong tệp, số ghim dẫn tên hồ sơ đã ký và không thấp hơn bằng chứng ở đó; in số dòng đã đẩy của sáu bảng Người, bảng 0 dòng là đỏ. Chiều đỏ: ca thoát 0 mà có ít PASS hơn số ghim thì cả lệnh đỏ gọi tên ca"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -17,7 +17,7 @@ evals:
     executor: test
     cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --rang dung
     chay_rieng: true
-    paths: ["pipeline/scripts/check-cloud-sync*"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync*"]
     expected: "exit 0; DB nguồn là cụm dùng một lần cấy thêm một trigger, một view thay bảng và một khoá ngoại ra ngoài danh sách: ca stage dựng và xanh; ca sellers-view đỏ và gọi đúng tên trigger cấy, tên khoá ngoại cấy. Chiều đỏ thứ hai: bỏ một trigger 059 khỏi nguồn thì sellers-view đỏ và gọi tên trigger thiếu. Đối chứng dương: nguồn không cấy thì cả hai ca xanh"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -26,7 +26,7 @@ evals:
     cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --rang atomic
     chay_rieng: true
     long_running: 180
-    paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; đối chứng tráo từng câu rời thấy ít nhất một lần đọc rỗng hay lẫn. Chiều đỏ: trả hàm tách câu về bản trước vòng thì ca atomic đỏ vì đối chứng không thấy gì; khối tráo bỏ hết câu chèn thì ca dừng, gọi tên khối đổi hình"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3b
@@ -35,7 +35,7 @@ evals:
     cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --rang ca
     chay_rieng: true
     long_running: 180
-    paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync*", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; ma trận 12 ca viết trước, mỗi ca có tên đối chứng đỏ và câu lỗi: đối chứng có sẵn phải in đúng dòng của nó; đối chứng thêm ở fail, overlap, so-ghep chạy bản cấy lỗi và ca đỏ đúng câu; số ca có đối chứng = 12. Chiều đỏ: gỡ một đối chứng khỏi ca thì lệnh đỏ và gọi tên ca"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -43,7 +43,7 @@ evals:
     executor: test
     cmd: bash _acceptance/soat-dong-bo-cloud-xanh-lai/probes/tren-m5.sh bash db/db-thu.sh oneinvest_suite_ht107p --chay node pipeline/scripts/sync-pii-mutation.mjs --rang
     chay_rieng: true
-    paths: ["pipeline/scripts/sync-pii-mutation*", "pipeline/sync-pii.test.mjs", "pipeline/import-airbnb.mjs", "pipeline/import-s08-row.mjs", "pipeline/sync-cloud.mjs"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/sync-pii-mutation*", "pipeline/sync-pii.test.mjs", "pipeline/import-airbnb.mjs", "pipeline/import-s08-row.mjs", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; MUTATION PASS với M0 xanh, M1 đỏ đúng ba ca, M2 đỏ đúng một ca; cây tạm có thêm một tệp nạp mới vẫn PASS. Chiều đỏ: bỏ một tệp khỏi cây chép thì FAIL và gọi tên tệp thiếu"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -51,7 +51,7 @@ evals:
     executor: test
     cmd: bash _acceptance/soat-dong-bo-cloud-xanh-lai/probes/tren-m5.sh bash db/db-thu.sh oneinvest_suite_ht107d --chay node --test --test-concurrency=1 pipeline/sync-cloud-trang-du-an.test.mjs
     chay_rieng: true
-    paths: ["pipeline/sync-cloud-trang-du-an.test.mjs", "pipeline/sync-cloud.mjs"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/sync-cloud-trang-du-an.test.mjs", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; đủ mọi ca DA13-E14 có ở merge-base, 0 ca bỏ qua; danh sách của main rút ra trên 25 bảng, có bảng parties. Chiều đỏ, trong cùng tệp: bảng cấy không khai lệnh tạo thì phép so đỏ và gọi tên; danh sách rút thiếu thì đỏ «phép so mù»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5b
@@ -92,14 +92,14 @@ evals:
     cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --nhom tat-ca
     chay_rieng: true
     long_running: 180
-    paths: ["pipeline/scripts/check-cloud-sync*", "pipeline/scripts/sync-pii-mutation*", "pipeline/scripts/so-nhom.itest.mjs", "pipeline/scripts/source-name-entries.itest.mjs", "pipeline/sync-cloud-trang-du-an.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/sync-cloud.mjs"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync*", "pipeline/scripts/sync-pii-mutation*", "pipeline/scripts/so-nhom.itest.mjs", "pipeline/scripts/source-name-entries.itest.mjs", "pipeline/sync-cloud-trang-du-an.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs", "pipeline/sync-cloud.mjs"]
     expected: "exit 0; 23 dòng ca đúng danh sách tên viết trước, mỗi dòng có mã thoát và số phép đo, dòng cuối «do 0 tren 23»"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9b
     criterion: AC-9
     executor: test
     cmd: node --test pipeline/scripts/check-cloud-sync-gop.test.mjs
-    paths: ["pipeline/scripts/check-cloud-sync-gop*"]
+    paths: ["pipeline/lib/check-cloud-sync*", "pipeline/scripts/check-cloud-sync-gop*"]
     expected: "exit 0; ca giả, không DB: lệnh con thoát 0 mà 0 phép đo, lệnh con quá giờ, tệp ca vắng, tên ca không có dòng kết quả đều tính đỏ và lệnh gộp thoát 1; ca khai lỗi thật mà xanh, đỏ sai câu hay thiếu mã hàng sửa cũng đỏ, còn khai đúng thì đếm riêng và lệnh vẫn thoát 1; vai máy thu không giữ khoá s4 thì thoát 2 trước khi gọi lệnh con nào, đếm bằng lệnh con giả"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10

@@ -190,8 +190,12 @@ export async function chayGop({ viec, ca, motLuc = 3, ghi = console.log, thuMuc,
     while (dang.size >= motLuc) await Promise.race(dang);
     if (mo++ && dang.size) await nghi(nhipMo); // tải một phút phản ứng chậm: giãn hai lần mở
     const han = Date.now() + choToiDa * 1000;
-    let bao = false;
-    while (!dung && (dongBo.tai() >= (dang.size ? TAI_CHUNG : TAI_TRAN) || dongBo.ram() < RAM_SAN)) {
+    let bao = false, baoRam = false;
+    // Docker bận thì phép đọc RAM ném lỗi: coi như chưa đủ RAM, chờ rồi đọc lại. Để lỗi thoát ra thì các việc đang chạy thành mồ côi.
+    const thieuRam = () => {
+      try { return dongBo.ram() < RAM_SAN; } catch (e) { if (!baoRam) { ghi(`khong doc duoc RAM: ${catDong(e.message, 80)}`); baoRam = true; } return true; }
+    };
+    while (!dung && (dongBo.tai() >= (dang.size ? TAI_CHUNG : TAI_TRAN) || thieuRam())) {
       if (!bao) { ghi(`cho tai: ${v.ten}, tai ${dongBo.tai().toFixed(1)}`); bao = true; }
       if (Date.now() > han) break;
       await nghi(nhipCho);
@@ -259,7 +263,7 @@ async function chayVaGhi(ca, motLuc) {
   const can = new Set(ca.flatMap((c) => c.viec));
   const kqRa = new Map();
   const [cay, luc] = [dauCay(), new Date().toISOString()];
-  rmSync(path.join(GOC_RA, "luot.json"), { force: true });
+  if (!process.env.CCS_GOP_LENH_THU) rmSync(path.join(GOC_RA, "luot.json"), { force: true });
   const viec = VIEC.filter((v) => can.has(v.ten)).map((v) => (process.env.CCS_GOP_LENH_THU ? { ten: v.ten, tran: v.tran, lenh: [process.execPath, "-e", process.env.CCS_GOP_LENH_THU] } : v)); // CCS_GOP_LENH_THU: lối thử của test, thay mọi lệnh con
   const thuGia = process.env.CCS_GOP_LENH_THU ? { thuMuc: mkdtempSync(path.join(tmpdir(), "ccs-gop-gia-")), dongBo: { tai: () => 0, ram: () => 99 }, nhipMo: 0 } : {};
   console.log(`luot gop: ${ca.length} ca, ${viec.length} viec, toi da ${motLuc} mot luc; nguon ${nguonDb()}; cay ${cay}`);
