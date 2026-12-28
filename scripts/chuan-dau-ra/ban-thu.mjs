@@ -6,13 +6,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { MOT_LUOT_MS } from "./xet.mjs";
+import { MOT_LUOT_MS, ngayVn } from "./xet.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const LENH_KIEM = path.join(REPO, "collector/contract/kiem.mjs");
 export const NGAY_MS = 24 * 3600e3;
-const GIO_VN = 7 * 3600e3;
-export const ngayVn = (ms) => new Date(ms + GIO_VN).toISOString().slice(0, 10);
 
 const RE_GIO = /^(\d{4})-?(\d\d)-?(\d\d)T(\d\d)-?(\d\d)-?(\d\d)/;
 /** Giờ trong tên thư mục bản thu, ms; không đọc được → null. */
@@ -191,6 +189,19 @@ export function docNhip(ds, { now }) {
     truoc = b.at;
   }
   return { days };
+}
+
+/** Số thu của ngày VN trọn gần nhất: { day, runs, items, snapshots, unreadable }. Cùng cách đếm lượt và ngày với docNhip; khác ở chỗ bản không đọc
+ *  được số mục thì đếm vào `unreadable` chứ không thành 0 mục, và `items` null khi có bản mà không bản nào đọc được. */
+export function docSoThu(ds, { now }) {
+  const day = ngayVn(now - NGAY_MS);
+  const docDuoc = (b) => {
+    try { return Number.isInteger(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8")).counts?.items); } catch { return false; }
+  };
+  const { days } = docNhip(ds, { now });
+  const d = days.find((x) => x.day === day);
+  const hong = docNhip(ds.filter((b) => now - b.at < 3 * NGAY_MS && !docDuoc(b)), { now }).days.find((x) => x.day === day).snapshots;
+  return { day, runs: d.runs, items: d.snapshots && d.snapshots === hong ? null : d.items, snapshots: d.snapshots, unreadable: hong };
 }
 
 const RE_DONG = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)) (.*)$/;
