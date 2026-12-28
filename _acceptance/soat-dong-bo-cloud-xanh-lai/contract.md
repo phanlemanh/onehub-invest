@@ -5,7 +5,7 @@ slug: soat-dong-bo-cloud-xanh-lai
 owner: phanlemanh@gmail.com
 risk_tier: T2      # máy suy: chỉ sửa tệp thước và test, không tệp nào khớp t3_paths; thước thuộc năm hồ sơ T3 đã ký nên việc đổi cách đo hỏi ở Hỏi-1
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: "Mạnh"
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-27-soat-dong-bo-cloud-xanh-lai-design.md
