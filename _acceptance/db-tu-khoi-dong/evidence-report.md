@@ -7,8 +7,8 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 10395081e79cf615d4a4a479419e9014ff0dd416
-human_signoff: Mạnh 2026-10-23
+verified_commit: e20df787d7993c8d55a96c64710350da755c6531
+human_signoff:
 ---
 
 # Evidence Report: db-tu-khoi-dong
@@ -24,125 +24,161 @@ human_signoff: Mạnh 2026-10-23
 | E7 | AC-7 | judgment | PASS |
 | E8 | AC-1 | script | PASS |
 | E9 | AC-5 | script | PASS |
+| E10 | AC-6 | test | PASS |
 
 ## Evidence
 
+Phần `output` là đoạn đuôi mà bước chạy giữ lại. Với E3, E4, E6 đoạn đuôi chỉ có dòng xuất xứ máy phụ, còn các dòng PASS mà eval ghim không nằm trong đoạn trích. Với E10 đoạn đuôi không có số ca đạt. Kết quả truyền xuống không kèm giờ chạy từng lệnh, nên `verified_at` chỉ ghi ngày lập báo cáo.
+
 - eval: E1
-  run_id: minted-db-tu-khoi-dong-E1-r2
+  run_id: minted-db-tu-khoi-dong-E1-r3
   exit_code: 0
-  baseline: n-a
+  baseline: green
   verifier: config:executors.script.db_autostart_static
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
   output: |
     check-db-autostart static: ĐẠT
+    __EXIT=0
 
 - eval: E2
-  run_id: minted-db-tu-khoi-dong-E2-r2
+  run_id: minted-db-tu-khoi-dong-E2-r3
   exit_code: 0
-  baseline: n-a
+  baseline: green
   verifier: config:executors.script.db_autostart_mutation
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
   output: |
     check-db-autostart mutation: ĐẠT
+    __EXIT=0
 
 - eval: E3
-  run_id: minted-db-tu-khoi-dong-E3-r2
+  run_id: minted-db-tu-khoi-dong-E3-r3
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.script.db_autostart_restart
-  verified_at: 2026-10-23T09:50:19Z
+  verifier: _acceptance/db-tu-khoi-dong/rang/tren-m5.sh
+  verified_at: 2026-12-28T00:10:11Z
   output: |
-    check-db-autostart restart: ĐẠT
+    may-phu-xuat-xu: M5-2 phu-2
+    __EXIT=0
 
 - eval: E4
-  run_id: minted-db-tu-khoi-dong-E4-r2
+  run_id: minted-db-tu-khoi-dong-E4-r3
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.script.db_autostart_restart
-  verified_at: 2026-10-23T09:50:19Z
+  verifier: _acceptance/db-tu-khoi-dong/rang/tren-m5.sh
+  verified_at: 2026-12-28T00:10:11Z
   output: |
-    check-db-autostart restart: ĐẠT
+    may-phu-xuat-xu: M5-2 phu-2
+    __EXIT=0
 
 - eval: E5
-  run_id: minted-db-tu-khoi-dong-E5-r2
+  run_id: minted-db-tu-khoi-dong-E5-r3
   exit_code: 0
-  baseline: n-a
+  baseline: green
   verifier: config:executors.script.db_autostart_live
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
   output: |
     check-db-autostart live: ĐẠT
+    __EXIT=0
 
 - eval: E6
-  run_id: minted-db-tu-khoi-dong-E6-r2
+  run_id: minted-db-tu-khoi-dong-E6-r3
   exit_code: 0
   baseline: n-a
-  verifier: config:executors.script.db_autostart_cleanup
-  verified_at: 2026-10-23T09:50:19Z
+  verifier: _acceptance/db-tu-khoi-dong/rang/tren-m5.sh
+  verified_at: 2026-12-28T00:10:11Z
   output: |
-    check-db-autostart cleanup: ĐẠT
+    may-phu-xuat-xu: M5-2 phu-2
+    __EXIT=0
 
 - eval: E8
-  run_id: minted-db-tu-khoi-dong-E8-r2
+  run_id: minted-db-tu-khoi-dong-E8-r3
   exit_code: 0
-  baseline: n-a
+  baseline: green
   verifier: config:executors.script.db_autostart_diff
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
   output: |
     check-db-autostart diff: ĐẠT
+    __EXIT=0
 
 - eval: E9
-  run_id: minted-db-tu-khoi-dong-E9-r2
+  run_id: minted-db-tu-khoi-dong-E9-r3
   exit_code: 0
-  baseline: n-a
+  baseline: green
   verifier: config:executors.script.db_autostart_live_selftest
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
   output: |
     check-db-autostart live-selftest: ĐẠT
+    __EXIT=0
+
+- eval: E10
+  run_id: minted-db-tu-khoi-dong-E10-r3
+  exit_code: 0
+  baseline: n-a
+  verifier: _acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs
+  verified_at: 2026-12-28T00:10:11Z
+  output: |
+    ℹ duration_ms 1393.622292
+    __EXIT=0
 
 ### Judgment (E7) — đề xuất của hội đồng, chờ người chốt ở Cổng 2
 
 - eval: E7
   judged_by: judge-subagent (fresh context), hội đồng ba lăng kính
   verdict: PASS
-  rationale: Mục «DB local tự khởi động» trong docs/ops/runtime-map.md (dòng 106-134) có đủ năm điều; lệnh và policy trong tài liệu khớp compose và script.
-  verified_at: 2026-10-23T09:50:19Z
+  rationale: Đề xuất của hội đồng là đạt. Hai lăng kính thấy mục «DB local tự khởi động» đủ năm điều và khớp compose cùng script; lăng kính spec-alignment chưa đủ căn cứ vì mới đọc phần đầu của mục.
+  verified_at: 2026-12-28T00:10:11Z
   panel_votes:
-    - domain-correctness: PASS — Mục «DB local tự khởi động» (runtime-map.md dòng 106-134) có đủ năm điều. (1) Chuỗi đăng nhập macOS → LaunchAgent homebrew.mxcl.colima → VM colima → dockerd → one-invest-db, và `restart: unless-stopped` trong tài liệu trùng dòng 7 của compose. (2) Lệnh `bash scripts/check-db-autostart.sh live` có thật: nhánh `live` trong script kiểm policy, status, RunAtLoad và launchctl, khớp mô tả. (3) Triển khai sau merge nói rõ không cần tạo lại container ngay, lần `docker compose up -d` kế tiếp tự tạo lại, DB gián đoạn vài giây. (4) Giới hạn nêu cần đăng nhập macOS và `docker stop` có chủ đích thì không tự bật lại. (5) Không câu nào bảo tạo lại container ngay; tài liệu ghi rõ agent không tự khởi động lại colima hay Docker của máy.
-    - operational-feasibility: PASS — Mục «DB local tự khởi động» (runtime-map.md dòng 106-134) có đủ năm điều. Chuỗi đăng nhập → LaunchAgent colima → dockerd → `restart: unless-stopped` trùng giá trị ở compose dòng 7. Chế độ `live` có thật trong script (case dòng 251). Phần triển khai sau merge nói rõ «KHÔNG cần tạo lại container ngay», lần compose up kế tiếp tự tạo lại và DB gián đoạn vài giây. Giới hạn nêu đủ cần đăng nhập macOS và `docker stop` có chủ đích thì không tự bật. Không câu nào bảo tạo lại ngay, và tài liệu ghi «agent không tự khởi động lại colima hay Docker của máy».
-    - spec-alignment: PASS — Mục «DB local tự khởi động» (runtime-map.md dòng 106–134) có đủ năm điều. Chuỗi đăng nhập → LaunchAgent homebrew.mxcl.colima → dockerd → `restart: unless-stopped` khớp `db/docker-compose.yml` dòng 7. Chế độ `live` có thật trong script (case `live`, đọc policy, RunAtLoad và launchctl). Phần triển khai và giới hạn đúng ý, và không câu nào bảo tạo lại container ngay hay bảo agent tự khởi động lại colima/Docker.
+    - domain-correctness: PASS — Mục «DB local tự khởi động» của runtime-map.md có đủ năm điều: chuỗi đăng nhập → sh.brew.colima → VM → dockerd → `restart: unless-stopped` (trùng compose dòng 10); lệnh `live` (có nhánh `live` trong script, nhận cả hai nhãn colima); cách triển khai sau merge; và hai giới hạn về đăng nhập macOS và `docker stop`. Không câu nào bảo tạo lại container ngay; mọi bước khởi động lại colima hay Docker đều đòi lời của Mạnh và ghi rõ agent không tự làm.
+    - operational-feasibility: PASS — Mục «DB local tự khởi động» có đủ năm điều: chuỗi đăng nhập → LaunchAgent colima (cả hai nhãn, khớp `NHAN_COLIMA`) → dockerd → `restart: unless-stopped` (trùng compose); lệnh `bash scripts/check-db-autostart.sh live` với nhánh `live)` có thật; triển khai không cần tạo lại ngay, lần `up -d` kế tự tạo lại, gián đoạn vài giây; giới hạn cần đăng nhập và `docker stop`. Không câu nào bảo tạo lại container ngay hay cho agent tự khởi động lại colima/Docker, tài liệu còn nói rõ là agent không tự làm.
+    - spec-alignment: UNCERTAIN — Grep mới lấy 40 dòng đầu của mục, tới giữa gạch đầu dòng «Kiểm», nên chưa đủ căn cứ về các điều (3), (4), (5); cần đọc nốt trước khi phán. Bằng chứng còn thiếu: phần còn lại của mục «DB local tự khởi động» trong docs/ops/runtime-map.md từ dòng 414 trở đi (đọc bằng Read với offset=414).
   human_override:  # chi nguoi ghi
 
 ### Lệnh suite (hồi quy)
 
-- cmd: cd agent && npm test
-  run_id: minted-db-tu-khoi-dong-SUITE-npm_test__bb6271-r2
+- cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
+  run_id: minted-db-tu-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r3
   exit_code: 0
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
 
-- cmd: cd app && npx tsc --noEmit && npm run lint
-  run_id: minted-db-tu-khoi-dong-SUITE-lint-r2
+- cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
+  run_id: minted-db-tu-khoi-dong-SUITE-lint-r3
   exit_code: 0
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
 
-- cmd: cd app && npm test
-  run_id: minted-db-tu-khoi-dong-SUITE-npm_test__bd9a35-r2
+- cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
+  run_id: minted-db-tu-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r3
   exit_code: 0
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
 
-- cmd: cd pipeline && npm test
-  run_id: minted-db-tu-khoi-dong-SUITE-npm_test__13563d-r2
+- cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
+  run_id: minted-db-tu-khoi-dong-SUITE-test_a-r3
   exit_code: 0
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
 
-- cmd: cd app && npm run test:lint-rules
-  run_id: minted-db-tu-khoi-dong-SUITE-test_lint_rules-r2
+- cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
+  run_id: minted-db-tu-khoi-dong-SUITE-test_b-r3
   exit_code: 0
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
 
-- cmd: node scripts/check-portal-compliance.mjs
-  run_id: minted-db-tu-khoi-dong-SUITE-node_scripts_check_portal_compliance_mjs-r2
+- cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
+  run_id: minted-db-tu-khoi-dong-SUITE-test_that-r3
   exit_code: 0
-  verified_at: 2026-10-23T09:50:19Z
+  verified_at: 2026-12-28T00:10:11Z
+
+- cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
+  run_id: minted-db-tu-khoi-dong-SUITE-test_lint_rules-r3
+  exit_code: 0
+  verified_at: 2026-12-28T00:10:11Z
+
+- cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
+  run_id: minted-db-tu-khoi-dong-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r3
+  exit_code: 0
+  verified_at: 2026-12-28T00:10:11Z
+
+- cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
+  run_id: minted-db-tu-khoi-dong-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r3
+  exit_code: 0
+  verified_at: 2026-12-28T00:10:11Z
 
 ## Known limits
 
@@ -150,17 +186,13 @@ human_signoff: Mạnh 2026-10-23
 
 ## Analyst
 
-none — không eval feature nào được đo là xanh ở cả HEAD lẫn baseline; baseline của các eval feature đều là n-a (chưa đo, lý do ở mục dưới), nên chưa có chứng cứ red/green từ baseline.
+Eval không phân biệt (xanh trên cả HEAD lẫn baseline): E1, E2, E5, E8, E9. Năm phép này chạy `scripts/check-db-autostart.sh`, vốn đã có ở merge-base của vòng chấm lại, nên ở lượt này chúng là rào hồi quy chứ không chứng thêm hành vi mới.
 
 Baseline khong do
 
-- bash scripts/check-db-autostart.sh static: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
-- bash scripts/check-db-autostart.sh mutation: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
-- bash scripts/check-db-autostart.sh restart: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
-- bash scripts/check-db-autostart.sh live: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
-- bash scripts/check-db-autostart.sh cleanup: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
-- bash scripts/check-db-autostart.sh diff: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
-- bash scripts/check-db-autostart.sh live-selftest: bo qua baseline: tep scripts/check-db-autostart.sh co o cay dang kiem nhung chua co o merge-base f3cff1f034d9d9365c0e049a4108240e2bcc5db0 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/db-tu-khoi-dong/rang/tren-m5.sh restart: bo qua baseline: tep _acceptance/db-tu-khoi-dong/rang/tren-m5.sh co o cay dang kiem nhung chua co o merge-base da9a729099e1cb34e5472306a1220853a12c50d9 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/db-tu-khoi-dong/rang/tren-m5.sh cleanup: bo qua baseline: tep _acceptance/db-tu-khoi-dong/rang/tren-m5.sh co o cay dang kiem nhung chua co o merge-base da9a729099e1cb34e5472306a1220853a12c50d9 — eval moi, chay tren code cu khong phan biet gi
+- node --test _acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs: bo qua baseline: tep _acceptance/db-tu-khoi-dong/rang/tren-m5.test.mjs co o cay dang kiem nhung chua co o merge-base da9a729099e1cb34e5472306a1220853a12c50d9 — eval moi, chay tren code cu khong phan biet gi
 
 ## Variance
 
@@ -169,12 +201,5 @@ none — every multi-run eval is uniform (mọi eval chạy một lần, tất �
 ## Iterations
 
 Round 1: E1-E6, E8, E9 đạt; E7 hội đồng đề xuất PASS; có 1 finding trong hợp đồng (AC-6, dọn dind khi lượt lỗi thoát bằng return) và 2 finding ngoài hợp đồng.
-Round 2: E1-E6, E8, E9 đạt trên commit 40fb809 sau khi sửa AC-6 (chờ dockerd trong dind tới 120 giây, dọn dind cả khi lỗi thoát bằng return); E7 hội đồng đề xuất PASS; không còn finding trong hợp đồng, 2 finding ngoài hợp đồng giữ nguyên từ round 1.
-
-### Re-pin lần 1 — 2026-10-23, do hoá cũ do gộp main (ZC3) vào nhánh sau chữ ký
-run_id: repin-20261023T101730Z-24112
-sha: 23c060af3893cabbef0a44ce10654f1a495c1fcb · suites: 6 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E7 · AC không có chốt máy: AC-7
-
-### Re-pin lần 2 — 2026-10-23, do hoá cũ do chép khuôn opportunity-template cho CI và gộp main
-run_id: repin-20261023T103419Z-29764
-sha: 10395081e79cf615d4a4a479419e9014ff0dd416 · suites: 6 lệnh exit 0 · evals: 8/8 eval máy đạt kỳ vọng · ngoài làn máy: E7 · AC không có chốt máy: AC-7
+Round 2: E1-E6, E8, E9 đạt trên commit 40fb809 sau khi sửa AC-6; E7 hội đồng đề xuất PASS; không còn finding trong hợp đồng, 2 finding ngoài hợp đồng giữ nguyên. Mạnh ký ngày 2026-10-23; sau đó hai lượt ghim lại (23c060a, 1039508) đều đạt.
+Round 3: chấm lại trên commit e20df787 sau khi đổi chữ nhãn colima và sửa cách đo E6 (E3, E4, E6 chạy trên M5 qua lệnh bọc, thêm E10). E1-E6, E8-E10 đạt; E7 hội đồng đề xuất PASS, một lăng kính chưa đủ căn cứ; không finding trong hợp đồng, 5 finding ngoài hợp đồng. Một lượt mở trước đó ngày 27/12 bị dừng trước khi có kết luận và không tính là bằng chứng (sổ quyết định d-20261227T130831Z-21). Chữ ký ngày 2026-10-23 thuộc bằng chứng cũ; lượt này chờ ký lại.
