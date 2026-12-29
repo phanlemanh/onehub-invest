@@ -72,8 +72,11 @@ describe("muoi-dang", () => {
         expect(c!.cau).toBe(ketQua === "unknown" ? "chưa hỏi được phiên" : "mất phiên");
         expect(c!.loai, "VHZ3-AC-3 loại lỗi không đúng").toMatch(loai);
       }
+      // Mọi dòng của plugin, không chỉ dòng mang khuôn: dòng phụ trùng chữ thì bộ canh cũng hiểu nhầm.
+      // Trừ dòng hẹn nối lại của chính gateway: có từ trước vòng, và là dòng bộ canh cần thấy.
+      const cuaGateway = /\[default\] auto-restart attempt \d+\/\d+ in \d+s/;
       for (const c of chuDo) {
-        expect(cua.some((d) => c.test(d)), `VHZ3-AC-3 dòng mới trùng chữ bộ canh dò: ${c.source}`).toBe(false);
+        expect(ra.filter((d) => /zalouser|S03/i.test(d) && !cuaGateway.test(d) && c.test(d)).slice(0, 2), `VHZ3-AC-3 dòng mới trùng chữ bộ canh dò: ${c.source}`).toEqual([]);
       }
     });
   }

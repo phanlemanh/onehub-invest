@@ -2,9 +2,11 @@
 // Plugin thật: khai báo kênh (shared.ts), hỏi phiên và bộ nghe (zalo-js.ts), thư viện kênh thật. Giả: máy chủ, kho phiên, đồng hồ.
 // Không dùng monitor.ts: nó cần cả bộ máy xử lý bài; khung chép đúng phần quyết định kênh sống hay chết (nghe → lỗi → kênh thoát).
 import path from "node:path";
+import { stripVTControlCharacters } from "node:util";
 import { vi } from "vitest";
 import { createZalouserPluginBase } from "../../../extensions/zalouser/src/shared.js";
 import { setZalouserRuntime } from "../../../extensions/zalouser/src/runtime.js";
+import { ZALOUSER_CREDENTIALS_NAMESPACE, zalouserCredentialStoreKey } from "../../../extensions/zalouser/src/session-state.js";
 import { getZaloUserInfo, startZaloListener } from "../../../extensions/zalouser/src/zalo-js.js";
 import { buildChannelAccountSnapshotFromAccount } from "../../channels/plugins/status.js";
 import { enableConsoleCapture, setConsoleTimestampPrefix } from "../../logging/console.js";
@@ -55,24 +57,30 @@ export type San = {
   soLanDong: number;
   lenLuc: number | null;
   nhipKe: number;
-  /** Ghi phiên mới vào kho, như bước quét QR vừa xong. */
+  /** Ghi phiên mới vào kho, như bước quét QR vừa xong; từ đó máy chủ từ chối phiên cũ. */
   ghiPhienMoi: () => void;
+  /** Số lần plugin ghi vào kho phiên. */
+  soGhiKho: number;
   luongRa: () => string[];
+  /** So nhật ký với các lượt hỏi đã xong: mỗi lượt khác «linked» đúng một dòng đúng khuôn, ngoài ra không dòng nào. `null` là khớp. */
+  lechDong: () => string | null;
   dong: () => Promise<void>;
 };
 
 let soCa = 0;
-export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<San> {
+export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolean } = {}): Promise<San> {
   const profile = `${GAI.hoSo}-${++soCa}`; // mỗi ca một tên: plugin giữ phiên theo tên trong bộ nhớ
   const may = new MayChuGia();
   vi.stubGlobal("fetch", may.fetch);
   KetNoiGia.dangMo = [];
   KetNoiGia.tongMo = 0;
-  KetNoiGia.mangLanh = () => may.dang === null || may.dang === "kho-loi";
+  KetNoiGia.mangLanh = () => may.dang === null || /^(kho-loi|hoi-)/.test(may.dang);
 
+  // Kho theo đúng tên ngăn và đúng khoá plugin dùng: đọc sai chỗ thì thấy «không có phiên», như máy thật.
+  const O = `${ZALOUSER_CREDENTIALS_NAMESPACE}/${zalouserCredentialStoreKey(profile)}`;
   const kho = new Map<string, unknown>([
     [
-      profile,
+      O,
       {
         profile,
         imei: GAI.maMay,
@@ -83,25 +91,35 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
     ],
   ]);
   const ghiPhienMoi = () => {
-    const cu = kho.get(profile) as Record<string, unknown>;
-    kho.set(profile, { ...cu, imei: `${GAI.maMay}-moi`, createdAt: new Date().toISOString() });
+    const cu = kho.get(O) as Record<string, unknown>;
+    const cookie = `${GAI.cookie}-moi`;
+    kho.set(O, { ...cu, imei: `${GAI.maMay}-moi`, cookie: [{ key: "vhz3", value: cookie, domain: "chat.zalo.me", path: "/" }], createdAt: new Date().toISOString() });
+    may.chiNhanCookie = cookie;
   };
-  const doc = () => {
-    if (may.dang === "kho-loi") {
+  let docTruoc = -1;
+  const doc = (o: string) => {
+    // Hai lần đọc của một lượt hỏi nằm trong cùng một mili giây của đồng hồ giả.
+    const lanHai = docTruoc === Date.now();
+    docTruoc = Date.now();
+    if (may.dang === "kho-loi" || (may.dang === "kho-loi-lan-hai" && lanHai)) {
       throw new Error("kho phiên giả: database is locked");
     }
-    return may.dang === "kho-trong" ? undefined : kho.get(profile);
+    return may.dang === "kho-trong" ? undefined : kho.get(o);
   };
   setZalouserRuntime({
     logging: createRuntimeLogging(),
     state: {
-      openKeyedStore: () => ({
-        lookup: async () => doc(),
-        register: async (_k: string, v: unknown) => void kho.set(profile, v),
-        update: async (_k: string, f: (v: unknown) => unknown) => {
-          const v = f(doc());
+      openKeyedStore: ({ namespace }: { namespace: string }) => ({
+        lookup: async (k: string) => doc(`${namespace}/${k}`),
+        register: async (k: string, v: unknown) => {
+          san.soGhiKho += 1;
+          kho.set(`${namespace}/${k}`, v);
+        },
+        update: async (k: string, f: (v: unknown) => unknown) => {
+          const v = f(doc(`${namespace}/${k}`));
           if (v !== undefined) {
-            kho.set(profile, v);
+            san.soGhiKho += 1;
+            kho.set(`${namespace}/${k}`, v);
           }
         },
       }),
@@ -112,7 +130,7 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
   const nhatKy: string[] = [];
   const ghi = (s: string) => nhatKy.push(`${((Date.now() - t0) / PHUT).toFixed(2)}' ${s}`);
   luongRa.length = 0;
-  const san = { soLanDong: 0, lenLuc: null, nhipKe: 0, cacLuotHoi: [] } as unknown as San;
+  const san = { soGhiKho: 0, soLanDong: 0, lenLuc: null, nhipKe: 0, cacLuotHoi: [] } as unknown as San;
   const cfg = { channels: { zalouser: { enabled: true, profile } } };
   const base = createZalouserPluginBase({ setupWizard: {} as never, setupContract: {} as never });
   const hoiGoc = base.config.isLinked as (a: unknown, c: unknown) => Promise<KetQuaHoi>;
@@ -176,7 +194,7 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
   };
 
   // Vòng sức khoẻ: hỏi phiên bằng đúng hàm gateway dùng, nhịp thật, hạn 7 giây thật; lượt quá hạn vẫn chạy nốt ở nền như máy thật.
-    scheduler.schedule({
+  const lichSucKhoe = {
     id: "maintenance:health",
     atMs: scheduler.now() + (tuyChon.sucKhoeSauMs ?? 0),
     everyMs: HEALTH_REFRESH_INTERVAL_MS,
@@ -194,8 +212,12 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
       clearTimeout(han);
       san.nhipKe = Date.now() + HEALTH_REFRESH_INTERVAL_MS;
     },
-  });
-  const monitor = startChannelHealthMonitor({ scheduler, channelManager: manager });
+  };
+  // «chiPlugin»: chỉ gọi thẳng hàm của plugin, không để bộ máy gateway hỏi phiên chen vào giữa.
+  if (!tuyChon.chiPlugin) {
+    scheduler.schedule(lichSucKhoe);
+  }
+  const monitor = tuyChon.chiPlugin ? null : startChannelHealthMonitor({ scheduler, channelManager: manager });
 
   return Object.assign(san, {
     may,
@@ -207,8 +229,18 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
     hoiPhien: () => isLinked(plugin.config.resolveAccount(cfg as never, "default"), cfg),
     ghiPhienMoi,
     luongRa: () => [...luongRa],
+    lechDong: () => {
+      const dem = (ds: string[]) => ({ unknown: ds.filter((x) => x === "unknown").length, "not-linked": ds.filter((x) => x === "not-linked").length });
+      const cua = luongRa.map((d) => stripVTControlCharacters(d)).filter((d) => d.includes("phiên S03"));
+      const doc = cua.map((d) => /phiên S03: (mất phiên|chưa hỏi được phiên), loại [a-z-]+$/.exec(d)?.[1]);
+      const [dong, hoi] = [
+        dem(doc.map((c) => (c === "mất phiên" ? "not-linked" : c ? "unknown" : "sai-khuon"))),
+        dem(san.cacLuotHoi.map((l) => l.ketQua)),
+      ];
+      return doc.every(Boolean) && JSON.stringify(dong) === JSON.stringify(hoi) ? null : `dòng ${JSON.stringify(dong)} trên ${cua.length}, lượt hỏi ${JSON.stringify(hoi)}`;
+    },
     dong: async () => {
-      monitor.shutdown();
+      monitor?.shutdown();
       const dung = manager.stopChannel("zalouser");
       await vi.advanceTimersByTimeAsync(10 * GIAY);
       await dung;
@@ -234,6 +266,11 @@ export type KetQua = {
   lenLaiMs: number | null;
   soLanDong: number;
   soDangNhap: number;
+  /** Số lần plugin ghi kho phiên từ lúc bắt đầu lỗi. */
+  soGhiKho: number;
+  /** Kết quả các lượt hỏi xong từ lúc bắt đầu lỗi tới 12 giây sau khi hết. */
+  hoiLucLoi: KetQuaHoi[];
+  lechDong: string | null;
   goiNgoai: string[];
   cuoi: TrangThai;
   /** Trạng thái đóng băng ngay trước khi hết lỗi. */
@@ -270,6 +307,8 @@ export async function chayCa(ca: Ca): Promise<KetQua> {
     }
   }
   const truocLoi = may.soDangNhap;
+  const truocGhi = san.soGhiKho;
+  const lucLoi = Date.now();
   san.lenLuc = ca.luc === "dang-song" ? san.lenLuc : null;
   await vi.advanceTimersByTimeAsync(ca.loiMs);
   const luocLoi = trangThai();
@@ -283,6 +322,9 @@ export async function chayCa(ca: Ca): Promise<KetQua> {
     lenLaiMs: cuoi.running && KetNoiGia.dangMo.length === 1 && san.lenLuc !== null ? Math.max(0, san.lenLuc - hetLoi) : null,
     soLanDong: san.soLanDong,
     soDangNhap: may.soDangNhap - truocLoi,
+    soGhiKho: san.soGhiKho - truocGhi,
+    hoiLucLoi: san.cacLuotHoi.filter((l) => l.luc >= lucLoi && l.luc <= hetLoi + 12 * GIAY).map((l) => l.ketQua),
+    lechDong: san.lechDong(),
     goiNgoai: may.goiNgoai,
     cuoi,
     luocLoi,

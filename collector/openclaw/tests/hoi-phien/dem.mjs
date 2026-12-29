@@ -3,12 +3,18 @@ import { existsSync, readFileSync } from "node:fs";
 const [, , cheDo, tam, va] = process.argv;
 const loi = [];
 const dau = (s) => s.split("\n")[0].slice(0, 200);
+/** vitest thoát khác 0 mà không ca nào đỏ: có lỗi không ai bắt. Gateway thật có thể thoát vì lỗi loại ấy. */
+const thoat = (ban, coDo) => {
+  const ma = readFileSync(`${tam}/${ban}.json.ma`, "utf8").trim();
+  if (ma !== "0" && !coDo) loi.push(`VHZ3 bản ${ban}: vitest thoát ${ma} mà không ca nào đỏ, có lỗi không ai bắt: ${/(Unhandled[^\n]*[\s\S]{0,300})/.exec(readFileSync(`${tam}/${ban}.json.log`, "utf8"))?.[1] ?? readFileSync(`${tam}/${ban}.json.log`, "utf8").trim().slice(-300)}`);
+};
 const doc = (ban) => {
   const r = JSON.parse(readFileSync(`${tam}/${ban}.json`, "utf8"));
   const ca = r.testResults
     .flatMap((t) => t.assertionResults)
     .map((a) => ({ nhom: a.ancestorTitles[0], ten: a.title, dat: a.status === "passed", loi: (a.failureMessages ?? []).join("\n") }));
   if (!ca.length) throw new Error(`bản ${ban}: 0 ca\n${readFileSync(`${tam}/${ban}.json.log`, "utf8").slice(-1500)}`);
+  thoat(ban, ca.some((c) => !c.dat));
   const so = existsSync(`${tam}/${ban}.jsonl`) ? readFileSync(`${tam}/${ban}.jsonl`, "utf8").trim().split("\n").map((d) => JSON.parse(d)) : [];
   return { ban, ca, so: new Map(so.map((d) => [d.ten, d])) };
 };
@@ -39,9 +45,9 @@ const ket = (cauDo, cauDat) => {
 
 if (cheDo === "tu-noi-lai") {
   const CAU = "VHZ3-AC-1 kênh nằm chết sau khi hết lỗi";
-  const NHOM = [["doi-chung", 1], ["ca33", 33], ["ca-that", 7]];
+  const NHOM = [["doi-chung", 2], ["ca33", 33], ["hong-giua", 12], ["ca-that", 7]];
   const truoc = doc("truoc");
-  phaiDo(truoc, CAU, (c) => c.nhom !== "doi-chung", 40);
+  phaiDo(truoc, `${CAU} (60 phút vẫn chưa lên)`, (c) => c.nhom !== "doi-chung", 52);
   if (va !== "khong") {
     const sau = doc("sau");
     phaiXanh(sau, NHOM);
@@ -53,9 +59,12 @@ if (cheDo === "tu-noi-lai") {
       if (!t) loi.push(`không có số của bản trước vòng cho «${ten}»`);
       else if (s.soDangNhap > tran) loi.push(`VHZ3-AC-1 đăng nhập quá nhiều ở «${ten}»: ${s.soDangNhap}, trần ${tran}`);
     }
+    const [ghi, ghiTruoc] = [sau, truoc].map((b) => b.so.get("khoe")?.soGhiKho);
+    console.log(`kênh khoẻ 60 phút: ghi kho phiên ${ghi} lần (trước vòng ${ghiTruoc})`);
+    if (!(ghi <= ghiTruoc)) loi.push(`VHZ3 bản vá ghi kho phiên nhiều hơn bản trước vòng lúc kênh khoẻ: ${ghi} lần mỗi giờ, trước vòng ${ghiTruoc}`);
     phaiDo(doc("pha-nuot-kho"), CAU, (c) => c.nhom === "ca33" && c.ten.startsWith("kho-loi"), 4);
   }
-  ket(CAU, "hai ca thật 29/12 đạt: 7 dạng\nVHZ3-AC-1 đạt: 33 ca");
+  ket(CAU, "hỏng giữa chừng đạt: 12 ca\nhai ca thật 29/12 đạt: 7 dạng\nVHZ3-AC-1 đạt: 33 ca");
 } else if (cheDo === "mat-phien") {
   // Ca 5 có hai dạng (5a, 5b) nên bảy ca là tám phép thử.
   const KHONG_LEN = "VHZ3-AC-2 phiên còn dùng được mà kênh không chạy";
@@ -83,7 +92,36 @@ if (cheDo === "tu-noi-lai") {
     phaiDo(doc("pha-im-lang"), IM, () => true, 10);
     phaiDo(doc("pha-lo-cau-loi"), "VHZ3-AC-3 lộ dữ liệu phiên", () => true, 10);
   }
-  ket(IM, "mười dạng đạt; CHƯA đo lệnh trạng thái trên bản gateway đang dùng");
+  ket(IM, "mười dạng đạt");
+} else if (cheDo === "cho-khac") {
+  const DI_GUI = "VHZ3-AC-4 chưa hỏi được mà vẫn đi gửi";
+  const LUU_CON = "nhan-nguoi-da-ghep · phiên trong bộ nhớ bị từ chối, phiên lưu còn dùng được";
+  const truoc = doc("truoc");
+  phaiXanh(truoc, [["ca20", 20]]); // bản trước vòng đã an toàn; chiều đỏ của chế độ này là hai bản phá
+  const plugin = (ban) => {
+    const r = JSON.parse(readFileSync(`${tam}/plugin-${ban}.json`, "utf8"));
+    thoat(`plugin-${ban}`, r.numFailedTests > 0);
+    return { dat: r.numPassedTests, hong: r.numFailedTests, tepHong: r.testResults.filter((t) => !t.assertionResults.length).length };
+  };
+  const pt = plugin("truoc");
+  console.log(`bộ test có sẵn của plugin, bản trước vòng: ${pt.dat} đạt, ${pt.hong} đỏ, ${pt.tepHong} tệp không nạp được`);
+  if (!pt.dat || pt.hong || pt.tepHong) loi.push("VHZ3 khung: bộ test của plugin không xanh ở bản trước vòng");
+  if (va !== "khong") {
+    const sau = doc("sau");
+    phaiXanh(sau, [["ca20", 20]]);
+    if (truoc.so.size !== 20 || sau.so.size !== 20) loi.push(`VHZ3 khung: thiếu giá trị để so (${truoc.so.size} và ${sau.so.size}, cần 20)`);
+    for (const [ten, t] of truoc.so) {
+      const [a, b] = [t, sau.so.get(ten)].map((x) => JSON.stringify(x));
+      if (a !== b) loi.push(`VHZ3-AC-4 trả lời khác bản trước vòng ở «${ten}»: ${b?.slice(0, 160)}; trước vòng ${a.slice(0, 160)}`);
+    }
+    const ps = plugin("sau");
+    console.log(`bộ test có sẵn của plugin, bản đã vá: ${ps.dat} đạt, ${ps.hong} đỏ, ${ps.tepHong} tệp không nạp được`);
+    if (ps.dat < pt.dat || ps.hong || ps.tepHong) loi.push("VHZ3-AC-4 bộ test có sẵn của plugin kém bản trước vòng");
+    phaiDo(doc("pha-chua-ro-la-con"), DI_GUI, (c) => c.ten === "nhan-nguoi-da-ghep · chưa hỏi được", 1, "tuy-y");
+    phaiDo(doc("pha-ham-cu-goi-ham-moi"), "phiên lưu còn dùng được mà vẫn đi gửi", (c) => c.ten === LUU_CON, 1);
+  }
+  // Bản trước vòng xanh ở đây, nên chạy riêng nó không phải là chiều đỏ.
+  ket("VHZ3-AC-4 chưa có bản vá để so", "VHZ3-AC-4 đạt: 20 ca");
 } else {
   throw new Error(`chưa có cách đếm cho ${cheDo}`);
 }
