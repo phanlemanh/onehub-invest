@@ -76,3 +76,5 @@ Ba lệnh sao lưu `exec 2>&1` ngay đầu để dòng giờ tới tệp sổ đ
 
 - [ ] Step 1: `vao-so.mjs` chạy 29 cảnh do lịch gọi bằng `canh-gia.mjs`, ghi hai luồng theo `noi-ghi.json`, nạp bằng `nap.mjs`, so cột cuối `canh.tsv`; bản phá bỏ `exec 2>&1`. M5.
 - [ ] Step 2: `pham-vi.sh` theo mẫu ZC37, thêm dò tên nguồn bằng `scripts/lib/tier-a-source-names.mjs`; ghi hai sha sau commit mã cuối.
+- [ ] Step 3: `soat-chu.mjs` là phần soát chữ của E10, `pham-vi.sh` gọi nó; trước mỗi lần đẩy chạy thêm `--tung-commit`. Thẻ Cổng Bằng chứng nêu hai chỗ miễn ở mục
+  sửa phép kiểm (giám sát phán 30/12).
