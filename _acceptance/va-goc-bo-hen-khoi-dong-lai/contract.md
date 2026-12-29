@@ -5,9 +5,9 @@ slug: va-goc-bo-hen-khoi-dong-lai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, config]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-29
 design_doc: docs/superpowers/specs/2026-12-29-va-goc-bo-hen-khoi-dong-lai-design.md
 ---
 
