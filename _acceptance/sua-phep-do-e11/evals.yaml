@@ -1,0 +1,36 @@
+schema_version: 1
+feature_slug: sua-phep-do-e11
+# Một cửa lệnh: rang/chay.sh, viết ở bước viết mã. E1, E2: DB chép của riêng lượt (db/db-thu.sh --chay) trên M5. E3: DB dùng một lần (--chay-trong). E4: không DB.
+# «Bản đang ký» là tệp ở commit 80a754b1da6acf34782096c66526a0c9f5603882.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/sua-phep-do-e11/rang/chay.sh chuoi
+    long_running: 90
+    paths: ["_acceptance/chuan-dau-ra-moi-dem/rang/**", "_acceptance/sua-phep-do-e11/rang/**", "pipeline/do-lam-giau.mjs", "pipeline/lib/do-lam-giau.mjs", "pipeline/lib/nguon-kho.mjs", "scripts/chuan-dau-ra/**"]
+    expected: "exit 0. Lệnh chạy bốn lượt chuoi-15-phut.mjs, mỗi lượt một DB chép riêng của DB máy thu lấy sau 11:09 ngày 29/12: có-dòng, không-dòng, bản-đang-ký, mất-NK2 (lượt cuối thuộc E2). Trước khi gieo, đòi bản chép có ít nhất 7 dòng scorecard:chuan-dau-ra thật, không có thì đỏ «bản chép chưa có dòng C2 thật». Lượt có-dòng: nhân dòng thật ra bốn ngày, tính lùi từ ngày đang đo, rồi chạy tệp mới: dòng cuối «ĐẠT: mọi mục», in số dòng đã xoá bằng số dòng đã gieo cho ngày đang đo, và dòng của ba ngày trước trùng từng cột trước và sau lượt. Lượt không-dòng: xoá hết dòng C2 rồi chạy tệp mới: «ĐẠT: mọi mục», in 0 dòng đã xoá. Hai lượt in cùng danh sách tên mục. Bộ kiểm ngày, thử bằng giờ giả: 23:10 giờ VN thì không bắt đầu; ngày đổi giữa chừng thì dừng; cả hai thoát 2 kèm «KHÔNG ĐO ĐƯỢC: lượt vắt qua nửa đêm» và không in HỎNG; 22:50 thì bắt đầu. Chiều đỏ, trên cùng bản gieo của lượt có-dòng: tệp bản đang ký thoát 1 và có đúng một dòng HỎNG, tên «bước mới ghi đủ mỗi nguồn đang thu một dòng, không cảnh báo»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/sua-phep-do-e11/rang/chay.sh chuoi
+    long_running: 90
+    paths: ["_acceptance/chuan-dau-ra-moi-dem/rang/**", "_acceptance/sua-phep-do-e11/rang/**", "pipeline/do-lam-giau.mjs", "pipeline/lib/do-lam-giau.mjs", "pipeline/lib/nguon-kho.mjs", "scripts/chuan-dau-ra/**"]
+    expected: "Cùng lệnh với E1. Trong đầu ra của cả hai lượt chạy tệp mới có đủ bốn mục «ghi lại», mỗi mục một dòng ĐẠT kèm số dòng theo ba tên kiểm do3-thay-doi, do3-kiem-nguoc, kho-luot-thu: bản hiện tại trùng điểm nghỉ và cả ba số lớn hơn 0 (ca đối chứng: đủ hai bước thì KHÔNG báo đỏ, must not fire); bản bỏ NK2 có kho-luot-thu bằng 0, hai tên do3 trùng; bản bỏ DO3 có hai tên do3 bằng 0, kho-luot-thu trùng; bản cũ trùng điểm nghỉ. Số dòng ngay sau khi xoá, trước khi chạy, bằng 0 ở cả bốn mục. Bản bỏ bước thay đúng một lời gọi trong do-lam-giau.mjs, thay 0 hay 2 chỗ thì đỏ. Điểm nghỉ do bản cũ tính sau khi đã xoá dòng của kỳ này. Chiều đỏ của chính E11, lượt mất-NK2: chạy tệp mới trong cây mà do-lam-giau.mjs đã bỏ NK2 thì mục «bản hiện tại» HỎNG, nêu kho-luot-thu, thoát 1; ca này dừng ngay ở mục ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/sua-phep-do-e11/rang/chay.sh da-biet
+    long_running: 60
+    paths: ["scripts/chuan-dau-ra-moi-dem.test.mjs", "scripts/bao-cao-ngay.mjs", "scripts/lib/bao-cao-ngay.mjs", "scripts/bao-cao-ngay/muc-tieu.json", "scripts/chuan-dau-ra/**", "_acceptance/sua-phep-do-e11/rang/**"]
+    expected: "exit 0. Hai dòng dùng để dựng cây lấy từ muc-tieu.json ở commit 80a754b1d, không lấy từ tệp hiện hành, nên phép đo chạy được cả sau khi hai dòng bị gỡ. Năm cây chép, khác nhau đúng ở hai dòng scorecard:chuan-dau-ra của scripts/bao-cao-ngay/muc-tieu.json: còn cả hai, chỉ S02, chỉ S09, hết cả hai, còn cả hai với den 2026-12-01. Mỗi cây chạy nhóm ca «C2-AC-5 » của tệp test mới: 6 ca, 0 đỏ, 0 bỏ qua, như bản đang ký; cây hết cả hai chạy thêm trọn tệp test: số ca bằng bản đang ký, 0 đỏ. Chiều đỏ: tệp test bản đang ký trên cây hết cả hai đỏ đúng ba ca «hỏng cả ngày», «S02 đang trong danh sách đã biết», «S09 đang trong danh sách đã biết»; trên cây còn cả hai thì xanh. Cây chép có scripts/lib/bao-cao-ngay.mjs bỏ luật nguồn mất số luôn đỏ thì tệp test mới phải đỏ ở cả cây còn lẫn cây hết hai dòng. Cây chép có tệp ấy bỏ luật «đã biết» (nguồn đo được mà lệch, có tên trong danh sách còn hạn, bị tính là đỏ) thì hai ca S02 và S09 phải đỏ ở cả hai cây. Cả phép đo chạy thêm một lần trên cây mà muc-tieu.json hiện hành đã gỡ hai dòng: vẫn thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/sua-phep-do-e11/rang/chay.sh pham-vi
+    paths: ["_acceptance/chuan-dau-ra-moi-dem/evals.yaml", "_acceptance/chuan-dau-ra-moi-dem/contract.md", "_acceptance/sua-phep-do-e11/rang/**", "scripts/chuan-dau-ra-moi-dem.test.mjs"]
+    expected: "exit 0. So với điểm tách khỏi main: evals.yaml của C2 trùng từng byte; khối «## Criteria» trong contract.md của C2 trùng từng byte; tệp đổi chỉ nằm trong danh sách viết trước: rang/chuoi-15-phut.mjs, evidence-report.md và run-log.jsonl của C2, scripts/chuan-dau-ra-moi-dem.test.mjs, _acceptance/so-gioi-han.tsv, _acceptance/sua-phep-do-e11/**, docs/superpowers/**, docs/plan/lo-trinh.json, LO-TRINH.html, PRODUCT-MAP.md. Sổ giới hạn: đúng bốn hàng may-1, may-3, may-5, may-8 của C2 từ song thành chet, closed_by mở đầu bằng sua-phep-do-e11; mọi hàng khác của C2 trùng từng byte. Chiều đỏ, trên bản chép: sửa một chữ của expected E11, thêm một dòng vào pipeline/do-lam-giau.mjs, đóng thêm hàng may-2, mỗi ca phải đỏ kèm tên tệp hay tên hàng. Khi điểm tách đã chứa hồ sơ này (việc đã gộp, lệnh chạy lại trên main hay trên nhánh của việc khác) thì không còn nhánh của BT36 để so: lệnh nói rõ câu ấy, chỉ đòi bốn hàng vẫn chet, và vẫn chạy ba chiều đỏ. Ca thử: kho giả tách nhánh từ main sau khi gộp, đổi một tệp sản phẩm, lệnh thoát 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
