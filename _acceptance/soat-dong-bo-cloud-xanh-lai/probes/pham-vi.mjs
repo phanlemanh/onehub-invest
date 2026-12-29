@@ -1,7 +1,9 @@
 // pham-vi.mjs — HT107 AC-10: nhánh chỉ chạm tệp đã khai; mọi tên ca đã ký còn nguyên; khẳng định, ngưỡng cũ nào biến mất thì phải có trong
 // bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; dòng thêm nào có thể làm một ca không chạy cũng phải khai; sổ giới hạn chung chỉ được thêm dòng của hàng này; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
-//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi mười bốn cây tạm cấy lỗi phải đỏ đúng luật, một cây phải xanh
-//   … --phu <thư mục> [--ten-gia <tên>]                                        soát cây phủ thư mục ấy lên (dùng nội bộ cho cây tạm)
+//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi các cây tạm: cấy lỗi thì phải đỏ đúng luật, hợp lệ thì phải xanh
+//   … --con --main <commit> [--phu <thư mục>] [--ten-gia <tên>]                soát một cây tạm rồi thoát (dùng nội bộ)
+// Khoảng so: hồ sơ chưa vào origin/main thì từ merge-base tới cây làm việc; đã vào thì đúng commit gộp của hồ sơ, từ cha thứ nhất tới commit ấy, không
+// đọc cây làm việc hay HEAD của hàng sau. Vào rồi mà không ra đúng một commit gộp thì thoát 2.
 //   … --liet-ke                                                                in các khẳng định cũ đã biến mất (để điền bảng)
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -13,7 +15,7 @@ import { findSourceNames } from "../../../pipeline/lib/mask-source-names.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(HERE, "../../..");
 const co = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null);
-const [PHU, TEN_GIA] = [co("--phu"), co("--ten-gia")];
+const [PHU, TEN_GIA, CON] = [co("--phu"), co("--ten-gia"), process.argv.includes("--con")];
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
 
 const SLUG = "soat-dong-bo-cloud-xanh-lai", SO = "_acceptance/so-gioi-han.tsv"; // sổ giới hạn chung, kit nối thêm dòng của hàng sau lượt chấm
@@ -22,11 +24,31 @@ const THUOC = ["pipeline/scripts/check-cloud-sync.mjs", "pipeline/scripts/sync-p
 const DUOC = [/^_acceptance\/soat-dong-bo-cloud-xanh-lai\//, /^docs\/superpowers\/(specs|plans)\/2026-12-27-soat-dong-bo-cloud-xanh-lai/, /^pipeline\/(scripts|lib)\/check-cloud-sync/,
   /^pipeline\/(test-nua\.json|CLAUDE\.md)$/, /^docs\/plan\/lo-trinh\.json$/, /^(PRODUCT-MAP\.md|LO-TRINH\.html)$/, /^_acceptance\/so-gioi-han\.tsv$/];
 
-const goc = git("merge-base", "HEAD", "origin/main").trim();
+const MAIN = git("rev-parse", "--verify", `${co("--main") ?? "origin/main"}^{commit}`).trim(); // chốt một lần: tiến trình con so cùng một commit
+const DAU_HIEU = `_acceptance/${SLUG}/probes/pham-vi.mjs`;
+const chet = (cau) => { console.log(`FAIL [khoang] ${cau}`); process.exit(2); };
+/** Commit gộp đưa hồ sơ vào main, hoặc null khi hồ sơ chưa vào. */
+function commitGop() {
+  const them = git("log", "--first-parent", "--diff-filter=A", "--format=%H %P", MAIN, "--", DAU_HIEU).split("\n").filter(Boolean).map((d) => d.split(" "));
+  if (!them.length && !git("ls-tree", MAIN, "--", DAU_HIEU).trim()) return null;
+  if (them.length !== 1) chet(`hồ sơ có trên main nhưng tìm thấy ${them.length} commit đưa nó vào, cần đúng một`);
+  if (them[0].length !== 3) chet(`commit đưa hồ sơ vào main có ${them[0].length - 1} cha, không phải commit gộp`);
+  return them[0][0];
+}
+const GOP = commitGop();
+const goc = GOP ? git("rev-parse", `${GOP}^1`).trim() : git("merge-base", "HEAD", MAIN).trim();
 const phu = PHU ? readdirSync(PHU, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => path.relative(PHU, path.join(d.parentPath, d.name))) : [];
-const tepDoi = [...new Set([...git("diff", "--name-only", goc).split("\n"), ...git("ls-files", "--others", "--exclude-standard").split("\n"), ...phu].filter(Boolean))].sort();
-const truoc = (f) => { try { return execFileSync("git", ["show", `${goc}:${f}`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { return ""; } };
-const sau = (f) => { const p = phu.includes(f) ? path.join(PHU, f) : path.join(ROOT, f); return existsSync(p) ? readFileSync(p, "utf8") : ""; };
+const tepDoi = [...new Set([...(GOP ? git("diff", "--no-renames", "--name-only", goc, GOP) : git("diff", "--name-only", goc) + git("ls-files", "--others", "--exclude-standard")).split("\n"), ...phu].filter(Boolean))].sort();
+const nho = (ham) => { const m = new Map(); return (f) => { if (!m.has(f)) m.set(f, ham(f)); return m.get(f); }; };
+const taiCommit = (sha, f) => { try { return execFileSync("git", ["show", `${sha}:${f}`], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] }); } catch { return null; } };
+const truoc = nho((f) => taiCommit(goc, f) ?? "");
+/** Nội dung ở bản sau, null khi không có tệp. */
+const banSau = nho((f) => {
+  if (phu.includes(f)) return readFileSync(path.join(PHU, f), "utf8");
+  if (GOP) return taiCommit(GOP, f);
+  return existsSync(path.join(ROOT, f)) ? readFileSync(path.join(ROOT, f), "utf8") : null;
+});
+const sau = (f) => banSau(f) ?? "";
 
 const gon = (d) => d.trim().replace(/\s+/g, " ");
 /** Dòng mang khẳng định, ngưỡng hay điều kiện: đổi hoặc bỏ một dòng như vậy là đổi phép đo đã ký. Lấy rộng (mọi if, throw, push, phép so), vì điều kiện
@@ -103,7 +125,7 @@ function soat() {
   }
   if (soCa < 30) loi.push(`[mat-ca] chỉ rút được ${soCa} tên ca ở bản gốc — phép rút mù`);
 
-  const { dong: bang, re_nhanh: reNhanh } = JSON.parse(readFileSync(path.join(HERE, "bang-truoc-sau.json"), "utf8"));
+  const { dong: bang, re_nhanh: reNhanh } = JSON.parse(sau(`_acceptance/${SLUG}/probes/bang-truoc-sau.json`));
   const khai = bang.flatMap((x) => x.bo.map((d) => `${x.tep}\t${gon(d)}`)).sort();
   const thay = THUOC.flatMap((f) => dongMat(f).map((d) => `${f}\t${d}`)).sort();
   const [chuaKhai, thua] = [tru(thay, khai), tru(khai, thay)];
@@ -146,7 +168,7 @@ function soat() {
     });
   }
   if (soTen) loi.push(`[ten-nguon] ${soTen} dòng thêm mang tên nguồn`);
-  return { loi, so: `${tepDoi.length} tệp đổi, ${soCa} tên ca, ${thay.length} chỗ đổi khẳng định trong ${khai.length} dòng khai (${bang.length} mục, ${bang.filter((x) => x.noi).length} có nới), ${thayRe.length} dòng rẽ nhánh mới đã khai ${khaiRe.length}, ${soDong} dòng thêm, ${soTen} tên nguồn` };
+  return { loi, so: `${GOP ? `commit gộp ${GOP.slice(0, 9)}` : "nhánh chưa gộp"}, ${tepDoi.length} tệp đổi, ${soCa} tên ca, ${thay.length} chỗ đổi khẳng định trong ${khai.length} dòng khai (${bang.length} mục, ${bang.filter((x) => x.noi).length} có nới), ${thayRe.length} dòng rẽ nhánh mới đã khai ${khaiRe.length}, ${soDong} dòng thêm, ${soTen} tên nguồn` };
 }
 
 if (process.argv.includes("--liet-ke")) {
@@ -157,7 +179,7 @@ if (process.argv.includes("--liet-ke")) {
 const { loi, so } = soat();
 for (const l of loi) console.log(`FAIL ${l}`);
 console.log(`${loi.length ? "FAIL" : "PASS"} phạm vi: ${so}`);
-if (PHU) process.exit(loi.length ? 1 : 0);
+if (CON) process.exit(loi.length ? 1 : 0);
 
 // Mười bốn cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy. Cây thứ mười lăm không có lỗi, phải thoát 0.
 const CCS = "pipeline/scripts/check-cloud-sync.mjs", SN = "pipeline/scripts/so-nhom.itest.mjs", E = "pipeline/sync-cloud-swap-pg.test.mjs";
@@ -184,25 +206,61 @@ const CAY = [
   // Chiều xanh: đúng việc kit làm sau lượt chấm thì phép soát phải đạt.
   ["thêm dòng sổ giới hạn của chính hàng này", null, () => ({ [SO]: `${sau(SO).trimEnd()}\n${dongSo(SLUG)}\n` })],
 ];
+// Main đã gộp, dựng bằng commit thật trong kho object tạm: không chạm kho git, ref hay chỉ mục nào của worktree.
+const KHO = mkdtempSync(path.join(tmpdir(), "ht107-pv-kho-"));
+const ENV_KHO = { ...process.env, GIT_OBJECT_DIRECTORY: path.join(KHO, "objects"), GIT_INDEX_FILE: path.join(KHO, "index"),
+  GIT_ALTERNATE_OBJECT_DIRECTORIES: [path.resolve(ROOT, git("rev-parse", "--git-path", "objects").trim()), process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES].filter(Boolean).join(path.delimiter),
+  GIT_AUTHOR_NAME: "ht107", GIT_AUTHOR_EMAIL: "ht107@test.invalid", GIT_COMMITTER_NAME: "ht107", GIT_COMMITTER_EMAIL: "ht107@test.invalid" };
+mkdirSync(ENV_KHO.GIT_OBJECT_DIRECTORY);
+const gk = (a, input = "") => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, env: ENV_KHO, input }).trim();
+/** Cây = cây `nen` đổi các tệp trong `doi` (null là xoá). */
+const dungCay = (nen, doi) => {
+  gk(["read-tree", nen]);
+  gk(["update-index", "--index-info"], Object.entries(doi).map(([f, chu]) => (chu === null ? `0 ${"0".repeat(40)}\t${f}\n` : `100644 ${gk(["hash-object", "-w", "--stdin"], chu)}\t${f}\n`)).join(""));
+  return gk(["write-tree"]);
+};
+const ghi = (cay, ...cha) => gk(["commit-tree", cay, ...cha.flatMap((x) => ["-p", x]), "-m", "cây tạm HT107"]);
+const gop = (cay, cha) => ghi(cay, cha, ghi(cay, cha));
+const T = dungCay(goc, Object.fromEntries(tepDoi.map((f) => [f, banSau(f)])));
+const DUNG_CLOUD = { "pipeline/sync-cloud.mjs": `${sau("pipeline/sync-cloud.mjs")}\n// x\n` };
+const HA_NGUONG = thay1(CCS, "if (rd.reads.length >= 20) pass(", "if (rd.reads.length >= 2) pass(");
+const G = gop(T, goc), sauGop = dungCay(T, { ...DUNG_CLOUD, ...HA_NGUONG }), khongHoSo = ghi(dungCay(T, { [DAU_HIEU]: null }), G);
+const CAY_GOP = [
+  ["main đã gộp, nguyên vẹn", 0, null, G],
+  ["main đã gộp, hàng sau đổi pipeline", 0, null, gop(sauGop, G)],
+  ["commit gộp đụng sync-cloud", 1, "tep-ngoai", gop(dungCay(T, DUNG_CLOUD), goc)],
+  ["commit gộp hạ một ngưỡng", 1, "khang-dinh", gop(dungCay(T, HA_NGUONG), goc)],
+  ["hồ sơ vào main hai lần", 2, "khoang", gop(T, khongHoSo), "tìm thấy 2 commit"],
+  ["hồ sơ đã vào rồi bị gỡ, vào lại không qua commit gộp", 2, "khoang", ghi(T, khongHoSo), "tìm thấy 2 commit"],
+  ["hồ sơ vào main không qua commit gộp", 2, "khoang", ghi(T, goc), "có 1 cha"],
+];
+
 let sai = 0;
-const cayThu = async ([ten, luat, tao]) => {
+const chayCon = async (ten, ma, luat, doi, cau = "") => {
+  const r = await new Promise((xong) => {
+    const con = spawn(process.execPath, [fileURLToPath(import.meta.url), "--con", "--ten-gia", GIA, ...doi], { stdio: ["ignore", "pipe", "ignore"], env: ENV_KHO });
+    let stdout = "";
+    con.stdout.on("data", (d) => { stdout += d; });
+    con.on("close", (status) => xong({ status, stdout }));
+  });
+  const goi = [...r.stdout.matchAll(/^FAIL \[([a-z-]+)\]/gm)].map((m) => m[1]);
+  const dat = r.status === ma && (luat ? goi.length === 1 && goi[0] === luat && r.stdout.includes(cau) : !goi.length && /^PASS phạm vi: /m.test(r.stdout));
+  if (!dat) sai++;
+  console.log(`${dat ? "PASS" : "FAIL"} ${luat ? "ĐỎ" : "XANH"}-ĐÚNG ${ten}: thoát ${r.status}, luật ${goi.join(", ") || "(không)"}${dat ? "" : ` · ${r.stdout.split("\n")[0].slice(0, 200)}`}`);
+};
+const cayPhu = async ([ten, luat, tao]) => {
   const dir = mkdtempSync(path.join(tmpdir(), "ht107-pv-"));
   try {
     for (const [f, chu] of Object.entries(tao())) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), chu); }
-    const r = await new Promise((xong) => {
-      const con = spawn(process.execPath, [fileURLToPath(import.meta.url), "--phu", dir, "--ten-gia", GIA], { stdio: ["ignore", "pipe", "ignore"] });
-      let stdout = "";
-      con.stdout.on("data", (d) => { stdout += d; });
-      con.on("close", (status) => xong({ status, stdout }));
-    });
-    const goi = [...r.stdout.matchAll(/^FAIL \[([a-z-]+)\]/gm)].map((m) => m[1]);
-    const dat = luat ? r.status === 1 && goi.length === 1 && goi[0] === luat : r.status === 0 && !goi.length;
-    if (!dat) sai++;
-    console.log(`${dat ? "PASS" : "FAIL"} ${luat ? "ĐỎ" : "XANH"}-ĐÚNG ${ten}: thoát ${r.status}, luật ${goi.join(", ") || "(không)"}`);
+    await chayCon(ten, luat ? 1 : 0, luat, ["--main", MAIN, "--phu", dir]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 };
-const cho = [...CAY];
-await Promise.all([1, 2, 3, 4].map(async () => { while (cho.length) await cayThu(cho.shift()); }));
+const cho = [...CAY.map((x) => () => cayPhu(x)), ...CAY_GOP.map(([ten, ma, luat, main, cau]) => () => chayCon(ten, ma, luat, ["--main", main], cau))];
+try {
+  await Promise.all([1, 2, 3, 4].map(async () => { while (cho.length) await cho.shift()(); }));
+} finally {
+  rmSync(KHO, { recursive: true, force: true });
+}
 process.exit(loi.length || sai ? 1 : 0);

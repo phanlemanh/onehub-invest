@@ -191,7 +191,7 @@
    "ca": "so-nhom-mot-noi AC-2",
    "tep": "pipeline/scripts/so-nhom.itest.mjs",
    "truoc": "đúng bằng 18 tệp",
-   "sau": "đúng bằng 38 tệp; 20 tệp mới đã soát, không tệp sản xuất nào ghi vào bảng",
+   "sau": "đúng bằng 39 tệp; 21 tệp mới đã soát, không tệp sản xuất nào ghi vào bảng",
    "noi": false,
    "ghi": "không",
    "bo": []

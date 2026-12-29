@@ -267,6 +267,7 @@ const TEP_NHAC_SOURCE_GROUPS = [
   "scripts/db-chuyen-volume.sh",
   "scripts/fixtures/pipeline-that-tep-mo.json",
   "scripts/job-exit.test.mjs",
+  "scripts/quet-quyen-nguon.mien.json",
   "scripts/thu-duoi-s06-in-gio.test.mjs",
   "scripts/thu-duoi-s06.sh",
   "scripts/thu-duoi-s06.test.mjs",

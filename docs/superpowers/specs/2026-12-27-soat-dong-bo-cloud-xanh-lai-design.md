@@ -26,7 +26,7 @@ Luật: kết luận chỉ từ lần chạy, không từ đọc mã. «Thước
 | soát ảnh riêng tư | cây chép thiếu một tệp nạp mới | đỏ, lỗi thiếu mô-đun | xanh | thước cũ |
 | DA13-E14 | phép rút danh sách không hiểu phần trải mảng | 4/5 | 5/5 | thước cũ |
 | ht47 E12 | catalog ghim 22 bảng, nay nhiều hơn; cloud thử còn mang 9 trigger chỉ có ở máy thu | đỏ | xanh | thước cũ |
-| SN-AC-1, 2, 10 | câu SQL của bộ thu đổi · 20 tệp mới nhắc bảng · soát tên bỏ qua cờ khớp nguyên cụm | 11/14 | 14/14, phép «đúng bằng» 38 tệp | thước cũ |
+| SN-AC-1, 2, 10 | câu SQL của bộ thu đổi · 21 tệp mới nhắc bảng · soát tên bỏ qua cờ khớp nguyên cụm | 11/14 | 14/14, phép «đúng bằng» 39 tệp (tệp thứ 39 từ BT11, thêm 29/12) | thước cũ |
 | bốn ca che tên | DB lượt nay đã áp 112 · cờ thật của sổ nguồn mất khi bỏ cột · ca khôi phục giả định cờ S16 tắt · thư mục nhà giả làm mất cấu hình docker | 13/17 | 17/17 | thước cũ |
 
 Tổng: 23 trên 23 ca là thước cũ, đo xong 18:23 ngày 27/12 trên main trước HT85, bằng DB thử; không ca nào lộ lỗi thật ở đường đẩy. Sau khi lấy main có HT85 phải đo lại; ca nào là lỗi thật thì dừng, báo giám sát và hỏi lại.
