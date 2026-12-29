@@ -41,6 +41,15 @@ Hai nhánh riêng, LL ghép một lần. Việc 1 và Việc 2 chạy song song;
 
 Trước khi Mạnh duyệt: LL được viết phép đo nháp; chưa ai viết bản vá. Bảy lớp khoá gửi tin giữ nguyên.
 
+## Đường nền 29/12, trên `main` 31eda2287
+
+Tệp máy viết: `_acceptance/va-goc-bo-hen-khoi-dong-lai/duong-nen.md`, M5, 28 phút.
+
+- Bộ kiểm xanh: `pipeline_a` 1.363 ca, `pipeline_b` 1.362 ca, `dc1_thoi_gian_that` 1 ca, 0 đỏ. Sáu bộ còn lại tự bỏ qua vì VHZ3 không đổi vùng của chúng.
+- Đỏ «engine»: kho chép kit 3.11.0, đợt này chạy kit 3.10.0. Ba tệp bị nêu trùng từng byte với kit 3.11.0. Không phải việc của VHZ3.
+- Đỏ «lưới»: trên M5 lưới trước-gộp thoát mã 1 mà không in vi phạm nào, chưa rõ vì sao. Cùng commit ở Mac mini lưới chạy đủ và nêu đúng một vi phạm, của chính
+  VHZ3: nhánh đã có phép đo nháp mà hồ sơ chưa tới bước chấm. VHZ3 chấm ở Mac mini.
+
 ## Việc 1. Khung đo và chiều đỏ của bản đang chạy (LL) — phục vụ E1; `independent: true`
 
 **Tệp:** tạo `collector/openclaw/tests/hoi-phien/chay.sh`, `dung.sh`, `khung.ts`, `mang-gia.ts`, `tu-noi-lai.test.ts`.
