@@ -99,11 +99,13 @@
   {
    "ca": "cloud-sync-atomic AC-7 (overlap), hoàn cảnh hai lượt",
    "tep": "pipeline/scripts/check-cloud-sync.mjs",
-   "truoc": "hai lượt chồng nhau cùng đọc một DB máy thu",
-   "sau": "lượt đọc sớm chạy từ bản sao của DB máy thu (máy thứ hai), lượt đọc muộn chạy từ DB máy thu; năm khẳng định và đối chứng đỏ giữ nguyên",
+   "truoc": "hai lượt chồng nhau cùng đọc một DB máy thu; lượt đọc sớm chỉ bị làm chậm 150 ms mỗi mẻ",
+   "sau": "lượt đọc sớm chạy từ bản sao của DB máy thu (máy thứ hai), lượt đọc muộn chạy từ DB máy thu; lượt đọc sớm đợi ngay trước câu tráo tới khi lượt kia xong. Năm khẳng định và điều kiện của đối chứng đỏ giữ nguyên",
    "noi": false,
-   "ghi": "không; từ PL22 hai lượt trên cùng một máy thu xếp hàng bằng khoá nên không còn chồng nhau, vế ấy do PL22-AC-6 đo. Thêm sau Cổng Phạm vi, 29/12",
-   "bo": []
+   "ghi": "không; từ PL22 hai lượt trên cùng một máy thu xếp hàng bằng khoá nên không còn chồng nhau; PL22-AC-6 đo lượt thường gặp lượt đẩy riêng và chờ quá hạn, chưa ca nào đo hai lượt thường xếp hàng. Thêm sau Cổng Phạm vi, 29/12",
+   "bo": [
+    "while (!aStaged) await sleep(20);"
+   ]
   },
   {
    "ca": "cloud-sync-atomic AC-2, vế ngắt cứng",

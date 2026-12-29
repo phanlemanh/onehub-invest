@@ -1049,29 +1049,35 @@ async function caseOverlap() {
   const L = buildLocalSim("ov_local");
   const C = buildCloudSim("ov_cloud");
   await runSync(L, C);
-  // PL22: hai lượt trên cùng một máy thu xếp hàng bằng khoá của DB máy thu, không còn chồng nhau. Lượt cũ chỉ còn đến được từ DB khác (bản chép ở
-  // máy thứ hai), nên lượt A chạy trên bản sao; khoá tư vấn tính theo từng DB nên hai lượt chồng nhau thật ở cloud, có hay không có khoá ấy.
+  // PL22: hai lượt cùng máy thu xếp hàng bằng khoá của DB máy thu. Lượt cũ còn đến được từ DB khác, hay từ câu tráo đã gửi rồi lượt mới đứt; ca này
+  // dựng lối thứ nhất: lượt A chạy trên bản sao, khoá tư vấn tính theo từng DB nên hai lượt chồng nhau thật ở cloud, có hay không có khoá ấy.
   const M = makeDb("ov_may_hai", L);
   const rd = startReader(C, 50);
   let aStaged = false;
+  let doiB1;
+  const xongB1 = new Promise((xong) => (doiB1 = xong)); // lượt A đợi ở ngay trước câu tráo: máy chậm mấy thì B vẫn tráo trước
   const slowA = cloudExec(C, {
     hook: async (sql) => {
       if (sql.startsWith("INSERT INTO sync_stage.rows")) {
         aStaged = true;
         await sleep(150);
       }
+      if (sql.startsWith("BEGIN;")) await xongB1;
     },
   });
   const A = runSync(M, C, { exec: slowA, sync: { runId: "lane_a" } }).then(
     () => ({ ok: true }),
     (e) => ({ ok: false, e }),
   );
-  while (!aStaged) await sleep(20);
+  let aXong = false;
+  A.then(() => (aXong = true));
+  await choToi(() => aStaged || aXong, 900);
   await q1(L, "DELETE FROM nights WHERE ctid IN (SELECT ctid FROM nights LIMIT 77)");
   const B = await runSync(L, C, { sync: { runId: "lane_b" } }).then(
     () => ({ ok: true }),
     (e) => ({ ok: false, e }),
   );
+  doiB1();
   const a = await A;
   await rd.stop();
   if (B.ok) pass("lượt B (đọc muộn) tráo xong");
