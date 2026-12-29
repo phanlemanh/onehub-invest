@@ -10,7 +10,7 @@ case "${1:-}" in
   hong) n=3 so=2 ;;
   so) n=4 so=4 ;;
   hen) n=5 so=5 ;;
-  canh) n=6 so=6 ;;
+  canh) n=6 so=10 ;;
   cu) n=7 so=4 ;;
   do) n=8 so=5 ;;
   *) echo "ca.sh: đối số là goi, chan, hong, so, hen, canh, cu hay do"; exit 2 ;;
