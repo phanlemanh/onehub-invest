@@ -5,7 +5,7 @@ slug: chin-phep-do-cu-do-san
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-28
 design_doc: docs/superpowers/specs/2026-12-28-chin-phep-do-cu-do-san-design.md
@@ -74,3 +74,13 @@ Sáu phép phạm vi (1, 2, 3, 5, 7, 10) sau khi sửa **xác nhận lại phạ
 - Phép 8 lập danh sách từ mã của ngày chạy, nên hàng sau thêm tệp gọi `pgrep` mà quên thêm dòng thì phép lại đỏ. Đó là việc của nó; không có gì tự nhắc người thêm dòng.
 - Ba phép 4, 6, 9 cần DB dùng một lần nên nguyên nhân mới kết luận từ đọc mã, chưa chạy lại. Lượt chạy đầu sau khi duyệt sẽ xác nhận trước khi sửa.
 - Phép 7: lần đỏ ngày 24/12 không có bản ghi đầu ra. Thử trên bản chép tạm với DB giả: main sạch thì xanh, nhánh có chạm `collector/` và plist thì đỏ.
+- Ngoài-1 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Sau này nếu ai đổi phần ghi bản thu, hai hồ sơ đã ký không tự được đánh dấu cần chấm lại. Phép đo của chúng có thể hỏng mà không ai biết cho tới lần chạy tay. — `_acceptance/s06-thu-duoi-lich-va-chon-snapshot/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Đổi cách cài lịch hay script chạy tuần về sau có thể làm phép đo hỏng trong khi hồ sơ vẫn được coi là còn mới. — `_acceptance/chin-phep-do-cu-do-san/evals.yaml`
+- Ngoài-3 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Nếu về sau bộ thu lỡ ghi thêm dữ liệu lúc chỉ được đọc, phép đo vẫn báo đạt và không ai được cảnh báo. — `_acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Trường hợp danh sách tên nguồn thật bị rỗng chưa từng được thử đúng như khi chạy thật, nên có thể không được cảnh báo. — `_acceptance/chin-phep-do-cu-do-san/probes/lib/kho-tam.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Lời mô tả bằng chứng nói đã thử nhiều hơn thực tế: một số loại tệp cấm chưa từng được gài thử để xem phép đo có báo không. — `_acceptance/chin-phep-do-cu-do-san/probes/gai-loi-pham-vi.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Nếu về sau bước chuyển đổi bị dời lên chạy trước khi nạp xong, phép đo vẫn báo đạt và tin mới có thể chậm xuất hiện một lượt. — `_acceptance/chin-phep-do-cu-do-san/probes/lib/transform-gia.mjs`
+- Ngoài-8 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Dòng xác nhận bộ thu không ghi gì thêm nay luôn báo đạt, kể cả khi bộ thu có ghi. — `_acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs`
+- Ngoài-9 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Chưa có bằng chứng là phép đo sẽ báo khi bước cài thử bật hay tắt lịch thật mà không sửa tệp lịch. — `_acceptance/chin-phep-do-cu-do-san/probes/lich-khong-doi.mjs`
+- Ngoài-10 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Một dòng trong bảng soát bỏ trống phần kết luận vẫn được tính là đã soát. — `_acceptance/chin-phep-do-cu-do-san/evals.yaml`
+- Ngoài-12 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Chưa có bằng chứng là phép đo sẽ báo khi ai đó bỏ bớt một mục kiểm đã ký. — `_acceptance/chin-phep-do-cu-do-san/probes/lib/dong-kiem.mjs`
