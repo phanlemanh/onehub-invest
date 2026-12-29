@@ -21,7 +21,7 @@ Mạnh 29/12: tin đăng gồm cả ảnh, và lên cloud gồm cả API. Lệnh
 **Số nào đổi:** trong tin S03 có chữ, có tệp ảnh, vào máy bảy ngày gần nhất: số tin có ảnh của chính mình trên API từ 2 trên 1.497 (đo 29/12) lên ít nhất 75%; phần còn lại đều đã có lý do. Số tin
 đang mang ảnh của tin khác: từ 372 về 0. Lệnh đo: `node pipeline/scripts/do-anh-cong-khai.mjs --tin-moi 7`, thêm ở hàng này. Nền đếm bằng `probes/dem-dung-tin.mjs`.
 
-Soạn theo khuyến nghị của sáu câu hỏi trên thẻ. Câu nào trả lời khác thì tiêu chí mang câu ấy sửa trước khi duyệt.
+Mạnh đã chọn cả bộ ảnh, tối đa 8 ảnh mỗi tin (29/12 19:13, phiên audit: «Cả bộ ảnh»). Năm câu còn lại trên thẻ soạn theo khuyến nghị. Câu nào trả lời khác thì tiêu chí mang câu ấy sửa trước khi duyệt.
 
 **Duyệt phạm vi chưa phải lời bật.** Mọi thay đổi, kể cả điều kiện mới ở lượt đồng bộ, đứng sau một công tắc đang tắt: gộp mã thì không đổi lịch chạy, không đẩy ảnh, không gỡ dòng nào trên cloud.
 Bật thật sau Cổng Bằng chứng, theo hồ sơ áp.
@@ -30,8 +30,8 @@ Bật thật sau Cổng Bằng chứng, theo hồ sơ áp.
 
 - AC-1 (cross-layer): Given bản chép DB, thùng ảnh giả và model giả, When tin mới có ảnh vào máy rồi lượt thường kỳ và lượt đồng bộ chạy, không ai gõ lệnh dựng, Then API trả đúng các ảnh sạch của tin theo thứ tự ảnh gốc, mỗi địa chỉ mở ra
   được ảnh thu nhỏ; ảnh bị loại không có ở thùng, ở cloud hay ở API; chạy lại lượt nữa thì không gọi model, không đẩy, không ghi gì.
-- AC-2: Given tin có 0, 1, 3, 8 và 12 ảnh, với ảnh sạch, giấy tờ, dấu nguồn, quá nhỏ, thiếu tệp ở các vị trí khác nhau, When lượt chạy, Then xét tối đa 8 ảnh đầu có tệp (Hỏi-1), ảnh sạch nào cũng lên, một ảnh bị loại hay lỗi không chặn ảnh khác; cùng một
-  nội dung chỉ hỏi model một lần, đẩy một lần; tin có mọi ảnh bị loại vẫn hiện, API trả không ảnh (Hỏi-2).
+- AC-2: Given tin có 0, 1, 3, 8 và 12 ảnh, với ảnh sạch, giấy tờ, dấu nguồn, quá nhỏ, thiếu tệp ở các vị trí khác nhau, When lượt chạy, Then xét tối đa 8 ảnh đầu có tệp (lời Mạnh 29/12 «Cả bộ ảnh»), ảnh sạch nào cũng lên, một ảnh bị loại hay lỗi không chặn ảnh khác; cùng một
+  nội dung chỉ hỏi model một lần, đẩy một lần; tin có mọi ảnh bị loại vẫn hiện, API trả không ảnh (Hỏi-1).
 - AC-3 (cross-layer): Given lượt bị ngắt ở từng bước (sau khi hỏi model, sau khi đẩy tệp, trước khi ghi), đẩy lỗi, hay bước nạp vừa dời ảnh đi giữa lượt, When lượt kế chạy, Then tin đã xong giữ nguyên, tin dở được làm nốt, không dòng nào trỏ tới tệp không có, không
   ghi ảnh đã rời tin; không giao dịch nào mở trong lúc chờ model hay chờ đẩy tệp.
 - AC-4: Given model trả sai khuôn, đường gọi model hỏng nhiều lượt, tệp đang tải dở, hay hết trần chung trong ngày, When lượt chạy, Then ảnh bị trả sai khuôn được hỏi tối đa ba lần rồi đếm riêng; lỗi đường gọi hay tệp dở không trừ lần nào và lành thì ảnh vẫn lên; hết trần
@@ -40,9 +40,9 @@ Bật thật sau Cổng Bằng chứng, theo hồ sơ áp.
   khoá thì ở lại không gọi model, thứ tự khớp ảnh gốc; trên bản chép 29/12, số dòng không còn thuộc đúng tin từ 657 về 0, 200 dòng đổi khoá còn nguyên.
 - AC-6 (cross-layer): Given công tắc đã bật, When lượt đồng bộ chạy trước khi lượt ảnh kịp dọn, Then dòng có ảnh đã sang tin khác, của tin chỉ có ảnh, tin nghỉ hay nguồn không có quyền ảnh không rời máy thu; dòng chỉ đổi khoá mà còn đúng nội dung vẫn ở lại cloud; bỏ
   từng điều kiện thì phép đo đỏ và gọi tên. Công tắc tắt thì tập dòng gửi đi y như trước khi gộp.
-- AC-7 (cross-layer): Given tệp ở thùng không còn dòng nào trỏ tới (Hỏi-5), When đủ 7 ngày và sổ đồng bộ cho thấy cloud cũng không còn dòng trỏ tới, Then tệp được xoá và ghi sổ; tệp còn tin dùng hay được dùng lại thì không bao giờ bị xoá; tối đa 200 tệp mỗi ngày, đợt đầu khoảng
+- AC-7 (cross-layer): Given tệp ở thùng không còn dòng nào trỏ tới (Hỏi-4), When đủ 7 ngày và sổ đồng bộ cho thấy cloud cũng không còn dòng trỏ tới, Then tệp được xoá và ghi sổ; tệp còn tin dùng hay được dùng lại thì không bao giờ bị xoá; tối đa 200 tệp mỗi ngày, đợt đầu khoảng
   510 tệp chỉ mở bằng lệnh của người khai đúng số; đích thùng thật chỉ đi với DB máy thu; không chạy chồng lượt ảnh; ảnh gốc không bị đụng; tắt được riêng.
-- AC-8 (judgment): Given câu hỏi mới của bước loại ảnh, logo chủ đầu tư, dự án, sàn môi giới không tính là dấu nguồn (Hỏi-6), When người xem 300 ảnh thật mà bước này vừa cho qua, gồm 200 ảnh từ vị trí thứ hai trở đi và 100 ảnh trước bị loại vì logo, Then 0 ảnh giấy tờ và 0 ảnh có dấu
+- AC-8 (judgment): Given câu hỏi mới của bước loại ảnh, logo chủ đầu tư, dự án, sàn môi giới không tính là dấu nguồn (Hỏi-5), When người xem 300 ảnh thật mà bước này vừa cho qua, gồm 200 ảnh từ vị trí thứ hai trở đi và 100 ảnh trước bị loại vì logo, Then 0 ảnh giấy tờ và 0 ảnh có dấu
   nguồn; có một ảnh thì không bật và sửa tiếp. 0 trên 200 vẫn có thể lọt tới khoảng 1,5%. Ảnh mẫu chỉ xem ở máy, không vào kho.
 - AC-9 (cross-layer): Given công tắc đang tắt, When gộp mã, Then không lịch nào đổi, không ảnh nào được đẩy; bật thì mỗi 15 phút một lượt, chỉ nguồn S03, hai lượt không chồng nhau, lượt nạp nhanh S03 và lượt đồng bộ không phải chờ nó; tắt bằng một lệnh; lịch mới có dòng trong sổ lượt
   chạy; ba lượt hỏng liền, hay trên 20 tin vào sau giờ bật chờ ảnh quá ba giờ, thì có cảnh báo.
@@ -57,7 +57,7 @@ Bật thật sau Cổng Bằng chứng, theo hồ sơ áp.
 
 | Hồ sơ | Lời cũ | Lời mới |
 |---|---|---|
-| AC1 ảnh tin công khai | mỗi tin một ảnh, xét tối đa 3 | theo Hỏi-1: tối đa 8 ảnh, ảnh sạch nào cũng lên |
+| AC1 ảnh tin công khai | mỗi tin một ảnh, xét tối đa 3 | theo lời Mạnh 29/12 «Cả bộ ảnh»: tối đa 8 ảnh, ảnh sạch nào cũng lên |
 | AC1 ảnh tin công khai | ảnh lỗi thì dừng tin ở lượt ấy | ảnh lỗi thử lại sau, ảnh khác vẫn lên |
 | AC1 ảnh tin công khai | giấy tờ, dấu nguồn, tệp không đọc được không xét lại | dấu nguồn xét lại khi câu hỏi đổi; tệp không đọc được thử lại |
 | PB40 ảnh tin chạy thật qua API | số dòng cloud bằng mọi dòng của tin sống | bằng số dòng còn đúng ảnh của tin |

@@ -74,14 +74,14 @@ Cột một ảnh đầu chỉ tính ảnh thứ nhất; khi ảnh ấy bị lo�
 | Ảnh | Đăng | Căn cứ | Hàng này |
 |---|---|---|---|
 | S03, tin có chữ, ảnh sạch | có | Mạnh 02/11, 02/12 | tự chạy |
-| S03, ảnh thứ hai trở đi | chưa | lời 02/11 chỉ cho ảnh đầu | Hỏi-1 |
+| S03, ảnh thứ hai trở đi | chưa | lời 02/11 chỉ cho ảnh đầu | lời Mạnh 29/12 «Cả bộ ảnh» |
 | Có dấu app chat, mạng xã hội, trang rao, đường dẫn web | không | luật 6, tầng A | giữ |
-| Logo chủ đầu tư, dự án, sàn môi giới | đang bị loại | luật không cấm | Hỏi-6 |
+| Logo chủ đầu tư, dự án, sàn môi giới | đang bị loại | luật không cấm | Hỏi-5 |
 | Giấy tờ, chữ ký, con dấu, ảnh chụp tin nhắn | không | Cổng Phạm vi AC1 | giữ |
 | Cạnh ngắn dưới 200 điểm ảnh | không | AC1 | giữ |
 | In sẵn số điện thoại người bán | có | Mạnh nhận 19/12 | giữ |
 | Tin chỉ có ảnh, không chữ (2.182 tin) | không, cả tin ở lại máy | ADR-0018, Mạnh 19/11 | giữ |
-| S01 | cổng có, API không | mục 84 | Hỏi-3 |
+| S01 | cổng có, API không | mục 84 | Hỏi-2 |
 | S06 | được, chưa có tệp nào | luật 6 | AC9 |
 | S05 | không | mục 84 | giữ |
 | Ảnh gốc cỡ lớn, video | không | luật 6 | giữ |
@@ -93,7 +93,7 @@ Cột một ảnh đầu chỉ tính ảnh thứ nhất; khi ảnh ấy bị lo�
 | Tin mới, có ảnh sạch | trong 1.497 | có ảnh ở API | API, cổng (AC8) | AC-1 |
 | Tin mới, không ảnh gốc | 869 tin không có, 1 tin có dòng ảnh mà thiếu tệp | API trả không ảnh, đếm riêng | thước | AC-10 |
 | Tin quá 8 ảnh | 909 tin | xét 8 ảnh đầu, đếm phần bỏ | API | AC-2 |
-| Mọi ảnh bị loại | 3.189 tin | theo Hỏi-2 | API, thước | AC-2, AC-10 |
+| Mọi ảnh bị loại | 3.189 tin | theo Hỏi-1 | API, thước | AC-2, AC-10 |
 | Cùng nội dung ở nhiều tin | 804 tệp đứng ở từ hai tin | một lời gọi, một tệp | thùng ảnh | AC-2 |
 | Ảnh sang tin khác | 372 dòng | gỡ ở tin cũ, xét lại tin cũ | đồng bộ, API | AC-5 |
 | Ảnh rời hẳn | 0 dòng, thử bằng dữ liệu giả | gỡ | đồng bộ, API | AC-5 |
