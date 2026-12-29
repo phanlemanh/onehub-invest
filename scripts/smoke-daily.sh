@@ -15,8 +15,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="$(mktemp -t smoke-daily)"
 
-# ZC42: ngày bắt đầu lượt giữa tuần (YYYY-MM-DD). Trống = tắt; điều phối điền ngày khi có lời Mạnh.
-GIUA_TUAN_TU=""
+# ZC42: ngày bắt đầu lượt giữa tuần (YYYY-MM-DD). Trống = tắt. Mạnh duyệt ngày này 29/12/2026.
+GIUA_TUAN_TU="2027-01-06"
 
 # 2610-13 (TV2b): cổng vòng đời S01 — DUY NHẤT qua pipeline/lib/vong-doi.mjs.
 # Từ chối (exit 3) → 0 lời gọi, thoát 0, một dòng mã + lý do; lỗi (exit 2) → dừng.

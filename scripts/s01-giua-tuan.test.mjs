@@ -68,9 +68,9 @@ function cay({ noiDung, batDau } = {}) {
   let chu = noiDung ?? docTepBoc();
   let coHangBatDau = false;
   if (batDau !== undefined) {
-    const moi = chu.replace(/^GIUA_TUAN_TU=".*"$/mu, `GIUA_TUAN_TU="${batDau}"`);
-    coHangBatDau = moi !== chu;
-    chu = moi;
+    const HANG = /^GIUA_TUAN_TU=".*"$/mu;
+    coHangBatDau = HANG.test(chu);
+    chu = chu.replace(HANG, `GIUA_TUAN_TU="${batDau}"`);
   }
   mkdirSync(path.join(root, "scripts/lib"), { recursive: true });
   mkdirSync(path.join(root, "collector"), { recursive: true });
@@ -359,11 +359,11 @@ test("ZC42-AC-2 sáu ngày khác sau ngày bắt đầu, thứ Tư ngay trước
   const tinhHuong = [
     ...SAU_BAT_DAU.map(([t, u, f]) => [t, { u, f, batDau: BAT_DAU }]),
     ["thứ Tư ngay trước ngày bắt đầu", { u: "3", f: "2026-12-23", batDau: BAT_DAU }],
-    ["ngày bắt đầu để trống vào thứ Tư", { ...THU_TU_KE, batDau: undefined }],
+    ["ngày bắt đầu để trống vào thứ Tư", { ...THU_TU_KE, batDau: "" }],
   ];
   for (const [ten, th] of tinhHuong) {
     const c = cay({ batDau: th.batDau });
-    assert.equal(c.coHangBatDau, th.batDau !== undefined, `${ten}: vá ngày bắt đầu chỉ được khi có`);
+    assert.ok(c.coHangBatDau, `${ten}: tệp bọc phải có hàng GIUA_TUAN_TU để vá`);
     const r = chay(c, { u: th.u, f: th.f, boThu: boThu() });
     kiemAc2(r, ten);
     assert.match(r.stdout, /smoke: OK \(\d+ cards trang 1\)/u, `${ten}: dòng kết cũ vẫn in`);
@@ -621,6 +621,18 @@ test("ZC42-AC-4 chiều đỏ: lệnh kiểm chuẩn không tách lượt thứ 
   assert.deepEqual(dauSang([...conLai, ...tu], 11, pha.chonBanKiem), [], "bản phá mất cả dấu khi Chủ nhật trước không để lại bản nào");
 });
 
+test("ZC42-AC-2 ngày bắt đầu ghi trong tệp thật là trống hoặc một ngày thứ Tư có thật", () => {
+  const kiem = (chu) => {
+    const ngay = /^GIUA_TUAN_TU="(.*)"$/mu.exec(chu)?.[1];
+    assert.ok(ngay !== undefined, "tệp bọc phải có hàng GIUA_TUAN_TU");
+    if (ngay === "") return;
+    const d = new Date(`${ngay}T00:00:00Z`);
+    assert.ok(/^\d{4}-\d\d-\d\d$/u.test(ngay) && !Number.isNaN(+d) && d.toISOString().startsWith(ngay) && d.getUTCDay() === 3, `«${ngay}» không phải một ngày thứ Tư`);
+  };
+  kiem(docTepBoc());
+  for (const x of ["2027-01-07", "2027-13-06", "06/01/2027", "2027-1-6"]) assert.throws(() => kiem(`GIUA_TUAN_TU="${x}"`), /không phải một ngày thứ Tư/u, x);
+});
+
 // ================================================= AC-5: ca kiểm có sẵn + một bước thu --
 const HAI_TEP = ["scripts/in-gio-tung-buoc.test.mjs", "pipeline/scripts/cong-tac-that-v2.test.mjs"];
 /** Những tệp hai bộ kiểm có sẵn đọc từ gốc cây khi chạy (chúng dựng cây tạm riêng từ đó). */
@@ -630,12 +642,12 @@ const TEP_CAY = [...HAI_TEP, "scripts/airdna-daily.sh", "scripts/smoke-daily.sh"
 const GIO_DOI_CHIEU = 'case "\\${1:-}" in +%u) echo 4; exit 0 ;; +%F) echo 2027-01-07; exit 0 ;; esac';
 const GIO_NOI_THU_TU = 'case "\\${1:-}" in +%u) echo 3; exit 0 ;; +%F) echo 2027-01-06; exit 0 ;; esac';
 
-/** Cây tạm cho hai bộ kiểm có sẵn: tệp bọc có vá ngày bắt đầu (nên «thứ Tư sau ngày bắt đầu» có nghĩa) trừ khi `batDau` sai; tệp khác chép nguyên. */
+/** Cây tạm cho hai bộ kiểm có sẵn: tệp bọc vá ngày bắt đầu (nên «thứ Tư sau ngày bắt đầu» có nghĩa), `batDau` sai thì để trống; tệp khác chép nguyên. */
 function cayChoCaSan(pha = {}, { batDau = true } = {}) {
   const root = mkdtempSync(path.join(SCRATCH, "ca-san-"));
   for (const rel of TEP_CAY) {
     let chu = readFileSync(path.join(REPO, rel), "utf8");
-    if (rel === "scripts/smoke-daily.sh" && batDau) chu = chu.replace(/^GIUA_TUAN_TU=".*"$/mu, `GIUA_TUAN_TU="${BAT_DAU}"`);
+    if (rel === "scripts/smoke-daily.sh") chu = chu.replace(/^GIUA_TUAN_TU=".*"$/mu, `GIUA_TUAN_TU="${batDau ? BAT_DAU : ""}"`);
     if (pha[rel]) chu = pha[rel](chu);
     mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     writeFileSync(path.join(root, rel), chu);
