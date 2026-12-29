@@ -1,5 +1,5 @@
 {
- "feature_plain": "Tin S03 mới tự hiện trên cổng Invest và API sau khoảng 7 phút kể từ lúc bài vào máy, thay cho 48 phút hiện nay, cả ngày lẫn đêm. Đây là số ước; duyệt ở đây chỉ cho xây, chưa bật.",
+ "feature_plain": "Tin S03 mới tự hiện trên cổng Invest và API trong khoảng 10 phút kể từ lúc bài vào máy, cả ngày lẫn đêm. Mã đã xong và đạt đủ mười hai phép kiểm trên M5; gộp mã chưa bật đường nhanh.",
  "will_do": [
   {
    "id": "AC-1",
@@ -140,5 +140,6 @@
    "i": 6,
    "p": "Câu hỏi 1 chưa nói có rút tin và nói thấp tải. Đã viết lại, thêm trần rút 100 tin một lượt."
   }
- ]
+ ],
+ "analyst_plain": "Lượt chấm không chạy lại các phép kiểm trên mã cũ để đối chứng, vì lần chấm trước mất kết nối. Bù một phần: ba phép kiểm chính chạy hai bản mã trên cùng bài thật và ra 0 tin khác. Các phép về lớp chặn và khoá không có đối chứng ấy, chúng dựa vào ca cấy lỗi phải đỏ."
 }
