@@ -3,7 +3,8 @@
 //   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi các cây tạm: cấy lỗi thì phải đỏ đúng luật, hợp lệ thì phải xanh
 //   … --con --main <commit> [--phu <thư mục>] [--ten-gia <tên>]                soát một cây tạm rồi thoát (dùng nội bộ)
 // Khoảng so: hồ sơ chưa vào origin/main thì từ merge-base tới cây làm việc; đã vào thì đúng commit gộp của hồ sơ, từ cha thứ nhất tới commit ấy, không
-// đọc cây làm việc hay HEAD của hàng sau. Vào rồi mà không ra đúng một commit gộp thì thoát 2.
+// đọc cây làm việc hay HEAD của hàng sau. Vào rồi mà không ra đúng một commit gộp, hay đã bị gỡ khỏi main, thì thoát 2. Phải git fetch origin main trước
+// khi chạy: origin/main cũ hơn HEAD thì đỏ «tệp ngoài».
 //   … --liet-ke                                                                in các khẳng định cũ đã biến mất (để điền bảng)
 import { execFileSync, spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -30,7 +31,9 @@ const chet = (cau) => { console.log(`FAIL [khoang] ${cau}`); process.exit(2); };
 /** Commit gộp đưa hồ sơ vào main, hoặc null khi hồ sơ chưa vào. */
 function commitGop() {
   const them = git("log", "--first-parent", "--diff-filter=A", "--format=%H %P", MAIN, "--", DAU_HIEU).split("\n").filter(Boolean).map((d) => d.split(" "));
-  if (!them.length && !git("ls-tree", MAIN, "--", DAU_HIEU).trim()) return null;
+  const con = git("ls-tree", MAIN, "--", DAU_HIEU).trim() !== "";
+  if (!them.length && !con) return null;
+  if (!con) chet("hồ sơ từng vào main nhưng nay không còn ở đó — chưa rõ phải so khoảng nào");
   if (them.length !== 1) chet(`hồ sơ có trên main nhưng tìm thấy ${them.length} commit đưa nó vào, cần đúng một`);
   if (them[0].length !== 3) chet(`commit đưa hồ sơ vào main có ${them[0].length - 1} cha, không phải commit gộp`);
   return them[0][0];
@@ -207,7 +210,11 @@ const CAY = [
   ["thêm dòng sổ giới hạn của chính hàng này", null, () => ({ [SO]: `${sau(SO).trimEnd()}\n${dongSo(SLUG)}\n` })],
 ];
 // Main đã gộp, dựng bằng commit thật trong kho object tạm: không chạm kho git, ref hay chỉ mục nào của worktree.
-const KHO = mkdtempSync(path.join(tmpdir(), "ht107-pv-kho-"));
+const RAC = new Set(); // thư mục tạm, dọn ở mọi đường thoát
+process.on("exit", () => { for (const d of RAC) rmSync(d, { recursive: true, force: true }); });
+for (const [tin, ma] of [["SIGINT", 130], ["SIGTERM", 143]]) process.on(tin, () => process.exit(ma));
+const thuMucTam = (ten) => { const d = mkdtempSync(path.join(tmpdir(), ten)); RAC.add(d); return d; };
+const KHO = thuMucTam("ht107-pv-kho-");
 const ENV_KHO = { ...process.env, GIT_OBJECT_DIRECTORY: path.join(KHO, "objects"), GIT_INDEX_FILE: path.join(KHO, "index"),
   GIT_ALTERNATE_OBJECT_DIRECTORIES: [path.resolve(ROOT, git("rev-parse", "--git-path", "objects").trim()), process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES].filter(Boolean).join(path.delimiter),
   GIT_AUTHOR_NAME: "ht107", GIT_AUTHOR_EMAIL: "ht107@test.invalid", GIT_COMMITTER_NAME: "ht107", GIT_COMMITTER_EMAIL: "ht107@test.invalid" };
@@ -225,11 +232,15 @@ const T = dungCay(goc, Object.fromEntries(tepDoi.map((f) => [f, banSau(f)])));
 const DUNG_CLOUD = { "pipeline/sync-cloud.mjs": `${sau("pipeline/sync-cloud.mjs")}\n// x\n` };
 const HA_NGUONG = thay1(CCS, "if (rd.reads.length >= 20) pass(", "if (rd.reads.length >= 2) pass(");
 const G = gop(T, goc), sauGop = dungCay(T, { ...DUNG_CLOUD, ...HA_NGUONG }), khongHoSo = ghi(dungCay(T, { [DAU_HIEU]: null }), G);
+const GK = gop(dungCay(T, DUNG_CLOUD), ghi(dungCay(goc, DUNG_CLOUD), goc));
 const CAY_GOP = [
-  ["main đã gộp, nguyên vẹn", 0, null, G],
-  ["main đã gộp, hàng sau đổi pipeline", 0, null, gop(sauGop, G)],
+  ["main đã gộp, nguyên vẹn", 0, null, G, `commit gộp ${G.slice(0, 9)}`],
+  ["main đã gộp, hàng sau đổi pipeline", 0, null, gop(sauGop, G), `commit gộp ${G.slice(0, 9)}`],
+  // Commit gộp này đứng trên một main có sync-cloud.mjs khác cây làm việc: phép soát mà đọc nhầm cây làm việc hay HEAD thì thấy tệp ngoài danh sách.
+  ["main đã gộp, cây làm việc khác commit gộp", 0, null, GK, `commit gộp ${GK.slice(0, 9)}`],
   ["commit gộp đụng sync-cloud", 1, "tep-ngoai", gop(dungCay(T, DUNG_CLOUD), goc)],
   ["commit gộp hạ một ngưỡng", 1, "khang-dinh", gop(dungCay(T, HA_NGUONG), goc)],
+  ["hồ sơ đã vào main rồi bị gỡ", 2, "khoang", khongHoSo, "không còn"],
   ["hồ sơ vào main hai lần", 2, "khoang", gop(T, khongHoSo), "tìm thấy 2 commit"],
   ["hồ sơ đã vào rồi bị gỡ, vào lại không qua commit gộp", 2, "khoang", ghi(T, khongHoSo), "tìm thấy 2 commit"],
   ["hồ sơ vào main không qua commit gộp", 2, "khoang", ghi(T, goc), "có 1 cha"],
@@ -244,23 +255,15 @@ const chayCon = async (ten, ma, luat, doi, cau = "") => {
     con.on("close", (status) => xong({ status, stdout }));
   });
   const goi = [...r.stdout.matchAll(/^FAIL \[([a-z-]+)\]/gm)].map((m) => m[1]);
-  const dat = r.status === ma && (luat ? goi.length === 1 && goi[0] === luat && r.stdout.includes(cau) : !goi.length && /^PASS phạm vi: /m.test(r.stdout));
+  const dat = r.status === ma && r.stdout.includes(cau) && (luat ? goi.length === 1 && goi[0] === luat : !goi.length && /^PASS phạm vi: /m.test(r.stdout));
   if (!dat) sai++;
   console.log(`${dat ? "PASS" : "FAIL"} ${luat ? "ĐỎ" : "XANH"}-ĐÚNG ${ten}: thoát ${r.status}, luật ${goi.join(", ") || "(không)"}${dat ? "" : ` · ${r.stdout.split("\n")[0].slice(0, 200)}`}`);
 };
 const cayPhu = async ([ten, luat, tao]) => {
-  const dir = mkdtempSync(path.join(tmpdir(), "ht107-pv-"));
-  try {
-    for (const [f, chu] of Object.entries(tao())) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), chu); }
-    await chayCon(ten, luat ? 1 : 0, luat, ["--main", MAIN, "--phu", dir]);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  const dir = thuMucTam("ht107-pv-");
+  for (const [f, chu] of Object.entries(tao())) { mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); writeFileSync(path.join(dir, f), chu); }
+  await chayCon(ten, luat ? 1 : 0, luat, ["--main", MAIN, "--phu", dir]);
 };
 const cho = [...CAY.map((x) => () => cayPhu(x)), ...CAY_GOP.map(([ten, ma, luat, main, cau]) => () => chayCon(ten, ma, luat, ["--main", main], cau))];
-try {
-  await Promise.all([1, 2, 3, 4].map(async () => { while (cho.length) await cho.shift()(); }));
-} finally {
-  rmSync(KHO, { recursive: true, force: true });
-}
+await Promise.all([1, 2, 3, 4].map(async () => { while (cho.length) await cho.shift()(); }));
 process.exit(loi.length || sai ? 1 : 0);

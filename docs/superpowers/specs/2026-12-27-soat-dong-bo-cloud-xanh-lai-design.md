@@ -56,7 +56,7 @@ Năm dòng có nới: phép so từng bảng của fidelity, danh sách trigger 
 | trang-du-an-invest AC-10 | nhánh chỉ được thêm đúng một bảng | bảng thêm phải khai tệp lệnh tạo bảng; phép rút mù thì đỏ | CÓ NỚI: số bảng thêm không còn giới hạn ở một; ca cũ là luật của một PR đã gộp |
 | sync-cloud-swap-vuot-tran AC-11 | so mọi bảng với catalog ghim | 24 bảng trong catalog so như cũ; bảng thêm sau: chạy tệp lệnh đã khai trên cụm dùng một lần rồi hỏi quyền đọc của vai công khai trên từng bảng; DB cloud thử bỏ trigger mà catalog cloud không có, và in danh sách | CÓ NỚI cho 16 bảng thêm sau: chứng tệp lệnh, không chứng cloud thật đã chạy tệp ấy; 24 bảng cũ không nới |
 | so-nhom-mot-noi AC-1 | rút câu đọc theo chữ cũ | rút theo câu bộ thu đang dùng | không |
-| so-nhom-mot-noi AC-2 | đúng bằng 18 tệp | đúng bằng 38 tệp; 20 tệp mới đã soát, không tệp sản xuất nào ghi vào bảng | không |
+| so-nhom-mot-noi AC-2 | đúng bằng 18 tệp | đúng bằng 39 tệp; 21 tệp mới đã soát, không tệp sản xuất nào ghi vào bảng | không |
 | so-nhom-mot-noi AC-10 | mọi từ của tên nguồn đều cấm | theo cờ khớp nguyên cụm, như đường đẩy cloud | CÓ NỚI: một từ lẻ của tên có cờ không còn bị cấm; theo luật che-ten-nguon đã ký sau nó |
 | so-nhom-mot-noi, mọi ca | chạy thẳng DB dùng chung | lệnh của hàng này chạy trên DB của riêng lượt; khoá chung đổi ở đợt nâng kit | siết |
 | che-ten-nguon AC-1, 3, 4 | giả định DB ở trước 112 | tự bỏ cột rồi đo, xong trả lại cờ thật | không |
