@@ -25,6 +25,7 @@ Chín phép của hàng và hai phép kèm cùng nguyên nhân, không phép nà
 | 9 | HT46 E1 | Đối chứng chạy bản test ở `2beb7d6ba` với script thu hôm nay; khung của bản cũ không có `transform-chotot.mjs` | Đọc mã; chưa chạy |
 | 10 (kèm) | HT46 E4 | So nhánh với main; trên main diff rỗng nên xanh mà không soát gì, ở nhánh khác thì đỏ | Đọc mã, dòng 22–26; phản biện độc lập chỉ ra 28/12 |
 | 11 (kèm) | s01-luat-tuan E10 | Lấy mã cũ ở `merge-base` với main; main đã chứa mã mới nên «mã cũ» là mã mới | Chạy trên bản chép tạm của main: thoát 1, 0 ca đỏ. Ghim mã cũ vào cây hôm nay: vẫn đỏ, vì ZC34 đã đổi mã quanh đó nên bản ghép không biên dịch. Đứng hẳn ở `ef37bcc6a`: thoát 0, 10 đỏ, 4 xanh, 14/14 |
+| 12 (thêm 29/12) | s01-luat-tuan E3 | Vế «không ghim» đọc bản danh sách mới nhất của thư mục thật | Chạy trên Mac mini 29/12: thoát 1, còn 4 thay vì 7, chín bản mới hơn 20/12. Chỉ cho thấy các bản tới lúc ấy: thoát 0, bốn dòng đạt |
 
 Ba phép 4, 6, 9 cần DB dùng một lần. Bước đầu khi viết mã là chạy lại chúng nguyên trạng để xác nhận nguyên nhân; thấy khác thì dừng, xếp loại lại.
 

@@ -18,7 +18,7 @@ design_doc: docs/superpowers/specs/2026-12-28-chin-phep-do-cu-do-san-design.md
 Chín phép đo của sáu hồ sơ đã ký đang đỏ khi chạy trên `main`. Đọc mã từng phép: bảy phép lạc hậu (điều kiện chúng so đã đổi sau khi ký), hai phép vừa lạc hậu vừa mất dữ liệu mẫu, **không phép nào đỏ vì
 sản phẩm sai**. Chừng nào chúng còn đỏ, sáu hồ sơ ấy không ghim lại được, và một lỗi thật về sau sẽ lẫn vào chỗ đỏ sẵn.
 
-Hàng nền: miễn con số trên màn. Hàng này chỉ sửa phép đo và ghi chú của sáu hồ sơ, không sửa mã sản phẩm. Mỗi phép được sửa có tên và lý do ở bảng dưới; duyệt phạm vi là duyệt sửa đúng chín phép ấy và hai phép kèm (dòng 10, 11) mà danh sách ngày 24/12 chưa ghi. Không sửa hai phép này thì chấm lại hồ sơ của chúng vẫn đỏ.
+Hàng nền: miễn con số trên màn. Hàng này chỉ sửa phép đo và ghi chú của sáu hồ sơ, không sửa mã sản phẩm. Mỗi phép được sửa có tên và lý do ở bảng dưới; duyệt phạm vi là duyệt sửa đúng chín phép ấy và hai phép kèm (dòng 10, 11) mà danh sách ngày 24/12 chưa ghi. Không sửa hai phép này thì chấm lại hồ sơ của chúng vẫn đỏ. Dòng 12 thêm ngày 29/12 theo lời Mạnh (`d-20261229T072953Z-15`): phép ấy chỉ chạy được trên Mac mini nên tới lúc chạy thử mới lộ.
 
 Sáu phép phạm vi (1, 2, 3, 5, 7, 10) sau khi sửa **xác nhận lại phạm vi lúc hàng ấy gộp, không canh hàng về sau**. Đó đúng là lời đã ký («nhánh so với main»). Phần còn đọc mã hôm nay: phép 1 soát script tuần, phép 3 cài thử lịch và chạy test cách ly, phép 2 và 7 soát lại theo danh sách tên nguồn mới nhất; phép 5 và 10 thì không còn phần nào.
 
@@ -35,6 +35,7 @@ Sáu phép phạm vi (1, 2, 3, 5, 7, 10) sau khi sửa **xác nhận lại phạ
 | 9 | `thu-duoi-nhuong-luot-khong-dung-may-that` · E1 | Đối chứng chạy bản test cũ với script thu của hôm nay | Đối chứng dùng test cũ và script cũ của cùng một commit | Test hôm nay đọc tiến trình thật của máy |
 | 10 (kèm) | `thu-duoi-nhuong-luot-khong-dung-may-that` · E4 | Xanh trên main vì không có gì để so; đỏ ở mọi nhánh khác | Khoảng `6da78b9f6` | Khoảng ấy có tệp ngoài ranh giới, hay script thu bị đổi |
 | 11 (kèm) | `s01-luat-tuan-ghim-danh-sach` · E10 | Lấy «mã cũ» ở main, mà main nay đã là mã mới, nên không còn ca nào đỏ | Phần mã cũ đứng ở đúng commit gộp `ef37bcc6a`; phần mã mới vẫn chạy trên cây hôm nay | Bộ test không phân biệt được mã cũ với mã mới, hay mã hôm nay làm hỏng một trong 14 ca |
+| 12 (thêm 29/12) | `s01-luat-tuan-ghim-danh-sach` · E3 | Vế «không ghim» lấy bản danh sách mới nhất của thư mục thật; sau 20/12 đã có chín bản mới hơn | Bộ thu chỉ thấy các bản có tới lúc ấy, qua một thư mục liên kết tạm; số mong đợi giữ nguyên | Bộ thu bỏ qua bản được ghim, hay không lấy bản mới nhất khi không ghim |
 
 ## Criteria
 
@@ -47,10 +48,11 @@ Sáu phép phạm vi (1, 2, 3, 5, 7, 10) sau khi sửa **xác nhận lại phạ
 - AC-7: Given một lượt nạp ngày giả đang chạy trên máy, When chạy phép 9 trên DB dùng một lần, Then bản test hôm nay xanh, bản test cũ đỏ ở câu «snapshot C mới thật phải được nạp», và bản cũ với `pgrep` giả thì xanh; bỏ phần cách ly khỏi bản test hôm nay thì phép đỏ. When chạy phép 11, Then mã cũ đỏ đúng 10 ca và xanh đúng 4 ca, mã hôm nay xanh 14/14; đưa mã mới vào chỗ mã cũ thì phép đỏ.
 - AC-8: Given thay đổi của hàng này, When liệt tệp đổi, Then chỉ có phép đo, `evals.yaml`, bảng soát và mục Notes của sáu hồ sơ, vật của hồ sơ này, tài liệu và tệp máy sinh; lời tiêu chí và chữ ký của sáu hồ sơ không đổi; mục Notes ghi rõ tiêu chí nào nay đo theo nghĩa mới, kèm mã quyết định.
 - AC-9: Given các phép đã sửa, When chấm lại cả sáu hồ sơ ở đầu nhánh, Then mọi phép đo máy của sáu hồ sơ xanh và lưới trước khi gộp không báo bằng chứng cũ ở hồ sơ nào.
+- AC-10: Given thư mục bản thu có thêm bản danh sách ghi sau ngày 20/12, When chạy phép 12, Then kết quả y như lúc chưa có bản ấy và bốn dòng kiểm đều đạt, còn bản phép trước khi sửa thì đỏ ở vế «không ghim»; When bộ thu bỏ qua bản được ghim, hay lấy bản cũ nhất khi không ghim, Then phép 12 đỏ ở đúng dòng canh lỗi ấy.
 
 ## Coverage
 
-- Trục phép đo: chín phép của hàng HT99 và hai phép kèm → AC-1 (1, 2, 3, 5, 7, 10), AC-4 (4, 6), AC-6 (8), AC-7 (9, 11) [thước CE: danh sách ở `vi_sao` của HT99 trong `docs/plan/lo-trinh.json`]
+- Trục phép đo: chín phép của hàng HT99 và hai phép kèm → AC-1 (1, 2, 3, 5, 7, 10), AC-4 (4, 6), AC-6 (8), AC-7 (9, 11), AC-10 (12) [thước CE: danh sách ở `vi_sao` của HT99 trong `docs/plan/lo-trinh.json`]
 - Trục nguyên nhân: phép lạc hậu | dữ liệu mẫu cũ | sản phẩm sai thật (0 phép, theo đọc mã) [thước CE: bảng từng phép ở thiết kế §2]
 - Trục chiều đo: xanh trên main | đỏ khi gài lại lỗi → AC-2, AC-3, AC-5, AC-6, AC-7
 - Trục nơi chạy: main | nhánh của hàng khác | máy có lịch | máy không có lịch → AC-1, AC-3

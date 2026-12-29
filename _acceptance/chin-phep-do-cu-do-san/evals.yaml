@@ -90,6 +90,13 @@ evals:
     paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-truoc.mjs, _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs, collector/src/collectors/airbnb-listing.ts, collector/src/test/s01-ghim-danh-sach.test.ts, pipeline/scripts/weekly-collect.sh, _acceptance/chin-phep-do-cu-do-san/probes/do-truoc-hai-chieu.mjs]
     expected: "Phép 11 chạy trên cây đang đứng: thoát 0, «mã cũ: đúng 10 ca đỏ», «đúng 4 ca xanh», «mã mới: 14/14 xanh», cuối «DO-TRUOC OK». Hai ca trong bản chép tạm: đưa mã mới vào chỗ mã cũ → thoát 1, «0 ca đỏ»; phá hàm pickDiscoveryDir của cây hôm nay → thoát 1, dòng «mã mới» đỏ. Mã cũ không biên dịch được thì báo lỗi riêng, không tính là 10 ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-10
+    executor: script
+    cmd: node _acceptance/chin-phep-do-cu-do-san/probes/do-lai-hai-chieu.mjs
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/probes/do-lai-2012.mjs, collector/src/collectors/airbnb-listing.ts, _acceptance/chin-phep-do-cu-do-san/probes/do-lai-hai-chieu.mjs]
+    expected: "Máy thu giả tự dựng, không mạng, không DB. Phép 12 thoát 0 với bốn dòng đạt cả khi thư mục chỉ có bản tới 20/12 lẫn khi có thêm hai bản mới hơn; bản phép ở ef37bcc6a xanh ở thư mục đầu và đỏ đúng dòng «không ghim» ở thư mục sau. Bộ thu bỏ qua bản được ghim → đỏ đúng hai dòng «ghim bản tuần» và «ghim tên không có»; không ghim mà lấy bản cũ nhất → đỏ đúng dòng «không ghim». Mỗi ca so đúng tên dòng, không chỉ mã thoát; cuối «DO LAI OK: 6 ca»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-8
     executor: script

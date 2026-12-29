@@ -42,4 +42,5 @@
 - [x] **9. Phép 4, 6.** Dùng `dungPhepDo` khi không có `S06_DUOI_DO`; bỏ `transform-chotot.mjs` khỏi danh sách nối, đặt bản giả; thêm dòng kiểm lời gọi; cuối lượt so tập dòng kiểm với `lib/dong-kiem.json`.
 - [x] **10. Phép đo của HT99 (E1, E2, E3, E6, E8, E10, E11, E12, E13)** theo `expected` trong `evals.yaml`.
 - [x] **11. Ghi chú sáu hồ sơ.** Mục Notes: phép nào đổi, mã quyết định `d-…` của sổ này, tiêu chí nào đo theo nghĩa mới; `expected` của phép đổi nói đúng việc nó đo.
+- [x] **13. Phép 12 (thêm 29/12, `d-20261229T072953Z-15`).** `do-lai-2012.mjs` dựng thư mục liên kết tạm chỉ gồm các bản danh sách có tới bản thử 20/12; phép chứng hai chiều `do-lai-hai-chieu.mjs` (E14).
 - [ ] **12. Chấm lại sáu hồ sơ rồi chấm HT99.** Theo lượt giám sát xếp.
