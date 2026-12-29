@@ -15,7 +15,8 @@ if [ "${2:-}" != trong ]; then
   else exec bash db/db-thu.sh oneinvest_suite_ng5e --chay-trong bash $P/chup-e10.sh gia trong; fi
 fi
 [[ "${DATABASE_URL:-}" =~ /oneinvest_suite_ng5e[a-z0-9_]*$ ]] || { echo "chup-e10: DATABASE_URL không phải DB của lượt, dừng" >&2; exit 2; }
-RA=.acceptance-runs/danh-ba-nguoi-len-cloud/e10; mkdir -p "$RA"; r=0
+RA=.acceptance-runs/danh-ba-nguoi-len-cloud/e10; [ "$1" = gia ] && RA=.acceptance-runs/thu-gia-danh-ba-nguoi  # khe s4 chỉ kéo về thư mục mang slug của khoá
+mkdir -p "$RA"; r=0
 if [ "$1" = gia ]; then
   node $P/gieo-gia.mjs || exit 1
   node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho || { echo "ĐỎ  E7 --kho trên dữ liệu giả"; r=1; }
