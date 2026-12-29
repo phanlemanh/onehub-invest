@@ -34,11 +34,11 @@ Số trong ô là số lượt trong nhật ký 23/10–29/12. «Để cờ» ng
 | Pha | Cloud không trả lời gì | Cloud trả lỗi máy chủ (429, 5xx) | Cloud trả lời có lỗi thật |
 |---|---|---|---|
 | Đọc danh mục | 16 lượt. Hôm nay: đếm, để cờ. **Mới: không đếm, không cờ** | 1 lượt (502). Giữ: đếm, để cờ | 10 lượt (câu lệnh quá hạn, 05/12). Giữ |
-| Soát trước khi gửi | 0 lượt. **Mới: không đếm, không cờ** | 3 lượt (500, 500, 544). Giữ | 0 lượt; có vi phạm thì giữ |
+| Soát trước khi gửi | 0 lượt. **Mới: không đếm, không cờ** | 3 lượt (500, 500, 544). Giữ | 0 lượt; có vi phạm thì giữ: nêu tên, đếm, để cờ, kể cả khi câu sau đứt |
 | Gửi, tráo | HT85 và HT113 lo. Giữ | giữ | giữ |
 | Soát sau tráo | 0 lượt. **Mới: thử lại** | 1 lượt (500). **Mới: thử lại** | 0 lượt; có vi phạm hay có mã lỗi của DB thì hỏng ngay, đếm, để cờ |
 | Soát sau tráo, hết ba lần thử hay quá 45 giây | 2 lượt quá 45 giây. **Mới: vẫn hỏng, vẫn đếm, không cờ** | như bên trái | cơ sở dữ liệu cắt câu soát vì quá hạn (57014): 0 lượt. **Mới: không thử lại, vẫn hỏng, vẫn đếm, không cờ** |
-| Đã thấy vi phạm, rồi câu sau của cùng lần không được trả lời | 0 lượt. Hôm nay vi phạm bị mất khỏi dòng hỏng. **Mới: vi phạm thắng: hỏng ngay, nêu tên, đếm, để cờ** | như bên trái | như bên trái |
+| Soát trước khi gửi hay sau tráo: đã thấy vi phạm, rồi câu sau của cùng lần không được trả lời | 0 lượt. Hôm nay vi phạm bị mất khỏi dòng hỏng. **Mới: vi phạm thắng: hỏng ngay, nêu tên, đếm, để cờ** | như bên trái | như bên trái |
 
 Ai đọc kết cục phía sau: lượt kế (`chonKieu`), thước «Đồng bộ cloud», kho cảnh báo (`xet-job.mjs`), lệnh đo nhịp, đuôi nhật ký của trang vận hành.
 
@@ -48,9 +48,9 @@ Vì sao mã 429, 5xx trước khi gửi giữ như hôm nay: hai tháng có 4 l�
 
 1. **Một chỗ phân loại lỗi.** `mgmtExec` gắn vào lỗi một dấu: không nhận trọn câu trả lời (kèm mã, ví dụ `CERT_HAS_EXPIRED`), hay lỗi máy chủ (429, 5xx mà thân không mang mã lỗi của DB). Lỗi không có dấu xử như hôm nay. Máy không đoán từ chữ, trừ dòng `fetch failed` ở pha danh mục của nhật ký cũ.
 2. **Trước khi gửi**, lỗi mang dấu thứ nhất không để cờ. Dòng hỏng thêm mã lý do và chữ «chưa gửi gì». Cờ do lỗi trước để lại thì còn nguyên.
-3. **Thước** bỏ các lượt ấy khỏi phép đếm 24 giờ, và in số lượt ấy trên dòng của nó, cả khi đang «ổn».
-4. **Cổng soát sau tráo** chạy lại trọn bộ câu soát tối đa hai lần nữa, cách 2 rồi 4 giây, khi lỗi mang một trong hai dấu. Mọi lần thử và thời gian chờ nằm chung trong trần 45 giây đã ký; hết trần thì không mở lần thử mới. Mỗi lần thử lại in một dòng cảnh báo.
-   **Vi phạm đã thấy luôn thắng.** `leakGate` hôm nay gom vi phạm vào một danh sách rồi trả về ở cuối; câu sau ném lỗi thì danh sách ấy mất. Sửa đúng chỗ này: lỗi ném ra mang theo danh sách đã gom, kể cả khi trần 45 giây cắt giữa chừng. Danh sách khác rỗng thì lượt hỏng ngay, nêu vi phạm, để cờ, không thử lại. Các câu soát giữ nguyên.
+3. **Thước** bỏ các lượt ấy khỏi phép đếm lượt trong 24 giờ, đếm chúng theo đợt (mục 5b), và in số lượt, số đợt trên dòng của nó, cả khi đang «ổn».
+4. **Cổng soát sau tráo** chạy lại trọn bộ câu soát tối đa hai lần nữa, cách 2 rồi 4 giây, khi lỗi mang một trong hai dấu. Mọi lần thử và thời gian chờ nằm chung trong trần 45 giây đã ký; hết trần thì không mở lần thử mới. `mgmtExec` vốn đã tự gọi lại từng câu khi gặp 429, 502, 503, 504, chờ tới 15 giây; lớp này chồng lên và vẫn nằm trong 45 giây, nên 502 kéo dài thì trần cắt trước khi hết ba lần. Mỗi lần thử lại in một dòng cảnh báo.
+   **Vi phạm đã thấy luôn thắng.** `leakGate` hôm nay gom vi phạm vào một danh sách rồi trả về ở cuối; câu sau ném lỗi thì danh sách ấy mất. Hai hàm con `piiColumnLeaks` (cột cấm) và `dongNguoiLeaks` còn giữ danh sách riêng, chỉ trả khi chạy trọn, nên cũng mất. Sửa: một danh sách chung do nơi gọi tạo, truyền xuống mọi hàm soát, ghi ngay khi thấy; nơi gọi đọc danh sách ấy cả khi có lỗi lẫn khi trần 45 giây cắt giữa chừng. `gatePii`, `gateAnon` trước khi gửi dùng cùng cách, và giữ dấu của lỗi khi bọc lại. `leakGate`, `piiColumnLeaks`, `anonReadable` vẫn trả danh sách như cũ, vì ca đã ký của NG5 và lệnh `--kiem-anon`, `--kiem-cot` gọi thẳng; dòng hỏng không nêu một tên hai lần. Danh sách khác rỗng thì lượt hỏng ngay, nêu vi phạm, để cờ, không thử lại. Các câu soát giữ nguyên.
 5. **Không được trả lời kịp** (hết ba lần, hết trần, hay cơ sở dữ liệu cắt vì quá hạn) và chưa thấy vi phạm: lượt hỏng, mã 1, vẫn đếm; không để thêm cờ, lượt kế tăng dần và soát lại toàn cloud. Quá hạn thì không thử lại trong lượt, vì cloud đang quá tải. Trần 45 giây là hẹn giờ ở máy thu, không phải hạn của cơ sở dữ liệu, nên hai ca này khác nhau và đo riêng.
 6. **Đường đẩy riêng của PL22** dùng cùng cổng soát, cùng cách phân loại: cổng soát không trả lời thì không để cờ, có vi phạm thì để cờ.
 
@@ -60,7 +60,33 @@ Vì sao mã 429, 5xx trước khi gửi giữ như hôm nay: hai tháng có 4 l�
 - Lượt tăng dần chỉ chạy khi mã lượt và số dòng trên cloud khớp sổ; lệch thì tự chép trọn. Hàng này không đổi phép so ấy.
 - Lượt chép trọn 03:00 vẫn chạy mỗi ngày.
 
-**Cái giá:** mạng chập chờn, cứ một lượt hỏng lại một lượt đạt suốt cả ngày, thì thước không đỏ nữa. Khi ấy dữ liệu trên cloud trễ thêm khoảng 20 phút mỗi lần, và dòng thước nêu số lượt.
+### 5b. Mạng chập chờn xen kẽ
+
+Bỏ hẳn các lượt không tới được cloud khỏi phép đếm thì một ngày cứ hỏng rồi lại đạt sẽ không có ai báo. Đã soát từng thước đang có:
+
+| Thước | Đọc gì, ngưỡng | Ngày xen kẽ, nhịp 20 phút |
+|---|---|---|
+| «Đồng bộ cloud», hai lượt liền | hai lượt gần nhất đều hỏng | không đỏ phút nào |
+| «Đồng bộ cloud», 60 phút | lượt kết thúc gần nhất, đạt hay hỏng đều tính | không báo |
+| `facts-cu` và dead-man | lần đẩy facts gần nhất, 120 phút và 90 phút; là bước khác, tới máy chủ khác | không báo khi các lượt đẩy facts đạt cách nhau dưới 90 phút |
+| thước đăng đến Invest | p50, p90 theo ngày | không có lịch chạy, không ai được báo |
+
+Tuổi của lượt đạt gần nhất cũng không tách được: ngày xen kẽ cao nhất 39 phút, ngày thường 19 phút và 29/12 có lần hai lượt cách nhau 33 phút.
+
+**Thêm một mức: đếm đợt đứt.** Đợt là các lượt hỏng liền nhau, dù vì gì hay kiểu nào, có ít nhất một lượt tăng dần không tới được cloud trước khi gửi; chỉ một lượt đạt mới cắt. Đợt còn được tính khi có một lượt không tới được cloud của nó kết thúc trong 24 giờ. Từ ba đợt trong 24 giờ thì đỏ. Đếm đợt chứ không đếm lượt: 29/12 là 14 lượt nhưng một đợt; đếm lượt mà không báo oan ngày ấy thì ngưỡng phải từ 15, và ngày xen kẽ phải chờ 9,3 giờ mới đỏ.
+
+| Ngưỡng | Ngày xen kẽ đỏ sau | Hai tháng nhật ký thật |
+|---|---|---|
+| luật đã ký (hai lượt) | 41 phút | 29/12 đỏ gần 24 giờ |
+| **ba đợt (khuyến nghị)** | 81 phút | không đỏ lần nào; nhiều nhất một đợt trong 24 giờ |
+| bốn đợt | 121 phút | như trên |
+| sáu đợt | 201 phút | như trên |
+
+Khi mức này đã đỏ, nó còn đỏ tới khi 24 giờ gần nhất còn dưới ba đợt.
+
+**Cái giá:** một hay hai đợt ngắn, mỗi đợt một lượt, không làm thước đỏ. Mỗi lượt hỏng làm dữ liệu trên cloud trễ thêm khoảng 20 phút. Lỗi mạng ở pha gửi vẫn không được đếm, đúng như HT85 đã ký: nhật ký có 15 lượt như thế. Hai cách đếm không cộng nhau: một lượt hỏng vì lý do khác và hai đợt đứt, xen lượt đạt, thì chưa đỏ.
+
+**Bẫy khi viết mã:** ca đột biến đã ký của HT85 đòi hai chuỗi ` && l.pha !== "stage"` và ` || tangDanHong >= CLOUD_SYNC_MAC_DINH.tangDanHong` có đúng một lần trong `check-freshness.mjs`; phép đếm đợt không được lặp lại chúng.
 
 **Không cứu được:** hai lượt quá 45 giây cũ vẫn sẽ hỏng, vì thử lại nằm trong chính 45 giây ấy. Lúc đó cổng soát mất khoảng 25 giây, nay p50 7,9 giây và dài nhất 14,4 giây trên 84 lượt tăng dần.
 
@@ -75,7 +101,7 @@ Chạy thước của main trên nhật ký thật, từng phút một, rồi b�
 
 ## 7. Ranh giới
 
-Sửa: `pipeline/sync-cloud.mjs` (`mgmtExec`, `hongDeLaiCo`, `leakGate` phần giữ vi phạm, đoạn cổng soát sau tráo, chỗ bắt lỗi của đường đẩy riêng), `scripts/check-freshness.mjs` (phép đếm 24 giờ, phần đọc dòng hỏng, dòng in). Thêm: `pipeline/sync-cloud-khong-toi-pg.test.mjs`, ca mới trong `pipeline/sync-cloud.test.mjs` và `scripts/cloud-sync-hong.test.mjs`, fixture trong `scripts/fixtures/dong-bo-tang-dan/`, máy chủ giả trong `pipeline/tests/cum-cloud.mjs`, `pipeline/test-nua.json`. Tài liệu và tệp máy sinh: thiết kế này, thư mục hồ sơ này, `docs/plan/lo-trinh.json`, `LO-TRINH.html`, `PRODUCT-MAP.md`, `_acceptance/so-gioi-han.tsv`, `docs/ops/runtime-map.md`.
+Sửa: `pipeline/sync-cloud.mjs` (`mgmtExec`, `hongDeLaiCo`, `leakGate`, `piiColumnLeaks`, `dongNguoiLeaks`, `anonReadable`, `gatePii`, `gateAnon` phần giữ vi phạm, đoạn cổng soát sau tráo, chỗ bắt lỗi của đường đẩy riêng), `scripts/check-freshness.mjs` (phép đếm 24 giờ, phần đọc dòng hỏng, dòng in). Thêm: `pipeline/sync-cloud-khong-toi-pg.test.mjs`, ca mới trong `pipeline/sync-cloud.test.mjs` và `scripts/cloud-sync-hong.test.mjs`, fixture trong `scripts/fixtures/dong-bo-tang-dan/`, máy chủ giả trong `pipeline/tests/cum-cloud.mjs`, `pipeline/test-nua.json`. Tài liệu và tệp máy sinh: thiết kế này, bản kế hoạch trong `docs/superpowers/plans/`, `docs/ROADMAP.md`, thư mục hồ sơ này, `docs/plan/lo-trinh.json`, `LO-TRINH.html`, `PRODUCT-MAP.md`, `_acceptance/so-gioi-han.tsv`, `docs/ops/runtime-map.md`.
 
 **Mốc so của mọi phép đo** là commit `main` lấy vào nhánh gần nhất, ghi ở `probes/khoang.txt`. Lấy `main` lần nữa thì cập nhật mốc trong cùng commit gộp; thay đổi của hàng khác không bao giờ nằm trong khoảng so.
 

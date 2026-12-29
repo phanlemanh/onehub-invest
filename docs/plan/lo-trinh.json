@@ -11958,12 +11958,12 @@
       ],
       "hang": "T3",
       "vai": "nen",
-      "tieu_chi": 10,
+      "tieu_chi": 11,
       "dung_tren": [
         "HT85"
       ],
       "cau_giao": "Lượt đồng bộ không tới được cloud trước khi gửi gì thì không giữ cảnh báo «Đồng bộ cloud» đỏ thêm 24 giờ và không buộc lượt kế chép trọn; cổng soát sau khi ghi thử lại khi cloud lỗi nhất thời",
-      "bat_khi": "Phát lại nhật ký ngày 29/12: thước đỏ 07:40–11:58 rồi hết; phát lại 05–07/12: các khoảng đỏ không đổi; lượt hỏng vì lý do khác vẫn được đếm; lượt kế chạy tăng dần, mọi bảng bằng cloud từng dòng; cổng soát gặp mã 500 một lần thì lượt vẫn xong, có vi phạm thì vẫn hỏng",
+      "bat_khi": "Phát lại nhật ký ngày 29/12: thước đỏ 07:40–11:58 rồi hết; phát lại 05–07/12: các khoảng đỏ không đổi; mạng chập chờn xen kẽ thì đỏ từ đợt đứt thứ ba trong 24 giờ; lượt hỏng vì lý do khác vẫn được đếm; lượt kế chạy tăng dần, mọi bảng bằng cloud từng dòng; cổng soát gặp mã 500 một lần thì lượt vẫn xong, có vi phạm thì vẫn hỏng",
       "vi_sao": "Ngày 29/12 máy thu không tới được cloud 07:21–11:24, 14 lượt hỏng, chưa gửi gì. Đồng bộ đạt lại từ 11:58 nhưng cảnh báo còn đỏ tới khoảng 11:06 hôm sau, vì luật của HT85 chỉ miễn lỗi mạng ở pha gửi. Lượt đầu sau sự cố phải chép trọn, mất 898 giây thay vì 69–84 giây. Nhận phần thử lại của HT39 (giám sát 29/12): 3 trên 3.462 lượt ghi xong rồi hỏng ở cổng soát. Giám sát cấp mã 29/12.",
       "vung": [
         "scripts/check-freshness.mjs",
@@ -11974,7 +11974,7 @@
         "pipeline/tests/cum-cloud.mjs",
         "_acceptance/mat-mang-khong-tinh-dong-bo-hong/**"
       ],
-      "ghi_chu": "Đổi hai câu đã ký của HT85 (AC-4, AC-9) nên cần lời Mạnh ở Cổng Phạm vi; thẻ gửi sau 15:00 ngày 30/12 khi HT85 hết canh. Viết mã sau PL22, NB2, HT107 và lượt đẩy đầu của NG5; không song song với HT113. Hàng nền, miễn số trên màn."
+      "ghi_chu": "Đổi hai câu đã ký của HT85 (AC-4, AC-9) nên cần lời Mạnh ở Cổng Phạm vi; thẻ gửi sau 15:00 ngày 30/12 khi HT85 hết canh. Viết mã sau PL22, NB2, HT107 và lượt đẩy đầu của NG5; không song song với HT113. Hàng nền, miễn số trên màn. 11 tiêu chí vì giám sát thêm mức báo mạng chập chờn; tách riêng thì cảnh báo yếu đi giữa hai hàng."
     }
   ],
   "chan_troi": [

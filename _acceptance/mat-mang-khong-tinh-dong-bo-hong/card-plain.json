@@ -1,5 +1,5 @@
 {
-  "feature_plain": "Sau khi máy thu mất mạng rồi có lại, cảnh báo «Đồng bộ cloud» tắt ngay khi một lượt đạt, và lượt bù chỉ gửi phần đổi thay vì chép lại toàn bộ khoảng 15 phút.",
+  "feature_plain": "Sau khi máy thu mất mạng rồi có lại, cảnh báo «Đồng bộ cloud» tắt ngay khi một lượt đạt, nếu trong ngày chỉ có một hay hai đợt đứt; lượt bù chỉ gửi phần đổi thay vì chép lại toàn bộ khoảng 15 phút.",
   "will_do": [
     {
       "id": "AC-2",
@@ -7,7 +7,7 @@
     },
     {
       "id": "AC-3",
-      "p": "Sẽ cho lượt kế chỉ gửi phần đổi sau một lượt không tới được cloud, và dữ liệu trên cloud vẫn bằng máy thu từng dòng."
+      "p": "Sẽ cho lượt kế chỉ gửi phần đổi sau một lượt không tới được cloud, và dữ liệu trên cloud vẫn bằng máy thu từng dòng. Lượt chép trọn mỗi đêm lúc 03:00 vẫn giữ."
     },
     {
       "id": "AC-4",
@@ -15,7 +15,7 @@
     },
     {
       "id": "AC-5",
-      "p": "Sẽ dừng và báo hỏng ngay khi soát thấy dữ liệu không được phép trên cloud, kể cả khi câu hỏi kế tiếp gặp lỗi mạng; không thử lại để che."
+      "p": "Sẽ dừng và báo hỏng ngay khi soát thấy dữ liệu không được phép trên cloud, trước hay sau khi ghi, kể cả khi mạng đứt ngay sau đó; không thử lại để che."
     },
     {
       "id": "AC-6",
@@ -36,12 +36,16 @@
     {
       "id": "AC-10",
       "p": "Sẽ có hướng dẫn áp trên máy thu: lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau."
+    },
+    {
+      "id": "AC-11",
+      "p": "Sẽ báo đỏ khi mạng chập chờn: từ ba đợt đứt trong 24 giờ, tức khoảng 80 phút nếu cứ một lượt đứt một lượt đạt. Chỉ tính đứt trước khi gửi; đứt lúc đang gửi vẫn không tính, như đã ký ở HT85."
     }
   ],
   "wont_do": [
     {
       "id": "AC-1",
-      "p": "Sẽ KHÔNG giữ cảnh báo đỏ thêm gần một ngày sau khi mạng đã có lại. Phát lại ngày 29/12: đỏ 07:40 tới 11:58 rồi hết. Hai lượt liền hỏng thì vẫn đỏ."
+      "p": "Sẽ KHÔNG giữ cảnh báo đỏ thêm gần một ngày sau khi mạng đã có lại, khi trong ngày chỉ có một hay hai đợt đứt. Phát lại ngày 29/12: đỏ 07:40 tới 11:58 rồi hết. Hai lượt liền hỏng thì vẫn đỏ."
     },
     {
       "id": "OOS-1",
@@ -80,7 +84,7 @@
     },
     {
       "i": 2,
-      "p": "Mọi hậu quả của một lượt hỏng: bị đếm trong 24 giờ, hai lượt liền, buộc chép lại toàn bộ, dấu cũ còn lại."
+      "p": "Mọi hậu quả của một lượt hỏng: bị đếm trong 24 giờ, tính vào đợt đứt, hai lượt liền, buộc chép lại toàn bộ, dấu cũ còn lại."
     },
     {
       "i": 3,
@@ -90,11 +94,11 @@
   "gap_probe_plain": [
     {
       "i": 0,
-      "p": "Dữ liệu không được phép đã thấy có thể bị lỗi mạng kế tiếp che mất, và mã hôm nay đúng là làm mất. Đã sửa: thấy là báo ngay, có ca thử riêng."
+      "p": "Dữ liệu không được phép đã thấy có thể bị lỗi mạng kế tiếp che mất, và mã hôm nay đúng là làm mất. Đã sửa ở mọi phép soát, trước và sau khi ghi, có ca thử riêng; người soát thứ hai đã kiểm lại."
     },
     {
       "i": 1,
-      "p": "Câu hỏi cho người duyệt chưa nói giá của ca «đã ghi mà chưa soát được». Đã sửa: tách thành hai câu, mỗi câu một giá."
+      "p": "Câu hỏi cho người duyệt chưa nói giá của ca «đã ghi mà chưa soát được». Đã sửa: nay có ba câu hỏi, mỗi câu một giá."
     },
     {
       "i": 2,
