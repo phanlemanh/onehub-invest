@@ -1,0 +1,111 @@
+{
+ "feature_plain": "Tin S03 mới có ảnh sạch thì ảnh tự lên API, không ai chạy tay; ảnh rời tin thì rời API.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đưa ảnh sạch của tin mới lên API, đúng thứ tự người đăng xếp, không ai phải gõ lệnh."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ xét tối đa 8 ảnh đầu của mỗi tin; ảnh sạch nào cũng lên, một ảnh bị loại không chặn ảnh khác."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ làm từng tin một: đứt giữa chừng thì tin đã xong giữ nguyên, tin dở làm nốt ở lượt sau."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ dừng gọn khi chạm trần tiền trong ngày, hôm sau làm tiếp. Tin mới đi trước, tin cũ bù dần."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ soát lần nữa ở bước gửi lên cloud: ảnh không được phép không rời máy, kể cả khi bước dọn chưa kịp chạy. Chưa bật thì cloud giữ y như hôm nay."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ xoá khỏi thùng công khai những ảnh 7 ngày không tin nào dùng, tối đa 200 ảnh mỗi ngày, có ghi sổ. Ảnh gốc ở máy không bị đụng."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ mời anh xem 300 ảnh thật trước khi bật. Có một ảnh giấy tờ hay dấu của nguồn thì không bật. Mẫu sạch cả vẫn có thể lọt tới khoảng 1,5%."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ báo mỗi tin đang ở đâu: có ảnh, không có ảnh gốc, ảnh bị loại vì sao, đang chờ, hay lỗi; kèm số phút chờ ảnh."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ trình đủ cách áp: lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm; phần cần lời riêng của anh để riêng."
+  },
+  {
+   "id": "AC-12",
+   "p": "Sẽ có lệnh gỡ ngay một ảnh bị lọt: rời mọi tin, rời thùng, không đăng lại. Ảnh từng bị loại vì logo được hỏi lại một lần."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Chặn tin mang ảnh của tin khác. Hôm nay 372 tin trên API đang mang ảnh của tin khác; phải về 0."
+  },
+  {
+   "id": "AC-9",
+   "p": "Chặn ảnh làm chậm tin: ảnh chạy lịch riêng, tin mới không phải chờ. Gộp mã xong vẫn tắt, bật tắt bằng một lệnh."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không làm ô ảnh trên cổng Invest ở việc này. Việc đó là hàng AC8 ảnh tin trên cổng Invest, có bản mẫu riêng cho anh xem."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không làm ảnh S06 và S01 ở việc này. Hai nguồn chưa có tệp ảnh ở máy, để hàng AC9 ảnh S06 và S01."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đưa lên tin chỉ có ảnh, không có chữ: 2.182 tin ở lại máy theo lời anh 19/11."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không che mờ dấu của nguồn; ảnh có dấu thì loại."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không giữ tin lại chờ ảnh. Chữ hiện trước, ảnh theo sau."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không đăng ảnh gốc cỡ lớn hay video, chỉ ảnh thu nhỏ."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không rút ảnh xuống 10 phút như chữ. Đích của ảnh là một nửa số tin trong 30 phút, chín phần mười trong 60 phút."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Mọi loại ảnh từng gặp ở lượt 18/12 (11.824 ảnh) đều có phép thử (AC-2 chọn ảnh, AC-8 anh xem mẫu, AC-12 gỡ ảnh lọt)."
+  },
+  {
+   "i": 1,
+   "p": "Tin không ảnh, một ảnh, vài ảnh và quá 8 ảnh đều được thử (AC-2 chọn ảnh)."
+  },
+  {
+   "i": 2,
+   "p": "Ảnh sang tin khác, bị gỡ, đổi thứ tự, tin nghỉ: thử trên cả 657 dòng sai tin và 200 dòng đổi khoá có thật (AC-5 đúng tin, AC-6 bước gửi, AC-7 xoá tệp)."
+  },
+  {
+   "i": 3,
+   "p": "Lượt chạy trọn, đứt, hết giờ, hết tiền hay gặp việc khác đều được thử (AC-3 đứt giữa chừng, AC-4 trần, AC-9 lịch)."
+  },
+  {
+   "i": 4,
+   "p": "Ảnh được kiểm ở thùng ảnh, ở cloud và ở API; cổng Invest để hàng AC8."
+  },
+  {
+   "i": 5,
+   "p": "Chỉ S03 được làm ở đây; nguồn không có quyền ảnh bị chặn (AC-6 bước gửi)."
+  }
+ ],
+ "scope_plain": "Những gì việc này chưa làm:",
+ "decisions_plain": []
+}

@@ -166,7 +166,8 @@
         "AC2",
         "AC3",
         "AC5",
-        "AC6"
+        "AC6",
+        "AC9"
       ],
       "ghi_chu": "Tách từ MS5c ngày 02/12. Mạnh chốt 02/12 «Mốc: B, chỉ hàng lõi» (ROADMAP §3 mục 72; kiem-moc-20261201.md §9). Hạn đặt khi mốc lõi MS5c khép."
     },
@@ -330,6 +331,8 @@
         "BT8",
         "TT2",
         "PL22",
+        "AC7",
+        "AC8",
         "HT87",
         "HT68",
         "HT74",
@@ -2966,7 +2969,7 @@
         "pipeline/anh-cong-khai.mjs",
         "pipeline/sync-cloud.mjs"
       ],
-      "ghi_chu": "T3: dữ liệu rời máy. Phải xong trước vòng hiện ảnh trên Invest. GS cấp mã 10/12."
+      "ghi_chu": "T3: dữ liệu rời máy. Phải xong trước vòng hiện ảnh trên Invest. GS cấp mã 10/12. 29/12: làm trong hồ sơ AC7 ảnh cho tin mới (anh-cho-tin-moi, AC-5 và AC-6), không mở vòng riêng."
     },
     {
       "dot": "ac1-ngoai-0812",
@@ -3036,6 +3039,82 @@
         "agent/tests/cong-anh-ac6.test.ts"
       ],
       "ghi_chu": "T2: cổng đóng khi lỗi, không sai dữ liệu; vá đường mở hiếm nhưng nặng (ảnh giấy tờ công khai). Trước lượt dựng thật của PB40. GS cấp mã 17/12."
+    },
+    {
+      "ma": "AC7",
+      "slug": "anh-cho-tin-moi",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-phut",
+      "phu": [
+        "AC7"
+      ],
+      "hang": "T3",
+      "vai": "Người mua, người thuê",
+      "tieu_chi": 12,
+      "dung_tren": [
+        "AC1"
+      ],
+      "cau_giao": "Tin S03 mới có ảnh sạch thì ảnh tự lên API, không ai chạy tay; ảnh rời tin thì rời API",
+      "bat_khi": "Trong tin S03 có chữ, có tệp ảnh, vào máy bảy ngày gần nhất: tin có ảnh của chính mình trên API từ 2 trên 1.497 (đo 29/12) lên ít nhất 75%, phần còn lại đều có lý do; tin mang ảnh của tin khác từ 372 về 0",
+      "vi_sao": "Mạnh 29/12: «Khi tôi nói tin đăng nghĩa là bao gồm ảnh», «Xếp việc ảnh cho tin mới ngay sau PL22», «Lên cloud là bao gồm API». Lệnh dựng ảnh chỉ chạy một lần, ngày 18/12.",
+      "vung": [
+        "pipeline/anh-cong-khai.mjs",
+        "pipeline/don-tep-anh-mo-coi.mjs",
+        "pipeline/cam-anh.mjs",
+        "pipeline/so-luot-chay/job-theo-lich.mjs",
+        "pipeline/lib/anh-cong-khai*.mjs",
+        "pipeline/lib/day-anh.mjs",
+        "pipeline/sync-cloud.mjs",
+        "pipeline/scripts/do-anh-cong-khai.mjs",
+        "scripts/anh-cong-khai-thuong-ky.sh",
+        "db/migrations"
+      ],
+      "ghi_chu": "Tên ngắn: ảnh cho tin mới. Gom AC3 xét lại ảnh khi rời tin. Chưa viết mã trước khi PL22 vào main (cùng sửa sync-cloud.mjs); PL22 vào main thì thêm nó vào dung_tren. Lịch chạy mới, ghi thường kỳ và xoá trên thùng cloud là lời riêng của Mạnh."
+    },
+    {
+      "ma": "AC8",
+      "slug": "anh-tin-tren-cong-invest",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-phut",
+      "phu": [
+        "AC8"
+      ],
+      "hang": "T3",
+      "vai": "Người mua, người thuê",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "AC7"
+      ],
+      "cau_giao": "Người mua, người thuê mở tin bán hay tin thuê dài hạn trên cổng Invest và thấy ảnh của tin ở thẻ tin và ở trang tin",
+      "bat_khi": "Trên cổng Invest: số thẻ tin S03 có ảnh từ 0 lên bằng số tin có ảnh trên API; tin không có ảnh sạch hiện đúng theo câu trả lời ở Cổng Phạm vi AC7; Mạnh xem bản mẫu trước",
+      "vi_sao": "Vòng nền AC1 đã ký nhưng thẻ tin bán, thuê chưa có ô ảnh và cổng không đọc bảng ảnh; phần này không hàng nào giữ. Tách khỏi AC7 lúc soạn phạm vi 29/12.",
+      "vung": [
+        "app/src/components/listing/**",
+        "app/src/lib/offers-public.ts"
+      ],
+      "ghi_chu": "Tên ngắn: ảnh tin trên cổng Invest. Chạm giao diện, có bản mẫu ở Cổng Phạm vi."
+    },
+    {
+      "ma": "AC9",
+      "slug": "anh-tin-s06-s01",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-phut",
+      "phu": [
+        "AC9"
+      ],
+      "hang": "T3",
+      "vai": "Người mua, người thuê",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "AC7"
+      ],
+      "cau_giao": "Tin S06 và căn S01 có ảnh ở API từ kho ảnh riêng, qua cùng bước loại ảnh như S03, không địa chỉ nào của nguồn",
+      "bat_khi": "Số tin S06 có ảnh trên API từ 0 lên theo từng nấc Mạnh duyệt; mẫu ảnh S06 đã xem không có dấu tên nguồn; ảnh S01 ra API chỉ khi Mạnh đổi mục 84",
+      "vi_sao": "Đo 29/12: 242.280 tin S06 và 1.287 căn S01 có ảnh nhưng 0 tệp ở máy, chỉ có địa chỉ ở máy chủ của nguồn. Nấc 1.000 ảnh S06 xong 03/12, chưa thấy hồ sơ soi mẫu.",
+      "vung": [
+        "pipeline/anh-cong-khai.mjs"
+      ],
+      "ghi_chu": "Tên ngắn: ảnh S06 và S01. Phần tải ảnh là làn ZCode. Tách khỏi AC7 theo lời giao của giám sát 29/12."
     },
     {
       "dot": "can-gia-tot-0311",

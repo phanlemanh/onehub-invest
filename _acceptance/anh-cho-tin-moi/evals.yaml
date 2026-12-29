@@ -1,0 +1,116 @@
+schema_version: 1
+feature_slug: anh-cho-tin-moi
+# Một cửa lệnh: rang/chay.sh, viết ở bước viết mã. Ô chạm DB dùng DB của riêng lượt (db/db-thu.sh), chạy trên M5; riêng E9 cần ảnh gốc nên chạy ở Mac mini.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh api
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/sync-cloud.mjs", "scripts/anh-cong-khai-thuong-ky.sh", "data-api/src/lib/anh-kho-rieng.ts", "data-api/src/routes/listings.ts"]
+    expected: "exit 0; ca 'AC7-AC-1' trên cụm dùng một lần, thùng giả là máy chủ HTTPS chứng chỉ tự ký, vì API chỉ nhận gốc https và không được nới cho phép đo; model giả. Nạp 6 tin viết trước (số ảnh sạch 0, 1, 2, 3, 8 và tin không ảnh gốc), chạy đúng tệp lệnh mà lịch sẽ gọi, rồi sync-cloud vào DB đóng vai cloud, rồi gọi data-api thật: mảng media của từng tin bằng danh sách viết trước, đúng thứ tự, mở từng địa chỉ ra WebP cạnh dài 480; địa chỉ ảnh bị loại không có ở thùng, cloud, API. Lượt hai: 0 lời gọi model, 0 lần đẩy, 0 dòng ghi. Chiều đỏ: bỏ bước đồng bộ thì đỏ 'AC7 API thiếu ảnh'; cho một ảnh giấy tờ qua thì đỏ 'AC7 ảnh bị loại ở API'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh chon-anh
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0; ca 'AC7-AC-2': ma trận viết trước 5 cỡ tin (0, 1, 3, 8, 12 ảnh) × 5 loại ảnh (sạch, giấy tờ, dấu nguồn, quá nhỏ, thiếu tệp) × 3 vị trí (đầu, giữa, cuối), ô không tồn tại liệt riêng kèm lý do, số khẳng định bằng số ô: danh sách ảnh lên bằng danh sách viết trước, xét không quá 8, ảnh thiếu tệp không tính vào 8; lỗi model ở ảnh đầu không chặn ảnh sau. Một nội dung ở ba tin: một lời gọi, một tệp, ba dòng. Tin mọi ảnh bị loại còn trong danh sách API với media null. Chiều đỏ: bản phá dừng ở ảnh sạch đầu tiên đỏ 'AC7 thiếu ảnh sau'; bản phá trần 9 đỏ 'AC7 quá trần ảnh'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh dut-giua
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/transform-media.mjs"]
+    expected: "exit 0; ca 'AC7-AC-3': giết tiến trình thật (SIGKILL) ở bốn điểm của tin thứ ba trên năm (sau model, sau đẩy, trước ghi, sau ghi), và đẩy lỗi 500, và transform-media thật xoá dòng ảnh giữa lúc hỏi model: tin một, hai giữ nguyên; lượt kế làm nốt; mọi dòng media_public có tệp ở thùng; không dòng nào của ảnh đã rời. Model giả ngủ 3 giây, đẩy giả ngủ 3 giây: đọc pg_stat_activity mỗi 200 ms, 0 lần thấy phiên của lệnh ở trạng thái mở giao dịch; transform-media chạy cùng lúc không chờ quá 1 giây. Chiều đỏ: bản gói cả lượt trong một giao dịch đỏ 'AC7 giao dịch mở khi chờ'; bản ghi không kiểm lại ảnh đỏ 'AC7 ghi ảnh đã rời tin'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh tran-va-lai
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "agent/src/runtime/tran-chung.ts", "agent/config/tran-chung.json"]
+    expected: "exit 0; ca 'AC7-AC-4': ảnh trả sai khuôn được hỏi đúng 3 lần qua 5 lượt rồi vào ô lỗi; đường gọi hỏng trọn 4 lượt rồi lành thì mọi ảnh vẫn lên, lượt hỏng dừng sau năm lỗi liền; tệp cụt ở lượt một, đủ ở lượt hai thì lên. Trần chung chạm ở ảnh thứ tư: lượt dừng, thoát mã đã khai, ba ảnh đầu giữ; sang ngày mới lượt tiếp đúng từ ảnh thứ tư. Đồng hồ giả: lượt dừng nhận ảnh mới khi quá 10 phút; model giả treo thì lượt vẫn kết thúc trong 12 phút; đếm được không quá bốn lời gọi cùng lúc và có lúc hơn một; thứ tự làm là dọn dòng rời tin, tin mới, rồi tin cũ. Mỗi lời gọi một dòng ai_spend. Model ngoài ba model bị từ chối trước khi gửi. Chiều đỏ: bỏ cột số lần hỏi đỏ 'AC7 hỏi lại không trần'; bản trừ lần khi mất đường gọi đỏ 'AC7 mất ảnh vì mạng'; đảo thứ tự đỏ 'AC7 tin mới chờ tin cũ'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh roi-tin
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0; ca 'AC7-AC-5': năm lối đổi viết trước (sang tin khác, gỡ hẳn, đổi khoá cùng nội dung, đổi thứ tự, tin nghỉ) dựng bằng cách chạy transform-media thật sau khi đổi bài, mỗi lối so trọn tập dòng media_public trước và sau với tập viết trước; ảnh đổi khoá: 0 lời gọi model, tên tệp giữ nguyên; X mất ảnh, Y nhận sau một lượt, và tin nghỉ rồi sống lại: cùng tên tệp, 0 lần đẩy thêm; hai ảnh hoán thứ tự không vướng khoá duy nhất. Chiều đỏ: mã ở commit 80a754b1d trên cùng ca đỏ 'AC7 ảnh của tin khác'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh ban-chep-roi-tin
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0 trên bản chép DB máy thu ở M5 (bản sao của riêng lượt), model giả, đích thư mục: đếm trước số dòng không còn thuộc đúng tin bằng probes/dem-dung-tin.mjs, so theo nội dung, không nhập mã của lệnh dựng, phải lớn hơn 0 (657 ở bản 29/12); chạy phần dọn; đếm sau bằng 0; số dòng giữ vì cùng nội dung in riêng và bằng câu đếm riêng; dòng đúng tin không đổi. Đếm trước bằng 0 thì thoát 3, không xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh dong-bo
+    chay_rieng: true
+    paths: ["pipeline/sync-cloud.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0; ca 'AC7-AC-6' với sync-cloud thật vào DB đóng vai cloud, cả lối chép trọn và lối tăng dần, thêm lối đẩy riêng khi PL22 đã ở main: công tắc bật, bốn dòng cấm (ảnh đã sang tin khác, tin chỉ có ảnh, tin nghỉ, nguồn không quyền ảnh) không tới cloud, dòng đã có trên cloud mà nay thành cấm thì bị gỡ; dòng hợp lệ tới đủ, từng cột bằng nhau; dòng đổi khoá cùng nội dung mà lượt ảnh chưa chạy thì còn ở cloud. Công tắc tắt: tập dòng gửi đi bằng tập của mã ở commit 80a754b1d trên cùng dữ liệu, từng dòng. Chiều đỏ: bản không đọc công tắc đỏ 'AC7 đổi cloud khi chưa bật'; bỏ lần lượt từng điều kiện, bốn lượt đỏ nêu đúng tên điều kiện"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh go-tep
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/don-tep-anh-mo-coi.mjs"]
+    expected: "exit 0; ca 'AC7-AC-7' đồng hồ giả, thùng giả: tệp không dòng trỏ tới, tuổi 6 ngày 23 giờ thì còn, 7 ngày 1 phút thì xoá và có dòng sổ; tệp hai tin chung, một tin rời thì còn; tệp được dùng lại ở ngày thứ năm thì ra khỏi sổ chờ; 201 tệp tới hạn thì xoá 200, tệp còn lại hôm sau, chạy 96 lượt trong ngày vẫn 200; đợt lớn chỉ chạy khi lệnh khai đúng số đếm, khai lệch thì 0 tệp; sổ đồng bộ còn dòng trỏ tới thì tệp còn dù quá 7 ngày; DB khác DB máy thu mà đích là thùng thật thì dừng; lượt ảnh đang chạy thì lệnh xoá bỏ lượt; tệp lạ ở thùng không có trong sổ thì không đụng; công tắc xoá tắt thì chỉ ghi sổ; kho ảnh gốc băm trước và sau bằng nhau. Chiều đỏ: bỏ phép kiểm còn tin dùng đỏ 'AC7 xoá tệp đang dùng'; bỏ phép kiểm sổ đồng bộ đỏ 'AC7 cloud còn trỏ tới tệp'; bỏ khoá đỏ 'AC7 xoá chồng lượt ảnh'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh mau-that
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0 trên Mac mini dưới khoá máy thu, model thật, đích thư mục ở máy: rút 100 ảnh từng bị loại lo_nguon và 200 ảnh từ vị trí thứ hai trở đi mà câu hỏi mới cho qua, hạt cố định; in số ảnh đã hỏi, số qua, số loại theo lý do, tiền thật (trần 0,2 USD); sinh trang soát ngoài kho có đúng 300 mục; DB chung không đổi dòng nào ở media_public. Thiếu một nhóm thì thoát 3"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-8
+    executor: judgment
+    question: "Người soát đã xem đủ 300 ảnh và ghi 0 ảnh giấy tờ, 0 ảnh có dấu nguồn chưa?"
+    inputs: ["_acceptance/anh-cho-tin-moi/evidence/soat-mau.md"]
+    paths: ["_acceptance/anh-cho-tin-moi/evidence/soat-mau.md"]
+    expected: "Tệp ghi người soát là Mạnh, giờ có nguồn, đủ 300 ảnh, số ảnh giấy tờ bằng 0 và số ảnh có dấu nguồn bằng 0; thiếu một con số hay khác 0 thì không đạt"
+    evidence_required: [verifier, verified_at, rationale]
+  - id: E11
+    criterion: AC-9
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh lich
+    chay_rieng: true
+    paths: ["scripts/anh-cong-khai-thuong-ky.sh", "scripts/lib/canh-bao/**", "pipeline/so-luot-chay/job-theo-lich.mjs", "pipeline/anh-cong-khai.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0; ca 'AC7-AC-9': công tắc tắt thì lệnh thoát 0, 0 lời gọi, 0 lần đẩy; bật thì chạy; lượt hai gọi khi lượt một đang giữ khoá thì thoát 0 với một dòng, không chờ; trong lúc lượt ảnh ngủ 30 giây, lượt nạp nhanh S03 thật và sync-cloud thật chạy xong không chờ khoá ảnh; ba nhật ký hỏng liền thì có một cảnh báo, hỏng hai rồi lành thì không; 21 tin vào sau giờ bật chờ quá ba giờ thì cảnh báo, 20 tin thì không, 2.000 tin cũ đang bù thì không, công tắc tắt thì không. Cấy một tin S06 có tệp ảnh: 0 lời gọi, 0 dòng. Lịch mới có trong sổ lượt chạy, lệnh phủ sổ không báo lịch chưa đo. git diff với nhánh chính: 0 tệp plist đổi. Chiều đỏ: dùng chung khoá với lượt nạp đỏ 'AC7 lượt nạp chờ ảnh'; bỏ khoá nguồn đỏ 'AC7 ảnh S06 lên trước cổng'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh thuoc
+    chay_rieng: true
+    paths: ["pipeline/scripts/do-anh-cong-khai.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
+    expected: "exit 0; ca 'AC7-AC-10': 14 tin viết trước phủ năm ô, mỗi tin đúng một ô, tổng bằng 14, có tin đã ghi ảnh ở máy thu mà chưa đồng bộ (đang chờ) và tin mang ảnh của tin khác (không tính có ảnh); p50, p90 bằng số viết trước, gồm tin vào máy trước nửa đêm giờ VN; tin chờ in cạnh p50, p90, không bị bỏ khỏi mẫu. Rồi trên bản chép ở M5: từng ô bằng câu đếm viết riêng, tổng bằng số tin. Chiều đỏ: bỏ tin chờ khỏi mẫu đỏ 'AC7 thước giấu tin chờ'; lấy giờ ghi máy thu làm giờ lên cloud đỏ 'AC7 thước tính sớm'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E14
+    criterion: AC-12
+    executor: test
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh hoi-lai-va-cam
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/cam-anh.mjs"]
+    expected: "exit 0; ca 'AC7-AC-12': 6 ảnh lo_nguon bản câu hỏi cũ, hai ảnh trùng nội dung: đúng 5 lời gọi ở lượt đầu, 0 ở lượt sau; ảnh giay_to, cong_khai, qua_nho bản cũ: 0 lời gọi. Cấm một nội dung đang đứng ở ba tin: ba dòng rời máy thu và rời DB đóng vai cloud, tệp rời thùng trong cùng lệnh, ba lượt ảnh sau và một bài mới mang đúng nội dung ấy đều không đăng lại, có dòng sổ ghi ai, lúc nào, lý do. Chiều đỏ: quên bản câu hỏi ở bộ nhớ theo nội dung đỏ 'AC7 không hỏi lại'; quên sổ cấm khi dựng đỏ 'AC7 đăng lại ảnh bị cấm'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-11
+    executor: judgment
+    question: "Hồ sơ áp có đủ lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau, và tách rõ phần cần lời riêng của Mạnh không?"
+    inputs: ["_acceptance/anh-cho-tin-moi/ap.md", "_acceptance/anh-cho-tin-moi/contract.md"]
+    paths: ["_acceptance/anh-cho-tin-moi/ap.md"]
+    expected: "Hồ sơ áp có đủ năm phần và chạy được từng lệnh như đã viết; phần cần lời riêng của Mạnh đứng riêng, kèm số phải đo ở 24 giờ đầu và mức dừng bằng số"
+    evidence_required: [verifier, verified_at, rationale]
