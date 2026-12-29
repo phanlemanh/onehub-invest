@@ -13,6 +13,9 @@ Gateway hỏi plugin «phiên còn dùng được không» trước mỗi lần 
 Ngày 28/12 đọc trạng thái gateway sau ca 27/12: `running=false`, `linked=false`, `restartPending=false`, `reconnectAttempts=1`. Bộ hẹn đã chạy.
 Câu «bộ hẹn khởi động lại không chạy» ở lộ trình là sai.
 
+Trưa 29/12 lỗi xảy ra trên máy thật: kết nối đóng lúc mạng hỏng, mạng lành rồi gateway tự hỏi thấy phiên còn, kênh vẫn không lên. Ghi ở
+`_acceptance/va-goc-bo-hen-khoi-dong-lai/evidence/ca-may-that-2912.md`.
+
 ## Đo trên bản giả, sáng 29/12
 
 Mã lõi thật ở `568ed825b` (bước mở kênh và bộ tự kiểm 5 phút), đồng hồ giả. Kênh giả làm theo mã plugin; vòng hỏi mỗi phút dựng bằng tay. Phép đo của

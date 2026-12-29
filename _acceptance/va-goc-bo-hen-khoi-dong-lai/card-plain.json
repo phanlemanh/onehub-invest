@@ -1,5 +1,5 @@
 {
- "feature_plain": "Kênh S03 đứt vì lỗi mạng thì tự nối lại, không nằm chết chờ người. Đây là việc phòng ngừa: KHÔNG cứu được ca 27/12, vì phiên bị máy chủ đẩy ra thì chỉ có quét QR.",
+ "feature_plain": "Kênh S03 đứt vì lỗi mạng thì tự nối lại, không nằm chết chờ người. Sáng 29/12 lỗi này xảy ra thật: mạng hỏng rồi lành, phiên còn sống, kênh vẫn chết. Việc này KHÔNG cứu được ca 27/12, vì phiên bị máy chủ đẩy ra thì chỉ có quét QR.",
  "will_do": [
   {
    "id": "AC-1",
@@ -51,7 +51,7 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "Đã xét mọi kết quả khi gateway hỏi phiên, ở từng lúc nó hỏi. Số lần lấy từ nhật ký thật, 25/11 tới 29/12: kết nối đóng 12 lần, 11 lần tự nối lại, một lần mất phiên thật (27/12)."
+   "p": "Đã xét mọi kết quả khi gateway hỏi phiên, ở từng lúc nó hỏi. Số lần lấy từ nhật ký thật, 25/11 tới trưa 29/12: kết nối đóng 13 lần, 11 lần tự nối lại, một lần mất phiên thật (27/12), một lần phiên còn mà kênh chết (29/12)."
   }
  ],
  "gap_probe_plain": [

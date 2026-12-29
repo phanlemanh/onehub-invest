@@ -26,14 +26,17 @@ Trên bản giả dùng mã lõi gateway thật: mạng chớp 20 giây đúng l
 
 Lộ trình ghi gốc là «bộ hẹn khởi động lại không chạy». Đo ngày 28/12 cho thấy bộ hẹn có chạy, rồi bỏ qua kênh im lặng.
 
-Hàng nền, phòng ngừa: không con số nào trên màn đổi. Từ 25/11 tới 29/12 kết nối đóng 12 lần: 11 lần tự nối lại trong 6 tới 8 giây, một lần (27/12)
-mất phiên thật. Ngày 23 và 24/11 là đợt chuyển máy, hai nơi cùng đăng nhập nên kết nối bị đóng hàng trăm lần; không tính. Mười trong 12 lần mang
-mã đóng trùng với mã plugin dùng khi tự tắt; máy chủ cũng có thể dùng mã ấy, nên chưa chứng minh plugin tự tắt. Chưa đo được lần nào kênh chết mà
-phiên còn sống. Ca 09/11 giống lỗi này nhưng nhật ký cũ không còn, nên cũng chưa chứng minh.
+Hàng nền: không con số nào trên màn đổi. Từ 25/11 tới trưa 29/12 kết nối đóng 13 lần: 11 lần tự nối lại trong 6 tới 8 giây, một lần (27/12) mất phiên
+thật, một lần (29/12) phiên còn sống mà kênh nằm chết. Ca 29/12 là lỗi này trên máy thật: mạng máy thu hỏng từ khoảng 07:04 tới 11:30; mạng lành rồi,
+gateway tự hỏi thấy phiên còn, kênh vẫn không lên (`evidence/ca-may-that-2912.md`).
+
+Ngày 23 và 24/11 là đợt chuyển máy, hai nơi cùng đăng nhập nên kết nối bị đóng hàng trăm lần; không tính. Mười trong 13 lần mang mã đóng trùng với mã
+plugin dùng khi tự tắt; máy chủ cũng có thể dùng mã ấy, nên chưa chứng minh plugin tự tắt. Ca 09/11 giống lỗi này nhưng nhật ký cũ không còn, nên
+cũng chưa chứng minh.
 
 **Không cứu được ca 27/12.** Phiên bị máy chủ đẩy ra thì chỉ có quét QR.
 
-Source input: giám sát giao ngày 28/12/2026; bản soát S03 đứt 27/12 trong thư mục ghi chú chung của đợt.
+Source input: giám sát giao ngày 28/12/2026, bổ sung ca 29/12; bản soát S03 đứt 27/12 trong thư mục ghi chú chung của đợt.
 
 ## Criteria
 
@@ -62,7 +65,7 @@ Hai trục: hỏi phiên ra gì × lúc nào hỏi. Số lần đếm từ nhậ
 |---|---|---|
 | Còn phiên × kết nối vừa đóng | 11 | AC-1: vẫn nối lại như trước |
 | Lỗi mạng, lỗi máy chủ × kết nối đang sống | không ghi nhật ký nên không đếm được; 10 lần đóng mang mã trùng | AC-1: không tắt kết nối |
-| Lỗi mạng, lỗi máy chủ × kết nối vừa đóng | 0 đo được; 07/11 và 09/11 cùng dấu vết, chưa chứng minh | AC-1 |
+| Lỗi mạng, lỗi máy chủ × kết nối vừa đóng | 1 (29/12); 07/11 và 09/11 cùng dấu vết, chưa chứng minh | AC-1 |
 | Cùng các lỗi ấy × gateway vừa khởi động | 0 | AC-1 |
 | Bước hai của đăng nhập hỏng | 0 | AC-1 |
 | Bước một bị từ chối và bước hai cũng hỏng | 0 | AC-2: lượt này «chưa hỏi được», lượt sau bước hai lành thì «mất phiên» |
@@ -103,5 +106,5 @@ Ai đọc kết quả hỏi phiên phía sau: bước mở kênh, vòng sức kh
 
 - Máy chủ đổi cách trả lời khi từ chối, ví dụ trả trang lạ, thì kênh sẽ thử lại mỗi 15 phút thay vì báo «mất phiên». Bảng cảnh báo trên vẫn đúng.
 - Đo sau cài, 14 ngày: mỗi lần kết nối đóng phải có «kênh lên» hoặc dòng «mất phiên»/«chưa hỏi được phiên» trong 2 phút. Đếm riêng số lần đóng mang mã
-  1000, so với 10 lần của 34 ngày trước.
+  1000, so với 10 lần của 35 ngày trước.
 - Làn thi công theo lộ trình: ZV viết mã, LL soát.
