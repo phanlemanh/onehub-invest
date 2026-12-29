@@ -71,7 +71,7 @@ async function chup(ten) {
 }
 /** Đối chứng đỏ, chỉ ở lượt giả: cấy tên nguồn bịa rồi một số điện thoại vào trang, phép soát phải thấy. Không chụp. */
 function doiChung() {
-  const bia = tenA.find((x) => x.startsWith("Nguồn Bịa "));
+  const bia = tenA.find((x) => x.startsWith("Zibatu "));
   if (!dat(Boolean(bia), "danh sách soát có tên nguồn bịa")) return;
   const cay = (s) => ev(`() => { document.querySelector("h1").append(${JSON.stringify(` ${s}`)}); return true; }`);
   dat(cheVaSoat().lo === 0, "đối chứng: trước khi cấy, 0 tên nguồn");

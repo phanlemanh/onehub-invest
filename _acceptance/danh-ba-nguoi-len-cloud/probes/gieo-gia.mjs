@@ -28,7 +28,8 @@ for (const [i, nguon, ten, soTin] of NGUOI) {
 }
 // Tên nguồn BỊA, sinh lúc chạy (viết sẵn trong kho thì tier-a-names.mjs bỏ khỏi danh sách soát): nằm trong sổ nguồn và trong một bí danh đã nghỉ, nên
 // E7 phải che nó trước khi gửi, và chup-e10.mjs dùng nó làm ca đối chứng đỏ.
-const BIA = `Nguồn Bịa ${randomBytes(4).toString("hex")}`;
+// Từ đầu của tên nguồn cũng bị che (nameVariants), nên phải là từ vô nghĩa: «Nguồn …» che nhầm cả mã loại tai_khoan_nguon.
+const BIA = `Zibatu ${randomBytes(4).toString("hex")}`;
 await c.query("INSERT INTO source_registry (code, real_name, label_vi) VALUES ('S07', $1, 'Nguồn giả') ON CONFLICT (code) DO UPDATE SET real_name = excluded.real_name", [BIA]);
 await c.query("INSERT INTO registry_aliases (object_key, kind, value, source, retired_at) VALUES ($1, 'ten', $2, 'S05', now())", [K(3), `Người ${BIA}`]);
 await buocTongHopNguoi(c, { runId: "ng5-gia", log: () => {} });
