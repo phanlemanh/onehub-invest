@@ -160,6 +160,24 @@ describe("chong", () => {
     expect(await hai, KHONG_LEN).toEqual(["linked", "linked"]);
     expect(s.may.soDangNhap - 1, "VHZ3-AC-2 hai lượt hỏi chồng nhau đăng nhập hai lần").toBe(1);
   });
+  it("lượt hỏi vừa tự đăng nhập, xong muộn, không kết luận mất phiên khi kênh đã lên", async () => {
+    san = await moSan({ sucKhoeSauMs: 5 * PHUT });
+    const s = san;
+    s.may.cham.set(1, 9 * GIAY);
+    const cu = s.hoiPhien(); // bộ nhớ trống: lượt này đăng nhập phiên 1 rồi hỏi, câu trả lời về sau 9 giây
+    await cho(500);
+    expect(s.may.soDangNhap, "VHZ3 khung: lượt hỏi cũ chưa đăng nhập").toBe(1);
+    s.may.cham.delete(1);
+    s.may.phienBo.add(1);
+    const mo = s.mo();
+    await cho(5 * GIAY);
+    await mo;
+    expect(song(s), "VHZ3 khung: kênh chưa lên trước khi lượt hỏi cũ xong").toBe(true);
+    await cho(10 * GIAY);
+    expect(await cu, "VHZ3-AC-2 lượt hỏi cũ kết luận mất phiên khi kênh đã lên").not.toBe("not-linked");
+    expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
+    expect(song(s), KHONG_LEN).toBe(true);
+  });
   for (const ket of ["bi-tu-choi", "qua-gio"] as const) {
     it(`lượt hỏi cũ xong muộn (${ket}) không tắt kết nối vừa lên`, async () => {
       const s = await dangSong();
