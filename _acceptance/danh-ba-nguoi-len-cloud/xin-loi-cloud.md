@@ -1,6 +1,6 @@
 # Tờ xin lời riêng: NG5 danh bạ Người lên cloud, phần chạm cloud
 
-**Trạng thái: soạn sẵn 21/12, cập nhật 29/12 20:10 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
+**Trạng thái: soạn sẵn 21/12, cập nhật 29/12 20:00 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
 `ap.md`, bước 2, 3, 4, trừ các chỗ đổi ở mục «Đổi so với bản 22/12».
 
 ## Chỉ trình khi đủ các điều này
@@ -92,7 +92,9 @@ Chạy thử 23/12 trên một Postgres 17 tạm, có quyền mặc định mở
 2. **Tạo cột mã tin gốc là đủ gây một lượt trọn**, vì mọi dòng `sale_offers` đổi băm. Tạo cột rồi bật công tắc ngay trong cùng khoảng nghỉ giữa hai lượt, để chỉ tốn một lượt trọn.
 3. **Ngoài-2 nay có máy canh:** lùi bằng cách xoá dòng trên cloud rồi bật lại thì số dòng cloud khác sổ, lượt kế tự chép trọn.
 4. **Từ sau lượt đầu, phần lớn lượt là tăng dần.** Thêm mức dừng cho chúng: hai lượt quá 240 giây trong 24 giờ thì tiến trình canh của HT85 tự tắt HT85; lúc ấy tắt cả công tắc NG5
-   và báo giám sát. Canh của HT85 tự kết thúc sau hai ngày, nên trước lời 3 phải có canh mới.
+   và báo giám sát. Canh của HT85 tự kết thúc sau hai ngày, nên buổi đẩy có canh riêng:
+   `~/.local/share/onehub/cham/ng5-canh.py`, tiến trình tách khỏi phiên, không thêm lịch launchd. Nó đọc nhật ký; vượt một mức dừng thì tự tắt công tắc NG5 một lần rồi ghi sự kiện.
+   Soạn 29/12, thử ở chế độ không chạy lệnh trên nhật ký từ 23/12 (bắt đúng ba lượt quá 1.200 giây) và bảy dòng giả. **Chưa khởi**; khởi ngay trước khi bật công tắc.
 5. **Lùi lời 3 cũng tốn một lượt trọn** (gỡ cột làm mọi dòng `sale_offers` đổi băm lần nữa).
 
 | Giây, phần tính vào trần, nhật ký tới 29/12 19:42 | Lượt giữa | Phân vị 90 | Chậm nhất | Số lượt quá 1.200 |
@@ -123,8 +125,10 @@ Nhật ký 763 lượt trọn, không chạm DB. Thay bảng «Dư địa» củ
 - HT85 giảm số lượt trọn trong ngày, không làm một lượt trọn nhẹ đi: mỗi ngày vẫn còn ít nhất một lượt trọn để đối soát.
 - Có lượt chậm bất thường không do NG5: hai lượt 16/12 (15:56Z và 16:41Z) vượt trần 1.500 giây dù mới gửi khoảng 1,44 triệu dòng, các lượt sát
   trước và sau khoảng 600 giây. Chưa rõ vì sao. Vì vậy một lượt chậm sau khi bật chưa chắc do NG5, nhưng vẫn tắt trước rồi tìm hiểu sau.
-- Chưa chạy khô lại số dòng NG5. HT85 đã tách mẫu cột cấm, nhưng lệnh `--kho` và `--hai-phia` vẫn nạp `sync-cloud.mjs`. Đề nghị chạy `--kho` trên M5 qua khe chấm, nơi
-  không có khoá cloud; `--hai-phia` cần khoá cloud nên cần giám sát phán trước buổi áp.
+- Chưa chạy khô lại số dòng NG5. HT85 đã tách mẫu cột cấm, nhưng lệnh `--kho` và `--hai-phia` vẫn nạp `sync-cloud.mjs`. Giám sát phán 29/12:
+  - `--kho`: chạy trên M5 qua khe chấm, sau khi có bản chép DB mới; gọi đúng tệp, không `node -e`, không import tay. Kiểm trước là môi trường không có khoá cloud (chỉ in có hay
+    không); có thì dừng.
+  - `--hai-phia`: giữ phép đã ký, nhưng nó đọc cloud thật nên nằm trong lời 3. Có lời mới chạy, đúng một lần, giữa hai lượt đồng bộ.
 
 ### Lượt vượt trần để nguyên dữ liệu cũ trên cloud: đã kiểm bằng mã
 
@@ -167,22 +171,25 @@ Gửi một lần, ba lời trong một câu trả lời; máy vẫn dừng ở 
 >
 > 1. **Tạo chỗ chứa.** Tạo sáu bảng rỗng trên cloud, khách không đọc được. Kèm sửa một dòng tra cứu «Đất» cho khớp máy thu (việc còn lại của PB44 đất trả nhóm Land), không màn nào đổi.
 > 2. **Cấp quyền.** Cho tài khoản đồng bộ được đọc, chèn, xoá trên đúng sáu bảng ấy.
-> 3. **Đẩy lượt đầu.** `___` dòng, `___` MB, gồm tên và số điện thoại người bán, chỉ hiện trong Cổng Ops. Cùng lúc, mỗi tin trên cloud có thêm mã tin gốc.
+> 3. **Đẩy lượt đầu.** Đưa lên cloud tên của `___` người bán và `___` số điện thoại, chỉ hiện trong Cổng Ops; tổng cộng `___` dòng, `___` MB. Cùng lúc, mỗi tin trên cloud có thêm mã
+>    tin gốc. Sau lượt đầu, em đọc cloud đúng một lần để đếm hai phía có khớp không.
 >
 > Mã tài khoản nguồn của người bán S03, ngày sinh và giới tính không lên cloud. Lỗi ở lời 1 hay 2 thì lùi được ngay. Sau lời 3, tắt công tắc là dừng gửi; **xoá dòng đã lên cần thêm lời của anh**.
-> Rủi ro: lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi, ước giữa 955 giây trên trần 1.500. Quá 1.200 giây là em tắt và báo.
+>
+> **Có thể phải tắt dù NG5 không lỗi.** Lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi, ước giữa 955 giây trên trần 1.500. Mức dừng là 1.200 giây: 3 trong 212 lượt gần đây đã
+> vượt khi chưa có NG5, cộng NG5 thì ước 6. Vượt là máy tự tắt NG5 rồi em báo anh; cloud giữ dữ liệu của lượt cuối.
 >
 > Em khuyên cho cả ba.
 
 ```text
-NG5 lời 1: tạo sáu bảng và sửa dòng Đất; lời 2: cấp quyền sync_swap; lời 3: thêm cột mã tin gốc và đẩy lượt đầu; cho hay không: ___
+NG5 lời 1: tạo sáu bảng và sửa dòng Đất; lời 2: cấp quyền sync_swap; lời 3: thêm cột mã tin gốc, đẩy lượt đầu, đọc cloud một lần để đếm hai phía, máy tự tắt khi vượt mức dừng; cho hay không: ___
 ```
 
 ## Còn thiếu trước khi gửi
 
 | Thiếu | Cách có | Khi nào |
 |---|---|---|
-| Số dòng, số MB mới | `do-danh-ba-nguoi-cloud.mjs --kho` trên bản chép DB máy thu mới ở M5 | sau khi có bản chép mới, trước lúc trình |
+| Số người, số điện thoại, số dòng, số MB mới | `do-danh-ba-nguoi-cloud.mjs --kho` trên bản chép DB máy thu mới ở M5: số người = người đang dùng trong phần gửi, không tính người đã gộp (lệnh in sẵn theo trạng thái); số điện thoại = số khác nhau, lệnh chỉ in số dòng nên phải thêm một câu đếm chỉ đọc trên cùng bản chép | dự kiến sau 11:15 ngày 30/12, khi giám sát báo có bản chép |
 | Tên nguồn trong mã tin gốc = 0 | soát lại trên cùng bản chép | cùng lượt trên |
 | Chỗ trống Supabase | đọc trang Usage | ngày trình |
 | Hết canh HT85 | giám sát | 15:00 ngày 30/12 |
