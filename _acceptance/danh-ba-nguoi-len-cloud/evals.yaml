@@ -82,11 +82,11 @@ evals:
     layer: ui-observed
     paths: [app/src/lib/ops/people.ts, app/src/lib/ops/people-ho-so.ts, app/src/lib/ops/people-loc.ts, app/src/components/ops/people/**, app/src/app/ops/people/**]
     steps:
-      - "Bản chạy: dev server của worktree ở http://localhost:3456 với DATABASE_URL trỏ bản chép trọn DB máy thu đã áp migration của vòng (DB thử oneinvest_*, ghi tên DB) và VERCEL=1; tạo tài khoản thử theo vai trên chính DB thử (node scripts/dev-ops-account.mjs --vai ops, rồi --vai viewer; DATABASE_URL đặt tường minh) và đăng nhập vai ops qua scripts/ui-capture-login.mjs; mỗi ảnh ghi role đọc từ DB; không lên thì FAIL «bản chạy không lên»"
-      - "1280 px sáng: /ops/people → evidence/E10-step1.png; ghi số người trên màn; ngay sau chạy câu đếm của E7 trên cùng DB, ghi số, lệch phải 0"
-      - "1280 px sáng: bấm mã người hàng đầu → hồ sơ → evidence/E10-step2.png"
-      - "Đăng xuất, đăng nhập tài khoản thử vai Người xem, 1280 px sáng: /ops/people → evidence/E10-step3.png; hồ sơ người ấy → evidence/E10-step4.png"
-      - "Soát mọi ảnh: che thanh bên (email đăng nhập); không ngày sinh, giới tính, mã Zalo; thấy thì FAIL «ảnh lộ dữ liệu không rời máy»"
+      - "Chụp TRƯỚC lượt chấm, trong cùng khe M5 (Mạnh đồng ý 29/12): bash _acceptance/danh-ba-nguoi-len-cloud/probes/chup-e10.sh that <slug của khoá>. Lệnh tự dựng DB của riêng lượt từ bản chép DB máy thu, bật bản chạy với VERCEL=1, tạo tài khoản thử vai ops và viewer trên chính DB ấy, che email, số điện thoại và mã tài khoản, chụp sáu ảnh 1280 px sáng, ghi sha của cây, giờ, vai đọc từ DB và băm sha256 từng ảnh. Ảnh và nhật ký chép vào evidence/ với tên E10-that-*.png và E10-that-nhat-ky.txt, commit trước khi gọi vòng"
+      - "Người chấm KHÔNG chụp lại. Trước khi mở ảnh: tính lại sha256 từng tệp evidence/E10-that-*.png và so với dòng «băm» trong nhật ký; lệch, thiếu ảnh hay thiếu dòng thì FAIL «băm ảnh lệch». Tệp trong paths của E10 khác giữa sha ghi trong nhật ký và HEAD thì FAIL «ảnh chụp trên mã khác». Nhật ký có dòng «ĐỎ», thiếu «chup-e10: đạt hết» hay thiếu «dọn sạch» thì FAIL"
+      - "Vai ops: mở E10-that-step1.png (/ops/people), đọc số người trên màn, so với số đếm trên cùng DB trong nhật ký, lệch phải 0; mở E10-that-step2.png (hồ sơ người hàng đầu) và E10-that-step2b.png (khối «Bằng chứng» ở cuối hồ sơ ấy)"
+      - "Vai Người xem: mở E10-that-step3.png (/ops/people), E10-that-step4.png (hồ sơ người ấy) và E10-that-step4b.png (khối «Bằng chứng»)"
+      - "Soát cả sáu ảnh bằng mắt: email, số điện thoại, mã tài khoản đã che; không ngày sinh, giới tính, mã Zalo; thấy thì FAIL «ảnh lộ dữ liệu không rời máy». Ghi vào observed điều thấy trên từng ảnh"
     expected: "Trang và hồ sơ hiện ở chế độ cloud, không có «Chỉ ở máy thu»; số người trên màn bằng số đếm cùng DB; vai Người xem đúng Hỏi-2 (bản nháp: mã pty_ hiện, ô tên và bí danh «Ẩn với vai Người xem»); ảnh sạch"
     evidence_required: [run_id, screenshot, observed, verifier, verified_at]
   - id: E11
