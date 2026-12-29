@@ -6,7 +6,6 @@ import { docSourceNameEntriesVoi, findSourceNames, type SourceNameEntry } from "
 import {
   OFFER_DEAL_MAX_PCT,
   OFFER_DEAL_SUSPECT_PCT,
-  OFFER_HIDDEN_SOURCES,
   OFFER_MANY_NAMES,
   OFFER_MAX_FRONTAGE_M,
   OFFER_MAX_STORIES,
@@ -29,7 +28,7 @@ import {
 import { tenPhanKhuTrangTin, type NutPhanKhu } from "./phan-khu-tra-ra";
 import { tenDuong } from "./ten-duong";
 import { tenTin } from "./ten-tin";
-import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE } from "./vocab.generated";
+import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE, sourcesAllowed } from "./vocab.generated";
 
 /**
  * Tin rao trên cổng Invest (hồ sơ tin-rao-tren-invest, ROADMAP §3 mục 25). Một chỗ quyết tin nào hiện, trường nào
@@ -40,7 +39,13 @@ import { ASSERTION_FIELD, KIND, LABELS_VI, PROPERTY_TYPE } from "./vocab.generat
 export * from "./offers-filters";
 
 /**
- * Điều kiện hiện công khai: đủ năm trường lõi (bậc B1, lib/data-level.ts), còn mới, giá không phi lý; S02, S08 không bao giờ.
+ * Nguồn được hiện tin rao ở cổng, theo sổ quyền (source_rights của pipeline/mappings.yaml, BT11). Nguồn chưa khai thì không có ở
+ * đây nên không hiện. Đặt ở tệp chỉ chạy trên máy chủ để sổ quyền không vào gói mã trình duyệt.
+ */
+export const OFFER_PORTAL_SOURCES = sourcesAllowed("listings", "portal");
+
+/**
+ * Điều kiện hiện công khai: đủ năm trường lõi (bậc B1, lib/data-level.ts), còn mới, giá không phi lý, nguồn có quyền ở cổng.
  * GC3 (dien-tich-suy-ra-len-cong): vế diện tích là mã giữ chỗ `__DIEN_TICH__`, `truyVan` thay khi chạy — bảng dải
  * `offer_area_band` có mặt thì tin thiếu m² có dải suy ra cũng hiện (Hỏi-1 02/12); vắng thì đúng chuỗi cũ `o.area_m2 > 0`.
  * Bậc B1 không đổi (Hỏi-2): tin dải là B0.
@@ -50,7 +55,7 @@ export const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
   AND o.price_vnd > 0 AND __DIEN_TICH__ AND o.area_id IS NOT NULL
   AND (o.kind <> '${KIND.sale}' OR o.price_vnd >= ${OFFER_SALE_MIN_VND})
   AND (o.kind <> '${KIND.rent_lt}' OR (o.price_vnd >= ${OFFER_RENT_MIN_VND} AND o.price_vnd < ${OFFER_RENT_MAX_VND}))
-  AND o.source <> ALL(ARRAY[${OFFER_HIDDEN_SOURCES.map((s) => `'${s}'`).join(", ")}])
+  AND o.source = ANY(ARRAY[${OFFER_PORTAL_SOURCES.map((s) => `'${s}'`).join(", ")}]::text[])
   AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days'`;
 
 const DIEN_TICH_CU = "o.area_m2 > 0";

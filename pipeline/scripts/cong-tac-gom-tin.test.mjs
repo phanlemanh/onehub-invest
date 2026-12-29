@@ -140,8 +140,10 @@ const PG_GIA = `export default { Client: class {
 } };`;
 /** Biến GIT_* của tiến trình gọi (hook git) sẽ hướng git sang kho khác: bỏ hết. */
 const MOI_TRUONG = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+/** Tắt bảo trì nền: từ git 2.54, commit có thể đóng gói lại kho ở tiến trình tách rời, còn ghi vào .git lúc test xoá kho (ENOTEMPTY). */
+const TAT_BAO_TRI = ["-c", "maintenance.auto=false", "-c", "gc.auto=0"];
 const git = (cay, ...a) => {
-  const r = spawnSync("git", ["-C", cay, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...a], { encoding: "utf8", env: MOI_TRUONG });
+  const r = spawnSync("git", ["-C", cay, "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false", ...TAT_BAO_TRI, ...a], { encoding: "utf8", env: MOI_TRUONG });
   assert.equal(r.status, 0, `git ${a.join(" ")}: ${r.stderr}`);
 };
 /** Kho dựng riêng: mã công tắc của cây đang chấm, ba hồ sơ đã ký, origin/main = HEAD. `dot` = [tệp, cũ, mới] là bản đột biến. */

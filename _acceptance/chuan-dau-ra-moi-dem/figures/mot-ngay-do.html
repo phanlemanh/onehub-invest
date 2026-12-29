@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Một ngày đo: khi nào đo, ghi gì, và khi không đo được</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;1,400&family=Geist:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 32px 16px; }
+    .frame { max-width: 1152px; margin: 0 auto; }
+    h1 { font-family: 'Lora', Georgia, serif; font-size: 24px; font-weight: 400; line-height: 1.35; margin-bottom: 16px; }
+    .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    svg { display: block; width: 100%; min-width: 1000px; height: auto; font-family: 'Geist', system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Một ngày đo: khi nào đo, ghi gì, và khi không đo được</h1>
+    <div class="scroll">
+    <svg viewBox="0 0 1152 544" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cứ 15 phút máy hỏi đã 11:00 và đã có dòng chưa; nếu cần thì đo, ghi bảy dòng cho ba nơi đọc; đo hỏng thì không ghi, thử lại, hỏng cả ngày thì báo cáo sáng hôm sau báo đỏ">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+        <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+      </defs>
+      <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+      <g fill="none" stroke="#4f5d75" stroke-width="1.4"><line x1="152" y1="176" x2="190" y2="176" marker-end="url(#arrow)"/><line x1="344" y1="176" x2="398" y2="176" marker-end="url(#arrow)"/><line x1="584" y1="176" x2="630" y2="176" marker-end="url(#arrow)"/><line x1="776" y1="176" x2="838" y2="176" marker-end="url(#arrow)"/><line x1="952" y1="176" x2="982" y2="176" marker-end="url(#arrow)"/><line x1="268" y1="236" x2="268" y2="290" marker-end="url(#arrow)"/><line x1="492" y1="244" x2="492" y2="290" marker-end="url(#arrow)"/><line x1="704" y1="232" x2="704" y2="394" marker-end="url(#arrow)"/><line x1="560" y1="448" x2="458" y2="448" stroke="#eb6c36" marker-end="url(#arrow-accent)"/><path d="M896 232 V336 Q896 344 904 344 H982" stroke-dasharray="5,4" marker-end="url(#arrow)"/></g>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="371" y="165">rồi</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="607" y="165">chưa</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="808" y="165">đo xong</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="end"><tspan x="258" y="269">chưa</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="end"><tspan x="482" y="273">rồi</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="start"><tspan x="716" y="317">đo hỏng</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="509" y="421">hỏng</tspan></text>
+      <text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="509" y="439">cả ngày</tspan></text>
+      <rect x="24" y="124" width="128" height="104" rx="20" fill="#e9eaec" stroke="#4f5d75" stroke-width="1"/><text font-size="16" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="88" y="171">Máy đồng bộ,</tspan> <tspan x="88" y="193">cứ 15 phút</tspan></text>
+      <polygon points="268,116 344,176 268,236 192,176" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="16" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="268" y="171">Đã 11:00</tspan> <tspan x="268" y="193">chưa?</tspan></text>
+      <polygon points="492,108 584,176 492,244 400,176" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="15" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="492" y="170">Hôm nay đã</tspan> <tspan x="492" y="192">có dòng chưa?</tspan></text>
+      <rect x="632" y="120" width="144" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="15" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="704" y="159">Đo bốn chuẩn</tspan> <tspan x="704" y="181">của từng nguồn,</tspan> <tspan x="704" y="203">tối đa 2 phút</tspan></text>
+      <rect x="840" y="120" width="112" height="112" rx="6" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.6"/><text font-size="15" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="896" y="150">Ghi bảy</tspan> <tspan x="896" y="171">dòng: mỗi</tspan> <tspan x="896" y="192">nguồn đang</tspan> <tspan x="896" y="213">thu một dòng</tspan></text>
+      <rect x="984" y="48" width="144" height="232" rx="6" fill="#e9eaec" stroke="#4f5d75" stroke-width="1"/><text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="1056" y="73">Ba nơi đọc số</tspan></text>
+      <rect x="992" y="88" width="128" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="1056" y="111">Kiểm chất lượng</tspan> <tspan x="1056" y="131">trên Ops</tspan></text>
+      <rect x="992" y="150" width="128" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="1056" y="173">Báo cáo</tspan> <tspan x="1056" y="193">buổi sáng</tspan></text>
+      <rect x="992" y="212" width="128" height="56" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="1056" y="235">Lệnh đếm ngày</tspan> <tspan x="1056" y="255">đạt liền</tspan></text>
+      <rect x="984" y="304" width="144" height="80" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/><text font-size="14" font-weight="400" fill="#4f5d75" text-anchor="middle"><tspan x="1056" y="329">Chưa có: biểu đồ</tspan> <tspan x="1056" y="349">số thu theo ngày</tspan> <tspan x="1056" y="369">(BT34)</tspan></text>
+      <rect x="224" y="292" width="312" height="56" rx="20" fill="#e9eaec" stroke="#4f5d75" stroke-width="1"/><text font-size="16" font-weight="400" fill="#2d3142" text-anchor="middle"><tspan x="380" y="326">Bỏ qua, chờ lượt 15 phút sau</tspan></text>
+      <rect x="560" y="396" width="288" height="104" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text font-size="16" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="704" y="432">Không ghi gì.</tspan> <tspan x="704" y="454">Thử lại sau một giờ,</tspan> <tspan x="704" y="476">tối đa ba lần một ngày</tspan></text>
+      <rect x="232" y="396" width="224" height="104" rx="20" fill="rgba(235,108,54,0.08)" stroke="#eb6c36" stroke-width="1.6"/><text font-size="16" font-weight="600" fill="#2d3142" text-anchor="middle"><tspan x="344" y="432">Báo cáo sáng</tspan> <tspan x="344" y="454">hôm sau</tspan> <tspan x="344" y="476">báo đỏ</tspan></text>
+      <text x="1128" y="524" font-size="14" fill="#4f5d75" text-anchor="end" font-family="'Lora', Georgia, serif" font-style="italic">11:00 (giờ Việt Nam) là giờ khuyên, chờ chọn ở Hỏi-1</text>
+    </svg>
+    </div>
+  </div>
+</body>
+</html>

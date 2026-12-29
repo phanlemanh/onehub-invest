@@ -7,7 +7,7 @@ evals:
     layer: backend-effect
     cmd: config:executors.test.zc26_bo_qua
     paths: [scripts/thu-duoi-s06.sh, pipeline/import-chotot.mjs, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs]
-    expected: "exit 0; 'fixture tu writer that: … snapshot hcmc của phép đo 24 giờ'; với mỗi lớp thieu-manifest, manifest-hong, source-khac, schema-la, finishedAt-hong, checksum-sai, thieu-tep-items: '<lớp>: vong 1 nap ban lanh cu hon'; 'vung toan hong: 0 lan nap · 2 dong log · thoat 1'; 'vung toan hong: vong 2 im lang · thoat 0'; 'dot bien bo kiem: bi bat (ban lanh bi chan)'; cuối 'BO-QUA-HONG OK'; should-NOT-fire: 'CHAN HANG DOI', 'GOI NAP RONG', 'CHON LAI toan-hong', 'DOT BIEN SONG', 'DOT BIEN KHONG TIM THAY CHO PHA', 'PROBE HONG'. Trên main c644f2a50 đỏ 'CHAN HANG DOI' ở cả bảy lớp (đo S1 28/11)."
+    expected: "exit 0; 'dữ liệu mẫu: tự dựng bằng ghiSnapshot · … snapshot hcmc' (hàm ghi thật của bộ thu, chữ trong tin là giả; HT99); với mỗi lớp thieu-manifest, manifest-hong, source-khac, schema-la, finishedAt-hong, checksum-sai, thieu-tep-items: '<lớp>: vong 1 nap ban lanh cu hon'; 'vung toan hong: 0 lan nap · 2 dong log · thoat 1'; 'vung toan hong: vong 2 im lang · thoat 0'; 'dot bien bo kiem: bi bat (ban lanh bi chan)'; 'buoc chuyen doi: <n> vong co nap, moi vong goi dung mot lan sau buoc nap'; 'du 12 loai dong kiem cua ban da ky, moi lop hong du dong'; cuối 'BO-QUA-HONG OK'; should-NOT-fire: 'CHAN HANG DOI', 'GOI NAP RONG', 'CHON LAI toan-hong', 'DOT BIEN SONG', 'DOT BIEN KHONG TIM THAY CHO PHA', 'PROBE HONG'. Trên main c644f2a50 đỏ 'CHAN HANG DOI' ở cả bảy lớp (đo S1 28/11)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -62,7 +62,7 @@ evals:
     executor: script
     cmd: config:executors.test.zc26_pham_vi
     paths: [scripts/thu-duoi-s06.sh, scripts/thu-duoi-s06.test.mjs, pipeline/import-chotot.mjs, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/pham-vi.mjs]
-    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'tu kiem: pipeline/import-chotot.mjs → NGOAI PHAM VI (dung)'; 'launchctl: khong co com.oneinvest.thu-duoi-s06'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI scripts', 'NGOAI PHAM VI pipeline', 'SUA BO NAP', 'DA CAI LICH', 'TU KIEM HONG'"
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'đã soát 21 tệp trong khoảng d564f8e24..aaab1819e' (commit gộp của hàng, HT99); 'tu kiem: pipeline/import-chotot.mjs → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI scripts', 'NGOAI PHAM VI pipeline', 'SUA BO NAP', 'KHOANG RONG', 'KHONG CO COMMIT', 'TU KIEM HONG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9a
     criterion: AC-9

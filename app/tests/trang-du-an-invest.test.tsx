@@ -388,7 +388,7 @@ test("DA13-E6/tin-cua-du-an", async () => {
     assert.equal(await op.countPublicOffers(MKT, f), 31, "đối chứng: trang Bán thị trường = 30 tin dự án + 1 tin dự án rò")
     assert.equal(await op.countPublicOffers(null, f, String(ids.day)), 30)
     // Đột biến bỏ lọc nguồn công khai: tin S02, S08 lọt vào đếm của dự án.
-    const db = await napPoolGoc<typeof op>(chep("src/lib/offers-public.ts", [["  AND o.source <> ALL(ARRAY[${OFFER_HIDDEN_SOURCES.map((s) => `'${s}'`).join(\", \")}])\n", ""]]))
+    const db = await napPoolGoc<typeof op>(chep("src/lib/offers-public.ts", [["  AND o.source = ANY(ARRAY[${OFFER_PORTAL_SOURCES.map((s) => `'${s}'`).join(\", \")}]::text[])\n", ""]]))
     assert.notEqual(await db.countPublicOffers(null, f, String(ids.day)), 30, "đột biến bỏ lọc nguồn không đổi số — phép đo không phân biệt")
   })
 })

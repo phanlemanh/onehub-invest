@@ -24,7 +24,7 @@ function ca(ten, tep, sua, muon, luoi = LUOI) {
   sh(d, "init", "-q"); writeFileSync(join(d, tep), ghep(',"alphatin",')); writeFileSync(join(d, "khac.txt"), "a\n"); sh(d, "add", "-A"); sh(d, "commit", "-qm", "nen");
   sh(d, "update-ref", "refs/remotes/origin/main", "HEAD");
   writeFileSync(join(d, tep), ghep(sua)); sh(d, "add", "-A"); sh(d, "commit", "-qm", "nhanh");
-  const r = spawnSync("bash", [join(d, "p/soat-ten.sh")], { cwd: d, encoding: "utf8", env: { ...process.env, TIN_SOAT: luoi, ONEHUB_TIN_TU_DIEN_THU: td, ONEHUB_COORD_DIR: nk } });
+  const r = spawnSync("bash", [join(d, "p/soat-ten.sh")], { cwd: d, encoding: "utf8", env: { ...process.env, PHAM_VI_KHOANG: "origin/main..HEAD", TIN_SOAT: luoi, ONEHUB_TIN_TU_DIEN_THU: td, ONEHUB_COORD_DIR: nk } });
   const dung = muon(r); if (!dung) hong++;
   console.log(`${dung ? "ĐẠT " : "HỎNG"} ${tep} · ${ten} · thoát ${r.status}`);
 }

@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 
 import {
-  boSot, chanLo, chuyenBac, gopOCam, demChuyenBac, giuNhap, khoaSilver, ngayVn, phanRa, tinHieu, tuanIso,
+  boSot, chanLo, chuyenBac, gopOCam, demChuyenBac, giuNhap, giuNhapTheoXuatXu, khoaSilver, ngayVn, phanRa, tinHieu, tuanIso,
 } from "./lib/do-hang-ngay.mjs";
 import { khoangNgay, LAT_CUON_CHIEU, oBoDocLuat } from "./mau-soat-cuon-chieu.mjs";
 import { mucGan } from "./lib/muc-gan.mjs";
@@ -208,7 +208,10 @@ export async function docThe(client, ngay) {
     `SELECT i.item_id, i.ref_id, i.stratum AS ngay, i.draft, o.area_id, w.id AS ward_id, m.id AS market_id,
             (SELECT jsonb_object_agg(field, jsonb_build_object('value', value, 'not_stated', not_stated))
                FROM (SELECT DISTINCT ON (field) field, value, not_stated FROM eval_labels l WHERE l.item_id = i.item_id
-                      ORDER BY field, labeled_at DESC) x) AS nhan
+                      ORDER BY field, labeled_at DESC) x) AS nhan,
+            (SELECT jsonb_agg(jsonb_build_object('saved_by', saved_by, 'draft_source', draft_source))
+               FROM (SELECT DISTINCT ON (field) field, to_jsonb(l) ->> 'saved_by' AS saved_by, to_jsonb(l) ->> 'draft_source' AS draft_source
+                       FROM eval_labels l WHERE l.item_id = i.item_id ORDER BY field, labeled_at DESC) x) AS xuat_xu
        FROM eval_label_items i
        LEFT JOIN LATERAL (SELECT r.area_id FROM sale_offer_records r WHERE r.source = 'S03' AND i.ref_id = ANY (r.post_ids)
                            ORDER BY (r.retired_at IS NULL) DESC LIMIT 1) o ON true
@@ -358,7 +361,7 @@ export async function doHangNgay(client, { ngay = ngayVn(Date.now()), write = fa
     }
   }
   const do2 = await chayDo2(client, ngay, { write, dotBien: do2DotBien, log });
-  return { chuyen: chuyen.length, lap_moc: lapMoc, dq: ra, do2 };
+  return { chuyen: chuyen.length, lap_moc: lapMoc, dq: ra, do2, giu_nhap_theo_xuat_xu: giuNhapTheoXuatXu(the, ngay) };
 }
 
 /** Cờ ghi của lệnh: --write ghi, --thu luôn thắng (chạy không ghi). */
@@ -406,6 +409,17 @@ export async function chuoiCam(client, the, sl, tinSl) {
   return cam;
 }
 
+/** Giữ nháp tuần này tách theo xuất xứ nhãn (NB2): chỉ in, dòng ghi dq_check_results không đổi. */
+export function veTheoXuatXu(theo) {
+  return Object.entries(theo).map(([x, g]) => {
+    const cach = [...new Set(g.dong.map((d) => d.cach_doc))].map((c) => {
+      const ds = g.dong.filter((d) => d.cach_doc === c);
+      return `${c} giữ ${ds.reduce((s, d) => s + d.tuan_nay.giu, 0)}/${ds.reduce((s, d) => s + d.tuan_nay.n, 0)} ô`;
+    });
+    return `  giữ nháp, nhãn ${x}: ${g.ty_le_soat.tuan_nay.soat} thẻ${cach.length ? ` · ${cach.join(" · ")}` : ""}`;
+  });
+}
+
 async function main() {
   const a = process.argv.slice(2);
   const write = coGhi(a);
@@ -425,6 +439,7 @@ async function main() {
     const kq = await doHangNgay(client, { ngay, write });
     await client.query(write ? "COMMIT" : "ROLLBACK");
     console.log(`do-hang-ngay ${ngay}: ${kq.lap_moc ? "lập mốc" : `${kq.chuyen} đơn vị đổi bậc`}; ${[...kq.dq, ...(kq.do2?.dong ?? [])].map((r) => `${r.check_name}=${r.status}`).join(" ")}${write ? "" : " (không ghi)"}`);
+    for (const d of veTheoXuatXu(kq.giu_nhap_theo_xuat_xu)) console.log(d);
   } catch (e) {
     await client.query("ROLLBACK").catch(() => {});
     throw e;

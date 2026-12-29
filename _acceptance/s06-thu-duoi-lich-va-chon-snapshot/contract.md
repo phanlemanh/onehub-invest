@@ -145,3 +145,8 @@ PL38 nối transform, resolve, sync-cloud theo nhịp. Hồ sơ này chỉ bảo
   - Ngoài-8: Lượt nạp đứt giữa chừng không được thử lại ở vòng sau, vì sổ nạp ghi trước khi tin vào stg; phần thiếu về lại qua lượt quét đủ hằng ngày.
   - Ngoài-11: Ca «khuôn plist không đè ba giá trị» chỉ soát tệp mẫu, chưa soát plist đã cài trên máy thu.
   - Ngoài-12: Ca «dưới trần thì không ghi lại tệp mốc» chỉ soát tên tệp, chưa chứng tệp không bị ghi lại.
+- HT99 (hồ sơ `chin-phep-do-cu-do-san`, Mạnh duyệt 28/12, `d-20261228T121914Z-10`) sửa hai phép đo; lời tiêu chí và chữ ký giữ nguyên, hai tiêu chí nay đo theo nghĩa mới:
+  - AC-9 (E9): vế «không có lịch `com.oneinvest.thu-duoi-s06`» thôi đo, vì lịch đã cài ngày 29/11 theo lời Mạnh ở Cổng Phạm vi của chính hồ sơ này
+    (`d-20261127T012410Z-34`). Thay bằng: bước cài thử và test cách ly của phép không làm lịch thật đổi. Vế phạm vi so đúng commit gộp `c644f2a50`: xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau.
+  - AC-5 (E5, cùng lệnh với E1c, E3c, E4c, E6c, E11, E12): vế «bản thật do bộ thu ghi» nay là tệp do hàm ghi thật của bộ thu tạo, chữ trong tin là giả; thư mục
+    231 bản thu của phép đo 24 giờ nằm ngoài kho, không còn trên Mac mini (M5 còn đủ 231 bản, đo 28/12). Đặt `S06_DUOI_DO` thì vẫn chạy trên bản thu thật. Bước chuyển đổi (script thu gọi từ 05/12) thay bằng bản giả đếm lời gọi.

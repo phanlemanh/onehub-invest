@@ -11,6 +11,7 @@ import { fmtInt, fmtVnDateTime } from "@/lib/format"
 import { fmtAge, fmtOverdue } from "@/lib/freshness"
 import type { SourceFeedHealth } from "@/lib/ops-queries"
 import { sourceStatusLabel } from "@/lib/ops-labels"
+import { isCalibrationOnly } from "@/lib/source-rights"
 import { RawLabel } from "@/components/ops/raw-label"
 import { Button } from "@/components/ui/button"
 import type { Vai } from "@/lib/auth"
@@ -30,8 +31,7 @@ const TABS: StatusTab<SourceFeedHealth>[] = (["late", "stopped", "ok"] as const)
 }))
 
 /** `stale`: số là lần đo cuối của bản tin máy local cũ quá 45′ (ON3) — không badge trạng thái xanh. */
-/** ON6 (luật 5, Hỏi-1): số bản ghi S02 chỉ ở /ops/quality — ô số của hàng S02 trỏ sang đó, không hiện số. */
-const isS02 = (f: SourceFeedHealth) => f.code === "S02"
+/** ON6 (luật 5, Hỏi-1): số bản ghi của nguồn chỉ hiệu chuẩn chỉ ở /ops/quality — ô số của hàng ấy trỏ sang đó, không hiện số. */
 function XemChatLuong() {
   return (
     <Link href="/ops/quality" className="text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
@@ -110,9 +110,9 @@ export function FeedsGrid({ feeds, stale = false, thaoTac }: { feeds: SourceFeed
         meta: NUM,
         enableSorting: true,
       },
-      { id: "n24", accessorKey: "items24h", header: "24h", cell: ({ row }) => (isS02(row.original) ? <XemChatLuong /> : row.original.items24h ? fmtInt(row.original.items24h) : "—"), size: 90, meta: NUM },
-      { id: "stg", accessorKey: "stgRows", header: "Staging", cell: ({ row }) => (isS02(row.original) ? <XemChatLuong /> : row.original.stgRows ? fmtInt(row.original.stgRows) : "—"), size: 100, meta: NUM },
-      { id: "offers", accessorFn: (f) => f.offers ?? -1, header: "Tin rao", cell: ({ row }) => (isS02(row.original) ? <XemChatLuong /> : fmtInt(row.original.offers)), size: 100, meta: NUM },
+      { id: "n24", accessorKey: "items24h", header: "24h", cell: ({ row }) => (isCalibrationOnly(row.original.code) ? <XemChatLuong /> : row.original.items24h ? fmtInt(row.original.items24h) : "—"), size: 90, meta: NUM },
+      { id: "stg", accessorKey: "stgRows", header: "Staging", cell: ({ row }) => (isCalibrationOnly(row.original.code) ? <XemChatLuong /> : row.original.stgRows ? fmtInt(row.original.stgRows) : "—"), size: 100, meta: NUM },
+      { id: "offers", accessorFn: (f) => f.offers ?? -1, header: "Tin rao", cell: ({ row }) => (isCalibrationOnly(row.original.code) ? <XemChatLuong /> : fmtInt(row.original.offers)), size: 100, meta: NUM },
       ...(coCot && thaoTac
         ? [
             {

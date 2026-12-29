@@ -49,11 +49,19 @@ const thoat = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
  * @returns {string[]}
  */
 export function tapPhanKhu(text, tuDien) {
+  if (!daDoc.has(tuDien)) daDoc.set(tuDien, new Map());
+  const nho = daDoc.get(tuDien);
+  if (!nho.has(text)) nho.set(text, docPhanKhu(text, tuDien));
+  return [...nho.get(text)];
+}
+
+// Gom hai tầng và gộp đổi giá đọc cùng một chữ bài: mỗi chữ chỉ đọc một lần với mỗi từ điển (mảng của một lượt, hết lượt thì bỏ).
+const daDoc = new WeakMap();
+function docPhanKhu(text, tuDien) {
   let t = ` ${gon(text)} `;
   const ra = new Set();
   for (const { cum, khoa } of tuDien) {
-    const re = new RegExp(` ${thoat(cum)} `, "g");
-    if (!re.test(t)) continue;
+    if (!t.includes(` ${cum} `)) continue;
     ra.add(khoa);
     t = t.replace(new RegExp(` ${thoat(cum)}(?= )`, "g"), " ");
   }

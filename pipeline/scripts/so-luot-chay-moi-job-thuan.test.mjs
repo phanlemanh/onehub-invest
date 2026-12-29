@@ -95,10 +95,11 @@ test("log của mục: theo lịch đang cài, rồi mới tới đường khai;
 // ---- Chuỗi bước khai báo so với tệp bọc ----
 
 /** `chu`: chữ tệp bọc, đã cắt theo phần mà lịch ấy chạy. Tác vụ khác trong cùng tệp cũng là lệch. */
+const NHAC = ". Thêm bước thì ghi chuỗi trước đó vào oldSteps, cùng PR";
 function kiemChuoi(chu, m) {
   const goi = bocBuoc(chu);
   const lech = goi.length !== m.steps.length || goi.some(([job, buoc], i) => !khopTen(job, m.job) || !khopTen(buoc, m.steps[i]));
-  if (lech) throw new Error(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}`);
+  if (lech) throw new Error(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}${NHAC}`);
 }
 const phanCua = (m, chu) => (m.schedule === "s03-nap-15phut" ? phanLuotNhanh(chu) : chu);
 
@@ -114,7 +115,7 @@ test("SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của 
 test("SLM-AC-7 chiều đỏ: bản sao tệp bọc thêm, bớt hay đổi chỗ một bước thì đỏ, gọi tên lịch", () => {
   for (const m of MUC) {
     const chu = phanCua(m, tepBocCua(m).chu);
-    const doi = new RegExp(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}$`);
+    const doi = new RegExp(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}${NHAC}$`);
     const ten = MUC_THAT[MUC.indexOf(m)].job;
     for (const them of [`job_run ${ten} buoc-moi node x.mjs`, `if true; then\n  job_step ${ten} buoc-moi true\nfi`, 'job_run "$TEN" buoc-moi true', "job_run tac-vu-khac b true"]) {
       assert.throws(() => kiemChuoi(`${chu}\n${them}\n`, m), doi);
@@ -139,8 +140,37 @@ test("SLM-AC-4 dấu kết lượt: đủ chuỗi, dạng ngắn, chuỗi cũ; c
   assert.deepEqual(ket(gom(chuoi(cs.steps), cs)), cs.steps.map((_, i) => i === 10));
   assert.deepEqual(ket(gom(chuoi(["sync-cloud"]), cs)), [true]);
   assert.deepEqual(ket(gom(chuoi(["ha-bung-het-han"]), cs)), [false]);
-  const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut");
+  const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-dem");
   assert.deepEqual(ket(gom(chuoi(s3.oldSteps), s3)).at(-1), true);
+});
+
+/** Chuỗi S03 chạy trước khi có bước đẩy riêng (PL22), viết tay: lấy từ khai báo ra thì khai sai cũng khớp. */
+const S03_TRUOC_DAY_RIENG = ["truoc-lan-claude", "transform-zalo", "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia"];
+const TRUOC_DAY_RIENG = { "s03-nap-15phut": S03_TRUOC_DAY_RIENG, "s03-nap-dem": [...S03_TRUOC_DAY_RIENG, "doc-gop-hang-ngay", "enrich-run"] };
+function kiemMotDoi(lich, m) {
+  if (JSON.stringify(m.oldSteps) !== JSON.stringify(TRUOC_DAY_RIENG[lich])) throw new Error(`PL22 chuỗi cũ không phải chuỗi ngay trước bước đẩy riêng: ${lich}`);
+}
+
+test("PL22 chuỗi cũ của hai lịch S03 là chuỗi chạy ngay trước bước đẩy riêng; chiều đỏ: lùi hai đời", () => {
+  for (const lich of Object.keys(TRUOC_DAY_RIENG)) {
+    const m = MUC_THAT.find((x) => x.schedule === lich);
+    kiemMotDoi(lich, m);
+    const haiDoi = { ...m, oldSteps: m.oldSteps.filter((b) => b !== "phuong-tu-du-an") };
+    assert.throws(() => kiemMotDoi(lich, haiDoi), new RegExp(`PL22 chuỗi cũ không phải .*: ${lich}$`));
+    // Khai lùi hai đời thì lượt đang chạy hằng ngày không khớp dạng nào: hiện «dở».
+    assert.equal(ket(gom(chuoi(TRUOC_DAY_RIENG[lich]), haiDoi)).at(-1), false);
+  }
+  const dem = MUC_THAT.find((m) => m.schedule === "s03-nap-dem");
+  assert.equal(ket(gom(chuoi(TRUOC_DAY_RIENG["s03-nap-dem"]), dem)).at(-1), true);
+});
+
+test("PL22 dấu kết lượt S03: công tắc tắt hay bật đều xong ở bước đẩy riêng; đứt trước bước ấy thì không", () => {
+  const cuoi = (lich, ds) => ket(gom(chuoi(ds), { ...MUC_THAT.find((m) => m.schedule === lich), daCoBuocMoi: true })).at(-1);
+  const tat = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut").steps;
+  const bat = [...tat.slice(0, 3), "day-rieng"];
+  assert.deepEqual([tat, bat, tat.slice(0, -1), tat.slice(0, 3), tat.slice(0, 2)].map((ds) => cuoi("s03-nap-15phut", ds)), [true, true, false, false, false]);
+  const model = ["doc-gop-hang-ngay", "enrich-run"];
+  assert.deepEqual([[...tat, ...model], tat, [...tat, model[0]]].map((ds) => cuoi("s03-nap-dem", ds)), [true, false, false]);
 });
 
 test("ZC36 dấu kết lượt của năm lịch thu: đủ chuỗi và dạng ngắn thì xong; lượt đứt giữa chừng thì không", () => {
@@ -171,7 +201,7 @@ test("ZC36 sổ đệm của tệp thu đuôi: đọc ra đúng sáu bước; th
 });
 
 test("SLM-AC-4 chuỗi cũ chỉ tính trước lần đầu bước mới xuất hiện, trong log hay trong sổ", () => {
-  const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-15phut");
+  const s3 = MUC_THAT.find((m) => m.schedule === "s03-nap-dem");
   const moi = [...chuoi(s3.oldSteps, 0), ...chuoi(s3.steps, 20), ...chuoi(s3.oldSteps, 40)];
   const kq = gom(moi, s3);
   const cuoiLuot = [...new Set(kq.map((r) => r.runKey))].map((k) => kq.findLast((r) => r.runKey === k).endsRun);

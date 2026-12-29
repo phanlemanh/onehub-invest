@@ -41,5 +41,5 @@ evals:
     executor: script
     cmd: bash _acceptance/s06-dung-som/probes/soat-ten.sh
     paths: ["pipeline/**", "scripts/**", "_acceptance/s06-dung-som/**"]
-    expected: "exit 0; '0 trúng', 'SOAT TEN OK'"
+    expected: "exit 0; 'từ điển: <n> cụm' (n lớn hơn 0; HT99); '0 trúng', 'SOAT TEN OK'; should-NOT-fire: 'TU DIEN RONG', 'KHOANG RONG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

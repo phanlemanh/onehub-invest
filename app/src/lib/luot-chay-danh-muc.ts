@@ -20,6 +20,7 @@ const NAP_S03: readonly BuocKhai[] = [
   ANH,
   LECH_GIA,
   HANG_GIA,
+  ["day-rieng", "Đẩy tin mới lên máy chủ"],
 ]
 
 export const TAC_VU: readonly TacVuKhai[] = [
