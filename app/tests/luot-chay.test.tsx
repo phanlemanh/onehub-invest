@@ -267,11 +267,11 @@ test("LCO-AC-2 lượt hỏng nêu đúng bước, giờ, mã thoát ở bảng 
   await bam(tab("Có lượt hỏng"), "tab «Có lượt hỏng»")
   assert.equal(hangBang().length, 1, "đúng một hàng ở tab «Có lượt hỏng»")
   const h = chu(hangCua("Nạp 15 phút"))
-  assert.ok(h.includes("1 hỏng") && h.includes("hỏng ở bước 2/6 «Chuyển bài thành tin»") && h.includes(gio), `hàng phải nêu giờ và bước hỏng, có: ${h}`)
+  assert.ok(h.includes("1 hỏng") && h.includes(`hỏng ở bước 2/${m.steps.length} «Chuyển bài thành tin»`) && h.includes(gio), `hàng phải nêu giờ và bước hỏng, có: ${h}`)
   const luot = await moNgan("Nạp 15 phút")
   assert.equal(luot.length, 3)
   assert.deepEqual(luot.map((t) => t.includes("Hỏng")), [false, true, false], "đúng một lượt mang nhãn «Hỏng», đúng chỗ")
-  assert.ok(luot[1].includes("Ở bước 2/6 «Chuyển bài thành tin», mã thoát 1") && luot[1].includes(gio))
+  assert.ok(luot[1].includes(`Ở bước 2/${m.steps.length} «Chuyển bài thành tin», mã thoát 1`) && luot[1].includes(gio))
   await go()
 
   // Đối chứng: cùng nhật ký, mọi mã 0.
@@ -286,7 +286,7 @@ test("LCO-AC-2 lượt hỏng nêu đúng bước, giờ, mã thoát ở bảng 
   await nap(m, [{ batDau: nowMs - 5 * GIO, ma: { [m.steps[1]]: 3, [m.steps[3]]: 9 } }])
   const kiem = async () => {
     const l = cuaTen(await docSo(nowMs), "Nạp 15 phút").luot[0]
-    assert.deepEqual([l.buoc?.so, l.buoc?.tong, l.ma], [2, 6, 3], "LCO-AC-2 hai bước hỏng: phải nêu bước hỏng đầu tiên")
+    assert.deepEqual([l.buoc?.so, l.buoc?.tong, l.ma], [2, m.steps.length, 3], "LCO-AC-2 hai bước hỏng: phải nêu bước hỏng đầu tiên")
   }
   await kiem()
   const cuoi = VIEW.replace("(array_agg(step ORDER BY id) FILTER", "(array_agg(step ORDER BY id DESC) FILTER")
@@ -317,7 +317,7 @@ test("LCO-AC-3 bốn kết quả đi qua sổ thật ra đúng bốn nhãn cho �
       const nhan = ["Đang chạy", "Dừng giữa chừng", "Hỏng", "Xong"]
       assert.equal(luot.length, 4)
       luot.forEach((t, i) => assert.ok(t.includes(nhan[i]), `LCO-AC-3 lượt ${i + 1} phải là «${nhan[i]}», có: ${t}`))
-      assert.ok(luot[1].includes("Sau bước 1/6 «Nạp bài và hồ sơ»"), "lượt dừng giữa chừng nêu bước cuối đã chạy")
+      assert.ok(luot[1].includes(`Sau bước 1/${m.steps.length} «Nạp bài và hồ sơ»`), "lượt dừng giữa chừng nêu bước cuối đã chạy")
       assert.equal(cuaTen(await docSo(nowMs, d), "Nạp 15 phút").luot.filter((l) => l.ketQua === "failed").length, 1, "lượt đang chạy không tính là hỏng")
     } finally {
       await go()
@@ -353,7 +353,7 @@ test("LCO-AC-3 lượt ngắn vẫn «Xong» nhưng nêu số bước đã chạ
       const dongBo = chu(hangCua("Đồng bộ máy chủ"))
       assert.ok(dongBo.includes("Xong") && dongBo.includes("chạy 1/11 bước") && !dongBo.includes("Đang chạy"), `BT33 hàng Đồng bộ máy chủ phải là «Xong», «chạy 1/11 bước», có: ${dongBo}`)
       const napDem = chu(hangCua("Nạp đêm"))
-      assert.ok(napDem.includes("Đang chạy") && napDem.includes("đã chạy 2/8 bước"), `lượt dở vẫn «Đang chạy», có: ${napDem}`)
+      assert.ok(napDem.includes("Đang chạy") && napDem.includes(`đã chạy 2/${dem.steps.length} bước`), `lượt dở vẫn «Đang chạy», có: ${napDem}`)
       assert.match((await moNgan("Đồng bộ máy chủ"))[0], /XongChạy 1\/11 bước/)
     } finally {
       await go2()
