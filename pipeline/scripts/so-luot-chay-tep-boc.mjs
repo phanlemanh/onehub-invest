@@ -49,6 +49,13 @@ export function phanLuotNhanh(chu) {
   return chu.slice(0, cuoi);
 }
 
+/** Phần của scripts/sao-luu-ssd.sh mà một lịch chạy: đúng nhánh `case` của lệnh ấy, tới dòng mở nhánh kế. */
+export function phanLenhSaoLuu(chu, lenh) {
+  const nhanh = [...chu.matchAll(/^  ([a-z-]+|\*)\)/gm)], i = nhanh.findIndex((m) => m[1] === lenh);
+  if (i === -1 || i === nhanh.length - 1) throw new Error(`không thấy nhánh «${lenh}» trong tệp bọc sao lưu`);
+  return chu.slice(nhanh[i].index, nhanh[i + 1].index);
+}
+
 const tepSh = ["scripts", "scripts/s08-danh-muc", "pipeline", "pipeline/scripts", "pipeline/so-luot-chay"].flatMap((d) => readdirSync(path.join(GOC, d)).filter((f) => f.endsWith(".sh")).map((f) => `${d}/${f}`));
 const TEP_BOC = tepSh.map((tep) => ({ tep, chu: readFileSync(path.join(GOC, tep), "utf8") })).map((t) => ({ ...t, goi: bocBuoc(t.chu) }));
 
@@ -73,8 +80,11 @@ const giai = (khai, trong) => {
   return chu;
 };
 
-/** Lịch có tệp .plist chỉ ở máy thu: nhãn chép từ ~/Library/LaunchAgents ngày 26/12. Mọi nhãn khác phải có tệp lịch trong kho. */
-const NHAN_NGOAI_KHO = ["com.oneinvest.thu-so-s06", "com.oneinvest.s09-danh-ba", "com.oneinvest.s10-bang-hang"];
+/** Lịch có tệp .plist chỉ ở máy thu: nhãn chép từ ~/Library/LaunchAgents ngày 26/12 và 29/12. Mọi nhãn khác phải có tệp lịch trong kho. */
+const NHAN_NGOAI_KHO = [
+  "com.oneinvest.thu-so-s06", "com.oneinvest.s09-danh-ba", "com.oneinvest.s10-bang-hang",
+  "com.oneinvest.do-chi-tieu-thu", "com.oneinvest.sao-luu-ssd", "com.oneinvest.sao-luu-ssd-kiem", "com.oneinvest.sao-luu-ssd-kiem-db",
+];
 
 /** Mọi mục với tên thật, rút lúc chạy: `job`, `steps`, `oldSteps`, `shortForms`, `label` đều là chữ có trong log và tệp lịch. */
 export const MUC_THAT = MUC.map((m) => {

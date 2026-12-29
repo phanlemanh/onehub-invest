@@ -391,7 +391,7 @@ test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «ch�
   const so = await kiem(doc)
   assert.equal(cuaTen(so, "Nạp 15 phút").luot.length, 1, "hai lượt không giờ không vào ngày nào")
   assert.deepEqual([cuaTen(so, "Kiểm nhịp kênh").luot.length, cuaTen(so, "Kiểm nhịp kênh").nguon], [1, "S03"], "lịch khai chưa đo mà có sổ thì hiện như đã đo")
-  assert.equal(so.chuaDo.length, 9, "lịch ấy rời danh sách chưa đo")
+  assert.equal(so.chuaDo.length, 5, "lịch ấy rời danh sách chưa đo")
   assert.deepEqual([nguonThieuSo(so).chua.includes("S09"), nguonThieuSo(so).chua.includes("S10")], [true, false], "S10 có lượt đầu thì rời chú thích «chưa đo», S09 còn")
   const go = await dung({ ok: true, data: so })
   const hang = chu(hangCua("Kiểm nhịp kênh"))
@@ -405,6 +405,24 @@ test("LCO-AC-4 lượt không giờ không tính; mỗi lịch một mốc «ch�
   await go()
   const gom = await docPha(["min(s.started_at) AS tu", "min(min(s.started_at)) OVER (PARTITION BY s.job) AS tu"])
   await assert.rejects(kiem(gom), /LCO-AC-4 lịch đêm/, "chiều đỏ: gom mốc theo tên tác vụ, bỏ lịch, phải đỏ")
+})
+
+test("LCO-AC-4 BT31 bốn lịch đo và sao lưu có sổ: bản phụ hỏng (tệp bọc thoát 20) là «Hỏng» ở bước «Chép bản phụ», ba lịch kia «Xong»", async () => {
+  const nowMs = Date.now()
+  const chinh = muc("sao-luu-ssd")
+  await nap(chinh, [{ batDau: nowMs - 26 * GIO }, { batDau: nowMs - 2 * GIO, ma: { "ban-phu": 1 } }])
+  const LANH = { "do-chi-tieu-thu": "Đo chỉ tiêu thu", "sao-luu-ssd-kiem": "Kiểm bản sao lưu", "sao-luu-ssd-kiem-db": "Kiểm bản sao lưu cơ sở dữ liệu" }
+  for (const lich of Object.keys(LANH)) await nap(muc(lich), [{ batDau: nowMs - 3 * GIO }])
+  const so = await docSo(nowMs)
+  assert.equal(so.chuaDo.length, 6)
+  for (const ten of ["Sao lưu ổ ngoài", ...Object.values(LANH)]) assert.ok(!so.chuaDo.some((k) => k.ten === ten), `«${ten}» phải rời danh sách «Chưa đo»`)
+  assert.deepEqual(cuaTen(so, "Sao lưu ổ ngoài").luot.map((l) => l.ketQua), ["failed", "ok"], "bản phụ hỏng không được đọc thành lượt đạt")
+  const go = await dung({ ok: true, data: so })
+  for (const ten of Object.values(LANH)) assert.ok(chu(hangCua(ten)).includes("Xong"), `hàng «${ten}» phải là «Xong», có: ${chu(hangCua(ten))}`)
+  const luot = await moNgan("Sao lưu ổ ngoài")
+  assert.ok(luot[0].includes("Hỏng") && luot[0].includes("Ở bước 3/5 «Chép bản phụ»"), `lượt mới nhất phải «Hỏng» ở bước «Chép bản phụ», có: ${luot[0]}`)
+  assert.ok(luot[1].includes("Xong"))
+  await go()
 })
 
 // ---- AC-5 ----

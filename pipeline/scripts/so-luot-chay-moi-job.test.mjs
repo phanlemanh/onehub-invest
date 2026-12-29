@@ -270,7 +270,7 @@ test("SLM-AC-2 log do job_step THẬT in cho mọi mục: từng ô bằng giá 
     });
   }
   assert.equal(tong, await dem(client));
-  assert.equal(so0(await cacLuot(client, "r.source_code IS NULL")), 2);
+  assert.equal(so0(await cacLuot(client, "r.source_code IS NULL")), 6);
   const kiem = await chay(NAP, [...may.args, "--kiem"], url);
   assert.equal(kiem.ma, 0, kiem.ra);
   assert.deepEqual(kiem.ra.trimEnd().split("\n"), MUC_THAT.map((m) =>
@@ -401,8 +401,9 @@ const DANG = {
   "hỏng bước đầu": (m) => ({ buoc: m.steps, ma: { [m.steps[0]]: 7 }, doi: ["failed", "failed"] }),
   "hỏng bước cuối": (m) => ({ buoc: m.steps, ma: { [m.steps.at(-1)]: 9 }, doi: ["failed", "failed"] }),
 };
-// Bốn lịch thu của ZC36 (s02-ngay có một) và ba lịch của ZC37 không có dạng ngắn; bốn lịch chỉ có một bước.
-const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06", "thu-so-s06", "s09-danh-ba", "s10-bang-hang"];
+// Bốn lịch thu của ZC36 (s02-ngay có một) và ba lịch của ZC37, bốn lịch của BT31 không có dạng ngắn; bốn lịch chỉ có một bước.
+const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06", "thu-so-s06", "s09-danh-ba", "s10-bang-hang",
+  "do-chi-tieu-thu", "sao-luu-ssd", "sao-luu-ssd-kiem", "sao-luu-ssd-kiem-db"];
 const MOT_BUOC = ["so-luot-chay", "collector", "smoke", "thu-so-s06"];
 const KHONG_CO = {
   "đủ chuỗi cũ": ["s06-ngay", "cloud-sync", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", "s02-ngay", ...KHONG_DANG_NGAN],
@@ -410,7 +411,7 @@ const KHONG_CO = {
   "dạng ngắn hai": ["s02-ngay", "s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "mới xong bước đầu": MOT_BUOC,
   "thiếu bước cuối": MOT_BUOC,
-  "thiếu bước giữa": ["s03-nap-dem/doc-gop", "s08-danh-muc", "s09-danh-ba", "s10-bang-hang", ...MOT_BUOC],
+  "thiếu bước giữa": ["s03-nap-dem/doc-gop", "s08-danh-muc", "s09-danh-ba", "s10-bang-hang", "sao-luu-ssd-kiem", "sao-luu-ssd-kiem-db", ...MOT_BUOC],
 };
 const motTrangThai = async (client, m) => {
   const { rows } = await client.query("SELECT status, failed_step, failed_exit_code FROM job_runs WHERE schedule = $1 AND job = $2", [m.schedule, m.job]);
@@ -418,7 +419,7 @@ const motTrangThai = async (client, m) => {
   return rows[0];
 };
 
-test("SLM-AC-4 ma trận 15 mục × 9 dạng × 2 tuổi: nạp trọn và nạp từng dòng ra cùng kết luận, không bước nào ra ok rồi rút lại", async () => {
+test("SLM-AC-4 ma trận 19 mục × 9 dạng × 2 tuổi: nạp trọn và nạp từng dòng ra cùng kết luận, không bước nào ra ok rồi rút lại", async () => {
   const { client } = await schemaRieng("matran");
   const log = path.join(thuMucTam(), "mau.log");
   let so = 0;
@@ -456,7 +457,7 @@ test("SLM-AC-4 ma trận 15 mục × 9 dạng × 2 tuổi: nạp trọn và nạ
       }
     }
   }
-  assert.equal(so, 15 * 9);
+  assert.equal(so, 19 * 9);
 });
 
 test("SLM-AC-4 lượt có lượt mới hơn thì hết open ngay: dạng ngắn đã kết là ok, lượt cụt thành incomplete", async () => {

@@ -68,12 +68,17 @@ export const THEO_LICH = [
   // lại đúng dãy ấy, và lượt không ra bản mới thì DB không có gì mới, nên cả hai hiện «dở».
   { schedule: "s09-danh-ba", ten: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", job: "s09-danh-ba", source: "S09", steps: ["thu", "nap"] },
   { schedule: "s10-bang-hang", ten: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", job: "s10-bang-hang", source: "S10", steps: ["thu", "nap"] },
+  { schedule: "do-chi-tieu-thu", ten: "do-chi-tieu-thu", label: "com.oneinvest.do-chi-tieu-thu", job: "do-chi-tieu-thu", source: null, steps: ["do-tuoi", "do-so-luong", "do-tre", "dang"] },
+  // Ba lịch sao lưu chung tệp bọc scripts/sao-luu-ssd.sh, mỗi lịch một lệnh. Lượt tự bỏ (khung giờ ưu tiên, chưa tới Chủ nhật đầu tháng, tải cao)
+  // không in dòng nào nên không thành lượt. Ổ vắng thì chuỗi dừng ở kiem-o với mã khác 0.
+  { schedule: "sao-luu-ssd", ten: "sao-luu-ssd", label: "com.oneinvest.sao-luu-ssd", job: "sao-luu-ssd", source: null, steps: ["cho-khoa", "kiem-o", "ban-phu", "ban-tu-lieu", "ban-chinh"] },
+  { schedule: "sao-luu-ssd-kiem", ten: "sao-luu-ssd-kiem", label: "com.oneinvest.sao-luu-ssd-kiem", job: "sao-luu-ssd-kiem", source: null, steps: ["kiem-o", "kiem"] },
+  { schedule: "sao-luu-ssd-kiem-db", ten: "sao-luu-ssd-kiem-db", label: "com.oneinvest.sao-luu-ssd-kiem-db", job: "sao-luu-ssd-kiem-db", source: null, steps: ["kiem-o", "kiem-db"] },
 ];
 
-/** Mười lăm mục của mười bốn lịch có sổ. */
+/** Mười chín mục của mười tám lịch có sổ. */
 export const MUC = [...JOBS, ...THEO_LICH];
 
-const NGOAI_KHO = "tệp bọc nằm ngoài kho, chưa in giờ từng bước";
 // Không đưa vào sổ: nổ quá dày hoặc không có lượt. Bảng job ở scripts/lib/canh-bao/job.mjs canh kết cục của chúng.
 const QUA_LAUNCHD = "theo dõi qua launchd";
 
@@ -85,8 +90,4 @@ export const CHUA_IN = [
   { schedule: "canh-bao-day", label: "com.oneinvest.canh-bao-day", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "Claude" },
   { schedule: "colima-tu-len", label: "com.oneinvest.colima-tu-len", reason: `${QUA_LAUNCHD}, chạy lúc DB chưa lên`, lane: "Claude" },
   { schedule: "ops-apply", label: "com.oneinvest.ops-apply", reason: `${QUA_LAUNCHD}, nổ mỗi phút`, lane: "Claude" },
-  { schedule: "do-chi-tieu-thu", label: "com.oneinvest.do-chi-tieu-thu", reason: NGOAI_KHO, lane: "Claude" },
-  { schedule: "sao-luu-ssd", label: "com.oneinvest.sao-luu-ssd", reason: NGOAI_KHO, lane: "LL" },
-  { schedule: "sao-luu-ssd-kiem", label: "com.oneinvest.sao-luu-ssd-kiem", reason: NGOAI_KHO, lane: "LL" },
-  { schedule: "sao-luu-ssd-kiem-db", label: "com.oneinvest.sao-luu-ssd-kiem-db", reason: NGOAI_KHO, lane: "LL" },
 ];

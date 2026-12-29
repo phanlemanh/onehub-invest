@@ -11,6 +11,7 @@ export type ChuaDoKhai = { schedule: string; nguon: string | null; ten: string; 
 const LECH_GIA: BuocKhai = ["refresh-bait-gap", "Tính lệch giá"]
 const HANG_GIA: BuocKhai = ["xep-hang-gia", "Xếp hạng giá"]
 const ANH: BuocKhai = ["transform-media", "Dựng ảnh, phim"]
+const KIEM_O: BuocKhai = ["kiem-o", "Kiểm ổ sao lưu"]
 
 const JOB_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07"
 const NAP_S03: readonly BuocKhai[] = [
@@ -74,6 +75,16 @@ export const TAC_VU: readonly TacVuKhai[] = [
     ],
   },
   { id: "so-luot-chay", schedule: "so-luot-chay", job: "so-luot-chay", nguon: null, ten: "Nạp sổ lượt chạy", buoc: [["nap", "Nạp sổ"]] },
+  {
+    id: "do-chi-tieu-thu", schedule: "do-chi-tieu-thu", job: "do-chi-tieu-thu", nguon: null, ten: "Đo chỉ tiêu thu",
+    buoc: [["do-tuoi", "Đo độ tươi"], ["do-so-luong", "Đo số lượng"], ["do-tre", "Đo độ trễ"], ["dang", "Đăng kết quả"]],
+  },
+  {
+    id: "sao-luu-ssd", schedule: "sao-luu-ssd", job: "sao-luu-ssd", nguon: null, ten: "Sao lưu ổ ngoài",
+    buoc: [["cho-khoa", "Chờ khoá chấm"], KIEM_O, ["ban-phu", "Chép bản phụ"], ["ban-tu-lieu", "Chép tư liệu gốc"], ["ban-chinh", "Chép bản chính"]],
+  },
+  { id: "sao-luu-ssd-kiem", schedule: "sao-luu-ssd-kiem", job: "sao-luu-ssd-kiem", nguon: null, ten: "Kiểm bản sao lưu", buoc: [KIEM_O, ["kiem", "Khôi phục thử"]] },
+  { id: "sao-luu-ssd-kiem-db", schedule: "sao-luu-ssd-kiem-db", job: "sao-luu-ssd-kiem-db", nguon: null, ten: "Kiểm bản sao lưu cơ sở dữ liệu", buoc: [KIEM_O, ["kiem-db", "Khôi phục cơ sở dữ liệu"]] },
 ]
 
 export const CHUA_DO: readonly ChuaDoKhai[] = [
@@ -83,8 +94,4 @@ export const CHUA_DO: readonly ChuaDoKhai[] = [
   { schedule: "canh-bao-day", nguon: null, ten: "Cảnh báo dây", lyDo: "canh-rieng" },
   { schedule: "colima-tu-len", nguon: null, ten: "Bật cơ sở dữ liệu khi khởi động", lyDo: "khi-can" },
   { schedule: "ops-apply", nguon: null, ten: "Áp lệnh Ops", lyDo: "canh-rieng" },
-  { schedule: "do-chi-tieu-thu", nguon: null, ten: "Đo chỉ tiêu thu", lyDo: "chua-ghi-gio" },
-  { schedule: "sao-luu-ssd", nguon: null, ten: "Sao lưu ổ ngoài", lyDo: "chua-ghi-gio" },
-  { schedule: "sao-luu-ssd-kiem", nguon: null, ten: "Kiểm bản sao lưu", lyDo: "chua-ghi-gio" },
-  { schedule: "sao-luu-ssd-kiem-db", nguon: null, ten: "Kiểm bản sao lưu cơ sở dữ liệu", lyDo: "chua-ghi-gio" },
 ]

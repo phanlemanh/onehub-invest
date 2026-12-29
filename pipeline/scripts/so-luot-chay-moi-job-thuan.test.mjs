@@ -13,7 +13,7 @@ import { CHUA_IN, MUC } from "../so-luot-chay/job-theo-lich.mjs";
 import { docLich, giaiTen, khopTen, logCua, tenCuoi, tenThat, tenTrongLog } from "../so-luot-chay/lich.mjs";
 import { doPhu, dongPhu } from "../so-luot-chay/phu.mjs";
 import { JOB_STEP_SH } from "./so-luot-chay-log-that.mjs";
-import { GOC, MUC_THAT, bocBuoc, chuPlist, phanLuotNhanh, tepBocCua } from "./so-luot-chay-tep-boc.mjs";
+import { GOC, MUC_THAT, bocBuoc, chuPlist, phanLenhSaoLuu, phanLuotNhanh, tepBocCua } from "./so-luot-chay-tep-boc.mjs";
 
 const TMP = mkdtempSync(path.join(os.tmpdir(), "slm-thuan-"));
 after(() => rmSync(TMP, { recursive: true, force: true }));
@@ -27,14 +27,14 @@ const thuMuc = () => {
 
 // ---- Khai báo ----
 
-test("danh sách thật: 24 lịch, không trùng nhãn, 14 có sổ, 10 chưa in chia 3, 4, 3 theo làn; một lịch chạy liên tục", () => {
+test("danh sách thật: 24 lịch, không trùng nhãn, 18 có sổ, 6 chưa in chia 3, 3 theo làn; một lịch chạy liên tục", () => {
   const coSo = [...new Set(MUC.map((m) => m.label))];
   const nhan = [...coSo, ...CHUA_IN.map((m) => m.label)];
   assert.equal(nhan.length, 24);
   assert.equal(new Set(nhan).size, 24);
-  assert.deepEqual([MUC.length, coSo.length, CHUA_IN.length], [15, 14, 10]);
+  assert.deepEqual([MUC.length, coSo.length, CHUA_IN.length], [19, 18, 6]);
   const lan = Object.groupBy(CHUA_IN, (m) => m.lane);
-  assert.deepEqual(Object.fromEntries(Object.entries(lan).map(([k, v]) => [k, v.length])), { ZCode: 3, Claude: 4, LL: 3 });
+  assert.deepEqual(Object.fromEntries(Object.entries(lan).map(([k, v]) => [k, v.length])), { ZCode: 3, Claude: 3 });
   assert.deepEqual(CHUA_IN.filter((m) => m.running).map((m) => m.schedule), ["collector-api"]);
   for (const m of [...MUC, ...CHUA_IN]) assert.match(m.label, /^(?:com\.oneinvest\.[\w-]+|sha256:[0-9a-f]{64})$/);
   for (const m of CHUA_IN) assert.ok(m.reason.length > 0, m.schedule);
@@ -101,7 +101,11 @@ function kiemChuoi(chu, m) {
   const lech = goi.length !== m.steps.length || goi.some(([job, buoc], i) => !khopTen(job, m.job) || !khopTen(buoc, m.steps[i]));
   if (lech) throw new Error(`SLM-AC-7 chuỗi bước lệch tệp bọc: ${m.ten ?? m.schedule}${NHAC}`);
 }
-const phanCua = (m, chu) => (m.schedule === "s03-nap-15phut" ? phanLuotNhanh(chu) : chu);
+const LENH_SAO_LUU = { "sao-luu-ssd": "chay", "sao-luu-ssd-kiem": "kiem", "sao-luu-ssd-kiem-db": "kiem-db" };
+const phanCua = (m, chu) => {
+  if (m.schedule === "s03-nap-15phut") return phanLuotNhanh(chu);
+  return LENH_SAO_LUU[m.schedule] ? phanLenhSaoLuu(chu, LENH_SAO_LUU[m.schedule]) : chu;
+};
 
 test("SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của tệp bọc, không mục nào bị bỏ sót", () => {
   let so = 0;
@@ -109,7 +113,10 @@ test("SLM-AC-7 chuỗi bước khai của mọi mục bằng dãy bước của 
     kiemChuoi(phanCua(m, tepBocCua(m).chu), m);
     so += 1;
   }
-  assert.equal(so, 15);
+  assert.equal(so, 19);
+  // Ba lịch sao lưu mỗi lịch một nhánh: mọi lời gọi của tệp phải nằm trong đúng ba nhánh ấy.
+  const saoLuu = tepBocCua(MUC.find((m) => m.schedule === "sao-luu-ssd")).chu;
+  assert.equal(bocBuoc(saoLuu).length, Object.values(LENH_SAO_LUU).flatMap((l) => bocBuoc(phanLenhSaoLuu(saoLuu, l))).length);
 });
 
 test("SLM-AC-7 chiều đỏ: bản sao tệp bọc thêm, bớt hay đổi chỗ một bước thì đỏ, gọi tên lịch", () => {
@@ -282,13 +289,13 @@ test("SLM-AC-5 chiều đỏ: lịch lạ, lịch khai mà không cài, tệp kh
   assert.ok(!c.ra.includes(KIN));
 });
 
-test("SLM-AC-5 danh sách thật: cài đủ 24 lịch thì 14 trên 24, thoát 0", () => {
+test("SLM-AC-5 danh sách thật: cài đủ 24 lịch thì 18 trên 24, thoát 0", () => {
   // Nhãn băm không dựng ngược được, nên thế mỗi nhãn băm bằng một chữ và băm lại chữ ấy.
   const thay = new Map([...MUC, ...CHUA_IN].map((m, i) => [m.label, `com.oneinvest.the-${i}`]));
   const doi = (ds) => ds.map((m) => ({ ...m, label: `sha256:${bam(thay.get(m.label))}` }));
   const kq = doPhu([...thay.values()].map((label) => ({ label, log: null })), { MUC: doi(MUC), CHUA_IN: doi(CHUA_IN) });
   assert.equal(kq.ma, 0);
   const { ra, loi } = dongPhu(kq);
-  assert.deepEqual([ra[0], ra.length, loi], ["sổ phủ 14 trên 24 lịch · chưa đo 9 · chạy liên tục 1", 11, []]);
+  assert.deepEqual([ra[0], ra.length, loi], ["sổ phủ 18 trên 24 lịch · chưa đo 5 · chạy liên tục 1", 7, []]);
   assert.ok(readFileSync(path.join(GOC, "pipeline/so-luot-chay/nap.mjs"), "utf8").includes("{ MUC, CHUA_IN }"));
 });

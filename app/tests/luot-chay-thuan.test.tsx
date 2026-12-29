@@ -84,9 +84,12 @@ test("LCO-AC-4 chú thích ô nét đứt có mặt đúng khi bảng có ô «c
 
 test("LCO-AC-4 mỗi lịch chưa đo một hàng kèm lý do; chú thích tách hai nhóm; «chưa ghi giờ» khác «không có lượt»", () => {
   const LY_DO = { "chua-ghi-gio": "Nhật ký chưa ghi giờ từng bước", "canh-rieng": "Chạy quá dày, có cảnh báo riêng", "khi-can": "Chỉ chạy khi cơ sở dữ liệu chưa lên", "lien-tuc": "Chạy liên tục, không chia lượt" }
-  // Bảng chia trang mười hàng: dựng từng nhóm chín lịch để thấy trọn mười.
-  const hang = [chuaDo.slice(0, 9), chuaDo.slice(9)].flatMap((ds) => [...ve(so({ tacVu: [], chuaDo: ds })).split("<tbody")[1].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => chu(m[0])))
-  assert.equal(hang.length, 10)
+  const hang = [...ve(so({ tacVu: [] })).split("<tbody")[1].matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => chu(m[0]))
+  assert.equal(hang.length, 6)
+  for (const id of ["do-chi-tieu-thu", "sao-luu-ssd", "sao-luu-ssd-kiem", "sao-luu-ssd-kiem-db"]) {
+    const { ten } = TAC_VU.find((t) => t.id === id)!
+    assert.ok(!hang.some((h) => h.includes(ten)), `BT31 «${ten}» đã có sổ, không còn là hàng «Chưa đo»`)
+  }
   for (const k of CHUA_DO) assert.ok(hang.some((h) => h.includes(k.ten) && h.includes("Chưa đo") && h.includes(LY_DO[k.lyDo])), `lịch «${k.ten}» phải có hàng «Chưa đo» kèm lý do`)
 
   // Trước lượt đầu của ba lịch ZC37: S09, S10 chưa có lịch nào có sổ, S06 còn thiếu lịch thu số.
