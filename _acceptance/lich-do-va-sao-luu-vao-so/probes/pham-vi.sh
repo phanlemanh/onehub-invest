@@ -5,9 +5,10 @@ set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 # GOC là main có PL22, đúng commit đã lấy vào nhánh; CUOI là commit mã cuối của vòng.
 GOC=c63664b5d08bb6d8c1d38be8591ab0f26930b450
-CUOI=a1c8df943bdc80f0cf2730eafd5ae18fbb1fa413
+CUOI=ecb6ba1a3abc9610754c4daff927c18cf249e2f0
 MA=(app agent collector data-api db pipeline scripts tools)
-MONG="app/src/lib/luot-chay-danh-muc.ts
+MONG="app/src/components/ops/collections/luot-chay.tsx
+app/src/lib/luot-chay-danh-muc.ts
 app/tests/luot-chay-thuan.test.tsx
 app/tests/luot-chay.test.tsx
 pipeline/CLAUDE.md

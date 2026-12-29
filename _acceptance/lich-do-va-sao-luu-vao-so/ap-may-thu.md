@@ -1,4 +1,4 @@
-# Áp BT31 lịch đo và sao lưu vào sổ lên máy thu (nháp ở Cổng Phạm vi)
+# Áp BT31 lịch đo và sao lưu vào sổ lên máy thu (BT31)
 
 Không migration, không lệnh nào ghi DB, không nạp hay gỡ lịch, không gì lên cloud. Bốn tệp lịch launchd giữ nguyên.
 
@@ -26,7 +26,10 @@ grep -q '^GHI_CHU_GS=' ~/.oneinvest/sao-luu-ssd.env || sed -n 's/^for g in \(.*\
    - Làn Claude: `~/dev/onehub-invest/research-local/ops/do-chi-tieu-thu.sh` còn hai dòng, `#!/bin/bash` và
      `exec /bin/bash "$HOME/dev/onehub-invest/scripts/do-chi-tieu-thu.sh" "$@"`.
    - Điều phối liên làn: `~/onehub-backups/bin/sao-luu-ssd.sh` còn hai dòng, cùng khuôn, trỏ `scripts/sao-luu-ssd.sh`.
-2. **Số chạy thử:** điền sau khi có mã. Đợi `--phu` trên nhánh ra «sổ phủ 18 trên 24 lịch»; hôm nay là 14.
+2. **Số chạy thử:** chạy lệnh `--phu` của nhánh trên lịch đang cài, đợi mã 0.
+   - Mã ở ecb6ba1a3, chạy trên máy thu 30/12 01:49 giờ VN, chỉ đọc tệp lịch đang cài, không nối DB: «sổ phủ 18 trên 24 lịch · chưa đo 5 · chạy
+     liên tục 1», thoát 0. Bản `main` hôm nay ra 14 trên 24.
+   - Hai tệp đang chạy sau khi che bằng đúng hai bản chép ở `probes/cu/`.
 3. **Sao lưu trước:** chép hai tệp cũ thành `<tên>.truoc-bt31` cùng thư mục, giữ quyền.
 4. **Cách lùi:** chép hai tệp `.truoc-bt31` về tên cũ; có hiệu lực từ lượt kế. Dòng `GHI_CHU_GS` để lại không ảnh hưởng gì.
 5. **Lệnh kiểm sau.** Ngay sau khi thay, đợi mã 0 ở cả hai:
