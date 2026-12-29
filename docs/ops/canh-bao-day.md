@@ -202,7 +202,7 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `s09-danh-ba` | thu S09 | 1 | báo ZK; lượt gõ tay xanh không đóng issue |
 | `s10-bang-hang` | thu S10 | 1 | báo ZK |
 | `thu-so-s06` | thu số S06 | 1, trừ mã 2 (dừng theo luật: captcha, bị chặn) | báo ZT |
-| `do-chi-tieu-thu` | đo chỉ tiêu thu | 1 | dòng `JOB STEP [do-chi-tieu-thu]` có mã khác 0 trong nhật ký của job nói phép đo nào không chạy được; ô đỏ của chỉ tiêu không làm job hỏng. Báo LL |
+| `do-chi-tieu-thu` | đo chỉ tiêu thu | 1 | báo LL |
 | `sao-luu-ssd` | sao lưu ra SSD | 1 | đọc tệp đầu ra `<nhãn>.out.log` của job trong `~/Library/Logs/onehub/` trên máy thu: dòng `JOB STEP [sao-luu-ssd]` có mã khác 0 nói hỏng ở bước nào (ổ SSD chưa cắm, bản phụ, tư liệu, bản chính); mã 20 là bản chính đạt, phần khác hỏng. Tệp ấy trống thì mới đọc `<nhãn>.err.log`. Script: `scripts/sao-luu-ssd.sh`; báo phiên giám sát |
 | `sao-luu-ssd-kiem` | kiểm bản sao lưu | 1 | như dòng `sao-luu-ssd` |
 | `sao-luu-ssd-kiem-db` | kiểm bản dump DB | 1 | như dòng `sao-luu-ssd` |
@@ -211,6 +211,9 @@ Từ VH5, mỗi lượt bộ đẩy đọc kết cục của các job nền do l
 | `doc-gop-hang-ngay` | bước đọc gộp của job nạp đêm S03 | hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ | lỗi model (gateway quá tải, quá giờ): xem model đang cấu hình và trạng thái nhà cung cấp |
 | `mau-soat-cuon-chieu` | bước mẫu soát của cloud-sync | như trên | như trên |
 | `enrich-run` | bước làm giàu của job nạp đêm S03 | như trên | như trên |
+
+Đọc lịch `do-chi-tieu-thu`: trong nhật ký của job, dòng `JOB STEP [do-chi-tieu-thu]` có mã khác 0 nói phép đo nào không chạy được. Ô đỏ của chỉ
+tiêu thu là kết quả đo, không làm job hỏng.
 
 Chưa bật, có lý do trong mã: job nạp S05 (đỏ vì chờ khoá nạp chung), hai job canh kênh S03 (đã có điều kiện riêng),
 `collector-api` (thường trực, không có lượt), `canh-bao-day` (chính bộ đẩy).
