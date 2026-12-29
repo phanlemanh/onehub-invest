@@ -7,6 +7,15 @@ export const LAT_CUON_CHIEU = "s03-cuon-chieu"
 
 export type NhapMay = { cachDoc: string; o: Record<string, string | null> }
 
+/** Khoá nháp đọc gộp mang tên model và phiên bản lời nhắc: `doc-gop:gateway:<model>:<phiên bản>`. Khoá khác không nói model nào: để rỗng, không đoán. */
+export function tachKhoaNhap(khoa: string): { model: string | null; promptVersion: string | null } {
+  const m = /^doc-gop:gateway:(.+):([^:]+)$/.exec(khoa)
+  return { model: m?.[1] ?? null, promptVersion: m?.[2] ?? null }
+}
+
+/** Màn có hiện nháp của lát này không: cùng điều kiện mà `labels-view.tsx` chọn biểu mẫu nhóm. Biểu mẫu chín trường không hiện nháp. */
+export const manHienNhap = (lat: string, latCoNhom: boolean): boolean => lat === LAT_CUON_CHIEU || latCoNhom
+
 type Draft = {
   hien?: string
   o_nguoi?: string[]

@@ -128,6 +128,7 @@
     "scripts/du-an-tren-tin-s03.test.mjs",
     "scripts/enrich-nguoi-s03.test.mjs",
     "scripts/eval-classify-ghep.test.mjs",
+    "scripts/xuat-xu-nhan.test.mjs",
     "scripts/gan-sdt-s06.test.mjs",
     "scripts/gia-ty-chan-dong.test.mjs",
     "scripts/gia-ty-sau-khoang-trang.test.mjs",

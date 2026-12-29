@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 
 import { chuanHoa } from "./chuan-hoa-nhan.mjs";
 import { entriesFromTokens, guardValues } from "./tier-a-guard.mjs";
+import { XUAT_XU, xuatXu, yeuNhat } from "./xuat-xu-nhan.mjs";
 
 /** Nhóm ô theo F3 (classification-enrich-review.md): A định nhóm/định danh, B số, C còn lại. */
 export const NHOM_O = Object.freeze({
@@ -148,6 +149,16 @@ export function giuNhap(the, ngay, { dotBien } = {}) {
     co_cau: { tuan_nay: coCau[tNay], tuan_truoc: coCau[tTruoc] },
     phien_ban_thuoc: PHIEN_BAN_THUOC,
   };
+}
+
+/**
+ * `giuNhap` trên từng nhóm xuất xứ nhãn (NB2). Thẻ đã soát vào nhóm yếu nhất trong các dòng nhãn đang dùng (`xuat_xu`), nên n và số giữ của
+ * các nhóm cộng lại bằng số chung. Thẻ chưa soát không có nhãn nên không vào nhóm nào.
+ */
+export function giuNhapTheoXuatXu(the, ngay) {
+  const nhom = new Map(XUAT_XU.map((x) => [x, []]));
+  for (const t of the) if (t.nhan) nhom.get(yeuNhat((t.xuat_xu ?? []).map(xuatXu))).push(t);
+  return Object.fromEntries([...nhom].map(([x, ds]) => [x, giuNhap(ds, ngay)]));
 }
 
 /** Ước bỏ sót theo (cách đọc × tuần) trên thẻ người gắn «Tin rao» (listing_intent = offer). */

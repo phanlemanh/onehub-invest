@@ -826,7 +826,7 @@ _Avoid_: nhãn bạc, silver
 **Nấc tự chủ**: Mức máy được tự làm ở một loại việc gắn hay duyệt, từ nấc 0 (người làm hết) tới nấc 4 (máy tự áp, người chỉ
 xem cảnh báo); gắn với từng ô (loại việc × trường × phân khúc), lên nấc bằng chữ ký của Mạnh, tụt nấc máy tự làm rồi báo
 (ROADMAP §3 mục 61). Ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội không quá nấc 1.
-- Code: — (chưa có; hàng NB2) · RESO: —
+- Code: `eval_labels.autonomy_level` (nấc lúc lưu; nhãn trước NB2 để rỗng), ô đã ký nấc 2 ở `app/src/lib/autonomy-levels.ts` · RESO: —
 _Avoid_: N0–N4 (đã dùng cho bậc năng lực), mức tự động, autonomy level
 
 **Ca biên**: Ca phải lên người từng ca ở mọi nấc tự chủ: máy bỏ trống, hai lần đọc độc lập lệch nhau, giá trị chưa có tiền lệ,
@@ -841,7 +841,7 @@ _Avoid_: duyệt hàng loạt, bulk approve, duyệt hết
 
 **Lớp chờ**: Chỗ nhãn hay quyết định của máy nằm cho tới khi người chấp thuận lô; chưa có giờ người duyệt thì chưa là nhãn,
 không vào tập đóng băng.
-- Code: — (chưa có; hàng NB2) · RESO: —
+- Code: `eval_label_batches`, `eval_label_pending`, `eval_label_pending_reasons`; chỉ ở máy thu · RESO: —
 _Avoid_: staging nhãn, nhãn tạm
 
 **Thẻ cài lỗi**: Thẻ mang nháp sai có chủ ý, sinh bằng luật xác định, trộn 8–10% vào lát gắn nhãn hay lô duyệt; người duyệt biết
