@@ -37,7 +37,7 @@ const chay = (t, loc) => new Promise((xong) => {
   const t0 = Date.now(), p = spawn(process.execPath, ["--test", "--test-reporter=tap", ...(loc ? [`--test-name-pattern=^${loc}`] : []), TEST], { cwd: t, env, stdio: ["ignore", "pipe", "pipe"] });
   let ra = ""; p.stdout.on("data", (x) => (ra += x)); p.stderr.on("data", (x) => (ra += x));
   p.on("close", (ma) => {
-    const ca = ra.split("\n").map((l) => /^\s*(not )?ok \d+ - (C2-.*?)(\s+# SKIP.*)?$/.exec(l)).filter((m) => m && (!loc || m[2].startsWith(loc)));
+    const ca = ra.split("\n").map((l) => /^\s*(not )?ok \d+ - (C2.*?)(\s+# SKIP.*)?$/.exec(l)).filter((m) => m && (!loc || m[2].startsWith(loc)));
     xong({ ma, ra, dat: ca.filter((m) => !m[1] && !m[3]).length, do: ca.filter((m) => m[1]).map((m) => m[2]), boQua: ca.filter((m) => m[3]).length, giay: Math.round((Date.now() - t0) / 1e3) });
   });
 });
