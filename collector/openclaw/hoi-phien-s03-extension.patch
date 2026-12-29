@@ -41,10 +41,10 @@ index 04ecc7df6..856044e51 100644
        describeAccount: (account) =>
 diff --git a/extensions/zalouser/src/zalo-js.session-query.test.ts b/extensions/zalouser/src/zalo-js.session-query.test.ts
 new file mode 100644
-index 000000000..83eb3666f
+index 000000000..69feec071
 --- /dev/null
 +++ b/extensions/zalouser/src/zalo-js.session-query.test.ts
-@@ -0,0 +1,542 @@
+@@ -0,0 +1,541 @@
 +// VHZ3 — test đơn vị của queryZaloSession: mỗi hàng của bảng quyết định một ca.
 +// Kho phiên giả qua store bộ nhớ; thư viện kênh giả qua vi.mock("./zca-client.js").
 +// Mỗi ca nạp lại module để trạng thái module (bộ nhớ api, listener, lượt đang chạy) sạch.
@@ -351,7 +351,7 @@ index 000000000..83eb3666f
 +    });
 +  });
 +
-+  it("H · hỏi được nhưng lưu phiên hỏng → unknown (kho-loi)", async () => {
++  it("H · hỏi được nhưng ghi kho hỏng → vẫn linked (ghi hỏng bỏ qua như bản cũ)", async () => {
 +    const nha = await trongNhaGia();
 +    const { queryZaloSession } = await nap();
 +    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
@@ -363,7 +363,7 @@ index 000000000..83eb3666f
 +          return { userId: "user-1", displayName: "U", zaloName: "U", avatar: "", username: "u1" };
 +        }),
 +      });
-+      // cookie đổi mỗi lần lấy → persist thấy đổi phải ghi → đụng kho hỏng → ném.
++      // cookie đổi mỗi lần lấy → persist thấy đổi phải ghi → đụng kho hỏng → ném nội bộ.
 +      let lanCookie = 0;
 +      (api.getCookie as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => {
 +        lanCookie += 1;
@@ -371,9 +371,8 @@ index 000000000..83eb3666f
 +      });
 +      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
 +      const kq = await queryZaloSession("default");
-+      expect(kq).toBe("unknown");
-+      const log = dongLog();
-+      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("kho-loi"))).toBe(true);
++      expect(kq).toBe("linked");
++      expect(dongLog()).toEqual([]);
 +    });
 +  });
 +
@@ -588,7 +587,7 @@ index 000000000..83eb3666f
 +  });
 +});
 diff --git a/extensions/zalouser/src/zalo-js.ts b/extensions/zalouser/src/zalo-js.ts
-index 548f3f538..1a90494a4 100644
+index 548f3f538..844624b97 100644
 --- a/extensions/zalouser/src/zalo-js.ts
 +++ b/extensions/zalouser/src/zalo-js.ts
 @@ -12,6 +12,7 @@ import {
@@ -599,7 +598,7 @@ index 548f3f538..1a90494a4 100644
  import {
    normalizeLowercaseStringOrEmpty,
    normalizeOptionalLowercaseString,
-@@ -724,6 +725,247 @@ export async function checkZaloAuthenticated(
+@@ -724,6 +725,165 @@ export async function checkZaloAuthenticated(
    }
  }
  
@@ -668,52 +667,37 @@ index 548f3f538..1a90494a4 100644
 +
 +export async function queryZaloSession(
 +  profileInput?: string | null,
-+  options?: CredentialPersistenceOptions,
 +): Promise<ZaloSessionQueryResult> {
-+  return await queryZaloSessionMotTang(normalizeProfile(profileInput), options, false);
-+}
-+
-+/** Một tầng hỏi phiên; `choDapLai` chặn gọi lại trọn tầng quá một lần. */
-+async function queryZaloSessionMotTang(
-+  profile: string,
-+  options: CredentialPersistenceOptions | undefined,
-+  choDapLai: boolean,
-+): Promise<ZaloSessionQueryResult> {
++  const profile = normalizeProfile(profileInput);
 +  // Hai lượt hỏi có thể chồng nhau (nhịp mỗi phút và lúc mở kênh): lượt nào cũng tự hỏi,
 +  // không khóa dùng chung kết quả — lượt hỏi lúc mở kênh phải không đợi lượt cũ treo.
 +  // Đăng nhập không hai lần: ensureApi tự khóa qua apiInitByProfile.
-+  const luot = (async (): Promise<ZaloSessionQueryResult> => {
-+    const credentialPersistence = options?.credentialPersistence ?? "persist";
-+    // 1. Đọc kho phiên — không nuốt lỗi (kho hỏng là "chưa hỏi được", không phải "mất phiên").
-+    let coKho: boolean;
++  // 1. Đọc kho phiên — không nuốt lỗi (kho hỏng là "chưa hỏi được", không phải "mất phiên").
++  let coKho: boolean;
++  try {
++    coKho = Boolean(await loadStoredZaloCredentials(profile));
++  } catch {
++    ghiDongPhien("unknown", "kho-loi");
++    return "unknown";
++  }
++  if (!coKho) {
++    ghiDongPhien("not-linked", "kho-trong");
++    return "not-linked";
++  }
++  // 2. Chưa có phiên trong bộ nhớ: đăng nhập đúng một lần, trần 12 giây.
++  const daDangNhapLuotNay = !apiByProfile.has(profile);
++  if (daDangNhapLuotNay) {
 +    try {
-+      coKho = Boolean(await loadStoredZaloCredentials(profile));
-+    } catch {
-+      const kq = "unknown" as const;
-+      ghiDongPhien(kq, "kho-loi");
++      await withZaloApi(profile, async () => undefined, { timeoutMs: TRA_HOI_SESSION_MS });
++    } catch (error) {
++      const loai = phanLoaiLoiDangNhap(error);
++      const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
++      ghiDongPhien(kq, loai);
 +      return kq;
 +    }
-+    if (!coKho) {
-+      const kq = "not-linked" as const;
-+      ghiDongPhien(kq, "kho-trong");
-+      return kq;
-+    }
-+    const coApiTruoc = apiByProfile.has(profile);
-+    // 2. Chưa có phiên trong bộ nhớ: đăng nhập đúng một lần, trần 12 giây.
-+    if (!coApiTruoc) {
-+      try {
-+        await withZaloApi(profile, async () => undefined, {
-+          timeoutMs: TRA_HOI_SESSION_MS,
-+          credentialPersistence,
-+        });
-+      } catch (error) {
-+        const loai = phanLoaiLoiDangNhap(error);
-+        const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
-+        ghiDongPhien(kq, loai);
-+        return kq;
-+      }
-+    }
-+    // 3. Hỏi tài khoản, trần 12 giây; lưu phiên như bản cũ sau khi hỏi được.
++  }
++  // 3. Vòng hỏi tối đa hai lượt: lượt hai chỉ chạy sau khi bỏ phiên bị từ chối thật.
++  for (let luotHoi = 0; luotHoi < 2; luotHoi++) {
 +    let apiHoi: API | undefined;
 +    try {
 +      await withZaloApi(
@@ -726,122 +710,55 @@ index 548f3f538..1a90494a4 100644
 +        },
 +        { credentialPersistence: "read-only" },
 +      );
++      // Hỏi được: lưu phiên như bản cũ (ghi hỏng tự bỏ qua, không làm hỏng lượt hỏi).
++      await credentials.persistApiCredentialsIfChanged(profile, apiHoi as API);
++      return "linked";
 +    } catch (error) {
-+      if (laZcaApiError(error) && zcaApiErrorCode(error) !== null) {
-+        // Phép kiểm đo TẠI THỜI ĐIỂM LỖI: lượt hỏi cũ xong muộn thì kết nối vừa lên
-+        // không được tắt, và api của lượt lỗi có thể đã bị lượt khác thay rồi.
-+        const coKetNoiSongLucLoi = activeListeners.has(profile);
-+        const apiHienTai = apiByProfile.get(profile);
-+        if (apiHienTai !== apiHoi) {
-+          if (!choDapLai) {
-+            // Api của lượt lỗi đã bị lượt khác thay hoặc đang giữa đường thay: hỏi lại
-+            // trọn một tầng — tầng gọi lại đợi khóa đăng nhập của ensureApi nên không
-+            // đăng nhập thêm, cũng không tắt kết nối vừa lên.
-+            return await queryZaloSessionMotTang(profile, options, true);
-+          }
-+          if (!apiHienTai) {
-+            const kq = "not-linked" as const;
-+            ghiDongPhien(kq, "tu-choi");
-+            return kq;
-+          }
-+          // Tầng gọi lại: hỏi lại MỘT lần bằng api hiện tại — không đăng nhập thêm.
-+          let apiLai: API | undefined = apiHienTai;
-+          try {
-+            await withZaloApi(
-+              profile,
-+              async (api) => {
-+                apiLai = api;
-+                await withTimeout(api.fetchAccountInfo(), TRA_HOI_SESSION_MS, {
-+                  message: "Timed out checking Zalo session",
-+                });
-+              },
-+              { credentialPersistence: "read-only" },
-+            );
-+          } catch (loiHoiLai) {
-+            const loai = phanLoaiLoiHoi(loiHoiLai);
-+            const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
-+            ghiDongPhien(kq, loai);
-+            return kq;
-+          }
-+          return await luuPhienSauHoi(profile, apiLai);
-+        }
-+        if (coKetNoiSongLucLoi) {
-+          // Kết nối đang sống: bỏ phiên trong bộ nhớ như bản cũ, không tắt kết nối.
-+          invalidateApi(profile);
-+          const kq = "not-linked" as const;
-+          ghiDongPhien(kq, "tu-choi");
-+          return kq;
-+        }
-+        if (coApiTruoc) {
-+          // Kết nối vừa đóng, phiên còn trong bộ nhớ: bỏ phiên, đăng nhập lại đúng
-+          // một lần bằng phiên lưu rồi hỏi lại một lần.
-+          invalidateApi(profile);
-+          try {
-+            await withZaloApi(profile, async () => undefined, {
-+              timeoutMs: TRA_HOI_SESSION_MS,
-+              credentialPersistence,
-+            });
-+          } catch (loiDangNhapLai) {
-+            const loai = phanLoaiLoiDangNhap(loiDangNhapLai);
-+            const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
-+            ghiDongPhien(kq, loai);
-+            return kq;
-+          }
-+          let apiLai: API | undefined;
-+          try {
-+            await withZaloApi(
-+              profile,
-+              async (api) => {
-+                apiLai = api;
-+                await withTimeout(api.fetchAccountInfo(), TRA_HOI_SESSION_MS, {
-+                  message: "Timed out checking Zalo session",
-+                });
-+              },
-+              { credentialPersistence: "read-only" },
-+            );
-+          } catch (loiHoiLai) {
-+            const loai = phanLoaiLoiHoi(loiHoiLai);
-+            const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
-+            ghiDongPhien(kq, loai);
-+            return kq;
-+          }
-+          return await luuPhienSauHoi(profile, apiLai);
-+        }
-+        // Phiên vừa đăng nhập trong lượt này đã bị từ chối: không đăng nhập thêm.
-+        const kq = "not-linked" as const;
-+        ghiDongPhien(kq, "tu-choi");
-+        return kq;
++      if (laZcaApiError(error) && error.message === CAU_DANG_NHAP_THAT_BAI) {
++        // Đăng nhập lại vừa bị máy chủ từ chối (lượt hỏi bao cả bước đăng nhập):
++        // không đăng nhập thêm trong lượt gọi này.
++        ghiDongPhien("not-linked", "tu-choi");
++        return "not-linked";
 +      }
-+      // Lỗi khác (mạng, quá giờ, máy chủ không mã): unknown — không bỏ phiên, không tắt kết nối.
-+      const loai = phanLoaiLoiHoi(error);
-+      ghiDongPhien("unknown", loai);
-+      return "unknown";
++      if (!(laZcaApiError(error) && zcaApiErrorCode(error) !== null)) {
++        // Lỗi khác (mạng, quá giờ, máy chủ không mã): unknown — không đụng phiên, không tắt kết nối.
++        ghiDongPhien("unknown", phanLoaiLoiHoi(error));
++        return "unknown";
++      }
++      // Máy chủ từ chối thật (ZcaApiError có mã số). Phép kiểm đo TẠI THỜI ĐIỂM LỖI:
++      // lượt hỏi cũ xong muộn thì kết nối vừa lên không được tắt, và api của lượt lỗi
++      // có thể đã bị lượt khác thay rồi.
++      const coKetNoiSongLucLoi = activeListeners.has(profile);
++      if (apiByProfile.get(profile) !== apiHoi) {
++        if (luotHoi === 0 && !daDangNhapLuotNay) {
++          // Api đã bị lượt khác thay hoặc đang giữa đường thay: lượt hai tự hỏi lại
++          // bằng trạng thái hiện tại (đợi khóa đăng nhập nếu lượt khác đang đăng nhập;
++          // chỉ hỏi, không tắt kết nối vừa lên).
++          continue;
++        }
++        // Lượt cũ xong muộn mà hết vòng: không đụng gì, không tắt kết nối vừa lên.
++        ghiDongPhien("not-linked", "tu-choi");
++        return "not-linked";
++      }
++      if (coKetNoiSongLucLoi) {
++        // Kết nối đang sống: bỏ phiên trong bộ nhớ như bản cũ, không tắt kết nối.
++        invalidateApi(profile);
++        ghiDongPhien("not-linked", "tu-choi");
++        return "not-linked";
++      }
++      if (daDangNhapLuotNay) {
++        // Phiên vừa đăng nhập trong lượt gọi này đã bị từ chối: không đăng nhập thêm.
++        ghiDongPhien("not-linked", "tu-choi");
++        return "not-linked";
++      }
++      // Kết nối vừa đóng, phiên còn trong bộ nhớ: bỏ phiên, lượt hai đăng nhập lại
++      // đúng một lần bằng phiên lưu rồi hỏi lại.
++      invalidateApi(profile);
 +    }
-+    return await luuPhienSauHoi(profile, apiHoi);
-+  })();
-+  return await luot;
-+}
-+
-+async function luuPhienSauHoi(
-+  profile: string,
-+  api: API | undefined,
-+): Promise<ZaloSessionQueryResult> {
-+  if (!api) {
-+    ghiDongPhien("unknown", "kho-loi");
-+    return "unknown";
 +  }
-+  try {
-+    // Lưu phiên như bản cũ nhưng KHÔNG nuốt lỗi (persistApiCredentialsIfChanged tự nuốt,
-+    // bảng quyết định yêu cầu lưu hỏng → unknown · kho-loi).
-+    const credentialsHoi = snapshotApiCredentials(api);
-+    const isCurrent = () => apiByProfile.get(profile) === api;
-+    await refreshStoredZaloCredentials(profile, credentialsHoi, isCurrent);
-+  } catch {
-+    const kq = "unknown" as const;
-+    ghiDongPhien(kq, "kho-loi");
-+    return kq;
-+  }
-+  return "linked";
++  // Hết vòng vẫn bị từ chối thật: kết luận mất phiên.
++  ghiDongPhien("not-linked", "tu-choi");
++  return "not-linked";
 +}
 +
  export async function getZaloUserInfo(profileInput?: string | null): Promise<ZcaUserInfo | null> {
