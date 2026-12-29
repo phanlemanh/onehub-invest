@@ -1,6 +1,6 @@
 # Phép phát lại của VH4 trên máy thu, chạy lại sau khi sửa job dead-man
 
-Lệnh: node _acceptance/dead-man-ngoai-may/probes/phat-lai.mjs · chỉ đọc hai nhật ký · mã nguồn ở 3ca9b998eadf5a1a9493ab6bb1bc0317cc19c055 · 2026-12-29T12:25Z · tải máy 8.48 11.30 8.47 · thoát 0
+Lệnh: node _acceptance/dead-man-ngoai-may/probes/phat-lai.mjs · chỉ đọc hai nhật ký · mã nguồn ở e68d77493352f3677ddad93c3985e9a07711cf99 · 2026-12-29T12:25Z · tải máy 8.48 11.30 8.47 · thoát 0
 
 Mốc đẩy: 1815 lần push-ops-facts mã 0; khớp factsCuoi của VH1 ở 3 giờ mẫu
 Khoảng đẩy facts (max theo mốc bắt đầu lượt / theo mốc đẩy):
