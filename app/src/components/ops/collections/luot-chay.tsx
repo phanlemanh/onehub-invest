@@ -150,7 +150,7 @@ function Bang({ so, roles }: { so: SoLuotChay; roles: SourceRoles }) {
             <span className="text-muted-foreground truncate text-xs">{h.t.nguon ? sourceLabel(h.t.nguon, roles) : "Hệ thống"}</span>
           </div>
         ),
-        size: 175,
+        size: 215,
         enableSorting: true,
       },
       {
