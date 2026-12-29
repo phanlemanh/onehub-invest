@@ -5,7 +5,7 @@ slug: chin-phep-do-cu-do-san
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-28
 design_doc: docs/superpowers/specs/2026-12-28-chin-phep-do-cu-do-san-design.md

@@ -13,7 +13,7 @@ const SLUG = "chin-phep-do-cu-do-san", QD = "d-20261228T121914Z-10";
 const sau = SAU.join("|");
 const CHO_PHEP = [
   new RegExp(`^_acceptance/${SLUG}/`), new RegExp(`^docs/superpowers/(specs|plans)/[0-9-]+-${SLUG}(-design)?\\.md$`),
-  /^PRODUCT-MAP\.md$/, /^LO-TRINH\.html$/,
+  /^PRODUCT-MAP\.md$/, /^LO-TRINH\.html$/, /^_acceptance\/so-gioi-han\.tsv$/,
   new RegExp(`^_acceptance/(${sau})/(probes/|evidence/|evals\\.yaml$|contract\\.md$|evidence-report\\.md$|evidence-page\\.html$|run-log\\.jsonl$|usage-report\\.md$|review-findings\\.md$)`),
   /^_acceptance\/thu-duoi-nhuong-luot-khong-dung-may-that\/soat-tien-trinh\.md$/,
 ];
@@ -21,9 +21,14 @@ const CHO_PHEP = [
 const NGHIA_MOI = { "s06-thu-duoi-lich-va-chon-snapshot": ["AC-9", "AC-5"], "s06-thu-duoi-snapshot-hong-khong-chan": ["AC-8"] };
 const CHU_KY = /^(\s*(?:- )?)(approved_by|approved_at|human_signoff|human_override|bypass_ack|gate1_skipped)\s*:.*$/gm;
 
-/** Trả danh sách lỗi. `vat(slug, tep)` → { truoc, sau }. */
-function xet(tep, vat) {
+const SO = "_acceptance/so-gioi-han.tsv"; // sổ giới hạn chung, máy ghi sau lượt chấm: chỉ được thêm dòng của chính hàng này
+
+/** Trả danh sách lỗi. `vat(slug, tep)` → { truoc, sau }; `so` → sổ giới hạn trước và sau hàng. */
+function xet(tep, vat, so = { truoc: doc(base, SO), sau: doc(dau, SO) }) {
   const loi = tep.filter((f) => !CHO_PHEP.some((r) => r.test(f))).map((f) => `NGOAI PHAM VI ${f}`);
+  const [cu, moi] = [so.truoc, so.sau].map((x) => x.split("\n").filter(Boolean));
+  for (const d of cu.filter((x) => !moi.includes(x))) loi.push(`DOI SO GIOI HAN: mất hay sửa dòng «${d.slice(0, 60)}»`);
+  for (const d of moi.filter((x) => !cu.includes(x) && !x.split("\t").includes(SLUG))) loi.push(`DOI SO GIOI HAN: thêm dòng của hàng khác «${d.slice(0, 60)}»`);
   for (const s of SAU) {
     const hd = vat(s, "contract.md"), bc = vat(s, "evidence-report.md");
     const tren = (x) => x.split(/^## Notes$/m)[0];
@@ -43,14 +48,16 @@ console.log(`đã soát ${tep.length} tệp trong khoảng ${base.slice(0, 9)}..
 const loi = xet(tep, vat);
 if (!tep.length) loi.push("KHOANG RONG: không có tệp nào để soát");
 for (const l of loi) console.log(l);
-// tự kiểm: ba lỗi giả phải bị bắt
-const s0 = SAU[2];
+// tự kiểm: năm lỗi giả phải bị bắt
+const s0 = SAU[2], soThat = doc(dau, SO);
 const doiVat = (t, f) => (s, x) => { const v = vat(s, x); return s === s0 && x === t ? { ...v, sau: f(v.sau) } : v; };
 const TU = [["thêm scripts/thu-duoi-s06.sh", [...tep, "scripts/thu-duoi-s06.sh"], vat, "NGOAI PHAM VI scripts/thu-duoi-s06.sh"],
   ["sửa một tiêu chí", tep, doiVat("contract.md", (x) => x.replace(/^- AC-1:/m, "- AC-1: (sửa)")), `DOI LOI TIEU CHI ${s0}`],
-  ["sửa một chữ ký", tep, doiVat("evidence-report.md", (x) => x.replace(/^human_signoff:.*$/m, "human_signoff: nguoi khac")), `DOI CHU KY ${s0}`]];
-for (const [ten, t, v, muon] of TU) {
-  const bat = xet(t, v).some((l) => l.startsWith(muon));
+  ["sửa một chữ ký", tep, doiVat("evidence-report.md", (x) => x.replace(/^human_signoff:.*$/m, "human_signoff: nguoi khac")), `DOI CHU KY ${s0}`],
+  ["xoá một dòng sổ giới hạn", tep, vat, "DOI SO GIOI HAN: mất", { truoc: soThat, sau: soThat.split("\n").slice(1).join("\n") }],
+  ["thêm dòng sổ của hàng khác", tep, vat, "DOI SO GIOI HAN: thêm", { truoc: soThat, sau: `${soThat.trimEnd()}\nhang-khac\tgia\n` }]];
+for (const [ten, t, v, muon, so] of TU) {
+  const bat = xet(t, v, so).some((l) => l.startsWith(muon));
   console.log(`tự kiểm: ${ten} → ${bat ? "bị bắt (đúng)" : "LỌT (hỏng)"}`);
   if (!bat) loi.push(`TU KIEM HONG: ${ten}`);
 }

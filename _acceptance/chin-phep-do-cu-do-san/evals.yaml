@@ -102,7 +102,7 @@ evals:
     executor: script
     cmd: node _acceptance/chin-phep-do-cu-do-san/probes/ranh-gioi-hang.mjs
     paths: [_acceptance/chin-phep-do-cu-do-san/probes/ranh-gioi-hang.mjs]
-    expected: "Khoảng so: nếu hồ sơ này đã vào origin/main thì là commit gộp của nó, chưa thì là merge-base tới HEAD; khoảng rỗng thì đỏ. Mọi tệp đổi thuộc danh sách khai; trong sáu hồ sơ chỉ probes/, evals.yaml, soat-tien-trinh.md, mục Notes của contract.md và vật do lượt chấm lại ghi được đổi; khối Criteria và các dòng chữ ký trùng từng byte với trước hàng. Tự kiểm: thêm giả scripts/thu-duoi-s06.sh, sửa giả một AC, sửa giả một chữ ký → cả ba bị bắt."
+    expected: "Khoảng so: nếu hồ sơ này đã vào origin/main thì là commit gộp của nó, chưa thì là merge-base tới HEAD; khoảng rỗng thì đỏ. Mọi tệp đổi thuộc danh sách khai; trong sáu hồ sơ chỉ probes/, evals.yaml, soat-tien-trinh.md, mục Notes của contract.md và vật do lượt chấm lại ghi được đổi; khối Criteria và các dòng chữ ký trùng từng byte với trước hàng. Sổ giới hạn chung (máy ghi sau lượt chấm) chỉ được thêm dòng của hàng này. Tự kiểm: thêm giả scripts/thu-duoi-s06.sh, sửa giả một AC, sửa giả một chữ ký, xoá giả một dòng sổ, thêm giả dòng của hàng khác → cả năm bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-9
