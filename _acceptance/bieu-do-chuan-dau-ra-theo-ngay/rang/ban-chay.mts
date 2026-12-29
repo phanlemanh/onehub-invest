@@ -1,16 +1,31 @@
-// ban-chay.mts — chạy app của worktree này ở một cổng riêng trên DB của DATABASE_URL, đăng nhập bằng tài khoản ops thử. Dùng cho E9 và E10.
+// ban-chay.mts — chạy app của worktree này ở một cổng riêng trên DB của DATABASE_URL, đăng nhập bằng tài khoản ops thử do bên gọi đưa. Dùng cho E9 và E10.
+// KHÔNG gọi scripts/dev-ops-account.mjs hay scripts/ui-capture.sh: hai lệnh ấy đặt lại mật khẩu tài khoản thử của DB đang trỏ và ghi đè tệp chung
+// .claude/ops-test-account.json (29/12: lượt E10 đầu đã xoay mật khẩu trên DB máy thu). E9 tự tạo tài khoản trong DB dùng một lần; E10 chỉ đọc tệp có sẵn.
 // Buộc Turbopack (Tailwind chỉ khai ở đó), nên app/node_modules phải là thư mục thật, không phải liên kết ra checkout chính.
 import { execFileSync, spawn } from "node:child_process"
 import { createWriteStream, lstatSync, readFileSync } from "node:fs"
 import path from "node:path"
 
+import { DEFAULT_EMAIL, verifyPassword } from "../../../scripts/dev-ops-account.mjs"
 import { loginState } from "../../../scripts/ui-capture-login.mjs"
 
 export const REPO = process.cwd()
 export const CHINH = path.dirname(execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" }).trim())
 export class ChuaDu extends Error {}
+export type TaiKhoan = { email: string; password: string }
+export const TEP_TAI_KHOAN = path.join(REPO, ".claude/ops-test-account.json")
 
-export async function banChay(cong: number, nhatKy: string) {
+/** Tài khoản thử đã có sẵn: đọc tệp rồi so với DB. Chỉ đọc; thiếu hay không khớp thì ném ChuaDu, không bao giờ đặt lại mật khẩu. */
+export async function docTaiKhoan(c: { query: (q: string, p: unknown[]) => Promise<{ rows: { password_hash: string }[] }> }, tep = TEP_TAI_KHOAN): Promise<TaiKhoan> {
+  let tk: TaiKhoan | null = null
+  try { tk = JSON.parse(readFileSync(tep, "utf8")) } catch { /* báo ở dưới */ }
+  if (tk?.email !== DEFAULT_EMAIL || !tk.password) throw new ChuaDu("chưa có tệp tài khoản ops thử ở worktree này; phép đo không tự tạo hay xoay")
+  const { rows: [u] } = await c.query("SELECT password_hash FROM users WHERE email = $1", [tk.email])
+  if (!u || !verifyPassword(tk.password, u.password_hash)) throw new ChuaDu("tệp tài khoản ops thử không khớp DB; phép đo không tự xoay")
+  return { email: tk.email, password: tk.password }
+}
+
+export async function banChay(cong: number, nhatKy: string, { email, password }: TaiKhoan) {
   const goc = `http://localhost:${cong}`, app = path.join(REPO, "app")
   if (!process.env.DATABASE_URL) throw new ChuaDu("thiếu DATABASE_URL")
   if (!lstatSync(path.join(app, "node_modules")).isDirectory()) throw new ChuaDu("app/node_modules phải là thư mục thật: cp -Rc từ checkout chính")
@@ -24,8 +39,6 @@ export async function banChay(cong: number, nhatKy: string) {
   let len = false
   for (let i = 0; i < 90 && !(len = await fetch(`${goc}/login`).then((r) => r.ok, () => false)); i++) await new Promise((r) => setTimeout(r, 1000))
   if (!len) throw new Error(`app không lên sau 90 giây, xem ${nhatKy}`)
-  execFileSync(process.execPath, ["scripts/dev-ops-account.mjs"], { cwd: REPO, stdio: "ignore" })
-  const { email, password } = JSON.parse(readFileSync(path.join(REPO, ".claude/ops-test-account.json"), "utf8"))
   const { cookies: [c] } = await loginState({ base: goc, email, password })
   const lay = async (duong: string) => {
     const r = await fetch(goc + duong, { headers: { cookie: `${c.name}=${c.value}` }, redirect: "manual" })

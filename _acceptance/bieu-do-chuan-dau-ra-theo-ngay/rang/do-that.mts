@@ -1,12 +1,12 @@
 // do-that.mts — E10 (AC-10): trang thật trên DB máy thu, dưới khoá s4. So từng điểm ở bảng số của hai trang với dòng đã lưu. Không ghi vào dq_check_results;
-// chỉ tạo phiên cho tài khoản ops thử. Không in tên nguồn, mã tin hay số của S02. Thoát 0 đạt · 1 hỏng · 2 chưa đo được (chưa có dòng C2, thiếu điều kiện).
+// chỉ thêm một phiên cho tài khoản ops thử, đọc từ tệp có sẵn; tệp thiếu hay không khớp thì thoát 2, không xoay mật khẩu. Không in tên nguồn, mã tin hay số của S02. Thoát 0 đạt · 1 hỏng · 2 chưa đo được (chưa có dòng C2, thiếu điều kiện).
 import { spawnSync } from "node:child_process"
 import { mkdirSync } from "node:fs"
 import { createRequire } from "node:module"
 import path from "node:path"
 
 import { doiChieu, type Dong } from "../../../app/tests/fixtures/so-thu-doi-chieu"
-import { CHINH, ChuaDu, REPO, banChay } from "./ban-chay.mts"
+import { CHINH, ChuaDu, REPO, banChay, docTaiKhoan } from "./ban-chay.mts"
 
 process.env.DATABASE_URL ??= "postgres://oneinvest:oneinvest@localhost:5433/oneinvest"
 const nk = path.join(REPO, ".acceptance-runs/bieu-do-chuan-dau-ra-theo-ngay")
@@ -26,7 +26,7 @@ try {
 
   const doc = async (): Promise<Dong[]> => (await c.query("SELECT entity, check_name, detail FROM dq_check_results WHERE check_name IN ('scorecard:chuan-dau-ra', 'scorecard:so-thu-cu') ORDER BY checked_at, id")).rows
   if (!(await doc()).some((d) => d.check_name === "scorecard:chuan-dau-ra")) throw new ChuaDu("chưa có dòng nào của bước đo mỗi đêm (C2)")
-  const { lay, tat } = await banChay(3468, path.join(nk, "e10-may-chu.log"))
+  const { lay, tat } = await banChay(3468, path.join(nk, "e10-may-chu.log"), await docTaiKhoan(c))
   try {
     const truoc = await demDong(), dong = await doc()
     const [a, b] = [await lay("/ops/collections"), await lay("/ops/quality")]

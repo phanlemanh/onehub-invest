@@ -54,5 +54,5 @@ liệu, cần lời riêng của Mạnh.
 bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E10
 ```
 
-Mong đợi dòng cuối «E10 đạt», số nguồn có hình bằng số nguồn đang thu. Rồi mở `/ops/collections` và `/ops/quality` trên máy thu nhìn bằng mắt. Dòng
+Cần tệp `.claude/ops-test-account.json` khớp DB máy thu ở nơi chạy; thiếu thì lệnh thoát 2, không tự xoay. Mong đợi dòng cuối «E10 đạt», số nguồn có hình bằng số nguồn đang thu. Rồi mở `/ops/collections` và `/ops/quality` trên máy thu nhìn bằng mắt. Dòng
 lên máy chủ ở lượt gửi kế, qua danh sách bảng có sẵn của `sync-cloud`; xem lại hai trang ở đó sau khoảng 15 phút.
