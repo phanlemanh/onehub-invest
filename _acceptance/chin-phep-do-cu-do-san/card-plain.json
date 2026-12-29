@@ -1,0 +1,110 @@
+{
+ "feature_plain": "Chín phép đo báo đỏ sẵn trên main nay chạy lại được, và vẫn báo đỏ khi gài lại lỗi mà chúng canh. Sáu hồ sơ có phép được sửa đã chấm lại và đều đạt. Không sửa mã sản phẩm, không đổi số nào trên màn. Năm điều nên biết trước khi ký. Một: ngoài chín phép và hai phép kèm, có phép thứ mười hai thêm ngày 29/12 theo lời anh, phép dựng lại lượt thu S01 ngày 20/12. Bản sửa phép này làm mất một lớp canh: nó không còn thấy được nếu bộ thu lỡ ghi vào thư mục dữ liệu gốc. Hiện bộ thu không ghi như vậy; xem Ngoài-3 và Ngoài-8. Hai: hai phép soát tên nguồn nay chặt hơn trước, danh sách tên rỗng là đỏ. Ba: hai phép đo của chính hàng này phải sửa sau khi anh duyệt phạm vi. Phép soát sáu hồ sơ đỏ ở lần chạy đầu, vì lệnh của bộ công cụ không nhận ra hồ sơ còn dùng phép đo cũ. Phép soát ranh giới tệp đỏ sau vòng chấm 1, vì bộ công cụ tự ghi thêm vào sổ giới hạn chung. Cả hai đã sửa và đạt. Bốn: ba tiêu chí cũ giữ nguyên lời nhưng đo theo nghĩa mới, đúng câu anh đã duyệt: hai tiêu chí thôi đo việc «chưa cài lịch», một tiêu chí dùng dữ liệu mẫu tự dựng. Năm: giám sát đã đổi thứ tự gộp. HT99 gộp ngay khi có chữ ký và CI xanh, không đợi NB2, HT107, PL22, vì gộp sau ba việc ấy thì phải chấm lại. Nếu NB2 gộp trước thì HT99 lấy bản mới của main và chấm lại rồi mới gộp.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ làm sáu phép «hàng này chỉ chạm đúng tệp đã khai» xanh trên main, và chạy ở nhánh nào cũng ra cùng kết quả."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ chứng sáu phép ấy còn bắt lỗi: gài tệp ngoài ranh giới, gài tên nguồn, hay để khoảng so rỗng thì phải đỏ."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho hai phép về thu đuôi S06 chạy được ở cả máy có lịch lẫn máy chưa có, và đỏ khi bước cài thử lỡ chạm lịch thật."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ cho hai phép chọn bản thu để nạp chạy mà không cần thư mục mẫu đã mất, giữ đủ mọi dòng kiểm anh đã ký."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chứng hai phép ấy còn bắt lỗi: bản thu bị nạp lại, bản hỏng chặn hàng đợi, hay mất bước chuyển đổi thì phải đỏ đúng chỗ."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ thêm 14 tệp còn thiếu vào bảng soát tiến trình, mỗi tệp một kết luận; thiếu dòng nào thì phép đỏ và nêu tên tệp."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ cho hai phép đối chứng «mã cũ phải đỏ, mã mới phải xanh» dựng mã cũ ở đúng ngày cũ: việc nhường lượt thu đuôi S06, và việc ghim danh sách tuần của S01."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ nguyên lời tiêu chí và chữ ký của sáu hồ sơ, chỉ đổi tệp trong danh sách đã khai; hồ sơ nào có tiêu chí nay đo theo nghĩa mới thì ghi rõ ở phần ghi chú."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-9",
+   "p": "Sẽ chặn việc gộp chừng nào còn một phép đo máy nào của sáu hồ sơ chưa xanh khi chấm lại."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa mã sản phẩm; nếu lượt chạy thật cho thấy sản phẩm sai thì tách hàng riêng và báo."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không gộp nhóm thước «chưa biết nhóm căn» của GT19; đó là hàng riêng."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa hai phép của một hồ sơ thứ bảy, đo thu đuôi S06, cũng mất thư mục mẫu ấy; để hàng sau."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không quét các hồ sơ khác có phép so nhánh theo cùng kiểu."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ chín phép ghi ở hàng HT99 của lộ trình và hai phép kèm, mỗi phép thuộc một tiêu chí."
+  },
+  {
+   "i": 1,
+   "p": "Ba loại nguyên nhân đã xếp cho từng phép; chưa thấy phép nào đỏ vì sản phẩm sai, kết luận từ đọc mã."
+  },
+  {
+   "i": 2,
+   "p": "Mỗi phép được thử hai chiều: xanh trên main, đỏ khi gài lại lỗi."
+  },
+  {
+   "i": 3,
+   "p": "Thử ở main, ở nhánh của hàng khác, ở máy có lịch và máy chưa có lịch."
+  },
+  {
+   "i": 4,
+   "p": "Các phép không sửa của sáu hồ sơ cũng được chấm lại."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Thiếu một phép cùng lỗi ở hồ sơ nhường lượt thu đuôi. Đã thêm, và soát lại thì thấy thêm một phép của hồ sơ danh sách tuần S01."
+  },
+  {
+   "i": 1,
+   "p": "Câu mới về lịch hứa rộng hơn điều đo được. Đã thu hẹp về đúng bước có thể chạm lịch."
+  },
+  {
+   "i": 2,
+   "p": "Ba tiêu chí anh đã ký sẽ được đo theo nghĩa mới mà thẻ chưa nói. Đã nói ở câu hỏi 2 và 3."
+  },
+  {
+   "i": 3,
+   "p": "Một ca gài lỗi đòi đỏ ở chỗ không thể đỏ. Đã thay bằng ca gài lỗi đúng chỗ."
+  },
+  {
+   "i": 4,
+   "p": "Chưa nói các phép phạm vi chỉ xác nhận lại quá khứ. Đã nói ngay ở đầu thẻ."
+  },
+  {
+   "i": 5,
+   "p": "Thiếu điều kiện để dữ liệu mẫu tự dựng chạy được. Đã ghi vào thiết kế."
+  }
+ ],
+ "decisions_plain": [],
+ "scope_plain": "Bốn việc để lại, đúng như anh đã duyệt ở Cổng Phạm vi; chưa việc nào được làm trong hàng này.",
+ "analyst_plain": ""
+}

@@ -77,5 +77,5 @@ evals:
     chay_rieng: true
     long_running: 45
     paths: [app/src/lib/api-surface.ts, app/src/lib/cron-guard.ts, app/src/app/api/v1/ops/dead-man-timer/**, app/tests/viewer-the-duyet.test.tsx, app/tests/dead-man-timer.test.tsx, app/vercel.json]
-    expected: "exit 0; «ℹ fail 0», số ca đạt lớn hơn 0, không có dòng «bỏ qua» của suite-neu-doi. Trong đó bảng kiểm kê route (viewer-the-duyet.test.tsx) đếm 41 route. Trần 45 phút: lần đo 29/12 ở HT108 mất 25,2 phút, lệnh không khai trần bị cắt ở 30 phút."
+    expected: "exit 0; «ℹ fail 0», số ca đạt lớn hơn 0, không có dòng «bỏ qua» của suite-neu-doi. Trong đó bảng kiểm kê route (viewer-the-duyet.test.tsx) đếm 42 route (NB2 thêm một, hàng này thêm một). Trần 45 phút: lần đo 29/12 ở HT108 mất 25,2 phút, lệnh không khai trần bị cắt ở 30 phút."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
