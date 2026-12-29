@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# do-chi-tieu-thu.sh — đo chỉ tiêu thu theo nguồn. CHỈ ĐỌC DB, chỉ mã S0x.
+# Mạnh 01/12: «Đồng ý và cài lúc 7h sáng hàng ngày» → launchd com.oneinvest.do-chi-tieu-thu chạy `--dang` lúc 07:00 VN (ZV cài).
+# Bảng chỉ tiêu + hướng hành động: research-local/ops/chi-tieu-thu-theo-nguon.md.
+#
+#   do-chi-tieu-thu.sh          # đo, in ra màn, lưu tệp ngày; KHÔNG đăng kênh, KHÔNG ghi BOARD
+#   do-chi-tieu-thu.sh --dang   # như trên + một dòng BOARD + BÁO ô đỏ tới đúng làn trên kênh (lượt máy 07:00)
+#
+# Ba phần đo: 1 độ tươi (check-freshness --json; S09 đo lại trên stg_s09_danh_ba tới khi GS sửa thước),
+# 2 số lượng/chất lượng (do-chi-tieu-thu.sql), 3 độ trễ đăng → hiện ngày trọn gần nhất (thuoc-dang-den-invest.mjs).
+# Hậu xử lý (do-chi-tieu-thu-xu-ly.mjs): bỏ ô trong chi-tieu/da-biet.txt còn hạn, đếm số ngày đỏ liền, gom ô đỏ theo làn.
+set -uo pipefail
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+ROOT="$HOME/dev/onehub-invest"
+OPS="$ROOT/research-local/ops"
+cd "$ROOT" || exit 2
+export DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest
+PSQL=(docker exec -i one-invest-db psql "postgres://oneinvest:oneinvest@localhost:5432/oneinvest" -F'|' -A)
+mkdir -p "$OPS/chi-tieu"
+NGAY=$(TZ=Asia/Ho_Chi_Minh date +%F)
+OUT="$OPS/chi-tieu/$NGAY.txt"
+
+{
+echo "# Đo chỉ tiêu thu $NGAY $(TZ=Asia/Ho_Chi_Minh date +%H:%M) VN"
+echo "== 1. Độ tươi (giờ từ lượt thu cuối / hạn)"
+s09=$("${PSQL[@]}" -t -c "select round(extract(epoch from now()-max(s.collected_at))/3600) from stg_s09_danh_ba d join airbnb_snapshots s using(snapshot_id)")
+NHIP_S03=$(mktemp)   # stderr của thước: dòng «Nhịp sống S03 … N phút» đọc thẳng thư mục bản thu
+node scripts/check-freshness.mjs --json 2>"$NHIP_S03" | S09_THAT="$s09" node -e '
+  const r = JSON.parse(require("fs").readFileSync(0));
+  for (const x of r) {
+    let h = Math.round(x.ageHours), ghi = "";
+    if (x.code === "S09" && process.env.S09_THAT) { h = Number(process.env.S09_THAT); ghi = " (đo lại trên danh bạ; thước chính lệch bảng)"; }
+    // sàn riêng của bảng chỉ tiêu (chặt hơn registry) cho S03.
+    // S02: từ #642 thước đo tuổi thị trường CŨ NHẤT so SLO 192h; ghép 36h (nhịp đêm) vào số đó là sai
+    // (s02-0212-1) — giữ SLO của registry; lỡ nhịp đêm do s02 canh mỗi sáng, vòng quay đo ở ô «thị trường ≤ 8 ngày».
+    // 27/12: đêm chỉ nạp một lần lúc 00:00, lượt nạp nhanh đầu tiên cùng phút 07:00 với bộ đo, nên ô S03 theo bản ĐÃ NẠP luôn chừng 4h.
+    // Tách: ô kho sàn 8h ở đây; ô thu (thư mục bản thu, sàn 3h) in ngay dưới.
+    const san = { S03: 8 }[x.code] ?? x.sloHours;
+    if (x.code === "S03") ghi = " (bản đã nạp vào kho)";
+    const phan = h > san ? "ĐỎ" : h > 0.75 * san ? "vàng" : "xanh";
+    console.log(`${x.code}|độ tươi ${x.city}|${h}h / ${san}h|${phan}${ghi}`);
+  }'
+phut=$(grep "Nhịp sống S03" "$NHIP_S03" | grep -oE "[0-9]+ phút" | head -1 | grep -oE "[0-9]+")
+if [ -z "$phut" ]; then echo "S03|độ tươi thu|không đo được / 3h|ĐỎ (thư mục bản thu)"
+elif [ "$phut" -gt 180 ]; then echo "S03|độ tươi thu|${phut} phút / 3h|ĐỎ (thư mục bản thu)"
+else echo "S03|độ tươi thu|${phut} phút / 3h|xanh (thư mục bản thu)"; fi
+rm -f "$NHIP_S03"
+echo "== 2. Số lượng, chất lượng"
+"${PSQL[@]}" -f - < "$OPS/do-chi-tieu-thu.sql"
+echo "== 3. Độ trễ đăng → hiện (phút, ngày trọn gần nhất)"
+node scripts/thuoc-dang-den-invest.mjs --so-ngay 1 2>&1 | grep -E "^(S03|S06)" | grep -v "dở ngày"
+} > "$OUT" 2>&1
+
+cat "$OUT"
+[ "${1:-}" = "--dang" ] && node "$OPS/do-chi-tieu-thu-xu-ly.mjs" "$OUT" --dang || node "$OPS/do-chi-tieu-thu-xu-ly.mjs" "$OUT"
+exit 0

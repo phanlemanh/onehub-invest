@@ -5,8 +5,21 @@ Không migration, không lệnh nào ghi DB, không nạp hay gỡ lịch, khôn
 **Điều kiện trước:** PR gộp bằng merge commit; không lượt nào của bốn lịch đang chạy (`pgrep -fl 'sao-luu-ssd.sh|do-chi-tieu-thu.sh'` rỗng). Khung an
 toàn: sau 12:30 và trước 06:45 giờ VN; ngày Chủ nhật thì sau 18:00.
 
-**Làm trước khi thay, theo thứ tự:** (a) băm của hai tệp cũ phải bằng băm bản chép ở `probes/cu/`; lệch là có người vừa sửa thì dừng; (b) sao lưu hai
-tệp theo mục 3.
+**Làm trước khi thay, theo thứ tự:** (a) hai tệp cũ phải bằng bản chép ở `probes/cu/`; lệch là có người vừa sửa thì dừng. Bản
+chép của tệp sao lưu che hai mã phiên giám sát, nên che rồi mới so; (b) sao lưu hai tệp theo mục 3; (c) thêm dòng `GHI_CHU_GS` vào tệp cấu hình, lấy
+hai mã phiên từ chính tệp cũ. Thiếu dòng này thì bản phụ thôi chép ghi chú của giám sát, nhật ký ghi «thấy 0/2 thư mục».
+
+```bash
+perl -pe 's/local_[0-9a-f-]{36}/local_PHIEN-GIAM-SAT-CU/; s/local_[0-9a-f-]{36}/local_PHIEN-GIAM-SAT/' ~/onehub-backups/bin/sao-luu-ssd.sh | cmp - ~/dev/onehub-invest/_acceptance/lich-do-va-sao-luu-vao-so/probes/cu/sao-luu-ssd.sh.txt
+```
+
+```bash
+cmp ~/dev/onehub-invest/research-local/ops/do-chi-tieu-thu.sh ~/dev/onehub-invest/_acceptance/lich-do-va-sao-luu-vao-so/probes/cu/do-chi-tieu-thu.sh.txt
+```
+
+```bash
+grep -q '^GHI_CHU_GS=' ~/.oneinvest/sao-luu-ssd.env || sed -n 's/^for g in \(.*\); do$/GHI_CHU_GS=\1/p' ~/onehub-backups/bin/sao-luu-ssd.sh >> ~/.oneinvest/sao-luu-ssd.env
+```
 
 1. **Lệnh áp:**
    - `git -C ~/dev/onehub-invest pull --ff-only origin main`
@@ -15,7 +28,7 @@ tệp theo mục 3.
    - Điều phối liên làn: `~/onehub-backups/bin/sao-luu-ssd.sh` còn hai dòng, cùng khuôn, trỏ `scripts/sao-luu-ssd.sh`.
 2. **Số chạy thử:** điền sau khi có mã. Đợi `--phu` trên nhánh ra «sổ phủ 18 trên 24 lịch»; hôm nay là 14.
 3. **Sao lưu trước:** chép hai tệp cũ thành `<tên>.truoc-bt31` cùng thư mục, giữ quyền.
-4. **Cách lùi:** chép hai tệp `.truoc-bt31` về tên cũ; có hiệu lực từ lượt kế.
+4. **Cách lùi:** chép hai tệp `.truoc-bt31` về tên cũ; có hiệu lực từ lượt kế. Dòng `GHI_CHU_GS` để lại không ảnh hưởng gì.
 5. **Lệnh kiểm sau.** Ngay sau khi thay, đợi mã 0 ở cả hai:
 
 ```bash
