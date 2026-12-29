@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 49e37ba63fc12be098a0aa8b0567ce14648d7f6c
+verified_commit: 33113ef2a33dfa965a8c2951863a701fa225bf89
 human_signoff: Mạnh 2026-12-27
 ---
 
@@ -149,3 +149,7 @@ Round 1 (lượt sau, cây 6ce125234c43ffa600c0def80765dedb7bb66e51): REJECT —
 Round 2 (cây 49e37ba63fc12be098a0aa8b0567ce14648d7f6c): PASS — E1–E4 đạt, chín lệnh suite đạt.
 
 Ghi chú về giờ: `verified_at` chỉ ghi ngày, vì giờ chạy của từng lệnh không có trong kết quả được giao cho bước viết báo cáo.
+
+### Re-pin lần 1 — 2026-12-29, do PL22 đổi ngưỡng s03-nap-15phut từ 2 thành 3, Mạnh đồng ý 29/12 ở Cổng Bằng chứng của PL22
+run_id: repin-20261229T145137Z-48187
+sha: 33113ef2a33dfa965a8c2951863a701fa225bf89 · suites: 9 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bo-lich-s16-khoi-canh-bao/rang/moc.json), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bo-lich-s16-khoi-canh-bao/rang/moc.json), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bo-lich-s16-khoi-canh-bao/rang/moc.json), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bo-lich-s16-khoi-canh-bao/rang/moc.json)
