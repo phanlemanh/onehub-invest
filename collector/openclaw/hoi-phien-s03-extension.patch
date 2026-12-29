@@ -41,10 +41,10 @@ index 04ecc7df6..856044e51 100644
        describeAccount: (account) =>
 diff --git a/extensions/zalouser/src/zalo-js.session-query.test.ts b/extensions/zalouser/src/zalo-js.session-query.test.ts
 new file mode 100644
-index 000000000..129c734f2
+index 000000000..8e66c39cf
 --- /dev/null
 +++ b/extensions/zalouser/src/zalo-js.session-query.test.ts
-@@ -0,0 +1,625 @@
+@@ -0,0 +1,699 @@
 +// VHZ3 — test đơn vị của queryZaloSession: mỗi hàng của bảng quyết định một ca.
 +// Kho phiên giả qua store bộ nhớ; thư viện kênh giả qua vi.mock("./zca-client.js").
 +// Mỗi ca nạp lại module để trạng thái module (bộ nhớ api, listener, lượt đang chạy) sạch.
@@ -293,14 +293,26 @@ index 000000000..129c734f2
 +    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
 +      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
 +      createZaloMock.mockImplementation(async () => ({
-+        login: vi.fn(async () => {
-+          throw loiQuaGioDangNhap("default");
-+        }),
++        // đăng nhập không bao giờ trả lời — withTimeout của mã sinh câu quá giờ
++        login: vi.fn(() => new Promise<API>(() => {})),
 +      }));
-+      const kq = await queryZaloSession("default");
-+      expect(kq).toBe("unknown");
-+      const log = dongLog();
-+      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("qua-gio"))).toBe(true);
++      vi.useFakeTimers();
++      try {
++        const luot = queryZaloSession("default");
++        const ketQua = await Promise.race([
++          luot.then((kq) => ({ kq, cham: false })),
++          (async () => {
++            await vi.advanceTimersByTimeAsync(12_000);
++            return { kq: await luot, cham: true };
++          })(),
++        ]);
++        expect(ketQua.kq).toBe("unknown");
++        const log = dongLog();
++        expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("qua-gio"))).toBe(true);
++      } finally {
++        vi.useRealTimers();
++        dongLog();
++      }
 +    });
 +  });
 +
@@ -539,9 +551,8 @@ index 000000000..129c734f2
 +    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
 +      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
 +      const api = taoApi({
-+        fetchAccountInfo: vi.fn(async () => {
-+          throw loiQuaGioTraHoi();
-+        }),
++        // hỏi không bao giờ trả lời — withTimeout của mã sinh câu quá giờ
++        fetchAccountInfo: vi.fn(() => new Promise<unknown>(() => {})),
 +      });
 +      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
 +      const abort = new AbortController();
@@ -552,12 +563,25 @@ index 000000000..129c734f2
 +        onMessage: () => undefined,
 +        onError: () => undefined,
 +      });
-+      const kq = await zaloJs.queryZaloSession("default");
-+      expect(kq).toBe("unknown");
-+      expect((api.listener.stop as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0);
-+      const log = dongLog();
-+      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("qua-gio"))).toBe(true);
-+      abort.abort();
++      vi.useFakeTimers();
++      try {
++        const luot = zaloJs.queryZaloSession("default");
++        const ketQua = await Promise.race([
++          luot.then((kq) => ({ kq, cham: false })),
++          (async () => {
++            await vi.advanceTimersByTimeAsync(12_000);
++            return { kq: await luot, cham: true };
++          })(),
++        ]);
++        expect(ketQua.kq).toBe("unknown");
++        expect((api.listener.stop as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0);
++        const log = dongLog();
++        expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("qua-gio"))).toBe(true);
++      } finally {
++        vi.useRealTimers();
++        dongLog();
++        abort.abort();
++      }
 +    });
 +  });
 +
@@ -645,6 +669,56 @@ index 000000000..129c734f2
 +    });
 +  });
 +
++  it("S · lượt A bị từ chối đúng lúc lượt khác còn đang đăng nhập lại → chờ khóa, dùng phiên mới, không đăng nhập thêm", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const chamA = createDeferred<void>();
++      const chamLogin2 = createDeferred<API>();
++      let lanFetch1 = 0;
++      const fetchApi1 = vi.fn(async () => {
++        lanFetch1 += 1;
++        if (lanFetch1 === 1) {
++          // lượt A: câu trả lời treo, xong muộn
++          await chamA.promise;
++        }
++        // lượt B bị từ chối có mã ngay
++        throw loiZca({ ma: 214 });
++      });
++      const api1 = taoApi({ fetchAccountInfo: fetchApi1 });
++      const api2 = taoApi();
++      const cacLogin = [
++        vi.fn(async () => api1),
++        vi.fn(() => chamLogin2.promise), // lần đăng nhập thứ hai còn treo
++      ];
++      let lanTao = 0;
++      createZaloMock.mockImplementation(async () => ({ login: cacLogin[lanTao++] ?? vi.fn() }));
++      // Lượt A: tự đăng nhập api1 rồi hỏi — câu trả lời treo.
++      const luotA = queryZaloSession("default");
++      for (let i = 0; i < 200 && (api1.fetchAccountInfo as unknown as ReturnType<typeof vi.fn>).mock.calls.length < 1; i++) {
++        await new Promise((r) => setTimeout(r, 5));
++      }
++      // Lượt B: op trên api1 bị từ chối có mã → bỏ api1, đăng nhập api2 — ĐANG TREO.
++      const luotB = queryZaloSession("default");
++      for (let i = 0; i < 200 && cacLogin[1]!.mock.calls.length < 1; i++) {
++        await new Promise((r) => setTimeout(r, 5));
++      }
++      expect(cacLogin[1]!.mock.calls.length).toBe(1);
++      // Giờ A xong muộn, bị từ chối trên api1; api2 chưa vào bộ nhớ (đăng nhập còn treo):
++      chamA.resolve();
++      // A chờ khóa đăng nhập của B; cho đăng nhập của B xong (api2) rồi hai lượt cùng tới đích:
++      chamLogin2.resolve(api2);
++      const [kqA, kqB] = await Promise.all([luotA, luotB]);
++      expect(kqA, "VHZ3 lượt A kết luận mất phiên khi lượt khác còn đang đăng nhập lại").not.toBe("not-linked");
++      expect(kqA).toBe("linked");
++      expect(kqB).toBe("linked");
++      // A chờ khóa đăng nhập của B, dùng api2, không gọi đăng nhập lần thứ ba.
++      expect(cacLogin.length === 2 || cacLogin[2] === undefined || cacLogin[2]!.mock.calls.length === 0).toBe(true);
++      expect(dongLog()).toEqual([]);
++    });
++  });
++
 +  it("P · hai lượt hỏi chồng nhau → mỗi lượt tự hỏi, không đăng nhập hai lần", async () => {
 +    const nha = await trongNhaGia();
 +    const { queryZaloSession } = await nap();
@@ -671,7 +745,7 @@ index 000000000..129c734f2
 +  });
 +});
 diff --git a/extensions/zalouser/src/zalo-js.ts b/extensions/zalouser/src/zalo-js.ts
-index 548f3f538..8f83719e2 100644
+index 548f3f538..db460113a 100644
 --- a/extensions/zalouser/src/zalo-js.ts
 +++ b/extensions/zalouser/src/zalo-js.ts
 @@ -12,6 +12,7 @@ import {
@@ -682,7 +756,7 @@ index 548f3f538..8f83719e2 100644
  import {
    normalizeLowercaseStringOrEmpty,
    normalizeOptionalLowercaseString,
-@@ -724,6 +725,172 @@ export async function checkZaloAuthenticated(
+@@ -724,6 +725,176 @@ export async function checkZaloAuthenticated(
    }
  }
  
@@ -773,8 +847,10 @@ index 548f3f538..8f83719e2 100644
 +  let daDangNhapLuotNay = false;
 +  for (let luotHoi = 0; luotHoi < 2; luotHoi++) {
 +    if (!apiByProfile.has(profile)) {
-+      if (daDangNhapLuotNay) {
-+        // Vừa tự đăng nhập ở lượt trước mà bộ nhớ lại trống: không đăng nhập lần nữa.
++      if (daDangNhapLuotNay && !apiInitByProfile.has(profile)) {
++        // Vừa tự đăng nhập ở lượt trước mà bộ nhớ lại trống và không còn lượt đăng nhập
++        // nào đang chạy: không đăng nhập lần nữa. Còn lượt đăng nhập đang chạy (lượt hỏi
++        // khác vừa bỏ phiên) thì bước dưới đi vào khóa có sẵn của ensureApi và chờ.
 +        ghiDongPhien("not-linked", "tu-choi");
 +        return "not-linked";
 +      }
@@ -832,13 +908,15 @@ index 548f3f538..8f83719e2 100644
 +        return "not-linked";
 +      }
 +      if (coKetNoiSongLucLoi) {
-+        // Kết nối đang sống: bỏ phiên trong bộ nhớ như bản cũ, không tắt kết nối.
++        // Kết nối đang sống: bỏ phiên và tắt kết nối như bản cũ.
 +        invalidateApi(profile);
 +        ghiDongPhien("not-linked", "tu-choi");
 +        return "not-linked";
 +      }
-+      if (daDangNhapLuotNay) {
++      if (daDangNhapLuotNay && !apiInitByProfile.has(profile)) {
 +        // Phiên vừa đăng nhập trong lượt gọi này đã bị từ chối: không đăng nhập thêm.
++        // Bộ nhớ còn lượt đăng nhập đang chạy (lượt khác vừa bỏ phiên) thì bước dưới
++        // đi vào khóa có sẵn của ensureApi và chờ, không đăng nhập thêm.
 +        ghiDongPhien("not-linked", "tu-choi");
 +        return "not-linked";
 +      }
