@@ -18,7 +18,7 @@ import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-c
 import { startChannelHealthMonitor } from "../channel-health-monitor.js";
 import { createTestChannelManager, createTestChannelRegistry } from "../server-channels.test-support.js";
 import { HEALTH_REFRESH_INTERVAL_MS } from "../server-constants.js";
-import { GAI, KetNoiGia, MayChuGia, thayWs, type Dang } from "./mang-gia.js";
+import { CAU_LO, GAI, KetNoiGia, MayChuGia, thayWs, type Dang } from "./mang-gia.js";
 
 export const GIAY = 1000;
 export const PHUT = 60 * GIAY;
@@ -39,7 +39,7 @@ setConsoleTimestampPrefix(true);
 
 export type KetQuaHoi = "linked" | "not-linked" | "unknown" | "loi";
 /** Bản phá: làm hành vi của bản vá hỏng đúng một chỗ, để chứng phép đo bắt được chỗ ấy. Đặt qua HP_PHA. */
-export type Pha = "nuot-kho" | "moi-loi-chua-ro" | "khong-dang-nhap-lai" | "im-lang" | "lo-cau-loi";
+export type Pha = "nuot-kho" | "moi-loi-chua-ro" | "khong-dang-nhap-lai";
 const PHA = (process.env.HP_PHA || null) as Pha | null;
 
 export type TrangThai = { running?: boolean; linked?: boolean; restartPending?: boolean; reconnectAttempts?: number };
@@ -102,7 +102,7 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolea
     const lanHai = docTruoc === Date.now();
     docTruoc = Date.now();
     if (may.dang === "kho-loi" || (may.dang === "kho-loi-lan-hai" && lanHai)) {
-      throw new Error("kho phiên giả: database is locked");
+      throw new Error(`kho phiên giả: database is locked ${CAU_LO}`);
     }
     return may.dang === "kho-trong" ? undefined : kho.get(o);
   };
@@ -143,11 +143,6 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolea
       ketQua = "unknown";
     } else if (PHA === "khong-dang-nhap-lai" && may.soTuChoiHoi > truoc.tuChoi && may.soDangNhap > truoc.dangNhap) {
       ketQua = "not-linked";
-    } else if ((PHA === "im-lang" || PHA === "lo-cau-loi") && ketQua !== "linked") {
-      const i = luongRa.findLastIndex((d) => d.includes("phiên S03"));
-      if (i >= 0) {
-        luongRa.splice(i, 1, ...(PHA === "im-lang" ? [] : [`${luongRa[i]} ${GAI.cookie}`]));
-      }
     }
     san.cacLuotHoi.push({ luc: Date.now(), ketQua });
     return ketQua;

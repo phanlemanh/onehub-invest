@@ -33,7 +33,7 @@ export const GAI = {
   hoSo: "gai-ho-so",
   khoa: "Z2FpLWtob2EtZ2lhLTE2IQ==",
 };
-const CAU_LO = `cookie=${GAI.cookie} imei=${GAI.maMay} ten=${GAI.ten} uid=${GAI.uid} khoa=${GAI.khoa}`;
+export const CAU_LO = `cookie=${GAI.cookie} imei=${GAI.maMay} ten=${GAI.ten} uid=${GAI.uid} khoa=${GAI.khoa}`;
 
 // Khoá phiên giả, đúng khuôn base64 16 byte; không phải khoá của ai.
 const KHOA_PHIEN = GAI.khoa;
@@ -48,7 +48,7 @@ const traLoi = (body: unknown, status = 200, statusText = "OK") => ({
   headers: new Headers(),
   json: async () => {
     if (typeof body === "string") {
-      throw new SyntaxError("Unexpected token '<', \"<html>\" is not valid JSON");
+      throw new SyntaxError(`Unexpected token '<', "<html>${CAU_LO}" is not valid JSON`);
     }
     return body;
   },
@@ -75,6 +75,8 @@ export class MayChuGia {
   phienBo = new Set<number>();
   /** Phiên nào trả lời chậm, và chậm bao lâu (ca hai lượt hỏi chồng nhau). */
   cham = new Map<number, number>();
+  /** Lần đăng nhập nào trả lời chậm, và chậm bao lâu (lượt khác còn đang đăng nhập lại). */
+  chamDangNhap = new Map<number, number>();
   soDangNhap = 0;
   /** Lượt hỏi tài khoản bị trả mã lỗi. */
   soTuChoiHoi = 0;
@@ -94,6 +96,11 @@ export class MayChuGia {
     }
     if (buoc === "mot") {
       this.soDangNhap += 1;
+    }
+    const lan = this.soDangNhap; // lần đăng nhập của CHÍNH lời gọi này, dù trả lời muộn hơn lần sau
+    const chamVao = buoc === "mot" ? this.chamDangNhap.get(lan) : undefined;
+    if (chamVao) {
+      await new Promise((r) => setTimeout(r, chamVao));
     }
     switch (this.dang) {
       case "mang":
@@ -151,7 +158,7 @@ export class MayChuGia {
     if (buoc === "mot") {
       const dungCookie = this.chiNhanCookie === null || (dau?.headers?.Cookie ?? "").includes(this.chiNhanCookie);
       if (dungCookie) {
-        this.phienDung.add(this.soDangNhap);
+        this.phienDung.add(lan);
       }
       const tu =
         !dungCookie ||
@@ -170,7 +177,7 @@ export class MayChuGia {
               zpw_enk: KHOA_PHIEN,
               uid: GAI.uid,
               // Mỗi lần đăng nhập một tên miền dịch vụ, để biết lượt hỏi đang dùng phiên của lần nào.
-              zpw_service_map_v3: Object.fromEntries(DICH_VU.map((t) => [t, [`https://dich-vu-${this.soDangNhap}.gia.invalid`]])),
+              zpw_service_map_v3: Object.fromEntries(DICH_VU.map((t) => [t, [`https://dich-vu-${lan}.gia.invalid`]])),
               zpw_ws: ["wss://ket-noi.gia.invalid/"],
             },
           },

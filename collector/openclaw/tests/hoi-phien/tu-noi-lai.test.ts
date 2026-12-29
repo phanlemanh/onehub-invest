@@ -89,6 +89,20 @@ describe("hong-giua", () => {
   }
 });
 
+// Lỗi rơi vào lượt hỏi trong lúc kết nối đang sống, ngoài năm dạng của ca33: kho phiên bận một nhịp, bước hỏi tài khoản hỏng.
+// «buoc-hai» không có ô này: phiên đang nằm trong bộ nhớ nên lượt hỏi không đi qua bước đăng nhập.
+describe("song-them", () => {
+  for (const dang of ["kho-loi", "hoi-mang", "hoi-treo", "hoi-503"] as const) {
+    const ten = `${dang} · đang sống · 20 giây`;
+    it(ten, async () => {
+      const kq = await do_(ten, { dang, luc: "dang-song", loiMs: 20 * GIAY, sauMs: 60 * PHUT });
+      doiSong(kq);
+      expect(kq.soLanDong, CAU_TAT).toBe(0);
+      expect(new Set(kq.hoiLucLoi.filter((k) => k !== "linked")), CAU_OAN).toEqual(new Set(["unknown"]));
+    });
+  }
+});
+
 // Hai lần đứt thật ngày 29/12/2026 (evidence/ca-may-that-2912.md, ca-may-that-2912-toi.md).
 describe("ca-that", () => {
   const dauMayThat = (kq: KetQua) => {

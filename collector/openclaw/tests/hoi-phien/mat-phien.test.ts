@@ -1,5 +1,5 @@
 // VHZ3-AC-2 — phiên mất thật thì kênh đứng yên ở «mất phiên», không thử mãi; phiên lưu còn dùng được thì kênh tự lên.
-// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là ba tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng.
+// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là bốn tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng.
 import { appendFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getZaloUserInfo } from "../../../extensions/zalouser/src/zalo-js.js";
@@ -178,6 +178,32 @@ describe("chong", () => {
     expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
     expect(song(s), KHONG_LEN).toBe(true);
   });
+  // Lượt A tự đăng nhập phiên 1, câu trả lời về ở giây thứ 9 là «từ chối»; lúc ấy lượt B đã bỏ phiên 1 và còn đăng nhập phiên 2 tới giây thứ 10,5.
+  for (const ai of ["lượt hỏi", "bước mở kênh"] as const) {
+    it(`${ai} bị từ chối đúng lúc lượt khác còn đang đăng nhập lại`, async () => {
+      san = await moSan({ sucKhoeSauMs: 5 * PHUT });
+      const s = san;
+      s.may.cham.set(1, 9 * GIAY);
+      s.may.chamDangNhap.set(2, 10 * GIAY);
+      const a = ai === "bước mở kênh" ? s.mo() : s.hoiPhien();
+      await cho(500);
+      expect(s.may.soDangNhap, "VHZ3 khung: lượt A chưa đăng nhập").toBe(1);
+      s.may.cham.delete(1);
+      s.may.phienBo.add(1);
+      const b = s.hoiPhien();
+      await cho(8 * GIAY);
+      expect([s.may.soDangNhap, s.may.soTuChoiHoi, s.cacLuotHoi.length], "VHZ3 khung: lượt B chưa đang đăng nhập lại khi lượt A còn chờ").toEqual([2, 1, 0]);
+      await cho(30 * GIAY);
+      await a;
+      expect(await b, KHONG_LEN).toBe("linked");
+      expect(s.may.soTuChoiHoi, "VHZ3 khung: lượt A chưa bị từ chối").toBe(2);
+      expect(s.cacLuotHoi.map((l) => l.ketQua), "VHZ3-AC-2 kết luận mất phiên khi lượt khác còn đang đăng nhập lại").toEqual(["linked", "linked"]);
+      expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
+      if (ai === "bước mở kênh") {
+        expect(song(s), KHONG_LEN).toBe(true);
+      }
+    });
+  }
   for (const ket of ["bi-tu-choi", "qua-gio"] as const) {
     it(`lượt hỏi cũ xong muộn (${ket}) không tắt kết nối vừa lên`, async () => {
       const s = await dangSong();

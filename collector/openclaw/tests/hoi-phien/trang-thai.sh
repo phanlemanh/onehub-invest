@@ -45,6 +45,9 @@ trang_thai() { # $1 thư mục tạm · $2 bản trước vòng · $3 bản đã
     done
   done
   for p in "${ds[@]}"; do wait "$p"; done
+  for b in truoc sau; do # lệnh dạng chữ phải in ra thật: tệp rỗng cũng cho «không báo»
+    grep -q "OpenClaw status" "$T/$b-status.out" && grep -q "Zalo Personal" "$T/$b-status.out" || { echo "VHZ3 khung: lệnh trạng thái dạng chữ không in kênh: $b"; tail -2 "$T/$b-status.err"; loi=1; }
+  done
   for b in truoc sau; do for ten in json-status json-channels json-capabilities; do
     node -e 'JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"))' "$T/$b-$ten.out" 2>/dev/null || { echo "VHZ3-AC-3 lệnh trạng thái dạng JSON không đọc được: $b $ten"; loi=1; }
   done; done
@@ -53,6 +56,11 @@ trang_thai() { # $1 thư mục tạm · $2 bản trước vòng · $3 bản đã
   n="$(grep -c "phiên S03: " "$T/sau-channels.err")"
   [ "$n" = 1 ] || { echo "VHZ3 khung: lệnh trạng thái dạng chữ có $n dòng phiên ở luồng lỗi, cần 1"; tail -3 "$T/sau-channels.err"; loi=1; }
   grep -l "phiên S03" "$T"/*.out "$T"/truoc-*.err && { echo "VHZ3-AC-3 dòng phiên lẫn vào luồng ra"; loi=1; }
+  # ba lệnh JSON trả lời theo cấu hình, không hỏi phiên: nói ra, để không ai đọc «JSON đọc được» thành «đã thử dòng phiên trong lệnh JSON»
+  echo "lệnh JSON: $(cat "$T"/sau-json-*.err | grep -c "phiên S03: ") dòng phiên sinh ra trong ba lệnh"
+  # đối chứng dương cho phép đọc của bộ canh: thêm câu «not linked» vào đúng đầu ra ấy thì phải thành «mất nối»
+  { cat "$T/sau-status.out"; echo "zalouser default: not linked"; } > "$T/chung-status.out"; cp "$T/sau-channels.out" "$T/chung-channels.out"; : > "$T/chung-channels.err"
+  grep -q "bộ canh: mất nối" <<< "$(tt_ket_luan "$T/chung")" || { echo "VHZ3 khung: phép đọc của bộ canh không nhận ra «not linked»"; loi=1; }
   a="$(tt_ket_luan "$T/truoc")"; z="$(tt_ket_luan "$T/sau")"
   echo "bản trước vòng — $a"; echo "bản đã vá — $z"
   [ "$a" = "$z" ] && grep -q "0/1" <<< "$a" || { echo "VHZ3-AC-3 bộ canh hay nhịp 15 phút kết luận khác bản trước vòng"; loi=1; }

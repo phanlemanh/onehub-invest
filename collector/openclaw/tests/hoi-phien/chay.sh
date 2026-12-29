@@ -11,7 +11,7 @@ PHA="" # bản phá chạy trên bản đã vá: mỗi bản hỏng đúng một
 case "$CHE_DO" in
   tu-noi-lai) PHA="nuot-kho";;
   mat-phien) PHA="moi-loi-chua-ro khong-dang-nhap-lai";;
-  nhat-ky) PHA="im-lang lo-cau-loi"; HP_CHU="$(bash "$HP_DAY/chu-bo-canh-do.sh")" || exit 1; export HP_CHU;;
+  nhat-ky) PHA_MA="im-lang lo-cau-loi"; HP_CHU="$(bash "$HP_DAY/chu-bo-canh-do.sh")" || exit 1; export HP_CHU;;
   cho-khac) PHA_MA="chua-ro-la-con ham-cu-goi-ham-moi";;
   khoa-gui|dien-tap) ;;
   *) echo "chế độ chưa có: «$CHE_DO»"; exit 2;;

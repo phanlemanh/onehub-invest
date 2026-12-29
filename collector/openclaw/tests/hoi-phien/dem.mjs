@@ -24,13 +24,13 @@ const nhom = (b, n, so) => {
   return c;
 };
 const phaiXanh = (b, ds) => { for (const [n, so] of ds) for (const c of nhom(b, n, so)) if (!c.dat) loi.push(`«${c.ten}»: ${dau(c.loi)}`); };
-/** Đúng các ca `chon` phải đỏ và mang `cau`; ca khác phải xanh, trừ khi `conLai` là "tuy-y". */
+/** Đúng các ca `chon` phải đỏ và mang `cau`; ca khác phải xanh, trừ khi `conLai` là "tuy-y" hay là phép chọn các ca đã ghim ở lời gọi khác. */
 const phaiDo = (b, cau, chon, so, conLai = "xanh") => {
   const can = b.ca.filter(chon);
   const dung = can.filter((c) => !c.dat && c.loi.includes(cau));
   if (can.length !== so) loi.push(`VHZ3 khung: bản ${b.ban} chọn được ${can.length} ca, cần ${so}`);
   for (const c of can) if (!dung.includes(c)) loi.push(`bản ${b.ban} không đỏ đúng câu ở «${c.ten}»: ${c.dat ? "xanh" : dau(c.loi)}`);
-  if (conLai === "xanh") for (const c of b.ca) if (!chon(c) && !c.dat) loi.push(`bản ${b.ban} đỏ thừa ở «${c.ten}»: ${dau(c.loi)}`);
+  if (conLai !== "tuy-y") for (const c of b.ca) if (!chon(c) && !c.dat && !(typeof conLai === "function" && conLai(c))) loi.push(`bản ${b.ban} đỏ thừa ở «${c.ten}»: ${dau(c.loi)}`);
   console.log(`bản ${b.ban}: đỏ đúng câu ${dung.length}/${so} ca, «${cau}»`);
 };
 const ket = (cauDo, cauDat) => {
@@ -45,9 +45,12 @@ const ket = (cauDo, cauDat) => {
 
 if (cheDo === "tu-noi-lai") {
   const CAU = "VHZ3-AC-1 kênh nằm chết sau khi hết lỗi";
-  const NHOM = [["doi-chung", 2], ["ca33", 33], ["hong-giua", 12], ["ca-that", 7]];
+  const NHOM = [["doi-chung", 2], ["ca33", 33], ["hong-giua", 12], ["song-them", 4], ["ca-that", 7]];
   const truoc = doc("truoc");
-  phaiDo(truoc, `${CAU} (60 phút vẫn chưa lên)`, (c) => c.nhom !== "doi-chung", 52);
+  // Kho phiên bận một nhịp khi kết nối đang sống: bản trước vòng giữ được kết nối nhưng im lặng, nên đỏ ở câu của nhật ký chứ không ở câu kênh chết.
+  const khoSong = (c) => c.nhom === "song-them" && c.ten.startsWith("kho-loi");
+  phaiDo(truoc, `${CAU} (60 phút vẫn chưa lên)`, (c) => c.nhom !== "doi-chung" && !khoSong(c), 55, khoSong);
+  phaiDo(truoc, "VHZ3-AC-3 số dòng nhật ký khác số lượt hỏi hỏng", khoSong, 1, "tuy-y");
   if (va !== "khong") {
     const sau = doc("sau");
     phaiXanh(sau, NHOM);
@@ -62,9 +65,10 @@ if (cheDo === "tu-noi-lai") {
     const [ghi, ghiTruoc] = [sau, truoc].map((b) => b.so.get("khoe")?.soGhiKho);
     console.log(`kênh khoẻ 60 phút: ghi kho phiên ${ghi} lần (trước vòng ${ghiTruoc})`);
     if (!(ghi <= ghiTruoc)) loi.push(`VHZ3 bản vá ghi kho phiên nhiều hơn bản trước vòng lúc kênh khoẻ: ${ghi} lần mỗi giờ, trước vòng ${ghiTruoc}`);
-    phaiDo(doc("pha-nuot-kho"), CAU, (c) => c.nhom === "ca33" && c.ten.startsWith("kho-loi"), 4);
+    phaiDo(doc("pha-nuot-kho"), CAU, (c) => c.nhom === "ca33" && c.ten.startsWith("kho-loi"), 4, khoSong);
+    phaiDo(doc("pha-nuot-kho"), "VHZ3-AC-1 lỗi tạm mà kết luận mất phiên", khoSong, 1, "tuy-y");
   }
-  ket(CAU, "hỏng giữa chừng đạt: 12 ca\nhai ca thật 29/12 đạt: 7 dạng\nVHZ3-AC-1 đạt: 33 ca");
+  ket(CAU, "hỏng giữa chừng đạt: 12 ca\nlỗi khác lúc kết nối đang sống đạt: 4 ca\nhai ca thật 29/12 đạt: 7 dạng\nVHZ3-AC-1 đạt: 33 ca");
 } else if (cheDo === "mat-phien") {
   // Ca 5 có hai dạng (5a, 5b) nên bảy ca là tám phép thử.
   const KHONG_LEN = "VHZ3-AC-2 phiên còn dùng được mà kênh không chạy";
@@ -73,7 +77,7 @@ if (cheDo === "tu-noi-lai") {
   phaiDo(truoc, KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
   if (va !== "khong") {
     const sau = doc("sau");
-    phaiXanh(sau, [["ca7", 8], ["chong", 5]]);
+    phaiXanh(sau, [["ca7", 8], ["chong", 7]]);
     for (const [ten, s] of sau.so) {
       const t = truoc.so.get(ten);
       console.log(`  ca ${ten}: đăng nhập ${s.soDangNhap}${t ? ` (trước vòng ${t.soDangNhap})` : ""}`);
@@ -83,14 +87,15 @@ if (cheDo === "tu-noi-lai") {
     phaiDo(doc("pha-moi-loi-chua-ro"), TU_MO, (c) => /^[123] /.test(c.ten), 3, "tuy-y");
     phaiDo(doc("pha-khong-dang-nhap-lai"), KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
   }
-  ket(KHONG_LEN, "ba tình huống chồng nhau đạt: 5 phép thử\nVHZ3-AC-2 đạt: 7 ca");
+  ket(KHONG_LEN, "bốn tình huống chồng nhau đạt: 7 phép thử\nVHZ3-AC-2 đạt: 7 ca");
 } else if (cheDo === "nhat-ky") {
   const IM = "VHZ3-AC-3 bỏ qua kênh mà im lặng";
   phaiDo(doc("truoc"), IM, () => true, 10);
   if (va !== "khong") {
     phaiXanh(doc("sau"), [["muoi-dang", 10]]);
     phaiDo(doc("pha-im-lang"), IM, () => true, 10);
-    phaiDo(doc("pha-lo-cau-loi"), "VHZ3-AC-3 lộ dữ liệu phiên", () => true, 10);
+    // Bảy dạng có câu lỗi mang dữ liệu gài. Ba dạng còn lại không có gì để lộ: thư viện thay câu từ chối bằng câu chung, kho trống không có lỗi.
+    phaiDo(doc("pha-lo-cau-loi"), "VHZ3-AC-3 lộ dữ liệu phiên", (c) => !/^(tu-choi|kho-trong)/.test(c.ten), 7, "tuy-y");
   }
   ket(IM, "mười dạng đạt");
 } else if (cheDo === "cho-khac") {
@@ -101,7 +106,8 @@ if (cheDo === "tu-noi-lai") {
   const plugin = (ban) => {
     const r = JSON.parse(readFileSync(`${tam}/plugin-${ban}.json`, "utf8"));
     thoat(`plugin-${ban}`, r.numFailedTests > 0);
-    return { dat: r.numPassedTests, hong: r.numFailedTests, tepHong: r.testResults.filter((t) => !t.assertionResults.length).length };
+    const daDat = new Set(r.testResults.flatMap((t) => t.assertionResults.filter((a) => a.status === "passed").map((a) => `${t.name.slice(t.name.indexOf("/extensions/zalouser/"))} › ${a.fullName}`)));
+    return { daDat, dat: r.numPassedTests, hong: r.numFailedTests, tepHong: r.testResults.filter((t) => !t.assertionResults.length).length };
   };
   const pt = plugin("truoc");
   console.log(`bộ test có sẵn của plugin, bản trước vòng: ${pt.dat} đạt, ${pt.hong} đỏ, ${pt.tepHong} tệp không nạp được`);
@@ -116,7 +122,10 @@ if (cheDo === "tu-noi-lai") {
     }
     const ps = plugin("sau");
     console.log(`bộ test có sẵn của plugin, bản đã vá: ${ps.dat} đạt, ${ps.hong} đỏ, ${ps.tepHong} tệp không nạp được`);
-    if (ps.dat < pt.dat || ps.hong || ps.tepHong) loi.push("VHZ3-AC-4 bộ test có sẵn của plugin kém bản trước vòng");
+    // So từng ca theo tên, không so tổng: ca mới của bản vá không được bù cho một ca cũ thôi chạy.
+    const mat = [...pt.daDat].filter((c) => !ps.daDat.has(c));
+    console.log(`ca có sẵn vẫn đạt: ${pt.daDat.size - mat.length}/${pt.daDat.size}`);
+    if (mat.length || ps.hong || ps.tepHong) loi.push(`VHZ3-AC-4 bộ test có sẵn của plugin kém bản trước vòng: ${mat.slice(0, 3).join("; ")}`);
     phaiDo(doc("pha-chua-ro-la-con"), DI_GUI, (c) => c.ten === "nhan-nguoi-da-ghep · chưa hỏi được", 1, "tuy-y");
     phaiDo(doc("pha-ham-cu-goi-ham-moi"), "phiên lưu còn dùng được mà vẫn đi gửi", (c) => c.ten === LUU_CON, 1);
   }
