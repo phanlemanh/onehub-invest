@@ -73,7 +73,7 @@ if (cheDo === "tu-noi-lai") {
   phaiDo(truoc, KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
   if (va !== "khong") {
     const sau = doc("sau");
-    phaiXanh(sau, [["ca7", 8], ["chong", 4]]);
+    phaiXanh(sau, [["ca7", 8], ["chong", 5]]);
     for (const [ten, s] of sau.so) {
       const t = truoc.so.get(ten);
       console.log(`  ca ${ten}: đăng nhập ${s.soDangNhap}${t ? ` (trước vòng ${t.soDangNhap})` : ""}`);
@@ -83,7 +83,7 @@ if (cheDo === "tu-noi-lai") {
     phaiDo(doc("pha-moi-loi-chua-ro"), TU_MO, (c) => /^[123] /.test(c.ten), 3, "tuy-y");
     phaiDo(doc("pha-khong-dang-nhap-lai"), KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
   }
-  ket(KHONG_LEN, "ba tình huống chồng nhau đạt: 4 phép thử\nVHZ3-AC-2 đạt: 7 ca");
+  ket(KHONG_LEN, "ba tình huống chồng nhau đạt: 5 phép thử\nVHZ3-AC-2 đạt: 7 ca");
 } else if (cheDo === "nhat-ky") {
   const IM = "VHZ3-AC-3 bỏ qua kênh mà im lặng";
   phaiDo(doc("truoc"), IM, () => true, 10);
