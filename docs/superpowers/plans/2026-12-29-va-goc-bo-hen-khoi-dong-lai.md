@@ -1,6 +1,6 @@
 # VHZ3 vá gốc bộ hẹn khởi động lại — kế hoạch thi công
 
-> Hạng T3: chờ Mạnh duyệt ở Cổng 1.5 rồi mới viết mã. Làm theo từng việc, ca đỏ trước, mã sau (superpowers:test-driven-development).
+> Hạng T3: Mạnh duyệt ở Cổng 1.5 tối 29/12/2026, nguyên văn «Kế hoạch VHZ3: duyệt». Làm theo từng việc, ca đỏ trước, mã sau (superpowers:test-driven-development).
 
 **Goal:** mạng hay máy chủ lỗi thì kênh S03 tự nối lại; chỉ báo «mất phiên» khi máy chủ từ chối thật; lần bỏ qua nào cũng có dòng nhật ký.
 
