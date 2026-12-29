@@ -17,7 +17,8 @@ Hồ sơ `_acceptance/lich-do-va-sao-luu-vao-so/`. Theo mẫu ZC37 (`_acceptance
    `exec /bin/bash "$HOME/dev/onehub-invest/scripts/<tên>" "$@"`. Bốn plist không đổi, không nạp lại lịch nào.
 2. **Tệp phụ ở nguyên chỗ cũ:** câu SQL, bộ hậu xử lý và danh sách «đã biết» của lịch đo; lệnh dump, bộ kiểm khôi phục và danh sách tư liệu của sao lưu.
 3. **Dòng giờ của ba lịch sao lưu phải tới tệp sổ đọc.** `job_step` in ra stderr, còn bộ nạp sổ chỉ đọc `StandardOutPath`. Ba lệnh `chay`, `kiem`,
-   `kiem-db` nhập stderr vào stdout ngay đầu lệnh. Không đổi plist, bộ nạp hay `job-step.sh`. Từ đó `.err.log` rỗng, nên `docs/ops/canh-bao-day.md` đổi chỗ chỉ.
+   `kiem-db` nhập stderr vào stdout ngay đầu lệnh. Không đổi plist, bộ nạp hay `job-step.sh`. Từ đó
+   `.err.log` chỉ còn lỗi xảy ra trước khi tệp trong kho kịp chạy, nên `docs/ops/canh-bao-day.md` chỉ người trực đọc tệp đầu ra trước, rồi tới tệp ấy.
 4. **Lịch đo thôi luôn thoát 0.** Ba phép đo có mã 1 mang hai nghĩa («có ô đỏ», «không chạy được»), nên bước quyết theo đầu ra:
    - độ tươi: hỏng khi không đọc ra JSON; mã 1 kèm JSON là có nguồn quá hạn, bước vẫn đạt;
    - số lượng: `psql` thêm `ON_ERROR_STOP`, mã khác 0 là hỏng;

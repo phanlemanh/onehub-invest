@@ -6,6 +6,7 @@ do-chi-tieu-thu	có ô trễ đỏ	lich	0	0	do-tuoi:0 do-so-luong:0 do-tre:0 dan
 do-chi-tieu-thu	không nối được DB	lich	0	1	do-tuoi:1 do-so-luong:2 do-tre:2 dang:0	failed do-tuoi
 do-chi-tieu-thu	câu đếm lỗi	lich	0	3	do-tuoi:0 do-so-luong:3 do-tre:0 dang:0	failed do-so-luong
 do-chi-tieu-thu	phép đo trễ lỗi	lich	0	2	do-tuoi:0 do-so-luong:0 do-tre:2 dang:0	failed do-tre
+do-chi-tieu-thu	thước trễ chết lúc nạp	lich	0	1	do-tuoi:0 do-so-luong:0 do-tre:1 dang:0	failed do-tre
 do-chi-tieu-thu	bước đăng hỏng	lich	0	1	do-tuoi:0 do-so-luong:0 do-tre:0 dang:1	failed dang
 sao-luu-ssd	lành	lich	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	ok
 sao-luu-ssd	khung giờ ưu tiên	lich	0	0	-	khong

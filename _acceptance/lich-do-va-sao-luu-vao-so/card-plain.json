@@ -22,7 +22,7 @@
   "wont_do": [
     {
       "id": "AC-5",
-      "p": "Sẽ KHÔNG đổi cấu hình lịch, cấu trúc dữ liệu hay công cụ sao lưu đã ký, và không đưa mật khẩu, khoá hay tên nguồn thật lên kho công khai."
+      "p": "Sẽ KHÔNG đổi cấu hình lịch, cấu trúc dữ liệu hay công cụ sao lưu đã ký, và không đưa mật khẩu, khoá hay tên nguồn thật lên kho công khai. Tên ổ sao lưu và tên mục Keychain thì có lên, nếu anh đồng ý ở Hỏi-1."
     },
     {
       "id": "OOS-1",
@@ -50,7 +50,7 @@
     },
     {
       "id": "OOS-7",
-      "p": "Sáu lịch còn lại không vào sổ; chúng đã có cảnh báo riêng."
+      "p": "Sáu lịch còn lại không vào sổ; vẫn theo dõi theo cách hiện nay."
     }
   ],
   "coverage_plain": [
@@ -64,7 +64,7 @@
     },
     {
       "i": 2,
-      "p": "Đo chỉ tiêu thu: 29 lượt thật, chưa lượt nào lỗi. Thử 8 tình huống, 4 trong đó là hỏng thật."
+      "p": "Đo chỉ tiêu thu: 29 lượt thật, chưa lượt nào lỗi. Thử 9 tình huống, 5 trong đó là hỏng thật."
     },
     {
       "i": 3,
@@ -114,7 +114,7 @@
   "gap_probe_plain": [
     {
       "i": 0,
-      "p": "Bản chép tệp cũ dùng để so sánh cũng lên kho công khai mà không ai soát. Đã sửa: phép soát phủ cả bản chép ấy, và chưa bản nào được đẩy lên."
+      "p": "Bản chép nguyên văn hai tệp cũ, dùng để so sánh, cũng lên kho công khai mà không ai soát. Đã sửa: phép soát phủ cả bản chép ấy, Hỏi-1 nói rõ, và chưa bản nào được đẩy lên."
     },
     {
       "i": 1,
@@ -126,7 +126,7 @@
     },
     {
       "i": 3,
-      "p": "Kết quả đợi của từng tình huống chưa viết ra trước. Đã sửa: có bảng 33 dòng viết sẵn, lệch một dòng là đỏ."
+      "p": "Kết quả đợi của từng tình huống chưa viết ra trước. Đã sửa: có bảng 34 dòng viết sẵn, lệch một dòng là đỏ."
     },
     {
       "i": 4,
