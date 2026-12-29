@@ -12,7 +12,7 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>1 việc"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>366 việc"]
+  GB --> DG["Đã giao<br/>370 việc"]
   GB --> CN["Chờ phiên nghiệm thu<br/>234 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
 ```
@@ -357,6 +357,7 @@ flowchart TD
 - nạp lại một snapshot Chợ Tốt cũ hơn không làm lùi giá, tiêu đề và nội dung của tin đã có bản mới (`chotot-khong-lui`)
 - bộ nạp S06 từ chối snapshot thiếu finishedAt và dòng captured_at NULL có sẵn không bị đóng băng (`chotot-thieu-moc`)
 - Chữ hiện trên các trang công khai của cổng Invest không mang tên nguồn thật S01, S02, nói đúng giá rao là tin thật (`chu-nguon-tren-cong`)
+- Mỗi ngày máy tự chạy lệnh chuẩn đầu ra một lần và lưu số đo, mức, kết luận của từng nguồn đang thu; một lệnh đếm số ngày liền đạt chuẩn (`chuan-dau-ra-moi-dem`)
 - Thuộc tính căn của bốn nguồn kho về một quy ước, so được với nhau, và số đã thu bù vào chỗ S16 trống (`chuan-hoa-thuoc-tinh-can`)
 - Cây main không còn 13 dòng địa chỉ DB giả bị bộ quét khoá của M5 bắt nhầm; mọi ca test dùng chúng vẫn bắt lỗi như cũ, và CI đỏ khi dòng loại này quay lại (`chuoi-ket-noi-gia-khong-bi-git-secrets-bat`)
 - link cũ chứa mã thị trường dài kèm query mở đúng trang Cho thuê, có ca đo tự động và đột biến làm đỏ (`chuyen-huong-ma-dai-trang-thue`) — đã giao — máy thông, cửa veto còn mở
@@ -408,6 +409,7 @@ flowchart TD
 - Người vận hành mở trang Căn giá tốt trên cloud và thấy danh sách trong vài giây thay vì 60–100 giây (`deals-cloud-tai-cham`)
 - Lệnh đo Căn giá tốt (scripts/deals-phi-ly-do.mjs) tự dựng tin phi lý đối chứng trong giao dịch, nên đối chứng không đỏ oan trên DB đã qua bước đêm mà vẫn đỏ khi luật loại hỏng (`deals-phi-ly-do-doi-chung-tu-tinh`)
 - test DB theo lược đồ sau 044 — DP-AC-5 xoá cột PII trên bảng bản ghi, test không áp lại 044 khi DB đã có (`deals-phi-ly-test-theo-view`)
+- Đếm tin đang rao theo toà ở máy thu chạy nhanh lại, số đếm không đổi; lược đồ mẫu data-api khớp lại cơ sở dữ liệu thật (`dem-tin-theo-toa-nhanh-lai`)
 - tài khoản ops thử chỉ ở DB local cho máy tự đăng nhập dev (`dev-ops-account`) — đã giao — máy thông, cửa veto còn mở
 - Biểu đồ «Chặng theo ngày» trên /ops/data-flow vẽ đủ mọi ngày của cửa sổ, ngày nguồn im là điểm 0 (`df0-chang-theo-ngay-diem-0`)
 - Đầu trang /ops/data-flow đếm «đề xuất làm giàu» theo trạng thái chờ thật (queued), thôi luôn là 0 (`df0-dem-de-xuat-lam-giau`)
@@ -545,6 +547,7 @@ flowchart TD
 - Vá ranh giới cổng — Căn giá tốt sang Ops, gỡ AirDNA khỏi Mô phỏng đầu tư (`portal-deals-airdna`)
 - Probe đối chiếu màn Danh bạ (/ops/registry) đếm phân khu theo cùng luật nghỉ với màn, nên xanh lại trên main và làm mốc trước/sau cho hàng sửa ô danh mục (`probe-danh-ba-dem-theo-luat-nghi`)
 - ca PX1-AC-10 gỡ khỏi tập so tin mà khu lưu không do bộ gán trước 084 tái tạo được (G trỏ xã danh bạ, nhãn trái tỉnh của DV5), đếm từng lớp, có trần — main thôi đỏ trên DB máy thu (`px1-ac10-nhan-tin-trai-tinh`)
+- Quyền dùng của mỗi nguồn khai ở một chỗ, cổng, API và ảnh công khai làm theo (`quyen-dung-cua-nguon-mot-cho`)
 - Bộ kiểm sổ bề mặt API (check-api-surface) không đỏ vì tệp đột biến tạm của test khác bị xoá giữa lúc quét — CI app thôi đỏ chập chờn ở QV-AC-9 (`qv-ac-9-khong-chap-chon`)
 - Khu vực Hà Nội chỉ gồm phường/xã của Hà Nội; metrics tính lại theo ranh giới đúng (`ranh-gioi-khu-vuc-dung`)
 - script đo nền hiệu năng chỉ chạy trên DB local — rào assertLocalDatabaseUrl trước mọi lệnh ghi DB (`rao-db-local-do-nen`)
@@ -635,6 +638,7 @@ flowchart TD
 - Thẻ gắn nhãn hiện người đăng bài (tên và ID) cạnh nhóm và giờ đăng (`the-gan-nhan-nguoi-dang`)
 - Thẻ gắn hai người chưa ai gắn xếp cuối nhóm, không chặn người gắn duy nhất (`the-hai-nguoi-xep-sau`)
 - Thẻ luật S09 chỉ nối đúng tập cặp dự án → nút mang băm đã duyệt; cặp mới ra thẻ phần thêm, không tự nối (`the-luat-s09-theo-mau-bam`)
+- Thêm một bước vào cuối chuỗi của một tác vụ thì lượt đã chạy trọn chuỗi cũ vẫn hiện «Xong» (`them-buoc-cuoi-khong-hong-luot-cu`)
 - Job tự bật lại DB sau khi máy thu khởi động, và job nạp sổ lượt chạy, hỏng thì kho cảnh báo riêng tư có đúng một issue cho job ấy; job nền mới có dấu vết trong kho mà chưa xếp vào bảng theo dõi thì test đỏ (`theo-doi-job-db-tu-len`)
 - collector S08 thu danh mục quỹ căn (gồm OCP1) vào raw — chỉ đọc, cấu hình nguồn ở máy local, không lộ nguồn trong kho công khai (`thu-danh-muc-ocp1`)
 - Test thu đuôi S06 không còn đỏ oan khi lượt nạp ngày thật của máy thu đang chạy — cách ly ca e2e khỏi tiến trình thật, giữ nhánh nhường lượt có phép đo (`thu-duoi-nhuong-luot-khong-dung-may-that`)
