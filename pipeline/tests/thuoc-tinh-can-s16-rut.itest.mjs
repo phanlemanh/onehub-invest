@@ -41,8 +41,8 @@ async function thu(luc, dongs) {
   await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [snap, luc]);
   for (const [i, d] of dongs.entries()) {
     await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, bedroom, bathroom,
-        direction, balcony_direction, sale_price, area_using, area_building)
-      VALUES ($1, $2, $3, $4, $5, 'HIGH_RISE', 'APARTMENT', $6, 1, '', 'NE', 0, $7, $8)`,
+        direction, balcony_direction, sale_price, area_using, area_building, house_style)
+      VALUES ($1, $2, $3, $4, $5, 'HIGH_RISE', 'APARTMENT', $6, 1, '', 'NE', 0, $7, $8, 'TWO_BEDROOMS')`,
       [snap, DA, d.toa ?? "T1", d.ma, i, d.pn ?? 2, d.tt ?? 70, (d.tt ?? 70) + 5]);
   }
 }
@@ -104,7 +104,7 @@ test("RMH-AC-1 căn thành mơ hồ (nhóm mo_ho và hai toà trong snapshot) m�
 });
 
 test("RMH-AC-1 chiều đỏ: bản lệnh bỏ bước rút để lại phát biểu cũ", async () => {
-  const { tep, xoa } = banPha("rut = await rutMoHo(c, kq.can_mo_ho);", "");
+  const { tep, xoa } = banPha("const rutMh = await rutMoHo(c, kq.can_mo_ho);", "const rutMh = 0;");
   try {
     await haiLanThu(tep);
     assert.ok((await song(2)).length > 0, "RMH-AC-1 bản phá vẫn rút — phép đo không phân biệt");
@@ -189,7 +189,7 @@ test("RMH-AC-4 lỗi ở bước chèn thì phát biểu đã rút được hoà
     assert.notEqual(r.ma, 0, "RMH-AC-4 cấy lỗi mà lệnh vẫn thoát 0");
     assert.match(r.ra, /rmh-loi-cay/, "RMH-AC-4 lệnh đỏ vì lỗi khác lỗi cấy");
     assert.ok((await song(2)).length > 0, "RMH-AC-4 lỗi giữa chừng mà phần rút không được hoàn lại");
-    const { tep, xoa } = banPha(`if (coGhi) await c.query("BEGIN");`, "");
+    const { tep, xoa } = banPha(`await c.query("BEGIN");`, "");
     try {
       assert.notEqual(chay(["--ghi"], tep).ma, 0, "RMH-AC-4 bản phá phải đỏ vì lỗi cấy");
       assert.deepEqual(await song(2), [], "RMH-AC-4 bản bỏ giao dịch vẫn hoàn lại — phép đo không phân biệt");

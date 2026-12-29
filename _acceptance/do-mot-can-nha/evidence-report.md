@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 106f23dacfb5946086bb476b2f1bd398904728a0
+verified_commit: 0f37361199d24c0c1a529f9225fc0fea27ebe94b
 human_signoff: Mạnh 2026-12-21
 ---
 
@@ -251,3 +251,7 @@ none — mọi eval chạy một lần, kết quả đồng nhất, không flaky
 
 Round 1 và Round 2: lịch sử không được cung cấp ở lần soạn này; xem run-log.jsonl và review-findings vòng 2.
 Round 3: toàn bộ 16 eval và 9 lệnh suite đạt; không có eval thất bại, không có mục chờ phán xét.
+
+### Re-pin lần 1 — 2026-12-23, do lấy main 10fe98185 có HT80 và VH3; DO4 đổi bốn tệp trong vùng DO2; chạy trên M5
+run_id: repin-20261223T014241Z-50469
+sha: 0f37361199d24c0c1a529f9225fc0fea27ebe94b · suites: 9 lệnh exit 0 · evals: 13/13 eval máy đạt kỳ vọng · ngoài làn máy: E3, E11, E16 · diff chạm vật đo ngoài làn máy: E11 — chưa chứng lại, đi vòng S4 delta · giữ theo phần đổi từ 106f23d (paths không giao phần đổi, không chạy lại): E1←minted-do-mot-can-nha-E1-r3, E2←minted-do-mot-can-nha-E2-r3, E4←minted-do-mot-can-nha-E4-r3, E5←minted-do-mot-can-nha-E5-r3, E6←minted-do-mot-can-nha-E6-r3, E7←minted-do-mot-can-nha-E7-r3, E8←minted-do-mot-can-nha-E8-r3, E9←minted-do-mot-can-nha-E9-r3, E12←minted-do-mot-can-nha-E12-r3, E13←minted-do-mot-can-nha-E13-r3, E14←r3-l3-1-20261221090912 · chạy lại theo phần đổi: E10 (vùng bị chạm: app/src/components/ops/quality/mot-can-nha-bang.tsx), E15 (vùng bị chạm: app/src/lib/ops/quality-mot-can-nha.ts)

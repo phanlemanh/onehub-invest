@@ -3,6 +3,9 @@
 > Phiên thảo luận phân loại (chưa có mã), 10/12. Đối chiếu năm nguyên tắc ở `nguyen-tac-phan-loai-du-an-1012.md` với cách tám
 > nơi phân cấp «dự án → căn». Nguồn là luật, cơ quan đăng ký và sàn lớn, tra web 10/12. Ô ghi «chưa xác minh» là suy từ nguồn
 > thứ cấp. Tài liệu này chỉ để tham khảo, chưa phải quyết định.
+> **23/12** (ROADMAP §3 mục 81) Mạnh chốt khác bốn chỗ dưới đây: căn không cần quyền sở hữu riêng (§2, N1); Ocean Park là khu lớn,
+> không dùng `MLSAreaMajor`, `MLSAreaMinor` (§3 điểm 2); so chủ đầu tư theo bên đứng tên mở bán (§3 điểm 5); Park Hill Premium là phân
+> khu (§4).
 
 ## 1. Thang cấp từng nơi
 
@@ -44,7 +47,7 @@ có đăng ký riêng, nên phần lớn kỳ vẫn là thuộc tính.
    toà. Khớp UPI + SubId và `asset_nodes.parent_id`. Anh đặt trần bốn cấp; cây Việt Nam sâu nhất hiện đo là sáu lớp (§3.5).
 4. **Cấp «单元» (lối lên) Việt Nam không có.** Việt Nam dùng trục căn (`stacks`, extension). Giữ nguyên.
 5. **So chủ đầu tư theo mã số doanh nghiệp.** Singapore tra MCST theo số strata plan hay UEN, không theo tên dự án; cùng ý với
-   bài học Celadon City (§3.8).
+   bài học Celadon City (§3.8). **Đã thay bởi mục 81** (23/12): so theo bên đứng tên mở bán, mã số chỉ là một thông tin.
 
 ## 4. Hệ quả cho các câu đang chờ
 

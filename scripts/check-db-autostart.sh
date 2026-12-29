@@ -1,6 +1,6 @@
 #!/bin/bash
 # check-db-autostart.sh — kiểm DB local tự chạy lại sau khi Docker hoặc máy khởi động lại (audit L7).
-# Hồ sơ: _acceptance/db-tu-khoi-dong/.
+# Hồ sơ: _acceptance/db-tu-khoi-dong/, _acceptance/script-kiem-dung-tren-mac-mini/ (live, live-selftest).
 #
 #   static         cấu hình gộp (`docker compose config`) của db/docker-compose.yml có
 #                  services.db.restart ∈ {unless-stopped, always}. Không cần daemon.
@@ -16,9 +16,12 @@
 #                  phải không đổi. Tự dọn container dind (trap EXIT/INT/TERM).
 #   cleanup        lượt `restart` thoát lỗi giữa chừng (exit trong hàm, và return rồi mới exit) và lượt bị
 #                  SIGTERM vẫn không để sót au7-dind-*.
-#   live           CHỈ ĐỌC máy này: one-invest-db đang chạy với policy unless-stopped|always; LaunchAgent
-#                  homebrew.mxcl.colima có RunAtLoad=true và đang nạp trong launchctl.
-#   live-selftest  bộ đọc của live chạy trên bản chép plist + JSON inspect thật đã làm hỏng phải đỏ.
+#   live           CHỈ ĐỌC máy này: one-invest-db đang chạy với policy unless-stopped|always; LaunchAgent của colima
+#                  (sh.brew.colima hoặc homebrew.mxcl.colima, tuỳ bản Homebrew) có tệp plist, RunAtLoad=true, đang nạp,
+#                  và launchd đang giữ colima: tác vụ có PID, tiến trình đã sống từ 60 giây. Mỗi mắt xích hỏng một dòng FAIL.
+#                  Xanh chỉ nói về lúc chạy lệnh, KHÔNG bảo đảm lần khởi động sau DB sẽ tự lên.
+#   live-selftest  bộ đọc của live chạy trên bản chép plist + JSON inspect thật đã làm hỏng phải đỏ. Phần launchctl chép từ
+#                  một tác vụ khác đang chạy thật trên máy, nên không phụ thuộc colima đang sống hay không.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SELF="$ROOT/scripts/$(basename "$0")"
@@ -26,7 +29,10 @@ MODE="${1:-}"
 COMPOSE="$ROOT/db/docker-compose.yml"
 BASE="${AU7_BASE:-f3cff1f}"
 DB=one-invest-db
-PLIST="$HOME/Library/LaunchAgents/homebrew.mxcl.colima.plist"
+# Homebrew đổi tiền tố nhãn giữa các bản: máy thu hôm nay là sh.brew.colima, máy cũ là homebrew.mxcl.colima.
+NHAN_COLIMA="sh.brew.colima homebrew.mxcl.colima"
+LA_DIR="$HOME/Library/LaunchAgents"
+SONG_TOI_THIEU=60 # giây; tác vụ thoát rồi được launchd chạy lại liên tục thì không lượt nào sống tới mức này
 DIND_IMG=docker:28-dind
 APP_IMG=alpine:3.20
 FAIL=0
@@ -70,8 +76,49 @@ check_diff() { # $1 = tệp compose
   rm -rf "$t"
 }
 
-check_live() { # $1 = JSON docker inspect, $2 = plist, $3 = 1 khi đọc máy thật (thêm launchctl)
-  local pol st ral
+# Chép `launchctl list <nhãn>` của từng nhãn colima vào $1/<nhãn>; nhãn không nạp thì không có tệp.
+chep_launchctl() { # $1 = thư mục đích
+  local l
+  for l in $NHAN_COLIMA; do launchctl list "$l" > "$1/$l" 2>/dev/null || rm -f "$1/$l"; done
+}
+
+pid_cua() { sed -n 's/^[[:space:]]*"PID" = \([0-9][0-9]*\);.*/\1/p' "$1" 2>/dev/null; } # $1 = bản chép launchctl list
+
+# Nhãn colima đang dùng, chỉ xét nhãn có tệp plist: ưu tiên nhãn có PID, rồi nhãn đang nạp, rồi nhãn đầu. Rỗng khi không có plist nào.
+chon_nhan() { # $1 = thư mục LaunchAgents, $2 = thư mục bản chép launchctl
+  local l dau="" nap=""
+  for l in $NHAN_COLIMA; do
+    [ -f "$1/$l.plist" ] || continue
+    [ -n "$(pid_cua "$2/$l")" ] && { echo "$l"; return; }
+    [ -z "$nap" ] && [ -f "$2/$l" ] && nap=$l
+    [ -z "$dau" ] && dau=$l
+  done
+  echo "${nap:-$dau}"
+}
+
+# Số giây tiến trình $1 đã sống. etime của ps có ba dạng: mm:ss, hh:mm:ss, dd-hh:mm:ss; `10#` để 08, 09 không bị đọc theo hệ tám.
+tuoi_giay() {
+  local e re='^(([0-9]+)-)?(([0-9]+):)?([0-9]+):([0-9]+)$'
+  e=$(ps -o etime= -p "$1" 2>/dev/null | tr -d '[:space:]')
+  [[ "$e" =~ $re ]] || return 1
+  echo $(( 10#${BASH_REMATCH[2]:-0} * 86400 + 10#${BASH_REMATCH[4]:-0} * 3600 + 10#${BASH_REMATCH[5]} * 60 + 10#${BASH_REMATCH[6]} ))
+}
+
+# LastExitStatus là trạng thái kiểu wait(2): 7 bit thấp khác 0 là số tín hiệu, còn lại mã thoát nằm ở byte trên.
+lan_cuoi() { # $1 = bản chép launchctl list
+  local s; s=$(sed -n 's/^[[:space:]]*"LastExitStatus" = \([0-9][0-9]*\);.*/\1/p' "$1")
+  if [ -z "$s" ]; then echo "không rõ (launchctl không in LastExitStatus)"
+  elif [ $((s & 127)) != 0 ]; then echo "chết vì tín hiệu $((s & 127))"
+  elif [ "$s" = 0 ]; then echo "thoát 0 hoặc chưa chạy lần nào"
+  else echo "thoát $((s / 256))"
+  fi
+}
+
+check_container() { # $1 = JSON docker inspect
+  local pol st
+  if [ "$(jq -r 'length' "$1" 2>/dev/null)" != 1 ]; then
+    fail "$DB: docker inspect không trả về container nào (container không có, hoặc Docker không trả lời)"; return
+  fi
   pol=$(jq -r '.[0].HostConfig.RestartPolicy.Name // "(vắng)"' "$1" 2>/dev/null || echo "(lỗi)")
   st=$(jq -r '.[0].State.Status // "(vắng)"' "$1" 2>/dev/null || echo "(lỗi)")
   case "$pol" in
@@ -79,15 +126,45 @@ check_live() { # $1 = JSON docker inspect, $2 = plist, $3 = 1 khi đọc máy th
     *) fail "$DB policy=$pol (cần unless-stopped|always)" ;;
   esac
   [ "$st" = running ] && pass "$DB status=running" || fail "$DB status=$st"
-  ral=$(plutil -extract RunAtLoad raw -o - "$2" 2>/dev/null || echo "(vắng)")
-  [ "$ral" = true ] && pass "colima RunAtLoad=true" || fail "colima RunAtLoad=$ral"
-  if [ "${3:-0}" = 1 ]; then
-    if launchctl list homebrew.mxcl.colima >/dev/null 2>&1; then
-      pass "homebrew.mxcl.colima đang nạp trong launchctl"
-    else
-      fail "homebrew.mxcl.colima không nạp trong launchctl"
-    fi
+}
+
+# Mắt xích thiếu làm các mắt xích sau nó vô nghĩa (không plist, không nạp) thì dừng ở đó: mỗi chỗ hỏng một dòng FAIL.
+check_colima() { # $1 = thư mục LaunchAgents, $2 = thư mục bản chép launchctl
+  local nhan ral pid tuoi
+  nhan=$(chon_nhan "$1" "$2")
+  if [ -z "$nhan" ]; then
+    fail "colima không có tệp plist nào trong LaunchAgents (đã tìm: ${NHAN_COLIMA// /, })"; return
   fi
+  ral=$(plutil -extract RunAtLoad raw -o - "$1/$nhan.plist" 2>/dev/null) || ral="(vắng)"
+  [ "$ral" = true ] && pass "colima RunAtLoad=true" || fail "colima RunAtLoad=${ral:-(vắng)}"
+  if [ ! -f "$2/$nhan" ]; then fail "$nhan không nạp trong launchctl"; return; fi
+  pass "$nhan đang nạp trong launchctl"
+  pid=$(pid_cua "$2/$nhan")
+  if [ -z "$pid" ]; then
+    fail "tác vụ $nhan không có PID: launchd không giữ colima, lần cuối $(lan_cuoi "$2/$nhan")"
+  elif ! tuoi=$(tuoi_giay "$pid"); then
+    fail "tác vụ $nhan có PID $pid nhưng tiến trình không còn: chờ một phút rồi chạy lại"
+  elif [ "$tuoi" -lt "$SONG_TOI_THIEU" ]; then
+    fail "tác vụ $nhan mới chạy $tuoi giây: chờ một phút rồi chạy lại"
+  else
+    pass "launchd đang giữ colima: tác vụ $nhan có PID $pid, đã sống $tuoi giây"
+  fi
+}
+
+check_live() { # $1 = JSON docker inspect, $2 = thư mục LaunchAgents, $3 = thư mục bản chép launchctl
+  check_container "$1"
+  check_colima "$2" "$3"
+}
+
+# Chép `launchctl list` của một tác vụ KHÁC colima đang chạy thật từ 60 giây trở lên, làm mẫu «launchd đang giữ». Không in nhãn ấy ra.
+chep_tac_vu_song() { # $1 = tệp đích
+  local pid nhan tuoi
+  while read -r pid nhan; do
+    case " $NHAN_COLIMA " in *" $nhan "*) continue ;; esac
+    tuoi=$(tuoi_giay "$pid") && [ "$tuoi" -ge "$SONG_TOI_THIEU" ] || continue
+    launchctl list "$nhan" > "$1" 2>/dev/null && [ "$(pid_cua "$1")" = "$pid" ] && return 0
+  done < <(launchctl list | awk '$1 ~ /^[0-9]+$/ { print $1, $3 }')
+  return 1
 }
 
 # Chạy một bộ kiểm trên một fixture, đòi đúng chiều + thông điệp ghim. $1 nhãn, $2 0|đỏ, $3 thông điệp ghim
@@ -100,7 +177,7 @@ expect() {
   elif [ $rc != 0 ] && grep -qF "$msg" <<<"$out"; then
     pass "$label đỏ — $msg"
   else
-    fail "$label lẽ ra đỏ với «$msg» (rc=$rc)"; echo "$out"
+    fail "$label lẽ ra đỏ với «${msg}» (rc=$rc)"; echo "$out"
   fi
 }
 
@@ -256,17 +333,32 @@ case "$MODE" in
   live)
     T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
     docker inspect "$DB" > "$T/inspect.json" 2>/dev/null || echo '[]' > "$T/inspect.json"
-    check_live "$T/inspect.json" "$PLIST" 1
+    mkdir "$T/lc"; chep_launchctl "$T/lc"
+    check_live "$T/inspect.json" "$LA_DIR" "$T/lc"
     ;;
   live-selftest)
-    T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+    # Mỗi mẫu là một thư mục LaunchAgents (la-*) và một thư mục bản chép launchctl (lc-*) chỉ có nhãn colima của máy này.
+    T=$(mktemp -d); NGU=""; trap '[ -n "$NGU" ] && kill "$NGU" 2>/dev/null; rm -rf "$T"' EXIT
+    mkdir "$T/lc-may" "$T/la" "$T/la-off" "$T/la-rong" "$T/lc" "$T/lc-khong-pid" "$T/lc-pid-moi"
     docker inspect "$DB" > "$T/inspect.json" 2>/dev/null || { fail "không đọc được docker inspect $DB để dựng fixture"; exit 1; }
-    cp "$PLIST" "$T/colima.plist" 2>/dev/null || { fail "không chép được $PLIST để dựng fixture"; exit 1; }
+    chep_launchctl "$T/lc-may"
+    NHAN=$(chon_nhan "$LA_DIR" "$T/lc-may")
+    [ -n "$NHAN" ] || { fail "không có tệp plist nào của colima để dựng fixture (đã tìm: ${NHAN_COLIMA// /, })"; exit 1; }
+    cp "$LA_DIR/$NHAN.plist" "$T/la/" || { fail "không chép được $LA_DIR/$NHAN.plist để dựng fixture"; exit 1; }
+    chep_tac_vu_song "$T/lc/$NHAN" || { fail "không tìm được tác vụ launchd nào đang chạy từ $SONG_TOI_THIEU giây để dựng fixture"; exit 1; }
     jq '.[0].HostConfig.RestartPolicy.Name="no"' "$T/inspect.json" > "$T/inspect-no.json"
-    cp "$T/colima.plist" "$T/colima-off.plist" && plutil -replace RunAtLoad -bool false "$T/colima-off.plist"
-    expect "bản chép nguyên vẹn" 0 "" check_live "$T/inspect.json" "$T/colima.plist" 0
-    expect "plist RunAtLoad=false" do "FAIL colima RunAtLoad=false" check_live "$T/inspect.json" "$T/colima-off.plist" 0
-    expect "inspect RestartPolicy=no" do "FAIL $DB policy=no" check_live "$T/inspect-no.json" "$T/colima.plist" 0
+    cp "$T/la/$NHAN.plist" "$T/la-off/" && plutil -replace RunAtLoad -bool false "$T/la-off/$NHAN.plist"
+    sed -e '/"PID" = /d' -e 's/"LastExitStatus" = [0-9]*;/"LastExitStatus" = 256;/' "$T/lc/$NHAN" > "$T/lc-khong-pid/$NHAN"
+    sleep 300 >/dev/null 2>&1 & NGU=$!
+    sed "s/\"PID\" = [0-9]*;/\"PID\" = $NGU;/" "$T/lc/$NHAN" > "$T/lc-pid-moi/$NHAN"
+    expect "bản chép nguyên vẹn" 0 "" check_live "$T/inspect.json" "$T/la" "$T/lc"
+    expect "plist RunAtLoad=false" do "FAIL colima RunAtLoad=false" check_live "$T/inspect.json" "$T/la-off" "$T/lc"
+    expect "inspect RestartPolicy=no" do "FAIL $DB policy=no" check_live "$T/inspect-no.json" "$T/la" "$T/lc"
+    expect "tác vụ không PID, thoát 1" do "FAIL tác vụ $NHAN không có PID: launchd không giữ colima, lần cuối thoát 1" \
+      check_live "$T/inspect.json" "$T/la" "$T/lc-khong-pid"
+    expect "tác vụ PID mới sinh" do "FAIL tác vụ $NHAN mới chạy" check_live "$T/inspect.json" "$T/la" "$T/lc-pid-moi"
+    expect "không plist nào" do "FAIL colima không có tệp plist nào" check_live "$T/inspect.json" "$T/la-rong" "$T/lc"
+    kill "$NGU" 2>/dev/null; wait "$NGU" 2>/dev/null; NGU=""
     ;;
   *) echo "dùng: $0 static|diff|mutation|restart|cleanup|live|live-selftest" >&2; exit 2 ;;
 esac

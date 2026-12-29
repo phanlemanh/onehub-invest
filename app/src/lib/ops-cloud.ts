@@ -35,13 +35,30 @@ export type CloudOpsView = {
   luong7: Luong7Day[] | null
   /** Khối `s03` (ON4); vắng, lỗi hay sai khuôn → null — bảng nhóm S03 không dựng, vùng ở lại Alert gom. */
   s03: CloudS03 | null
+  /** Khoá `health` (VH3); vắng, sai kiểu, hay nối mà không biết tuổi nhịp → null — trang ghi «Chưa có tín hiệu sống». */
+  kenhS03: CloudKenhS03 | null
+  /** Khối `freshness` quá hạn dù bản tin còn tươi: số nguồn hiện nhưng không đủ để kết luận «ổn». */
+  nguonCu: boolean
+}
+
+/** Trạng thái kênh S03 từ khoá `health` của bản tin (VH3): số tuổi tính LÚC ĐO, không theo giờ xem. `downSince` chỉ có khi
+ * kênh đang đứt — bản tin có thể còn sót giờ của chuỗi đứt cũ. */
+export type CloudKenhS03 = {
+  connected: boolean
+  downSince: string | null
+  lastHeartbeatAt: string | null
+  heartbeatAgeMin: number | null
+  imLang24h: boolean
+  lechDanhSach24h: boolean
+  uptime24h: number | null
+  lastPostAt: string | null
 }
 
 type SourceRun = { code: string; label_vi?: string | null; status?: string | null }
 
 /** Đọc bản tin máy local và dựng số cho ba trang. `now` chỉ để phép đo trỏ mốc giờ. */
 export async function getCloudOpsView({ now }: { now?: Date } = {}): Promise<CloudOpsView> {
-  const empty: CloudOpsView = { state: "none", measuredAt: null, coverage: null, feeds: null, records24h: null, pending: null, lockdown: null, luong7: null, s03: null }
+  const empty: CloudOpsView = { state: "none", measuredAt: null, coverage: null, feeds: null, records24h: null, pending: null, lockdown: null, luong7: null, s03: null, kenhS03: null, nguonCu: false }
   let f: Awaited<ReturnType<typeof readOpsFacts>>
   try {
     f = await readOpsFacts({ now })
@@ -66,6 +83,8 @@ export async function getCloudOpsView({ now }: { now?: Date } = {}): Promise<Clo
   if (Array.isArray(rows)) view.coverage = toCoverageRows(rows)
   view.lockdown = toCloudLockdown(f.blocks.lockdown)
   view.s03 = toCloudS03(f.blocks.s03)
+  view.kenhS03 = toCloudKenhS03(f.facts)
+  view.nguonCu = fresh?.state === "stale"
   if (Array.isArray(recRows)) view.records24h = recRows
   if (pending && Array.isArray(pending.byType) && typeof pending.total === "number") {
     view.pending = { byType: pending.byType, total: pending.total }
@@ -90,6 +109,36 @@ export async function getCloudOpsView({ now }: { now?: Date } = {}): Promise<Clo
   }
   return view
 }
+
+/** Quá số phút này kể từ nhịp cuối (lúc đo) thì bộ dò coi là trễ — cùng ngưỡng «Dò trễ» của trang máy thu. */
+const DO_TRE_PHUT = 20
+
+/** Khoá `health` của bản tin → trạng thái kênh. Đóng khi ngờ: `connected` phải đúng kiểu boolean, kênh nối phải biết tuổi
+ * nhịp; không thì null chứ không đoán là đang nối. */
+export function toCloudKenhS03(facts: unknown): CloudKenhS03 | null {
+  const h = (facts as { health?: unknown } | null | undefined)?.health
+  if (!h || typeof h !== "object") return null
+  const d = h as Record<string, unknown>
+  if (typeof d.connected !== "boolean") return null
+  const so = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null)
+  const gio = (v: unknown) => (typeof v === "string" && Number.isFinite(Date.parse(v)) ? v : null)
+  const heartbeatAgeMin = so(d.heartbeatAgeMin)
+  if (d.connected && heartbeatAgeMin === null) return null
+  return {
+    connected: d.connected,
+    downSince: d.connected ? null : gio(d.downSince),
+    lastHeartbeatAt: gio(d.lastHeartbeatAt),
+    heartbeatAgeMin,
+    imLang24h: d.silentAlert24h === true,
+    lechDanhSach24h: d.driftAlert24h === true,
+    uptime24h: so(d.uptime24h),
+    lastPostAt: gio(d.lastPostAt),
+  }
+}
+
+/** Đủ điều kiện tô xanh, chưa xét bản tin cũ. */
+export const kenhSong = (k: CloudKenhS03 | null): boolean =>
+  k !== null && k.connected && k.heartbeatAgeMin !== null && k.heartbeatAgeMin <= DO_TRE_PHUT
 
 /** Khối `lockdown` → dữ liệu lưới; mọi hàng phải đúng khuôn (lớp, mô tả là chữ; `ok` là true / false / null), sai một hàng
  * là cả khối không dùng được — không bao giờ đoán một lớp thành «Ổn». */

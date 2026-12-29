@@ -1,0 +1,5 @@
+{
+ "feature_plain": "Năm lịch thu trong kho (S01 hằng tuần, S01 thử nhanh, S02 hằng ngày, S06 thu đuôi, S08 danh mục) ghi giờ và kết quả từng bước, nên trang Thu thập cho biết lượt nào hỏng, hỏng ở bước nào.",
+ "scope_plain": "Vòng này chỉ thêm phần ghi giờ và nhãn trên Ops, không đổi việc các lịch thu làm. Ba lịch S06 thu số, S09, S10 để vòng sau.",
+ "analyst_plain": "Hai phép thử nhãn trên Ops cũng xanh ở mã cũ. Chúng chỉ canh cho nhãn không lệch với sổ, không chứng minh phần mới. Phần mới do các phép thử còn lại và phép xem màn chứng minh."
+}

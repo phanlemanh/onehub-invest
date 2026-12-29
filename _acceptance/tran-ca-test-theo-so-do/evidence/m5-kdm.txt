@@ -1,0 +1,32 @@
+bam pipeline/scripts/test-posts.test.mjs c0d9674fa4bd2f04ea023e12fdc3118328e0ecbcf187577f70a907754d9a3eb6
+bam scripts/kiem-tin-rao-gan-khu-vuc.test.mjs 15a1efc40723d01072998557429c4b7df53047d752954a97d0c8d5cc910ca893
+vai may-phat-trien
+tai_truoc 2.49 2.36 3.09
+bat_dau 2026-12-23T00:08:32Z
+=== phần kdm ===
+✔ KDM-AC-3 ba chiều trên cùng DB (4595967.812708ms)
+✔ KDM-AC-4 so băm đỏ đúng bảng (0.646ms)
+✔ KDM-AC-5 E8 cũ khai thay bởi AC-2 (2.081584ms)
+✔ KDM-PX1 thước khớp vị từ bên ghi ở ba ô; bản phuongHopLe lệch; ROLLBACK không để lại mồi (905.119542ms)
+✔ HT5-AC-1 mọi migration định nghĩa hay chèn vào resolve_offer_fields nằm trong chuỗi nạp lại của napPhatBieu (19.401709ms)
+✔ HT5-AC-2 napPhatBieu giữ đúng bộ phân xử DB đang chạy, không cấy phần chèn DB chưa có; hai chiều đỏ gọi tên hàm (59765.867459ms)
+✔ HT5-AC-3 chiều đỏ của lượt nền: bỏ 099 thì lượt nền gỡ phường của tin (452461.601375ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5109229.682292
+--- hết ---
+ma 0
+giay 5109
+luot_con 2109.3 ma 0 tran 2700000 «--thu»
+luot_con 824.9 ma 1 tran 2700000 «--thu --pha khong-sua»
+luot_con 1661.9 ma 1 tran 2700000 «--thu --pha mo-loc»
+luot_con 19.2 ma 0 tran 2700000 «--phan-xu»
+luot_con 19.0 ma 1 tran 2700000 «--phan-xu --pha bo-099»
+luot_con 21.5 ma 1 tran 2700000 «--phan-xu --pha bo-tra-du-an»
+luot_con 452.5 ma 1 tran 2700000 «--thu --pha bo-099»
+ket_thuc 2026-12-23T01:33:41Z

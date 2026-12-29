@@ -1,0 +1,27 @@
+schema_version: 1
+feature_slug: thu-muc-tam-rieng-ca-moc-s06
+# Không phép nào chạm DB. Bản cũ của tệp test đọc ở commit gốc ghi trong do.mjs, nên chạy lại sau khi gộp vẫn đúng.
+# E3 đọc mọi tệp test ngoài collector nhưng paths chỉ khai hai tệp: AC-3 chỉ hứa tại commit được chấm.
+# Bộ test đầy đủ của kho chạy ở lượt chấm theo feature_loop.suite_keys trong _acceptance/config.yaml, không phải ở E1–E3.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs E1
+    paths: [pipeline/scripts/thu-duoi-moc-symlink.test.mjs, pipeline/lib/thu-duoi-moc.mjs, _acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs]
+    expected: "exit 0; năm dòng ok. Bản mới, bốn luồng: 0/100 lượt đỏ với đồng hồ đứng yên và 0/100 với đồng hồ thật, mỗi lượt đủ ba ca, không sót thư mục tạm. Mỗi lượt đo có TMPDIR riêng nên hai lượt đo chạy cùng lúc không đụng nhau. Chiều đỏ, cùng điều kiện đồng hồ đứng yên: bản cũ có lượt đỏ, lỗi ENOENT ở mocsym-goc; bản cũ chạy một mình thì xanh."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs E2
+    paths: [pipeline/scripts/thu-duoi-moc-symlink.test.mjs, pipeline/lib/thu-duoi-moc.mjs, _acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs]
+    expected: "exit 0; chín dòng ok. Mã lành: ba ca xanh. Bốn cách hỏng của lệnh cắt mốc: không chuẩn hoá symlink làm ca 1 và 3 đỏ, giữ id đầu và cắt lệch một id làm ca 1 và 2 đỏ, im lặng khi không cắt được làm ca 3 đỏ; bản cũ chạy một mình cho cùng kết quả từng ca."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs E3
+    paths: [pipeline/scripts/thu-duoi-moc-symlink.test.mjs, _acceptance/thu-muc-tam-rieng-ca-moc-s06/rang/do.mjs]
+    expected: "exit 0; bảy dòng ok. Bản mới bằng bản cũ sau đúng ba chỗ thay tên thư mục tạm và bỏ một lệnh dựng thư mục thừa; phép quét hơn 300 tệp .test và .itest ngoài collector không thấy tệp nào đặt đường trong thư mục tạm bằng giờ mà không có số ngẫu nhiên, mã tiến trình hay mkdtemp. Chiều đỏ: nới một câu kiểm thì bị nêu; phép quét nêu bản cũ, dạng giờ gán vào biến và dạng new Date(); không nêu mkdtempSync cạnh một phép đo giờ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

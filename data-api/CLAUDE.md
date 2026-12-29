@@ -10,7 +10,8 @@ src/app.ts            mount /v1/markets, /v1/listings, /v1/price-stats, /v1/cove
 src/routes/me.ts      /v1/me (PB28): khoá đang gọi xem lớp, trần, lượt hôm nay của khách, hạn khoá — không trừ lượt (ACCOUNT_ROUTES)
 src/contract/listing.ts  danh sách khoá DUY NHẤT của phần tử Listing (RESO DD 2.1) — route, openapi, test đọc từ đây
 src/contract/property.ts danh sách khoá DUY NHẤT của phần tử Property (danh bạ nhà)
-src/contract/project.ts  danh sách khoá DUY NHẤT của phần tử dự án (/v1/projects, DN4)
+src/contract/project.ts  danh sách khoá DUY NHẤT của phần tử dự án (/v1/projects, DN4). Thêm khoá → xếp nó vào `NHOM_TRUONG` của
+                      pipeline/lam-tuoi-so-du-an.mjs (đổi có đóng giờ mới hay không, PB41)
 src/contract/ban-chieu.ts bảng danh bạ route đọc trên cloud (bản chiếu registry_*, DN4) — vắng một bảng thì 503 DIRECTORY_UNAVAILABLE; không import client
 src/contract/route-layers.ts bảng đường → lớp dữ liệu DUY NHẤT (PB12): middleware route-layer, /openapi.json, test đọc từ đây
 src/routes/*.ts       mỗi nhóm một file
@@ -56,13 +57,14 @@ npm run dev           # :3001 (PORT)
   trị `StandardName` của lookup; không có mới là extension, và extension phải khai mục `api_extensions.listing` trong
   `pipeline/mappings.yaml` đủ sáu điều kiện ADR-0011. Không đặt tên extension trùng một field DD khác nghĩa
   (`roomType` → `spaceType`). Listing = resource `Property` của RESO; danh bạ nhà là `/v1/properties`.
-- **Nguồn không hiển thị công khai** (PB7): `/v1/listings` ở mọi nhánh lọc nguồn bằng `SOURCE_HIDDEN` của
-  `src/contract/vocab.generated.ts` — tệp MÁY SINH từ `nguon_khong_hien_thi` của `pipeline/mappings.yaml` (cùng nguồn với
-  cổng Invest). Không viết tay mã nguồn nào; thêm nguồn ẩn = sửa sổ rồi `node pipeline/vocab.mjs --write`. Route mới đọc
+- **Quyền dùng của nguồn** (BT11, thay danh sách ẩn của PB7): `/v1/listings` ở mọi nhánh, kể cả thuê ngắn hạn, chỉ trả tin của
+  nguồn có quyền `listings` · `api`, và ảnh của nguồn có quyền `media` · `api`, theo `SOURCE_RIGHTS` của
+  `src/contract/vocab.generated.ts` — tệp MÁY SINH từ `source_rights` của `pipeline/mappings.yaml` (cùng sổ với cổng Invest).
+  Nguồn chưa khai thì không hiện. Không viết tay danh sách nguồn; đổi quyền = sửa sổ (cần lời Mạnh) rồi `node pipeline/vocab.mjs --write`. Route mới đọc
   `sale_offers` phải đi qua cùng điều kiện; test `test/tin-hien-thi.test.ts`.
-- **Sổ nguồn ẩn hỏng thì ĐÓNG** (PB10): `/v1/listings` dựng bằng `taoListingsRoute(ds)`, kiểm sổ bằng `kiemNguonAn`
-  (`src/lib/nguon-an.ts`); sổ rỗng, sai khuôn mã, trùng hay không phải mảng → mọi đường của route trả 503
-  `HIDDEN_SOURCES_NOT_CONFIGURED` trước khi chạm DB. App dựng bằng `taoApp(ds)` (không giá trị mặc định cho `ds`); test
+- **Sổ quyền hỏng thì ĐÓNG** (PB10): `/v1/listings` dựng bằng `taoListingsRoute(so)`, kiểm sổ bằng `kiemQuyenNguon`
+  (`src/lib/nguon-an.ts`); sổ rỗng, sai khuôn mã, trùng, thiếu loại dữ liệu, giá trị lạ hay không phải mảng → mọi đường của route trả 503
+  `HIDDEN_SOURCES_NOT_CONFIGURED` trước khi chạm DB. App dựng bằng `taoApp(so)` (không giá trị mặc định cho `so`); test
   `test/nguon-an-dong.test.ts`.
 - Khoá `listingKey` của tin thuê ngắn hạn là HMAC có khoá bí mật `LISTING_KEY_SECRET` — không bao giờ trả id gốc của nguồn.
 - **Bảng đường → lớp** (PB12): mỗi route xử lý có đúng một lớp (`L0` danh mục · `L1` thị trường tổng hợp · `L2` tin rao ·

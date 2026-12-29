@@ -4,7 +4,9 @@ Ngày: 2026-11-11 · Người soạn: Claude (phiên Liên làn, theo lời Mạ
 chặn, đã sửa hết) · Trạng thái: **Mạnh duyệt Hỏi-1..5 «Theo khuyến nghị» 11/11** (ROADMAP §3 mục 44) · **Sửa 17/11**: thang
 tin cậy theo thuộc tính ở dự án có S16 (§1.3), cây dự án con và phân khu (§1.3a) — Mạnh «Theo khuyến nghị cả ba câu» (mục 54) ·
 **Sửa 19/11**: duyệt theo loại căn cứ thay vì theo nguồn (§1.2, Hỏi-1), luật tự nhận phân khu (§1.3a) — Mạnh «Theo khuyến nghị» (mục 56) ·
-**Sửa 02/12**: bảng luật cấu trúc L1–L12, gồm thấp tầng và dự án cha (§3.2) — Mạnh «Theo khuyến nghị» (mục 71)
+**Sửa 02/12**: bảng luật cấu trúc L1–L12, gồm thấp tầng và dự án cha (§3.2) — Mạnh «Theo khuyến nghị» (mục 71) ·
+**Sửa 23/12**: dự án con theo bên đứng tên mở bán, khu lớn, cụm không trả ra ngoài (§3.2 thứ bậc, L2, L11) — Mạnh «Theo khuyến
+nghị» (mục 81)
 
 > Lời giao (Mạnh, 11/11): «Để hoạt động hiệu quả tôi nghĩ cần mô hình hoá, như cách chúng ta đã mô hình cho một ngôi nhà và
 > gộp, làm giàu… Hãy framing lại phân tích → hoàn chỉnh → đề xuất.»
@@ -250,10 +252,15 @@ Căn cứ đầy đủ, số đo và phần tra RESO DD 2.1: `docs/research/audi
 Phạm vi: vật thể **trong dự án**. Thứ bậc: Dự án cha (khi có) → Dự án → Phân khu → Cụm (khi có) → Toà → Trục → Căn. Ở thấp
 tầng: Dự án → Phân khu → Toà (mỗi nhà một toà), không có trục và căn.
 
+**Sửa 23/12 (ROADMAP §3 mục 81), bậc cụm đã thay bởi mục 81:** thứ bậc khi trả ra ngoài (API, trang dự án, nhóm so giá) là Dự
+án → Phân khu → Toà → Trục → Căn. Cụm (S1, S2, R1) chỉ là phần đầu tên toà, giữ làm nút bên trong để đọc bài chỉ nêu «S1». Nhóm
+có tên riêng như Park Hill Premium là phân khu. Tên gom nhiều dự án («Ocean Park») là khu lớn, nằm ngoài cây, chỉ để tìm và lọc.
+Mã chưa đổi theo; bốn luật và các hàng việc ở mục 81.
+
 | # | Luật | Căn cứ | Kiểm đỏ khi | Mốc 02/12 |
 |---|---|---|---|---|
 | L1 | Cây Vùng chỉ có hai loại nút: `project` (dự án, dự án con) và `subzone` (phân khu, cụm). Không nút `building` trong `asset_nodes` | mục 39 Hỏi-2; ADR-0016 §3 | còn nút loại `building` | 3 nút; 340 tin vùng trỏ vào |
-| L2 | Phần khác chủ đầu tư hay mở bán riêng là dự án con có cha; cùng chủ đầu tư là phân khu. Nguồn đặt tên kiểu hậu tố khu, «A (B)», «Khu đô thị A» không thành gốc mới khi đã có gốc tên chứa nó: ra thẻ «dự án con hay bí danh». Dự án cha được vắt nhiều tỉnh; tỉnh, xã và UPI chỉ suy từ dự án con trở xuống. Tin và nhóm so giá theo dự án con; tin chỉ nêu tên dự án cha thì gắn dự án cha | mục 39 Hỏi-2, mục 40, mục 54 Q-A; mục 71 câu 4 | gốc mới có tên chứa tên một gốc khác mà không có cha, không có thẻ | 0/660 dự án có cha; ít nhất 12 cặp tên lồng |
+| L2 | Phần có quyết định đầu tư riêng, hoặc do chủ đầu tư khác đứng tên mở bán, là dự án con có cha; cùng chủ đầu tư là phân khu; chỉ là đợt mở bán hay loại hàng thì là tên gọi khác. So chủ đầu tư theo bên đứng tên mở bán, không theo mã số doanh nghiệp. *(Câu cũ «Phần khác chủ đầu tư hay mở bán riêng là dự án con có cha» đã thay bởi mục 81, 23/12.)* Nguồn đặt tên kiểu hậu tố khu, «A (B)», «Khu đô thị A» không thành gốc mới khi đã có gốc tên chứa nó: ra thẻ «dự án con hay bí danh». Dự án cha được vắt nhiều tỉnh; tỉnh, xã và UPI chỉ suy từ dự án con trở xuống. Tin và nhóm so giá theo dự án con; tin chỉ nêu tên dự án cha thật (Ocean Park 1 của Masteri Waterfront) thì gắn dự án cha, còn chỉ nêu tên khu lớn («Ocean Park») thì để trống dự án khi không có căn cứ khác *(câu cũ «tin chỉ nêu tên dự án cha thì gắn dự án cha» đã thay bởi mục 81 với tên khu lớn)* | mục 39 Hỏi-2, mục 40, mục 54 Q-A; mục 71 câu 4; mục 81 | gốc mới có tên chứa tên một gốc khác mà không có cha, không có thẻ | 0/660 dự án có cha; ít nhất 12 cặp tên lồng |
 | L3 | Loại hình không phải một cấp của cây. Phần cao tầng, thấp tầng, shophouse của một dự án không thành dự án hay phân khu riêng chỉ vì loại hình; nguồn tách như vậy thì nối về dự án chung, tên nguồn là bí danh. Loại hình là thuộc tính của toà, căn | mục 71 câu 1; DD 2.1: loại hình là field | gốc hay phân khu mới mang hậu tố loại hình (`_CT`, «THẤP TẦNG», «CT2») | 4 gốc rõ, 3 gốc cần xét |
 | L4 | Toà là **một công trình**. Cao tầng: một toà chung cư; căn thương mại chân đế là căn của toà. Thấp tầng: khu chủ đầu tư công bố là phân khu; mỗi nhà nguyên căn (liền kề, biệt thự, shophouse thấp tầng) là một toà, UPI không SubId, không trục; dãy, lô là thuộc tính của nhà. Bộ nạp tách cao tầng, thấp tầng theo trường của chính nguồn, và không đúc toà cho dòng thấp tầng tới khi DA12 áp | ADR-0016 §2, §4; mục 71 câu 2; DD 2.1: SubId chỉ cho phần con của một bất động sản | toà chứa căn mà dòng nguồn khai thấp tầng | 25 toà, 15.187 căn; 64 toà cỡ dãy của S09, 0 căn |
 | L5 | Phân khu trùng tên trong cùng dự án: giữ nút cũ, tên mới là bí danh. Có tập toà chung thì máy tự nhận (khớp trọn 1–1, từ 3 toà); không có thì thẻ từng cặp, không tự gộp theo tên | mục 56 QĐ1; §3.1 | hai phân khu sống, cùng tên chuẩn hoá, cùng dự án, không có thẻ | 5 ca |
@@ -262,7 +269,7 @@ tầng: Dự án → Phân khu → Toà (mỗi nhà một toà), không có tr�
 | L8 | Nút ứng viên (`mot_loi_khai`, chưa qua thẻ luật) không nhận tin, không lên Invest | mục 44 Hỏi-1, mục 63 | tin định vị vào nút chưa qua thẻ luật | 0 tin (170 nút) |
 | L9 | Mọi số đếm cấu trúc đọc một định nghĩa: toà theo phân khu hiệu lực, bỏ nút nghỉ (`meta.nghi`), mức gắn cộng dồn, tách theo loại hình | §1.3a; mục 69 câu 3 | luật đọc, không có kiểm dữ liệu | — |
 | L10 | Mỗi nguồn danh mục khai ánh xạ cấp theo từng loại hình: nguồn gọi «dự án», «khu», «toà», «dãy», «căn» là cấp nào của ta. Khai ở `sources.<S0x>` của `pipeline/mappings.yaml`; bộ nạp đọc bản khai, không dịch thẳng tên cấp của nguồn | mục 44 Hỏi-5, mục 56 QĐ2 | nguồn có dòng mà chưa khai cấp cho loại hình đó | chưa nguồn nào khai |
-| L11 | Ra RESO, cây gập về hai tên của DD 2.1: `SubdivisionName` là dự án gần toà nhất (dự án con nếu có); `ComplexName`, `ComplexId` là phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension, khai đủ sáu điều kiện ADR-0011 khi có chỗ xuất | mục 71 câu 3; ADR-0013 §2 | luật xuất | — |
+| L11 | Ra RESO, cây gập về hai tên của DD 2.1: `SubdivisionName` là dự án gần toà nhất (dự án con nếu có); `ComplexName`, `ComplexId` là phân khu gần toà nhất, không bao giờ là cụm. Khu lớn không có ô, không mượn trường khác. Dự án cha là extension, khai đủ sáu điều kiện ADR-0011 khi có chỗ xuất *(câu cũ «phân khu hay cụm gần toà nhất. Dự án cha và phân khu đứng trên cụm là extension» đã thay bởi mục 81, 23/12)* | mục 71 câu 3; mục 81; ADR-0013 §2 | luật xuất | — |
 | L12 | Nhà, đất, phòng, mặt bằng **ngoài dự án** nằm ngoài bảng này: vẫn theo ADR-0016 (một vật thể tạm mỗi tin, gộp theo bằng chứng), chờ Đợt 2. Khi Đợt 2 mở, L4 áp nguyên: mỗi nhà một toà | mục 22 | — | 114.497 tin ngoài cây |
 
 Giữ luật bằng cơ chế đã có:
@@ -274,7 +281,9 @@ Giữ luật bằng cơ chế đã có:
 - **Bẫy từ vựng:** «thấp tầng» của ta không phải `PropertySubcategory` `LowRise` của DD (toà nhiều căn cao 1–3 tầng). DD tách
   thấp tầng bằng `CommonInterest` (`Condominium` so với `PlannedDevelopment`), `PropertySubType` và `CommonWalls`.
 - **Chưa chốt, không được coi là luật:** field cho dãy, lô (`TaxBlock`, `TaxLot` hay extension) và việc tách 25 toà hiện có
-  thuộc Cổng Phạm vi và Cổng Bằng chứng của DA12; tách `house` thành `Townhouse`, `SingleFamilyResidence` vẫn chờ Q7.
+  thuộc Cổng Phạm vi và Cổng Bằng chứng của DA12; tách `house` thành `Townhouse`, `SingleFamilyResidence` vẫn chờ Q7 (từ 23/12
+  tiêu chí tách đã có, là cách xây; việc thêm trường là hàng riêng). Từ mục 81 còn ba câu chưa chốt chạm bảng này: shophouse xây kiểu
+  biệt thự, nhà thấp tầng trao đổi với Inventory, hai nhóm lồng nhau đều có tên riêng.
 
 ## 4. Định vị tin nhờ danh bạ
 

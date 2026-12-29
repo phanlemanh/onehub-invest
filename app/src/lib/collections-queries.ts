@@ -2,6 +2,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 
+import { cheChu } from "./che-chu-bai";
 import { pool } from "./db";
 import { VN_TZ, vnDayKey, vnDayStart } from "./format";
 import { lastMeaningfulLine } from "./last-log-line";
@@ -204,6 +205,9 @@ export type GateFunnel = {
 const EMPTY = { messages: 0, passed: 0, skipped: 0, accepted: 0, media: 0 };
 /** Dòng hook ghi kèm MỖI tin khi cổng chấm điểm vắng (collector/openclaw/handler.js) — không đếm là tin (KEV2 AC-6). */
 const KEV_NULL = / kev null /;
+/** Dòng `<mốc giờ> beat lan-thu <mã>` khi nhịp dò của máy thu gọi hỏng (ZC7) — không phải tin. Neo vào từ ngay sau mốc giờ:
+ * tên nhóm có thể chứa chữ «beat» (HT102). Cùng mẫu với pipeline/lib/ops-flow.mjs. */
+const NHIP_DO = /^\S+ beat /;
 
 /** Phễu hook Zalo từ nhật ký hook (~/.openclaw/logs/oneinvest-zalo-pipe.log). */
 export async function readGateFunnel(opts: { now?: number } = {}): Promise<GateFunnel> {
@@ -229,6 +233,7 @@ export async function readGateFunnel(opts: { now?: number } = {}): Promise<GateF
   for (const line of lines) {
     if (/ (heartbeat|alert) /.test(line)) continue; // gióng máy, không phải tin
     if (KEV_NULL.test(line)) continue; // dòng phụ của hook mỗi tin khi Kev vắng — không phải tin thứ hai (KEV2 AC-6)
+    if (NHIP_DO.test(line)) continue;
     const ts = line.slice(0, 24);
     const iso = /^\d{4}-\d{2}-\d{2}T/.test(ts) ? ts : null;
     const in7 = iso ? new Date(iso).getTime() >= cutoff : true; // dòng không timestamp: đếm vào 7 ngày
@@ -579,10 +584,15 @@ export async function getZaloGroups(): Promise<ZaloGroupRow[]> {
     });
     rows.set(name, row);
   }
-  return [...rows.values()].sort((a, b) => {
-    if (a.isMockOnly !== b.isMockOnly) return a.isMockOnly ? 1 : -1; // thật trước
-    return (b.lastSeenAt ?? "").localeCompare(a.lastSeenAt ?? "");
-  });
+  // HT95: tên nhóm là chữ người ngoài đặt, có thể mang tên nguồn thật. Che SAU khi ghép, vì nhật ký cổng và danh bạ tài khoản ghép theo tên gốc.
+  // Không đọc được sổ tên thì tên trống («Nhóm chưa có tên»), các cột số vẫn đủ.
+  const so = await docSourceNameEntriesVoi(pool).catch(() => []);
+  return [...rows.values()]
+    .sort((a, b) => {
+      if (a.isMockOnly !== b.isMockOnly) return a.isMockOnly ? 1 : -1; // thật trước
+      return (b.lastSeenAt ?? "").localeCompare(a.lastSeenAt ?? "");
+    })
+    .map((r) => ({ ...r, name: cheChu(r.name, so) ?? "" }));
 }
 
 export type ZaloHealth = {

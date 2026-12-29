@@ -2,7 +2,7 @@
 // Không nằm trong pipeline/lib: thư viện mà script chạy thật dùng không được chứa lệnh xoá cột (GS phán 02/12, PL37 vòng 3).
 
 /**
- * Cột thêm vào sale_offer_records SAU 070 mà view sale_offers mang (159 PL37, 169 TS1, 170 CG12). Thân view của 070 không có chúng, nên lược đồ
+ * Cột thêm vào sale_offer_records SAU 070 mà view sale_offers mang (159 PL37, 169 TS1, 170 CG12, 176 GT6). Thân view của 070 không có chúng, nên lược đồ
  * «như trước 070» của test phải bỏ chúng khỏi bảng bản ghi trước khi dựng view SELECT * — không thì áp 070 báo 42P16 «cannot drop
  * columns from view». Migration sau thêm cột vào view thì thêm tên vào đây.
  */
@@ -10,6 +10,7 @@ export const COT_SAU_070 = Object.freeze([
   "building_name_post", "subdivision_name_post", // 159
   "direction_faces", "furnished", "documents_available", // 169
   "view", // 170
+  "original_list_price", "previous_list_price", "price_change_timestamp", // 176
 ]);
 
 /**

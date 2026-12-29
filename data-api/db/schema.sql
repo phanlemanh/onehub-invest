@@ -585,6 +585,7 @@ CREATE TABLE IF NOT EXISTS field_assertions (
                    'builder_name', 'area_id', 'floor_raw', 'floor_band', 'project_node_id', 'subzone_node_id', 'living_area',
                    'building_area_total', 'direction_faces', 'lot_size_area', 'universal_property_id')),
   value          text NOT NULL,
+  value_low      text,
   value_key      text GENERATED ALWAYS AS (assertion_value_key(value)) STORED,
   evidence_tier  text NOT NULL CHECK (evidence_tier IN ('fact', 'observed', 'inferred')),
   method         text NOT NULL CHECK (method IN ('hitl', 'source_field', 'parser', 'e1_rule', 'e2_llm', 'legacy', 'registry_inherit')),
@@ -735,6 +736,31 @@ SELECT NULL::bigint AS project_node_id, NULL::text AS slug, NULL::text AS name, 
        NULL::date AS cdt_price_as_of, NULL::integer AS inventory_total, NULL::integer AS inventory_available,
        NULL::date AS inventory_as_of, NULL::text[] AS eligibility_basis
  WHERE false;
+
+-- ═════ PB41 sổ dự án (/v1/projects): mỗi dự án từng công bố một dòng, không bao giờ xoá — đang dùng (active), đã gộp (merged, kèm
+-- merged_into) hay đã ngừng (retired); modified_at là giờ đổi của dòng. Trên bản chạy thật là bảng do đồng bộ chép; ở lược đồ mẫu cũng
+-- là bảng, dòng nằm sẵn trong seed.sql. ═════
+CREATE TABLE IF NOT EXISTS registry_projects (
+  project_node_id    bigint PRIMARY KEY,
+  name               text NOT NULL,
+  slug               text NOT NULL,
+  alternate_names    text[] NOT NULL DEFAULT '{}',
+  iso_region         text,
+  city               text,
+  building_count     integer NOT NULL,
+  subzone_count      integer,
+  unit_count         integer NOT NULL,
+  investor           text,
+  legal_status       text,
+  project_scale      text,
+  development_status text,
+  sales_status       text,
+  catalog_tier       text,
+  status             text NOT NULL CHECK (status IN ('active', 'merged', 'retired')),
+  merged_into        bigint,
+  modified_at        timestamptz(3) NOT NULL,
+  CONSTRAINT registry_projects_gop_chk CHECK ((status = 'merged') = (merged_into IS NOT NULL))
+);
 
 -- ═════ PB13: bốn bảng khách API (khách, thoả thuận, khoá băm, lượt dùng mỗi ngày) — cột, ràng buộc, chỉ mục giống hệt
 -- db/migrations/141_khach_api.sql của kho chính; không role, không quyền, không RLS, không khối Supabase (bản công khai). Bảng

@@ -117,6 +117,21 @@ async function moGiaoDich(c: pg.Client) {
   await c.query("DELETE FROM dq_check_results WHERE check_name LIKE 'do3-%'; DELETE FROM enrichment_value_state; DELETE FROM enrichment_value_change")
 }
 
+/** Dựng số trọn trong MỘT ngày VN. `dung` chốt ngày D bằng đồng hồ lúc bắt đầu, còn phát biểu người ghi đè mang giờ thật lúc ghi
+ * (`created_at` = clock_timestamp()) vài chục giây sau; nửa đêm rơi vào giữa thì phát biểu ấy thuộc ngày D+1, số người ghi đè của
+ * ngày D ra 0 và ca đỏ oan (07/12, hồ sơ hai-ca-app-chap-chon). Ngày đổi trong lúc dựng → bỏ lần dựng, dựng lại trong
+ * ngày mới. Chỉ dựng lại khi ngày đổi: lần dựng trong ngày mà thiếu số vẫn đỏ như cũ. */
+async function dungTrongMotNgay<T extends { D: string }>(c: Pick<pg.Client, "query">, dung: () => Promise<T>, homNay: () => string): Promise<T> {
+  await c.query("SAVEPOINT mot_ngay")
+  const kq = await dung()
+  if (homNay() === kq.D) return kq
+  console.log(`DO3-AC-7 dựng số vắt qua nửa đêm (ngày D ${kq.D}, nay ${homNay()}) — dựng lại trong ngày mới`)
+  await c.query("ROLLBACK TO SAVEPOINT mot_ngay")
+  const lai = await dung()
+  assert.equal(homNay(), lai.D, "DO3-AC-7 hai lần dựng liền nhau đều vắt qua nửa đêm")
+  return lai
+}
+
 test("DO3-AC-7 khối Làm giàu: mỗi đường một hàng, chưa chạy, không có đường người rút, lập mốc, kiểm ngược, lát, bảng chung, nhãn", coDb, async () => {
   const c = new pg.Client({ connectionString: DB })
   await c.connect()
@@ -134,7 +149,8 @@ test("DO3-AC-7 khối Làm giàu: mỗi đường một hàng, chưa chạy, kh�
     await c.query("ROLLBACK TO SAVEPOINT moc")
 
     // Ba lượt thật: D−7 (lập mốc + kiểm ngược tuần trước), D−1, D — tin, Người, phát biểu bịa ghi bằng bên ghi thật.
-    const kq = await dungThu(c, { log: () => {} })
+    const { ngayVn } = await import("../../pipeline/lib/do-hang-ngay.mjs")
+    const kq = await dungTrongMotNgay(c, () => dungThu(c, { log: () => {} }), () => ngayVn(Date.now()))
     const { rows: ten } = await c.query("SELECT id, name FROM areas WHERE id = ANY ($1::text[])", [kq.areas])
     const areaNames = Object.fromEntries(ten.map((r: { id: string; name: string }) => [r.id, r.name]))
     const data = await loadLamGiau(c)
@@ -256,4 +272,22 @@ test("DO3-AC-7 trống, lỗi tại chỗ có Thử lại, phần khác vẫn đ
   assert.ok(loi.q("[data-phan-khac]").length === 1, "phần khác của trang vẫn render")
   const { LamGiauSkeleton } = await import("../src/components/ops/quality/lam-giau")
   assert.ok((await veCay(<LamGiauSkeleton />)).html.includes("data-do3-loading"))
+})
+
+test("HT90-AC-2 dựng số trong một ngày: không vắt nửa đêm thì dựng một lần, vắt thì bỏ và dựng lại, vắt hai lần thì đỏ", async () => {
+  // `ngay` là ngày VN đọc lần lượt: một lần lúc `dung` chốt D, một lần sau khi dựng xong (và lần in dòng báo).
+  const chay = async (ngay: string[]) => {
+    const cau: string[] = []
+    const doc = () => (ngay.length > 1 ? ngay.shift()! : ngay[0])
+    let lan = 0
+    const c = { query: async (q: string) => void cau.push(q) } as unknown as Pick<pg.Client, "query">
+    const kq = await dungTrongMotNgay(c, async () => ({ D: doc(), lan: ++lan }), doc)
+    return { kq, cau }
+  }
+  assert.deepEqual(await chay(["2026-12-23"]), { kq: { D: "2026-12-23", lan: 1 }, cau: ["SAVEPOINT mot_ngay"] })
+  assert.deepEqual(await chay(["2026-12-23", "2026-12-24"]), {
+    kq: { D: "2026-12-24", lan: 2 },
+    cau: ["SAVEPOINT mot_ngay", "ROLLBACK TO SAVEPOINT mot_ngay"],
+  })
+  await assert.rejects(chay(["2026-12-23", "2026-12-24", "2026-12-24", "2026-12-24", "2026-12-25"]), /DO3-AC-7 hai lần dựng liền nhau đều vắt qua nửa đêm/)
 })

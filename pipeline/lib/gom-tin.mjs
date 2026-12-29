@@ -20,3 +20,17 @@ export async function congTacGom(client) {
   if (!(await client.query(SQL.coBang)).rows[0].co) return "tat";
   return docCongTac((await client.query(SQL.congTac)).rows);
 }
+
+/** GT6 doi-gia-cung-can: công tắc gộp tin chỉ khác giá khi có mã căn đầy đủ; chỉ có tác dụng khi `gom-tin:hai-tang` bật. */
+export const CONG_TAC_DOI_GIA = "gom-tin:doi-gia";
+const SQL_DOI_GIA = `SELECT id, detail FROM ops_audit WHERE action = '${CONG_TAC_DOI_GIA}' ORDER BY id DESC LIMIT 1`;
+
+/**
+ * Công tắc GT6 hiện hành (cùng nếp congTacGom, khác action); DB không có ops_audit → tắt.
+ * @param {import("pg").Client} client
+ * @returns {Promise<"bat"|"tat">}
+ */
+export async function congTacDoiGia(client) {
+  if (!(await client.query(SQL.coBang)).rows[0].co) return "tat";
+  return docCongTac((await client.query(SQL_DOI_GIA)).rows);
+}

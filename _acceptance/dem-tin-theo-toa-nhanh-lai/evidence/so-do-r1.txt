@@ -1,0 +1,73 @@
+# Số đo lượt chấm vòng 1 (28/12, M5, mã 002f4abbf) — chép nguyên văn từ nhật ký, bỏ dòng tên máy và đường dẫn máy
+
+== r1-l1-1
+khop: thân cũ lấy từ chính bản chép (tải 10.6)
+khop: câu cũ 152 toà (5.9 giây), câu mới 152 toà (2.3 giây); thừa 0, thiếu 0 (tải 10.0)
+khop: chiều đỏ: đếm cả tin nghỉ → HT108-AC-1 lệch 1 toà (tải 9.6)
+khop: lệnh kiểm sau áp: {"toa_cu":152,"toa_moi":152,"lech":0,"khac_bang_chieu":5} (5.9 giây) (tải 9.6)
+khop: chiều đỏ lệnh kiểm sau áp: lệch 1 toà (tải 9.9)
+khop: ĐẠT (tải 9.9)
+dung-cay: {"ma":0,"dung":null,"lan":null}
+may-phu-xuat-xu: M5 phu
+
+__EXIT=0
+
+== r1-l3-1
+nhanh: thân cũ lấy từ chính bản chép (tải 6.8)
+nhanh: đọc trọn lần 1: 2.7 giây, 152 toà (tải 6.8)
+nhanh: đọc trọn lần 2: 1.7 giây, 152 toà (tải 6.7)
+nhanh: đọc trọn lần 3: 1.4 giây, 152 toà (tải 6.7)
+nhanh: đọc lọc ba toà: 1.5 giây, 3 toà (tải 6.7)
+nhanh: chiều đỏ: câu cũ bị cắt ở 10 giây (tải 6.6)
+nhanh: ĐẠT (tải 6.6)
+dung-cay: {"ma":0,"dung":null,"lan":null}
+may-phu-xuat-xu: M5 phu
+
+__EXIT=0
+
+== r1-l4-1
+lam-tuoi: lượt trước 190: 1063.6 giây · {"registry_units":310392,"registry_code_hashes":409253,"registry_building_names":953,"registry_building_listing_counts":152} (tải 7.5)
+lam-tuoi: lượt sau 190: 9.1 giây · {"registry_units":310392,"registry_code_hashes":409253,"registry_building_names":953,"registry_building_listing_counts":152} (tải 7.6)
+lam-tuoi: giảm 99%, cần ít nhất 80%; chiều đỏ: HT108-AC-4 chỉ giảm 0% (tải 7.6)
+✔ DN8-AC-1/khop-view: bốn bảng chiếu bằng đúng view tính của chúng, hai chiều (26093.21375ms)
+✔ DN8-AC-1/do-chieu: bớt một dòng registry_units thì phép so lệch đúng bảng ấy (chiều đỏ) (2814.943459ms)
+✔ DN8-AC-1/khoa-chinh: khoá chính như bảng cloud; registry_buildings vẫn là view (4.714667ms)
+✔ DN8-AC-1/ap-hai-lan: áp 175 lần nữa không lỗi, số dòng bốn bảng không đổi; apDanhBaCloud gọi lại không áp 173/174 (129.302916ms)
+✔ DN8-AC-2/khoa-vang: không có khoá HMAC → lỗi gọi tên GUC, không đổi gì, không sót bảng (10.982584ms)
+✔ DN8-RF/dang-chay: lượt khác đang giữ khoá tư vấn → lỗi «đang có lượt làm tươi khác» (8.522542ms)
+✔ DN8-RF/sau-huy: lượt làm tươi bị huỷ giữa chừng không sót bảng _moi/_cu, bản chiếu giữ nguyên (1081.480958ms)
+✔ DN8-AC-2/doc-trong-luc-dung: trong lúc dựng, người đọc thấy bản cũ không lỗi; xong thì thấy bản mới, không sót bảng (11484.449041ms)
+✔ DN8-AC-2/doc-giu-bang: người đọc giữ registry_units → lượt làm tươi lỗi lock timeout, bản cũ giữ nguyên, người đọc đọc tiếp (11453.267334ms)
+✔ DN8-AC-2/do-truncate: bản thử TRUNCATE trên bảng thật ở pha dựng chặn người đọc (chiều đỏ) (5250.487416ms)
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+ℹ skipped 0
+lam-tuoi: ĐẠT (tải 7.3)
+dung-cay: {"ma":0,"dung":null,"lan":null}
+may-phu-xuat-xu: M5 phu
+
+__EXIT=0
+
+== r1-l5-1
+ap-190: đã áp
+﹣ PB42-chieu-that/tong: mọi toà của danh bạ có dự án (0.27375ms) # phép đo trên bản chép DB máy thu — chạy qua chay.sh chieu-that
+﹣ PB42-chieu-that/treo-sau: toà ở cụm về dự án 1, toà ở nút building về dự án 16 (0.041333ms) # phép đo trên bản chép DB máy thu — chạy qua chay.sh chieu-that
+﹣ PB42-chieu-that/loc-bang-so: ?project= của hai dự án trả số toà bằng building_count của sổ (0.034125ms) # phép đo trên bản chép DB máy thu — chạy qua chay.sh chieu-that
+﹣ PB42-chieu-that/ten-phan-khu: toà ở cụm mang tên phân khu chứa cụm, không toà nào mang tên cụm (0.064125ms) # phép đo trên bản chép DB máy thu — chạy qua chay.sh chieu-that
+﹣ PB42-chieu-that/chieu-do: luật hai cấp thiếu đúng số toà treo sâu (0.055958ms) # phép đo trên bản chép DB máy thu — chạy qua chay.sh chieu-that
+ℹ tests 242
+ℹ suites 0
+ℹ pass 237
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 5
+ℹ todo 0
+ℹ duration_ms 945294.52275
+data-api: mã 0, 16 phút
+chiều đỏ: HT108-AC-5 thiếu ca DN4-AC-9
+kiem-data-api: ĐẠT, 35/35 tệp, bỏ qua 5 ca đã khai
+dung-cay: {"ma":0,"dung":null,"lan":null}
+may-phu-xuat-xu: M5 phu
+
+__EXIT=0

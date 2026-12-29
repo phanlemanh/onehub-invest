@@ -9,7 +9,8 @@
  * Thoát 0: mọi ô ngày trọn xanh. Thoát 1: có ô `đỏ` hoặc `không có số`. Thoát 2: không đo được (DB, nhật ký sync, cờ).
  * Đầu ra chỉ mang mã S03, S06 (luật 6): không mã tin, tên người bán hay chữ bài.
  *
- * Mốc «hiện» đọc từ nhật ký sync (`CLOUD_SYNC_LOG`, mặc định pipeline/logs/cloud-sync.log của checkout chính); hằng số
+ * Tin «hiện được» = điều kiện hiện của cổng (VISIBLE), gồm tin S03 thiếu m² có dải diện tích suy ra (HT86); mốc đủ trường của
+ * tin ấy tính cả lúc có dải. Mốc «hiện» đọc từ nhật ký sync (`CLOUD_SYNC_LOG`, mặc định pipeline/logs/cloud-sync.log của checkout chính); hằng số
  * điều kiện hiện đọc từ app/src/lib/offers-filters.ts và vocab.generated.ts. Thiết kế:
  * docs/superpowers/specs/2026-11-30-thuoc-dang-den-invest-theo-nguon-design.md.
  */
@@ -18,6 +19,8 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { docHangQuyen, nguonDuocPhep } from "../pipeline/lib/quyen-nguon.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const TEN = "thuoc-dang-den-invest";
@@ -107,11 +110,13 @@ export function docHangSoVisible(goc = ROOT) {
   const tepVocab = "app/src/lib/vocab.generated.ts";
   const loc = readFileSync(path.join(goc, tepLoc), "utf8");
   const vocab = readFileSync(path.join(goc, tepVocab), "utf8");
-  if (!/export const OFFER_HIDDEN_SOURCES = SOURCE_HIDDEN;/.test(loc)) {
-    throw new KhongDoDuoc(`không đọc được hằng số OFFER_HIDDEN_SOURCES trong ${tepLoc}`);
+  let cong;
+  try {
+    cong = nguonDuocPhep(docHangQuyen(vocab), "listings", "portal");
+  } catch {
+    throw new KhongDoDuoc(`không đọc được hằng số SOURCE_RIGHTS trong ${tepVocab}`);
   }
-  const an = /export const SOURCE_HIDDEN = \[([^\]]*)\] as const;/.exec(vocab);
-  if (!an) throw new KhongDoDuoc(`không đọc được hằng số SOURCE_HIDDEN trong ${tepVocab}`);
+  if (!cong.length) throw new KhongDoDuoc(`không nguồn nào có quyền tin rao ở cổng trong ${tepVocab}`);
   const kind = docDoiTuong(vocab, "KIND", tepVocab);
   const loai = docDoiTuong(vocab, "PROPERTY_TYPE", tepVocab);
   if (!kind.sale || !kind.rent_lt) throw new KhongDoDuoc(`không đọc được KIND.sale/KIND.rent_lt trong ${tepVocab}`);
@@ -124,7 +129,7 @@ export function docHangSoVisible(goc = ROOT) {
     OFFER_RENT_MIN_VND: docHang(loc, "OFFER_RENT_MIN_VND", tepLoc),
     OFFER_RENT_MAX_VND: docHang(loc, "OFFER_RENT_MAX_VND", tepLoc),
     OFFER_RECENT_DAYS: docHang(loc, "OFFER_RECENT_DAYS", tepLoc),
-    OFFER_HIDDEN_SOURCES: [...an[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]),
+    OFFER_PORTAL_SOURCES: cong,
   };
 }
 
@@ -138,7 +143,7 @@ export function thamSoVisible(h) {
     h.OFFER_RENT_MIN_VND,
     h.OFFER_RENT_MAX_VND,
     h.OFFER_RECENT_DAYS,
-    h.OFFER_HIDDEN_SOURCES,
+    h.OFFER_PORTAL_SOURCES,
   ];
 }
 
@@ -272,15 +277,20 @@ export function moClient(url = process.env.DATABASE_URL ?? "postgres://oneinvest
   return new pg.Client({ connectionString: url, connectionTimeoutMillis: 10_000, application_name: TEN });
 }
 
-/** Đo trên một client đã nối. Trả mảng dòng NGUON × ngày đã phán. */
-export async function doTre(client, { ngays, luot, hangSo, homNay = ngayVN() }) {
+/** Câu đo và tham số của một cửa sổ ngày. `sql` cho phép đo chạy một bản khác của 460 trên cùng tham số. */
+export function cauDo({ ngays, luot, hangSo, sql = readFileSync(SQL_PATH, "utf8") }) {
   const tu = ngays[0];
   const den = ngays[ngays.length - 1];
   // tin sẵn sàng không sớm hơn ngày đăng đầu cửa sổ quá 2 ngày → lượt bắt đầu trước đó không bao giờ là lượt «hiện»
   const tuMs = new Date(`${congNgay(tu, -2)}T00:00:00Z`).getTime();
   const runs = luot.filter((l) => l.bat_dau.getTime() >= tuMs).map((l) => [l.bat_dau.toISOString(), l.xong.toISOString()]);
-  const sql = readFileSync(SQL_PATH, "utf8");
-  const r = await chayChiDoc(client, sql, [JSON.stringify(runs), tu, den, ...thamSoVisible(hangSo)]);
+  return { sql, params: [JSON.stringify(runs), tu, den, ...thamSoVisible(hangSo)] };
+}
+
+/** Đo trên một client đã nối. Trả mảng dòng NGUON × ngày đã phán. */
+export async function doTre(client, { ngays, luot, hangSo, homNay = ngayVN() }) {
+  const { sql, params } = cauDo({ ngays, luot, hangSo });
+  const r = await chayChiDoc(client, sql, params);
   return dungBang(r.rows, ngays, homNay);
 }
 

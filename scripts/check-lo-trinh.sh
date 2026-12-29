@@ -5,9 +5,9 @@
 # Dùng: bash scripts/check-lo-trinh.sh static|mutation      (AG=<gốc gói acceptance-gate> để chọn bản kit)
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# Bản kit mà 4 tệp lộ trình được chép từ (lo-trinh-khoi-tao 23/10; HT65 nâng lên Delivery Loop 3.10.0 ngày 20/12).
+# Bản kit mà 4 tệp lộ trình được chép từ (lo-trinh-khoi-tao 23/10; HT65 nâng lên Delivery Loop 3.10.0 ngày 20/12, HT79 lên 3.11.0).
 # Lên kit mới: chép lại rồi đổi số này.
-KIT_VER="3.10.0"
+KIT_VER="3.11.0"
 AG="${AG:-$HOME/.claude/plugins/cache/delivery-loop/acceptance-gate/$KIT_VER}"
 AG="${AG%/}"
 LT="docs/plan/lo-trinh.json"

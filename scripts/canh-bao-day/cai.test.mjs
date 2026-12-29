@@ -830,7 +830,7 @@ const dongHb = (mau, gio) => `${gio.toISOString()}${mau[2]}\n`;
 function gocE2E() {
   const goc = tam("e2e-goc");
   for (const p of ["scripts/canh-bao-day.mjs", "scripts/lib/canh-bao", "scripts/lib/tier-a-source-names.mjs", "scripts/canh-bao-day",
-    "pipeline/lib/tier-a-guard.mjs", "pipeline/lib/mask-source-names.mjs", "db/migrations"]) {
+    "pipeline/lib/tier-a-guard.mjs", "pipeline/lib/mask-source-names.mjs", "pipeline/lib/ai-calls.mjs", "db/migrations"]) {
     cpSync(path.join(REPO, p), path.join(goc, p), { recursive: true });
   }
   mkdirSync(path.join(goc, "state"), { recursive: true });

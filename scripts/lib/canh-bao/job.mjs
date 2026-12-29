@@ -38,14 +38,16 @@ export const BANG_JOB = Object.freeze(
     { nhan: "s08-danh-muc", ten: "s08-danh-muc", nguong: 1 },
     { nhan: "s09-danh-ba", ten: "s09-danh-ba", nguong: 1 },
     { nhan: "s10-bang-hang", ten: "s10-bang-hang", nguong: 1 },
-    // mã 40: mất phiên đăng nhập — đã có cảnh báo đăng nhập riêng.
-    { nhan: "s16-thuoc-tinh", ten: "s16-thuoc-tinh", nguong: 1, boQua: [40] },
     // mã 2: dừng theo luật (gặp captcha, bị chặn).
     { nhan: "thu-so-s06", ten: "thu-so-s06", nguong: 1, boQua: [2] },
     { nhan: "do-chi-tieu-thu", ten: "do-chi-tieu-thu", nguong: 1 },
     { nhan: "sao-luu-ssd", ten: "sao-luu-ssd", nguong: 1 },
     { nhan: "sao-luu-ssd-kiem", ten: "sao-luu-ssd-kiem", nguong: 1 },
     { nhan: "sao-luu-ssd-kiem-db", ten: "sao-luu-ssd-kiem-db", nguong: 1 },
+    // Chạy một lượt mỗi phiên đăng nhập (HT73): kết cục của phiên mới nhận qua số lượt của bộ đẩy, xem xet-job.mjs.
+    { nhan: "colima-tu-len", ten: "colima-tu-len", nguong: 1 },
+    // 15 phút một lượt; mã 3 (dòng nhật ký lạ) chỉ đỏ đúng một lượt nên cần hai lượt liền.
+    { nhan: "so-luot-chay", ten: "so-luot-chay", nguong: 2 },
   ].map(dong),
 );
 
@@ -71,8 +73,11 @@ export const CHUA_BAT = Object.freeze(
   ].map(dong),
 );
 
-/** Mọi tên được phép đứng trong khoá và chữ issue: 18 job + 3 bước model. */
-export const TEN_JOB = Object.freeze([...BANG_JOB.map((j) => j.ten), ...BUOC_MODEL]);
+/** HT85: tên issue riêng khi đồng bộ cloud dừng vì một bảng mất quá nửa số khoá — mở từ lượt đầu, không chờ ngưỡng của `cloud-sync`. */
+export const TEN_CHAN_XOA = "cloud-sync-chan-xoa";
+
+/** Mọi tên được phép đứng trong khoá và chữ issue: job đã bật + ba bước model + chặn xoá. */
+export const TEN_JOB = Object.freeze([...BANG_JOB.map((j) => j.ten), ...BUOC_MODEL, TEN_CHAN_XOA]);
 
 /** Tra dòng bảng theo nhãn đầy đủ (com.oneinvest.*). */
 export function timJob(nhanDay) {

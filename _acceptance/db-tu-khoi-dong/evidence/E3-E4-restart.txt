@@ -1,0 +1,13 @@
+Lượt chấm 3, commit e20df787d7993c8d55a96c64710350da755c6531; các dòng kết quả của lệnh, bỏ dòng dựng cây.
+PASS vai máy: M5 (may-phat-trien); one-invest-db dưới đây là container DB của M5, không phải DB máy thu
+PASS one-invest-db StartedAt đọc được trước lượt: 2026-12-14T07:51:05.681886253Z
+PASS trước khởi động lại (compose của cây): policy=unless-stopped, running
+PASS trước khởi động lại (đối chứng bỏ restart): policy=no, running
+PASS đối chứng dương: StartedAt của daemon cách ly đổi (2026-12-28T01:41:53.347618982Z → 2026-12-28T01:42:20.670453599Z) — thước StartedAt phân biệt được
+PASS sau khi dockerd cách ly khởi động lại: compose của cây → running, không lệnh tay
+PASS đối chứng: bỏ restart → exited sau khởi động lại
+PASS không còn container au7-dind-r89387-89387 sau khi dọn
+PASS one-invest-db StartedAt không đổi (2026-12-14T07:51:05.681886253Z)
+check-db-autostart restart: ĐẠT
+may-phu-xuat-xu: M5-2 phu-2
+__EXIT=0

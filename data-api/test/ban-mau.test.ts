@@ -442,6 +442,42 @@ test("PB38-AC-5 kiểm sau triển khai", async () => {
   }
 });
 
+// ── PB41 AC-9 ───────────────────────────────────────────────────────────────────────────────────────────────────────
+test("PB41-ban-mau: đối tác thử được cả ba trạng thái dự án trên bản mẫu bằng khoá thử", async () => {
+  const urlMau = urlCuaDb(DB.mau);
+  const khoaMau = /set it to `([^`]+)`/.exec(readFileSync(path.join(DAPI, "README.md"), "utf8"))?.[1];
+  assert.ok(khoaMau, "PB41 README không ghi khoá danh bạ mẫu");
+  const ban = await banChay("src/index.ts", { ...BAN_CLOUD, DATA_API_ENVIRONMENT: "test", DATABASE_URL: urlMau, DANH_BA_HMAC_KEY: khoaMau });
+  try {
+    const dau = { Authorization: `Bearer ${capKhoa(urlMau, true)}` };
+    const goi = async (duong: string, headers: Record<string, string> = dau) => {
+      const r = await fetch(`${ban.url}${duong}`, { headers });
+      return { ma: r.status, than: (await r.json()) as any };
+    };
+    assert.equal((await goi("/v1/projects", {})).ma, 401);
+
+    const ds = await goi("/v1/projects");
+    assert.equal(ds.ma, 200, JSON.stringify(ds.than));
+    assert.deepEqual(ds.than.data.map((d: any) => [d.projectId, d.status, d.alternateNames]), [[900001, "active", ["Khu mẫu Hoàn Kiếm"]]]);
+    // Tên khác tìm được dự án; số toà của sổ bằng tổng của đường toà.
+    assert.deepEqual((await goi(`/v1/projects?q=${encodeURIComponent("khu mau hoan kiem")}`)).than.data.map((d: any) => d.projectId), [900001]);
+    assert.equal((await goi("/v1/properties?project=900001")).than.meta.total, ds.than.data[0].buildingCount);
+
+    const doi = await goi("/v1/projects?updatedSince=2000-01-01T00:00:00Z");
+    assert.deepEqual(doi.than.data.map((d: any) => [d.projectId, d.status, d.mergedInto]),
+      [[900001, "active", null], [900002, "merged", 900001], [900003, "retired", null]]);
+    assert.equal((await goi(`/v1/projects?updatedSince=${doi.than.meta.asOf}`)).than.meta.total, 0);
+
+    const gop = await goi("/v1/projects/900002");
+    assert.deepEqual([gop.ma, gop.than.error.code, gop.than.error.mergedInto], [404, "MERGED", 900001]);
+    assert.equal((await goi(`/v1/projects/${gop.than.error.mergedInto}`)).ma, 200);
+    const ngung = await goi("/v1/projects/900003");
+    assert.deepEqual([ngung.ma, ngung.than.error.code], [404, "RETIRED"]);
+  } finally {
+    await ban.dung();
+  }
+});
+
 // ── AC-6 ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 type KqDem = { status: number; ma: string | null; soCauDuLieu: number };
 function chayDem(ban: "test" | "live", url: string, khoa: string): KqDem[] {

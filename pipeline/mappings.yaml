@@ -264,6 +264,33 @@ canonical:
         tên phân khu, cụm «theo tin đăng» đọc từ chữ bài S03 qua đọc gộp, cùng luật với building_name_post (PL37, migration 159).
         Khác subzone_node_id (nút Danh bạ đã gắn): cột này là chữ nguyên văn chưa đối chiếu.
       checked_on: "2026-12-02"
+    original_list_price:
+      dd: OriginalListPrice
+      note: "GT6 (migration 176): giá bài đầu của tin S03 khi công tắc gom-tin:doi-gia bật; VND bigint; chỉ máy thu (Hỏi-3)"
+      checked_on: "2026-12-18"
+    previous_list_price:
+      dd: PreviousListPrice
+      note: "GT6 (migration 176): giá ngay trước lần đổi giá gần nhất, vắng khi chưa đổi; tăng hay giảm = so price_vnd với cột này"
+      checked_on: "2026-12-18"
+    price_change_timestamp:
+      dd: PriceChangeTimestamp
+      note: "GT6 (migration 176): posted_at của bài mang lần đổi giá gần nhất (không phải giờ lượt nạp)"
+      checked_on: "2026-12-18"
+
+# --------------------------------------------------------------------------
+# LỊCH SỬ GIÁ, TRẠNG THÁI — bảng `history_transactional` (migration 059, PL19; cột khoá bài 176, GT6) theo resource
+# HistoryTransactional của RESO DD 2.1. Chỉ máy thu, KHÔNG sync cloud.
+# --------------------------------------------------------------------------
+history_transactional:
+  table: history_transactional
+  dd_resource: HistoryTransactional
+  dd_version: "2.1"
+  checked_on: "2026-12-18"
+  fields:
+    originating_system_history_key:
+      dd: OriginatingSystemHistoryKey
+      note: "GT6 (migration 176): post_id của bài mang giá mới — mỗi (tin, trường, bài) một dòng; dòng của trigger 059 để NULL"
+      checked_on: "2026-12-18"
 
 # --------------------------------------------------------------------------
 # LỚP MEDIA — bảng `media` (migration 053, NH1 media-canonical-reso): ảnh tin theo resource Media
@@ -305,6 +332,20 @@ media:
     media_modification_timestamp:
       dd: MediaModificationTimestamp
       note: "đổi khi nội dung dòng đổi; dòng không đổi giữ nguyên"
+
+# GT19 (gia-tot-khong-lap-can): cột tính sẵn của bảng hạng giá cần khai theo ADR-0011 Quyết định 3. Các cột khác của bảng: api_extensions.listing.priceRank.
+price_rank:
+  table: offer_price_rank
+  dd_version: "2.1"
+  checked_on: "2026-12-27"  # tra research-local/reso/dd-2.1.json (742 field Property)
+  fields:
+    same_home_group:
+      dd_field: null
+      local: true
+      rationale: "nhóm tin của nhiều người rao cùng một căn. DD chỉ có định danh bất động sản (UniversalPropertyId, UniversalPropertySubId, UniversalParcelId), đòi biết đúng căn; không có field nối các tin trùng căn. Đặc trưng VN: không có MLS độc quyền, nhiều môi giới đăng cùng một căn mà không ghi số căn"
+      migration: "189_ma_nhom_cung_can.sql"
+      check: "không phải enum; giá trị là offer_id nhỏ nhất của nhóm, NULL khi tin đứng một mình"
+      dq: "_acceptance/gia-tot-khong-lap-can/probes/dem-that.sh (đếm độc lập mọi cặp trong nhóm), pipeline/scripts/xep-hang-nhom-cung-can.test.mjs"
 
 # --------------------------------------------------------------------------
 # LỚP THUÊ NGẮN HẠN — bảng `listings` (view sống của listing_records, migration 044). PB2: data-api trả tin
@@ -409,9 +450,9 @@ sources:
   S08:
     label: "danh mục dự án (quỹ căn chủ đầu tư — thông tin dự án công khai, ROADMAP §3 mục 38)"
     staging: stg_s08_inventory
-    transform: null  # chưa có — importer của ZCode (PL10 bước 1) nạp staging trước
+    transform: "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs (thuộc tính căn → phát biểu Unit, DA77)"
     method: "field cấu trúc trực tiếp (item inventory_unit, DATA-CONTRACT v4)"
-    policy: "thông tin dự án (kể cả giá chủ đầu tư, trạng thái quỹ căn) là công khai — được lên cloud, cổng Invest, API qua danh bạ (mục 38); tên nguồn thật là tầng A, không rời máy; stg_s08_inventory không sync nguyên bảng; căn sơ cấp chưa thành tin trong danh sách Bán (mục 39 Hỏi-3)"
+    policy: "thông tin dự án (kể cả giá chủ đầu tư, trạng thái quỹ căn) là công khai — được lên cloud, cổng Invest, API qua danh bạ (mục 38); tên nguồn thật là tầng A, không rời máy; stg_s08_inventory không sync nguyên bảng; căn sơ cấp chưa thành tin trong danh sách Bán (mục 39 Hỏi-3); quyền từng loại dữ liệu: source_rights (mục 84)"
     checked_on: "2026-10-24"  # tra research-local/reso/dd-2.1.json
     fields:
       project_id: "khoá nối sang nút dự án qua s08_project_links (migration 074), không phải field RESO; là bí danh của nút dự án"
@@ -419,9 +460,12 @@ sources:
       product_code: "→ UnitNumber (mã căn; tầng/toà tách ở transform — ADR-0013 §2)"
       subdivision_name: "→ Building.ComplexName (phân khu); high_rise lẫn toà → BuildingName"
       apartment_type_name: "→ PropertySubType (chữ nguồn không đồng nhất — chuẩn hoá ở transform)"
-      land_area: "→ LotSizeArea (SquareMeters)"
-      construction_area: "→ BuildingAreaTotal (SquareMeters)"
-      base_direction_name: "→ DirectionFaces"
+      # Nghĩa cột theo nhà cao hay thấp tầng (DA77, docs/architecture/quy-uoc-thuoc-tinh-can.md); project_type cho biết cao hay thấp.
+      land_area: "thấp tầng → LotSizeArea (SquareMeters); cao tầng: không dùng, kể cả khi thiếu carpet_area"
+      construction_area: "thấp tầng → LivingArea (SquareMeters; sàn sử dụng — khớp S16 211/217 căn Ocean Park 2, 22/12), không phải BuildingAreaTotal; cao tầng: không dùng"
+      payload.carpet_area: "cao tầng → LivingArea (SquareMeters; thông thuỷ); thấp tầng: không dùng"
+      payload.built_up_area: "cao tầng → BuildingAreaTotal (SquareMeters; tim tường); thấp tầng: không dùng"
+      base_direction_name: "→ DirectionFaces (cao tầng hướng ban công, thấp tầng hướng cửa)"
       number_of_room: "→ BedroomsTotal"
       number_of_wc: "→ BathroomsTotalInteger"
       apartment_price: "→ ListPrice"
@@ -429,17 +473,33 @@ sources:
     chua_dua_sang_canonical:
       - "early_payment_price — DD không có tương đương; cần extension đủ 6 điều kiện nếu đưa lên"
       - "row_code, state_line, delivery_standard_name, fund_groups_sell_code — giữ ở staging"
+  S10:
+    label: "bảng hàng chủ đầu tư (quỹ căn theo dự án — thông tin dự án công khai, ROADMAP §3 mục 38)"
+    staging: stg_s10_stock
+    transform: "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs (thuộc tính căn → phát biểu Unit, DA77)"
+    method: "field bóc theo vị trí ô của bảng hàng (089)"
+    policy: "thông tin dự án, giá và quỹ căn chỉ nội bộ tới khi Mạnh có lời; quyền từng loại dữ liệu: source_rights (mục 84); tên nguồn thật là tầng A; stg_s10_stock không sync nguyên bảng"
+    checked_on: "2026-12-22"  # tra research-local/reso/dd-2.1.json
+    fields:
+      unit_number: "→ UnitNumber (mã căn; khoá so theo docs/architecture/quy-uoc-thuoc-tinh-can.md §3)"
+      property_sub_type_raw: "→ PropertyType qua bảng nhãn của quy ước §2; «Mới CĐT» chỉ cho biết cao tầng"
+      lot_size_m2: "cao tầng → LivingArea (SquareMeters; thông thuỷ); thấp tầng → LotSizeArea (SquareMeters)"
+      building_area_m2: "cao tầng → BuildingAreaTotal (SquareMeters; tim tường); thấp tầng → LivingArea (SquareMeters; sàn sử dụng)"
+      direction_faces_raw: "thấp tầng → DirectionFaces; cao tầng: không dùng"
+    chua_dua_sang_canonical:
+      - "block_type — tham số lọc của trang nguồn, không cho biết cao hay thấp tầng; không đọc (sửa lời chú của migration 089)"
+      - "list_price_vnd, status_raw — ngoài phạm vi DA77"
   S16:
     label: "danh mục căn chủ đầu tư (lấy bằng phiên đăng nhập — chỉ nội bộ, ROADMAP §3 mục 48)"
     staging: [stg_s16_item, stg_s16_khu, stg_s16_toa, stg_s16_can, stg_s16_can_chi_tiet]
     transform: "pipeline/lib/s16-dung.mjs (cây toà → căn, DA33); pipeline/scripts/thuoc-tinh-can-s16.mjs (thuộc tính căn → phát biểu Unit, DA40)"
     method: "field cấu trúc trực tiếp; thuộc tính căn: giá trị có mặt là của chủ đầu tư (trường rỗng ⇔ chủ căn được sửa) → lớp fact, source_field"
-    policy: "mã căn, khu_id, toa_id và thuộc tính căn lấy bằng đăng nhập không rời máy thu (sync-cloud chặn ^stg_s16; field_assertions không ở FILL); giá chủ đầu tư S16 chưa lên Invest/cloud (Mạnh, Cổng Phạm vi DA40 18/11)"
+    policy: "mã căn, khu_id, toa_id và thuộc tính căn lấy bằng đăng nhập không rời máy thu (sync-cloud chặn ^stg_s16; field_assertions không ở FILL); giá chủ đầu tư S16 chưa lên Invest/cloud (Mạnh, Cổng Phạm vi DA40 18/11); tên toà và tra từng căn đã ra cổng, API qua danh bạ; quyền từng loại dữ liệu: source_rights (mục 84)"
     checked_on: "2026-11-18"  # tra research-local/reso/dd-2.1.json
     fields:
       area_using: "→ LivingArea (living_area; cao tầng thông thuỷ, thấp tầng sàn sử dụng)"
       area_building: "→ BuildingAreaTotal (building_area_total) ở toà cao tầng · LotSizeArea (lot_size_area) ở nhà thấp tầng"
-      bedroom: "→ BedroomsTotal (0 = chưa có)"
+      bedroom: "→ BedroomsTotal, chỉ ở HIGH_RISE có house_style nêu số phòng (DA84); nơi khác là số giữ chỗ, để trống (0 = chưa có)"
       bathroom: "→ BathroomsTotalInteger (0 = chưa có)"
       balcony_direction: "→ direction_faces ở toà cao tầng (hướng ban công, trục local GN1)"
       direction: "→ direction_faces ở nhà thấp tầng (hướng cửa)"
@@ -447,7 +507,7 @@ sources:
       sale_price: "→ ListPrice (giá chủ đầu tư — không phát biểu trên căn, đọc qua view v_s16_gia_cdt; ADR-0016 §7.1)"
       floor_number: "→ UnitFloorLocation — không phát biểu (tầng của căn ở units.floor, DA33); lệch thì đếm"
     chua_dua_sang_canonical:
-      - "house_style (kiểu căn, vd TWO_BEDROOMS_1_2_TOILET) — chữ mơ hồ, giữ ở staging"
+      - "house_style (kiểu căn, vd TWO_BEDROOMS_1_2_TOILET) — giữ ở staging; chỉ dùng để biết ô bedroom là số thật hay số giữ chỗ (DA84)"
       - "purchasePrice, purchaseDate, initialInvestmentCost, investmentCapital, loanAmount, juridicalStatus, deliveryStatus, furnitureStatus, houseStatus — chủ căn tự nhập, không có cột stg, chỉ ở raw snapshot"
 
 # --------------------------------------------------------------------------
@@ -478,7 +538,7 @@ enums:
     values:
       - { code: apartment, label_vi: Căn hộ, dd_lookup: Condominium }
       - { code: house, label_vi: Nhà riêng, dd_lookup: Townhouse }
-      - { code: land, label_vi: Đất, dd_lookup: UnimprovedLand }
+      - { code: land, label_vi: Đất, dd_lookup: "Land (PropertyType)" }
       - { code: room, label_vi: Phòng, local: true, rationale: "phòng trọ — DD PropertySubType 31 giá trị không có (migration 025, category Chợ Tốt 1050)" }
       - { code: commercial, label_vi: Mặt bằng, dd_lookup: "CommercialSale / CommercialLease (PropertyType)" }
       - { code: unknown, label_vi: Chưa rõ, local: true, rationale: "«chưa biết» — chưa có phát biểu nào; không gửi ra API (ADR-0013 §8)" }
@@ -1081,14 +1141,78 @@ node_attributes:
     land_use_expiration_date: { dd: null, noi: [Subdivision, Complex, Building], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có LandUseExpirationDate; (2) đặc trưng VN: đất có thời hạn mất giá dần tới ngày hết hạn; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
     delivery_standard: { dd: null, noi: [Subdivision, Complex], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có DeliveryStandard; (2) đặc trưng VN: bàn giao thô hay hoàn thiện đổi giá mua; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi và miền ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
     building_coverage_ratio: { dd: null, noi: [Subdivision], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có BuildingCoverageRatio; (2) đặc trưng VN: mật độ xây dựng là chỉ tiêu quy hoạch công bố; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
-# Nguồn không bao giờ hiển thị công khai (PB7 data-api-tin-hien-thi): chỗ DUY NHẤT viết danh sách. Bộ sinh phát hằng
-# SOURCE_HIDDEN vào app (luật «tin hiển thị được» của cổng Invest), data-api (/v1/listings), agent và pipeline. Mỗi mục:
-# code (mã S0x của source_registry) · can_cu (luật của kho). Đây là chính sách, không phải field hay enum dữ liệu.
-nguon_khong_hien_thi:
+# Quyền dùng của từng nguồn (BT11, ROADMAP §3 mục 84): chỗ DUY NHẤT khai. Năm loại dữ liệu, mỗi ô một trong: [portal, api] · [portal] ·
+# [api] · [calibration] (chỉ trang Chất lượng của Ops) · [internal] (chỉ Ops). Ô không ghi = chưa khai, bị chặn. Mỗi quyền portal, api phải có
+# căn cứ ở `basis`: luat:N (AGENTS.md) · roadmap:N (§3) · ho-so:<slug> (hồ sơ có approved_by). Đổi quyền cần lời riêng của Mạnh.
+# Sửa xong chạy node pipeline/vocab.mjs --write; tắt một ô còn đường chưa lọc thì --check đỏ và nêu đường phải sửa.
+source_rights:
+  - code: S01
+    listings: [portal, api]
+    media: [portal]
+    basis: { listings: { portal: "luat:5", api: "ho-so:data-api-tin-hien-thi" }, media: { portal: "roadmap:84" } }
   - code: S02
-    can_cu: "AGENTS.md luật 5 — S02 chỉ để hiệu chuẩn, số S02 không lên cổng hay API công khai"
+    listings: [calibration]
+    aggregate_index: [calibration]
+    basis: { listings: { calibration: "luat:5" }, aggregate_index: { calibration: "luat:5" } }
+  - code: S03
+    listings: [portal, api]
+    media: [portal, api]
+    project_info: [portal, api]
+    basis: { listings: { portal: "luat:6", api: "luat:6" }, media: { portal: "luat:6", api: "luat:6" }, project_info: { portal: "ho-so:gan-tin-len-cloud", api: "ho-so:danh-ba-len-cloud" } }
+  - code: S04
+    project_info: [portal, api]
+    basis: { project_info: { portal: "roadmap:84", api: "roadmap:84" } }
+  - code: S05
+    listings: [portal, api]
+    media: [internal]
+    basis: { listings: { portal: "roadmap:84", api: "roadmap:84" }, media: { internal: "roadmap:84" } }
+  - code: S06
+    listings: [portal, api]
+    media: [portal, api]
+    project_info: [portal, api]
+    aggregate_index: [internal]
+    basis: { listings: { portal: "luat:6", api: "luat:6" }, media: { portal: "luat:6", api: "luat:6" }, project_info: { portal: "ho-so:trang-du-an-invest", api: "ho-so:data-api-du-an-cho-inventory" }, aggregate_index: { internal: "roadmap:27" } }
+  - code: S07
+    listings: [internal]
+    project_info: [portal, api]
+    aggregate_index: [internal]
+    basis: { listings: { internal: "roadmap:84" }, project_info: { portal: "luat:5", api: "luat:5" }, aggregate_index: { internal: "roadmap:27" } }
   - code: S08
-    can_cu: "AGENTS.md luật 6 — S02, S08 không tính là tin hiển thị được (Mạnh chốt 02/11)"
+    listings: [internal]
+    project_info: [portal, api]
+    developer_price: [portal, api]
+    basis: { listings: { internal: "luat:6" }, project_info: { portal: "luat:5", api: "luat:5" }, developer_price: { portal: "luat:5", api: "luat:5" } }
+  - code: S09
+    project_info: [portal, api]
+    developer_price: [portal, api]
+    basis: { project_info: { portal: "luat:5", api: "luat:5" }, developer_price: { portal: "ho-so:trang-du-an-invest", api: "ho-so:data-api-du-an-cho-inventory" } }
+  - code: S10
+    project_info: [internal]
+    developer_price: [internal]
+    basis: { project_info: { internal: "roadmap:84" }, developer_price: { internal: "roadmap:84" } }
+  - code: S11
+    project_info: [portal, api]
+    basis: { project_info: { portal: "luat:5", api: "luat:5" } }
+  - code: S12
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S13
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S14
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S15
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S16
+    listings: [internal]
+    project_info: [portal, api]
+    developer_price: [internal]
+    basis: { listings: { internal: "roadmap:84" }, project_info: { portal: "roadmap:84", api: "roadmap:84" }, developer_price: { internal: "roadmap:84" } }
+  - code: S17
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
 
 # Ngoại lệ có chủ ý của `vocab.mjs --lint` — mỗi mục: path (tương đối gốc kho) · axis · reason. Mục thiếu reason
 # hoặc không còn khớp chỗ viết tay nào → lint đỏ. Tập này ghim ở hợp đồng PL6 AC-5; thêm mục là đổi phạm vi.
@@ -1180,7 +1304,7 @@ api_extensions:
       apartment: "Condominium"
       house: null        # Townhouse hay Single Family Residence chưa phân biệt được (khung §7, chờ Q7)
       commercial: null   # DD tách Commercial ở PropertyType, không có SubType chung
-      land: "Unimproved Land"
+      land: null         # DD không có loại con nào cho đất ở, đất nền; Unimproved Land là đất thương mại chưa xây (PB44)
       unknown: null      # «chưa biết» không gửi ra API (ADR-0013 §8)
       "": null
   project:  # DN4 danh-ba-len-cloud — danh bạ dự án /v1/projects; dự án = nút project của danh bạ (ADR-0013 §2: SubdivisionName)
@@ -1278,8 +1402,44 @@ api_extensions:
         check: "kiểu date"
         declared_in: data-api/src/contract/project.ts
         dq: "data-api/test/projects.test.ts DN4-AC-11"
+      alternateNames:
+        dd: null
+        rationale: "tên khác của dự án đã lọc (bỏ cái trùng tên chính, tên khu, dự án khác, tên và mã nguồn) cộng tên cũ sau khi đổi tên — DD chỉ có một SubdivisionName, không có danh sách tên khác"
+        migration: "danh_ba_so_du_an.alternate_names (migration 180)"
+        check: "NOT NULL DEFAULT '{}'"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      unitCount:
+        dd: null
+        rationale: "số căn active của dự án trong danh bạ VNRE — khác NumberOfUnitsTotal của DD (số căn của toà do chủ đầu tư công bố)"
+        migration: "danh_ba_so_du_an.unit_count (migration 180)"
+        check: "NOT NULL, số đếm ≥ 0"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      catalogTier:
+        dd: null
+        rationale: "bậc danh mục của nút dự án (ADR-0016): xac_minh · mot_loi_khai — DD không có bậc tin cậy của danh mục"
+        migration: "danh_ba_so_du_an.catalog_tier (migration 180), chép từ asset_nodes.catalog_tier"
+        check: "CHECK của asset_nodes.catalog_tier"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      status:
+        dd: null
+        rationale: "trạng thái của mã dự án theo khung ObjectStatus của ADR-0016 §3: active · merged · retired — DD không có vòng đời của định danh cộng đồng"
+        migration: "danh_ba_so_du_an.status (migration 180)"
+        check: "CHECK status IN ('active','merged','retired')"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
+      mergedInto:
+        dd: null
+        rationale: "projectId của dự án nhận khi mã đã gộp — DD không có con trỏ gộp định danh"
+        migration: "danh_ba_so_du_an.merged_into (migration 180)"
+        check: "CHECK (status = 'merged') = (merged_into IS NOT NULL)"
+        declared_in: data-api/src/contract/project.ts
+        dq: "data-api/test/projects.test.ts PB41-AC-6; pipeline/lam-tuoi-so-du-an.test.mjs PB41-gio-doi"
     local_values:
       city: "tên phường/xã — địa chỉ VN từ 07/2025 chỉ còn phường/xã + tỉnh (ADR-0013 §4)"
+      stateOrProvince: "mã ISO 3166-2:VN — lookup StateOrProvince của DD chỉ có bang Mỹ, tỉnh Canada (ADR-0013 §4)"
       developmentStatus: "chữ tự do của nguồn (vd Complete), chưa đổi sang lookup DevelopmentStatus của DD"
   # --------------------------------------------------------------------------
   # EXTENSION CỦA API — khoá phần tử Listing của data-api không có field DD 2.1 tương đương (danh sách khoá:

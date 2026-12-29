@@ -6,11 +6,15 @@ import type { Collector, RawItem } from "../core/types.js";
 
 /**
  * Chi tiết listing + calendar 12 tháng từ trang /rooms/<id> (public).
- * Bắt 3 nguồn mỗi trang (kỹ thuật Scrapfly 2026):
+ * Bắt 4 nguồn mỗi trang (kỹ thuật Scrapfly 2026):
  *  1. #data-deferred-state-0  — JSON nhúng: chi tiết listing
- *  2. XHR StaysPdpSections     — giá khi có check_in/check_out
+ *  2. XHR StaysPdpSections     — các phần của trang; tới trước 13/12/2026 còn mang giá (khối BookItSection)
  *  3. XHR lịch — availability 12 tháng theo ngày. Nguồn có hơn một tên truy vấn lịch
  *     (isCalendarResponseUrl), cùng hình dữ liệu theo ngày.
+ *  4. XHR StaysPdpBookItQuery  — khối đặt phòng: nơi duy nhất trên trang còn mang giá từ 13/12/2026 (đo ngày
+ *     21/12/2026, claudedp-2112-25; sửa ở claudedp-2112-28). Giá đọc ở readPrice: phản hồi này trước, rồi pdpSections
+ *     của bản cũ; không đọc giá trong danh sách căn tương tự. Thân phản hồi lưu nguyên vẹn ở payload.pdpBookIt
+ *     (DATA-CONTRACT v17; null khi không tới), cùng lần nạp với pdpSections.
  *
  * ID đầu vào lấy từ snapshot tìm kiếm (discovery) mới nhất của cùng city; hoặc — từ 29/11 (claudedp-2911-5,
  * nấc 1) — từ tệp danh sách ID đặt ở S01_LISTING_ID_FILE (một ID mỗi dòng): thử 100 căn lấy mã từ
@@ -86,6 +90,9 @@ export const airbnbListing: Collector = {
   description:
     "Listing details + 12-month calendar (airbnb.com.vn /rooms, system Chrome headful, batch + resume)",
   requestsPerSecond: 0.35, // trang listing nặng hơn search
+  // DATA-CONTRACT v17 (claudedp-2112-28): bản ghi căn thêm khoá payload.pdpBookIt. Chỉ bộ thu chi tiết S01 ghi 17 —
+  // khai ở đây, hằng mặc định của lõi (core/storage.ts) không đổi nên bộ thu danh sách S01 và nguồn khác vẫn ghi số cũ.
+  schemaVersion: 17,
   async collect(ctx) {
     const { city, rateLimit, log, checkpoint, paths } = ctx;
 
@@ -151,8 +158,12 @@ export const airbnbListing: Collector = {
       viewport: { width: 1280, height: 800 },
     });
 
-    /** Một lượt goto + bắt 3 nguồn. Kèm mã trạng thái và tiêu đề của tài liệu chính để phân loại
-     *  căn đã rời (404) và nguồn chặn (403/429, trang thử thách). */
+    /** Một lượt goto + bắt bốn nguồn. Kèm mã trạng thái và tiêu đề của tài liệu chính để phân loại
+     *  căn đã rời (404) và nguồn chặn (403/429, trang thử thách).
+     *  Khối đặt phòng (StaysPdpBookItQuery) là phản hồi riêng, nơi duy nhất còn mang giá từ 13/12/2026; đo 21/12/2026
+     *  (claudedp-2112-25) trên một trang: nó tới 0,09 giây TRƯỚC StaysPdpSections, sau phản hồi đầu 2,46 giây. Lời chờ
+     *  đặt trước goto như hai lời kia nên phản hồi tới sau khi cuộn vẫn bắt được; ba lời chờ chạy song song nên thời gian
+     *  chờ mỗi trang không thêm (lời dài nhất vẫn là 25 giây của lịch). */
     const fetchOnce: LoadPage = async (id, ci, co) => {
       const url = `https://www.airbnb.com.vn/rooms/${id}?adults=1&check_in=${ci}&check_out=${co}`;
       await rateLimit.take();
@@ -162,9 +173,12 @@ export const airbnbListing: Collector = {
       const calP = page
         .waitForResponse((r) => isCalendarResponseUrl(r.url()), { timeout: 25_000 })
         .catch(() => null);
+      const bookItP = page
+        .waitForResponse((r) => r.url().includes("StaysPdpBookItQuery"), { timeout: 20_000 })
+        .catch(() => null);
       const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT });
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)).catch(() => {});
-      const [pdpR, calR] = await Promise.all([pdpP, calP]);
+      const [pdpR, calR, bookItR] = await Promise.all([pdpP, calP, bookItP]);
       const stateText = await page
         .$eval("#data-deferred-state-0", (el) => el.textContent)
         .catch(() => null);
@@ -179,6 +193,7 @@ export const airbnbListing: Collector = {
         state: stateJson,
         pdp: pdpR ? await pdpR.json().catch(() => null) : null,
         cal: calR ? await calR.json().catch(() => null) : null,
+        bookIt: bookItR ? await bookItR.json().catch(() => null) : null,
         status: response?.status() ?? null,
         title: await page.title().catch(() => ""),
       };
@@ -228,8 +243,8 @@ export const airbnbListing: Collector = {
         methods: { roomsPage: batch.length },
         notes: [
           `batch ${batch.length}/${todoSize} còn lại; còn ${remaining} id cho lần chạy sau`,
-          // Mẫu số là số căn còn sống: items giờ gồm cả căn đã rời, căn trống.
-          `calendar: ${stats.hasCalendar}/${stats.alive} · giá: ${stats.hasPrice}/${stats.alive} (retry window: ${stats.priceRetried})`,
+          // Mẫu số là số căn còn sống: items giờ gồm cả căn đã rời, căn trống. Căn không có giá được đếm riêng.
+          `calendar: ${stats.hasCalendar}/${stats.alive} · giá: ${stats.hasPrice}/${stats.alive} (retry window: ${stats.priceRetried}) · nguồn giá: khối đặt phòng ${stats.priceFromBookIt} · phản hồi trang ${stats.priceFromSections} · không có giá: ${stats.noPrice}`,
           // Số đo của nấc thử — chỉ để đọc; số dùng để quyết định tính lại từ bản thô và log.
           ...(idFile
             ? [
@@ -249,13 +264,83 @@ export const airbnbListing: Collector = {
   },
 };
 
-const priceOf = (pdp: unknown): string | null => {
-  // Hai variant quan sát được: structuredDisplayPrice có "discountedPrice",
-  // hoặc primaryLine chỉ có "price"/"priceString" (đều là "640.000 ₫").
-  const s = String(JSON.stringify(pdp ?? null));
-  const m = s.match(/"(?:discountedPrice|priceString|price)":"([\d.,\s]+₫[^"]{0,8})"/);
-  return m ? m[1] : null;
+/** Một chuỗi giá của nguồn: số rồi tới dấu ₫ («640.000 ₫»). */
+const laGia = (v: unknown): v is string => typeof v === "string" && /^[\d.,\s]+\s*₫/u.test(v);
+
+/** Giá ở phản hồi khối đặt phòng (StaysPdpBookItQuery): data.node.pdpPresentation.bookIt.structuredDisplayPrice.
+ *  Từ 13/12/2026 khối này là nơi duy nhất trên trang còn mang giá (đo 21/12/2026, claudedp-2112-25); displayPriceStyle
+ *  TOTAL_ONLY nghĩa là đây là giá tổng cho cửa sổ ngày; giá mỗi đêm do pipeline chia theo số đêm ở qualifier, không
+ *  lấy đơn giá in sẵn ở explanationData. */
+const giaTuKhoiDatPhong = (bookIt: unknown): string | null => {
+  const sdp = (bookIt as any)?.data?.node?.pdpPresentation?.bookIt?.structuredDisplayPrice;
+  const line = sdp?.primaryLine;
+  for (const v of [line?.price, line?.discountedPrice, line?.priceString, sdp?.discountedPrice, sdp?.priceString]) {
+    if (laGia(v)) return v;
+  }
+  return null;
 };
+
+/** Khoá nào của pdpSections là «căn tương tự» (danh sách gợi ý) — giá trong nhánh ấy không phải giá của căn này. */
+const laNhanhGoiY = (khoa: string): boolean => /similar/iu.test(khoa);
+
+/** Quét pdpSections theo cấu trúc, tìm một khối structuredDisplayPrice còn mang giá (bản cũ: bốn khối BookItSection
+ *  45 khoá ở data.presentation…sections[]). Bỏ mọi nhánh «similar…». */
+function giaTuKhoiGia(pdp: unknown): string | null {
+  let ketQua: string | null = null;
+  const seen = new Set<unknown>();
+  const visit = (v: unknown, depth: number): void => {
+    if (ketQua || depth > 14 || v === null || typeof v !== "object" || seen.has(v)) return;
+    seen.add(v);
+    if (Array.isArray(v)) {
+      for (const x of v) visit(x, depth + 1);
+      return;
+    }
+    const o = v as Record<string, unknown>;
+    const sdp = o.structuredDisplayPrice;
+    if (sdp && typeof sdp === "object") {
+      const line = (sdp as Record<string, unknown>).primaryLine as Record<string, unknown> | undefined;
+      for (const x of [line?.price, line?.discountedPrice, line?.priceString]) {
+        if (laGia(x)) {
+          ketQua = x;
+          return;
+        }
+      }
+    }
+    for (const [k, x] of Object.entries(o)) if (!laNhanhGoiY(k)) visit(x, depth + 1);
+  };
+  visit(pdp, 0);
+  return ketQua;
+}
+
+/** Bản sao của JSON đã bỏ mọi nhánh «similar…», để mẫu chữ của lối cũ không vớ giá của căn tương tự. Không giới hạn
+ *  độ sâu: JSON quá sâu thì JSON.stringify ném lỗi như mã cũ (căn tính là lỗi), chứ không bỏ lọc nhánh nào. */
+function boNhanhGoiY(v: unknown): unknown {
+  if (v === null || typeof v !== "object") return v;
+  if (Array.isArray(v)) return v.map((x) => boNhanhGoiY(x));
+  const ra: Record<string, unknown> = {};
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) if (!laNhanhGoiY(k)) ra[k] = boNhanhGoiY(x);
+  return ra;
+}
+
+/** Nguồn gốc của giá đọc được: phản hồi khối đặt phòng (mới) hay pdpSections (bản cũ). */
+export type PriceReading = { price: string; from: "bookIt" | "pdpSections" } | null;
+
+/** Đọc giá của một trang căn: phản hồi khối đặt phòng trước, rồi pdpSections của bản cũ. Không đọc giá trong
+ *  danh sách căn tương tự. Trả null khi không có giá nào — kẻ gọi để trống và đếm riêng. */
+export function readPrice(pdp: unknown, bookIt?: unknown): PriceReading {
+  const moi = giaTuKhoiDatPhong(bookIt);
+  if (moi) return { price: moi, from: "bookIt" };
+  const cu = giaTuKhoiGia(pdp);
+  if (cu) return { price: cu, from: "pdpSections" };
+  // Lối cũ nhất: một cặp "price"/"priceString"/"discountedPrice" đứng lẻ (vẫn gặp ở trang giả và các bản thu đầu).
+  const m = JSON.stringify(boNhanhGoiY(pdp) ?? null).match(/"(?:discountedPrice|priceString|price)":"([\d.,\s]+₫[^"]{0,8})"/);
+  return m ? { price: m[1], from: "pdpSections" } : null;
+}
+
+/** Chuỗi giá của trang căn, hoặc null. Xem readPrice. */
+export function priceOf(pdp: unknown, bookIt?: unknown): string | null {
+  return readPrice(pdp, bookIt)?.price ?? null;
+}
 
 /** Tìm 2 đêm liền kề còn trống đầu tiên trong calendar (từ hôm nay +7). */
 const firstWindow = (cal: unknown): { ci: string; co: string } | null => {
@@ -274,12 +359,14 @@ const firstWindow = (cal: unknown): { ci: string; co: string } | null => {
 
 // ---- Nấc 1 (claudedp-2911-5): hàng đợi từ tệp ID, phân loại trang, luật dừng, số đo ----
 
-/** Trang căn đã nạp: ba nguồn bắt được, mã trạng thái và tiêu đề của tài liệu chính. */
+/** Trang căn đã nạp: bốn nguồn bắt được, mã trạng thái và tiêu đề của tài liệu chính. `bookIt` là phản hồi khối
+ *  đặt phòng — tùy chọn để trang giả của các test cũ vẫn hợp lệ. */
 export type LoadedPage = {
   url: string;
   state: unknown;
   pdp: unknown;
   cal: unknown;
+  bookIt?: unknown;
   status: number | null;
   title: string;
 };
@@ -309,6 +396,11 @@ export type RunStats = {
   hasCalendar: number;
   hasPrice: number;
   priceRetried: number;
+  /** Căn còn sống mà không đọc được giá nào: để trống, đếm riêng — không trộn vào số thử lại cửa sổ. */
+  noPrice: number;
+  /** Giá đọc từ phản hồi khối đặt phòng / từ pdpSections — chỉ để đọc, tổng bằng hasPrice. */
+  priceFromBookIt: number;
+  priceFromSections: number;
   /** Số căn còn sống (phân loại «song») — mẫu số của hai số có lịch, có giá. Căn đã rời, căn trống cũng thành
    *  item nên không lấy items.length. */
   alive: number;
@@ -327,6 +419,9 @@ const emptyStats = (): RunStats => ({
   hasCalendar: 0,
   hasPrice: 0,
   priceRetried: 0,
+  noPrice: 0,
+  priceFromBookIt: 0,
+  priceFromSections: 0,
   alive: 0,
 });
 
@@ -402,7 +497,16 @@ export function shouldStopOnErrors(errors: number, batchSize: number): boolean {
   return batchSize > 0 && errors >= Math.max(1, Math.ceil(0.1 * batchSize));
 }
 
-const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal);
+/** Thân phản hồi khối đặt phòng có DỮ LIỆU CỦA CĂN: có đối tượng ở data.node.pdpPresentation.bookIt — kể cả khi chưa có
+ *  giá (khối chỉ còn phần khả năng đặt). Thân báo lỗi của nguồn ({ errors: [...], data: null }) không tính: tính nó thì căn
+ *  lỗi thành «live», ID vào danh sách đã thu và lượt sau không thu lại (claudedp-2112-28, chấm vòng 7 trả lại). Thân lỗi
+ *  vẫn được ghi nguyên vẹn ở payload.pdpBookIt. */
+const bookItCoDuLieu = (bookIt: unknown): boolean => {
+  const k = (bookIt as any)?.data?.node?.pdpPresentation?.bookIt;
+  return typeof k === "object" && k !== null && !Array.isArray(k);
+};
+
+const hasSource = (r: LoadedPage): boolean => Boolean(r.state || r.pdp || r.cal || bookItCoDuLieu(r.bookIt));
 
 /** Kết quả phân loại được ghi vào bản thô — «chan» không ghi item (lượt dừng ở căn bị chặn). */
 type KetQuaGhi = Exclude<PageOutcome, "chan">;
@@ -410,8 +514,10 @@ type KetQuaGhi = Exclude<PageOutcome, "chan">;
 /** Cờ `payload.pageOutcome`: giá trị tiếng Anh, ổn định cho pipeline đọc trên stg. */
 const PAGE_OUTCOME: Record<KetQuaGhi, string> = { song: "live", daRoi: "gone", trong: "empty" };
 
-/** Một item căn: dữ liệu trang nguyên vẹn (bốn khoá cũ) + meta có sẵn. Có `outcome` (lối tệp ID) thì thêm ba
- *  khoá bộ thu ghi kèm (xem đầu tệp); lượt cũ không có nên payload như trước. */
+/** Một item căn: dữ liệu trang nguyên vẹn + meta có sẵn. `pdpBookIt` là thân phản hồi khối đặt phòng (DATA-CONTRACT
+ *  v17) của CÙNG một lần nạp với `pdpSections` — mọi lối vào vòng thu đều dựng item bằng hàm này từ một trang đã nạp
+ *  nguyên vẹn, kể cả căn đã rời, căn trống; phản hồi không tới thì ghi null, không bỏ khoá. Có `outcome` (lối tệp ID)
+ *  thì thêm ba khoá bộ thu ghi kèm (xem đầu tệp); lượt cũ không có nên payload như trước. */
 const listingItem = (
   id: string,
   r: LoadedPage,
@@ -428,6 +534,7 @@ const listingItem = (
     deferredState: r.state,
     pdpSections: r.pdp,
     calendar: r.cal,
+    pdpBookIt: r.bookIt ?? null,
     ...(outcome ? { httpStatus: r.status, pageTitle: r.title, pageOutcome: PAGE_OUTCOME[outcome] } : {}),
   },
   meta: {
@@ -440,7 +547,7 @@ const listingItem = (
 });
 
 /**
- * Thu từng căn của một batch. `load` là hàm nạp một trang (thật: goto + bắt 3 nguồn; test: trang giả).
+ * Thu từng căn của một batch. `load` là hàm nạp một trang (thật: goto + bắt 4 nguồn; test: trang giả).
  * Hai lối:
  *  - hàng đợi cũ (snapshot tìm kiếm): trang không có nguồn nào tính là lỗi, chạy hết batch — như trước.
  *  - theo tệp ID (nấc 1): phân loại căn đã rời / trống / chặn; lỗi đạt 10% hay gặp chặn thì dừng và
@@ -477,13 +584,13 @@ export async function collectBatch(args: {
     let khongSong = false;
     try {
       let r = await load(id, defaultCi, defaultCo);
-      let pdpStr = priceOf(r.pdp);
+      let gia = readPrice(r.pdp, r.bookIt);
       if (fromIdFile && !hasSource(r) && r.status === 200) {
         // Trang thường mà chưa thấy dữ liệu căn: nạp lại đúng một lần cho qua lúc chậm,
         // rồi mới kết luận «trống».
         stats.emptyRetried++;
         r = await load(id, defaultCi, defaultCo);
-        pdpStr = priceOf(r.pdp);
+        gia = readPrice(r.pdp, r.bookIt);
       }
       // Kết quả phân loại ghi vào payload (chỉ lối tệp ID).
       let ketQua: KetQuaGhi | undefined;
@@ -511,25 +618,33 @@ export async function collectBatch(args: {
         throw new Error("không bắt được nguồn nào");
       }
       if (!stop && !khongSong) {
-        if (!pdpStr && r.cal) {
+        if (!gia && r.cal) {
           // window mặc định hết chỗ → thử window available từ calendar
           const w = firstWindow(r.cal);
           if (w) {
             stats.priceRetried++;
             const r2 = await load(id, w.ci, w.co);
-            const p2 = priceOf(r2.pdp);
-            if (p2) {
-              pdpStr = p2;
+            const g2 = readPrice(r2.pdp, r2.bookIt);
+            if (g2) {
+              gia = g2;
               r = { ...r2, cal: r2.cal ?? r.cal };
             }
           }
         }
         if (r.cal) stats.hasCalendar++;
-        if (pdpStr) stats.hasPrice++;
+        // Không có giá nào thì để trống và đếm riêng (noPrice) — không lấy giá của căn tương tự, không trộn
+        // với số thử lại cửa sổ. Giá trong danh sách gợi ý không bao giờ đi vào item.
+        if (gia) {
+          stats.hasPrice++;
+          if (gia.from === "bookIt") stats.priceFromBookIt++;
+          else stats.priceFromSections++;
+        } else {
+          stats.noPrice++;
+        }
         stats.alive++;
-        items.push(listingItem(id, r, pdpStr, idSource, ketQua));
+        items.push(listingItem(id, r, gia?.price ?? null, idSource, ketQua));
         args.onCaptured?.(id);
-        log(`[${i + 1}/${batch.length}] ${id}: state=${!!r.state} cal=${!!r.cal} price=${pdpStr ?? "—"}`);
+        log(`[${i + 1}/${batch.length}] ${id}: state=${!!r.state} cal=${!!r.cal} price=${gia?.price ?? "—"}${gia ? ` (${gia.from})` : ""}`);
       }
     } catch (err) {
       stats.errors++;

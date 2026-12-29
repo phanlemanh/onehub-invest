@@ -9,9 +9,19 @@
 // (`--khuon`) và bảng GUIDE (`--bang`) rút từ đây; ca tests/scripts/so-khoa.test.mjs giữ hai khối tài liệu khớp từng byte.
 //
 // Tệp KHÔNG nạp evidence-core ở đầu (evidence-core nạp tệp này) — nạp lười trong hàm khi cần.
+//
+// Ba trường mỗi dòng (hồ sơ luot-cham-chi-sinh-khi-vat-doi, mảnh M5): `gia_tri_bat` — giá trị khoá mang khi BẬT (làn
+// `may-bat`: giá trị khi kho không khai, lấy từ MAC_DINH của lib/khoa-mac-dinh.cjs, nguồn duy nhất; làn khác: giá trị
+// `--nang --bat` ghi; null = sổ không có giá trị bật, khai tay), `ton_tien` — bật khoá làm tốn
+// thêm token hay giờ máy, `kho_dao` — hệ quả khi bật khó đảo. Luật `--kiem`: `kho_dao` ⇒ làn `nguoi-quyet`; `may-bat` ⇒
+// có `gia_tri_bat` (bằng MAC_DINH) và không `kho_dao`. Làn `may-bat` nghĩa là BẬT MẶC ĐỊNH: kho không khai thì bật.
 'use strict';
 const fs = require('fs');
 const path = require('path');
+// Bản chép CI của pre-merge-check.sh chỉ cần tệp này cho `--chuan-hoa`; thiếu lib/khoa-mac-dinh.cjs cạnh nó thì sổ vẫn
+// nạp được (MAC_DINH rỗng) — dòng may-bat mất gia_tri_bat và `--kiem` của kit đỏ gọi tên từng khoá.
+let MAC_DINH = Object.freeze({});
+try { ({ MAC_DINH } = require(path.join(__dirname, '..', 'lib', 'khoa-mac-dinh.cjs'))); } catch (_) { /* xem trên */ }
 
 const LAN = ['may-bat', 'chinh-sach', 'nguoi-quyet', 'khai-bao'];
 const NHAN_LAN = { 'may-bat': 'Máy bật sẵn', 'chinh-sach': 'Chính sách rủi ro', 'nguoi-quyet': 'Người quyết', 'khai-bao': 'Khai báo của kho' };
@@ -22,13 +32,14 @@ function kb(khoa, giai_thich, them = {}) {
   return {
     khoa, tep: 'config.yaml', ten_cu: [], giai_thich, lan: 'khai-bao', dieu_kien: null, thuoc: 'không',
     loi_ich: 'kit chạy được phần việc dùng khoá này', danh_doi: 'không — khoá chỉ mô tả kho',
-    cach_dao: 'xoá dòng khoá — hành vi khi vắng ghi ở phần giải thích', so_do: null, ...them,
+    cach_dao: 'xoá dòng khoá — hành vi khi vắng ghi ở phần giải thích', so_do: null,
+    gia_tri_bat: null, ton_tien: false, kho_dao: false, ...them,
   };
 }
 // Dòng của tệp đợt (gói điều phối): dieu-phoi.config.json / dieu-khien.json.
 const dp = (khoa, giai_thich, them = {}) => kb(khoa, giai_thich, { tep: 'dieu-phoi.config.json', ...them });
 
-const SO_KHOA = [
+const SO_KHOA_THO = [
   // ── cấp 0 ─────────────────────────────────────────────────────────────────────────────────────────────────────
   kb('schema_version', 'Phiên bản khuôn của tệp cấu hình; hôm nay là 1.'),
   {
@@ -38,7 +49,7 @@ const SO_KHOA = [
     cach_dao: 'đổi giá trị thành warn hay off', so_do: null,
   },
   {
-    khoa: 'gap_probe', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'lượt gọi người/vòng',
+    khoa: 'gap_probe', tep: 'config.yaml', ten_cu: [], lan: 'nguoi-quyet', gia_tri_bat: 'required', ton_tien: true, dieu_kien: null, thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Luật phản biện context sạch ở lưới trước-gộp: required chặn, advisory chỉ ghi chú, off tắt (vắng = advisory).',
     loi_ich: 'hồ sơ T2/T3 không lên Cổng Phạm vi khi chưa được phản biện', danh_doi: 'required thêm một bước máy ở mỗi vòng',
     cach_dao: 'đổi giá trị hay xoá dòng (về advisory)', so_do: null,
@@ -61,10 +72,11 @@ const SO_KHOA = [
   kb('risk_tiers.t1_skip_globs', 'Mẫu tệp thuộc hạng T1 (tài liệu, cấu hình thuần) — vòng chỉ chạm chúng thì thoát vòng lặp.'),
   kb('risk_tiers.t3_paths', 'Mẫu tệp nhạy cảm — chạm một tệp khớp là hạng T3 (thêm Gate 1.5).'),
   {
-    khoa: 'risk_tiers.stale_scope', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
-    giai_thich: 'Phạm vi «bằng chứng cũ»: paths chỉ coi là cũ khi diff chạm paths của eval; all (vắng) là luật cũ — mọi tệp vật.',
+    khoa: 'risk_tiers.stale_scope', tep: 'config.yaml', ten_cu: [], lan: 'may-bat', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    gia_tri_bat: MAC_DINH['risk_tiers.stale_scope'], ton_tien: false, kho_dao: false,
+    giai_thich: 'Phạm vi «bằng chứng cũ»: paths (vắng) chỉ coi là cũ khi diff chạm paths của eval; all là luật cũ — mọi tệp vật.',
     loi_ich: 'bớt lượt ghim lại vì đổi tệp không liên quan', danh_doi: 'eval khai paths thiếu thì một thay đổi lọt khỏi lưới cũ',
-    cach_dao: 'xoá dòng (về all)', so_do: null,
+    cach_dao: 'khai all', so_do: null,
   },
   // ── signoff ──────────────────────────────────────────────────────────────────────────────────────────────────
   kb('signoff.required_for', 'Hạng cần chữ ký người ở Cổng Bằng chứng (mặc định T2, T3).'),
@@ -98,13 +110,14 @@ const SO_KHOA = [
   kb('design_pass.host_embed.dev_flag', 'Cờ bật chế độ nhúng bản mẫu.'),
   // ── feature_loop ─────────────────────────────────────────────────────────────────────────────────────────────
   kb('feature_loop.suite_keys', 'Danh sách khoá executors chạy ở mỗi lượt chấm và mỗi lượt ghim lại.', { khuon: '#   suite_keys: [<khoá executors>]   # S4 thêm bằng scripts/config-patch.mjs' }),
-  kb('feature_loop.suite_paths', 'Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có --carry-anchor mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại.'),
+  kb('feature_loop.suite_paths', 'Glob của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, một glob: lượt có mốc mang sang (máy tự tính từ run-log) mang kết quả khoá sang khi lần sửa không chạm glob của nó, lượt trước xanh, cấu hình không đổi, cây sạch; vắng = bộ test luôn chạy lại.'),
   kb('feature_loop.suite_long_running', 'Thời lượng tối đa (phút, 1..240) của từng khoá bộ test, mỗi dòng là tên khoá, một dấu cách, số phút: lượt chấm chạy lệnh của khoá ấy theo đường lệnh dài (chạy nền, chờ bằng lệnh máy sinh, hạn = số phút) thay vì để công cụ cắt ở trần 600 giây; vắng = bộ test đi đường thường.'),
   {
-    khoa: 'feature_loop.suites_after_evals', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'phút máy/lượt chấm',
-    giai_thich: 'Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = hai nhánh chạy đồng thời.',
+    khoa: 'feature_loop.suites_after_evals', tep: 'config.yaml', ten_cu: [], lan: 'may-bat', dieu_kien: null, thuoc: 'phút máy/lượt chấm',
+    gia_tri_bat: MAC_DINH['feature_loop.suites_after_evals'], ton_tien: false, kho_dao: false,
+    giai_thich: 'Chuỗi lệnh bộ test chỉ mở sau nhánh eval, và không mở khi một lệnh eval đỏ (lượt REJECT, dòng suite-bo-qua); vắng = bật; false = hai nhánh chạy đồng thời.',
     loi_ich: 'lượt đã chắc REJECT không tốn giờ máy chạy bộ test', danh_doi: 'lượt xanh dài thêm đúng thời gian nhánh eval',
-    cach_dao: 'xoá dòng khoá hay đổi thành false', so_do: null,
+    cach_dao: 'khai false', so_do: null,
   },
   {
     khoa: 'feature_loop.suites_from_ci', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'phút máy/lượt chấm',
@@ -123,27 +136,34 @@ const SO_KHOA = [
   kb('feature_loop.ship_default', 'Cách S5 giao vật: pr (vắng = pr), merge, branch hay ask.', { khuon: '#   ship_default: pr         # pr (vắng = pr) | merge | branch | ask' }),
   kb('feature_loop.ui_standards_skill', 'Skill chuẩn giao diện của kho mà S1 nạp làm đối trọng chuẩn nội.', { khuon: '#   ui_standards_skill: <skill chuẩn giao diện của kho>' }),
   {
-    khoa: 'feature_loop.review_skill', tep: 'config.yaml', ten_cu: [], lan: 'khai-bao', dieu_kien: null, thuoc: 'không',
+    khoa: 'feature_loop.review_skill', tep: 'config.yaml', ten_cu: [], lan: 'khai-bao', ton_tien: true, dieu_kien: null, thuoc: 'không',
     giai_thich: 'Đường tới SKILL.md quy trình soát của kho; s4-args đưa nó vào lượt chấm, lượt chấm thiếu nó không qua được.',
     loi_ich: 'quy trình soát của kho chạy ở mọi lượt chấm, không trông phiên nhớ (#44)',
     danh_doi: 'thêm một làn tìm lỗi mỗi lượt chấm', cach_dao: 'xoá dòng khoá — lượt chấm về soát theo quy ước chung', so_do: null,
     khuon: '#   review_skill: <đường tới SKILL.md quy trình soát của kho>   # có thì lượt chấm thiếu nó không qua',
   },
   {
-    khoa: 'feature_loop.repin_parallel_suites', tep: 'config.yaml', ten_cu: [], lan: 'may-bat',
+    khoa: 'feature_loop.repin_parallel_suites', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', gia_tri_bat: 'true',
     dieu_kien: 'các suite cho cùng mã thoát khi chạy song song — máy chưa kiểm được rẻ', thuoc: 'phút máy/lượt chấm',
     giai_thich: 'Làn ghim lại chạy các suite song song (eval vẫn tuần tự).',
     loi_ich: 'lượt ghim lại ngắn hơn khi kho có nhiều suite', danh_doi: 'suite giẫm chân nhau thì đỏ vì hạ tầng',
     cach_dao: 'xoá dòng khoá', so_do: null,
     khuon: '#   repin_parallel_suites: true  # làn ghim lại chạy suite song song (eval vẫn tuần tự); đo cùng mã thoát trước',
   },
-  kb('feature_loop.repin_retry', 'Chạy lại một lệnh đỏ của làn ghim lại một lần, riêng lẻ; gọi tên ca chập chờn.', { khuon: '#   repin_retry: 1           # chạy lại lệnh đỏ một lần (không bao giờ eval model)' }),
+  {
+    khoa: 'feature_loop.repin_retry', tep: 'config.yaml', ten_cu: [], lan: 'may-bat', dieu_kien: null, thuoc: 'lượt đỏ tránh được ở CI',
+    gia_tri_bat: MAC_DINH['feature_loop.repin_retry'], ton_tien: false, kho_dao: false,
+    giai_thich: 'Chạy lại một lệnh đỏ của làn ghim lại một lần, riêng lẻ; gọi tên ca chập chờn (không bao giờ eval model); vắng = 1.',
+    loi_ich: 'một ca chập chờn không làm đỏ cả lượt ghim lại', danh_doi: 'lượt ghim lại có lệnh đỏ thật dài thêm một lần chạy lệnh ấy',
+    cach_dao: 'khai 0', so_do: null,
+    khuon: '#   repin_retry: 1           # chạy lại lệnh đỏ một lần (không bao giờ eval model)',
+  },
   kb('feature_loop.model_evals', 'Các eval gọi model thật — không bao giờ chạy lại, đếm riêng; lượt chấm chạy chúng sau cùng.', { khuon: '#   model_evals: [<slug>/<Eid>]  # eval gọi model thật' }),
   kb('feature_loop.model_carry_cmd', 'Lệnh in dấu vân tay môi trường model — bật dùng lại kết quả eval model theo băm đầu vào.', { khuon: '#   model_carry_cmd: "<lệnh>"  # in dấu vân tay môi trường model; có thì eval model dùng lại theo băm đầu vào' }),
   kb('feature_loop.repin_budget_min', 'Trần phút của làn ghim lại (đặt dưới trần công cụ); vượt thì thoát 4.', { khuon: '#   repin_budget_min: 80     # trần phút của làn ghim lại' }),
   kb('feature_loop.repin_cost_cmd', 'Lệnh in một số tăng theo chi phí; dòng tổng kết của làn ghi phần chênh.', { khuon: '#   repin_cost_cmd: "<lệnh>"  # in một số tăng theo chi phí' }),
   {
-    khoa: 'feature_loop.repin_scope', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    khoa: 'feature_loop.repin_scope', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', gia_tri_bat: 'diff', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
     giai_thich: 'Phạm vi làn ghim lại: diff chỉ chạy lại eval có paths giao phần đổi từ pin cũ (suite chung luôn chạy), eval khác giữ kết quả đạt kèm vết; full (vắng) chạy mọi eval.',
     loi_ich: 'lượt ghim lại sau chữ ký ngắn hơn khi main dời mà không chạm vùng của eval', danh_doi: 'eval khai paths thiếu thì giữ kết quả mà vật nó đo đã đổi',
     cach_dao: 'xoá dòng (về full), hoặc chạy làn với --tron-bo', so_do: null,
@@ -152,11 +172,12 @@ const SO_KHOA = [
   kb('feature_loop.repin_ci_blank_env', 'Biến môi trường đặt RỖNG cho suite của làn ghim lại (như CI); eval theo khoá eval_blank_env.', { khuon: '#   repin_ci_blank_env: [KEY]  # suite chạy với các biến này rỗng (như CI)' }),
   kb('feature_loop.eval_blank_env', 'Biến môi trường gán RỖNG (không xoá — xoá thì bộ nạp .env điền lại) cho lệnh eval test/script ở lượt chấm (thường · lệnh dài · đường nền) và ở làn ghim lại; run-log mang env_trong, dòng repin mang evals_env_trong; bộ test không đổi; vắng = eval chạy với môi trường của phiên chấm, và s4-args in một dòng cờ vàng khi gốc kho có .env hay .env.local.'),
   {
-    khoa: 'feature_loop.red_on_base', tep: 'config.yaml', ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'chinh-sach',
+    khoa: 'feature_loop.red_on_base', tep: 'config.yaml', ten_cu: ['feature_loop.do_san_tren_nen'], lan: 'may-bat',
     dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
-    giai_thich: 'Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính.',
+    gia_tri_bat: MAC_DINH['feature_loop.red_on_base'], ton_tien: false, kho_dao: false,
+    giai_thich: 'Nhận nhãn «đỏ sẵn trên nền»: dòng ghim lại mang do_san chỉ được nhận khi cùng chỗ đỏ đã ghi trên nhánh chính; vắng = bật.',
     loi_ich: 'một đỏ có sẵn trên nhánh chính không chặn hồ sơ không chạm nó', danh_doi: 'một đỏ thật trùng chỗ đỏ cũ có thể bị đọc là đỏ sẵn',
-    cach_dao: 'xoá dòng khoá hay đổi thành false', so_do: null,
+    cach_dao: 'khai false', so_do: null,
     khuon: '#   red_on_base: true        # chính sách: nhận nhãn «đỏ sẵn trên nền» khi nhánh chính đã ghi cùng chỗ đỏ',
   },
   {
@@ -166,7 +187,14 @@ const SO_KHOA = [
     cach_dao: 'xoá dòng khoá; nghi một lần đọc lại thì chạy đường nền kèm --chay-lai', so_do: null, doi_ten_sau: 'feature_loop.baseline_reuse',
   },
   {
-    khoa: 'feature_loop.route_out_of_contract', tep: 'config.yaml', ten_cu: ['feature_loop.ngoai_n_tu_dinh_tuyen'], lan: 'may-bat',
+    khoa: 'feature_loop.cung_luot_khi_vat_khong_doi', tep: 'config.yaml', ten_cu: [], lan: 'may-bat', dieu_kien: null, thuoc: 'lượt gọi người/vòng',
+    gia_tri_bat: MAC_DINH['feature_loop.cung_luot_khi_vat_khong_doi'], ton_tien: false, kho_dao: false,
+    giai_thich: 'Lượt REJECT mà từ đó tới nay vật không đổi (chỉ thước, hồ sơ hay cấu hình đổi) thì lần chấm kế giữ CÙNG lượt, một lần, không đếm vào trần ba lượt; vắng = bật.',
+    loi_ich: 'lượt đỏ vì thước hay hạ tầng không đẩy vòng tới thẻ Lối ra', danh_doi: 'thêm một lần chấm lại mỗi lượt khi vật không đổi',
+    cach_dao: 'khai false', so_do: null,
+  },
+  {
+    khoa: 'feature_loop.route_out_of_contract', tep: 'config.yaml', ten_cu: ['feature_loop.ngoai_n_tu_dinh_tuyen'], lan: 'chinh-sach', gia_tri_bat: 'true',
     dieu_kien: 'luôn', thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Máy tự ghi định tuyến cho mục ngoài hợp đồng mà chính máy đề xuất ghi-giới-hạn hay chấp-nhận (hồ sơ T2 · PASS · 0 UNCERTAIN).',
     loi_ich: 'Cổng Bằng chứng bớt mục người phải chọn tay', danh_doi: 'một đề xuất sai của máy đi qua tới khi người đảo bằng lệnh ở khoá dao',
@@ -175,8 +203,8 @@ const SO_KHOA = [
     khuon: '  route_out_of_contract: true  # máy bật sẵn: máy tự định tuyến mục ngoài hợp đồng nó đề xuất; xoá dòng là tắt',
   },
   {
-    khoa: 'feature_loop.merge_on_signoff', tep: 'config.yaml', ten_cu: ['feature_loop.gop_theo_loi_ky'], lan: 'nguoi-quyet',
-    dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    khoa: 'feature_loop.merge_on_signoff', tep: 'config.yaml', ten_cu: ['feature_loop.gop_theo_loi_ky'], lan: 'nguoi-quyet', gia_tri_bat: 'true',
+    kho_dao: true, dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
     giai_thich: 'Lời gộp trong câu ký: thẻ Cổng Bằng chứng in ô «gộp: khi CI xanh»; câu ký mang lời gộp thì máy gộp khi CI xanh.',
     loi_ich: 'bớt một lượt gọi người giữa ký và gộp', danh_doi: 'gộp diễn ra không có người bấm nút', cach_dao: 'xoá dòng khoá hay đổi thành false',
     so_do: null, khuon: '#   merge_on_signoff: true   # người quyết: câu ký mang «gộp: khi CI xanh» thì máy gộp',
@@ -199,7 +227,7 @@ const SO_KHOA = [
   // ── ổ cắm ────────────────────────────────────────────────────────────────────────────────────────────────────
   kb('lo_trinh.tep', 'Tệp ý định (lộ trình) của kho — một tệp hay danh sách; bật trang LO-TRINH.html.', { doi_ten_sau: 'roadmap.file' }),
   {
-    khoa: 'lo_trinh.chan', tep: 'config.yaml', ten_cu: [], lan: 'may-bat',
+    khoa: 'lo_trinh.chan', tep: 'config.yaml', ten_cu: [], lan: 'chinh-sach', gia_tri_bat: 'true',
     dieu_kien: 'kho khai lo_trinh.tep và bật gói road-map ở .claude/settings.json', thuoc: 'lượt gọi người/vòng',
     giai_thich: 'Chặn hồ sơ mới ngoài lộ trình: lưới trước-gộp đòi mỗi hồ sơ mới có hàng ở tệp ý định.',
     loi_ich: 'mọi việc mở ra đều thuộc một hàng lộ trình', danh_doi: 'PR mở việc ngoài lộ trình bị chặn tới khi thêm hàng',
@@ -249,12 +277,12 @@ const SO_KHOA = [
   dp('han_muc', 'Ngưỡng hạn mức (báo trước, bàn giao) của đợt.'),
   {
     ...dp('gop_khong_chay_lai_ci', 'Gộp PR không trùng tệp với nhánh chính mà không chạy lại CI.'),
-    lan: 'chinh-sach', thuoc: 'giờ máy làm-xong→gộp', loi_ich: 'bớt giờ chờ CI ở đoạn ký→gộp',
+    lan: 'nguoi-quyet', kho_dao: true, thuoc: 'giờ máy làm-xong→gộp', loi_ich: 'bớt giờ chờ CI ở đoạn ký→gộp',
     danh_doi: 'lưới là CI trên nhánh chính sau gộp — đỏ thì báo giám sát ngay', cach_dao: 'xoá khoá hay đổi thành false',
   },
   {
     ...dp('gop_tha_o_do_san', 'Lệnh gộp tha ô kiểm KHÔNG bắt buộc đã đỏ thật cùng tên ở đỉnh nhánh chính; mỗi lần tha ghi tên ô vào dòng sự kiện.'),
-    lan: 'chinh-sach', thuoc: 'lượt gọi người/vòng', loi_ich: 'PR đã ký không còn bị «chờ CI» vì nợ đỏ sẵn của nhánh chính',
+    lan: 'nguoi-quyet', kho_dao: true, thuoc: 'lượt gọi người/vòng', loi_ich: 'PR đã ký không còn bị «chờ CI» vì nợ đỏ sẵn của nhánh chính',
     danh_doi: 'PR làm gãy thêm một bài trong ô vốn đã đỏ sẽ lọt — so theo tên ô, chỉ lộ khi nợ đỏ được trả', cach_dao: 'xoá khoá hay đổi thành false',
   },
   {
@@ -284,12 +312,33 @@ const SO_KHOA = [
   },
   // ── dieu-khien.json (thư mục đợt) ────────────────────────────────────────────────────────────────────────────
   {
-    khoa: 'auto_merge', tep: 'dieu-khien.json', ten_cu: ['tu_merge'], lan: 'nguoi-quyet', dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
+    khoa: 'auto_merge', tep: 'dieu-khien.json', ten_cu: ['tu_merge'], lan: 'nguoi-quyet', kho_dao: true, dieu_kien: null, thuoc: 'giờ máy làm-xong→gộp',
     giai_thich: 'Quyền tự gộp của đợt — chủ kho trả ở thẻ khởi tạo; lệnh pha ghi, lệnh gộp đọc.',
     loi_ich: 'thợ gộp PR của mình khi đủ vế, không chờ người bấm', danh_doi: 'gộp diễn ra không có người bấm nút',
     cach_dao: 'pha dang-chay --tu-merge khong', so_do: null,
   },
 ];
+// Dòng viết dạng đối tượng đầy đủ không nhắc ba trường mới thì mang giá trị trung tính; dòng tự khai giữ giá trị của nó.
+const SO_KHOA = SO_KHOA_THO.map((d) => ({ gia_tri_bat: null, ton_tien: false, kho_dao: false, ...d }));
+
+// Luật `--kiem` trên chính sổ: trả mỗi vi phạm một câu «<khoá>: <lỗi>».
+function kiemSo(so = SO_KHOA, macDinh = MAC_DINH) {
+  const sai = [];
+  for (const d of so) {
+    if (!('gia_tri_bat' in d) || typeof d.ton_tien !== 'boolean' || typeof d.kho_dao !== 'boolean') sai.push(`${d.khoa}: thiếu một trong ba trường gia_tri_bat · ton_tien · kho_dao`);
+    if (d.kho_dao && d.lan !== 'nguoi-quyet') sai.push(`${d.khoa}: khó đảo mà ở làn ${d.lan} — khó đảo luôn là câu hỏi cho người`);
+    if (d.lan === 'may-bat') {
+      if (d.kho_dao) sai.push(`${d.khoa}: làn may-bat mà kho_dao`);
+      if (d.gia_tri_bat == null) sai.push(`${d.khoa}: làn may-bat mà không có gia_tri_bat`);
+      else if (d.gia_tri_bat !== macDinh[d.khoa]) sai.push(`${d.khoa}: gia_tri_bat «${d.gia_tri_bat}» khác giá trị mặc định ở lib/khoa-mac-dinh.cjs «${macDinh[d.khoa]}»`);
+    }
+  }
+  for (const k of Object.keys(macDinh)) {
+    const d = so.find((x) => x.khoa === k);
+    if (!d || d.lan !== 'may-bat') sai.push(`${k}: có giá trị mặc định ở lib/khoa-mac-dinh.cjs mà không ở làn may-bat của sổ`);
+  }
+  return sai;
+}
 
 // ── tra cứu ──────────────────────────────────────────────────────────────────────────────────────────────────────
 const khopMau = (mau, khoa) => mau.endsWith('.*') ? khoa === mau.slice(0, -2) || khoa.startsWith(mau.slice(0, -1)) : mau === khoa;
@@ -407,7 +456,7 @@ function chuanHoaObj(obj, tep) {
   return { obj: ra, vang, do: doList };
 }
 
-module.exports = { SO_KHOA, LAN, NHAN_LAN, CHUA_DO, chuanHoa, chuanHoaObj, dongCua, tenCuCua, tenMoiCua };
+module.exports = { SO_KHOA, LAN, NHAN_LAN, CHUA_DO, MAC_DINH, kiemSo, chuanHoa, chuanHoaObj, dongCua, tenCuCua, tenMoiCua };
 
 // `--chuan-hoa` chạy ngay trong tệp này: bản chép CI của pre-merge-check.sh chỉ cần MỘT tệp sổ khoá cạnh nó.
 if (require.main === module) {

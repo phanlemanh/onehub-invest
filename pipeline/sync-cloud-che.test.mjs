@@ -53,6 +53,9 @@ async function dungPhu(schema, bang) {
   await c.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE; CREATE SCHEMA ${schema}`);
   // sale_offers rỗng làm mặc định: bản cũ đếm ô che người bán trên cả sale_offers ở mọi lượt (biểu thức che SQL chậm trên 150k dòng).
   for (const [t, where] of Object.entries({ sale_offers: "LIMIT 0", ...bang })) await c.query(`CREATE TABLE ${schema}.${t} AS SELECT * FROM public.${t} ${where}`);
+  // Sổ băm RỖNG đi cùng bảng chép vài dòng: để sổ thật ở public thì lớp chặn xoá (HT85 AC-11) hiểu là máy thu mất cả bảng và dừng lượt,
+  // đúng thiết kế. Tình huống ấy có ca riêng: HT85-AC-11/so-day trong sync-cloud-bat-lai-pg.test.mjs.
+  for (const t of ["cloud_sync_ledger", "cloud_sync_ledger_meta"]) await c.query(`CREATE TABLE ${schema}.${t} (LIKE public.${t} INCLUDING ALL)`);
 }
 
 /** Cloud GIẢ: trả catalog dựng từ catalog máy thu, qua hai chốt trước gửi; câu nạp staging đầu tiên được ghi lại rồi dừng lượt. */

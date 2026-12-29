@@ -129,12 +129,14 @@ test("S4V-AC-2 (đổi tên) — tệp chuyển RA KHỎI vùng vẫn kéo suite
     "S4V-AC-2 đối chứng: bản sao bỏ --no-renames phải bỏ qua app (git nuốt đường nguồn của git mv)");
 });
 
-test("S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, ROADMAP × tám suite", () => {
+test("S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, khuôn bản thu, ROADMAP × tám suite", () => {
   // cột pipeline_that thêm ở hồ sơ db-thu-tach-khoi-cum-that (vùng hẹp: collector/src, ROADMAP không kích)
   const MA_TRAN = {
     "db/migrations/090_x.sql": { app: true, app_ui: true, ui_lint_rules: true, pipeline_a: true, pipeline_b: true, pipeline_that: true, agent: true, portal_static: true },
     "pipeline/lib/x.mjs": { app: true, app_ui: true, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: true, agent: true, portal_static: false },
     "collector/src/x.ts": { app: false, app_ui: false, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: false, agent: false, portal_static: false },
+    // BT4: bảng khuôn bản thu là đầu vào của test phía nạp — hai nửa pipeline chạy, app không
+    "collector/contract/hop-dong.mjs": { app: false, app_ui: false, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: false, agent: false, portal_static: false },
     "docs/ROADMAP.md": { app: false, app_ui: false, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: false, agent: false, portal_static: false },
   };
   let so = 0;
@@ -144,7 +146,7 @@ test("S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, RO
       so++;
     }
   }
-  assert.equal(so, 32);
+  assert.equal(so, 40);
   assert.deepEqual(Object.keys(VUNG).sort(), ["agent", "app", "app_ui", "pipeline_a", "pipeline_b", "pipeline_that", "portal_static", "ui_lint_rules"]);
 });
 

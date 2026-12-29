@@ -10,6 +10,9 @@ import pg from "pg";
 import { insertOffer } from "./helpers/db.js";
 import { moAnthropic, type MayAnthropic } from "./helpers/gateway-gia.js";
 import { apNguong } from "../src/agents/judge-entity.js";
+import { chuanBiTran } from "./helpers/tran-chung-db.js";
+
+await chuanBiTran();
 
 const DB = process.env.DATABASE_URL ?? "";
 if (!/\/oneinvest_suite_[a-z0-9_]+$/.test(DB)) throw new Error(`từ chối: DB thử phải là oneinvest_suite_<…> (DATABASE_URL=${DB || "<trống>"})`);

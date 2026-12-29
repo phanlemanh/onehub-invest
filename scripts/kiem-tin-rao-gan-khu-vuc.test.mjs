@@ -22,17 +22,23 @@ const SCRIPT = path.join(ROOT, "scripts/kiem-tin-rao-gan-khu-vuc.mjs");
 // tranh khoá 33033 tới quá giờ (do-san-sl1-kdm S4 r1). Trên CI db-thu.sh chạy thẳng lệnh (ca nằm trong ci-bo-qua.json).
 // Một lượt ~3,5 phút khi máy rảnh, 7:40 khi các dãy khác đang chấm. HT5 (22/11): lượt nền nay chạy với bộ phân xử hiện hành
 // (có phần 099) nên chậm hơn (142 → 229 giây khi rảnh); lượt chấm S4 r1 chạy hai bản KDM song song và lượt vượt 900 giây
-// (tiến trình con bị giết, mã 143) — trần mỗi lượt 1.800 giây.
+// (tiến trình con bị giết, mã 143) — trần mỗi lượt khi ấy 1.800 giây.
+// HT78 (tran-ca-test-theo-so-do AC-2, Mạnh duyệt 23/12): trần mỗi lượt con 2.700 giây = 1,5 lần số bị cắt 1.800 s (Mac mini, M5, 2026-12-22); lượt
+// xanh trung bình 1.369 s (M5, 2026-12-21). Trần mỗi ca = số lượt con của ca nhân trần lượt con. Hết giờ thì nói «quá trần», đừng để đọc như lỗi mã.
 const DB_THU = path.join(ROOT, "db/db-thu.sh");
+const TRAN_LUOT = 2_700_000;
 const chayLenh = (...args) => {
   const r = spawnSync("bash", [DB_THU, "oneinvest_suite_kdm", "--chay", process.execPath, SCRIPT, ...args],
-    { cwd: ROOT, encoding: "utf8", timeout: 1_800_000 });
+    { cwd: ROOT, encoding: "utf8", timeout: TRAN_LUOT });
+  if (r.error?.code === "ETIMEDOUT") {
+    assert.fail(`quá trần ${TRAN_LUOT / 1000} giây: lượt con «${args.join(" ")}» bị cắt vì hết giờ, chưa kết luận được về mã:\n${`${r.stdout}${r.stderr}`.slice(-1500)}`);
+  }
   return { code: r.status, out: `${r.stdout}${r.stderr}` };
 };
 const chay = (...args) => chayLenh("--thu", ...args);
 const dongMoi = (out) => [...out.matchAll(/^mồi (S0\d) (offer_\w+) → /gm)].map((m) => ({ nguon: m[1], id: m[2] }));
 
-test("KDM-AC-3 ba chiều trên cùng DB", { timeout: 5_400_000 }, () => {
+test("KDM-AC-3 ba chiều trên cùng DB", { timeout: 8_100_000 }, () => {
   const xanh = chay();
   assert.equal(xanh.code, 0, `bản thường phải exit 0:\n${xanh.out}`);
   assert.match(xanh.out, /^ok {3}trạng thái trước có 6 tin mồi trỏ khu vực không hợp lệ \(\+ \d+ tin thật\)$/m);
@@ -184,7 +190,7 @@ test("HT5-AC-1 mọi migration định nghĩa hay chèn vào resolve_offer_field
   assert.deepEqual(thieuTrongChuoi(CHUOI_PHAN_XU, moi), ["998", "999"]);
 });
 
-test("HT5-AC-2 napPhatBieu giữ đúng bộ phân xử DB đang chạy, không cấy phần chèn DB chưa có; hai chiều đỏ gọi tên hàm", { timeout: 5_400_000 }, () => {
+test("HT5-AC-2 napPhatBieu giữ đúng bộ phân xử DB đang chạy, không cấy phần chèn DB chưa có; hai chiều đỏ gọi tên hàm", { timeout: 8_100_000 }, () => {
   const xanh = chayLenh("--phan-xu");
   assert.equal(xanh.code, 0, `--phan-xu phải exit 0:\n${xanh.out}`);
   assert.match(xanh.out, /^ok {3}bộ phân xử sau napPhatBieu bằng bản DB đang chạy \(resolve_offer_area_du_an\(text\[\]\) [0-9a-f]{32} · resolve_offer_fields\(text\[\]\) [0-9a-f]{32}\)$/m);
@@ -198,7 +204,7 @@ test("HT5-AC-2 napPhatBieu giữ đúng bộ phân xử DB đang chạy, không 
     "bo-tra-du-an phải đỏ đúng resolve_offer_area_du_an và chỉ hàm ấy");
 });
 
-test("HT5-AC-3 chiều đỏ của lượt nền: bỏ 099 thì lượt nền gỡ phường của tin", { timeout: 1_800_000 }, () => {
+test("HT5-AC-3 chiều đỏ của lượt nền: bỏ 099 thì lượt nền gỡ phường của tin", { timeout: 2_700_000 }, () => {
   const r = chay("--pha", "bo-099");
   assert.equal(r.code, 1, `--pha bo-099 phải exit 1:\n${r.out}`);
   assert.match(r.out, /^FAIL lượt nền: [1-9]\d* tin có phường hợp lệ ở DB thật bị gỡ hay đổi khu vực/m, `bo-099: thiếu dòng FAIL lượt nền:\n${r.out.slice(-1500)}`);

@@ -1,6 +1,7 @@
 import { pool } from "./db";
 import { countPublicOffers, getPublicOffers, hasDealRanks, parseOfferFilters, type PublicOffer } from "./offers-public";
 import { docSourceNameEntriesVoi, findSourceNames, type SourceNameEntry } from "./mask-source-names";
+import { tenPhanKhuCuaDuAn, type NutPhanKhu } from "./phan-khu-tra-ra";
 import { KIND } from "./vocab.generated";
 import type { ProjectOfferKind } from "@/components/project/project-kind-toggle";
 import type { ProjectStatusBadge, ProjectView } from "@/components/project/project-types";
@@ -85,14 +86,15 @@ async function buildingsOf(projectNodeId: string): Promise<string[]> {
 
 /** Tên phân khu dưới cây của dự án. */
 async function subzonesOf(projectNodeId: string): Promise<string[]> {
-  const { rows } = await pool.query<{ name: string }>(
+  const { rows } = await pool.query<NutPhanKhu>(
     `WITH RECURSIVE cay (id) AS (
        SELECT $1::bigint UNION ALL SELECT n.id FROM asset_nodes n JOIN cay ON n.parent_id = cay.id
      )
-     SELECT n.name FROM asset_nodes n JOIN cay ON cay.id = n.id WHERE n.node_type = 'subzone' ORDER BY n.name`,
+     SELECT n.id, n.name, n.aliases, n.node_type, n.parent_id, COALESCE((n.meta ->> 'nghi')::boolean, false) AS nghi
+       FROM asset_nodes n JOIN cay ON cay.id = n.id WHERE n.node_type = 'subzone'`,
     [projectNodeId],
   );
-  return rows.map((r) => r.name).sort((a, b) => a.localeCompare(b, "vi", { numeric: true }));
+  return tenPhanKhuCuaDuAn(rows);
 }
 
 /**

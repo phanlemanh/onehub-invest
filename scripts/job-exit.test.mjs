@@ -156,11 +156,11 @@ const JOBS = {
     script: "scripts/cloud-sync.sh",
     tree: { copy: ["scripts/cloud-sync.sh", "scripts/lib/job-step.sh"] },
     seq: [
-      "ha-bung-het-han", "sync-cloud", "lam-tuoi-ban-chieu", "refresh-data-flow", "push-ops-facts", "trang-thai-chao", "bac-du-lieu",
+      "ha-bung-het-han", "sync-cloud", "lam-tuoi-ban-chieu", "lam-tuoi-so-du-an", "refresh-data-flow", "push-ops-facts", "trang-thai-chao", "bac-du-lieu",
       "do-danh-ba-sdt", "do-the-duyet", "mau-soat-cuon-chieu", "do-hang-ngay", "do-lam-giau",
     ],
-    // DN8: bước làm tươi bản chiếu cố ý KHÔNG qua job_run (lỗi chỉ in JOB WARN, không đổi mã thoát) — ca đột biến bỏ job_run không áp.
-    ngoaiJobRun: ["lam-tuoi-ban-chieu"],
+    // DN8, PB41: bước làm tươi bản chiếu và sổ dự án cố ý KHÔNG qua job_run (lỗi chỉ in JOB WARN, không đổi mã thoát) — ca đột biến bỏ job_run không áp.
+    ngoaiJobRun: ["lam-tuoi-ban-chieu", "lam-tuoi-so-du-an"],
   },
   "collector-tuan": {
     // weekly-with-jitter → weekly-collect (set -e, exec) → finalize-hanoi.sh: khúc DB làn Claude nằm ở finalize

@@ -41,3 +41,4 @@
 {"ts":"2026-11-29T01:41:53Z","sha":"94b1dcfd6f24d417801966755066e31521c1312c","round":2,"kind":"baseline","evals_hash":"8d19e8410cf28e39ab500e981ab7eabdb2603f76ef7901f354e0b2c9b426dbdf","non_discriminating":[]}
 {"ts":"2026-11-29T01:41:53Z","sha":"94b1dcfd6f24d417801966755066e31521c1312c","round":2,"kind":"round-tally","verdict":"PASS","expected":13,"returned":13,"blocked":0}
 {"ts":"2026-11-29T01:41:53Z","sha":"94b1dcfd6f24d417801966755066e31521c1312c","round":2,"kind":"chot-truong-nguoi","human_signoff":0,"human_override":0,"bypass_ack":0,"verified_at":13}
+{"ts":"2026-12-29T08:04:52Z","kind":"repin","run_id":"repin-20261229T073812Z-18990","sha":"4c1f46d6cbf0400c6364d3d946e1b61b4bb57200","suites_exit":[0,0,0,0,0,0,0,0,0],"evals_exit":{"E1":0,"E2":0,"E3":0,"E4":0,"E5":0,"E6":0},"wall_s":1600.2,"so_lenh":24,"pham_vi":"phan-doi","tong_ket":{"ket_cuc":"xanh","phut":26.7,"so_lenh":24,"model_goi":0,"model_carry":0,"chap_chon":0}}

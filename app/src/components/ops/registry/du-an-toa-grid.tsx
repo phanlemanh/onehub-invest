@@ -122,8 +122,10 @@ const COLUMNS: ColumnDef<DataGridFeatures, HangToa>[] = [
     header: "Loại hình",
     cell: ({ row }) => oThuocTinh(row.original, (t) => (t.loaiHinh ? (
       <span className="text-sm" data-thuoc-tinh="loai-hinh">{NHAN_LOAI[t.loaiHinh] ?? t.loaiHinh}</span>
+    ) : t.loaiHinhCho ? (
+      <Badge variant="outline">Chưa chốt loại hình</Badge>
     ) : gach)),
-    size: 110,
+    size: 150,
     meta: AN_HEP,
   },
   {

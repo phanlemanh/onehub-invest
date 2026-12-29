@@ -129,7 +129,7 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    mới khi là đặc trưng VN và khai đủ 6 điều kiện trong `pipeline/mappings.yaml`.
    **Kiến trúc dữ liệu tin → căn (ADR-0013)**: căn = UPI + `Building`, tin = `Property`, tra **DD 2.1**; việc chạm
    dữ liệu tin/căn kiểm 8 câu «Luật cho mọi việc sau» của ADR-0013; khung mục đích ở `docs/product/FRAMING.md`.
-   **Cấu trúc danh bạ** (Mạnh chốt 2026-12-02, «Theo khuyến nghị», ROADMAP §3 mục 71): việc đúc hay nối dự án, phân khu, toà,
+   **Cấu trúc danh bạ** (Mạnh chốt 2026-12-02, «Theo khuyến nghị», ROADMAP §3 mục 71 và mục 81): việc đúc hay nối dự án, phân khu, toà,
    nhà thấp tầng theo bảng luật L1–L12 ở `docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2. Loại hình không là cấp của cây; khu
    thấp tầng là phân khu, mỗi nhà nguyên căn là một toà (UPI không SubId); bộ nạp không đúc toà cho dòng thấp tầng tới khi DA12 áp.
 4. **DATA-CONTRACT** (`collector/docs/DATA-CONTRACT.md`) là giao diện collector↔pipeline;
@@ -149,6 +149,9 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    **Chỉ số tổng hợp công khai của S06/S07** (giá trung bình theo khu, thay đổi theo thời gian — khác tin rao từng căn) tạm
    cùng chính sách nội bộ (ROADMAP §3 mục 27): chỉ hiệu chuẩn và kiểm chiều; hiện có nhãn khi có văn bản cho phép của
    nguồn hoặc ý kiến pháp lý.
+   **Quyền dùng của từng nguồn khai ở một sổ** (Mạnh chốt 2026-12-25, ROADMAP §3 mục 84): khối `source_rights` trong
+   `pipeline/mappings.yaml`, theo từng loại dữ liệu, mỗi quyền công khai kèm căn cứ. Mã đọc quyền từ sổ, không ghi cứng mã
+   nguồn. Đổi quyền là sửa sổ và cần lời riêng của Mạnh. Đường lên cloud và view danh bạ chưa đọc sổ, chờ hàng BT11b.
 6. **SPL (ADR-0007)**: nguồn gọi bằng mã `S0x`. Tầng A gồm đúng bốn thứ: tên nguồn thật (kể cả tên miền,
    `real_name`, `source_ids`), hồ sơ người dùng app (`user_events/user_profile`), định danh tài khoản thu,
    phiên/khoá/QR/profile. Bốn thứ này KHÔNG rời máy local.

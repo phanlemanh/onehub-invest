@@ -1,0 +1,34 @@
+# Chạy lại bốn lệnh của E2, E5, E7, E12 (GT17), cây clone sạch tại 9b73a057e937722fd487997836e19029a5c9a53e
+# DATABASE_URL trỏ địa chỉ hỏng: không ca nào chạm DB. Máy: Mac mini. Node v24.21.0
+
+E2 · cd pipeline && node --test scripts/lich-su-gia.test.mjs · bắt đầu 2026-12-24T04:53:50Z · mã thoát 0
+ℹ tests 54
+ℹ pass 54
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+E5 · cd pipeline && node --test scripts/gom-tin-doi-gia.test.mjs · bắt đầu 2026-12-24T04:53:50Z · mã thoát 0
+ℹ tests 55
+ℹ pass 55
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+E7 · cd pipeline && node --test scripts/cong-tac-gom-tin.test.mjs · bắt đầu 2026-12-24T04:53:50Z · mã thoát 0
+ℹ tests 78
+ℹ pass 78
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+E12 · cd pipeline && node --test scripts/gom-bai-anh.test.mjs · bắt đầu 2026-12-24T04:54:11Z · mã thoát 0
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

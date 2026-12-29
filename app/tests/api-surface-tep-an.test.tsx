@@ -4,7 +4,7 @@
 // cùng cây: bản đột biến sinh từ mã hiện tại bằng thay đúng một dòng, thông điệp ghim.
 import { after, test } from "node:test"
 import assert from "node:assert/strict"
-import { spawn, spawnSync } from "node:child_process"
+import { type ChildProcess, spawn, spawnSync } from "node:child_process"
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path, { join } from "node:path"
@@ -168,6 +168,17 @@ while (!existsSync(dung)) {
 }
 process.stdout.write(String(n))
 `
+/** Gom đầu ra của tiến trình con. Đợi `close` (con đã thoát VÀ ống đầu ra đã đọc hết), không đợi `exit`: `exit` có thể tới
+ * trước mẩu đầu ra cuối, khi ấy số đếm đọc ra rỗng dù tải đã chạy (CI 23/12, hồ sơ hai-ca-app-chap-chon). */
+function gomDauRa(con: ChildProcess, suKien: "close" | "exit" = "close") {
+  let ra = ""
+  con.stdout!.on("data", (d) => (ra += d))
+  return new Promise<{ ra: string; ma: number | string | null }>((ok) => con.once(suKien, (c, tinHieu) => ok({ ra, ma: c ?? tinHieu })))
+}
+/** Đối chứng dương của TA-AC-3: tiến trình con báo đã sinh-xoá ít nhất 1000 tệp. */
+function kiemTai({ ra, ma }: { ra: string; ma: number | string | null }) {
+  assert.ok(Number(ra) >= 1000, `TA-AC-3: tải sinh-xoá không chạy (chỉ ${ra || 0} tệp, mã thoát ${ma})`)
+}
 /** Đếm tệp .qv-mut-* trong app/src thật — chịu ENOENT vì test khác cũng sinh-xoá tệp ẩn ở đó. */
 function demQvMutThat(dir = join(ROOT, "app/src")): number {
   let n = 0
@@ -196,9 +207,7 @@ test("TA-AC-3 dưới tải sinh-xoá tệp ẩn: bản mới thoát 0 mọi lư
   const cu = chepBan(goc, ["an", "stat", "doc", "dir"], "check-api-surface-cu.mjs")
   const dung = join(goc, "dung")
   const con = spawn(process.execPath, ["--input-type=module", "-e", CHURN, join(goc, "app/src/lib"), dung], { stdio: ["ignore", "pipe", "inherit"] })
-  let dem = ""
-  con.stdout.on("data", (d) => (dem += d))
-  const xong = new Promise<number>((ok) => con.on("exit", (c) => ok(c ?? 1)))
+  const xong = gomDauRa(con)
   try {
     for (const che of ["static", "mutation"]) {
       for (let i = 0; i < 5; i++) {
@@ -217,8 +226,37 @@ test("TA-AC-3 dưới tải sinh-xoá tệp ẩn: bản mới thoát 0 mọi lư
     writeFileSync(dung, "")
     await xong
   }
-  assert.ok(Number(dem) >= 1000, `TA-AC-3: tải sinh-xoá không chạy (chỉ ${dem || 0} tệp)`)
+  kiemTai(await xong)
   assert.equal(readdirSync(join(goc, "app/src/lib")).filter((f) => f.startsWith(".qv-mut-")).length, 0, "TA-AC-3: tiến trình sinh-xoá để sót tệp")
   assert.equal(demQvMutThat(), 0, "TA-AC-3: tệp sinh-xoá lọt vào cây thật (sau ca)")
   assert.ok(existsSync(SCRIPT))
+})
+
+// Đầu ra tới SAU khi tiến trình con thoát: con giao ống đầu ra cho một tiến trình cháu rồi thoát ngay; cháu chỉ in khi tệp cờ
+// xuất hiện (quá 30 giây không thấy cờ thì tự thoát). Cờ đặt sau khi đã nhận `exit`, nên thứ tự không phụ thuộc máy nhanh hay chậm.
+const CHAU_IN_TRE = `
+const { existsSync } = require("node:fs")
+const han = Date.now() + 30000
+const t = setInterval(() => {
+  if (existsSync(process.argv[1])) process.stdout.write("4321")
+  else if (Date.now() < han) return
+  clearInterval(t)
+}, 10)
+`
+const CON_THOAT_TRUOC = `
+import { spawn } from "node:child_process"
+spawn(process.execPath, ["-e", ${JSON.stringify(CHAU_IN_TRE)}, process.argv[1]], { stdio: ["ignore", "inherit", "inherit"] }).unref()
+`
+
+test("HT90-AC-1 đầu ra tới sau khi tiến trình con thoát vẫn đếm đủ; bản đợi exit mất số và đỏ", async () => {
+  const co = join(thuMucTam("tre"), "co")
+  const con = spawn(process.execPath, ["--input-type=module", "-e", CON_THOAT_TRUOC, co], { stdio: ["ignore", "pipe", "inherit"] })
+  const moi = gomDauRa(con)
+  const cu = await gomDauRa(con, "exit")
+  assert.equal(cu.ma, 0, "HT90-AC-1: tiến trình con của ca đầu ra trễ không thoát 0")
+  assert.throws(() => kiemTai(cu), /TA-AC-3: tải sinh-xoá không chạy \(chỉ 0 tệp/)
+  writeFileSync(co, "")
+  const du = await moi
+  assert.equal(du.ra, "4321")
+  kiemTai(du)
 })

@@ -126,7 +126,7 @@ test("chiều đỏ NB-AC-2: bản đột biến bỏ ON CONFLICT → lượt ha
 const BANG_GIU = ["sale_offer_records", "sale_offers", "properties", "listing_records", "stg_zalo_posts", "field_assertions"];
 async function chup(c: pg.Client) {
   const out: Record<string, string> = {};
-  for (const t of BANG_GIU) out[t] = (await c.query(`SELECT count(*)::text || ':' || coalesce(md5(string_agg(x::text, '|' ORDER BY x::text)), '') AS h FROM ${t} x`)).rows[0].h;
+  for (const t of BANG_GIU) out[t] = (await c.query(`SELECT count(*)::text || ':' || coalesce(md5(string_agg(md5(x::text), '|' ORDER BY md5(x::text))), '') AS h FROM ${t} x`)).rows[0].h;
   return out;
 }
 function kiemGiu(truoc: Record<string, string>, sau: Record<string, string>) {

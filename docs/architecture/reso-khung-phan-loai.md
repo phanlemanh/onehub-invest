@@ -151,10 +151,10 @@ SingleFamilyResidence · Duplex · MultiFamily · UnimprovedLand · Office · Re
 |---|---|---|---|
 | sale × apartment | Residential | Condominium (căn hộ có sổ riêng) | — |
 | rent_lt × apartment | ResidentialLease | Condominium / Apartment | — |
-| sale × house | Residential | Townhouse (nhà phố, liền kề) · SingleFamilyResidence (biệt thự, nhà riêng) | phân biệt bằng subtype khi Q7 mở |
-| sale × land | Land | UnimprovedLand | đất thổ cư / đất nền: subtype local khi Q7 mở |
+| sale × house | Residential | Townhouse (nhà phố, liền kề) · SingleFamilyResidence (biệt thự, nhà riêng) | phân biệt bằng subtype khi Q7 mở; tiêu chí là cách xây (ROADMAP §3 mục 81, 23/12): sát nhau thành dãy là Townhouse, đứng riêng, ghép hai hay ghép bốn là SingleFamilyResidence |
+| sale × land | Land | để trống (**mục 81**, 23/12, thay `UnimprovedLand`: RESO chỉ dùng từ ấy cho đất thương mại chưa xây) | đất thổ cư / đất nền: subtype local khi Q7 mở |
 | rent_lt × room | ResidentialLease | — | **phòng trọ** (local, đã khai) |
-| sale × commercial / rent_lt × commercial | CommercialSale / CommercialLease | Office · Retail · MixedUse | shophouse: local khi Q7 mở |
+| sale × commercial / rent_lt × commercial | CommercialSale / CommercialLease | Office · Retail · MixedUse | shophouse: local khi Q7 mở. Từ 23/12 (mục 81) chỉ shop chân toà ở dòng này; shophouse có đất riêng là nhà phố, ở dòng `house` |
 | CHDV (căn hộ dịch vụ, nhà cho thuê dòng tiền) | ResidentialIncome | MultiFamily | DD 3.0 dự kiến đổi ResidentialIncome → Multifamily (reso-standards.md) |
 | unknown | để trống `PropertyType` | — | «chưa biết» không gửi ra API |
 

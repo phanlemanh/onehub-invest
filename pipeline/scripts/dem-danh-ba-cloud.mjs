@@ -40,7 +40,7 @@ export const hmacMa = (x, khoa) => createHmac("sha256", khoa).update(chuanHoaMa(
 
 // Luật viết lại trên bảng gốc (độc lập với view): toà L4, toà trong bản chiếu, rồi số dòng từng view.
 export const SQL_L4 = `SELECT DISTINCT u.building_key FROM units u JOIN field_assertions fa ON fa.subject_key = u.unit_key
-  WHERE u.status = 'active' AND fa.resource_name = 'Unit' AND fa.field = 'property_type' AND fa.value = 'house' AND fa.retracted_at IS NULL`;
+  WHERE u.status = 'active' AND fa.resource_name = 'Unit' AND fa.field = 'property_type' AND fa.value = 'house' AND fa.retracted_at IS NULL AND coalesce(fa.rule_id, '') NOT LIKE 'ttc-%'`;
 export function sqlDem({ boL4 = false } = {}) {
   const toa = `SELECT building_key FROM buildings WHERE status = 'active'${boL4 ? "" : ` AND building_key NOT IN (${SQL_L4})`}`;
   return {
@@ -85,6 +85,7 @@ export const COT_THUOC_TINH = [ASSERTION_FIELD.living_area, ASSERTION_FIELD.bedr
 // Luật thắng của route PB6 (data-api/src/routes/properties.ts thuocTinhCan), chạy riêng từng căn.
 export const SQL_THUOC_TINH = `SELECT DISTINCT ON (fa.field) fa.field, fa.value FROM field_assertions fa
   WHERE fa.subject_key = $1 AND fa.resource_name = 'Unit' AND fa.retracted_at IS NULL AND fa.method <> 'registry_inherit'
+    AND coalesce(fa.rule_id, '') NOT LIKE 'ttc-%' -- số bù DA77 chỉ ở máy thu (181)
     AND fa.field = ANY ('{${COT_THUOC_TINH.join(",")}}')
   ORDER BY fa.field, CASE fa.evidence_tier WHEN 'fact' THEN 3 WHEN 'observed' THEN 2 ELSE 1 END DESC, fa.observed_at DESC, fa.id DESC`;
 

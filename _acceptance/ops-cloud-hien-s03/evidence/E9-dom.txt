@@ -1,0 +1,2914 @@
+=== dut-light-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Đứt",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "6",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Kênh đứt",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Thời gian sống 24h 25%",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "2",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Ổn",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Ổn",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "5",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Sống",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  }
+ ],
+ "alerts": [
+  "Kênh S03 · Cộng đồng đứt từ 2026-12-22 21:23 (GMT+7) | Đăng nhập lại ở cổng Ops trên máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 22:08 (GMT+7) từ máy thu\n\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n8 việc, nặng nhất trước · chưa đo được: khoá an toàn, lượt máy tự trả lời\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nKênh S03 · Cộng đồng đứt\nĐứt\n\nđứt từ 2026-12-22 21:23 (GMT+7) · đăng nhập lại ở cổng Ops trên máy thu\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 21:53 (GMT+7) · tin cuối qua cổng 2026-12-22 21:58 (GMT+7)\nKênh đứt\nThời gian sống 24h 25%\nKênh S03 · Cộng đồng đứt từ 2026-12-22 21:23 (GMT+7)\nĐăng nhập lại ở cổng Ops trên máy thu.\n\nHook S03: sự kiện cuối 2026-12-22 21:58 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== dut-dark-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased dark",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "color": "lab(98.26 0 0)",
+   "bg": "lab(2.75381 0 0)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "color": "lab(98.26 0 0)",
+   "bg": "lab(2.75381 0 0)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hỏng",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Đứt",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "6",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Kênh đứt",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Thời gian sống 24h 25%",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "7",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "1",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "4",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "2",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hỏng",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Ổn",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Ổn",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "5",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "1",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "4",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Sống",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  }
+ ],
+ "alerts": [
+  "Kênh S03 · Cộng đồng đứt từ 2026-12-22 21:23 (GMT+7) | Đăng nhập lại ở cổng Ops trên máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 22:08 (GMT+7) từ máy thu\n\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n8 việc, nặng nhất trước · chưa đo được: khoá an toàn, lượt máy tự trả lời\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nKênh S03 · Cộng đồng đứt\nĐứt\n\nđứt từ 2026-12-22 21:23 (GMT+7) · đăng nhập lại ở cổng Ops trên máy thu\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 21:53 (GMT+7) · tin cuối qua cổng 2026-12-22 21:58 (GMT+7)\nKênh đứt\nThời gian sống 24h 25%\nKênh S03 · Cộng đồng đứt từ 2026-12-22 21:23 (GMT+7)\nĐăng nhập lại ở cổng Ops trên máy thu.\n\nHook S03: sự kiện cuối 2026-12-22 21:58 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== dut-light-390x844
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 390,
+ "docCW": 390,
+ "bodySW": 390,
+ "scSW": 390,
+ "scCW": 390,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Đứt",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "6",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Kênh đứt",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Thời gian sống 24h 25%",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "2",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Ổn",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Ổn",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "5",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Sống",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Theo lịch",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  }
+ ],
+ "alerts": [
+  "Kênh S03 · Cộng đồng đứt từ 2026-12-22 21:23 (GMT+7) | Đăng nhập lại ở cổng Ops trên máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 22:08 (GMT+7) từ máy thu\n\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n8 việc, nặng nhất trước · chưa đo được: khoá an toàn, lượt máy tự trả lời\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nKênh S03 · Cộng đồng đứt\nĐứt\n\nđứt từ 2026-12-22 21:23 (GMT+7) · đăng nhập lại ở cổng Ops trên máy thu\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 21:53 (GMT+7) · tin cuối qua cổng 2026-12-22 21:58 (GMT+7)\nKênh đứt\nThời gian sống 24h 25%\nKênh S03 · Cộng đồng đứt từ 2026-12-22 21:23 (GMT+7)\nĐăng nhập lại ở cổng Ops trên máy thu.\n\nHook S03: sự kiện cuối 2026-12-22 21:58 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== noi-light-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "6",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Kênh kết nối",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Thời gian sống 24h 100%",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "2",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "5",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Sống",
+   "sec": "Máy móc",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  }
+ ],
+ "alerts": [
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 22:09 (GMT+7) từ máy thu\n\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n7 việc, nặng nhất trước · chưa đo được: khoá an toàn, lượt máy tự trả lời\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 22:04 (GMT+7) · tin cuối qua cổng 2026-12-22 21:59 (GMT+7)\nKênh kết nối\nThời gian sống 24h 100%\n\nHook S03: sự kiện cuối 2026-12-22 21:59 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== noi-dark-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased dark",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "sec": "Thu thập",
+   "color": "lab(98.26 0 0)",
+   "bg": "lab(2.75381 0 0)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(98.26 0 0)",
+   "bg": "lab(2.75381 0 0)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "6",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Kênh kết nối",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Thời gian sống 24h 100%",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "1",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "4",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "2",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "5",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "1",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "4",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Sống",
+   "sec": "Máy móc",
+   "color": "lab(66.9756 -58.27 19.5419)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.15)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.25)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  }
+ ],
+ "alerts": [
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 22:09 (GMT+7) từ máy thu\n\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n7 việc, nặng nhất trước · chưa đo được: khoá an toàn, lượt máy tự trả lời\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 22:04 (GMT+7) · tin cuối qua cổng 2026-12-22 21:59 (GMT+7)\nKênh kết nối\nThời gian sống 24h 100%\n\nHook S03: sự kiện cuối 2026-12-22 21:59 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== do-tre-light-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Trễ",
+   "sec": "Cần chú ý",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "6",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Dò trễ",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Thời gian sống 24h 100%",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "2",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "5",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Sống",
+   "sec": "Máy móc",
+   "color": "lab(28.8637 -26.9249 5.45986)",
+   "bg": "oklab(0.695996 -0.162107 0.0511875 / 0.1)",
+   "border": "oklab(0.695996 -0.162107 0.0511875 / 0.15)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  }
+ ],
+ "alerts": [
+  "Dò trễ | Kiểm tác vụ gửi tín hiệu sống của kênh S03 · Cộng đồng ở máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 22:10 (GMT+7) từ máy thu\n\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n8 việc, nặng nhất trước · chưa đo được: khoá an toàn, lượt máy tự trả lời\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nDò kênh S03 · Cộng đồng trễ\nTrễ\n\nTín hiệu sống cuối 2026-12-22 21:45 (GMT+7)\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 21:45 (GMT+7) · tin cuối qua cổng 2026-12-22 22:00 (GMT+7)\nDò trễ\nThời gian sống 24h 100%\nDò trễ\nKiểm tác vụ gửi tín hiệu sống của kênh S03 · Cộng đồng ở máy thu.\n\nHook S03: sự kiện cuối 2026-12-22 22:00 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== cu-light-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "6",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Kênh kết nối",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Thời gian sống 24h 100%",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "2",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(33.7174 55.8993 41.0293)",
+   "bg": "oklab(0.57701 0.217634 0.112472 / 0.1)",
+   "border": "oklab(0.57701 0.217634 0.112472 / 0.15)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "5",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "1",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "4",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Sống",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  }
+ ],
+ "alerts": [
+  "Máy thu không đẩy số từ 2026-12-22 21:25 (GMT+7) | Số dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 21:25 (GMT+7) từ máy thu\n\nMáy thu không đẩy số từ 2026-12-22 21:25 (GMT+7)\nSố dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n7 việc, nặng nhất trước · chưa đo được: mọi phần, vì số đã cũ\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 22:06 (GMT+7) · tin cuối qua cổng 2026-12-22 22:01 (GMT+7)\nKênh kết nối\nThời gian sống 24h 100%\n\nHook S03: sự kiện cuối 2026-12-22 22:01 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== cu-dark-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased dark",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Cần chú ý",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Luồng 7 ngày qua",
+  "Ống S03 · Cộng đồng",
+  "Khoá an toàn & hạ tầng thu",
+  "Nhóm S03 · Cộng đồng",
+  "Máy móc"
+ ],
+ "badges": [
+  {
+   "t": "0/6 nguồn đạt SLO",
+   "sec": "Thu thập",
+   "color": "lab(98.26 0 0)",
+   "bg": "lab(2.75381 0 0)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(98.26 0 0)",
+   "bg": "lab(2.75381 0 0)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Cần chú ý",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "6",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa có dữ liệu",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Kênh kết nối",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Thời gian sống 24h 100%",
+   "sec": "Ống S03 · Cộng đồng",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "1",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "4",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "2",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hỏng",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(63.7053 60.745 31.3109)",
+   "bg": "oklab(0.704006 0.176798 0.0722319 / 0.15)",
+   "border": "oklab(0.704006 0.176798 0.0722319 / 0.25)"
+  },
+  {
+   "t": "Chưa kiểm được",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Ổn",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Hoạt động",
+   "sec": "Nhóm S03 · Cộng đồng",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "5",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "1",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "4",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "0",
+   "sec": "Máy móc",
+   "color": "lab(66.128 -0.0000298023 0.0000119209)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Sống",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  },
+  {
+   "t": "Theo lịch",
+   "sec": "Máy móc",
+   "color": "lab(98.26 0 0)",
+   "bg": "oklab(0.999998 -0.00000980496 0.0000234246 / 0.048)",
+   "border": "lab(100 0 0 / 0.1)"
+  }
+ ],
+ "alerts": [
+  "Máy thu không đẩy số từ 2026-12-22 21:25 (GMT+7) | Số dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\n0/6 nguồn đạt SLO\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nSố đo lúc 2026-12-22 21:25 (GMT+7) từ máy thu\n\nMáy thu không đẩy số từ 2026-12-22 21:25 (GMT+7)\nSố dưới đây là lần đo cuối — kiểm tác vụ đồng bộ ở máy thu.\nSức khoẻ nguồn\nBây giờ\n0/6\nĐạt khi mọi thị trường đạt\nĐạt\n0\nTrễ SLO\n0\nChưa có dữ liệu\n6\nChưa khai SLO\n0\nNgừng\n0\nXem từng nguồn\nBản ghi 24h\n24 giờ\n0\nChưa có bản ghi trong 24 giờ · không tính S02\nXem luồng 7 ngày\nCổng S03 · Cộng đồng hôm nay\nHôm nay\n4/5\n1 bài bị cổng chặn\nQua cổng\n4\nBị chặn\n1\nXem nhóm S03 · Cộng đồng\nKhoá an toàn\nBây giờ\n2/7\nChưa kiểm được lượt máy tự trả lời hôm nay\nỔn\n2\nHỏng\n1\nChưa kiểm được\n4\nXem các lớp\nCần chú ý\n7 việc, nặng nhất trước · chưa đo được: mọi phần, vì số đã cũ\nLớp L4\nHỏng\n\nBộ canh 5′ đang chạy\n\nS01 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS02 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS03 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS05 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS06 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nS09 chưa có dữ liệu\nChưa có dữ liệu\n\nBảng nạp của nguồn chưa có bản ghi nào\n\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n6\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nS01\nTự thu\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\n\nS02\nHiệu chuẩn\n\tChưa có dữ liệu\t—\t— / 24 giờ\tXem Chất lượng\tXem Chất lượng\tXem Chất lượng\tTạm dừng\n\nS03\nCộng đồng\n\tChưa có dữ liệu\t—\t— / 3 ngày\t—\t—\t—\tTạm dừng\n\nS05\nMạng xã hội\n\tChưa có dữ liệu\t—\t— / 4 ngày\t—\t—\t—\tTạm dừng\n\nS06\nRao vặt công khai\n\tChưa có dữ liệu\t—\t— / 36 giờ\t—\t—\t—\tTạm dừng\n\nS09\nDanh mục dự án (API)\n\tChưa có dữ liệu\t—\t— / 8 ngày\t—\t—\t—\tTạm dừng\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nLuồng 7 ngày qua\nSố bản ghi theo nguồn, theo ngày (giờ VN); S03 tính theo ngày đăng bài, máy thu đếm sẵn; tin rao mới có sau lượt đọc đêm nên hôm nay chưa đủ\nNgày\t\nS01 · Tự thu — listing tươi\n\tS01 · Tự thu — snapshot\t\nS03 · Cộng đồng — bài nhận\n\t\nS03 · Cộng đồng — tin rao mới\n\t\nS03 · Cộng đồng — tin có bài hôm đó\n\n2026-12-22\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-21\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-20\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-19\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-18\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-17\t0\tChỉ ở máy thu\t0\t0\t0\n2026-12-16\t0\tChỉ ở máy thu\t0\t0\t0\nỐng S03 · Cộng đồng\nTín hiệu sống cuối 2026-12-22 22:06 (GMT+7) · tin cuối qua cổng 2026-12-22 22:01 (GMT+7)\nKênh kết nối\nThời gian sống 24h 100%\n\nHook S03: sự kiện cuối 2026-12-22 22:01 (GMT+7). 7 ngày qua: 5 tin thấy, 4 đẩy vào cổng nhận tin, 6 nhận vào bảng thô.\n\nKhoá an toàn & hạ tầng thu\nBộ canh chạy cuối: —\nTất cả\n7\nHỏng\n1\nChưa kiểm được\n4\nỔn\n2\nLớp\tTrạng thái\tKiểm\nL1\tChưa kiểm được\tChỉ đọc — không có API gửi tin\nL2\tChưa kiểm được\tKhông gắn máy trả lời vào kênh nào\nL3\tChưa kiểm được\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tHỏng\tBộ canh 5′ đang chạy\nL4b\tChưa kiểm được\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tỔn\tOpenClaw đang chạy\nHạ tầng\tỔn\tCổng nhận tin :9210\nNhóm S03 · Cộng đồng\nDanh mục nguồn cộng đồng — bài thật tách bài thử; danh sách cho phép đang bật 3 nhóm\nNhóm\tTrạng thái\t\nThấy (nhật ký)\n\t\nQua cổng\n\t\nVào bảng thô\n\tTài khoản\t\nBài thật 7 ngày\n\t\nBài thử\n\nNhóm minh hoạ A\tHoạt động\t2\t2\t5\t—\t0\t—\nNhóm minh hoạ B\tHoạt động\t2\t1\t—\t—\t0\t—\nNhóm chưa có tên\tHoạt động\t1\t1\t1\t—\t0\t—\n\nQua cổng = hook đẩy được vào cổng nhận tin (đọc nhật ký hook). Danh sách cho phép: mã nhóm chỉ xem ở máy thu. Nhóm im quá 72h: kiểm tra bị mời ra hoặc đổi tên; nhóm thử chỉ để so sánh. Thêm tài khoản, bật/tắt nhóm: Nguồn dữ liệu (quyền quản trị, 1 nhóm – 1 tài khoản).\n\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu.\nMáy móc\nTác vụ tự chạy theo lịch — nhật ký lần cuối và dò dịch vụ chạy liên tục\nTất cả\n5\nKhông phản hồi\n0\nSống\n1\nTheo lịch\n4\nChưa kiểm được\n0\nTác vụ\n\tTrạng thái\tLịch\t\nChạy cuối\n\tDòng nhật ký cuối\nS02 · Hiệu chuẩn — toàn quốc (rotation 6 market)\tTheo lịch\t19:05 hằng ngày\t—\t—\nS01 · Tự thu — Hà Nội\tTheo lịch\tChủ nhật 19:30 +jitter\t—\t—\nSmoke S01 · Tự thu\tTheo lịch\t20:00 hằng ngày\t—\t—\nAgent ingest :9210\tSống\tKeepAlive\t—\t—\nSync Supabase + ops facts\tTheo lịch\tmỗi 15 phút\t—\t—"
+}
+=== thieu-light-1280x900
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 1280,
+ "docCW": 1280,
+ "bodySW": 1280,
+ "scSW": 1040,
+ "scCW": 1040,
+ "titles": [
+  "Thu thập",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Ống S03",
+  "Khoá an toàn & hạ tầng thu"
+ ],
+ "badges": [
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được trên máy chủ",
+   "sec": "Thu thập",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có tín hiệu sống",
+   "sec": "Ống S03",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  }
+ ],
+ "alerts": [
+  "Chỉ đo ở máy thu | Máy thu chưa đẩy số tổng hợp lên máy chủ. Kiểm tác vụ đồng bộ ở máy thu, hoặc xem cổng Ops trên máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng, nhóm S03, Cần chú ý, Luồng 7 ngày, tác vụ đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nChỉ đo ở máy thu\nMáy thu chưa đẩy số tổng hợp lên máy chủ. Kiểm tác vụ đồng bộ ở máy thu, hoặc xem cổng Ops trên máy thu.\nSức khoẻ nguồn\nBây giờ\n—\nChưa có số\nXem từng nguồn\nBản ghi 24h\n24 giờ\n—\nChưa có số\nXem luồng 7 ngày\nCổng S03 hôm nay\nHôm nay\n—\nChưa có số\nXem nhóm S03\nKhoá an toàn\nBây giờ\n—\nChưa kiểm được trên máy chủ\nKiểm ở cổng Ops trên máy thu\nXem các lớp\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n0\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nChưa có dữ liệu\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nỐng S03\nTín hiệu sống cuối — · tin cuối qua cổng —\nChưa có tín hiệu sống\n\nMáy thu chưa đẩy số nào về ống này.\n\nKhoá an toàn & hạ tầng thu\nChưa có số từ máy thu\nTất cả\n7\nChỉ kiểm ở máy thu\n7\nLớp\tTrạng thái\tKiểm\nL1\tChỉ kiểm ở máy thu\tChỉ đọc — không có API gửi tin\nL2\tChỉ kiểm ở máy thu\tKhông gắn máy trả lời vào kênh nào\nL3\tChỉ kiểm ở máy thu\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tChỉ kiểm ở máy thu\tBộ canh 5′ đang chạy\nL4b\tChỉ kiểm ở máy thu\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tChỉ kiểm ở máy thu\tOpenClaw đang chạy\nHạ tầng\tChỉ kiểm ở máy thu\tCổng nhận tin :9210\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng, nhóm S03, Cần chú ý, Luồng 7 ngày, tác vụ đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+}
+=== thieu-light-390x844
+{
+ "path": "/ops/collections",
+ "dark": "geist_c888a7ee-module__FNB6Gq__variable geist_mono_3ab45382-module__Zw3KfG__variable h-full antialiased light",
+ "docSW": 390,
+ "docCW": 390,
+ "bodySW": 390,
+ "scSW": 390,
+ "scCW": 390,
+ "titles": [
+  "Thu thập",
+  "Sức khoẻ nguồn",
+  "Lệnh gần đây",
+  "Nguồn kho",
+  "Ống S03",
+  "Khoá an toàn & hạ tầng thu"
+ ],
+ "badges": [
+  {
+   "t": "Hôm nay 2026-12-22",
+   "sec": "Thu thập",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa kiểm được trên máy chủ",
+   "sec": "Thu thập",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "0",
+   "sec": "Sức khoẻ nguồn",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chưa có tín hiệu sống",
+   "sec": "Ống S03",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(2.75381 0 0)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "7",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "oklab(0.145 -0.00000143796 0.00000340492 / 0.6)",
+   "bg": "rgba(0, 0, 0, 0)",
+   "border": "lab(90.952 0 -0.0000119209)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  },
+  {
+   "t": "Chỉ kiểm ở máy thu",
+   "sec": "Khoá an toàn & hạ tầng thu",
+   "color": "lab(32.3865 21.1273 38.5959)",
+   "bg": "oklab(0.795004 0.0126784 0.183566 / 0.1)",
+   "border": "oklab(0.795004 0.0126784 0.183566 / 0.15)"
+  }
+ ],
+ "alerts": [
+  "Chỉ đo ở máy thu | Máy thu chưa đẩy số tổng hợp lên máy chủ. Kiểm tác vụ đồng bộ ở máy thu, hoặc xem cổng Ops trên máy thu.",
+  "Phần còn lại của trang chưa có số trên máy chủ | xoay vòng, nhóm S03, Cần chú ý, Luồng 7 ngày, tác vụ đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+ ],
+ "main": "Mở hoặc gập thanh bên\nChép liên kết\nVận hành\nThu thập\nThu thập\nHôm nay 2026-12-22\n\nDữ liệu chảy vào theo nguồn và theo ngày — không phải mở nhật ký tay.\n\nChỉ đo ở máy thu\nMáy thu chưa đẩy số tổng hợp lên máy chủ. Kiểm tác vụ đồng bộ ở máy thu, hoặc xem cổng Ops trên máy thu.\nSức khoẻ nguồn\nBây giờ\n—\nChưa có số\nXem từng nguồn\nBản ghi 24h\n24 giờ\n—\nChưa có số\nXem luồng 7 ngày\nCổng S03 hôm nay\nHôm nay\n—\nChưa có số\nXem nhóm S03\nKhoá an toàn\nBây giờ\n—\nChưa kiểm được trên máy chủ\nKiểm ở cổng Ops trên máy thu\nXem các lớp\nSức khoẻ nguồn\nKênh nào sống, chết hay trễ SLO — theo mã nguồn\nTất cả\n0\nTrễ SLO\n0\nNgừng\n0\nĐạt\n0\nNguồn\n\tTrạng thái\t\nChạy cuối\n\t\nĐộ tươi\n\t24h\tStaging\tTin rao\tThao tác\n\nChưa có dữ liệu\nLệnh gần đây\nLệnh tạm dừng, bật lại nguồn và tiến trình tới khi máy thu áp xong\nChưa có lệnh nào\nTạm dừng một nguồn ở bảng trên\nTới bảng Sức khoẻ nguồn\nNguồn kho\nMỗi nguồn danh mục một thẻ: lần thu gần nhất, dòng đã nạp, biến động so với lần trước.\nChưa có số đo nguồn kho\nTác vụ đo giờ ghi số sau lượt chạy kế. Chạy ngay ở máy thu: node pipeline/do-lam-giau.mjs --write\nỐng S03\nTín hiệu sống cuối — · tin cuối qua cổng —\nChưa có tín hiệu sống\n\nMáy thu chưa đẩy số nào về ống này.\n\nKhoá an toàn & hạ tầng thu\nChưa có số từ máy thu\nTất cả\n7\nChỉ kiểm ở máy thu\n7\nLớp\tTrạng thái\tKiểm\nL1\tChỉ kiểm ở máy thu\tChỉ đọc — không có API gửi tin\nL2\tChỉ kiểm ở máy thu\tKhông gắn máy trả lời vào kênh nào\nL3\tChỉ kiểm ở máy thu\tTắt kênh tài khoản chính thức, nhóm phải nhắc tên mới trả lời\nL4\tChỉ kiểm ở máy thu\tBộ canh 5′ đang chạy\nL4b\tChỉ kiểm ở máy thu\tLượt máy tự trả lời hôm nay = 0\nHạ tầng\tChỉ kiểm ở máy thu\tOpenClaw đang chạy\nHạ tầng\tChỉ kiểm ở máy thu\tCổng nhận tin :9210\nPhần còn lại của trang chưa có số trên máy chủ\nxoay vòng, nhóm S03, Cần chú ý, Luồng 7 ngày, tác vụ đo trực tiếp trên máy thu — xem ở cổng Ops trên máy thu."
+}

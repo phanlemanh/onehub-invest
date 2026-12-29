@@ -8,6 +8,9 @@ pipeline (giai đoạn validate/ingest) chỉ nhận theo hợp đồng này.
 Khuôn manifest, khuôn bản ghi và mọi `schemaVersion` còn hợp lệ của từng nguồn đang thu nằm ở `contract/hop-dong.mjs`. Kiểm một
 snapshot, chỉ đọc: `node collector/contract/kiem.mjs <thư mục snapshot>` — thoát 0 khi ĐẠT hoặc BỎ QUA kèm lý do, 1 khi HỎNG kèm tên
 trường. Kiểm kho máy thu: `cd collector && npm run kiem-kho`. Kênh số người bán S06 (phiên bản 5) ghi kho riêng, cũng kiểm bằng lệnh này.
+Kênh số S06: `meta.region` và `meta.region_v2` KHÔNG bắt buộc trong bảng khuôn — nguồn chỉ mang
+17% / 83% bản ghi (đếm 30 ngày, báo LL theo 2112-5); các trường bắt buộc của kênh số vẫn là
+`cg`, `city`, `page`, `st` và payload đầy đủ như bảng.
 
 Trường bắt buộc phải có mặt, đúng kiểu, và chỉ được null khi bảng `KIEU_TRUONG` cho phép (bảng đếm từ trọn kho 22/12/2026). Tăng
 `schemaVersion`, thêm trường bắt buộc hay cho một trường được null thì sửa `contract/hop-dong.mjs` trong cùng thay đổi. `RawItem.meta`
@@ -117,7 +120,7 @@ Trường nào ĐÃ có sẵn trong payload snapshot hiện tại, trường nà
 | Kênh | accountRef | displayName | phone | phoneStatus hiện tại | Ghi chú |
 |---|---|---|---|---|---|
 | S01 | `hostId` nằm sâu trong payload (pdpSections/deferredState) — chưa tách | chưa tách | nguồn che (ẩn SĐT chủ nhà) | `not_tried` | người bán = chủ nhà cho thuê ngắn hạn |
-| S03 | ✅ `payload.senderId` | ✅ `payload.senderName` | ✅ số trong `payload.text` (parser trích sẵn) | `available` khi text có số, còn lại `not_tried` | stg có senderId 54.237/55.646 |
+| S03 | ✅ `payload.senderId` | ✅ `payload.senderName` | ✅ số trong `payload.text` (parser trích sẵn) | `available` khi text có số, còn lại `not_tried` | stg có senderId 54.237/55.646 — bảng khuôn cho phép `senderId`/`senderName`/`conversationId` là `null` (tin ẩn danh), đúng bảng |
 | S05 | ✅ `payload.senderId` (`user.id`) | ✅ `payload.senderName` | hiếm — nguồn hạn chế SĐT trong post | `not_tried` | S05 paused tới 7/11 |
 | S06 | ✅ `payload.account_id` | ✅ `payload.account_name` | ❌ 0/51.994 — nguồn che 100% | `hidden_by_source` | `account_id` có 51.994/51.994 dòng (15.199 tài khoản); nút «hiện số» không cần đăng nhập — xem `seller-thu-so-phuong-an.md` |
 | S07 (chưa đăng ký) | — | — | — | `not_tried` | chưa thu |
@@ -268,6 +271,11 @@ Luật đọc:
 - **Payload nguyên văn** phản hồi `{code, data}` — collector không bóc, không chuẩn hoá. **Item rỗng vẫn ghi**
   (dự án 0 toà, toà 0 tầng, khu không kích hoạt) — `meta.so*` ghi số phần tử nhận được để đối soát «có trong
   danh mục ≠ có dữ liệu».
+- **BT4 lần 1 (E9): ba loại khuôn của nguồn này so khớp bảng máy kiểm** — `quy-can`, `can-cao-tang`,
+  `can-thap-tang` (bảng Markdown bên dưới khớp khai version 16). Riêng `quy-can` (v16): `meta.duong` và
+  `meta.status` là TUỲ CHỌN (bản quỹ căn 23/12 không luôn mang, giữ kiểu khi có mặt); `payload` được
+  phép là `null` KHI `meta.loi` là chữ khác rỗng (lượt không có căn trong trang) — khai
+  `payloadNullQuaLoi` theo version trong bảng khuôn; kind khác không khai → payload null vẫn HỎNG.
 - Một lượt thu gói 1 (bản đồ): 1 lời danh mục + 1 lời `toa` mỗi dự án + 1 lời `tang` mỗi toà + 1 lời
   `khu-thap-tang` mỗi dự án + 1 lời `can-thap-tang` mỗi khu. Gói 2 (căn cao tầng theo tầng) là lượt riêng —
   **không lẫn vào nguồn này ở lượt bản đồ**.
@@ -278,7 +286,8 @@ Luật đọc:
 | `toa` | `<du_an_id>` | `{code, data[toa]}` — `data` rỗng khi dự án không kích hoạt toà | `duAnId` · `duAnTen` · `duong` · `status` · `soToa` · `loi?` |
 | `tang` | `<toa_id>` | `{code, data[tang]}` — tên tầng nguyên văn («02», «12B») | `duAnId` · `toaId` · `toaTen` · `duong` · `status` · `soTang` · `loi?` |
 | `khu-thap-tang` | `<du_an_id>` | `{code, data[khu]}` — phân khu thấp tầng | `duAnId` · `duAnTen` · `duong` · `status` · `soKhu` · `loi?` |
-| `can-thap-tang` | `<khu_id>` | `{code, data[can]}` | bản 19/11: `duAnId` · `khuId` · `khuTen` · `size` · `soCanNhan` · `canDuTrang` · `duong` · `status` · `loi?` — các lượt bù 20/11: `duAnId` · `khuId` · `tienTo` · `tongNguon` · `soCanNhan` · `loi?` |
+| `can-thap-tang` | `<khu_id>` | `{code, data[can], meta}` | bản 19/11: `duAnId` · `khuId` · `khuTen` · `size` · `soCanNhan` · `canDuTrang` · `duong`? · `status`? · `loi?` — các lượt bù 20/11: `duAnId` · `khuId` · `tienTo` · `tongNguon` · `soCanNhan` · `loi?` |
+(các kind `quy-can` và `can-cao-tang` thuộc version 16 — bảng ở mục «Mở rộng v16» bên dưới)
 
 `canDuTrang` (lượt bản đồ 19/11) ĐẶT THEO MỐC size=2000 nhưng nguồn cắt cứng **500/lời** nên cờ
 không bao giờ bật — bỏ từ lượt thu bù 20/11; đối soát đủ/thiếu bằng `meta.total` của phản hồi
@@ -344,8 +353,8 @@ chuyển vào kho NGUYÊN TỆP sau khi hàng DA56 (bộ nạp S09, mang cả m�
 
 | `kind` | `sourceId` | `payload` (nguyên văn) | `meta` |
 |---|---|---|---|
-| `quy-can` | `<du_an_id>` | `{data[căn], meta{code, page, size, total}}` — phản hồi đầy đủ kể cả `meta` của nguồn (khoá gốc chỉ có `data` và `meta`; `meta.code` là chuỗi «200»); một item mỗi TRANG | `duAnId` · `trang` (**đánh từ 0**) · `size` · `soCanNhan` (số căn nhận được của trang) · `tongNguon` (= `meta.total` của nguồn) · `duong` · `status` · `loi?` |
-| `can-cao-tang` | `<tang_id>` | `{code, data[căn]}` — MỘT item mỗi TẦNG, kể cả tầng trả rỗng | `duAnId` · `toaId` · `toaTen` · `tangId` · `tangTen` (nguyên văn «02», «12B») · `duong` · `status` · `loi?` |
+| `quy-can` | `<du_an_id>` | `{data[căn], meta{code, page, size, total}}` — phản hồi đầy đủ kể cả `meta` của nguồn (khoá gốc chỉ có `data` và `meta`; `meta.code` là chuỗi «200»); một item mỗi TRANG | `duAnId` · `trang` (**đánh từ 0**) · `size` · `soCanNhan` (số căn nhận được của trang) · `tongNguon` (= `meta.total` của nguồn) · `duong`? · `status`? · `loi` |
+| `can-cao-tang` | `<tang_id>` | `{code, data[căn]}` — MỘT item mỗi TẦNG, kể cả tầng trả rỗng | `duAnId` · `toaId` · `toaTen` · `tangId` · `tangTen` (nguyên văn «02», «12B») · `duong` · `status` · `loi` · `soCan` |
 
 Luật đọc (bên nạp):
 
@@ -367,8 +376,102 @@ Luật đọc (bên nạp):
 4. Thu nhiều đêm thì mỗi đêm một snapshot mới (một dự án thu lại ở snapshot sau là dòng mới);
    chọn bản mới nhất theo `captured_at` là việc của bước đọc stg.
 
+## Tín hiệu vận hành `lan-thu-gan-nhat` (schemaVersion 2) — ZC7
+
+Máy thu ghi mốc **lần thu gần nhất của từng nguồn** (ZC7, claudedp-1712-6; mở lại cùng vòng) —
+kể cả lần kiểm không có bài mới (lô POST toàn tin trùng / beat từ nhịp tim). Mục đích: chỉ tiêu
+«lần thu gần nhất» đọc được từ đĩa máy thu, không hỏi DB, không hỏi log.
+
+- **Tệp**: `stateDir/lan-thu-gan-nhat__<MÃ nguồn>.json` (vd `lan-thu-gan-nhat__S03.json`) —
+  nằm trong stateDir của collector API (cùng chỗ `agent-seen.json`), **không** thuộc raw
+  snapshot, **không** sync cloud, **không** đụng `stg_*`.
+- **Khuôn** (schemaVersion 2 — phân biệt HAI thứ: lần kiểm gần nhất và lần cuối CÓ tin mới):
+  ```jsonc
+  {
+    "schemaVersion": 2,
+    "nguon": "S03",                    // CHỈ MÃ nguồn (S03/S05…) — không tên thật (tầng A)
+    "moc": "2026-12-21T01:00:00.000Z", // mốc ISO của lần KIỂM gần nhất (mọi POST hợp lệ, kể cả beat 0 tin)
+    "tinMoi": 12,                      // tin mới của lần CÓ TIN gần nhất (giữ nguyên khi lần kiểm không có tin mới)
+    "tinTrung": 3,                     // tin trùng của lần CÓ TIN gần nhất
+    "mocCoTin": "…|null"               // giờ ISO của lần CÓ TIN gần nhất (null khi chưa từng có);
+                                       // beat/lô toàn trùng chỉ nhích `moc`, KHÔNG đụng ba trường còn lại
+  }
+  ```
+  (v1 có `snapshotId` — bỏ ở v2: snapshot zalo-agent gộp tin nhiều nguồn, không gán nguồn
+  riêng được; bản v1 đọc về là null — chưa có dữ liệu thật trên máy.)
+- **Điểm ghi**: collector API ghi ngay khi nhận một POST `/agent-report` hợp lệ của nguồn
+  theo dõi (agent_id `openclaw-hook` → S03, `apify-facebook` → S05) — qua module
+  `collector/src/core/lan-thu.ts` (`ghiLanThu`/`docLanThu`, hằng `NGUON_THEO_AGENT`);
+  fire-and-forget, hàng đợi tuần tự per nguồn (mốc cùng nguồn không đảo thứ tự), lỗi ghi
+  chỉ ra log — tín hiệu hỏng không che mất tin. Ghi atom (tệp tạm + rename).
+- **Beat lượt-rỗng**: nguồn kiểm mà không có bài mới phải vẫn gọi để mốc nhích. Khuôn beat:
+  POST `/agent-report` với `messages: []` (mảng rỗng — server nhận, không buffer gì, chỉ ghi
+  mốc). Người gửi beat S03 là **script nhịp tim** `collector/scripts/zalo-heartbeat.sh`
+  (lịch 15 phút, plist có sẵn): chỉ gửi khi MỌI tài khoản đang nối — mất nối hay không đọc
+  được trạng thái thì không gửi; POST hỏng hay mã khác 202 thì log nhịp thêm một dòng
+  `beat lan-thu <mã>` (000 khi collector không lên), không làm hỏng
+  nhịp tim; chỉ POST tới collector API tại máy. Nguồn S05: bộ thu Apify khi 0 bài vẫn POST
+  beat (BT13 làm khi nhận tệp — ZC7 không chạm tệp đó). Hook Zalo KHÔNG gửi beat (mở lại
+  1712-6: beat trong hook chỉ chạy khi có tin mới — mất đúng lúc cần tín hiệu, và mỗi tin
+  kéo thêm một POST rỗng).
+- **SchemaVersion của manifest snapshot KHÔNG đổi** — tín hiệu là tệp vận hành riêng, snapshot
+  bất biến giữ nguyên khuôn. Bản ghi này là schemaVersion 2 của tệp tín hiệu.
+
+## Nguồn S01 — bộ thu chi tiết: bản ghi căn (v17, claudedp-2112-28)
+
+Bộ thu chi tiết của S01 (cùng mã nguồn với bộ thu danh sách) ghi `kind = "listing"`, một item mỗi căn,
+`manifest.schemaVersion = 17` từ lượt kế sau khi gộp. **Chỉ bộ thu chi tiết ghi 17**: số khai ở
+`Collector.schemaVersion` của bộ thu; hằng mặc định của lõi không đổi nên bộ thu danh sách của S01 và mọi nguồn
+khác vẫn ghi số cũ. `coverage.notes` của manifest ghi ba số đo: «nguồn giá: khối đặt phòng x · phản hồi trang y ·
+không có giá: z».
+
+| Khoá `payload` | Nội dung | Khi nào có |
+|---|---|---|
+| `url` | URL trang căn đã nạp (kèm cửa sổ ngày hỏi giá) | luôn |
+| `deferredState` | JSON nhúng `#data-deferred-state-0` nguyên vẹn | luôn (null nếu không đọc được) |
+| `pdpSections` | thân phản hồi các phần của trang, nguyên vẹn | luôn (null nếu không tới) |
+| `calendar` | thân phản hồi lịch 12 tháng, nguyên vẹn | luôn (null nếu không tới) |
+| `pdpBookIt` | **v17**: thân phản hồi khối đặt phòng, nguyên vẹn — nơi duy nhất trên trang còn mang giá từ 13/12/2026 | **luôn có khoá**; `null` khi phản hồi không tới |
+| `httpStatus`, `pageTitle`, `pageOutcome` | mã trạng thái, tiêu đề tài liệu chính, cờ phân loại (`live` · `gone` · `empty`) | chỉ lượt theo tệp ID |
+
+Luật bất biến: `pdpBookIt` thuộc **cùng một lần nạp** với `url`, `deferredState` và `pdpSections` được ghi. Bộ thu nạp
+lại một trang theo hai lối (trang trống nạp lại một lần; không có giá ở cửa sổ mặc định thì nạp lại theo cửa sổ có
+chỗ trống): khi lần hai được chọn để ghi thì các khoá ấy của lần hai, khi vẫn không có giá thì của lần một.
+**Ngoại lệ là `calendar`**: ở lối nạp lại theo cửa sổ, lịch của lần hai không tới thì item giữ lịch của lần một; item
+không có dấu nào cho biết đã giữ. Căn đã rời, căn trống vẫn thành item và vẫn có khoá `pdpBookIt` (thân nếu bắt được,
+nếu không `null`).
+
+Luật đọc giá (bên nạp và bên transform):
+
+1. `pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine` mang giá **TỔNG cho số đêm của
+   cửa sổ đã hỏi**, không phải giá một đêm (`displayPriceStyle = TOTAL_ONLY`). Số đêm nằm ở `primaryLine.qualifier`
+   («cho 1 đêm», «cho 2 đêm»). Giá một đêm = tổng sau giảm chia cho số đêm ở `qualifier`, làm tròn tới đồng; tổng sau
+   giảm là `discountedPrice`, không có thì `price`, không có nữa thì `priceString`. **Không dùng đơn giá in sẵn**
+   «N đêm x P» ở `explanationData`: P có lúc là giá trước giảm. Bộ đọc đang chạy: `pipeline/lib/s01-gia.mjs` (HT76).
+   Ví dụ: tổng «3.030.982 ₫» với nhãn «cho 2 đêm» → 1515491 đồng một đêm. Bản thu 08/12/2026 có sẵn cả hai hình
+   «cho 1 đêm» và «cho 2 đêm».
+2. Chuỗi giá ghi nguyên văn của nguồn — số, khoảng trắng không ngắt (U+00A0), dấu ₫.
+3. Trước 13/12/2026 (các bản `schemaVersion` 4): giá nằm ở
+   `pdpSections.data.presentation.stayProductDetailPage.sections.sections[].section.structuredDisplayPrice` của
+   các khối `BookItSection`; từ 13/12 các khối này chỉ còn `__typename`. Bản thu từ 13/12 tới khi v17 chạy không
+   lưu phản hồi khối đặt phòng nên không lấy lại được giá — phải thu lại.
+4. Danh sách gợi ý của nguồn (các căn khác) là một phản hồi riêng; bộ thu không bắt, không ghi.
+5. `meta.hasPrice` chỉ là cờ «bộ thu đọc được một giá hợp lệ»; không ghi chuỗi giá vào `meta`.
+
+**Bên nạp phải chấp nhận `schemaVersion` 17** cho bộ thu chi tiết S01: chưa nhận thì mọi bản thu v17 bị từ chối nạp.
+Bên nạp trên `main` nhận `{1..11, 17}` từ 22/12/2026 (HT76).
+
+Bản máy kiểm (`contract/hop-dong.mjs`) đòi `pdpBookIt` có mặt ở phiên bản 17 và cho `deferredState`, `pdpSections`,
+`calendar`, `pdpBookIt` được null: căn đã rời và trang trống không có phản hồi nào mà vẫn thành bản ghi.
+
 ## Lịch sử phiên bản
 
+- **schemaVersion 17 (2026-12-22, claudedp-2112-28 — S01 bộ thu chi tiết: thêm khoá `payload.pdpBookIt`)**: bản
+  ghi căn của bộ thu chi tiết S01 thêm `payload.pdpBookIt` = thân phản hồi khối đặt phòng nguyên vẹn (nơi duy nhất
+  trên trang còn mang giá từ 13/12/2026), `null` khi phản hồi không tới, cùng lần nạp với `pdpSections` — khuôn ở
+  mục «Nguồn S01 — bộ thu chi tiết». Chỉ bộ thu chi tiết S01 ghi `manifest.schemaVersion = 17` (khai ở
+  `Collector.schemaVersion`); bộ thu danh sách S01 và nguồn khác không đổi. `meta` không thêm trường. **Bên nạp
+  phải chấp nhận 17** (nhận từ 22/12/2026, HT76). Bản máy kiểm cho `deferredState` của S01 được null.
 - **schemaVersion 16 (2026-11-24, claudedp-2411-3 và claudedp-2411-5 — S09 quỹ căn + căn cao tầng theo tầng)**: nguồn
   `s09-danh-ba` thêm hai kind `quy-can` (B4, 394 dự án) và `can-cao-tang` (gói 2 Hà Nội + B3 ngoài
   Hà Nội) — khuôn ở mục «Mở rộng v16». RawItem không thêm trường chung; payload nguyên văn;

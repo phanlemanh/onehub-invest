@@ -57,8 +57,8 @@ async function napSnap(snap, luc, dongs) {
   await db.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'vn', 'S16', $2, '{}')`, [snap, luc]);
   for (const [i, d] of dongs.entries()) {
     await db.query(`INSERT INTO stg_s16_can_chi_tiet (snapshot_id, du_an, toa, ma_can, dong, height_type, property_type, floor_number,
-        bedroom, bathroom, direction, balcony_direction, sale_price, area_using, area_building)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+        bedroom, bathroom, direction, balcony_direction, sale_price, area_using, area_building, house_style)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'TWO_BEDROOMS')`,
       [snap, DA, d.toa ?? "T1", d.ma, i, d.cao ?? "HIGH_RISE", d.loai ?? "APARTMENT", d.tang ?? null, d.pn ?? 0, d.wc ?? 0,
         d.cua ?? "", d.bc ?? "", d.gia ?? 0, d.tt ?? 0, d.tim ?? 0]);
   }
@@ -199,8 +199,7 @@ async function lenhPha(tu, sang) {
   assert.ok(src.includes(tu), `TTC chỗ phá không còn trong lệnh: ${tu}`);
   const dir = mkdtempSync(join(tmpdir(), "ttc-lenh-"));
   const tep = join(dir, "lenh.mjs");
-  writeFileSync(tep, src.replace(tu, sang).replace('"../lib/thuoc-tinh-can-s16.mjs"', JSON.stringify(pathToFileURL(join(GOC, "pipeline/lib/thuoc-tinh-can-s16.mjs")).href))
-    .replace('"../lib/vocab.generated.mjs"', JSON.stringify(pathToFileURL(join(GOC, "pipeline/lib/vocab.generated.mjs")).href))
+  writeFileSync(tep, src.replace(tu, sang).replace(/"\.\.\/lib\/([^"]+)"/g, (_, t) => JSON.stringify(pathToFileURL(join(GOC, "pipeline/lib", t)).href))
     .replace('import pg from "pg";', `import pg from ${JSON.stringify(pathToFileURL(createRequire(import.meta.url).resolve("pg")).href)};`));
   try { return await import(pathToFileURL(tep).href); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
@@ -264,7 +263,7 @@ test("TTC-AC-6 lần thu sau thắng cả khi giá trị quay lại mức cũ, v
   await luot(lenh, can(3), "direction_faces", ["east"], "2026-12-03T00:00:00Z");
   assert.deepEqual((await doc(can(3))).h, ["east"], "TTC-AC-6 hướng nguồn đã bỏ vẫn còn");
   // chiều đỏ: bỏ bước rút phát biểu cũ → A→B→A đứng ở B
-  const pha = await lenhPha("AND subject_key = ANY($1::text[]) AND observed_at < $2", "AND subject_key = ANY($1::text[]) AND observed_at < $2 AND false");
+  const pha = await lenhPha("fa.observed_at < g.luc", "fa.observed_at < g.luc AND false");
   for (const [v, luc] of [["80", "2026-12-01T00:00:00Z"], ["82", "2026-12-02T00:00:00Z"], ["80", "2026-12-03T00:00:00Z"]]) await luot(pha, can(2), "living_area", [v], luc);
   assert.equal((await doc(can(2))).a, "82", "TTC-AC-6 bỏ bước rút mà view vẫn đúng — phép đo không phân biệt");
 });

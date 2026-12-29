@@ -1,12 +1,14 @@
 // doc.ts — PL30: một lời gọi đọc gộp và gộp kết quả theo bảng chọn. Đường gọi theo nhóm (goi-thang-anthropic 15/11):
-// "gateway" qua Vercel AI Gateway (AI SDK), "anthropic" thẳng API Anthropic (SDK chính chủ @anthropic-ai/sdk). Không ném lỗi:
-// lỗi gọi thành error_kind `<lớp>:<http>:<kiểu>:<tên lớp>` (loi-nha-cung-cap.ts), JSON hỏng thành json_ok=false. Mỗi lời gọi một
+// "gateway" qua Vercel AI Gateway (AI SDK), "anthropic" thẳng API Anthropic (SDK chính chủ @anthropic-ai/sdk). Không ném lỗi
+// trừ lỗi của lớp trần chung (HT87): lỗi gọi thành error_kind `<lớp>:<http>:<kiểu>:<tên lớp>` (loi-nha-cung-cap.ts), JSON hỏng thành json_ok=false. Mỗi lời gọi một
 // dòng ai_calls (viec «doc-gop-s03»), model ghi `<đường>:<mã gọi>` (gateway:anthropic/claude-haiku-5.5, anthropic:claude-haiku-5-5).
 // Luật 7: chỉ trả kết quả cho người gọi ghi nhãn bạc.
-import Anthropic from "@anthropic-ai/sdk";
-import { createGateway, generateText, type LanguageModel } from "ai";
+import type Anthropic from "@anthropic-ai/sdk";
+import type { LanguageModel } from "ai";
 import { recordCallDb, soToken, type RecordCall } from "../../runtime/ai-call-log.js";
+import { nhanTin, sinhChu, taoAnthropic, taoModelGateway, type KhachAnthropic } from "../../runtime/goi-model.js";
 import { chuoiLoi, phanLoaiLoi, type LopLoi } from "../../runtime/loi-nha-cung-cap.js";
+import { laLoiTran } from "../../runtime/tran-chung.js";
 import { trichCoThat } from "../luat-trich-dan.js";
 import { DUONG_ANTHROPIC, modelSo, tuyChonGui, type Duong, type KeHoach } from "./cau-hinh.js";
 import { FIELDS, type Field } from "./o.js";
@@ -23,17 +25,8 @@ export type KetQuaGoi = {
 };
 export type TaoModel = (gateway: string) => LanguageModel;
 /** Client API Anthropic; test truyền client trỏ máy chủ giả. */
-export type TaoAnthropic = () => Anthropic;
+export type TaoAnthropic = () => KhachAnthropic;
 export type OGop = (O & { gateway: string }) | { nguoi: true };
-
-/** Model thật qua Gateway; khoá đọc lúc gọi (AI_GATEWAY_API_KEY), test truyền TaoModel giả. */
-export const taoModelGateway: TaoModel = (gateway) =>
-  createGateway({ baseURL: process.env.AI_GATEWAY_BASE_URL || undefined, apiKey: process.env.AI_GATEWAY_API_KEY })(gateway);
-
-/** Client thật: khoá ANTHROPIC_API_KEY đọc lúc gọi và truyền TƯỜNG MINH (không để SDK rơi về hồ sơ `ant auth login` trên đĩa);
- * SDK tự thử lại 429/5xx/lỗi kết nối 2 lần; trần 240 giây mỗi lần như đường Gateway. */
-export const taoAnthropicMacDinh: TaoAnthropic = () =>
-  new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY ?? "", authToken: null, maxRetries: 2, timeout: 240_000 });
 
 type PhanNoiDung = { type: "text"; text: string } | { type: "file"; data: Uint8Array; mediaType: string };
 /** Tin nhắn PL30 (khuôn AI SDK) → nội dung người dùng của API Anthropic, giữ thứ tự: chữ thành text, ảnh thành image base64. */
@@ -100,21 +93,22 @@ export async function hoiGop(o: {
       if (!ma) throw new Error(`không có đường anthropic cho ${o.gateway}`);
       // Không gửi temperature (Haiku 5.5 trả 400 với giá trị lấy mẫu khác mặc định) và không gửi thinking (giữ mặc định như đường
       // Gateway) — skill claude-api, mục Thinking & Effort.
-      const r = await (o.taoAnthropic ?? taoAnthropicMacDinh)().messages.create({
+      const r = await nhanTin(o.taoAnthropic?.() ?? taoAnthropic({ viec: VIEC, soLanGui: 2 }), {
         model: ma, max_tokens: MAX_TOKEN_RA, system: HUONG_DAN, messages: [{ role: "user", content: noiDungAnthropic(o.the) }],
       });
       const text = r.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
       kq = ketQuaTuChu({ gateway: o.gateway, duong, gia: o.gia }, text, soToken(r.usage?.input_tokens), soToken(r.usage?.output_tokens),
         null, Date.now() - t0, r.stop_reason ?? undefined);
     } else {
-      const r = await generateText({
-        model: (o.taoModel ?? taoModelGateway)(o.gateway), system: HUONG_DAN, messages: tinNhan(o.the), temperature: 0,
-        maxOutputTokens: MAX_TOKEN_RA, maxRetries: 0, abortSignal: AbortSignal.timeout(240_000), providerOptions: tuyChonGui(o.gateway),
+      const r = await sinhChu({
+        model: o.taoModel?.(o.gateway) ?? taoModelGateway(o.gateway, { viec: VIEC, soLanGui: 0 }), system: HUONG_DAN, messages: tinNhan(o.the), temperature: 0,
+        maxOutputTokens: MAX_TOKEN_RA, abortSignal: AbortSignal.timeout(240_000), providerOptions: tuyChonGui(o.gateway),
       });
       kq = ketQuaTuChu({ gateway: o.gateway, duong, gia: o.gia }, r.text, soToken(r.usage?.inputTokens), soToken(r.usage?.outputTokens),
         chiPhiGateway(r.providerMetadata), Date.now() - t0, r.finishReason);
     }
   } catch (e) {
+    if (laLoiTran(e)) throw e; // chưa gửi gì: không phải lỗi của bài, không ghi sổ gọi
     const p = phanLoaiLoi(e);
     kq = { gateway: o.gateway, duong, json: null, json_ok: false, error_kind: chuoiLoi(p), lop: p.lop, vao: null, ra: null, usd: 0, usd_gateway: null, ms: Date.now() - t0 };
   }

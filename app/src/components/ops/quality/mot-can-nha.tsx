@@ -63,7 +63,7 @@ export function MotCanNha({ data, lat, areaNames = {}, dotBien }: {
   const nhan = LAT_DO.find((l) => l.value === lat)?.label ?? ""
   const cot = data ? cotLat(data) : []
   const cotTruc = data
-    ? [{ id: "mau", ten: "Mẫu soát", lat: cot[0].lat }, { id: "dung", ten: "Gắn đúng", lat: cot[1].lat }]
+    ? cot.filter((c) => c.id === "mau" || c.id === "dung")
     : []
   return (
     <Frame variant="default" spacing="sm" className="w-full" data-do2="">

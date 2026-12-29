@@ -4,7 +4,7 @@ import { logger } from "hono/logger";
 
 import { marketsRoute } from "./routes/markets.js";
 import { taoListingsRoute } from "./routes/listings.js";
-import { SOURCE_HIDDEN } from "./contract/vocab.generated.js";
+import { SOURCE_RIGHTS } from "./contract/vocab.generated.js";
 import { dealsRoute } from "./routes/deals.js";
 import { assetStatsRoute } from "./routes/asset-stats.js";
 import { priceStatsRoute } from "./routes/price-stats.js";
@@ -23,11 +23,11 @@ import { ganTrangDocs } from "./docs/pages.js";
 export { API_VERSION };
 
 /**
- * Dựng app. `dsNguonAn` = danh sách nguồn không hiển thị công khai (app mặc định dùng hằng sinh SOURCE_HIDDEN; không đặt giá
+ * Dựng app. `soQuyen` = sổ quyền dùng của nguồn (app mặc định dùng hằng sinh SOURCE_RIGHTS, BT11; không đặt giá
  * trị mặc định cho tham số — `undefined` phải là sổ hỏng, không được rơi về hằng sinh); sổ hỏng chỉ đóng
  * /v1/listings (503 HIDDEN_SOURCES_NOT_CONFIGURED, PB10), các route khác không đổi — test dựng app với sổ hỏng qua hàm này.
  */
-export function taoApp(dsNguonAn: unknown): Hono {
+export function taoApp(soQuyen: unknown): Hono {
 const app = new Hono();
 
 app.use("*", logger());
@@ -48,7 +48,7 @@ app.onError(errorHandler);
 app.get("/health", (c) => c.json({ status: "ok", version: API_VERSION }));
 
 app.route("/v1/markets", marketsRoute);
-app.route("/v1/listings", taoListingsRoute(dsNguonAn));
+app.route("/v1/listings", taoListingsRoute(soQuyen));
 app.route("/v1/deals", dealsRoute); // 410 — gộp vào /v1/listings?minBelowMedianPct=
 app.route("/v1/asset-stats", assetStatsRoute); // 410 — đổi tên thành /v1/price-stats
 app.route("/v1/price-stats", priceStatsRoute);
@@ -67,5 +67,5 @@ app.notFound((c) => c.json({ error: { code: "NOT_FOUND", message: "Endpoint not 
 return app;
 }
 
-const app = taoApp(SOURCE_HIDDEN);
+const app = taoApp(SOURCE_RIGHTS);
 export default app;

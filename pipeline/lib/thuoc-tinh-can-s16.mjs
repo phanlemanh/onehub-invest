@@ -4,7 +4,11 @@
 //   - giá trị có mặt trong dòng nguồn là của chủ đầu tư (trường rỗng ⇔ chủ căn được sửa — bảng phủ ca §2) → lớp fact;
 //   - diện tích > 0 → living_area + building_area_total (cao tầng) hay lot_size_area (thấp tầng); PN, WC > 0 → bedrooms /
 //     bathrooms; 0 hay trống = chưa có;
+//   - phòng ngủ chỉ có ở nhà cao tầng mà mã kiểu nhà tự nêu số phòng (DA84): nhà thấp tầng và gian hàng tầng trệt thì nguồn ghi 1 hay bỏ
+//     trống theo cả khu, tức số giữ chỗ → bỏ với lý do «giu-cho», dù nguồn khai gì;
 //   - loại hình: 11 mã → apartment / house / commercial (shophouse = commercial, Mạnh duyệt Hỏi-4 18/11); UNDEF, mã lạ → bỏ;
+//     shophouse ở nhà thấp tầng → bỏ với lý do «shophouse» (DA81; ROADMAP §3 mục 81: có đất riêng là nhà phố, đổi mã sau DA12 —
+//     hàng đổi bảng quy đổi gỡ luật này);
 //   - hướng: toà cao tầng lấy hướng ban công, thấp tầng lấy hướng cửa (Hỏi-2 18/11) → tám mã direction_faces; hai mã nối
 //     gạch (căn góc) → hai phát biểu; OTHER, trống, mã lạ → bỏ;
 //   - tầng, giá: không phát biểu (tầng ở units.floor; giá đọc qua view v_s16_gia_cdt — ADR-0016 §7.1);
@@ -29,6 +33,9 @@ export const LOAI_HINH_S16 = Object.freeze({
   COMMERCIAL_SERVICE: PT.commercial,
 });
 
+/** Năm mã shophouse của nguồn. Ở nhà LOW_RISE thì chưa ghi loại hình, ở toà nào cũng vậy. */
+export const SHOPHOUSE_S16 = Object.freeze(["SHOP_HOUSE", "ROW_SHOP_HOUSE", "SEMI_DETACHED_SHOP", "DETACHED_SHOP", "SHOP_VILLA"]);
+
 const HUONG = Object.freeze({
   N: H.north, S: H.south, E: H.east, W: H.west,
   NORTH: H.north, SOUTH: H.south, EAST: H.east, WEST: H.west,
@@ -52,14 +59,18 @@ export function chuanHuong(chu) {
   return { ma, ly_do: null };
 }
 
+/** Mã kiểu nhà (house_style) có nêu số phòng: ONE_BEDROOM, TWO_BEDROOMS_2_2_TOILET, STUDIO… Mã lạ, trống → không. */
+export const kieuNeuSoPhong = (r) => /BEDROOM|STUDIO/.test(String(r.house_style ?? "").toUpperCase());
+
 const so = (v) => (v === null || v === undefined || v === "" ? null : Number(v));
 const chuoiSo = (n) => String(Number(n));
 
 /**
- * Một dòng stg (cột của migration 113) → { phat: [{field, value}], bo: [{field, ly_do}] }.
+ * Một dòng stg (cột của migration 113, phải đọc cả house_style) → { phat: [{field, value}], bo: [{field, ly_do}] }.
  * Không xét chuyện mã ở nhiều toà — việc của gopKhoa.
  */
 export function phatBieuTuDong(r) {
+  if (r.house_style === undefined) throw new Error("phatBieuTuDong: dòng thiếu cột house_style, mọi căn hộ sẽ mất phòng ngủ");
   const phat = [];
   const bo = [];
   const cao = String(r.height_type ?? "").trim().toUpperCase();
@@ -74,11 +85,13 @@ export function phatBieuTuDong(r) {
   }
   for (const [cot, field] of [["bedroom", F.bedrooms], ["bathroom", F.bathrooms]]) {
     const v = so(r[cot]);
+    if (field === F.bedrooms && !(cao === "HIGH_RISE" && kieuNeuSoPhong(r))) { bo.push({ field, ly_do: "giu-cho" }); continue; }
     if (v !== null && Number.isInteger(v) && v > 0) phat.push({ field, value: String(v) });
     else bo.push({ field, ly_do: v === null ? "trong" : "bang-0" });
   }
   const lh = String(r.property_type ?? "").trim().toUpperCase();
-  if (LOAI_HINH_S16[lh]) phat.push({ field: F.property_type, value: LOAI_HINH_S16[lh] });
+  if (cao === "LOW_RISE" && SHOPHOUSE_S16.includes(lh)) bo.push({ field: F.property_type, ly_do: "shophouse" });
+  else if (LOAI_HINH_S16[lh]) phat.push({ field: F.property_type, value: LOAI_HINH_S16[lh] });
   else bo.push({ field: F.property_type, ly_do: lh === "" ? "trong" : lh === "UNDEF" ? "undef" : "ma-la" });
   if (cao === "HIGH_RISE" || cao === "LOW_RISE") {
     const h = chuanHuong(cao === "HIGH_RISE" ? r.balcony_direction : r.direction);

@@ -2,9 +2,10 @@
 // câu hỏi do pipeline/lib/anh-cong-khai.mjs gửi kèm (một nguồn), agent không thêm chữ bài, khoá tin hay URL. Model chỉ gate (luật 7):
 // kết luận và sổ kiểm do pipeline ghi. Ba model được phép (ADR-0007 sửa đổi 06/11): Haiku, DeepSeek V4.1 Flash, GLM-5.3 Flash.
 // AC4 cong-anh-khong-giu-du-lieu: mọi lời gọi mang cờ không giữ dữ liệu, không huấn luyện của bộ đọc gộp (tuyChonGui theo mã Gateway,
-// DeepSeek chỉ qua Baseten) và DeepSeek tắt lập luận như vlm-anh-s03.ts — cờ đặt ở generateText nên cả model tiêm vào cũng nhận.
-import { createGateway, generateText, type LanguageModel } from "ai";
-import { getModel } from "../runtime/models.js";
+// DeepSeek chỉ qua Baseten) và DeepSeek tắt lập luận như vlm-anh-s03.ts — cờ đặt ở lời gọi nên cả model tiêm vào cũng nhận.
+import type { LanguageModel } from "ai";
+import { sinhChu, taoModelGateway } from "../runtime/goi-model.js";
+import { laLoiTran } from "../runtime/tran-chung.js";
 import { recordCallDb, soToken, tenLop, type RecordCall } from "../runtime/ai-call-log.js";
 import { DEEPSEEK_MODEL } from "./vlm-anh-s03.js";
 import { tuyChonGui } from "../enrich/doc-gop-s03/cau-hinh.js";
@@ -19,9 +20,7 @@ export const TEN_MODEL: Record<ModelCong, string> = { haiku: `gateway:${MA_GATEW
 
 /** Tên → model thật nhận ảnh (xuất để ca AC-4 đo mã model gateway, không chỉ nhãn sổ). */
 export function moHinh(m: ModelCong): LanguageModel {
-  if (m === "haiku") return getModel("haiku");
-  const gw = createGateway({ baseURL: process.env.AI_GATEWAY_BASE_URL || undefined, apiKey: process.env.AI_GATEWAY_API_KEY });
-  return gw(m === "deepseek" ? DEEPSEEK_MODEL : GLM_MODEL);
+  return taoModelGateway(MA_GATEWAY[m], { viec: VIEC, soLanGui: 0 });
 }
 
 /** Thân pipeline gửi: đúng ba khoá. */
@@ -86,15 +85,15 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
   const t0 = Date.now();
   let usage: { inputTokens?: number; outputTokens?: number } | undefined;
   let loi: string | null = null;
+  let chuaGui = false; // lớp trần từ chối: không có lời gọi nào để ghi sổ
   try {
-    const r = await generateText({
+    const r = await sinhChu({
       model: o.languageModel ?? moHinh(m),
       messages: [{ role: "user", content: [{ type: "text", text: than.cau_hoi }, { type: "file", data: Buffer.from(than.anh_webp_base64, "base64"), mediaType: "image/webp" }] }],
       // AC5: Haiku 5.5 không nhận giá trị lấy mẫu khác mặc định và bật suy nghĩ mặc định (ăn hết trần cũ 200) → bỏ temperature,
       // tắt suy nghĩ (Mạnh chọn ở Cổng Phạm vi 16/12, Hỏi-1). DeepSeek tắt lập luận như vlm-anh-s03.ts; GLM giữ nguyên.
       ...(m === "haiku" ? {} : { temperature: 0 }),
       maxOutputTokens: MAX_TOKEN_RA,
-      maxRetries: 0,
       providerOptions: tuyChonGui(MA_GATEWAY[m]),
       ...(m === "glm" ? {} : { reasoning: "none" as const }),
       abortSignal: AbortSignal.timeout(120_000),
@@ -104,9 +103,10 @@ export async function hoiCong(than: ThanCong, o: { recordCall?: RecordCall; lang
     if (r.finishReason === "length") { loi = "het_token_ra"; return null; }
     return docJson(r.text);
   } catch (e) {
+    chuaGui = laLoiTran(e);
     loi = tenLop(e);
     throw e;
   } finally {
-    await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: Date.now() - t0, ok: loi === null, loi, trace: null, khach: "pipeline" }).catch(() => {});
+    if (!chuaGui) await record({ viec: VIEC, model: TEN_MODEL[m], inputTokens: soToken(usage?.inputTokens), outputTokens: soToken(usage?.outputTokens), latencyMs: Date.now() - t0, ok: loi === null, loi, trace: null, khach: "pipeline" }).catch(() => {});
   }
 }

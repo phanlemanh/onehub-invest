@@ -371,14 +371,28 @@ if [ -f "$ACC/config.yaml" ]; then
   # off là off toàn cục (tiền lệ hook) — sổ luật tắt theo, không dòng nào
   # (AC-11); warn/strict/không-khớp đều GIỮ sổ bật.
   case "$cfg_enf" in off) LEDGER_ENABLED=0 ;; esac
-  # risk_tiers.stale_scope — vắng/all = luật cũ; paths = bộ lọc theo paths (CHỈ THU); giá trị khác là
-  # VIOLATION gọi tên, không âm thầm rơi về luật nào (cùng nếp gap_probe ngay dưới).
-  cfg_ss="$(sed -n 's/^[[:space:]]*stale_scope:[[:space:]]*//p' "$ACC/config.yaml" | head -1 \
-    | sed -e 's/[[:space:]]*#.*$//' -e 's/^["'"'"']//' -e 's/["'"'"']$//' -e 's/[[:space:]]*$//')"
+  # risk_tiers.stale_scope — paths = bộ lọc theo paths (CHỈ THU); all = luật cũ; giá trị khác là VIOLATION gọi tên,
+  # không âm thầm rơi về luật nào (cùng nếp gap_probe ngay dưới). Đọc qua lib/khoa-mac-dinh.cjs (hồ sơ
+  # luot-cham-chi-sinh-khi-vat-doi): vắng = paths, một nguồn với bộ đọc JS. Thiếu node, thiếu tệp ấy hay thiếu
+  # evidence-core.cjs cạnh nó (bản chép CI đời trước, thoát 4) → all như trước vòng, kèm một dòng NOTE gọi tên tệp cần
+  # chép; không đọc thẳng khoá.
+  KMD_LIB="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")/.." 2>/dev/null && pwd)/lib/khoa-mac-dinh.cjs"
+  kmd_ma=4
+  if [ -f "$KMD_LIB" ] && command -v node >/dev/null 2>&1; then
+    kmd_ma=0
+    cfg_ss="$(node "$KMD_LIB" --doc risk_tiers.stale_scope "$ACC/config.yaml" 2>&1)" || kmd_ma=$?
+    if [ "$kmd_ma" -ne 0 ] && [ "$kmd_ma" -ne 4 ]; then
+      echo "VIOLATION [config]: risk_tiers.stale_scope: không đọc được — $cfg_ss"; violations=$((violations+1)); cfg_ss=all
+    fi
+  fi
+  if [ "$kmd_ma" -eq 4 ]; then
+    echo "NOTE [config]: thiếu lib/khoa-mac-dinh.cjs hay lib/evidence-core.cjs cạnh pre-merge-check.sh (hay thiếu node) — risk_tiers.stale_scope đọc như trước vòng: all; chép cả hai tệp vào bản chép CI"
+    cfg_ss=all
+  fi
   case "$cfg_ss" in
-  ''|all) STALE_SCOPE=all ;;
+  all) STALE_SCOPE=all ;;
   paths) STALE_SCOPE=paths ;;
-  *) echo "VIOLATION [config]: risk_tiers.stale_scope: \"$cfg_ss\" không hợp lệ — dùng paths | all (khoá vắng = all)"
+  *) echo "VIOLATION [config]: risk_tiers.stale_scope: \"$cfg_ss\" không hợp lệ — dùng paths | all (khoá vắng = paths)"
      violations=$((violations+1)); STALE_SCOPE=all ;;
   esac
   cfg_gp="$(sed -n 's/^[[:space:]]*gap_probe:[[:space:]]*//p' "$ACC/config.yaml" | head -1 \

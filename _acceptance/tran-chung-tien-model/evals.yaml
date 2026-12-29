@@ -1,0 +1,98 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# Mọi phép đo dùng máy chủ giả; không phép đo nào gọi nhà cung cấp thật hay tốn tiền. Chế độ của rang/chay.sh nằm ở cmd từng ô.
+schema_version: 1
+slug: tran-chung-tien-model
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh mot-lop
+    long_running: 10
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt: trần ngày 0, chạy TỪNG đường trong danh sách ghim rang/duong-goi.json (đọc gộp, gom tuần, chấm bóng, đọc toàn bộ, nhãn bạc, cổng ảnh, đọc ảnh, vòng agent, cửa BT9, thử ba model) với máy chủ giả đếm yêu cầu; mỗi đường 0 yêu cầu và lỗi 'het-tran-chung'; đối chứng cùng đường với trần 20 thì máy chủ giả nhận ≥ 1 yêu cầu. Soát mã: generateText, messages.create, createGateway, new Anthropic, experimental_evaluate và địa chỉ nhà cung cấp chỉ ở tệp của lớp; danh sách ghim khớp tập tệp quét được. Chiều đỏ: bản sao cây có một tệp gọi thẳng → đỏ in 'gọi ngoài lớp trần: <tệp>:<dòng>'; bỏ xin tiền ở đọc gộp, hay ở lối evaluate của nhãn bạc → đỏ in '1 yêu cầu, chờ 0'. Nhãn bạc chạy cả hai lối (lối evaluate đo với giá gieo cho Luna; gỡ giá thì bị từ chối 'tran-khong-doc-duoc', 0 yêu cầu); ở đối chứng mỗi đường ghi ít nhất một dòng ai_calls (trừ thử ba model, ghi ở tiến trình riêng)"
+    paths: [agent/src/**, agent/scripts/**, pipeline/lib/cua-agent.mjs]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh tran
+    long_running: 10
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt: hai tiến trình node, mỗi tiến trình bốn lời song song, một phần ba số lời quá giờ rồi gửi lại, tổng đặt sẵn 19,98 USD (ngày) rồi 499,98 USD (tháng); sau mỗi lần ghi, tổng đã chốt cộng mức giữ ≤ trần; số yêu cầu ở máy chủ giả, tính cả lần gửi lại, bằng số dòng được giữ chỗ; có cả lời được và lời bị từ chối; đồng hồ giả qua 00:00 giờ Việt Nam (17:00Z) và qua ngày 1 thì gọi lại được, 16:59Z thì chưa. Chiều đỏ: bỏ khoá giao dịch → đỏ in 'tổng vượt trần'; tính ngày theo UTC → đỏ ở ca 17:00Z"
+    paths: [agent/src/runtime/**, agent/config/tran-chung.json, db/migrations/183_*]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh thu-tu
+    expected: "exit 0: tăng dần tổng của ba nhóm việc giả, ghi tổng tại lời bị từ chối đầu tiên của mỗi nhóm; thứ tự đúng lần hai → việc khác → lần một; khi hai nhóm trên đã dùng hết phần chừa, lần hai dừng ở 8 USD; đọc lần một mới dùng 5,7 thì lần hai vẫn dừng ở 8 và việc khác cộng lần hai dừng ở 10; đọc lần một được tới 20 USD trong sai số một lời; trần tháng cùng thứ tự ở ngày 1, ngày 16 và ngày cuối tháng; việc chưa khai thuộc 'việc khác'. Chiều đỏ: đặt phần chừa bằng 0 → đỏ in 'lần hai chưa dừng khi lần một dừng'"
+    paths: [agent/src/runtime/**, agent/config/tran-chung.json]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh khong-biet-tien
+    long_running: 20
+    chay_rieng: true
+    expected: "exit 0: (a) các ca dựng qua máy chủ giả, mỗi ca đọc lại dòng ai_spend, tiền bằng con số viết trước trong bảng ca: đủ token; Gateway báo tiền; 402; 401, 429 và 500; quá giờ cả ba lần gửi (ba mức giữ); quá giờ rồi 500 (một mức giữ); quá giờ rồi thành công (một mức giữ cộng tiền thật); chưa nối được tới máy chủ thì 0 USD và vẫn gửi lại, còn đứt sau khi đã nối thì mức giữ, mỗi ca chạy trên cả hai đường; thiếu token; giết tiến trình giữa lời và chặn lệnh chốt (mức giữ); (b) trên bản chép DB máy thu (M5), 2.000 lời đọc gộp thật mới nhất nối được với bài: ước token vào bằng hàm thật từ chữ và số ảnh của bài, so với input_tokens thật: 0 lời thấp hơn; chọn đủ hai nhóm có ảnh và không ảnh, mỗi nhóm ≥ 500; in số lời đã so, dưới 2.000 là đỏ. Chiều đỏ: tính 0 cho ca quá giờ → đỏ in '0, chờ mức giữ'; bỏ ảnh khỏi phép ước → đỏ in số lời ước thấp hơn thật"
+    paths: [agent/src/runtime/**, agent/src/enrich/doc-gop-s03/**]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh dong-khi-ngo
+    long_running: 10
+    chay_rieng: true
+    expected: "exit 0: sáu ca — cổng DB chết, lược đồ chưa có ai_spend, model không có dòng giá, DB tên khác, DB tên oneinvest nhưng vai may-phat-trien, thiếu tệp vai (ba ca cuối dùng địa chỉ không phải nội bộ, định tuyến về máy đếm) — mỗi ca chạy một lượt đọc gộp ba bài: 0 yêu cầu, thoát 7, đúng một dòng lỗi, 0 dòng ai_calls mới, và lỗi mang đúng tên: 'khong-noi-duoc-db', 'thieu-migration-183', 'khong-co-gia', 'ngoai-may-thu'; đối chứng sáu ca sửa lành thì yêu cầu được gửi. DB chớp thì thử lại hai lần rồi mới từ chối (chế độ tran đo ca chớp một lần rồi lành). Đủ vai may-thu và DB tên oneinvest thì lời gọi ra ngoài được gửi (DB lượt, current_database() giả); hai lý do bị từ chối (sai vai, sai DB) ghim bằng thông điệp. bench-extraction --llm: hết trần thoát 4, không xét được trần thoát 7, chỉ một lời, dòng kết quả là skip. Chiều đỏ: nuốt lỗi DB rồi gọi tiếp → đỏ in '1 yêu cầu, chờ 0'"
+    paths: [agent/src/runtime/**, pipeline/scripts/bench-extraction.mjs]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh gia
+    long_running: 20
+    chay_rieng: true
+    expected: "exit 0 trên bản chép DB máy thu (M5) đã áp 183: tiền đọc gộp 01/12–23/12 từ ai_calls × bảng giá so với sum(cost_usd) của silver_labels cùng khoảng lượt chạy, lệch ≤ 1%, in cả hai số; mọi khoá model trong ai_calls 30 ngày có giá; 100.000 token giá thường, 100.001 token giá gấp năm; tệp cấu hình đổi giá trên bản sao → lấy giá cao hơn và in 'JOB WARN [tran-chung] gia-lech'; chạy lệnh đồng bộ → hết dòng ấy. Giá ba model so với hằng viết trước trong phép đo, chép từ trang giá ngày 23/12. Chiều đỏ: đổi giá ra của Haiku thành 5 → đỏ in tỉ lệ lệch"
+    paths: [agent/src/runtime/**, agent/config/**, agent/scripts/dong-bo-gia.ts, pipeline/lib/ai-calls.mjs, db/migrations/183_*]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh dem
+    long_running: 30
+    chay_rieng: true
+    expected: "exit 0: (a) trên bản chép (M5), phát lại mọi lời của tháng 12 theo thời gian qua hàm xét trần thật: 0 lời bị từ chối, số lời phát lại bằng số lời của tháng trong ai_calls và > 90.000; (b) bước đọc đêm thật trên DB lượt với máy chủ giả: không còn trần riêng, tổng đặt sẵn sát trần thì thoát 3, in số bài còn lại, chạy lại ở ngày kế đọc đúng số bài ấy, không bài nào đọc hai lần. Chiều đỏ: đặt trần ngày 5 USD → ca phát lại đỏ in số lời bị từ chối > 0"
+    paths: [agent/src/runtime/**, agent/src/enrich/doc-gop-s03/**, agent/scripts/doc-gop-s03.ts, pipeline/doc-gop-hang-ngay.sh]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh bao
+    long_running: 10
+    chay_rieng: true
+    expected: "exit 0, kênh gửi giả: 15,99 USD không mở việc; 16,00 USD mở đúng một; hai lượt chạy liền không mở thêm; có lời bị từ chối thì mở việc 'chạm trần' nêu số đã chi, trần, nhóm đã dừng; tháng 400 USD mở; sang ngày mới tự đóng; không đọc được bảng thì giữ nguyên trạng thái, không đóng. Nội dung gửi không có tên nguồn hay chữ bài. Chiều đỏ: ngưỡng 90% → ca 16,00 đỏ"
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, pipeline/lib/ai-calls.mjs]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh man
+    long_running: 20
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt: cấy tiền đã chốt, mức giữ, lời ngày trước và tháng trước vào ai_spend; getAiCalls thật ở chế độ máy thu ra hôm nay và tháng này bằng tổng tính tay; khối aiCalls do push-ops-facts dựng thật rồi đọc bằng chế độ máy chủ ra cùng hai số; dựng trang ra chữ '/ 20 USD', '/ 500 USD', không còn 'đ' ở cột chi phí. Chiều đỏ: bỏ mức giữ khỏi tổng → đỏ in hai số lệch"
+    paths: [app/src/lib/ai-calls-queries.ts, app/src/components/ops/ai-calls/**, pipeline/push-ops-facts.mjs, pipeline/lib/ai-calls.mjs]
+  - id: E10
+    criterion: AC-9
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    steps:
+      - "KHÔNG dựng app và KHÔNG gọi chay.sh chup ở bước này: chup chạm DB, bị từ chối trên máy thu, và khối giao diện chạy song song với bộ suite trên cùng khe M5. Phiên đã chạy chup trên M5 ngay trước lượt chấm: ảnh E10-step1, E10-step2, E10-step3-chieu-do, E10-step4-chi-phi ở .acceptance-runs/tran-chung-tien-model/anh/, nhật ký ở .acceptance-runs/tran-chung-tien-model/log/chup.txt"
+      - "Kiểm lần chụp đúng bản đang chấm: dòng 'commit <c> · chụp lúc <giờ>' của nhật ký phải có <c> bằng git rev-parse HEAD; chép <c> và giờ chụp vào phần quan sát; cả bốn dòng ảnh ghi mã 0; dòng 'tệp sửa dở' ghi 0. Chép bốn ảnh vào thư mục bằng chứng tạm"
+      - "Mở từng ảnh: /ops/ai-calls bằng tài khoản thử trên DB lượt nhân từ bản chép đã áp 183, khổ 1280 (step1), 390 (step2), 1920 (step4, và step3 là chiều đỏ); so hai số trên ảnh với dòng 'từ ai_spend' của nhật ký"
+      - "Đọc dải số đầu trang: có «Hôm nay … / 20 USD» và «Tháng này … / 500 USD», không số nào bị cắt"
+      - "Đọc dòng mô tả bảng: không còn «nhóm chưa có giá mô hình»; cột Chi phí ghi USD, đọc ở E10-step4-chi-phi"
+    expected: "Hai số trên màn bằng tổng ai_spend đọc bằng câu SQL cùng lúc; tổng 30 ngày khác «chưa có giá». Chiều đỏ: DB chưa có dòng giá → trang ghi «chưa có giá» và số nhóm"
+    paths: [app/src/lib/ai-calls-queries.ts, app/src/components/ops/ai-calls/**]
+  - id: E11
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/tran-chung-tien-model/rang/chay.sh ap
+    long_running: 20
+    chay_rieng: true
+    expected: "exit 0 trên DB lượt nhân từ bản chép (M5): áp 183 hai lần; tiền nạp lại của tháng bằng tiền tính tay từ ai_calls, lần hai không thêm dòng; băm nội dung ai_calls trước và sau bằng nhau; bảng giá có đơn vị USD; chạy tệp lùi thì lược đồ hai bảng cũ bằng bản chụp trước khi áp và ai_spend không còn. Chiều đỏ: nạp lại không có điều kiện một lần → đỏ in tổng gấp đôi"
+    paths: [db/migrations/183_*, db/migrations/lui/lui-183.sql]

@@ -3,6 +3,10 @@
 > Trạng thái: **N1–N5 Mạnh tạm chốt 10/12** (lời «Tạm chốt», phiên thảo luận phân loại, chưa có mã). H1–H5, P1–P5 là
 > khuyến nghị, **chưa chốt**. **10/12 Mạnh «Theo N5, là cụm»** (ca Park Hill Premium): N5 thắng vế «mở bán như dự án riêng»
 > của Q2 mục 39 — đã ghi sửa đổi vào ROADMAP §3 mục 39. Ngoài câu đó, tài liệu chưa sửa ADR hay L1–L12.
+> **23/12 Mạnh «Theo khuyến nghị»** (ROADMAP §3 mục 81) thay bốn chỗ của tài liệu này: N1 (căn không cần quyền sở hữu riêng); bậc
+> cụm (S1, S2, R1 không vào `ComplexName`; cụm có tên riêng như Park Hill Premium là phân khu); Ocean Park (là khu lớn, không có ô
+> RESO, không mượn `MLSAreaMajor`, `MLSAreaMinor`); câu so chủ đầu tư theo mã số doanh nghiệp ở §3.8. Các bảng ở §2, §3, §4 giữ
+> nguyên chữ cũ để lưu vết: đọc chữ «cụm», «đại đô thị» và hai cột `MLSArea…` theo mục 81.
 > Bản tra: `research-local/reso/dd-2.1.json` (generatedOn 2026-10-07), tra 10/12. Định nghĩa DD dưới đây là diễn giải,
 > không chép nguyên văn (EULA RESO).
 
@@ -10,7 +14,7 @@
 
 | # | Nguyên tắc | RESO DD 2.1 |
 |---|---|---|
-| N1 | Đơn vị gốc là đơn vị được cấp quyền sở hữu riêng (căn hộ, nhà trên thửa, lô đất); phòng trọ là đơn vị thuê | `UniversalPropertyId` (bất động sản trọn) / `UniversalPropertySubId` (phần con) |
+| N1 | Đơn vị gốc là đơn vị được cấp quyền sở hữu riêng (căn hộ, nhà trên thửa, lô đất); phòng trọ là đơn vị thuê. **Đã thay bởi mục 81** (23/12): đơn vị gốc là đơn vị bán riêng hoặc cho thuê riêng được, kể cả căn chỉ cho thuê | `UniversalPropertyId` (bất động sản trọn) / `UniversalPropertySubId` (phần con) |
 | N2 | Một cấp đứng trên đúng một trong ba căn cứ, mỗi căn cứ một chuỗi, không trộn: pháp lý · công trình · thị trường | Ba chuỗi của DD: `TaxTract → TaxBlock → TaxLot → ParcelNumber` · `Building` · `MLSAreaMajor/Minor → SubdivisionName → ComplexName` |
 | N3 | Cấp xác định bằng căn cứ và quan hệ chứa, không bằng tên gọi; tên nguồn là bí danh | DD định nghĩa cấp bằng nghĩa; tên chỉ là field chữ |
 | N4 | Hình thức sở hữu chia nhánh; loại hình là thuộc tính | `CommonInterest` (`Condominium` · `PlannedDevelopment` · `None`); `PropertySubType` là field |
@@ -27,9 +31,9 @@ theo nguyên tắc chung, chưa đối chiếu từng điều của Luật Nhà 
 
 | Cấp VN | Chuỗi (N2) | RESO |
 |---|---|---|
-| Dự án cha (đại đô thị) | thị trường | `MLSAreaMinor` khi xuất (P1); cha–con là extension |
+| Dự án cha (đại đô thị) | thị trường | `MLSAreaMinor` khi xuất (P1); cha–con là extension. **Đã thay bởi mục 81** (23/12): tên gom nhiều dự án là khu lớn, không có ô; chỉ dự án cha thật là extension |
 | Dự án (dự án con nếu có) | pháp lý | `SubdivisionName`; mã quy hoạch 1/500 → `TaxTract` (P2) |
-| Phân khu, cụm | thị trường | `ComplexName`/`ComplexId` (cấp gần toà nhất) |
+| Phân khu, cụm | thị trường | `ComplexName`/`ComplexId` (cấp gần toà nhất). **Đã thay bởi mục 81** (23/12): chỉ phân khu |
 | Toà | công trình | `BuildingName`/`BuildingKey`, UPI |
 | Tầng · trục · căn | công trình | `UnitFloorLocation` · extension `Stack` · `UnitNumber` + SubId |
 | Loại căn, mẫu | thuộc tính | `BuilderModel`, `PropertyUnitTypes` (P4) |
@@ -237,10 +241,13 @@ Ba điểm ca này thử được:
 
 1. **Một chủ đầu tư đổi tên không thành hai chủ đầu tư (N5).** Ba tên pháp nhân của Gamuda Land trong nguồn là một pháp nhân
    qua các lần đổi tên. So chủ đầu tư phải theo mã số doanh nghiệp, không theo tên, kẻo tách nhầm dự án con.
+   **Đã thay bởi mục 81** (23/12): so theo bên đứng tên mở bán. Ba tên pháp nhân ấy đều mở bán dưới tên Gamuda Land nên ca này
+   vẫn ra một chủ đầu tư.
 2. **Nguồn gọi «phân khu» nhưng là cụm (N3).** Diamond Alnata Plus được rao là «phân khu» nhưng nằm trong Diamond và chỉ chứa
    toà, nên là cụm — giống S1/S2 trong The Sapphire.
 3. **Chủ đầu tư khác chưa đủ để thành dự án con (N1).** Trung tâm thương mại có chủ đầu tư riêng nhưng không có căn ở có sổ,
-   nên không vào cây dự án. N5 chỉ xét khi nút có nguyên tử.
+   nên không vào cây dự án. N5 chỉ xét khi nút có nguyên tử. **Chưa chốt** từ khi N1 đổi (mục 81): gian hàng cho thuê riêng được
+   thì trung tâm thương mại có vào cây không.
 
 ## 4. Chứng minh ánh xạ đúng tiêu chí
 
