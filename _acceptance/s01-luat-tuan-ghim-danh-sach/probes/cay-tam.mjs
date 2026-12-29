@@ -10,12 +10,15 @@ export const repo = fileURLToPath(new URL("../../..", import.meta.url));
 export const TEP_TEST = "s01-ghim-danh-sach.test.js";
 export const GIOI_HAN = "collector/src/collectors/airbnb-listing.ts";
 
-/** Chép cây làm việc ra thư mục tạm. `thay` đưa nội dung khác cho một số tệp (đường dẫn tính từ gốc repo). */
-export function banChep(thay = {}) {
+/** Chép cây ra thư mục tạm. `thay` đưa nội dung khác cho một số tệp (đường dẫn tính từ gốc repo). `ref` có thì lấy cây ở commit ấy
+ *  bằng git archive (HT99), vắng thì chép cây làm việc. */
+export function banChep(thay = {}, ref = null) {
   const t = mkdtempSync(join(tmpdir(), "s01-ghim-"));
-  for (const p of ["collector/src", "collector/tsconfig.json", "collector/package.json", "pipeline/scripts/weekly-collect.sh"]) {
-    cpSync(join(repo, p), join(t, p), { recursive: true });
-  }
+  const phan = ["collector/src", "collector/tsconfig.json", "collector/package.json", "pipeline/scripts/weekly-collect.sh"];
+  if (ref) {
+    const tar = execFileSync("git", ["-C", repo, "archive", "--format=tar", ref, "--", ...phan], { maxBuffer: 256 * 1024 * 1024 });
+    execFileSync("tar", ["-xf", "-", "-C", t], { input: tar });
+  } else for (const p of phan) cpSync(join(repo, p), join(t, p), { recursive: true });
   for (const [p, noiDung] of Object.entries(thay)) writeFileSync(join(t, p), noiDung);
   symlinkSync(join(repo, "collector", "node_modules"), join(t, "collector", "node_modules"));
   return t;

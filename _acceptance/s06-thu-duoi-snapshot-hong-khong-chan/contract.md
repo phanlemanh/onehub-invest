@@ -102,3 +102,7 @@ bị chặn» và đang là 0 trước và sau, vì lịch thu đuôi chưa cài
   - Ngoài-3: Bản thu bị bỏ qua vì lỗi đọc nhất thời hay phiên bản chưa hỗ trợ không được thử lại ở các vòng sau; dữ liệu đó vắng khỏi kho tạm tới khi có người gỡ dấu.
   - Ngoài-4: Probe chọn-nạp của ZC18 không còn thử thật ca «nạp lỗi ở vùng đầu, vùng sau vẫn được thử», vì bản hỏng nay bị chặn ở bước kiểm trước khi gọi bộ nạp.
   - Ngoài-5: Ca đột biến bỏ kiểm trong probe chỉ khẳng định «bản lành không được nạp», nên một bản đột biến hỏng vì lý do khác cũng được tính là bị bắt.
+- HT99 (hồ sơ `chin-phep-do-cu-do-san`, Mạnh duyệt 28/12, `d-20261228T121914Z-10`) sửa hai phép đo; lời tiêu chí và chữ ký giữ nguyên:
+  - AC-8 (E8) nay đo theo nghĩa mới: vế «không có lịch» thôi đo, vì lịch đã cài theo lời Mạnh ở hồ sơ ZC18 và phép này không có bước nào chạm lịch. Vế phạm vi
+    so đúng commit gộp `aaab1819e`: xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau.
+  - E1–E7: bản thu mẫu do hàm ghi thật của bộ thu tạo, chữ trong tin là giả (thư mục phép đo 24 giờ nằm ngoài kho, không còn trên Mac mini; M5 còn đủ 231 bản, đo 28/12); bước chuyển đổi thay bằng bản giả đếm lời gọi.
