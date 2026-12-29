@@ -47,7 +47,7 @@ function goi(args, { tep, now } = {}) {
     ...process.env,
     QUYEN_THU_TEP: tep ?? "/khong-ton-tai-quyen.json",
     HOME: tmpdir(),
-    DATABASE_URL: "postgres://oneinvest:oneinvest@127.0.0.1:1/khong-noi",
+    DATABASE_URL: "postgres://127.0.0.1:1/khong-noi",
   };
   if (now !== undefined) env.QUYEN_THU_NOW_MS = String(now);
   const r = spawnSync(process.execPath, [NGUOI_DOC, ...args], { encoding: "utf8", env, timeout: 20_000 });

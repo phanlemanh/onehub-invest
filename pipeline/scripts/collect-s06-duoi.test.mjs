@@ -1023,7 +1023,7 @@ test("2612-25 tiến trình thật: nguồn và vùng được thu + DB chết �
   t.after(() => rmSync(goc, { recursive: true, force: true }));
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "collect-s06-duoi.mjs"), "--vung", "hcmc", "--goc", goc, "--mot-lan", "--thoi-gian", "1", "--nhap", "1"], {
     encoding: "utf8", timeout: 30_000,
-    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong-noi", QUYEN_THU_TEP: TEP_QUYEN },
+    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", QUYEN_THU_TEP: TEP_QUYEN },
   });
   assert.equal(r.status, MA_THOAT.LOI, `nhịp hỏng DB giữ mã LOI 1 (được ${r.status})`);
   assert.match((r.stdout ?? "") + (r.stderr ?? ""), /danh sách việc/, "lỗi đúng chỗ hỏng — chayDoi nói «danh sách việc»");
@@ -1040,7 +1040,7 @@ test("2612-25 tiến trình thật: vùng tắt trong tệp quyền → mã cổ
   }));
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "collect-s06-duoi.mjs"), "--vung", "hcmc", "--goc", goc, "--mot-lan", "--thoi-gian", "1"], {
     encoding: "utf8", timeout: 30_000,
-    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong-noi", QUYEN_THU_TEP: tep },
+    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", QUYEN_THU_TEP: tep },
   });
   assert.equal(r.status, MA_THOAT.CONG_DONG, `mã cổng đóng (được ${r.status}); stderr ${(r.stderr ?? "").slice(0, 200)}`);
   assert.match(r.stderr ?? "", /nhom-paused/, "lý do đúng từ hoiQuyen(donVi)");
@@ -1052,7 +1052,7 @@ test("2612-25 tiến trình thật: tệp quyền vắng → mã 1, có quyen-va
   t.after(() => rmSync(goc, { recursive: true, force: true }));
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "collect-s06-duoi.mjs"), "--vung", "hcmc", "--goc", goc, "--mot-lan", "--thoi-gian", "1"], {
     encoding: "utf8", timeout: 30_000,
-    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong-noi", QUYEN_THU_TEP: join(goc, "khong-ton-tai.json") },
+    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", QUYEN_THU_TEP: join(goc, "khong-ton-tai.json") },
   });
   assert.equal(r.status, 1, `mã 1 (được ${r.status})`);
   assert.match(r.stderr ?? "", /quyen-thu lỗi — dừng \(fail-closed\): quyen-vang/);

@@ -733,7 +733,7 @@ exit 0
 function chayCay(cay) {
   return spawnSync("bash", [join(cay.root, "scripts", "thu-duoi-s06.sh")], {
     encoding: "utf8", timeout: 60_000,
-    env: { PATH: `${cay.bin}:/bin:/usr/bin`, HOME: cay.home, DATABASE_URL: "postgres://x:x@127.0.0.1:1/khong", THU_DUOI_S06_GOC: join(cay.S, "goc") },
+    env: { PATH: `${cay.bin}:/bin:/usr/bin`, HOME: cay.home, DATABASE_URL: "postgres://127.0.0.1:1/khong", THU_DUOI_S06_GOC: join(cay.S, "goc") },
   });
 }
 

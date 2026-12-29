@@ -199,7 +199,7 @@ test("QT2-giu DB cổng chết, sổ trống: tệp cũ không đổi, có lý d
   assert.equal((await chay(PHAT, env)).code, 0);
   const goc = bam(duong);
   const luc = docTep(duong).phat_luc;
-  const chet = await chay(PHAT, { ...env, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest" });
+  const chet = await chay(PHAT, { ...env, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest" });
   assert.deepEqual([chet.code, bam(duong)], [1, goc]);
   assert.equal(chet.err.trim(), "quyen-thu: không phát được (db-khong-toi-duoc) — giữ tệp cũ");
   await c.query("DELETE FROM source_registry");
@@ -310,7 +310,7 @@ test("QT2-tam tệp tạm quá 10 phút được dọn, tệp tạm mới và t�
 
 test("QT2-dich tệp quyền thật của máy thu không nhận sổ của DB khác", async () => {
   const nha = thuMucTam();
-  const env = { HOME: nha, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_suite_khac" };
+  const env = { HOME: nha, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_suite_khac" };
   const moiTruong = { ...env };
   delete process.env.QUYEN_THU_TEP;
   const r = await chay(PHAT, moiTruong);
@@ -318,7 +318,7 @@ test("QT2-dich tệp quyền thật của máy thu không nhận sổ của DB k
   assert.match(r.err, /dich-may-thu-db-la/);
   assert.equal(existsSync(path.join(nha, ".oneinvest", "quyen-thu.json")), false);
   // Đối chứng: cùng HOME, tên DB của máy thu thì vượt chốt và dừng ở kết nối.
-  const r2 = await chay(PHAT, { HOME: nha, DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest" });
+  const r2 = await chay(PHAT, { HOME: nha, DATABASE_URL: "postgres://127.0.0.1:1/oneinvest" });
   assert.match(r2.err, /db-khong-toi-duoc/);
 });
 

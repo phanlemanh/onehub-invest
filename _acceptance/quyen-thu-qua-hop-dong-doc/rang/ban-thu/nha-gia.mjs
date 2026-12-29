@@ -9,7 +9,7 @@ import { moiTruong } from "./loi-vao.mjs";
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
 export const GOC = path.resolve(DAY, "../../../..");
-export const DB_CHET = "postgres://x:x@127.0.0.1:1/oneinvest";
+export const DB_CHET = "postgres://127.0.0.1:1/oneinvest";
 
 /** Bước nạp và chế biến: rỗng trong hộp, vì vòng này chỉ đo cổng quyền và lời gọi. */
 const CHE_BIEN = /^(import-.*|transform-.*|refresh-bait-gap|resolve-properties|xep-hang-gia|dq-truthful-coverage)\.mjs$/;
