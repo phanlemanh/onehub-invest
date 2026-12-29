@@ -62,7 +62,7 @@ export type San = {
 };
 
 let soCa = 0;
-export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<San> {
+export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolean } = {}): Promise<San> {
   const profile = `${GAI.hoSo}-${++soCa}`; // mỗi ca một tên: plugin giữ phiên theo tên trong bộ nhớ
   const may = new MayChuGia();
   vi.stubGlobal("fetch", may.fetch);
@@ -176,7 +176,7 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
   };
 
   // Vòng sức khoẻ: hỏi phiên bằng đúng hàm gateway dùng, nhịp thật, hạn 7 giây thật; lượt quá hạn vẫn chạy nốt ở nền như máy thật.
-    scheduler.schedule({
+  const lichSucKhoe = {
     id: "maintenance:health",
     atMs: scheduler.now() + (tuyChon.sucKhoeSauMs ?? 0),
     everyMs: HEALTH_REFRESH_INTERVAL_MS,
@@ -194,8 +194,12 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
       clearTimeout(han);
       san.nhipKe = Date.now() + HEALTH_REFRESH_INTERVAL_MS;
     },
-  });
-  const monitor = startChannelHealthMonitor({ scheduler, channelManager: manager });
+  };
+  // «chiPlugin»: chỉ gọi thẳng hàm của plugin, không để bộ máy gateway hỏi phiên chen vào giữa.
+  if (!tuyChon.chiPlugin) {
+    scheduler.schedule(lichSucKhoe);
+  }
+  const monitor = tuyChon.chiPlugin ? null : startChannelHealthMonitor({ scheduler, channelManager: manager });
 
   return Object.assign(san, {
     may,
@@ -208,7 +212,7 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number } = {}): Promise<Sa
     ghiPhienMoi,
     luongRa: () => [...luongRa],
     dong: async () => {
-      monitor.shutdown();
+      monitor?.shutdown();
       const dung = manager.stopChannel("zalouser");
       await vi.advanceTimersByTimeAsync(10 * GIAY);
       await dung;

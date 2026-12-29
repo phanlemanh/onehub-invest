@@ -84,6 +84,34 @@ if (cheDo === "tu-noi-lai") {
     phaiDo(doc("pha-lo-cau-loi"), "VHZ3-AC-3 lộ dữ liệu phiên", () => true, 10);
   }
   ket(IM, "mười dạng đạt; CHƯA đo lệnh trạng thái trên bản gateway đang dùng");
+} else if (cheDo === "cho-khac") {
+  const DI_GUI = "VHZ3-AC-4 chưa hỏi được mà vẫn đi gửi";
+  const LUU_CON = "nhan-nguoi-da-ghep · phiên trong bộ nhớ bị từ chối, phiên lưu còn dùng được";
+  const truoc = doc("truoc");
+  phaiXanh(truoc, [["ca20", 20]]); // bản trước vòng đã an toàn; chiều đỏ của chế độ này là hai bản phá
+  const plugin = (ban) => {
+    const r = JSON.parse(readFileSync(`${tam}/plugin-${ban}.json`, "utf8"));
+    return { dat: r.numPassedTests, hong: r.numFailedTests, tepHong: r.testResults.filter((t) => !t.assertionResults.length).length };
+  };
+  const pt = plugin("truoc");
+  console.log(`bộ test có sẵn của plugin, bản trước vòng: ${pt.dat} đạt, ${pt.hong} đỏ, ${pt.tepHong} tệp không nạp được`);
+  if (!pt.dat || pt.hong || pt.tepHong) loi.push("VHZ3 khung: bộ test của plugin không xanh ở bản trước vòng");
+  if (va !== "khong") {
+    const sau = doc("sau");
+    phaiXanh(sau, [["ca20", 20]]);
+    if (truoc.so.size !== 20 || sau.so.size !== 20) loi.push(`VHZ3 khung: thiếu giá trị để so (${truoc.so.size} và ${sau.so.size}, cần 20)`);
+    for (const [ten, t] of truoc.so) {
+      const [a, b] = [t, sau.so.get(ten)].map((x) => JSON.stringify(x));
+      if (a !== b) loi.push(`VHZ3-AC-4 trả lời khác bản trước vòng ở «${ten}»: ${b?.slice(0, 160)}; trước vòng ${a.slice(0, 160)}`);
+    }
+    const ps = plugin("sau");
+    console.log(`bộ test có sẵn của plugin, bản đã vá: ${ps.dat} đạt, ${ps.hong} đỏ, ${ps.tepHong} tệp không nạp được`);
+    if (ps.dat < pt.dat || ps.hong || ps.tepHong) loi.push("VHZ3-AC-4 bộ test có sẵn của plugin kém bản trước vòng");
+    phaiDo(doc("pha-chua-ro-la-con"), DI_GUI, (c) => c.ten === "nhan-nguoi-da-ghep · chưa hỏi được", 1, "tuy-y");
+    phaiDo(doc("pha-ham-cu-goi-ham-moi"), "phiên lưu còn dùng được mà vẫn đi gửi", (c) => c.ten === LUU_CON, 1);
+  }
+  // Bản trước vòng xanh ở đây, nên chạy riêng nó không phải là chiều đỏ.
+  ket("VHZ3-AC-4 chưa có bản vá để so", "VHZ3-AC-4 đạt: 20 ca");
 } else {
   throw new Error(`chưa có cách đếm cho ${cheDo}`);
 }
