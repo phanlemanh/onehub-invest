@@ -79,7 +79,7 @@ try {
     const r = e11(TEP); console.log(r.out); xanh(r, 0);
   } else if (KIEU === "mat-nk2") {
     // Bộ kiểm ngày bằng giờ giả. Hai ca đầu trỏ DB không có thật: không được tới bước nối DB, hay tới đúng bước ấy.
-    const chet = { DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest_suite_khong_co" };
+    const chet = { DATABASE_URL: "postgres://127.0.0.1:1/oneinvest_suite_khong_co" };
     const muon = e11(TEP, { gia: true, env: { ...chet, GIO_GIA: `${HOM_NAY}T23:10:00+07:00` } });
     xet("23:10 thì không bắt đầu", muon.ma === 2 && muon.out.includes(QUA_NGAY) && !muon.out.includes("HỎNG") && !muon.out.includes("đo ngày"), `mã ${muon.ma}`);
     const som = e11(TEP, { gia: true, env: { ...chet, GIO_GIA: `${HOM_NAY}T22:50:00+07:00` } });

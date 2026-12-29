@@ -5,7 +5,7 @@ slug: sua-phep-do-e11
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 design_doc: docs/superpowers/specs/2026-12-29-sua-phep-do-e11-design.md
 approved_by: Mạnh
 approved_at: 2026-12-29
