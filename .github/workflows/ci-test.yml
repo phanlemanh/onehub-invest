@@ -33,7 +33,7 @@ jobs:
             app/package-lock.json
             pipeline/package-lock.json
       - name: cài phụ thuộc # test của app chạy pipeline/push-ops-facts.mjs; test CG8 gọi route data-api
-        run: (cd app && npm ci) && (cd pipeline && npm ci) && (cd data-api && npm ci)
+        run: (cd app && npm ci) && (cd pipeline && npm ci) && (cd data-api && npm ci) && (cd agent && npm ci) # NB2-AC-2 nạp mã đọc nhãn của agent
       - name: typecheck
         working-directory: app
         run: npx next typegen && npx tsc --noEmit
