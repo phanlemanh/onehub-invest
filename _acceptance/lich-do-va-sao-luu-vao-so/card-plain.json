@@ -1,0 +1,136 @@
+{
+  "feature_plain": "Bốn lịch chạy nền của máy thu (đo chỉ tiêu thu mỗi sáng, sao lưu ra ổ SSD hằng ngày, kiểm bản sao lưu hằng tuần, thử khôi phục cơ sở dữ liệu hằng tháng) ghi lại từng bước, nên trang Thu thập cho biết lượt nào hỏng và hỏng ở đâu. Lịch có sổ tăng từ 14 lên 18 trên 24.",
+  "scope_plain": "Không đụng cấu hình lịch đang chạy và không ghi vào cơ sở dữ liệu của máy thu. Việc thay hai tệp trên máy thu nằm ở Cổng Bằng chứng, chưa phải ở thẻ này.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ giữ nguyên cách bốn lịch đang chạy: cùng việc, cùng thứ tự, cùng kết quả. Phần thêm là mỗi bước ghi lại giờ và kết quả."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ báo hỏng khi lịch đo chỉ tiêu không đo được, ví dụ mất kết nối cơ sở dữ liệu, và mở một việc ở kho cảnh báo riêng tư. Hôm nay nó luôn báo thành công. Nguồn quá hạn hay ô đỏ vẫn là kết quả đo, không phải lượt hỏng."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ ghi vào sổ đúng như lịch kết thúc: chạy đủ thì đạt, hỏng thì nêu bước hỏng, lượt tự bỏ đúng luật thì không ghi."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ hiện bốn lịch trên trang Thu thập của Ops với tên bước tiếng Việt; danh sách «Chưa đo» trên máy thu còn 6 thay vì 10."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-5",
+      "p": "Sẽ KHÔNG đổi cấu hình lịch, cấu trúc dữ liệu hay công cụ sao lưu đã ký, và không đưa mật khẩu, khoá hay tên nguồn thật lên kho công khai."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Chưa thay hai tệp đang chạy trên máy thu: việc ấy làm sau khi gộp."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không đưa các tệp phụ (câu đo, ngưỡng, lệnh chép cơ sở dữ liệu) vào kho."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Chưa báo khi một ngày lỡ sao lưu, như hôm 17/12 máy khởi động lại lúc lịch đang chờ. Hôm nay không chỗ nào báo việc ấy; đó là hàng riêng «HT16 cảnh báo sao lưu quá hạn», chưa làm."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Tin báo ô đỏ gửi một làn không được thì vẫn chỉ nằm trong nhật ký như hôm nay."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không đổi giờ chạy, luật chờ, phạm vi sao lưu, số bản giữ lại hay ngưỡng chỉ tiêu."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Không làm bản sao lưu ngoài nhà."
+    },
+    {
+      "id": "OOS-7",
+      "p": "Sáu lịch còn lại không vào sổ; chúng đã có cảnh báo riêng."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Phép thử đi theo từng lịch và từng cách một lượt kết thúc. Số lượt đếm từ nhật ký thật của máy thu ngày 29/12."
+    },
+    {
+      "i": 1,
+      "p": "Dưới đây là từng lịch: đã chạy thật bao nhiêu lượt, và những tình huống sẽ thử."
+    },
+    {
+      "i": 2,
+      "p": "Đo chỉ tiêu thu: 29 lượt thật, chưa lượt nào lỗi. Thử 8 tình huống, 4 trong đó là hỏng thật."
+    },
+    {
+      "i": 3,
+      "p": "Sao lưu hằng ngày: 34 trên 35 ngày chạy xong; 17 ngày phải chờ đủ 90 phút; 19 lượt phần phụ lỗi mà vẫn báo xong (đã sửa 21/12). Thử 13 tình huống."
+    },
+    {
+      "i": 4,
+      "p": "Kiểm bản sao lưu: 6 lần khôi phục thử đều khớp. Thử 3 tình huống."
+    },
+    {
+      "i": 5,
+      "p": "Thử khôi phục cơ sở dữ liệu: một lượt chạy thật, đạt. Thử 6 tình huống."
+    },
+    {
+      "i": 6,
+      "p": "Lệnh gõ tay không vào sổ; vẫn thử 3 lệnh để chắc không đổi."
+    },
+    {
+      "i": 7,
+      "p": "Ba trường hợp sổ không có lượt đạt hay hỏng để đối chiếu:"
+    },
+    {
+      "i": 8,
+      "p": "Dưới đây là từng trường hợp và lý do."
+    },
+    {
+      "i": 9,
+      "p": "Lượt tự bỏ đúng luật: sổ không ghi lượt nào."
+    },
+    {
+      "i": 10,
+      "p": "Máy tắt lúc lịch đang chờ, như 17/12: sổ không ghi lượt nào. Đây là chỗ sổ không thấy được."
+    },
+    {
+      "i": 11,
+      "p": "Máy tắt giữa hai bước: sổ ghi lượt dở."
+    },
+    {
+      "i": 12,
+      "p": "Ai dùng kết quả: sổ lượt chạy, trang Thu thập và bộ cảnh báo."
+    },
+    {
+      "i": 13,
+      "p": "Lịch đo hỏng thật thì mở một việc ở kho cảnh báo riêng tư; tin báo ô đỏ cho các làn vẫn như cũ."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Bản chép tệp cũ dùng để so sánh cũng lên kho công khai mà không ai soát. Đã sửa: phép soát phủ cả bản chép ấy, và chưa bản nào được đẩy lên."
+    },
+    {
+      "i": 1,
+      "p": "Ba lựa chọn máy tự quyết có căn cứ yếu, trong đó việc không báo ngày lỡ sao lưu. Đã sửa: căn cứ viết lại, và thẻ nói rõ chưa chỗ nào báo việc ấy."
+    },
+    {
+      "i": 2,
+      "p": "Mô tả sai chỗ ghi nhật ký của lịch đo, sẽ làm phép thử đỏ oan. Đã sửa theo cấu hình thật của từng lịch."
+    },
+    {
+      "i": 3,
+      "p": "Kết quả đợi của từng tình huống chưa viết ra trước. Đã sửa: có bảng 33 dòng viết sẵn, lệch một dòng là đỏ."
+    },
+    {
+      "i": 4,
+      "p": "Phép đo độ trễ chết giữa chừng có thể bị đọc nhầm thành ô đỏ. Đã sửa luật và thêm một tình huống thử."
+    }
+  ]
+}

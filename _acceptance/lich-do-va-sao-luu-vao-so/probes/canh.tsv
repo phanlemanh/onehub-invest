@@ -1,0 +1,34 @@
+# lich	canh	goi_tu	ma_cu	ma_moi	buoc:ma	so_ghi (bước hỏng đầu tiên)
+do-chi-tieu-thu	lành có đăng	lich	0	0	do-tuoi:0 do-so-luong:0 do-tre:0 dang:0	ok
+do-chi-tieu-thu	lành không đăng	tay	0	0	do-tuoi:0 do-so-luong:0 do-tre:0 dang:0	-
+do-chi-tieu-thu	có nguồn quá hạn	lich	0	0	do-tuoi:0 do-so-luong:0 do-tre:0 dang:0	ok
+do-chi-tieu-thu	có ô trễ đỏ	lich	0	0	do-tuoi:0 do-so-luong:0 do-tre:0 dang:0	ok
+do-chi-tieu-thu	không nối được DB	lich	0	1	do-tuoi:1 do-so-luong:2 do-tre:2 dang:0	failed do-tuoi
+do-chi-tieu-thu	câu đếm lỗi	lich	0	3	do-tuoi:0 do-so-luong:3 do-tre:0 dang:0	failed do-so-luong
+do-chi-tieu-thu	phép đo trễ lỗi	lich	0	2	do-tuoi:0 do-so-luong:0 do-tre:2 dang:0	failed do-tre
+do-chi-tieu-thu	bước đăng hỏng	lich	0	1	do-tuoi:0 do-so-luong:0 do-tre:0 dang:1	failed dang
+sao-luu-ssd	lành	lich	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	ok
+sao-luu-ssd	khung giờ ưu tiên	lich	0	0	-	khong
+sao-luu-ssd	khoá giữ suốt	lich	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	ok
+sao-luu-ssd	khoá nhả giữa chừng	lich	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	ok
+sao-luu-ssd	không thấy đợt	lich	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	ok
+sao-luu-ssd	chạy ép	tay	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	-
+sao-luu-ssd	ổ vắng	lich	1	1	cho-khoa:0 kiem-o:1	failed kiem-o
+sao-luu-ssd	gói mã lỗi	lich	20	20	cho-khoa:0 kiem-o:0 ban-phu:1 ban-tu-lieu:0 ban-chinh:0	failed ban-phu
+sao-luu-ssd	bản phụ lỗi	lich	20	20	cho-khoa:0 kiem-o:0 ban-phu:1 ban-tu-lieu:0 ban-chinh:0	failed ban-phu
+sao-luu-ssd	tư liệu lỗi	lich	20	20	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:1 ban-chinh:0	failed ban-tu-lieu
+sao-luu-ssd	danh sách tư liệu rỗng	lich	0	0	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:0	ok
+sao-luu-ssd	bản chính lỗi	lich	1	1	cho-khoa:0 kiem-o:0 ban-phu:0 ban-tu-lieu:0 ban-chinh:1	failed ban-chinh
+sao-luu-ssd	bản chính và bản phụ cùng lỗi	lich	1	1	cho-khoa:0 kiem-o:0 ban-phu:1 ban-tu-lieu:0 ban-chinh:1	failed ban-phu
+sao-luu-ssd-kiem	lành	lich	0	0	kiem-o:0 kiem:0	ok
+sao-luu-ssd-kiem	ổ vắng	lich	1	1	kiem-o:1	failed kiem-o
+sao-luu-ssd-kiem	kiểm lỗi	lich	1	1	kiem-o:0 kiem:1	failed kiem
+sao-luu-ssd-kiem-db	lành	lich	0	0	kiem-o:0 kiem-db:0	ok
+sao-luu-ssd-kiem-db	không phải Chủ nhật đầu tháng	lich	0	0	-	khong
+sao-luu-ssd-kiem-db	khoá giữ suốt	lich	0	0	kiem-o:0 kiem-db:0	ok
+sao-luu-ssd-kiem-db	ổ vắng	lich	1	1	kiem-o:1	failed kiem-o
+sao-luu-ssd-kiem-db	tải cao	lich	0	0	-	khong
+sao-luu-ssd-kiem-db	khôi phục lỗi	lich	1	1	kiem-o:0 kiem-db:1	failed kiem-db
+goi-tay	xem trạng thái	tay	0	0	-	-
+goi-tay	lập kho khi đã có kho	tay	1	1	-	-
+goi-tay	lệnh lạ	tay	2	2	-	-

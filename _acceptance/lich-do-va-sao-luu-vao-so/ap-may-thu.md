@@ -1,0 +1,28 @@
+# Áp BT31 lịch đo và sao lưu vào sổ lên máy thu (nháp ở Cổng Phạm vi)
+
+Không migration, không lệnh nào ghi DB, không nạp hay gỡ lịch, không gì lên cloud. Bốn tệp lịch launchd giữ nguyên.
+
+**Điều kiện trước:** PR gộp bằng merge commit; không lượt nào của bốn lịch đang chạy (`pgrep -fl 'sao-luu-ssd.sh|do-chi-tieu-thu.sh'` rỗng). Khung an
+toàn: sau 12:30 và trước 06:45 giờ VN; ngày Chủ nhật thì sau 18:00.
+
+1. **Lệnh áp:**
+   - `git -C ~/dev/onehub-invest pull --ff-only origin main`
+   - Làn Claude: `~/dev/onehub-invest/research-local/ops/do-chi-tieu-thu.sh` còn hai dòng, `#!/bin/bash` và
+     `exec /bin/bash "$HOME/dev/onehub-invest/scripts/do-chi-tieu-thu.sh" "$@"`.
+   - Điều phối liên làn: `~/onehub-backups/bin/sao-luu-ssd.sh` còn hai dòng, cùng khuôn, trỏ `scripts/sao-luu-ssd.sh`.
+   - Trước khi thay: băm của hai tệp cũ phải bằng băm bản chép ở `probes/cu/`. Lệch là có người vừa sửa; dừng, không thay.
+2. **Số chạy thử:** điền sau khi có mã. Đợi `--phu` trên nhánh ra «sổ phủ 18 trên 24 lịch»; hôm nay là 14.
+3. **Sao lưu trước:** chép hai tệp cũ thành `<tên>.truoc-bt31` cùng thư mục, giữ quyền.
+4. **Cách lùi:** chép hai tệp `.truoc-bt31` về tên cũ; có hiệu lực từ lượt kế.
+5. **Lệnh kiểm sau.** Ngay sau khi thay, đợi mã 0 ở cả hai:
+
+```bash
+cd ~/dev/onehub-invest && node pipeline/so-luot-chay/nap.mjs --phu
+```
+
+```bash
+bash ~/onehub-backups/bin/sao-luu-ssd.sh trang-thai
+```
+
+   Sau lượt thật: đo chỉ tiêu 07:00 và sao lưu 10:30 ngày kế; kiểm bản sao lưu và kiểm cơ sở dữ liệu ở Chủ nhật 03/01. Trạng thái trong sổ
+   phải khớp mã thoát của lịch. Lượt kiểm cơ sở dữ liệu tự bỏ vì tải cao thì mốc của nó lùi tới Chủ nhật 07/02.
