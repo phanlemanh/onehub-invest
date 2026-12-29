@@ -4,19 +4,22 @@
 // mở trình duyệt, không chạm DB. Chọn ca theo tên: --test-name-pattern=ZC42-AC-1 (E1), ZC42-AC-2 (E2), ZC42-AC-3 (E3),
 // ZC42-AC-5 (E5). Ca «chiều đỏ» tự dựng bản phá trong thư mục tạm rồi đòi bộ kiểm của ca dương đỏ đúng tên.
 // Ca cần ngày bắt đầu thì vá hằng GIUA_TUAN_TU trong BẢN CHÉP ở thư mục tạm; tệp bọc không đọc biến môi trường.
-// S01_GIUA_TUAN_TEP_BOC=<tệp> chạy với bản tệp bọc khác. S01_GIUA_TUAN_TEP_TRUOC=<tệp> là bản trước vòng: đối chứng
-// «giống hệt bản trước» của AC-2 và hai ca đỏ trước (AC-1 trần một trang; AC-3 thoát 0 với «0 cards»); vắng thì bỏ qua.
+// S01_GIUA_TUAN_TEP_BOC=<tệp> chạy với bản tệp bọc khác. Bản trước vòng (commit 80a754b1d) nằm trong hồ sơ, ở TEP_TRUOC: đối chứng
+// «giống hệt bản trước» của AC-2 và hai ca đỏ trước (AC-1 trần một trang; AC-3 thoát 0 với «0 cards»).
+// AC-4 (E4): lệnh kiểm chuẩn đầu ra xét lượt Chủ nhật y như khi không có lượt thứ Tư; hàm thật, thư mục bản thu mẫu.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, test } from "node:test";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chonBanKiem, docNhip, lietKe } from "./chuan-dau-ra/ban-thu.mjs";
+import { xetNhip } from "./chuan-dau-ra/xet.mjs";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url)).replace(/\/$/, "");
 const TEP_BOC = process.env.S01_GIUA_TUAN_TEP_BOC || path.join(REPO, "scripts/smoke-daily.sh");
-const TEP_TRUOC = process.env.S01_GIUA_TUAN_TEP_TRUOC || "";
+const TEP_TRUOC = path.join(REPO, "_acceptance/s01-quet-them-giua-tuan/truoc/smoke-daily.sh");
 const SCRATCH = mkdtempSync(path.join(realpathSync(tmpdir()), "s01-giua-tuan-"));
 after(() => rmSync(SCRATCH, { recursive: true, force: true }));
 
@@ -324,7 +327,7 @@ for (const [ten, pha, chuDo] of PHA_AC1) {
   });
 }
 
-test("ZC42-AC-1 chiều đỏ: tệp bọc trước vòng cho trần một trang, không phải 15", { skip: !TEP_TRUOC }, () => {
+test("ZC42-AC-1 chiều đỏ: tệp bọc trước vòng cho trần một trang, không phải 15", () => {
   const r = chay(cay({ noiDung: docTepTruoc(), batDau: BAT_DAU }), { ...THU_TU_KE, boThu: boThu({ the: DU_15_TRANG }) });
   assert.throws(() => assert.equal(r.env.AIRBNB_DISCOVERY_MAX_PAGES, "15", "bản trước vòng cho trần một trang"), /trần một trang/u);
 });
@@ -364,10 +367,8 @@ test("ZC42-AC-2 sáu ngày khác sau ngày bắt đầu, thứ Tư ngay trước
     const r = chay(c, { u: th.u, f: th.f, boThu: boThu() });
     kiemAc2(r, ten);
     assert.match(r.stdout, /smoke: OK \(\d+ cards trang 1\)/u, `${ten}: dòng kết cũ vẫn in`);
-    if (TEP_TRUOC) {
-      const t = chay(cay({ noiDung: docTepTruoc() }), { u: th.u, f: th.f, boThu: boThu() });
-      assert.deepEqual({ calls: r.calls, env: r.env }, { calls: t.calls, env: t.env }, `${ten}: sổ lời gọi và môi trường bộ thu phải giống hệt bản trước vòng`);
-    }
+    const t = chay(cay({ noiDung: docTepTruoc() }), { u: th.u, f: th.f, boThu: boThu() });
+    assert.deepEqual({ calls: r.calls, env: r.env }, { calls: t.calls, env: t.env }, `${ten}: sổ lời gọi và môi trường bộ thu phải giống hệt bản trước vòng`);
   }
 });
 
@@ -505,7 +506,7 @@ test("ZC42-AC-3 đầu ra giả chép đúng khuôn dòng của bộ thu; khuôn
 });
 
 // ---------------------------------------------------------------- AC-3: chiều đỏ --
-test("ZC42-AC-3 chiều đỏ: tệp bọc trước vòng thoát 0 với «0 cards» và in 1 khi trang có 18 thẻ", { skip: !TEP_TRUOC }, () => {
+test("ZC42-AC-3 chiều đỏ: tệp bọc trước vòng thoát 0 với «0 cards» và in 1 khi trang có 18 thẻ", () => {
   const khongThe = chay(cay({ noiDung: docTepTruoc() }), { ...THU_NAM, boThu: boThu({ the: [0, 0] }) });
   assert.equal(khongThe.code, 0, "bản trước vòng: trang 1 ra 0 thẻ mà vẫn thoát 0");
   assert.match(khongThe.log, /page 1: 0 cards/u, "tự kiểm: đầu ra giả có đúng dòng «page 1: 0 cards»");
@@ -531,6 +532,93 @@ test("ZC42-AC-3 chiều đỏ: bản phá xét số thẻ sau job_step → đỏ
   const than = goc.slice(goc.indexOf("buoc_thu_br() {"), goc.indexOf("\n}\n", goc.indexOf("buoc_thu_br() {")));
   assert.ok(than.includes("page 1: ([0-9]+) cards"), "phép đọc số thẻ trang 1 phải nằm trong thân hàm bước");
   assert.ok(!goc.slice(goc.indexOf("\n}\n", goc.indexOf("buoc_thu_br() {"))).includes("page 1: ([0-9]+) cards"), "sau hàm bước không được xét lại số thẻ");
+});
+
+// ======================================== AC-4: lệnh kiểm chuẩn đầu ra với tuần có lượt thứ Tư ==
+const MUC_S01 = JSON.parse(readFileSync(path.join(REPO, "scripts/chuan-dau-ra/muc-chuan.json"), "utf8")).S01;
+// Ghi chú số trang lấy từ chính mã bộ thu: lệnh kiểm chuẩn đọc số trang ở đó.
+const GHI_CHU = /`\$\{pages\}( trang [^`]*)`/u.exec(readFileSync(path.join(REPO, "collector/src/collectors/airbnb-discovery.ts"), "utf8"))?.[1];
+
+/** Giờ Việt Nam của tháng 01/2027 → mốc ms; ngày 0 hay âm lùi sang tháng 12. Ngày 3, 10, 17 là Chủ nhật; 6, 13 là thứ Tư. */
+const luc = (ngay, gio = "20:00") => Date.parse(`2027-01-01T${gio}:00+07:00`) + (ngay - 1) * 24 * 3600e3;
+/** Một bản thu danh sách S01. `kieu`: lanh | rong (bộ thu thấy 0 thẻ, đóng gói 0 mục) | do (đứt, để lại bản dở). */
+const ban = (ngay, gio, trang, kieu = "lanh", muc = trang * 16) => ({ at: luc(ngay, gio), trang, kieu, muc });
+const chuNhat = (ngay, kieu, trang = 15) => ban(ngay, "19:45", trang, kieu);
+const thuTu = (ngay, kieu, trang = 15) => ban(ngay, "20:20", trang, kieu);
+const thuNghiem = (tu, den, tru = []) => Array.from({ length: den - tu + 1 }, (_, i) => tu + i).filter((d) => !tru.includes(d)).map((d) => ban(d, "20:00", 1));
+
+/** Dựng kho bản thu theo khuôn tên thư mục và tệp mô tả thật, chỉ gồm bản có trước `now`; trả danh sách do lietKe thật đọc. */
+function khoBan(ds, now) {
+  const goc = mkdtempSync(path.join(SCRATCH, "kho-"));
+  for (const b of ds.filter((x) => x.at < now)) {
+    const ten = `hanoi__airbnb-discovery__${new Date(b.at).toISOString().replace(/[:.Z]/gu, "")}`;
+    const dir = path.join(goc, "hanoi", b.kieu === "do" ? `.${ten}.partial` : ten);
+    mkdirSync(dir, { recursive: true });
+    const items = b.kieu === "lanh" ? b.muc : 0;
+    const coverage = b.kieu === "do" ? { discovered: 0, captured: 0, failed: 0, methods: {}, notes: ["run failed"] }
+      : { discovered: items, captured: items, failed: 0, methods: {}, notes: [`${b.trang}${GHI_CHU}`] };
+    writeFileSync(path.join(dir, "manifest.json"), JSON.stringify({ startedAt: new Date(b.at).toISOString(), counts: { items }, coverage, files: [], ...(b.kieu === "do" ? { error: "Timeout 30000ms exceeded" } : {}) }));
+  }
+  return lietKe(goc, { now }).map((b) => ({ ...b, code: "S01" })); // chuan-dau-ra.mjs gắn mã nguồn trước khi chọn bản
+}
+/** Dấu hỏng lệnh kiểm chuẩn đặt vào sáng (08:00) ngày `ngay`: danh sách giờ Việt Nam của bản mang dấu. */
+function dauSang(ds, ngay, chon = chonBanKiem) {
+  const now = luc(ngay, "08:00");
+  const kho = khoBan(ds, now);
+  assert.equal(kho.length, ds.filter((x) => x.at < now).length, "tự kiểm: lietKe thật phải đọc đủ bản mẫu");
+  return [...chon(kho, { now }).dut.keys()].map((d) => new Date(kho.find((b) => b.dir === d).at + 7 * 3600e3).toISOString().slice(5, 16)).sort();
+}
+const nhip = (ds, ngay) => { const now = luc(ngay, "23:00"); return xetNhip("S01", MUC_S01, { scan: docNhip(khoBan(ds, now), { now }) }); };
+
+const TUAN_LANH = [chuNhat(3), ...thuNghiem(3, 12, [6]), thuTu(6), chuNhat(10)];
+const DAU_CN = "01-10T19:45", DAU_T4 = "01-06T20:20";
+/** Chủ nhật 10/01 hỏng. Mỗi lịch: [tên, các lượt thứ Tư, các bản còn lại]; bỏ các lượt thứ Tư đi là lịch đối chứng. */
+const LICH_CN_HONG = [
+  ["thứ Tư kế lành 15 trang", [thuTu(6), thuTu(13)], [chuNhat(3), chuNhat(10, "do"), chuNhat(17), ...thuNghiem(3, 18, [6, 13])]],
+  ["thứ Tư kế lành 2 trang", [thuTu(6), thuTu(13, "lanh", 2)], [chuNhat(3), chuNhat(10, "do"), chuNhat(17), ...thuNghiem(3, 18, [6, 13])]],
+  ["Chủ nhật trước không để lại bản nào", [thuTu(6)], [chuNhat(-11), chuNhat(-4), chuNhat(10, "do"), ...thuNghiem(-4, 12, [6])]],
+];
+function kiemChuNhatHong(chon = chonBanKiem) {
+  for (const [ten, tu, conLai] of LICH_CN_HONG) for (const sang of [11, 12, 14]) {
+    if (sang === 14 && tu.length < 2) continue;
+    const doiChung = dauSang([...conLai, ...tu.map((b) => ({ ...b, at: b.at - 20 * 60e3, trang: 1, kieu: "lanh", muc: 18 }))], sang, chon);
+    assert.deepEqual(doiChung, [DAU_CN], `tự kiểm, ${ten}, sáng ${sang}/01: lịch không có lượt thứ Tư có dấu Chủ nhật`);
+    assert.deepEqual(dauSang([...conLai, ...tu], sang, chon), [DAU_CN], `${ten}, sáng ${sang}/01: dấu Chủ nhật hỏng phải còn như lịch không có lượt thứ Tư`);
+  }
+}
+
+test("ZC42-AC-4 tuần lành có lượt thứ Tư và lượt Chủ nhật: không dấu hỏng, ô nhịp và trần đạt với mức chuẩn thật", () => {
+  assert.ok(GHI_CHU, "bộ thu phải còn ghi chú «N trang …» trong tệp mô tả");
+  for (const sang of [7, 8, 10, 11, 12]) assert.deepEqual(dauSang(TUAN_LANH, sang), [], `sáng ${sang}/01: tuần lành không có dấu`);
+  assert.equal(nhip(TUAN_LANH, 6).verdict, "dat", "tối thứ Tư: một lượt, 240 mục, trong trần");
+  assert.equal(nhip(TUAN_LANH, 10).verdict, "dat", "tối Chủ nhật: hai lượt, trong trần");
+  assert.equal(nhip([...TUAN_LANH, ban(6, "08:00", 1), ban(6, "12:00", 1)], 6).verdict, "lech", "cấy ba lượt trong ngày thứ Tư: phải lệch");
+  assert.equal(nhip([...TUAN_LANH.filter((b) => b.at !== luc(6, "20:20")), ban(6, "20:20", 15, "lanh", 601)], 6).verdict, "lech", "cấy 601 mục trong ngày thứ Tư: phải lệch");
+});
+
+test("ZC42-AC-4 lượt thứ Tư hỏng, ba dạng (bản dở; 0 mục 1 trang; 0 mục 2 trang): sáng thứ Năm có dấu", () => {
+  for (const [ten, b] of [["bản dở", thuTu(6, "do")], ["0 mục, 1 trang", thuTu(6, "rong", 1)], ["0 mục, 2 trang", thuTu(6, "rong", 2)]])
+    assert.deepEqual(dauSang([chuNhat(3), ...thuNghiem(3, 5), b], 7), [DAU_T4], `thứ Tư hỏng dạng ${ten}: sáng thứ Năm phải có dấu`);
+});
+
+test("ZC42-AC-4 lượt Chủ nhật hỏng: dấu giống hệt lịch không có lượt thứ Tư, và Chủ nhật lành kế tiếp thì hết", () => {
+  kiemChuNhatHong();
+  for (const [ten, tu, conLai] of LICH_CN_HONG.slice(0, 2)) assert.deepEqual(dauSang([...conLai, ...tu], 18), [], `${ten}: Chủ nhật 17/01 lành thì sáng 18/01 hết dấu`);
+});
+
+test("ZC42-AC-4 chiều đỏ: lệnh kiểm chuẩn không tách lượt thứ Tư (như trước vòng) → đỏ vì mất dấu Chủ nhật", async () => {
+  const thuMuc = mkdtempSync(path.join(SCRATCH, "ban-pha-"));
+  cpSync(path.join(REPO, "scripts/chuan-dau-ra"), path.join(thuMuc, "scripts/chuan-dau-ra"), { recursive: true });
+  cpSync(path.join(REPO, "scripts/lib"), path.join(thuMuc, "scripts/lib"), { recursive: true });
+  const tep = path.join(thuMuc, "scripts/chuan-dau-ra/ban-thu.mjs");
+  const goc = readFileSync(tep, "utf8");
+  const x = goc.replace('laGiuaTuan(b.at) ? "giua-tuan" : "tuan"', '"tuan"');
+  assert.notEqual(x, goc, "phá phải đổi được chữ lệnh kiểm chuẩn");
+  writeFileSync(tep, x);
+  const pha = await import(pathToFileURL(tep).href);
+  assert.throws(() => kiemChuNhatHong(pha.chonBanKiem), /dấu Chủ nhật hỏng phải còn/u);
+  const [, tu, conLai] = LICH_CN_HONG[2];
+  assert.deepEqual(dauSang([...conLai, ...tu], 11, pha.chonBanKiem), [], "bản phá mất cả dấu khi Chủ nhật trước không để lại bản nào");
 });
 
 // ================================================= AC-5: ca kiểm có sẵn + một bước thu --
