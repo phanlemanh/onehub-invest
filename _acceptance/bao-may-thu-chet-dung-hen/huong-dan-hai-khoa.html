@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HT114: tạo hai khoá cho bộ hẹn giờ</title>
+<style>
+:root{--nen:#fff;--chu:#1b1b1f;--mo:#5c5c66;--vien:#dcdce2;--khoi:#f5f5f8;--nhan:#1d4ed8}
+@media(prefers-color-scheme:dark){:root{--nen:#141416;--chu:#ececf0;--mo:#a3a3ae;--vien:#34343b;--khoi:#1f1f24;--nhan:#8ab0ff}}
+body{margin:0;background:var(--nen);color:var(--chu);font:16px/1.6 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:26px;line-height:1.25;margin:0 0 8px}h2{font-size:19px;margin:36px 0 8px}
+p{margin:8px 0}ol{padding-left:24px}li{margin:8px 0}a{color:var(--nhan)}
+.mo{color:var(--mo)}code{font:14px ui-monospace,Menlo,monospace}
+.lenh{display:flex;gap:12px;align-items:center;background:var(--khoi);border:1px solid var(--vien);border-radius:8px;padding:10px 12px;margin:8px 0}
+.lenh code{flex:1;overflow-x:auto;white-space:nowrap}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--vien);border-radius:6px;background:var(--nen);color:var(--chu);cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--nhan);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:8px 0}td,th{border-bottom:1px solid var(--vien);padding:8px 8px 8px 0;text-align:left;vertical-align:top}
+</style></head><body><main>
+<h1>Tạo hai khoá cho bộ hẹn giờ</h1>
+<p>HT114 báo máy thu chết đúng hẹn. Làm trên Mac mini, <b>trước khi bấm gộp PR</b>. Hai khoá chỉ anh tạo và chỉ nằm trong Vercel. Đừng dán khoá vào chat, tệp hay kho mã.</p>
+<table><tr><th>Khoá</th><th>Tạo ở đâu</th><th>Để làm gì</th></tr>
+<tr><td><code>CRON_SECRET</code></td><td>Terminal trên máy anh</td><td>App biết lời gọi đến từ Vercel</td></tr>
+<tr><td><code>DEAD_MAN_DISPATCH_TOKEN</code></td><td>GitHub</td><td>App được chạy job canh máy thu</td></tr></table>
+
+<h2>Khoá 1: CRON_SECRET</h2>
+<ol>
+<li>Mở Terminal, dán lệnh này rồi Enter. Khoá vào thẳng bộ nhớ tạm, màn hình không hiện gì.
+<div class="lenh"><code>openssl rand -hex 32 | tr -d '\n' | pbcopy</code><button>Chép</button></div></li>
+<li>Vào Vercel, mở dự án <b>onehub-invest</b>, chọn <b>Environment Variables</b> ở thanh bên.</li>
+<li>Thêm biến mới:
+<table><tr><td>Name</td><td><code>CRON_SECRET</code></td></tr><tr><td>Value</td><td>Dán (⌘V)</td></tr><tr><td>Type</td><td><b>Secret</b> (bản cũ gọi là Sensitive)</td></tr><tr><td>Environment</td><td>Chỉ <b>Production</b>, bỏ chọn Preview và Development</td></tr></table></li>
+<li>Bấm <b>Save</b>.</li>
+</ol>
+
+<h2>Khoá 2: DEAD_MAN_DISPATCH_TOKEN</h2>
+<ol>
+<li>Mở <a href="https://github.com/settings/personal-access-tokens/new?name=onehub-dead-man-timer&amp;description=HT114%20bo%20hen%20gio%20dead-man&amp;target_name=phanlemanh&amp;expires_in=365&amp;actions=write">trang tạo token đã điền sẵn của GitHub</a>. Tên, hạn 365 ngày và quyền Actions được điền sẵn.</li>
+<li>Ở <b>Repository access</b>, chọn <b>Only select repositories</b>, rồi chọn đúng một kho <b>onehub-invest</b>. Mục này GitHub không điền sẵn được.</li>
+<li>Kiểm phần <b>Permissions</b>: chỉ có <b>Actions: Read and write</b> và <b>Metadata: Read-only</b> (tự kèm). Có quyền nào khác thì bỏ.</li>
+<li>Bấm <b>Generate token</b>, rồi bấm nút chép của GitHub. GitHub chỉ hiện khoá một lần.</li>
+<li>Vào lại Vercel, thêm biến như khoá 1, với Name là <code>DEAD_MAN_DISPATCH_TOKEN</code>, Type <b>Secret</b>, chỉ <b>Production</b>. Bấm <b>Save</b>.</li>
+</ol>
+<p class="mo">Quyền này rộng hơn việc cần, GitHub không có mức hẹp hơn: ai có khoá thì chạy, dừng, tắt được job trong kho và xoá được nhật ký chạy. Khoá không đẩy được mã, không đọc được khoá khác.</p>
+
+<h2>Xong thì làm ba việc</h2>
+<ol>
+<li>Xoá bộ nhớ tạm:<div class="lenh"><code>pbcopy &lt; /dev/null</code><button>Chép</button></div></li>
+<li>Nhắn vào phiên: <b>«Đã đặt hai khoá, hết hạn ngày …»</b>. Chỉ ghi ngày, không ghi khoá.</li>
+<li>Bấm gộp PR khi CI xanh. PR này chạm <code>.github/workflows</code> nên việc bấm gộp là của anh.</li>
+</ol>
+
+<h2>Nếu đã gộp rồi mới đặt hay thay khoá</h2>
+<p>Vercel chỉ đưa khoá mới vào bản deploy kế, nên phải deploy lại:</p>
+<ol>
+<li>Vercel, dự án onehub-invest, <b>Deployments</b>, tìm bản Production đang chạy.</li>
+<li>Bấm nút ba chấm, chọn <b>Redeploy</b>.</li>
+<li><b>Bỏ chọn ô «Use project's Ignore Build Step»</b>. Để nguyên thì bản mới có thể bị huỷ và khoá mới không vào.</li>
+<li>Bấm <b>Redeploy</b>, chờ tới khi bản mới là bản Current.</li>
+</ol>
+<p class="mo">Tên nút lấy từ tài liệu GitHub và Vercel ngày 29/12/2026, chưa bấm thử trên tài khoản của anh. Màn hình khác chữ thì dừng ở đó và nhắn phiên. Nhắc gia hạn khoá 2: 30/11/2027.</p>
+</main><script>
+document.querySelectorAll(".lenh button").forEach(function(b){b.addEventListener("click",function(){navigator.clipboard.writeText(b.previousElementSibling.textContent).then(function(){b.textContent="Đã chép"},function(){b.textContent="Tự bôi đen"})})})
+</script></body></html>

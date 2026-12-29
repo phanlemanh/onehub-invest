@@ -250,7 +250,7 @@ Bộ đẩy cảnh báo VH1 chạy trên máy thu nên chết cùng máy. Job de
 production) gọi `GET /api/v1/ops/dead-man-timer`; route gọi GitHub một lần để chạy workflow, không đọc cơ sở dữ liệu. Máy
 thu chết thì issue mở trong 110′ sau lần đẩy facts cuối (trượt một nhịp: 125′), đóng trong 20′ sau lần đẩy đầu tiên khi hồi.
 
-- **Hai khoá, chỉ Mạnh tạo và đặt; agent không tạo, không đọc, không giữ.** Cả hai là biến Production, loại Sensitive, của
+- **Hai khoá, chỉ Mạnh tạo và đặt; agent không tạo, không đọc, không giữ.** Cả hai là biến Production, loại Secret (tên cũ Sensitive), của
   dự án Vercel `onehub-invest`. `CRON_SECRET`: chuỗi ngẫu nhiên, Vercel tự gửi kèm lời gọi. `DEAD_MAN_DISPATCH_TOKEN`:
   fine-grained token của GitHub, chỉ kho `onehub-invest`, chỉ quyền Actions ghi, hạn một năm, nhắc gia hạn 30/11/2027.
 - **Canh chính bộ hẹn giờ.** Biến kho `DEAD_MAN_HEN_GIO=1` thì mỗi lượt job đọc giờ các lượt gọi gần nhất: quá 60′ không có

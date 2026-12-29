@@ -70,3 +70,12 @@ evals:
     inputs: [docs/ops/runtime-map.md, _acceptance/bao-may-thu-chet-dung-hen/ap.md]
     question: "Đọc mục dead-man của sổ tay và hồ sơ áp. Có đủ: hai khoá tên gì, tạo ở đâu, quyền nào, đặt ở đâu; câu nói agent không tạo và không giữ khoá; thứ tự đặt khoá, gộp, đọc hai giờ đầu, bật canh; số phải thấy sau hai giờ (ít nhất 7 trong 8 nhịp), ngay sau khi bật canh (lượt kế xanh và có dòng dm-hen-gio giu, không thì đặt lại 0) và sau bảy ngày; hạn của khoá gọi và ngày nhắc gia hạn; cách lùi không cần deploy; khoá hết hạn thì thấy gì và làm gì; và câu nói cảnh báo này chưa làm điện thoại rung? Lệnh nào trong đó in khoá ra màn hay để lại trong lịch sử gõ thì chưa đạt. Nêu câu nào thiếu hay mâu thuẫn."
     evidence_required: [verifier, verified_at, rationale]
+  - id: E10
+    criterion: AC-4
+    executor: test
+    cmd: config:executors.suite.app_ui
+    chay_rieng: true
+    long_running: 45
+    paths: [app/src/lib/api-surface.ts, app/src/lib/cron-guard.ts, app/src/app/api/v1/ops/dead-man-timer/**, app/tests/viewer-the-duyet.test.tsx, app/tests/dead-man-timer.test.tsx, app/vercel.json]
+    expected: "exit 0; «ℹ fail 0», số ca đạt lớn hơn 0, không có dòng «bỏ qua» của suite-neu-doi. Trong đó bảng kiểm kê route (viewer-the-duyet.test.tsx) đếm 41 route. Trần 45 phút: lần đo 29/12 ở HT108 mất 25,2 phút, lệnh không khai trần bị cắt ở 30 phút."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

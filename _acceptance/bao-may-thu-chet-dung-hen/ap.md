@@ -14,13 +14,15 @@ Agent không tạo, không đọc, không giữ khoá nào trong hai khoá này.
 
 ## 1. Hai khoá, đặt trước khi gộp
 
+Trang từng bước cho Mạnh, có nút chép lệnh: `huong-dan-hai-khoa.html` cạnh tệp này.
+
 Đặt trước thì lần deploy của chính PR nhận luôn. Đặt hay thay sau khi gộp thì phải **deploy lại**, vì Vercel chỉ đưa biến mới vào lần deploy kế.
 
-**Cách deploy lại** (mọi chỗ «deploy lại» dưới đây là cách này). Vercel, dự án `onehub-invest`, Deployments, mở bản Production đang chạy, bấm Redeploy. Trong hộp xác nhận, **bỏ chọn «Use project's Ignore Build Step»**: dự án có luật bỏ qua bản dựng khi `app/` không đổi, còn chọn ô ấy thì bản mới có thể bị huỷ (Canceled) và khoá mới không vào. Chờ bản mới ở trạng thái Ready và là bản Current. Bước này suy từ tài liệu Vercel, chưa thử trên dự án.
+**Cách deploy lại** (mọi chỗ «deploy lại» dưới đây là cách này). Vercel, dự án `onehub-invest`, Deployments, tìm bản Production đang chạy, bấm nút ba chấm, chọn Redeploy. Trong hộp xác nhận, **bỏ chọn «Use project's Ignore Build Step»**: dự án có luật bỏ qua bản dựng khi `app/` không đổi, còn chọn ô ấy thì bản mới có thể bị huỷ (Canceled) và khoá mới không vào. Chờ bản mới ở trạng thái Ready và là bản Current. Bước này suy từ tài liệu Vercel, chưa thử trên dự án.
 
 | Khoá | Để làm gì | Tạo ở đâu | Đặt ở đâu |
 |---|---|---|---|
-| `CRON_SECRET` | Route biết lời gọi đến từ Vercel | Sinh ngẫu nhiên trên máy Mạnh | Vercel, chỉ môi trường Production, loại Sensitive |
+| `CRON_SECRET` | Route biết lời gọi đến từ Vercel | Sinh ngẫu nhiên trên máy Mạnh | Vercel, chỉ môi trường Production, loại Secret (tên cũ: Sensitive) |
 | `DEAD_MAN_DISPATCH_TOKEN` | Route gọi GitHub chạy workflow | GitHub, fine-grained token | Như trên |
 
 **`CRON_SECRET`.** Lệnh này sinh khoá thẳng vào bộ nhớ tạm, không in ra màn. Trong lịch sử gõ chỉ có câu lệnh, không có khoá:
@@ -29,7 +31,7 @@ Agent không tạo, không đọc, không giữ khoá nào trong hai khoá này.
 openssl rand -hex 32 | tr -d '\n' | pbcopy
 ```
 
-Vào Vercel, dự án `onehub-invest`, Settings → Environment Variables, thêm biến `CRON_SECRET`, chỉ chọn Production, bật Sensitive, dán.
+Vào Vercel, dự án `onehub-invest`, Environment Variables, thêm biến `CRON_SECRET`, Type chọn Secret, chỉ chọn Production, dán, Save.
 
 **`DEAD_MAN_DISPATCH_TOKEN`.** Vào GitHub, Settings → Developer settings → Fine-grained tokens → Generate new token:
 
