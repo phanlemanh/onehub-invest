@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 1282651c2be7be64a01ecb2266df232e84d913df
+verified_commit: 1376a1503f1b002547b3a4c0b24cc4f685e9bde4
 human_signoff: Mạnh 2026-12-21
 ---
 
@@ -228,3 +228,7 @@ none — every multi-run eval is uniform
 Round 1: cả 12 eval đạt ở lượt đầu — không trả lại phần triển khai.
 Round 2: hồ sơ chưa nối hàng lộ trình — thêm hàng nối vào docs/plan/lo-trinh.json (kèm LO-TRINH.html, PRODUCT-MAP.md máy sinh), đổi lời AC-11 và expected của E11, sửa phép đo pham-vi.mjs; git xác nhận không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1 nên chỉ chạy lại E11 (vòng 2, đạt mọi vế expected mới) — E1–E10 và E12 chạy trên cùng cây mã, bằng chứng vòng 1 vẫn giá trị.
 Round 3: hàng lộ trình đổi mã thành ZC31 theo lời giám sát, vẽ lại hai bản đồ — tệp lộ trình nằm trong phép phạm vi nên chạy lại E11 (vòng 3, đạt); không tệp nào dưới collector/ hay pipeline/ đổi từ sha vòng 1, bằng chứng E1–E10 và E12 giữ nguyên.
+
+### Re-pin lần 1 — 2026-12-29, do HT99 sửa phép đo cũ đỏ sẵn
+run_id: repin-20261229T080828Z-78700
+sha: 1376a1503f1b002547b3a4c0b24cc4f685e9bde4 · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs), E12 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/s01-luat-tuan-ghim-danh-sach/probes/cay-tam.mjs)
