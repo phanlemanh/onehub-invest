@@ -15,10 +15,22 @@ export type Dang =
   | "kho-loi" // kho phiên đọc lỗi
   | "tu-choi-khong-data"
   | "tu-choi-data-rong"
+  | "tu-choi-buoc-hai-hong" // bước một bị từ chối mà bước hai hỏng: chưa kết luận được
   | "kho-trong";
 
+/** Dữ liệu gài sẵn trong phiên giả và trong MỌI câu lỗi giả: không chữ nào được ra nhật ký (E3). */
+export const GAI = {
+  cookie: "gai-cookie-7f3a91",
+  maMay: "gai-ma-may-c402d8",
+  ten: "gai-ten-tai-khoan-55be",
+  uid: "gai-uid-90317",
+  hoSo: "gai-ho-so",
+  khoa: "Z2FpLWtob2EtZ2lhLTE2IQ==",
+};
+const CAU_LO = `cookie=${GAI.cookie} imei=${GAI.maMay} ten=${GAI.ten} uid=${GAI.uid} khoa=${GAI.khoa}`;
+
 // Khoá phiên giả, đúng khuôn base64 16 byte; không phải khoá của ai.
-const KHOA_PHIEN = Buffer.from("vhz3-khoa-gia-16").toString("base64");
+const KHOA_PHIEN = GAI.khoa;
 const IV = Buffer.alloc(16);
 // Tên dịch vụ mà thư viện đọc lúc dựng phiên (zca-js 2.2.0).
 const DICH_VU =
@@ -53,9 +65,13 @@ const khoaDangNhap = (url: URL) => {
 
 export class MayChuGia {
   dang: Dang | null = null;
-  /** Phiên trong bộ nhớ bị trả mã lỗi; phiên đăng nhập sau đó dùng được (E2 ca 4, 5, 6). */
-  phienBiTuChoi = new Set<string>();
+  /** Số thứ tự các lần đăng nhập mà máy chủ đã bỏ: hỏi tài khoản bằng phiên ấy thì nhận mã lỗi. */
+  phienBo = new Set<number>();
+  /** Phiên nào trả lời chậm, và chậm bao lâu (ca hai lượt hỏi chồng nhau). */
+  cham = new Map<number, number>();
   soDangNhap = 0;
+  /** Lượt hỏi tài khoản bị trả mã lỗi. */
+  soTuChoiHoi = 0;
   goiNgoai: string[] = [];
 
   readonly fetch = async (dauVao: unknown, _init?: unknown): Promise<unknown> => {
@@ -72,19 +88,20 @@ export class MayChuGia {
     }
     switch (this.dang) {
       case "mang":
-        throw new TypeError("fetch failed", { cause: { code: "ENOTFOUND" } });
+        throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ENOTFOUND" } });
       case "treo":
         return await new Promise(() => {});
       case "503":
-        return traLoi("", 503, "Service Unavailable");
+        return traLoi("", 503, `Service Unavailable ${CAU_LO}`);
       case "429":
-        return traLoi("", 429, "Too Many Requests");
+        return traLoi("", 429, `Too Many Requests ${CAU_LO}`);
       case "html":
         return traLoi("<html>");
       case "buoc-hai":
+      case "tu-choi-buoc-hai-hong":
         // Phiên trong bộ nhớ không còn (kết nối đóng là plugin bỏ phiên), nên lượt hỏi nào cũng đi qua bước hai.
         if (buoc === "hai") {
-          throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+          throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ECONNRESET" } });
         }
         break;
       default:
@@ -95,10 +112,10 @@ export class MayChuGia {
     }
     if (buoc === "mot") {
       const tu =
-        this.dang === "tu-choi-khong-data"
-          ? { error_code: 102, error_message: "phien gia bi tu choi" }
+        this.dang === "tu-choi-khong-data" || this.dang === "tu-choi-buoc-hai-hong"
+          ? { error_code: 102, error_message: `phien gia bi tu choi ${CAU_LO}` }
           : this.dang === "tu-choi-data-rong"
-            ? { error_code: -216, error_message: "phien gia bi tu choi", data: null }
+            ? { error_code: -216, error_message: `phien gia bi tu choi ${CAU_LO}`, data: null }
             : null;
       return traLoi({
         error_code: 0,
@@ -108,8 +125,9 @@ export class MayChuGia {
             error_code: 0,
             data: {
               zpw_enk: KHOA_PHIEN,
-              uid: "vhz3-uid-gia",
-              zpw_service_map_v3: Object.fromEntries(DICH_VU.map((t) => [t, ["https://dich-vu.gia.invalid"]])),
+              uid: GAI.uid,
+              // Mỗi lần đăng nhập một tên miền dịch vụ, để biết lượt hỏi đang dùng phiên của lần nào.
+              zpw_service_map_v3: Object.fromEntries(DICH_VU.map((t) => [t, [`https://dich-vu-${this.soDangNhap}.gia.invalid`]])),
               zpw_ws: ["wss://ket-noi.gia.invalid/"],
             },
           },
@@ -122,12 +140,18 @@ export class MayChuGia {
         data: { settings: { features: { socket: { ping_interval: 180_000, retries: {} } } }, extra_ver: {} },
       });
     }
-    if (this.dang === "tu-choi-khong-data" || this.dang === "tu-choi-data-rong") {
-      return traLoi({ error_code: 102, error_message: "phien gia bi tu choi" });
+    const phien = Number(/^dich-vu-(\d+)\./.exec(url.host)?.[1] ?? 0);
+    const cham = this.cham.get(phien);
+    if (cham) {
+      await new Promise((r) => setTimeout(r, cham));
+    }
+    if (this.phienBo.has(phien) || this.dang?.startsWith("tu-choi")) {
+      this.soTuChoiHoi += 1;
+      return traLoi({ error_code: 102, error_message: `phien gia bi tu choi ${CAU_LO}` });
     }
     return traLoi({
       error_code: 0,
-      data: maHoa(Buffer.from(KHOA_PHIEN, "base64"), { error_code: 0, data: { profile: { userId: "vhz3-uid-gia", displayName: "Người Giả" } } }),
+      data: maHoa(Buffer.from(KHOA_PHIEN, "base64"), { error_code: 0, data: { profile: { userId: GAI.uid, displayName: GAI.ten } } }),
     });
   };
 }

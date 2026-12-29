@@ -1,0 +1,179 @@
+// VHZ3-AC-2 — phiên mất thật thì kênh đứng yên ở «mất phiên», không thử mãi; phiên lưu còn dùng được thì kênh tự lên.
+// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là ba tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng.
+import { appendFileSync } from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getZaloUserInfo } from "../../../extensions/zalouser/src/zalo-js.js";
+import { GIAY, moSan, PHUT, type San } from "./khung.js";
+import { KetNoiGia, type Dang } from "./mang-gia.js";
+
+vi.mock("../../infra/approval-handler-bootstrap.js", () => ({
+  startChannelApprovalHandlerBootstrap: vi.fn(async () => async () => {}),
+}));
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date", "performance"] });
+});
+let san: San | null = null;
+afterEach(async () => {
+  await san?.dong();
+  san = null;
+  vi.useRealTimers();
+});
+
+const TU_MO = "VHZ3-AC-2 mất phiên mà kênh vẫn tự mở lại";
+const KHONG_LEN = "VHZ3-AC-2 phiên còn dùng được mà kênh không chạy";
+const cho = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+const song = (s: San) => s.trangThai().running === true && KetNoiGia.dangMo.length === 1;
+const ghiSo = (ten: string, s: San, dangNhap: number) => {
+  expect(s.may.goiNgoai, "VHZ3 khung: có lời gọi ra ngoài máy chủ giả").toEqual([]);
+  if (process.env.HP_RA) {
+    appendFileSync(process.env.HP_RA, `${JSON.stringify({ ten, soDangNhap: dangNhap, nhatKy: s.nhatKy })}\n`);
+  }
+};
+async function dangSong(): Promise<San> {
+  san = await moSan();
+  const mo = san.mo();
+  await cho(12 * PHUT);
+  await mo;
+  expect(song(san), "VHZ3 khung hỏng: kênh không sống trước khi gây lỗi").toBe(true);
+  return san;
+}
+/** Theo dõi 180 phút: không lần nào kênh lên hay được mở, dừng ở «mất phiên». */
+async function dungYen(s: San) {
+  const mo = KetNoiGia.tongMo;
+  const lan = s.nhatKy.filter((d) => d.includes("kênh ")).length;
+  await cho(180 * PHUT);
+  expect(KetNoiGia.tongMo - mo, TU_MO).toBe(0);
+  expect(s.nhatKy.filter((d) => d.includes("kênh ")).length - lan, TU_MO).toBe(0);
+  expect(s.trangThai(), TU_MO).toMatchObject({ running: false, linked: false });
+}
+
+describe("ca7", () => {
+  const BA: [string, Dang][] = [
+    ["1 từ chối, không có dữ liệu", "tu-choi-khong-data"],
+    ["2 từ chối, dữ liệu rỗng", "tu-choi-data-rong"],
+    ["3 kho đọc được, không có phiên", "kho-trong"],
+  ];
+  for (const [ten, dang] of BA) {
+    it(ten, async () => {
+      const s = await dangSong();
+      const truoc = s.may.soDangNhap;
+      s.may.dang = dang;
+      KetNoiGia.dangMo[0]!.dong(1000, "");
+      await cho(PHUT);
+      await dungYen(s);
+      ghiSo(ten, s, s.may.soDangNhap - truoc);
+      // Quét QR: phiên mới vào kho, rồi gateway mở kênh.
+      s.may.dang = null;
+      s.ghiPhienMoi();
+      const mo = s.mo();
+      await cho(10 * GIAY);
+      await mo;
+      expect(song(s), KHONG_LEN).toBe(true);
+    });
+  }
+
+  // Phiên có sẵn trong bộ nhớ, chưa có kết nối, rồi máy chủ bỏ phiên ấy. Vòng sức khoẻ bắt đầu sau 30 giây để đếm riêng lượt hỏi của bước mở kênh.
+  const phienCu = async () => {
+    san = await moSan({ sucKhoeSauMs: 30 * GIAY });
+    await getZaloUserInfo(san.hoSo);
+    expect(san.may.soDangNhap, "VHZ3 khung: chưa có phiên trong bộ nhớ").toBe(1);
+    san.may.phienBo.add(1);
+    return san;
+  };
+  it("4 phiên trong bộ nhớ bị bỏ, phiên lưu còn dùng được", async () => {
+    const s = await phienCu();
+    const mo = s.mo();
+    await cho(20 * GIAY);
+    await mo;
+    expect(song(s), KHONG_LEN).toBe(true);
+    expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
+    await cho(30 * PHUT);
+    expect(song(s), KHONG_LEN).toBe(true);
+    ghiSo("4", s, s.may.soDangNhap - 1);
+  });
+  for (const [ten, saiO] of [["5a phiên lưu bị từ chối ở bước đăng nhập", "dang-nhap"], ["5b đăng nhập được, hỏi vẫn bị từ chối", "hoi"]] as const) {
+    it(ten, async () => {
+      const s = await phienCu();
+      if (saiO === "hoi") {
+        s.may.phienBo.add(2).add(3);
+      } else {
+        s.may.dang = "tu-choi-khong-data";
+      }
+      const mo = s.mo();
+      await cho(20 * GIAY);
+      await mo;
+      expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
+      expect(s.cacLuotHoi.map((l) => l.ketQua), "VHZ3-AC-2 chưa kết luận mất phiên ngay trong lượt hỏi").toEqual(["not-linked"]);
+      expect(s.trangThai(), TU_MO).toMatchObject({ running: false, linked: false });
+      ghiSo(ten, s, s.may.soDangNhap - 1);
+    });
+  }
+  it("6 kết nối đang sống, máy chủ từ chối phiên", async () => {
+    const s = await dangSong();
+    const truoc = s.may.soDangNhap;
+    s.may.dang = "tu-choi-khong-data";
+    await cho(3 * PHUT);
+    expect(KetNoiGia.dangMo.length, "VHZ3-AC-2 phiên bị từ chối mà kết nối vẫn mở").toBe(0);
+    await dungYen(s);
+    ghiSo("6", s, s.may.soDangNhap - truoc);
+  });
+  it("7 bước một bị từ chối, bước hai hỏng rồi lành", async () => {
+    const s = await dangSong();
+    s.may.dang = "tu-choi-buoc-hai-hong";
+    KetNoiGia.dangMo[0]!.dong(1006, "");
+    const tu = s.cacLuotHoi.length;
+    await cho(10 * PHUT);
+    const giua = s.cacLuotHoi.slice(tu).map((l) => l.ketQua);
+    expect(giua.length, "VHZ3 khung: không có lượt hỏi nào").toBeGreaterThan(5);
+    expect(new Set(giua), "VHZ3-AC-2 bước hai hỏng mà đã kết luận mất phiên").toEqual(new Set(["unknown"]));
+    s.may.dang = "tu-choi-khong-data";
+    await cho(6 * PHUT);
+    expect(s.cacLuotHoi.at(-1)?.ketQua, "VHZ3-AC-2 bước hai lành mà chưa kết luận mất phiên").toBe("not-linked");
+    await dungYen(s);
+  });
+});
+
+describe("chong", () => {
+  it("quét QR trong lúc chưa hỏi được: phiên mới thắng", async () => {
+    const s = await dangSong();
+    s.may.dang = "503";
+    KetNoiGia.dangMo[0]!.dong(1006, "");
+    await cho(10 * PHUT);
+    s.may.dang = null;
+    s.ghiPhienMoi();
+    const mo = s.mo();
+    await cho(10 * GIAY);
+    await mo;
+    expect(song(s), KHONG_LEN).toBe(true);
+  });
+  it("hai lượt hỏi cùng lúc trên phiên đã bị bỏ: đăng nhập lại một lần", async () => {
+    san = await moSan({ sucKhoeSauMs: 5 * PHUT });
+    const s = san;
+    await getZaloUserInfo(s.hoSo);
+    s.may.phienBo.add(1);
+    const hai = Promise.all([s.hoiPhien(), s.hoiPhien()]);
+    await cho(30 * GIAY);
+    expect(await hai, KHONG_LEN).toEqual(["linked", "linked"]);
+    expect(s.may.soDangNhap - 1, "VHZ3-AC-2 hai lượt hỏi chồng nhau đăng nhập hai lần").toBe(1);
+  });
+  for (const ket of ["bi-tu-choi", "qua-gio"] as const) {
+    it(`lượt hỏi cũ xong muộn (${ket}) không tắt kết nối vừa lên`, async () => {
+      const s = await dangSong();
+      const phienCuoi = s.may.soDangNhap;
+      s.may.cham.set(phienCuoi, ket === "qua-gio" ? 60 * GIAY : 9 * GIAY);
+      if (ket === "bi-tu-choi") {
+        s.may.phienBo.add(phienCuoi);
+      }
+      const cu = s.hoiPhien();
+      await cho(100);
+      KetNoiGia.dangMo[0]!.dong(1006, "");
+      await cho(7 * GIAY);
+      expect(song(s), "VHZ3 khung: kênh chưa lên lại trước khi lượt hỏi cũ xong").toBe(true);
+      const dong = s.soLanDong;
+      await cho(20 * PHUT);
+      await cu;
+      expect(s.soLanDong - dong, "VHZ3-AC-2 lượt hỏi cũ tắt kết nối vừa lên").toBe(0);
+      expect(song(s), KHONG_LEN).toBe(true);
+    });
+  }
+});
