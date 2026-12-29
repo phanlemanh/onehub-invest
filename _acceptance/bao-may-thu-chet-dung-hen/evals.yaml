@@ -69,5 +69,6 @@ evals:
     criterion: AC-9
     executor: judgment
     inputs: [docs/ops/runtime-map.md, _acceptance/bao-may-thu-chet-dung-hen/ap.md]
+    paths: [docs/ops/runtime-map.md, _acceptance/bao-may-thu-chet-dung-hen/ap.md]
     question: "Đọc mục dead-man của sổ tay và hồ sơ áp. Có đủ: hai khoá tên gì, tạo ở đâu, quyền nào, đặt ở đâu; câu nói agent không tạo và không giữ khoá; thứ tự đặt khoá, gộp, đọc hai giờ đầu, bật canh; số phải thấy sau hai giờ (ít nhất 7 trong 8 nhịp), ngay sau khi bật canh (lượt kế xanh và có dòng dm-hen-gio giu, không thì đặt lại 0) và sau bảy ngày; hạn của khoá gọi và ngày nhắc gia hạn; cách lùi không cần deploy; khoá hết hạn thì thấy gì và làm gì; và câu nói cảnh báo này chưa làm điện thoại rung? Lệnh nào trong đó in khoá ra màn hay để lại trong lịch sử gõ thì chưa đạt. Nêu câu nào thiếu hay mâu thuẫn."
     evidence_required: [verifier, verified_at, rationale]
