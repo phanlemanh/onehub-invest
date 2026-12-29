@@ -54,9 +54,13 @@ export function dongNgay(day, ts) {
 }
 /** Dòng số thu dựng lại. */
 export const dongCu = (code, days, luc) => ({ checked_at: luc, check_name: "scorecard:so-thu-cu", entity: code, status: "pass", detail: JSON.stringify({ version: 1, days }) });
-/** Như câu SQL trả về, cho ca thử không cần DB. */
-export const nhuSql = (dong) => [...dong].sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at))
-  .map(({ entity, check_name, detail, checked_at }) => ({ entity, check_name, detail, ngay_ghi: new Date(Date.parse(checked_at) + 7 * H).toISOString().slice(0, 10) }));
+const ngayGhi = (d) => new Date(Date.parse(d.checked_at) + 7 * H).toISOString().slice(0, 10);
+/** Như câu SQL trả về, cho ca thử không cần DB. `chi`: phạm vi của trang; ngày đo mới nhất vẫn lấy trên mọi nguồn. */
+export const nhuSql = (dong, chi = (_code) => true) => {
+  const ngay_moi = dong.filter((d) => d.check_name === "scorecard:chuan-dau-ra").map(ngayGhi).sort().at(-1) ?? null;
+  return [...dong].filter((d) => chi(d.entity)).sort((a, b) => Date.parse(a.checked_at) - Date.parse(b.checked_at))
+    .map((d) => ({ entity: d.entity, check_name: d.check_name, detail: d.detail, ngay_ghi: ngayGhi(d), ngay_moi }));
+};
 
 /** `soNgay` ngày đo liền nhau kết ở `cuoi`; mỗi số một giá trị riêng để lệch một ô là thấy. `sua(code, day, k)` trả tham số thêm; trả null thì bỏ dòng.
  * @param {string} cuoi @param {number} soNgay

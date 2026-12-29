@@ -61,14 +61,15 @@ function Loi() {
   )
 }
 
-function Trong() {
+/** `dung`: bước đo vẫn chạy mà không nguồn nào của trang có dòng ở ngày đo mới nhất. */
+function Trong({ dung = false }: { dung?: boolean }) {
   return (
     <FramePanel>
-      <Empty data-so-thu-trong="">
+      <Empty data-so-thu-trong={dung ? "dung" : ""}>
         <EmptyHeader>
           <EmptyMedia variant="icon"><ChartColumnIcon aria-hidden="true" /></EmptyMedia>
-          <EmptyTitle>Chưa có số</EmptyTitle>
-          <EmptyDescription>Bước đo chạy mỗi ngày từ 11:00 ở máy thu. Số hiện sau lượt đo đầu tiên.</EmptyDescription>
+          <EmptyTitle>{dung ? "Nguồn đang tạm dừng" : "Chưa có số"}</EmptyTitle>
+          <EmptyDescription>{dung ? "Hình hiện lại ở lượt đo đầu tiên sau khi nguồn thu tiếp." : "Bước đo chạy mỗi ngày từ 11:00 ở máy thu. Số hiện sau lượt đo đầu tiên."}</EmptyDescription>
         </EmptyHeader>
       </Empty>
     </FramePanel>
@@ -90,7 +91,7 @@ function DungDo({ ngayDo, tu }: { ngayDo: string; tu: string }) {
 export function SoThuTheoNgay({ ketQua, roles = {}, ghiChuS02 = false }: { ketQua: SoThuKetQua; roles?: SourceRoles; ghiChuS02?: boolean }) {
   const [soNgay, setSoNgay] = useState(SO_NGAY)
   const data = ketQua.ok ? ketQua.data : null
-  const ngayDo = data?.ngayDo ?? null
+  const ngayDo = data?.nguon.length ? data.ngayDo : null
   return (
     <Frame id="so-thu" spacing="default" className="w-full min-w-0 scroll-mt-4" data-so-thu="">
       <SectionHeader title={TIEU_DE} description={data && ngayDo ? moTa(data) : "Mỗi nguồn đang thu: số thu mỗi ngày, mức phải có, và chuẩn nào lệch."}>
@@ -100,7 +101,7 @@ export function SoThuTheoNgay({ ketQua, roles = {}, ghiChuS02 = false }: { ketQu
           </ToggleGroup>
         ) : null}
       </SectionHeader>
-      {!ketQua.ok ? <Loi /> : !data || !ngayDo ? <Trong /> : (
+      {!ketQua.ok ? <Loi /> : !data || !ngayDo ? <Trong dung={Boolean(data?.ngayDo)} /> : (
         <>
           {data.chuaDoTu ? <DungDo ngayDo={ngayDo} tu={data.chuaDoTu} /> : null}
           <FramePanel><ChuGiai /></FramePanel>

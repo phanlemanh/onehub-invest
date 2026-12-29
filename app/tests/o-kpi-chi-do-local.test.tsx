@@ -131,7 +131,7 @@ const headings = (h: string) => [...h.matchAll(/role="heading"[^>]*>([^<]*)</g)]
 // «Lệnh gần đây» (TV4b) đọc sổ Lệnh của cloud (change_requests), không đọc bản tin — dựng ở mọi trạng thái bản tin.
 // NK2: khối «Nguồn kho» đọc dòng `kho-luot-thu` của `dq_check_results` đã đồng bộ lên cloud, nên đứng cạnh các vùng đọc bản tin.
 // VH3 (ops-cloud-hien-s03): khung ống S03 đọc khoá `health` của bản tin, dựng ở mọi trạng thái; «Cần chú ý» chỉ dựng khi đã có bản tin.
-const CLOUD_HEADINGS = ["Sức khoẻ nguồn", "Nguồn kho", "Khoá an toàn &amp; hạ tầng thu", "Máy móc", "Lệnh gần đây", "Ống S03"]
+const CLOUD_HEADINGS = ["Sức khoẻ nguồn", "Số thu theo ngày", "Nguồn kho", "Khoá an toàn &amp; hạ tầng thu", "Máy móc", "Lệnh gần đây", "Ống S03"]
 const NO_CLOUD_VIEW = { rel: "src/components/ops/collections/collections-view.tsx", fn: (s: string) => s.replace("if (props.cloud) return <CloudCollections", "if (false) return <CloudCollections") }
 
 /** Đạt SLO tính độc lập với bên đọc: nguồn đạt khi mọi hàng của nó tươi; mã có hàng chưa khai SLO không đếm. */

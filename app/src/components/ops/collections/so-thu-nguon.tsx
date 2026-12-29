@@ -69,7 +69,7 @@ export function SoThuNguon({ nguon, soNgay, ngayDo, roles }: { nguon: NguonThu; 
       <div className="grid min-w-0 grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Hinh ten={`số ${nguon.donVi} thu mỗi ngày`} so={`${gan ? `${ngayNgan(gan.day)}: ${gan.thu.chu}` : "chưa có số nào trong khoảng này"} · ${chuMuc(nguon.tran, "trần")}`}>
           <HinhCot nguon={nguon} ngay={ngay} />
-          <BangSo hinh="cot" ten={`${nguon.code}, số thu mỗi ngày và bốn chuẩn`} cot={["Ngày", "Số thu", "Ghi chú", ...CAC_O.map((o) => TEN_O[o])]}>
+          <BangSo hinh="cot" ten={`${nguon.code}, số thu mỗi ngày và bốn chuẩn`} cot={["Ngày", "Số thu", "Chi tiết", ...CAC_O.map((o) => TEN_O[o])]}>
             {ngay.map((d) => (
               <tr key={d.day} data-ngay={d.day} data-trang-thai={d.thu.trangThai}>
                 <th scope="row">{ngayNgan(d.day)}</th>

@@ -40,6 +40,45 @@ async function nhanNgay(n: Element, h: "cot" | "duong", day: string) {
   throw new Error(`không tới được ngày ${day} bằng phím mũi tên`)
 }
 
+// ---------- AC-1: hình vẽ, không phải bảng số ----------
+
+/** Đọc ngược hình ra số: ngày theo nhãn trục ngang, số theo vạch trục dọc, đúng như mắt người đọc. */
+function docHinh(n: Element, h: "cot" | "duong"): Map<string, number> {
+  const goc = n.querySelector(`[data-hinh=${h}]`)!
+  const nhan = [...goc.querySelectorAll("text.tabular-nums")].map((t) => ({ x: Number(t.getAttribute("x")), ms: Date.parse(`2026-${chu(t).slice(3)}-${chu(t).slice(0, 2)}T00:00:00Z`) }))
+  const vach = [...goc.querySelectorAll(".recharts-yAxis-tick-labels text")].map((t) => ({ y: Number(t.getAttribute("y")), v: Number(chu(t).replace(/[.%]/g, "").replace(",", ".").replace("k", "000")) }))
+  assert.ok(nhan.length >= 2 && vach.length >= 2, `${h}: trục phải có ít nhất hai nhãn`)
+  const [n0, n1, v0, v1] = [nhan[0], nhan.at(-1)!, vach[0], vach.at(-1)!]
+  const ngay = (x: number) => new Date(Math.round((n0.ms + ((x - n0.x) * (n1.ms - n0.ms)) / (n1.x - n0.x)) / 864e5) * 864e5).toISOString().slice(0, 10)
+  const so = (y: number) => v0.v + ((y - v0.y) * (v1.v - v0.v)) / (v1.y - v0.y)
+  const diem = h === "cot"
+    ? [...goc.querySelectorAll("path.recharts-rectangle")].map((p) => [Number(p.getAttribute("x")) + Number(p.getAttribute("width")) / 2, Number(p.getAttribute("y"))])
+    : [...goc.querySelector(".recharts-line-curve")!.getAttribute("d")!.matchAll(/[ML]([\d.]+),([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])])
+  return new Map(diem.map(([x, y]) => [ngay(x), so(y)]))
+}
+function lechHinh(el: Element, dong: DongDb[]): string[] {
+  const lech: string[] = []
+  const xet = (ten: string, thay: number | undefined, dung: number) => { if (thay === undefined || Math.abs(thay - dung) > 0.12) lech.push(`${ten}: hình ${thay?.toFixed(2) ?? "trống"}, dòng ${dung}`) }
+  for (const code of new Set(dong.map((d) => d.entity))) {
+    const cot = docHinh(cua(el, code), "cot"), duong = docHinh(cua(el, code), "duong"), cuaMa = dong.filter((d) => d.entity === code).map((d) => JSON.parse(d.detail))
+    if (cot.size !== cuaMa.length || duong.size !== cuaMa.length) lech.push(`${code}: ${cot.size} cột, ${duong.size} điểm, phải ${cuaMa.length}`)
+    for (const x of cuaMa) {
+      xet(`${code} cột ${x.volume.day}`, cot.get(x.volume.day), x.volume.channels.find((c: { channel: string }) => c.channel === "scan").items)
+      xet(`${code} đường ${x.day}`, duong.get(x.day), x.cells.completeness.measures.find((m: { measure: string }) => m.measure !== "regions_36h").value)
+    }
+  }
+  return lech
+}
+test("BT34-AC-1/hinh-ve chiều cao cột và điểm của đường đọc theo trục ra đúng số và đúng ngày của dòng", async () => {
+  // S06 cần số cỡ thật: trần 150.000 làm cột của số nhỏ chạm chiều cao tối thiểu 2 px.
+  const dong = nhieuNgay(HOM_NAY, 30, { sua: (c: string, _d: string, k: number) => (c === "S06" ? { thu: { items: 28000 + 100 * k } } : {}) })
+  assert.deepEqual(lechHinh(await hinh(dong), dong), [])
+  const lui = await banPha("? [[d.volume.day, d.volume] as const] : []))])", "? [[d.day, d.volume] as const] : []))])")
+  assert.match(lechHinh(await hinh(dong, lui), dong)[0] ?? "", /^S01 cột 2026-/, "bản sao vẽ cột lệch một ngày phải đỏ")
+  const nhan = await banPha("du: m ? { value: m.value,", "du: m ? { value: (m.value ?? 0) * 1.01,")
+  assert.match(lechHinh(await hinh(dong, nhan), dong)[0] ?? "", /^S01 đường 2026-/, "bản sao vẽ số lệch 1% phải đỏ")
+})
+
 // ---------- AC-2: mức ----------
 
 test("BT34-AC-2/muc chữ của đường kẻ bằng mức trong dòng mới nhất ở mọi nguồn", async () => {
@@ -220,6 +259,16 @@ test("BT34-AC-4/so-qua-cu số có mà «không đo được» là vòng rỗng,
   assert.equal(n.querySelector("[data-hinh=duong] .recharts-line-curve")!.getAttribute("d")!.match(/M/g)!.length, 2)
 })
 
+test("BT34-AC-4/don-vi ngày chưa khai mức chỉ có số đếm thô thì không lên đường phần trăm", async () => {
+  const chua = { completeness: [], pacing: [] }
+  const dong = nhieuNgay(HOM_NAY, 6, { nguon: ["S09"], sua: (_c: string, _d: string, k: number) => (k > 2 ? { muc: chua } : {}) })
+  const so = async (l: Lib) => [...cua(await hinh(dong, l), "S09").querySelectorAll("[data-bang=duong] tbody td:first-of-type data")].map((d) => Number(d.getAttribute("value")))
+  const thay = await so(lib)
+  assert.equal(thay.length, 3, "chỉ ba ngày có mức")
+  assert.ok(thay.every((v) => v <= 110), thay.join())
+  assert.ok((await so(await banPha(" && x.unit === chinh.unit", ""))).some((v) => v > 400), "bản sao bỏ điều kiện đơn vị phải trộn số đếm vào để ca trên đỏ")
+})
+
 test("BT34-AC-4/phim mũi tên đi từng ngày, nhãn đổi theo", async () => {
   const n = cua(await hinh(nhieuNgay(HOM_NAY, 3, { nguon: ["S03"] })), "S03")
   await nhanNgay(n, "cot", congNgay(HOM_NAY, -2))
@@ -285,6 +334,16 @@ test("BT34-AC-7/dung-va-moi nguồn tạm dừng rời hình ở lượt đo k�
   const el = await hinh(dong)
   assert.deepEqual([...el.querySelectorAll("[data-so-thu-nguon]")].map((n) => n.getAttribute("data-so-thu-nguon")), ["S03", "S18"])
   assert.match(chu(cua(el, "S18")), /số mục thu mỗi ngày/)
+})
+test("BT34-AC-7/s02-tam-dung trang Chất lượng: S02 dừng mà bước đo vẫn chạy thì hình mất, không báo «Chưa đo từ ngày»", async () => {
+  const dong = nhieuNgay(HOM_NAY, 10, { sua: (c: string, _d: string, k: number) => (c === "S02" && k < 5 ? null : {}) })
+  const ve = async (l: Lib) => dung(<SoThuTheoNgay ketQua={{ ok: true, data: l.gomSoThu(nhuSql(dong, (c: string) => c === "S02"), NOW) }} />)
+  const el = await ve(lib)
+  assert.equal(el.querySelectorAll("[data-so-thu-nguon]").length, 0)
+  assert.equal(el.querySelector("[data-so-thu-dung-do]"), null)
+  assert.match(chu(el), /Nguồn đang tạm dừng/)
+  const cu = await ve(await banPha("rows[0]?.ngay_moi ?? null", "[...dong.values()].flat().map((d) => d.day).sort().at(-1) ?? null"))
+  assert.ok(cu.querySelector("[data-so-thu-dung-do]"), "bản sao lấy ngày đo trong phạm vi của trang phải báo sai để ca trên đỏ")
 })
 test("BT34-AC-7/loi câu đọc ném lỗi: có câu lỗi và nút Thử lại, câu lỗi của DB không xuống trình duyệt", async () => {
   const db = { query: async () => { throw new Error("chuỗi-lỗi-của-db") } }

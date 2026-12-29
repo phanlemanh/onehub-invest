@@ -11,8 +11,10 @@ export const KIEM_SO_CU = "scorecard:so-thu-cu"
 /** Số ngày dài nhất của hình. */
 export const SO_NGAY = 60
 
+/** Ngày đo mới nhất của MỌI nguồn, trả kèm từng dòng: nguồn bị câu SQL loại vẫn cho biết bước đo còn chạy, nên S02 tạm dừng không bị đọc thành bước đo đứng. */
+const NGAY_MOI_SQL = `(SELECT to_char(max(checked_at) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') FROM dq_check_results WHERE check_name = '${KIEM_CHUAN}')`
 /** Luật 5: số của nguồn chỉ hiệu chuẩn (sổ quyền BT11, nay là S02) chỉ ở trang Chất lượng, nên trang Thu thập loại nó ngay trong câu SQL. $1: các mã ấy. */
-const cauSql = (loc: string) => `SELECT entity, check_name, detail, to_char(checked_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS ngay_ghi
+const cauSql = (loc: string) => `SELECT entity, check_name, detail, to_char(checked_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS ngay_ghi, ${NGAY_MOI_SQL} AS ngay_moi
   FROM dq_check_results
   WHERE ${loc} AND (check_name = '${KIEM_SO_CU}' OR (check_name = '${KIEM_CHUAN}'
     AND checked_at > (SELECT max(checked_at) FROM dq_check_results WHERE check_name = '${KIEM_CHUAN}') - interval '${SO_NGAY + 2} days'))
@@ -20,7 +22,7 @@ const cauSql = (loc: string) => `SELECT entity, check_name, detail, to_char(chec
 export const SO_THU_SQL = cauSql("entity <> ALL($1::text[])")
 export const SO_THU_S02_SQL = cauSql("entity = ANY($1::text[])")
 
-export type DongSoThu = { entity: string; check_name: string; detail: string | null; ngay_ghi: string }
+export type DongSoThu = { entity: string; check_name: string; detail: string | null; ngay_ghi: string; ngay_moi: string | null }
 type Queryable = { query: (sql: string, params?: unknown[]) => Promise<{ rows: unknown[] }> }
 
 export type OChuan = "shape" | "freshness" | "completeness" | "pacing"
@@ -203,7 +205,8 @@ function gomNguon(code: string, dong: DongDo[], cu: Map<string, SoNgay>, ngayDo:
     ngay: Array.from({ length: SO_NGAY }, (_, i) => {
       const day = cong(ngayDo, i - SO_NGAY + 1)
       const cells = theoNgay.get(day)?.cells
-      const m = chinh && cells?.completeness.measures.find((x) => maThuoc(x) === maThuoc(chinh))
+      // Ngày chưa khai mức, thước phần trăm chỉ có số đếm thô: khác đơn vị thì để trống, không vẽ chung một đường.
+      const m = chinh && cells?.completeness.measures.find((x) => maThuoc(x) === maThuoc(chinh) && x.unit === chinh.unit)
       return {
         day,
         thu: xetThu(thu.get(day), day === homNay, nhip, donVi),
@@ -214,7 +217,7 @@ function gomNguon(code: string, dong: DongDo[], cu: Map<string, SoNgay>, ngayDo:
   }
 }
 
-/** Dòng DB → chuỗi ngày. Nguồn hiện ra là nguồn có dòng ở ngày đo mới nhất: C2 chỉ ghi nguồn đang thu, nên nguồn tạm dừng tự rời hình. */
+/** Dòng DB → chuỗi ngày. Nguồn hiện ra là nguồn có dòng ở ngày đo mới nhất của cả bảng: C2 chỉ ghi nguồn đang thu, nên nguồn tạm dừng tự rời hình. */
 export function gomSoThu(rows: DongSoThu[], nowMs: number): SoThu {
   const homNay = ngayVn(nowMs)
   const dong = Map.groupBy(rows.filter((r) => r.check_name === KIEM_CHUAN).map((r) => ({ code: r.entity, ...docDongDo(r) })), (d) => d.code)
@@ -223,7 +226,7 @@ export function gomSoThu(rows: DongSoThu[], nowMs: number): SoThu {
     const ngay = (Array.isArray(ds) ? ds : []).map(doiTuong).flatMap((x) => { const v = docSoNgay(x); return x && v && laNgay(x.day) ? [[x.day, v] as const] : [] })
     return [r.entity, new Map(ngay)] as const
   }))
-  const ngayDo = [...dong.values()].flat().map((d) => d.day).sort().at(-1) ?? null
+  const ngayDo = rows[0]?.ngay_moi ?? null
   if (!ngayDo) return { ngayDo, chuaDoTu: null, nguon: [] }
   const nguon = [...dong].filter(([, ds]) => ds.some((d) => d.day === ngayDo)).sort(([a], [b]) => a.localeCompare(b))
     .map(([code, ds]) => gomNguon(code, ds, cu.get(code) ?? new Map(), ngayDo, homNay))

@@ -2,19 +2,21 @@
 // Lược đồ tạm S là «máy chủ»: chỉ có bảng đã đồng bộ, không có sổ nguồn. Thêm view của mọi bảng còn lại thì cùng lược đồ ấy thành «máy thu».
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
-import { mkdtempSync, rmSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
-import type { ReactElement } from "react"
+import type { ReactElement, ReactNode } from "react"
 import pg from "pg"
 
 import { localDbUrl } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
 import { findSourceNames } from "../../pipeline/lib/mask-source-names.mjs"
 import { docSourceNameEntries } from "../../pipeline/lib/source-name-entries.mjs"
-import { congNgay, dongCu, nhieuNgay } from "./fixtures/so-thu-dong.mjs"
+import { congNgay, dongCu, dongNgay, nhieuNgay } from "./fixtures/so-thu-dong.mjs"
 import { doiChieu, type Dong } from "./fixtures/so-thu-doi-chieu"
 import { banPha } from "./fixtures/so-thu-ban-pha"
+import { fmtCompact } from "../src/lib/format"
 
 const HOME_GIA = mkdtempSync(path.join(tmpdir(), "bt34-home-"))
 process.env.HOME = HOME_GIA
@@ -31,6 +33,7 @@ const TEN_GIA = "bt34-ten-nguon-that-gia"
 
 const admin = new pg.Client({ connectionString: localDbUrl() })
 let loiDung: string | null = null
+let daTao = false // chỉ dọn cái ca này đã tạo
 let dong: (Dong & { checked_at: string; status: string })[] = []
 let bangCon: string[] = []
 const ghi = async (ds: typeof dong) => { for (const d of ds) await admin.query(`INSERT INTO "${S}".dq_check_results (checked_at, check_name, entity, status, detail) VALUES ($1,$2,$3,$4,$5)`, [d.checked_at, d.check_name, d.entity, d.status, d.detail]) }
@@ -42,11 +45,11 @@ before(async () => {
     const { rows: [d] } = await admin.query("SELECT current_database() AS db")
     if (d.db === "oneinvest" && !(process.env.GITHUB_ACTIONS === "true" && process.env.CI === "true")) throw new Error("DB oneinvest dùng chung — chạy qua rang/chay.sh")
     await admin.query(`CREATE SCHEMA "${S}"`)
+    daTao = true
     for (const t of ["dq_check_results", "listings", "areas"]) await admin.query(`CREATE TABLE "${S}".${t} (LIKE public.${t} INCLUDING ALL)`)
     const SO_0 = { messages: 0, passed: 0, skipped: 0, accepted: 0, media: 0 }
     await admin.query(`CREATE TABLE "${S}".ops_heartbeat (id text PRIMARY KEY, payload jsonb NOT NULL, pushed_at timestamptz)`)
     await admin.query(`INSERT INTO "${S}".ops_heartbeat (id, payload, pushed_at) VALUES ('primary', $1, now())`, [JSON.stringify({ pushedAt: new Date().toISOString(), zaloAccounts: [], zaloGroups: [], jobs: [], zaloFlow: {}, rotation: { cursor: 0, total: 0, next: [] }, funnel: { lastEventAt: null, today: SO_0, last7: SO_0 } })])
-    await admin.query("INSERT INTO source_registry (code, real_name, label_vi, status, family) VALUES ('K95', $1, 'K95', 'draft', 'flow') ON CONFLICT (code) DO UPDATE SET real_name = EXCLUDED.real_name", [TEN_GIA])
     bangCon = (await admin.query("SELECT c.relname AS t FROM pg_class c WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r','p','v','m') AND to_regclass($1 || '.' || quote_ident(c.relname)) IS NULL AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')", [`"${S}"`])).rows.map((r) => r.t)
     dong = nhieuNgay(HOM_NAY, 30, { sua: (code, _d, k) => (code === "S02" && k === 0 ? { du: CANH[1], thu: { items: CANH[0] } } : {}) })
     await ghi(dong)
@@ -54,8 +57,7 @@ before(async () => {
 })
 after(async () => {
   rmSync(HOME_GIA, { recursive: true, force: true })
-  await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`).catch(() => {})
-  await admin.query("DELETE FROM source_registry WHERE code = 'K95'").catch(() => {})
+  if (daTao) await admin.query(`DROP SCHEMA IF EXISTS "${S}" CASCADE`).catch(() => {})
   await admin.end().catch(() => {})
   await (await import("../src/lib/db")).pool.end().catch(() => {})
 })
@@ -112,11 +114,14 @@ test("BT34-AC-1/chieu-do vẽ cột theo ngày đo, hay gỡ một nguồn: đ�
   assert.deepEqual(goMot.lech, ["S08: không có hình trên trang"])
 })
 
-/** Số lần một số xuất hiện ở ba cách in: liền, chấm ngăn nghìn, rút gọn. */
-const dem = (chu: string, n: number) => [String(n), new Intl.NumberFormat("vi-VN").format(n), `${Math.round(n / 1000)}k`].reduce((a, f) => a + chu.split(f).length - 1, 0)
+/** Ba cách in một số: liền, chấm ngăn nghìn, rút gọn bằng chính hàm của app. */
+const cachIn = (n: number) => [String(n), new Intl.NumberFormat("vi-VN").format(n), fmtCompact(n)]
+const dem = (chu: string, n: number) => cachIn(n).reduce((a, f) => a + chu.split(f).length - 1, 0)
 test("BT34-AC-6/s02 không số S02 nào ở trang Thu thập và API; trang Chất lượng có đúng hai số", async () => {
   sanSang()
   const { pool } = await import("../src/lib/db")
+  assert.deepEqual(cachIn(CANH[0]), ["987654", "987.654", "987,7k"], "ba cách in phải khác nhau")
+  for (const n of CANH) for (const f of cachIn(n)) assert.equal(dem(`<text>${f}</text>`, n), 1, `bộ đếm phải thấy «${f}»`)
   for (const noi of ["may-thu", "may-chu"] as const) {
     const { html, data } = await trang(noi)
     for (const n of CANH) assert.equal(dem(html, n) + dem(JSON.stringify(data), n), 0, `${noi}: còn số ${n}`)
@@ -138,11 +143,73 @@ test("BT34-AC-6/s02 không số S02 nào ở trang Thu thập và API; trang Ch�
   const pha = await banPha(`cauSql("entity <> ALL($1::text[])")`, `cauSql("$1::text[] IS NOT NULL")`)
   assert.ok(dem((await trang("may-thu", pha)).html, CANH[0]) > 0, "bản sao bỏ điều kiện loại S02 phải lộ số để ca trên đỏ")
 })
-test("BT34-AC-6/trang-chat-luong trang Chất lượng gọi khối với đúng phạm vi S02", async () => {
-  const { readFileSync } = await import("node:fs")
-  const src = readFileSync(path.resolve(import.meta.dirname, "../src/app/ops/quality/page.tsx"), "utf8")
-  assert.match(src, /docSoThuAnToan\(pool, nowMs, "s02"\)/)
-  assert.match(src, /<SoThuS02Khoi nowMs=/)
+type NutKhoi = ReactElement<{ children?: ReactNode; nowMs?: number }>
+/** Tìm trong cây trang phần tử của một thành phần theo tên. */
+function timKhoi(n: unknown, ten: string): NutKhoi | null {
+  if (Array.isArray(n)) return n.map((x) => timKhoi(x, ten)).find(Boolean) ?? null
+  if (!n || typeof n !== "object" || !("props" in n)) return null
+  const e = n as NutKhoi
+  return typeof e.type === "function" && e.type.name === ten ? e : timKhoi(e.props.children, ten)
+}
+/** Trang Chất lượng thật: dựng trang, lấy đúng khối S02 mà trang đặt, chạy khối ấy ở giờ thử. */
+const khoiChatLuong = () => mayThu(async () => {
+  const { default: Trang } = await import("../src/app/ops/quality/page")
+  Object.assign(globalThis, { React: await import("react") })
+  const khoi = timKhoi(await Trang({ searchParams: Promise.resolve({}) }), "SoThuS02Khoi")
+  assert.ok(khoi, "trang Chất lượng không đặt khối số thu của S02")
+  assert.ok(Math.abs(khoi.props.nowMs! - Date.now()) < 60e3, "trang trao giờ của lần mở")
+  return ve(await (khoi.type as unknown as (p: { nowMs: number }) => Promise<ReactElement>)({ nowMs: NOW }))
+})
+test("BT34-AC-6/trang-chat-luong trang Chất lượng thật có hình S02, chỉ S02, đúng số", async () => {
+  sanSang()
+  const r = doiChieu(await khoiChatLuong(), dong, { chi: (c) => c === "S02" })
+  assert.deepEqual([r.lech, r.nguon, r.diem], [[], ["S02"], 60])
+})
+test("BT34-AC-7/s02-tam-dung S02 có dòng tới năm ngày trước, sáu nguồn kia vẫn đo: trang Chất lượng bỏ hình, không báo bước đo đứng", async () => {
+  sanSang()
+  await xoa()
+  await ghi(dong.filter((d) => !(d.entity === "S02" && d.checked_at.slice(0, 10) > congNgay(HOM_NAY, -5))))
+  try {
+    const html = await khoiChatLuong()
+    assert.ok(html.includes("Nguồn đang tạm dừng"), "phải nói nguồn đang tạm dừng")
+    assert.ok(!html.includes("data-so-thu-nguon") && !html.includes("data-so-thu-dung-do"), "còn hình hay còn câu «Chưa đo từ ngày»")
+  } finally { await xoa(); await ghi(dong) }
+})
+test("BT34-AC-5/di-tron dòng do chính lệnh dựng số cũ ghi, app đọc lại ra đúng số từng ngày", async () => {
+  sanSang()
+  const goc = mkdtempSync(path.join(tmpdir(), "bt34-kho-"))
+  const nay = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
+  const ban = (k: number, gio: number, moTa: string) => {
+    const t = new Date(Date.parse(`${congNgay(nay, -k)}T${gio}:00:00+07:00`)).toISOString()
+    const dir = path.join(goc, "collector/snapshots/hanoi", `hanoi__bt34-kho__${t.replace(/[:.]/g, "").slice(0, -1)}`)
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(path.join(dir, "manifest.json"), moTa.replace("GIO", t))
+  }
+  const dap = new Map<string, number | null>()
+  for (let k = 40; k >= 2; k--) { // ngày k = 7 không đọc được, k = 5 có hai lượt
+    ban(k, 10, k === 7 ? "{hỏng" : JSON.stringify({ startedAt: "GIO", counts: { items: 100 + k } }))
+    if (k === 5) ban(k, 16, JSON.stringify({ startedAt: "GIO", counts: { items: 9 } }))
+    dap.set(congNgay(nay, -k), k === 7 ? null : 100 + k + (k === 5 ? 9 : 0))
+  }
+  const { pool } = await import("../src/lib/db")
+  const lib = await import("../src/lib/so-thu-theo-ngay")
+  try {
+    await admin.query(`CREATE TABLE "${S}".source_registry (LIKE public.source_registry INCLUDING ALL)`)
+    await admin.query(`INSERT INTO "${S}".source_registry (code, label_vi, status, source_ids, family) VALUES ('S03', 'S03', 'active', '{bt34-kho}', 'flow')`)
+    await xoa()
+    await ghi(dongNgay(nay, { S03: {} }))
+    const r = spawnSync(process.execPath, [path.resolve(import.meta.dirname, "../../scripts/so-thu-cu.mjs"), "--goc", goc], { encoding: "utf8", timeout: 60e3, env: { ...process.env, DATABASE_URL: schemaUrl(S) } })
+    assert.equal(r.status, 0, r.stderr)
+    const doc = async (l: Lib) => { const s = (await l.docSoThu(pool, Date.now(), "khac-s02")).nguon[0]; return new Map(s.ngay.filter((d) => dap.has(d.day)).map((d) => [d.day, d.thu.items])) }
+    assert.deepEqual(await doc(lib), dap)
+    const pha = await doc(await banPha("docJson(r.detail)?.days", "docJson(r.detail)?.ngay"))
+    assert.ok([...pha.values()].every((v) => v === null), "bản sao đọc sai tên trường phải mất số cũ để ca trên đỏ")
+  } finally {
+    rmSync(goc, { recursive: true, force: true })
+    await admin.query(`DROP TABLE IF EXISTS "${S}".source_registry`)
+    await xoa()
+    await ghi(dong)
+  }
 })
 
 test("BT34-AC-7/trang-con-dung câu đọc hỏng: khối báo lỗi, hàng thẻ và «Luồng 7 ngày» vẫn dựng", async () => {
@@ -164,8 +231,8 @@ test("BT34-AC-8/may-chu cùng tập điểm với máy thu; nguồn tạm dừng
   assert.deepEqual(chu.data.soThu, thu, "hai nơi cùng dữ liệu")
   assert.deepEqual(doiChieu(chu.html, dong, { chi: khacS02 }).lech, [])
 
-  const ten = await docSourceNameEntries(admin)
-  assert.ok(ten.length > 0, "sổ nguồn phải có tên để soát")
+  // Tên giả nằm trong danh sách soát, không ghi vào sổ nguồn chung: tệp test khác chạy song song trên cùng DB.
+  const ten = [...(await docSourceNameEntries(admin)), { code: "K95", realName: TEN_GIA, wholeOnly: false }]
   const khoi = chu.html.slice(chu.html.indexOf("data-so-thu="), chu.html.indexOf('data-nguon-kho=""'))
   assert.ok(khoi.length > 10_000, "cắt đúng khối")
   assert.equal(findSourceNames(khoi, ten).length, 0, "khối còn tên nguồn thật")

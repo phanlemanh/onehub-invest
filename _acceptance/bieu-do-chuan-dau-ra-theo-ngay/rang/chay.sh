@@ -11,13 +11,13 @@ thuan() { DATABASE_URL=postgres://x:x@127.0.0.1:1/x node "$R/chay-ca.mjs" "$HINH
 db() { bash db/db-thu.sh "oneinvest_suite_bt34_e$1" --chay-trong node "$R/chay-ca.mjs" "$2" "BT34-AC-$1/" "$3"; }
 E=${1:-}
 case "$E" in
-  E1) db 1 "$DB" 2 ;;
+  E1) thuan 1 1; db 1 "$DB" 2 ;;
   E2) thuan 2 4 ;;
   E3) thuan 3 5 ;;
-  E4) thuan 4 6 ;;
-  E5) thuan 5 1; db 5 "$CU" 4 ;;
+  E4) thuan 4 7 ;;
+  E5) thuan 5 1; db 5 "$CU" 4; db 5 "$DB" 1 ;;
   E6) db 6 "$DB" 2 ;;
-  E7) thuan 7 5; db 7 "$DB" 1 ;;
+  E7) thuan 7 6; db 7 "$DB" 2 ;;
   E8) db 8 "$DB" 2 ;;
   E9) bash db/db-thu.sh oneinvest_suite_bt34_e9 --chay-trong "${TSX[@]}" "$R/man-hinh.mts" "${2:?thiếu thư mục ra}" ${3:+"$3"} ;;
   E10) "${TSX[@]}" "$R/do-that.mts" ;;
