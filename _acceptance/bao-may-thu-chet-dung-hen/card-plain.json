@@ -68,7 +68,7 @@
    "p": "Không đổi giờ lịch GitHub. Đo 589 lịch ở kho khác: tài khoản cá nhân như của mình chỉ 10% chạy đủ, đổi giờ không giúp chắc."
   }
  ],
- "scope_plain": "Hàng này chỉ làm cảnh báo mở đúng giờ.",
+ "scope_plain": "Hàng này chỉ làm cảnh báo mở đúng giờ. PR chạm .github/workflows nên bấm gộp là việc của anh, sau khi đặt hai khoá.",
  "coverage_plain": [
   {
    "i": 0,
@@ -182,5 +182,13 @@
    "i": 13,
    "p": "Thiếu vài tệp trong danh sách phải thử lại. Đã thêm."
   }
- ]
+ ],
+ "decisions": [
+  {
+   "id": "E9",
+   "q": "Hồ sơ áp và sổ tay đã đủ để bật bộ hẹn giờ chưa?",
+   "why": "Khuyên: Đạt. Đủ hai khoá tạo ở đâu và quyền nào, thứ tự làm, số phải thấy sau hai giờ, lúc bật canh và sau bảy ngày, cách tắt không cần deploy. Ba điều chỉ biết được khi chạy thật, hồ sơ đã ghi rõ: nhịp 15 phút của Vercel, bước deploy lại khi thay khoá, và quyền đọc danh sách lượt chạy."
+  }
+ ],
+ "analyst_plain": "Không so được với mã cũ vì các phép đo này mới viết ở hàng này. Thay vào đó mỗi phép E1–E8 tự thử một bản sai trong cùng lượt, vd nhịp 30 phút thì quá 110 phút và đỏ."
 }
