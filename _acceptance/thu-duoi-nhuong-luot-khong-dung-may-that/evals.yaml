@@ -28,7 +28,7 @@ evals:
     executor: script
     cmd: config:executors.test.ht46_pham_vi
     paths: [scripts/thu-duoi-s06.sh, pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs, pipeline/scripts/thu-duoi-nhuong-luot.test.mjs, pipeline/test-nua.json, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/probes/pham-vi.mjs]
-    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'test-nua.json: dung mot dong dang ky tep moi vao nua b'; 'wrapper: scripts/thu-duoi-s06.sh bang origin/main'; 'tu kiem: scripts/thu-duoi-s06.sh → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI', 'TEST-NUA SAI', 'SUA WRAPPER', 'TU KIEM HONG'"
+    expected: "exit 0; mỗi tệp đổi một dòng 'ok <tệp>'; 'test-nua.json: dung mot dong dang ky tep moi vao nua b'; 'đã soát 26 tệp trong khoảng 45fb36aaf..6da78b9f6' (commit gộp của hàng, HT99); 'wrapper: scripts/thu-duoi-s06.sh khong doi trong khoang'; 'tu kiem: scripts/thu-duoi-s06.sh → NGOAI PHAM VI (dung)'; cuối 'PHAM-VI OK'; should-NOT-fire: 'NGOAI PHAM VI', 'TEST-NUA SAI', 'SUA WRAPPER', 'KHOANG RONG', 'KHONG CO COMMIT', 'TU KIEM HONG'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5

@@ -15,7 +15,7 @@ const S16 = "s16-thuoc-tinh";
 /** Bảng job ngay trước HT93, gõ tay theo đúng thứ tự: [tên, ngưỡng, mã không tính, băm nhãn (null = tính từ tên)]. */
 const TRUOC = [
   ["cloud-sync", 2, [], null],
-  ["s03-nap-15phut", 2, [], null],
+  ["s03-nap-15phut", 3, [], null],
   ["thu-duoi-s06", 6, [], null],
   ["ops-apply", 6, [], null],
   ["s03-nap-dem", 1, [], "835624ebfae1c278846ec8df8433539db9e93bbe6bc942bc4b4a460575fd57d1"],

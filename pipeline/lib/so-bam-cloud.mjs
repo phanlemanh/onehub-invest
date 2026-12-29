@@ -142,9 +142,11 @@ const LO = 20000;
  * khi bảng có lại, dòng máy thu đã bỏ nằm mãi trên cloud), băm về rỗng để dòng nào cũng gửi lại: câu ghi của một lượt cũ có thể COMMIT
  * ngay trước câu tráo của lượt trọn này, nên băm cũ không còn chắc tả đúng cloud. Không `tron` thì chỉ xoá khoá `xoa` và ghi đè khoá `gui`. Cùng giao dịch: ghi mã lượt cloud đã nhận,
  * băm từ điển (và ngày đối soát khi `tronNgay`); xoá cờ hỏng, số lần thử lại, dấu chặn; `daDoc` = { epTron, mo } lượt này đã đọc — chỉ xoá đúng
- * chữ ấy, lệnh gõ giữa lượt còn cho lượt kế.
+ * chữ ấy, lệnh gõ giữa lượt còn cho lượt kế. `rieng` (PL22): lượt đẩy riêng chỉ biết phần tin S03, nên chỉ ghi dòng đã gửi, dòng đã rút và mã
+ * lượt cloud vừa nhận; mọi cờ của lượt thường để nguyên.
  */
-export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = null, daDoc = {} }) {
+export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = null, daDoc = {}, rieng = false }) {
+  if (rieng && tron) throw new Error("đẩy riêng không ghi sổ kiểu chép trọn");
   const dat = (k, v) => c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [k, v]);
   await c.query("BEGIN");
   try {
@@ -164,6 +166,11 @@ export async function ghiSo(c, { runId, bang, tuDien, tron = false, tronNgay = n
           [tbl, pks, pks.map((p) => moi.get(p)), runId],
         );
       }
+    }
+    if (rieng) {
+      await dat("luot_nhan", runId);
+      await c.query("COMMIT");
+      return;
     }
     await c.query("DELETE FROM cloud_sync_ledger_meta WHERE k IN ('hong', 'thu_lai', 'chan')");
     const dung = [...(daDoc.epTron ? [["ep_tron", daDoc.epTron]] : []), ...[...(daDoc.mo ?? [])].map(([t, m]) => [`mo:${t}`, m.tho])];
@@ -286,4 +293,31 @@ export function quaNhieu({ dong, daChay, tran, doiToiDa, giayNghin }) {
   const them = (dong * giayNghin) / 1000;
   if (daChay + them > tran) return `không đủ thời gian: đã ${daChay.toFixed(1)} s, ước thêm ${them.toFixed(1)} s, trần ${tran} s`;
   return null;
+}
+
+// ---------------------------------------------------------------- PL22: phần sổ của đường đẩy riêng tin S03
+/** Phần sổ thuộc tin S03 của ba bảng khoá offer_id: Map(bảng → Map(pk → h base64)). Tin nghỉ vẫn tính là S03, để khoá của nó được rút. Khoá sổ là
+ *  chữ row_to_json của dòng nên dựng lại bằng to_json, dò theo khoá chính của sổ thay vì bóc JSON cả bảng. */
+export async function docSoRieng(c, bang) {
+  const ra = new Map(bang.map((t) => [t, new Map()]));
+  const { rows } = await c.query(
+    `SELECT l.tbl, l.pk, encode(l.h, 'base64') AS h
+       FROM (SELECT '{"offer_id":' || to_json(offer_id)::text || '}' AS pk FROM sale_offer_records WHERE source = 'S03') s
+       JOIN cloud_sync_ledger l ON l.pk = s.pk AND l.tbl = ANY($1::text[])`, [bang]);
+  for (const r of rows) ra.get(r.tbl).set(r.pk, r.h);
+  return ra;
+}
+/** Trong các khoá `pks` của bảng `tbl`, khoá nào cloud đang có theo sổ. */
+export async function khoaCoTrongSo(c, tbl, pks) {
+  if (!pks.length) return new Set();
+  return new Set((await c.query("SELECT pk FROM cloud_sync_ledger WHERE tbl = $1 AND pk = ANY($2::text[])", [tbl, pks])).rows.map((r) => r.pk));
+}
+const COT_RIENG = "s03_cot_rieng";
+/** Cột cloud nhận ở lần đẩy riêng gần nhất: { bảng: [cột] } hay null. Băm tính trên đúng các cột gửi, mà cột cloud thiếu thì chỉ cloud mới biết. Nhớ lại
+ *  để lượt không có gì đổi so được ngay ở máy thu, không phải hỏi cloud. Nhớ sai chỉ làm băm lệch, tức là hỏi cloud thừa một lần rồi nhớ lại. */
+export async function docCotRieng(c) {
+  return jsonHay((await c.query("SELECT v FROM cloud_sync_ledger_meta WHERE k = $1", [COT_RIENG])).rows[0]?.v);
+}
+export async function ghiCotRieng(c, cot) {
+  await c.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ($1, $2) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", [COT_RIENG, JSON.stringify(cot)]);
 }

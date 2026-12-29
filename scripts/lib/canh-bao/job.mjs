@@ -22,7 +22,7 @@ const dong = (x) => {
 export const BANG_JOB = Object.freeze(
   [
     { nhan: "cloud-sync", ten: "cloud-sync", nguong: 2, nhatKy: { ten: "cloud-sync.log" } },
-    { nhan: "s03-nap-15phut", ten: "s03-nap-15phut", nguong: 2, nhatKy: { ten: "s03-nap-15phut.log" } },
+    { nhan: "s03-nap-15phut", ten: "s03-nap-15phut", nguong: 3, nhatKy: { ten: "s03-nap-15phut.log" } },
     { nhan: "thu-duoi-s06", ten: "thu-duoi-s06", nguong: 6 },
     { nhan: "ops-apply", ten: "ops-apply", nguong: 6 },
     {
@@ -76,8 +76,16 @@ export const CHUA_BAT = Object.freeze(
 /** HT85: tên issue riêng khi đồng bộ cloud dừng vì một bảng mất quá nửa số khoá — mở từ lượt đầu, không chờ ngưỡng của `cloud-sync`. */
 export const TEN_CHAN_XOA = "cloud-sync-chan-xoa";
 
-/** Mọi tên được phép đứng trong khoá và chữ issue: job đã bật + ba bước model + chặn xoá. */
-export const TEN_JOB = Object.freeze([...BANG_JOB.map((j) => j.ten), ...BUOC_MODEL, TEN_CHAN_XOA]);
+/** PL22: lượt nhanh S03 chạy xong mà mọi lượt suốt một giờ đều quá `CHAM_GIAY`; đối soát đêm thấy tin khác với lượt nhanh. */
+export const TEN_NHANH_CHAM = "s03-luot-nhanh-cham";
+export const TEN_DOI_SOAT = "s03-doi-soat-lech";
+export const CHAM_GIAY = 240;
+export const CHAM_PHUT = 60;
+
+/** Tên đọc từ chữ nhật ký, không phải một job launchd. */
+export const TEN_TU_NHAT_KY = Object.freeze([TEN_CHAN_XOA, TEN_NHANH_CHAM, TEN_DOI_SOAT]);
+/** Mọi tên được phép đứng trong khoá và chữ issue: job đã bật + ba bước model + tên đọc từ nhật ký. */
+export const TEN_JOB = Object.freeze([...BANG_JOB.map((j) => j.ten), ...BUOC_MODEL, ...TEN_TU_NHAT_KY]);
 
 /** Tra dòng bảng theo nhãn đầy đủ (com.oneinvest.*). */
 export function timJob(nhanDay) {

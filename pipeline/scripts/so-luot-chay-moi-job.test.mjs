@@ -383,18 +383,20 @@ test("SLM-AC-3 chiều đỏ: gom chỉ theo tên, hay gom chỉ theo lịch, đ
 // ---- AC-4: ma trận mục × hình dạng lượt ----
 
 const bo = (ds, b) => ds.filter((x) => x !== b);
+/** Chuỗi nay là chuỗi cũ nối thêm đúng một bước cuối: lượt trọn chuỗi cũ còn «đang chạy» tới khi quá mức chờ bước mới, rồi là xong (BT35). */
+const cuLaDoanDau = (m) => m.oldSteps?.length === m.steps.length - 1 && m.oldSteps.every((b, i) => b === m.steps[i]);
 /**
  * Bảng viết trước: mỗi mục × mỗi dạng của trục B một ô. Ô `null`: mục không có dạng ấy, khai báo cũng phải không có. Hai trạng thái là của lượt
  * vừa xong và của cùng lượt khi đã quá ba giờ.
  */
 const DANG = {
   "đủ chuỗi nay": (m) => ({ buoc: m.steps, doi: ["ok", "ok"] }),
-  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: ["ok", "ok"] },
+  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: cuLaDoanDau(m) ? ["open", "ok"] : ["ok", "ok"] },
   "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["ok", "ok"] },
   // Đoạn đầu của chuỗi dài hơn và nhật ký không có dòng tệp bọc in lúc bỏ bước đo: lượt đang chạy hoặc đã chết (BT33).
   "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "incomplete"] },
   "mới xong bước đầu": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, 1), doi: ["open", "incomplete"] } : null),
-  "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", "incomplete"] } : null),
+  "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", cuLaDoanDau(m) ? "ok" : "incomplete"] } : null),
   "thiếu bước giữa": (m) => (m.steps.length > 2 ? { buoc: bo(m.steps, m.steps[1]), doi: ["open", "incomplete"] } : null),
   "hỏng bước đầu": (m) => ({ buoc: m.steps, ma: { [m.steps[0]]: 7 }, doi: ["failed", "failed"] }),
   "hỏng bước cuối": (m) => ({ buoc: m.steps, ma: { [m.steps.at(-1)]: 9 }, doi: ["failed", "failed"] }),
@@ -404,7 +406,7 @@ const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06", "
 const MOT_BUOC = ["so-luot-chay", "collector", "smoke", "thu-so-s06"];
 const KHONG_CO = {
   "đủ chuỗi cũ": ["s06-ngay", "cloud-sync", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", "s02-ngay", ...KHONG_DANG_NGAN],
-  "dạng ngắn một": ["s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
+  "dạng ngắn một": ["s06-ngay", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "dạng ngắn hai": ["s02-ngay", "s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "mới xong bước đầu": MOT_BUOC,
   "thiếu bước cuối": MOT_BUOC,
@@ -482,7 +484,7 @@ test("SLM-AC-4 lượt chết ở bước đầu rồi lượt một bước t�
 async function kiemChuoiCu(ten, tep, { haiLan }) {
   const { client } = await schemaRieng(ten);
   const { napJob: nap } = await import(pathToFileURL(tep));
-  const m = mucCua("s03-nap-15phut");
+  const m = mucCua("s03-nap-dem");
   const log = path.join(thuMucTam(), "mau.log");
   const lui = (gio) => Date.now() - gio * 3600_000;
   const dau = luot(m, { buoc: m.oldSteps, gio: false }) + luot(m, { buoc: m.oldSteps, xong: lui(12) }) + luot(m, { xong: lui(9) });

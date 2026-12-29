@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 49d6060953a251df0077a065645ccca184d14b39
+verified_commit: 4c1f46d6cbf0400c6364d3d946e1b61b4bb57200
 human_signoff: Mạnh 2026-11-28
 ---
 
@@ -202,3 +202,7 @@ none — every multi-run eval is uniform
 ## Iterations
 
 Round 1: tất cả eval xanh, verdict PASS; không có vòng trả về triển khai.
+
+### Re-pin lần 1 — 2026-12-29, do HT99 sửa phép đo cũ đỏ sẵn
+run_id: repin-20261229T073812Z-18990
+sha: 4c1f46d6cbf0400c6364d3d946e1b61b4bb57200 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8 (khoá làn đổi môi trường chạy eval so pin cũ), E9a (khoá làn đổi môi trường chạy eval so pin cũ), E9b (khoá làn đổi môi trường chạy eval so pin cũ), E9c (khoá làn đổi môi trường chạy eval so pin cũ)
