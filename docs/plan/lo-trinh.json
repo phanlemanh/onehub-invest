@@ -11815,6 +11815,27 @@
       "ghi_chu": "Làm ngay sau HT87; bốn phép đo đỏ cho tới khi hàng này xong. Sửa phép đo của hồ sơ Mạnh đã ký, cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Hàng nền, miễn số trên màn."
     },
     {
+      "ma": "HT117",
+      "slug": "ca-goi-model-khong-cho-ten-mien",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT117"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "HT87"
+      ],
+      "cau_giao": "Ca kiểm lời gọi model nhận ra lỗi tên miền không có mà không phải chờ máy chủ tên miền của máy chạy",
+      "bat_khi": "Máy chủ tên miền không trả lời thì ca vẫn đạt dưới 3 giây; gỡ nhánh nhận lỗi tên miền khỏi laChuaNoi thì ca đỏ",
+      "vi_sao": "Đêm 29/12 ca đỏ 2 trong 3 lượt trọn bộ trên M5 ở khoảng 5.013 ms và một lần ở BT34, chạy lẻ thì đạt. Mỗi lần đỏ mất một lượt chấm dài của hàng khác.",
+      "vung": [
+        "agent/tests/goi-model.test.ts"
+      ],
+      "ghi_chu": "Không nới hạn 5 giây, không bỏ câu kiểm, không sửa mã chạy thật. Phép đo E4 của HT87 (Mạnh đã ký) có chạy tệp này, cần lời duyệt của Mạnh. Hàng nền, miễn số trên màn."
+    },
+    {
       "ma": "HT98",
       "slug": "do-xa-cu-nhanh",
       "dot": "nen-ba-tang-1512",
