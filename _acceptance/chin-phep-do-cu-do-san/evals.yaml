@@ -1,6 +1,6 @@
 schema_version: 1
 feature_slug: chin-phep-do-cu-do-san
-# E4, E5, E6, E9, E10 chạy trên cụm PostGIS dùng một lần (db-thu.sh --chay-trong). E1 và E12 đọc bảng nguồn của máy thu (chỉ đọc) qua phép 2 và phép 7,
+# E4, E5, E6, E9, E10 chạy trên cụm PostGIS dùng một lần (db-thu.sh --chay-trong). E1 đọc bảng nguồn của máy thu (chỉ đọc) qua phép 2 và phép 7,
 # nên chạy trên Mac mini khi giữ khoá. Các ca gài lỗi chạy trong bản chép tạm của kho, bộ soát tên và docker là bản giả, không chạm DB.
 evals:
   - id: E1
@@ -108,6 +108,6 @@ evals:
     criterion: AC-9
     executor: script
     cmd: bash _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh
-    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/**, _acceptance/s06-dung-som/**, _acceptance/s06-thu-duoi-lich-va-chon-snapshot/**, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/**, _acceptance/sao-luu-ma-hoa-b2/**, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/**, _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh]
-    expected: "Xét cây đang đứng khi hàng chưa gộp, xét commit gộp của hàng khi đã gộp. Với từng hồ sơ trong sáu: lệnh xét bằng chứng của kit thoát 0 «bằng chứng còn mới», lưới trước khi gộp 0 vi phạm, và dòng ghim mới nhất có mã 0 cho mọi phép đo máy, gồm các phép đã sửa. Đỏ khi một hồ sơ còn ghim ở commit trước khi sửa phép đo. Tự kiểm: hạ commit ghim của một hồ sơ trong bản chép tạm → đỏ."
+    paths: [_acceptance/s01-luat-tuan-ghim-danh-sach/**, _acceptance/s06-dung-som/**, _acceptance/s06-thu-duoi-lich-va-chon-snapshot/**, _acceptance/s06-thu-duoi-snapshot-hong-khong-chan/**, _acceptance/sao-luu-ma-hoa-b2/**, _acceptance/thu-duoi-nhuong-luot-khong-dung-may-that/**, _acceptance/chin-phep-do-cu-do-san/probes/sau-ho-so-moi.sh, _acceptance/chin-phep-do-cu-do-san/probes/lib/**]
+    expected: "Xét cây đang đứng khi hàng chưa gộp, xét commit gộp của hàng khi đã gộp. Với từng hồ sơ trong sáu: lệnh xét bằng chứng của kit thoát 0 «bằng chứng còn mới», lưới trước khi gộp 0 vi phạm, và dòng ghim mới nhất có mã 0 cho mọi phép đo máy, gồm các phép đã sửa. Lệnh xét của kit bỏ qua tệp dưới _acceptance/, nên phép xét thêm: từ commit ghim tới cây đang xét không tệp phép đo nào của hồ sơ đổi (probes/, evals.yaml, bảng soát, thư viện HT99 mà nó nạp). Đỏ khi một hồ sơ còn ghim ở commit trước khi sửa phép đo. Tự kiểm: trả commit ghim của từng hồ sơ trong sáu về trước khi sửa → cả sáu bị bắt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
