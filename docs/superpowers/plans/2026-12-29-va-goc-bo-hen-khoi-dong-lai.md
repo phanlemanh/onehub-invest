@@ -23,11 +23,23 @@
 
 | Người | Việc | Vì |
 |---|---|---|
-| LL | phép đo (Việc 1, 3, 4, 5) | khung giả sáng 29/12 đã có sẵn; người viết thước khác người viết mã |
-| ZV | bản vá (Việc 2) và `ap.md` (Việc 6) | làn collector, gateway thuộc ZV |
-| LL | soát bản vá, chấm (Việc 7) | đúng phân làn trong hợp đồng |
+| LL | phép đo (Việc 1, 3, 4, 5), chỉ thêm tệp trong `collector/openclaw/tests/hoi-phien/` | khung giả sáng 29/12 đã có sẵn; người viết thước khác người viết mã |
+| ZV | bản vá (Việc 2) và `ap.md` (Việc 6); không sửa phép đo, thấy sai thì báo LL | làn collector, gateway thuộc ZV |
+| LL | soát bản vá, chấm (Việc 7) | |
+| Tác tử khác | đọc phép đo trước vòng chấm (Việc 7) | LL vừa viết thước vừa soát bản vá |
 
-Việc 1 và Việc 2 chạy song song; các việc còn lại đi sau cả hai.
+Hợp đồng và lộ trình ghi «ZV viết mã, LL soát». Giám sát thuận cách chia này tối 29/12, là ngoại lệ phân làn cho riêng VHZ3 (ghi ở sổ quyết định).
+Hai nhánh riêng, LL ghép một lần. Việc 1 và Việc 2 chạy song song; các việc còn lại đi sau cả hai.
+
+## Phần nào chạm gateway thật
+
+| Phần | Chạm gateway thật | Cần gì |
+|---|---|---|
+| Việc 1 tới Việc 7: viết, đo, diễn tập, chấm | không; bản chép, mạng giả, kho phiên giả. Chỉ đọc PID và băm cấu hình để chứng minh không đổi | Mạnh duyệt kế hoạch này |
+| Cài bản vá | có | lời riêng của Mạnh, sau khi ký Cổng Bằng chứng |
+| Khởi động lại gateway | có, kênh đứt trong lúc bật lại | lời riêng của Mạnh, ngay lúc làm |
+
+Trước khi Mạnh duyệt: LL được viết phép đo nháp; chưa ai viết bản vá. Bảy lớp khoá gửi tin giữ nguyên.
 
 ## Việc 1. Khung đo và chiều đỏ của bản đang chạy (LL) — phục vụ E1; `independent: true`
 
@@ -43,8 +55,9 @@ Việc 1 và Việc 2 chạy song song; các việc còn lại đi sau cả hai.
 
 - [ ] Viết 33 ca của E1. Đối chứng dương trước: phiên còn, kết nối đóng → lên lại trong 10 giây.
 - [ ] Chạy với `HP_BAN_VA=khong`: 33 ca đều đỏ, câu «VHZ3-AC-1 kênh nằm chết sau khi hết lỗi». Ca nào không đỏ thì khung sai, sửa khung.
-- [ ] Thêm một ca chép lại đúng lần 18:13 ngày 29/12: kết nối đóng mã 1000, lượt hỏi 5 giây sau quá giờ, 10 giây sau mạng lành. Bản trước vòng phải
-      chết như trên máy thật. Ca này nằm ngoài con số 33, in thành dòng riêng.
+- [ ] Thêm hai ca chép lại hai lần đứt ngày 29/12, ngoài con số 33, in thành dòng riêng. 07:03: mã 1006, mạng hỏng 266 phút. 18:13: mã 1000, chỉ lượt hỏi
+      lúc hẹn tới hạn bị hỏng. Bản trước vòng phải chết với đúng dấu trên máy thật: `restartPending=false`, `reconnectAttempts=1`, `linked=false`. Vì
+      sao lượt hỏi 18:13 hỏng thì chưa biết, nên ca ấy chạy với cả năm dạng lỗi mạng và lỗi máy chủ.
 - [ ] Đo thời gian, chia phần tới khi một lượt khoảng một phút. Commit.
 
 ## Việc 2. Bản vá (ZV) — phục vụ E1–E6; `independent: true`
@@ -114,7 +127,8 @@ phiên, loại qua-gio». Chỉ in mã loại; không in câu lỗi gốc.
 ## Việc 7. Gom, soát, chấm (LL)
 
 - [ ] Gom nhánh của ZV vào nhánh vòng; soát từng hàng của bảng quyết định với mã; gửi trả nếu thiếu.
-- [ ] Chạy sáu chế độ, `/verify`, bốn lượt quét rào, rồi xin khoá `s4` với số phút đo được và chấm. Trình Cổng Bằng chứng.
+- [ ] Một tác tử chưa thấy bản vá đọc phép đo: ca nào xanh mà không chứng gì, chiều đỏ nào đỏ vì lý do khác. Sửa xong mới chấm.
+- [ ] Chạy sáu chế độ, `/verify`, bốn lượt quét rào, rồi xin khoá `s4` với số phút đo được và chấm; tránh 22:00–02:55. Trình Cổng Bằng chứng.
 
 ## Review Focus
 
