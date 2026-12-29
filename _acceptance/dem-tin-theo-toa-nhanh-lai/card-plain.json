@@ -1,0 +1,152 @@
+{
+ "feature_plain": "Phép đếm số tin đang rao của từng toà chạy nhanh lại, con số không đổi.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đếm bằng cả câu cũ và câu mới trên cùng một bản chép dữ liệu thật; hai bên phải bằng nhau ở từng toà."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ thử tám trường hợp dễ đếm nhầm: tin đã nghỉ, tin mới biết tới phân khu, tin trỏ hai toà, toà thấp tầng, toà đã ngừng đều không được đếm."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ chạy trọn một lượt làm tươi bốn bảng danh bạ; lượt mới phải ngắn hơn lượt cũ ít nhất 80%. Riêng câu đếm: 822 giây xuống 1,5 giây."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chạy trọn bộ kiểm của API tới hết. Hiện bộ này không chạy xong vì phép đếm quá chậm."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ thêm một cột còn thiếu vào lược đồ mẫu công khai của API, để nó khớp lại cơ sở dữ liệu thật."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ trình đủ cách áp ở máy thu: lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm ngay sau khi áp."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Chặn câu mới chậm trở lại: đọc ba lần trên dữ liệu thật, lần chậm nhất không được quá 10 giây (đo tối 27/12: 1,5 giây)."
+  },
+  {
+   "id": "AC-7",
+   "p": "Chặn đổi mà không lùi được: áp hai lần rồi lùi, mọi thứ phải trở lại y như trước, không dòng dữ liệu nào đổi."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa ba phép tính còn lại của lượt làm tươi: đo 27/12, cả ba cộng lại khoảng 6 giây."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đổi luật gắn tin vào toà, không đổi toà nào có trong danh bạ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đổi lịch làm tươi."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không sửa hai phép đo đã ký đang so nguyên văn câu đếm cũ. Ai chạy lại chúng sau việc này thì chúng sẽ dừng và báo khác câu."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không rà phần lược đồ mẫu mà phép so đã ký không xét. Cơ sở dữ liệu mẫu đang có chỉ nhận cột mới khi dựng lại."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không sửa lỗi thỉnh thoảng đứt kết nối khi dựng cơ sở dữ liệu trống để kiểm thử."
+  }
+ ],
+ "scope_plain": "Chỉ chạm máy thu. Không câu lệnh nào chạm cloud.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ các kiểu tin: đang rao hay đã nghỉ, gắn tới toà, tới phân khu hay xung đột, một hay nhiều bài (AC-2, chặn đếm nhầm)."
+  },
+  {
+   "i": 1,
+   "p": "Đủ các kiểu toà: có trong danh bạ, thấp tầng, đã ngừng, không có tin (AC-2); dữ liệu thật phủ các tổ hợp còn lại (AC-1, so từng toà)."
+  },
+  {
+   "i": 2,
+   "p": "Đủ hai nơi đang chờ câu này: lượt làm tươi (AC-4) và bộ kiểm của API (AC-5)."
+  },
+  {
+   "i": 3,
+   "p": "Đủ vòng đời: áp, áp lại, lùi (AC-7), rồi áp thật ở máy thu (AC-8)."
+  },
+  {
+   "i": 4,
+   "p": "Đã tìm mọi chỗ đọc câu đếm cũ; hai phép đo đã ký so nguyên văn câu ấy, nêu ở phần không làm."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Ba trong năm lượt phá thử không thể bị bắt. Đã đổi sang dữ liệu giả vi phạm từng điều kiện."
+  },
+  {
+   "i": 1,
+   "p": "Ca toà đã ngừng vẫn đạt dù bỏ luật danh bạ. Đã ghi rõ ca nào bị chặn ở bước nào."
+  },
+  {
+   "i": 2,
+   "p": "Phép thử lùi so tệp lùi với chính nó. Đã đổi mốc sang bản trước khi áp."
+  },
+  {
+   "i": 3,
+   "p": "Hai phép đo đã ký so nguyên văn câu cũ. Đã khai ở phần không làm."
+  },
+  {
+   "i": 4,
+   "p": "Lượt đo bỏ sót một trong ba phép tính còn lại. Đã thêm."
+  },
+  {
+   "i": 5,
+   "p": "Lượt đo có thể quá khe 40 phút và số bị nhiễu. Đã viết lại: câu mới đo trước, một mình."
+  },
+  {
+   "i": 6,
+   "p": "Lượt làm tươi không nhanh hơn mà vẫn đạt. Đã thêm mức giảm tối thiểu."
+  },
+  {
+   "i": 7,
+   "p": "Nguyên nhân chậm đã có ghi chép trong kho. Đã dẫn nguồn."
+  },
+  {
+   "i": 8,
+   "p": "Chưa đo cách đọc riêng vài toà. Đã thêm."
+  },
+  {
+   "i": 9,
+   "p": "Hai phương án dùng chung một phần tính. Lượt đo nay đo riêng từng phần."
+  },
+  {
+   "i": 10,
+   "p": "Vài con số của bảng ca đặt tên rộng hơn thực tế. Đã sửa tên."
+  },
+  {
+   "i": 11,
+   "p": "Áp có thể chờ và chặn lượt làm tươi đang chạy. Lệnh áp nay chờ tối đa 5 giây rồi dừng."
+  },
+  {
+   "i": 12,
+   "p": "Câu chữ về lược đồ mẫu rộng hơn phép so. Đã ghi giới hạn."
+  },
+  {
+   "i": 13,
+   "p": "Phép thử lùi chưa so câu chú thích. Đã thêm."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "E8",
+   "q": "Hồ sơ áp đã đủ để áp ở máy thu sau khi gộp chưa?",
+   "why": "Khuyên: Đạt. Hồ sơ có lệnh áp, số chạy thử, sao lưu, cách lùi và lệnh kiểm ngay sau khi áp; không chạm cloud, không đổi dòng dữ liệu nào, lùi bằng một lệnh. Số chạy thử so với số lượt chấm: toà lệch 0/152 và 0/152; đọc chậm nhất 1,6 và 2,7 giây (trần 10); làm tươi giảm 99% ở cả hai lượt (919,7 còn 5,6 giây; 1.063,6 còn 9,1 giây). Lượt chấm chậm hơn vì máy có việc khác chạy cùng."
+  }
+ ],
+ "analyst_plain": "Không đo được trên mã cũ vì các phép đo này mới viết ở việc này. Thay vào đó, từng phép tự thử chiều sai trong cùng lượt: đếm cả tin đã nghỉ thì lệch 1 toà, câu cũ bị cắt ở 10 giây."
+}

@@ -17,7 +17,7 @@ delete process.env.LISTING_KEY_SECRET;
 process.env.NODE_ENV = "test";
 const { pool } = await import("../src/db/client.js");
 const { taoListingsRoute } = await import("../src/routes/listings.js");
-const { SOURCE_HIDDEN } = await import("../src/contract/vocab.generated.js");
+const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
 const { default: app } = await import("../src/app.js");
 
 const HAT = String(process.pid).padStart(5, "0").slice(-5);
@@ -93,7 +93,7 @@ test("PB43-AC-4 streetName ở bốn đường của /v1/listings", async () => 
   let nguyen: Map<string, Record<string, unknown>>;
   try {
     const r = (await import(pathToFileURL(tep).href)) as { taoListingsRoute: typeof taoListingsRoute };
-    const con = r.taoListingsRoute(SOURCE_HIDDEN);
+    const con = r.taoListingsRoute(SOURCE_RIGHTS);
     nguyen = await docBonDuong((d) => con.request(d.startsWith("?") ? `/${d}` : d));
   } finally {
     unlinkSync(tep);

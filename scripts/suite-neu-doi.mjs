@@ -94,6 +94,9 @@ const LOI_PIPELINE = [
   "_acceptance/do-mot-can-nha/rang/fixture.mjs", "_acceptance/do-mot-can-nha/rang/duong-do.sql",
   // pipeline/scripts/s01-gia.test.mjs, s01-gia.itest.mjs (HT76) đọc mẫu phản hồi thật và câu đặt lại giá đêm của tờ áp.
   "_acceptance/gia-mot-dem-s01/mau/**", "_acceptance/gia-mot-dem-s01/ap-may-thu/dat-lai-gia-dem.sql",
+  // pipeline/scripts/quyen-nguon.test.mjs (BT11) tra căn cứ của sổ quyền: luật kho, năm hồ sơ được trỏ làm căn cứ, và bảng ô đo của hồ sơ.
+  "AGENTS.md", "_acceptance/data-api-tin-hien-thi/contract.md", "_acceptance/gan-tin-len-cloud/contract.md", "_acceptance/danh-ba-len-cloud/contract.md",
+  "_acceptance/trang-du-an-invest/contract.md", "_acceptance/data-api-du-an-cho-inventory/contract.md", "_acceptance/quyen-dung-cua-nguon-mot-cho/rang/o-do.mjs",
 ];
 
 // Ca cần dữ liệu thật (34 ca pipeline của scripts/ci-bo-qua.json, suite pipeline_that, hồ sơ db-thu-tach-khoi-cum-that):

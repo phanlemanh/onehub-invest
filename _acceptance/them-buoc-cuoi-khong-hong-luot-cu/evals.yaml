@@ -1,0 +1,59 @@
+schema_version: 1
+feature_slug: them-buoc-cuoi-khong-hong-luot-cu
+# Một cửa lệnh: rang/chay.sh, viết ở bước viết mã. Ô chạm DB dùng cụm riêng của lượt (db/db-thu.sh --chay-trong), chạy trên M5.
+# «Mã cũ» là commit 9ea91f1cde34ba672dd706a63118e06d6c8e33a9. Bản phá là bản sao bộ nạp ở thư mục tạm, sửa đúng một chỗ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh luot-sau-mo
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-them-buoc*.mjs", "scripts/lib/job-step.sh", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0; ca 'BT35-AC-1', nhật ký do scripts/lib/job-step.sh in, nạp bằng nap.mjs thật, đọc trạng thái từ job_runs: ma trận viết trước 3 dạng (một bước cuối, hai bước cuối, dạng ngắn của S02 có bước cuối) × 2 lượt sau (mới có bước đầu, đã chạy tới bước mới) × 5 cách vào sổ (trước khi khai báo đổi hay sau, mỗi cách với nhật ký còn đủ hay đã cắt dòng của lượt trước; và cùng lần nạp với lượt sau), 30 ô, số khẳng định bằng số ô, mỗi ô lượt trước ok ở đúng lần nạp lượt sau mở. Chiều đỏ cùng ma trận: gom.mjs và nap.mjs của mã cũ phải đỏ 'BT35 lượt trọn chuỗi cũ thành dở' ở mọi ô vào sổ sau khi khai báo đổi và mọi ô cùng lần nạp, danh sách ô viết trước và so bằng nhau; bản phá xét bước mới trên cả lần nạp thay vì chỉ trước lượt phải đỏ cùng câu ở các ô cùng lần nạp mà lượt sau đã chạy tới bước mới; bản phá không suy dạng ngắn phải đỏ ở ô S02; bản phá thoát sớm khi dòng không còn trong nhật ký phải đỏ ở ô đã cắt"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh qua-gio
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-them-buoc*.mjs", "db/migrations/186*", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0; ca 'BT35-AC-2' trên view thật của 186: lượt mới nhất trọn chuỗi cũ, dời giờ nhật ký thay cho chờ; bước cuối cách 95 phút thì open, 101 phút thì ok; mô phỏng nạp mỗi 15 phút với mọi độ lệch pha 0 tới 14 phút, từ phút 0 tới phút 135 sau bước cuối, đọc view ở từng phút: 0 lần incomplete, từ lần nạp đầu sau phút 100 luôn ok; bước cuối mã 7 thì failed ở mọi phút; dòng không giờ thì open, lượt sau mở thì ok. Ma trận quá giờ viết trước: 2 dạng (đủ, ngắn của S02) × 2 nhật ký (còn, đã cắt hết) × 2 lúc vào sổ (trước, sau khi khai báo đổi), 8 ô, mỗi ô ok ở lần nạp đầu sau phút 100. Ma trận bước mới tới muộn: bước mới lần đầu tới ở phút 60 hay 130 × mã 0 hay 7 × nạp mỗi 15 phút hay nạp gộp, 8 ô, mỗi ô đúng một mã lượt, cuối cùng ok hay failed theo mã, hai cách nạp cùng mã lượt. Chiều đỏ: bản phá thoát sớm khi dòng không còn trong nhật ký phải đỏ 'BT35 lượt mới nhất không kết' ở ô vào sổ sau × đã cắt; bản phá cho ô đã kết cắt lượt phải đỏ 'BT35 bước mới tách thành lượt riêng'; bản phá đổi 100 phút thành 120 phải đỏ 'BT35 hiện dở trong lúc chờ nạp'; bản phá bỏ luật quá giờ phải đỏ 'BT35 lượt mới nhất không kết'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh buoc-moi-da-thay
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay-them-buoc*.mjs", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0; ca 'BT35-AC-3': bước mới thấy ở lượt trước, qua sổ hay trong cùng lần nạp, thấy với mã 0 hay mã 7; lượt sau dừng ngay trước nó thì open, ba giờ sau incomplete, có thêm lượt kế nữa cũng incomplete, đọc sau từng lần nạp không lần nào ok; lượt trọn chuỗi mới nạp từng dòng thì ok từ bước mới trở đi. Cùng ca với dạng ngắn của S02. Chiều đỏ: bản phá bỏ điều kiện 'chưa bước mới nào từng xuất hiện' phải đỏ 'BT35 lượt thiếu bước mới thành xong'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh log-that
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0 trên bản chép nhật ký đã che 23/12 của BT6 ở M5, bảy mục, in tên bốn mục không có trong bản chép: khai báo hôm nay, mã cũ và mã mới ra 0 dòng khác mã lượt, 0 lượt khác trạng thái; khai giả thêm một bước cuối cho cả bảy mục (dạng ngắn của Đồng bộ máy chủ giữ nguyên), đo ở hai mốc giờ (10 phút sau dòng cuối của từng mục, và giờ thật lúc chạy), mỗi lượt ok ở khai báo hôm nay vẫn ok, trừ tập lượt mới nhất chưa quá 100 phút và tập lượt theo chuỗi cũ hơn một đời; hai tập ấy do một bộ đếm riêng lập từ chữ nhật ký, không nhập gom.mjs, và tập lượt lệch phải bằng đúng hợp của chúng, in số từng mục; 0 lượt dở hay hỏng đổi trạng thái. Chiều đỏ: cùng khai giả với mã cũ thì đỏ 'BT35 lượt xong thành dở' kèm số lượt; thiếu bản chép hay mục nào rỗng thì thoát 3, không xanh"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh on-dinh
+    chay_rieng: true
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay*.mjs", "pipeline/scripts/lich-nguon-kho-vao-db.test.mjs", "pipeline/scripts/hang-viec-bong*.mjs", "pipeline/hang-viec/**", "scripts/canh-bao-bang-job.test.mjs", "scripts/lib/canh-bao/**", "app/src/lib/luot-chay*.ts", "app/tests/luot-chay*.test.tsx", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0; ca 'BT35-AC-5': mọi nhật ký dựng của E1 tới E3 nạp gộp, nạp từng dòng và nạp lại ra cùng trạng thái từng lượt, lần nạp lại thêm 0 dòng; lượt dạng ngắn S02 đã ok, khai báo đổi, nạp lại thì sau mỗi lần nạp vẫn ok; Đồng bộ máy chủ khai thêm bước cuối theo hai cách (chỉ ở dạng đủ; ở cả dạng đủ và dạng bốn bước), mỗi cách lượt bốn bước không dấu thì open rồi incomplete dù lượt sau đã mở, có dấu thì ok. Mọi tệp thử nhập mã sổ, dò bằng lệnh và so với danh sách 12 tệp viết trước, xanh trọn, không ca bỏ qua; so với mã cũ, số ca của từng tệp không giảm và dòng bị bớt chỉ là câu báo lệch tệp bọc. Chiều đỏ: bản phá bỏ điều kiện đoạn đầu phải đỏ 'BT35 lượt bốn bước không dấu thành xong'; bản phá để ô ends_run bị tắt khi khai báo đổi phải đỏ 'BT35 xong rồi rút lại'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-5
+    executor: script
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh pham-vi
+    paths: ["pipeline/so-luot-chay/**", "pipeline/scripts/so-luot-chay*.mjs", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0; tệp nhánh đổi so với chỗ rẽ khỏi main đều nằm trong danh sách ở design doc §5, hồ sơ, tài liệu, lộ trình và tệp sinh; in danh sách và số tệp, số tệp mã phải trên 0. Chiều đỏ: thêm vào danh sách đổi, trên bản sao, một tệp ở db/migrations, app/ hay scripts/ thì đỏ 'BT35 ngoài vùng' và gọi tên từng tệp, ba lần thử ba lần đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/chay.sh cau-nhac
+    paths: ["pipeline/so-luot-chay/job.mjs", "pipeline/so-luot-chay/job-theo-lich.mjs", "pipeline/scripts/so-luot-chay-thuan.test.mjs", "pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs", "pipeline/scripts/so-luot-chay-tep-boc.mjs", "scripts/*.sh", "_acceptance/them-buoc-cuoi-khong-hong-luot-cu/rang/**"]
+    expected: "exit 0; không DB. Trên bản sao kho ở thư mục tạm, thêm một bước cuối vào tệp bọc thật của lịch S06 hằng ngày và của Đồng bộ máy chủ, giữ nguyên khai báo, rồi chạy hai tệp thử thật: mỗi tệp thoát khác 0, chữ in ra có tên lịch và 'oldSteps'; bản sao không sửa thì cả hai xanh, nên màu đỏ là do bước thêm"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,7 +1,8 @@
 // job-theo-lich.mjs — BT6 so-luot-chay-moi-job: mọi lịch của máy thu. Có sổ thì ở MUC (mục S06 của BT5 nằm ở job.mjs), chưa in giờ từng bước thì ở CHUA_IN.
 // Chữ mang tên nguồn thật chỉ ghi băm, dạng "sha256:<64 hex>": nhãn lịch, tên trong dòng ghim, tên bước. `ten` là tên in ra màn hình.
 // `steps` bằng dãy bước của tệp bọc, ca SLM-AC-7 đỏ khi lệch. `oldSteps`: chuỗi trước lần thêm bước gần nhất, chỉ tính cho lượt đứng trước lần
-// đầu bước mới xuất hiện. `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong. `dauKet`: chữ mở đầu của dòng tệp bọc in khi bỏ phần còn lại của
+// đầu bước mới xuất hiện. Tệp bọc thêm bước thì cùng PR: chép `steps` đang có vào `oldSteps`, rồi mới sửa `steps` và dạng ngắn nào cũng chạy bước
+// ấy; quên thì lượt trọn chuỗi cũ hiện «dở» (BT35). `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong. `dauKet`: chữ mở đầu của dòng tệp bọc in khi bỏ phần còn lại của
 // chuỗi; dạng ngắn trùng đoạn đầu của chuỗi dài hơn chỉ kết khi có dòng ấy đứng sau (BT33).
 import { JOBS } from "./job.mjs";
 

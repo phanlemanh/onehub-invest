@@ -98,8 +98,8 @@ function cay(a: any) {
 cay(app);
 const APPS: [string, any][] = [["app", app]];
 if (typeof modApp.taoApp === "function") {
-  const { SOURCE_HIDDEN } = await import("../src/contract/vocab.generated.js");
-  APPS.push(["taoApp", cay(modApp.taoApp(SOURCE_HIDDEN))]);
+  const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
+  APPS.push(["taoApp", cay(modApp.taoApp(SOURCE_RIGHTS))]);
 }
 
 after(async () => {
