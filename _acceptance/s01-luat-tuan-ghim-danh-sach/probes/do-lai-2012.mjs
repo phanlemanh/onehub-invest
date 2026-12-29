@@ -6,11 +6,13 @@
 //
 // Chỉ đọc: checkpoint được nạp vào BỘ NHỚ thành bản chép rồi dựng lại về trước lô chi tiết đầu của ngày ấy (bỏ mọi căn
 // của các lô chi tiết ghi từ bản thử trở đi); trình duyệt là bản giả thay trên bản thể playwright-core → 0 lời gọi nguồn,
-// 0 snapshot mới, 0 ghi checkpoint. Cuối lệnh in số căn «còn» của lô đầu với checkpoint hiện tại chỉ để đọc.
+// 0 snapshot mới, 0 ghi checkpoint. Bộ thu chỉ thấy các bản danh sách có tới lúc ấy, qua một thư mục liên kết tạm: bản ghi sau
+// ngày 20/12 không làm đổi kết quả (HT99, Mạnh duyệt 29/12). Cuối lệnh in số căn «còn» của lô đầu với checkpoint hiện tại chỉ để đọc.
 import { createHash } from "node:crypto";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { rmSync } from "node:fs";
+import { mkdir, mkdtemp, readdir, readFile, stat, symlink } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
@@ -74,6 +76,13 @@ const pw = join(dirname(createRequire(boThuTep).resolve("playwright-core")), "in
 const { chromium } = await import(pathToFileURL(pw).href);
 const tenViet = (ten) => (ten === tenTuan ? "bản tuần" : ten === tenThu ? "bản thử" : "bản khác");
 
+// Thư mục snapshot như lúc lô đầu chạy: chỉ các bản danh sách có tới bản thử, mỗi bản là một liên kết tới bản thật.
+const gocLucDo = await mkdtemp(join(tmpdir(), "s01-2012-"));
+process.on("exit", () => rmSync(gocLucDo, { recursive: true, force: true }));
+await mkdir(join(gocLucDo, "hanoi"));
+const banLucDo = tatCa.filter((d) => d.startsWith(`hanoi__${DISCOVERY_ID}__`) && d <= tenThu);
+for (const d of banLucDo) await symlink(join(cityDir, d), join(gocLucDo, "hanoi", d));
+
 async function doLai(bien) {
   const kho = { ...checkpointThat, doneIds: [...doneLucDo] };
   const launchGoc = chromium.launch;
@@ -105,7 +114,7 @@ async function doLai(bien) {
       checkpoint: { get: (k) => kho[k], set: (k, v) => void (kho[k] = v), save: async () => {} },
       rateLimit: { take: async () => {} },
       log: (...a) => void dongLog.push(a.join(" ")),
-      paths: { snapshotRoot, stateDir },
+      paths: { snapshotRoot: gocLucDo, stateDir },
     });
     ra = { kq };
   } catch (err) {
