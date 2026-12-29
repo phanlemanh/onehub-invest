@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 import { tenDbThu } from "../pipeline/lib/db-thu-chot.mjs";
 import { cauCuThamSoMoi, rutVisible } from "./thuoc-dang-den-invest-visible.mjs";
-import { NGUON, cauDo, chonLuotHien, cuaSo, docHangSoVisible, docLuotSync, dungBang, moClient, ngayVN, tepLogMacDinh } from "./thuoc-dang-den-invest.mjs";
+import { NGUON, cauDo, chonLuotHien, cuaSo, docHangSoVisible, docLuotSync, docTepRieng, tepNhatKyDay, dungBang, moClient, ngayVN, tepLogMacDinh } from "./thuoc-dang-den-invest.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const LENH = path.join(DIR, "thuoc-dang-den-invest.mjs");
@@ -74,7 +74,9 @@ if (!cay) {
 // ---------- phần 2, 3: câu đo và câu nền trên cùng ảnh chụp ----------
 const homNay = ngayVN();
 const ngays = cuaSo({ homNay });
-const luot = docLuotSync(readFileSync(process.env.CLOUD_SYNC_LOG ?? tepLogMacDinh(), "utf8")).filter((l) => l.bat_dau.getTime() >= Date.parse(`${ngays[0]}T00:00:00Z`) - 2 * 86_400_000);
+const tepLog = process.env.CLOUD_SYNC_LOG ?? tepLogMacDinh();
+const rieng = docTepRieng(tepNhatKyDay(tepLog));
+const luot = docLuotSync(readFileSync(tepLog, "utf8")).filter((l) => l.bat_dau.getTime() >= Date.parse(`${ngays[0]}T00:00:00Z`) - 2 * 86_400_000);
 const hangSo = docHangSoVisible();
 
 async function moAnhChup(anh = null) {
@@ -87,7 +89,7 @@ async function moAnhChup(anh = null) {
 }
 
 async function dem(c, sql) {
-  const q = cauDo({ ngays, luot, hangSo, ...(sql ? { sql } : {}) });
+  const q = cauDo({ ngays, luot, rieng, hangSo, ...(sql ? { sql } : {}) });
   return dungBang((await c.query(q.sql, q.params)).rows, ngays, homNay);
 }
 
@@ -103,7 +105,7 @@ function phanVi(xep, p) {
 async function cauNen(c) {
   await c.query("SET LOCAL jit = off");
   const { rows: tin } = await c.query(
-    `SELECT o.source, o.originating_system_key AS osk, o.post_ids, coalesce(o.area_m2, 0) <= 0 AS thieu_m2
+    `SELECT o.source, o.offer_id AS ma, o.originating_system_key AS osk, o.post_ids, coalesce(o.area_m2, 0) <= 0 AS thieu_m2
        FROM sale_offers o WHERE ${rutVisible()} AND o.source = ANY($1) AND o.first_seen >= ($2::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')`,
     [[...NGUON], ngays[0]],
   );
@@ -123,6 +125,9 @@ async function cauNen(c) {
     if (!LUAT_DAI.has(x.rule_id) || x.value_low == null) continue;
     if (!dai.has(x.k) || x.luc < dai.get(x.k)) dai.set(x.k, x.luc);
   }
+  // lượt đẩy riêng theo từng tin (PL22), xếp theo giờ bắt đầu
+  const day = new Map();
+  for (const l of rieng) for (const ma of l.gui) day.set(ma, [...(day.get(ma) ?? []), l]);
   const somNhat = (ds) => ds.filter(Boolean).reduce((a, b) => (a && a <= b ? a : b), null);
   const o = new Map();
   for (const t of tin) {
@@ -130,7 +135,7 @@ async function cauNen(c) {
     const dang = la3 ? somNhat(t.post_ids.map((p) => dangS03.get(p))) : dangS06.get(t.osk);
     if (!dang) continue;
     const k = `${t.source}|${ngayVN(dang)}`;
-    if (!o.has(k)) o.set(k, { cong: 0, congCu: 0, phut: [], phutMocCu: [] });
+    if (!o.has(k)) o.set(k, { cong: 0, congCu: 0, ket: 0, phut: [], phutMocCu: [] });
     const g = o.get(k);
     g.cong++;
     if (!t.thieu_m2) g.congCu++;
@@ -138,8 +143,9 @@ async function cauNen(c) {
     const mocDai = la3 && t.thieu_m2 ? somNhat(t.post_ids.map((p) => dai.get(`S03:${p}`))) : null;
     const moc = mocCu && mocDai && mocDai > mocCu ? mocDai : mocCu;
     for (const [m, vao] of [[moc, g.phut], [mocCu, g.phutMocCu]]) {
-      const l = chonLuotHien(luot, m ?? null);
-      if (l) vao.push((l.xong - dang) / 60_000);
+      const xong = [luot, la3 ? day.get(t.ma) ?? [] : []].map((ds) => chonLuotHien(ds, m ?? null)?.xong).filter(Boolean);
+      if (xong.length) vao.push((Math.min(...xong) - dang) / 60_000);
+      else if (la3 && vao === g.phut && Date.now() - dang > 30 * 60_000) g.ket++;
     }
   }
   for (const g of o.values()) {
@@ -154,11 +160,12 @@ const lech = (a, b) => a == null || b == null || Math.abs(a - b) > BIEN * b;
 function soNen(bang, nen, { in: inRa = false } = {}) {
   const ra = [];
   for (const d of bang.filter((x) => x.ngay !== homNay)) {
-    const g = nen.get(`${d.nguon}|${d.ngay}`) ?? { cong: 0, n: 0, p50: null, p90: null };
+    const g = nen.get(`${d.nguon}|${d.ngay}`) ?? { cong: 0, ket: 0, n: 0, p50: null, p90: null };
     const ten = `${d.nguon} ${d.ngay}`;
     const tong = d.n + d.cho_sync + d.thieu_moc;
     if (inRa) console.log(`E9 ${ten}: n ${d.n} + chờ sync ${d.cho_sync} + thiếu mốc ${d.thieu_moc} = ${tong} (cổng ${g.cong}); p50 ${d.p50}′ (nền ${g.p50?.toFixed(1)}′); p90 ${d.p90}′ (nền ${g.p90?.toFixed(1)}′)`);
     if (tong !== g.cong) ra.push(`${ten} số tin`);
+    if (d.ket_30 != null && d.ket_30 !== g.ket) ra.push(`${ten} số tin kẹt`);
     if (d.n >= N_BIEN && lech(d.p50, g.p50)) ra.push(`${ten} p50`);
     if (d.n >= N_BIEN && lech(d.p90, g.p90)) ra.push(`${ten} p90`);
     if (d.thieu_moc > 0.01 * d.n) ra.push(`${ten} thiếu mốc`);

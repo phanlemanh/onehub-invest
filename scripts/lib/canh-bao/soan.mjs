@@ -2,7 +2,7 @@
 // heartbeat, tín hiệu (từ vựng cố định), dòng runbook. Không bao giờ chép dòng log thô.
 import { BANG_CLOUD } from "./bang-cloud.mjs";
 import { NGUONG } from "./dieu-kien.mjs";
-import { BANG_JOB, BUOC_MODEL, TEN_CHAN_XOA, TEN_JOB } from "./job.mjs";
+import { BANG_JOB, BUOC_MODEL, CHAM_GIAY, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_JOB, TEN_NHANH_CHAM } from "./job.mjs";
 
 export const TEN_DIEU_KIEN = Object.freeze({
   s03: "Kênh S03 đứt",
@@ -52,6 +52,9 @@ export const TU_TIN_HIEU = Object.freeze([
   "BUOC-MODEL",
   // HT85: đồng bộ cloud dừng vì một bảng mất quá nửa số khoá.
   "CHAN-XOA",
+  // PL22: thời gian lượt nhanh S03, đối soát đêm.
+  "LUOT-NHANH",
+  "DOI-SOAT",
 ]);
 
 // VH5: khoá job-fail:<tên> của bảng job — tên chỉ lấy từ TEN_JOB (không bao giờ từ nhật ký hay nhãn launchd).
@@ -64,6 +67,8 @@ const DOC_NHAT_KY = new Set(BANG_JOB.filter((j) => j.nhatKy).map((j) => j.ten));
 export function nguongJob(t) {
   if (BUOC_MODEL.includes(t)) return `hỏng từ hai lần, lần đầu và lần gần nhất cách nhau từ 20 giờ`;
   if (t === TEN_CHAN_XOA) return "một lượt đồng bộ cloud dừng vì một bảng mất quá nửa số khoá";
+  if (t === TEN_NHANH_CHAM) return `mọi lượt nhanh S03 suốt một giờ đều quá ${CHAM_GIAY} giây`;
+  if (t === TEN_DOI_SOAT) return "đối soát đêm có từ 1 tin khác với lượt nhanh";
   const j = BANG_JOB.find((x) => x.ten === t);
   return `${j.nguong} lượt đỏ liền${DOC_NHAT_KY.has(t) ? ", hoặc một lượt có deadlock" : ""}${t === "cloud-sync" ? ", hoặc thước Đồng bộ cloud đỏ" : ""}`;
 }
@@ -114,6 +119,8 @@ export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^Ngưỡng: (?:${nguongVH5})$`),
   /^Mã thoát: (?:-?\d+|bị hệ thống dừng(?: \(tín hiệu \d+\))?|chưa có)$/,
   /^Lượt đỏ liền: \d+$/,
+  /^Lượt chậm: \d+ lượt liền, lâu nhất \d+ giây$/,
+  /^Tin khác: \d+$/,
   new RegExp(String.raw`^Bảng bị chặn: (?:${BANG_CLOUD.join("|")}|bảng khác), \d+ khoá$`),
   new RegExp(String.raw`^Lệnh mở: node scripts/cloud-sync-kieu\.mjs mo-chan --bang (?:${BANG_CLOUD.join("|")}) --xoa \d+ --ly-do "<vì sao>"$`),
   new RegExp(String.raw`^Đỏ từ: \d{2}:\d{2} \d{2}/\d{2}/\d{4} giờ VN \(${RE_ISO}\)$`),
@@ -174,7 +181,9 @@ function soanJob(viec, tj) {
     `Điều kiện: Job nền thất bại — ${tj}`,
     `Lúc: ${gioVN(viec.luc)} giờ VN (${new Date(viec.luc).toISOString()})`,
     `Ngưỡng: ${nguongJob(tj)}`,
-    ...(coSo ? [`Mã thoát: ${maThoat(j)}`, `Lượt đỏ liền: ${Number.isInteger(j.lien) && j.lien >= 0 ? j.lien : 0}`] : []),
+    ...(coSo && tj === TEN_NHANH_CHAM && Number.isInteger(j.lien) && Number.isInteger(j.lau) ? [`Lượt chậm: ${j.lien} lượt liền, lâu nhất ${j.lau} giây`] : []),
+    ...(coSo && tj === TEN_DOI_SOAT && Number.isInteger(j.khac) ? [`Tin khác: ${j.khac}`] : []),
+    ...(coSo && tj !== TEN_NHANH_CHAM && tj !== TEN_DOI_SOAT ? [`Mã thoát: ${maThoat(j)}`, `Lượt đỏ liền: ${Number.isInteger(j.lien) && j.lien >= 0 ? j.lien : 0}`] : []),
     ...(coSo && j.tu && !Number.isNaN(new Date(j.tu).getTime()) ? [`Đỏ từ: ${gioVN(j.tu)} giờ VN (${new Date(j.tu).toISOString()})`] : []),
     ...(coSo && tj === TEN_CHAN_XOA ? (Array.isArray(j.chan) ? j.chan : []).flatMap(dongBangChan) : []),
     `Tín hiệu: ${tinHieu.length ? tinHieu.join(", ") : "—"}`,

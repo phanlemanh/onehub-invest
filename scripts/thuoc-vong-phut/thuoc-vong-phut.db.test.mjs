@@ -383,7 +383,7 @@ async function kiemNgangHang460(w, cau) {
   const ngays = [w.D("2026-11-28T01:00:00Z"), w.D("2026-11-29T01:00:00Z")];
   const { rows } = await doTuan(w, { ngays, cau });
   const luot = w.luot.map((l) => [l.bat_dau.toISOString(), l.xong.toISOString()]);
-  const r460 = await trongChiDoc(c, (k) => k.query(sql460TungTin(), [JSON.stringify(luot), ngays[0], ngays[1], ...thamSoVisible(HANG_SO)]));
+  const r460 = await trongChiDoc(c, (k) => k.query(sql460TungTin(), [JSON.stringify(luot), ngays[0], ngays[1], ...thamSoVisible(HANG_SO), "[]"]));
   const theo460 = new Map(r460.rows.map((r) => [r.offer_id, r]));
   const loi = [];
   let chung = 0;

@@ -203,7 +203,11 @@
     "scripts/do-sync-ban-chieu.test.mjs",
     "scripts/doi-gia-reso.test.mjs",
     "scripts/gom-tin-doi-gia.test.mjs",
-    "scripts/lich-su-gia.test.mjs"
+    "scripts/lich-su-gia.test.mjs",
+    "scripts/ghi-phan-doi.test.mjs",
+    "scripts/ghi-phan-doi-db.test.mjs",
+    "scripts/do-phuong.test.mjs",
+    "scripts/lan-nhanh-s03.test.mjs"
   ],
   "_itest": [
     "scripts/thu-so-s06-hong.itest.mjs"
