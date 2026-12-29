@@ -9,6 +9,8 @@ import path from "node:path";
 import { after, afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { docNhanhS03 } from "./lib/canh-bao/nhat-ky-luot.mjs";
+
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const NAP = "scripts/zalo-import-daily.sh";
 const NHIP = "scripts/s03-nhip-15.sh";
@@ -115,6 +117,9 @@ test("PL22-AC-8/chuoi-buoc: công tắc tắt, vắng tệp, đọc hỏng hay g
   for (const FAIL of ["lan-nhanh-s03:1:boom", "lan-nhanh-s03:1:lock timeout"]) assert.doesNotMatch(chay(cay(), NAP, "nap", { nhanh: true, FAIL }).chu, TRON, FAIL);
   const lau = chay(cay(), NAP, "day", { nhanh: true, CHAM_O: "lan-nhanh-s03 day" });
   assert.ok(Number(lau.chu.match(TRON)?.[1]) >= 2, `bước đẩy hai giây không vào giây của cả lượt: ${lau.chu.slice(-400)}`);
+  // Bộ đọc của cảnh báo «lượt nhanh chậm» đọc đúng dòng tệp bọc thật vừa in.
+  const doc = docNhanhS03(lau.chu).nhanh;
+  assert.deepEqual([doc.length, doc[0]?.giay], [1, Number(lau.chu.match(TRON)[1])]);
   const luot = [NAP1, "lan-nhanh-s03 luot", PHUONG];
   const dem = [NAP1, "lan-nhanh-s03 doi-soat", PHUONG, ...BA];
   const n = chay(cay(), NAP, "nap", { nhanh: true });

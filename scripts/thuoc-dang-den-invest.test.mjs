@@ -26,6 +26,7 @@ import {
   phan,
   tepNhatKyDay,
 } from "./thuoc-dang-den-invest.mjs";
+import { NHAT_KY_DAY } from "../pipeline/lan-nhanh-s03.mjs";
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT = path.join(DIR, "thuoc-dang-den-invest.mjs");
@@ -305,8 +306,9 @@ test("PL22 nhật ký đẩy riêng nằm cạnh nhật ký sync, biến của b
   assert.equal(tepNhatKyDay("/x/logs/cloud-sync.log", {}), "/x/logs/day-rieng.jsonl");
   assert.equal(tepNhatKyDay("/x/logs/cloud-sync.log", { S03_NHAT_KY_DAY: "/y/z.jsonl" }), "/y/z.jsonl");
   assert.deepEqual(docTepRieng(path.join(tam, "khong-co.jsonl")), []);
+  // Đường mặc định của bộ đẩy phải đúng là tệp thước đọc khi nhật ký sync ở chỗ mặc định của cùng cây.
+  assert.equal(NHAT_KY_DAY, tepNhatKyDay(path.join(DIR, "../pipeline/logs/cloud-sync.log"), {}), "bộ đẩy ghi tệp khác tệp lệnh đọc");
   const bo = readFileSync(path.join(DIR, "../pipeline/lan-nhanh-s03.mjs"), "utf8");
-  assert.match(bo, /"logs\/day-rieng\.jsonl"/, "bộ đẩy ghi tệp tên khác tên lệnh đọc");
   assert.match(bo, /process\.env\.S03_NHAT_KY_DAY/);
 });
 

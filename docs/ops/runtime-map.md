@@ -588,6 +588,9 @@ giữa chuỗi) thì launchd thấy 0.
   `CLOUD_SYNC_TRAN_GIAY`); chỉ đổi bằng `node scripts/cloud-sync-kieu.mjs bat|tat`, bật cần lời riêng của Mạnh (`_acceptance/bat-lai-dong-bo-tang-dan/ap.md`).
   `… xem` in kiểu đặt, trần, sổ, bảng đang bị chặn, lượt gần nhất. Khi bật, lượt vẫn tự chép trọn khi: sau 03:00 mỗi ngày, đổi quá 200.000 dòng,
   số dòng cloud hay mã lượt khác sổ, lượt trước hỏng ngoài pha gửi, ba lượt liền gửi hỏng, `… ep-tron`. Lý do nằm trong ngoặc ở dòng `kiểu lượt: tron (…)`.
+- **Khoá chung hai đường lên cloud (PL22):** lượt đồng bộ thường và lượt đẩy riêng tin S03 giữ chung khoá tư vấn `dong-bo-cloud` ở máy thu, từ trước lúc đọc tới sau khi
+  ghi sổ. Lượt thường chờ tối đa 180 giây rồi dừng, `SYNC FAIL [khoa]`, chưa gửi gì, tính là một lượt hỏng; lượt đẩy riêng không chờ mà nhường. Một lượt `[khoa]` lẻ
+  thì lượt kế tự lo. Hai lượt liền: xem lượt đồng bộ hay lượt `lan-nhanh-s03.mjs day` nào còn chạy (`ps`), tiến trình ấy hết là khoá tự nhả.
 - **Chặn xoá quá nửa (HT85), ở MỌI kiểu lượt:** máy thu mất quá nửa số khoá của một bảng so với sổ thì cả lượt dừng trước khi gửi, `SYNC FAIL [shrink]` kèm
   một dòng `CHẶN XOÁ <bảng>` có sẵn lệnh mở; cloud giữ bản trước ở mọi bảng. Mất do lỗi thì sửa máy thu; mất đúng ý thì chạy lệnh `mo-chan` nhật ký in
   (đúng bảng, đủ số khoá, có lý do; một lần, hạn 24 giờ, ghi `ops_audit`).

@@ -46,8 +46,8 @@ async function luotMoi(db) {
 const TRU = "- 'field_provenance' - 'created_at' - 'updated_at' - 'modification_timestamp' - 'retired_at'";
 const CAU = {
   tin: `SELECT offer_id AS k, md5((to_jsonb(r) ${TRU})::text || (retired_at IS NULL)) AS h FROM sale_offer_records r WHERE source = 'S03'`,
-  "phát biểu": `SELECT subject_key AS k, md5(string_agg(concat_ws('|', field, value, method, rule_id, method_version, evidence_tier, evidence::text, retract_reason, retracted_at IS NULL), chr(10)
-      ORDER BY field, value, method, rule_id, method_version, evidence::text, retract_reason, retracted_at IS NULL)) AS h FROM field_assertions GROUP BY 1`,
+  "phát biểu": `SELECT subject_key AS k, md5(string_agg(concat_ws('|', field, value, 'dưới ' || value_low, method, rule_id, method_version, evidence_tier, evidence::text, retract_reason, retracted_at IS NULL), chr(10)
+      ORDER BY field, value, value_low, method, rule_id, method_version, evidence::text, retract_reason, retracted_at IS NULL)) AS h FROM field_assertions GROUP BY 1`,
   "lịch sử giá": `SELECT resource_record_key AS k, md5(string_agg(concat_ws('|', field_name, previous_value, new_value, change_type), chr(10) ORDER BY field_name, previous_value, new_value, change_type)) AS h
       FROM history_transactional GROUP BY 1`,
   "tin trên cổng": "SELECT offer_id AS k, md5((to_jsonb(o) - 'field_provenance' - 'created_at' - 'updated_at' - 'modification_timestamp')::text) AS h FROM sale_offers o WHERE source = 'S03'",
@@ -123,11 +123,14 @@ async function dungCloud() {
   dat(t.ma === 0 && t.kieu === "tron" && t.dong > 0, `cloud thử: chép trọn ${t.dong} dòng, ${t.giay.toFixed(0)} s`);
   if (t.ma !== 0) process.exit(1);
 }
-/** Tin S03 ở cloud thử so với máy thu, theo giá và diện tích: đường đẩy riêng phải để hai phía bằng nhau. */
+/** Mã tin S03 lệch giữa cloud thử và máy thu, theo giá, diện tích, khu, loại, phòng ngủ: đường đẩy riêng không được thêm mã nào. `la` là số mã lệch
+ *  không giải thích được, tức không phải tin chỉ đọc từ ảnh (loại duy nhất ở lại máy ở cả hai đường). */
 async function lechCloud() {
   const cau = "SELECT offer_id AS k, concat_ws('|', price_vnd, area_m2, area_id, property_type, bedrooms) AS h FROM sale_offers WHERE source = 'S03'";
   const [a, b] = await Promise.all([B, CLOUD].map((db) => voi(db, async (c) => new Map((await c.query(cau)).rows.map((r) => [r.k, r.h])))));
-  return { may: a.size, khac: khac(a, b).length };
+  const anh = await voi(B, async (c) => new Set((await c.query("SELECT offer_id FROM s03_image_offer_ids")).rows.map((r) => r.offer_id)));
+  const lech = khac(a, b);
+  return { may: a.size, lech: new Set(lech), la: lech.filter((k) => !anh.has(k) || b.has(k)).length };
 }
 
 // ---- dựng hai DB ----
@@ -232,7 +235,8 @@ if (lam("bang-nhau")) {
 if (lam("thoi-gian")) {
   if (!lam("bang-nhau")) { await tha(`captured_at <= '${moc[3]}'`); await Promise.all([luotCu(A), luotMoi(B)]); }
   await dungCloud();
-  const lechDau = (await lechCloud()).khac; // tin chỉ đọc từ ảnh và giá trị bị che: không lên cloud ở cả hai đường
+  const dau0 = await lechCloud();
+  dat(dau0.la === 0, `cloud thử sau lượt chép trọn: ${dau0.lech.size} tin lệch, đều là tin chỉ đọc từ ảnh (${dau0.la} tin khác)`);
   const moi = [], cu = [], ca = [];
   let daGui = 0;
   for (let i = 0; i < 3; i++) {
@@ -249,7 +253,8 @@ if (lam("thoi-gian")) {
   }
   await so("sau ba lô");
   const l = await lechCloud();
-  dat(daGui > 0 && l.khac === lechDau, `cloud thử sau ba lượt đẩy: ${daGui} tin đi qua, ${l.may} tin ở máy thu, ${l.khac} khác (trước ba lô ${lechDau})`);
+  const them = [...l.lech].filter((k) => !dau0.lech.has(k)).length;
+  dat(daGui > 0 && l.la === 0, `cloud thử sau ba lượt đẩy: ${daGui} tin đi qua, ${l.may} tin ở máy thu, ${l.lech.size} lệch, ${l.la} trong đó không phải tin đọc từ ảnh (trước ba lô ${dau0.lech.size} lệch, thêm ${them})`);
   dat(giua(ca) <= TRAN_CA_LUOT, `cả lượt gồm đẩy và soát sau ghi, trung vị ba lượt: ${giua(ca).toFixed(1)} s, trần ${TRAN_CA_LUOT}`);
   dat(giua(moi) <= TRAN_SAN_SANG, `sẵn sàng, trung vị ba lượt: ${giua(moi).toFixed(1)} s, trần ${TRAN_SAN_SANG} · mã trước vòng ${giua(cu).toFixed(1)} s`);
 }

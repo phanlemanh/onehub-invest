@@ -15,11 +15,14 @@ const PHAI_CO = [
 ];
 const SO_PHAI_DO = ["Giây mỗi lượt nhanh", "Số tin khác lúc đối soát", "Lượt bị bỏ vì đụng khoá", "Số tin rút", "Dự trữ đọc ghi đĩa của cloud", "Phút từ lúc bài vào máy"];
 
-// Chữ mà lệnh grep và cột «đọc ở đâu» tìm phải là chữ mã thật in ra; không thì mức dừng ấy không bao giờ đếm được.
-const MA_IN = ["scripts/zalo-import-daily.sh", "scripts/lib/job-step.sh", "pipeline/lan-nhanh-s03.mjs", "pipeline/sync-cloud.mjs"].map((f) => readFileSync(path.join(GOC, f), "utf8")).join("\n")
-  .replace("throw new Nhuong(`phải rút", "đẩy riêng nhường: phải rút");
+// Chữ mà lệnh grep và cột «đọc ở đâu» tìm phải nằm trong một câu in của mã, không tính chú thích; không thì mức dừng ấy không bao giờ đếm được.
+const CAU_IN = /\becho\b|\bprintf\b|\b(?:log|err|out|warn|error)\(|new (?:Nhuong|PhaseError)\(/;
+const MA_IN = ["scripts/zalo-import-daily.sh", "scripts/lib/job-step.sh", "pipeline/lan-nhanh-s03.mjs", "pipeline/sync-cloud.mjs"]
+  .flatMap((f) => readFileSync(path.join(GOC, f), "utf8").split("\n")).filter((l) => !/^\s*(?:#|\/\/|\*|\/\*)/.test(l) && CAU_IN.test(l));
+/** Dòng nhường ghép từ hai câu: đầu dòng do bộ đẩy in, lý do do `Nhuong` mang; hai nửa phải cùng có. */
+const inRa = (mau, ma) => mau.split(/(?<=^đẩy riêng nhường: )/).every((x) => ma.some((l) => l.includes(x)));
 
-function soat(t) {
+function soat(t, ma = MA_IN) {
   const loi = [];
   const than = new Map(t.split(/^## /m).slice(1).map((d) => [d.split("\n")[0].trim(), d.split("\n").slice(1).join("\n").trim()]));
   for (const m of MUC) if (!than.get(m)) loi.push(`thiếu mục «${m}»`);
@@ -43,22 +46,24 @@ function soat(t) {
         try { docLenh(doi); } catch (e) { loi.push(`lệnh bị từ chối: ${doi.join(" ")} — ${e.message}`); }
       } else for (const co of doi.filter((x) => x.startsWith("--"))) if (!readFileSync(path.join(GOC, m[1]), "utf8").includes(`"${co}"`)) loi.push(`${m[1]} không có cờ ${co}`);
     } else if (!/^grep -E '[^']+' pipeline\/logs\/s03-nap-15phut\.log \| tail -\d+$/.test(l)) loi.push(`lệnh không nằm trong diện kiểm: ${l.slice(0, 80)}`);
-    else for (const mau of l.match(/'([^']+)'/)[1].split("|")) if (!MA_IN.includes(mau)) loi.push(`lệnh tìm chữ mã không in: «${mau}»`);
+    else for (const mau of l.match(/'([^']+)'/)[1].split("|")) if (!inRa(mau, ma)) loi.push(`lệnh tìm chữ mã không in: «${mau}»`);
   }
-  for (const m of t.split("\n").filter((l) => SO_PHAI_DO.some((s) => l.startsWith(`| ${s}`))).flatMap((l) => [...l.matchAll(/`([^`]+)`/g)])) if (!MA_IN.includes(m[1])) loi.push(`bảng mức dừng trỏ chữ mã không in: «${m[1]}»`);
+  for (const m of t.split("\n").filter((l) => SO_PHAI_DO.some((s) => l.startsWith(`| ${s}`))).flatMap((l) => [...l.matchAll(/`([^`]+)`/g)])) if (!inRa(m[1], ma)) loi.push(`bảng mức dừng trỏ chữ mã không in: «${m[1]}»`);
   if (lenh.length < 8) loi.push(`chỉ thấy ${lenh.length} lệnh`);
   return loi;
 }
 
 const loi = soat(chu);
 // Chiều đỏ: bỏ một mục, bỏ mức dừng của một số, đổi tên cờ.
-for (const [ban, mong] of [
+for (const [ban, mong, ma] of [
+  [chu, "lệnh tìm chữ mã không in: «BỎ LƯỢT»", MA_IN.filter((l) => !l.includes("BỎ LƯỢT"))],
+  [chu, "bảng mức dừng trỏ chữ mã không in: «đẩy riêng nhường: phải rút»", MA_IN.filter((l) => !l.includes("phải rút"))],
   [chu.replace(/^## Cách lùi\n[\s\S]*?(?=^## )/m, ""), "thiếu mục «Cách lùi»"],
   [chu.replace(/^(\| Số tin rút.*\|)[^|]+\|$/m, "$1 |"), "số «Số tin rút» không có mức dừng"],
   [chu.replace("--toi day", "--toi cloud"), "lệnh bị từ chối: bat --toi cloud"],
   [chu.replaceAll("ĐẨY RIÊNG S03 xong", "ĐẨY RIÊNG XONG"), "lệnh tìm chữ mã không in: «ĐẨY RIÊNG XONG»"],
 ]) {
-  if (!soat(ban).some((x) => x.startsWith(mong))) loi.push(`chiều đỏ không bắt được: ${mong}`);
+  if (!soat(ban, ma).some((x) => x.startsWith(mong))) loi.push(`chiều đỏ không bắt được: ${mong}`);
   else console.log(`chiều đỏ: ${mong}`);
 }
 for (const x of loi) console.log(`ĐỎ ${x}`);

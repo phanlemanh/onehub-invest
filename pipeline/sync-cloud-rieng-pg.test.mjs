@@ -352,33 +352,63 @@ t("PL22-AC-5/mat-nua: mất quá nửa số tin: cả hai đường không gửi
   assert.equal((await dauSo(a)).meta.chan, undefined, "dấu chặn là của lượt thường");
 });
 
-t("PL22-AC-5/ban-pha: gỡ từng lớp khỏi đường riêng thì phán quyết lệch đúng ở lớp ấy", async () => {
-  const PHA = [
-    ["cột cấm", "    await gatePii(exec); // NT2", "    if (!rieng) await gatePii(exec); // NT2", COT_CAM, {}, "gate"],
-    ["che tên nguồn", "  if (che) {\n", "  if (che && !rieng) {\n", TEN_NGUON, {}, "xong"],
-    ["soát tên nguồn", "  assertNoSourceNames(data, tokens, { columns });", "  if (!rieng) assertNoSourceNames(data, tokens, { columns });", TEN_NGUON, { che: false }, "scan"],
-    ["mất quá nửa", "  if (xet.chan.length) {", "  if (xet.chan.length && !rieng) {", MAT_NUA, {}, "shrink",
-      ["    if (!v.ok) throw", "    if (!v.ok && !rieng) throw"]], // lớp này có hai chốt: theo khoá sổ và theo tổng dòng
-    ["tin đọc từ ảnh", "coAnh && IMAGE_ONLY_ROWS[table],", "coAnh && !chiS03 && IMAGE_ONLY_ROWS[table],", TIN_ANH, {}, "xong"],
-  ];
-  for (const [lop, cu, moi, cay, o, dung, ...them] of PHA) {
-    const { a, rieng, thuong } = await camHaiDuong(cay, { mod: await dotBien([[cu, moi], ...them]), ...o });
-    assert.equal(phan(thuong), dung, `${lop}: bản phá đụng cả lượt thường`);
-    // Cột cấm còn lớp soát sau khi ghi nên lượt vẫn đỏ; lớp bị gỡ thì dòng đã lên cloud mất rồi.
-    const lot = phan(rieng) !== dung || (await cloudCo(a, "sale_offers")).some((k) => [id(30), id(32)].includes(k));
-    assert.ok(lot, `đối chứng ${lop}: gỡ lớp mà phán quyết không đổi — ca không phân biệt`);
+const ANON = async (c, cap) => { await themTin(c, id(33)); await cap.admin.query("GRANT SELECT ON public.sale_offers TO anon"); };
+const MA_S16 = async (c) => {
+  await c.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('pl22-thu-s16', 'vn', 'S16', '{}') ON CONFLICT DO NOTHING");
+  await c.query("INSERT INTO stg_s16_khu (snapshot_id, du_an, khu_id) VALUES ('pl22-thu-s16', 'x', 'KHUS16X9')");
+  await themTin(c, id(34), { block_raw: "KHUS16X9" });
+};
+/** Bảng thô nằm sẵn trên cloud: chỉ lớp soát sau khi ghi thấy. */
+const BANG_THO = async (c, cap) => { await themTin(c, id(35)); await cap.admin.query("CREATE TABLE public.stg_pl22_ro AS SELECT 1 AS a"); };
+
+t("PL22-AC-5/anon-s16-bang-tho: cloud mở quyền đọc cho khách, tin mang mã S16, cloud có bảng thô: hai đường dừng cùng pha, cùng thời điểm", async () => {
+  for (const [ten, cay, pha, khop, ma, len] of [
+    ["quyền đọc của khách", ANON, "gate", /trước khi gửi.*anon/, id(33), false],
+    ["mã S16", MA_S16, "scan", /SYNC FAIL|ĐẨY RIÊNG HỎNG/, id(34), false],
+    ["bảng thô", BANG_THO, "gate", /sau tráo.*stg_pl22_ro=1/, id(35), true],
+  ]) {
+    const { a, b, rieng, thuong } = await camHaiDuong(cay);
+    for (const [duong, cap, r] of [["riêng", a, rieng], ["thường", b, thuong]]) {
+      assert.equal(phan(r), pha, `${ten}, đường ${duong}: ${r.log.slice(-600)}`);
+      assert.match(r.log, khop, `${ten}, đường ${duong}`);
+      assert.equal((await cloudCo(cap, "sale_offers")).includes(ma), len, `${ten}, đường ${duong}: tin mới trên cloud`);
+    }
   }
 });
 
-test("PL22-AC-5/tinh: mỗi lớp soát gọi đúng một lần trong thân lượt, không nhánh nào của đường riêng bỏ qua lớp nào", () => {
+t("PL22-AC-5/ban-pha: gỡ từng lớp khỏi đường riêng thì đường riêng ra đúng phán quyết sai của lớp ấy, lượt thường không đổi", async () => {
+  // [lớp, chữ cũ, chữ mới, cấy, tham số, phán quyết đúng, phán quyết khi gỡ lớp, dấu trên cloud khi gỡ lớp, thay thêm]. Phán quyết khi gỡ ghim cụ thể:
+  // bản phá làm hỏng lượt vì chuyện khác thì ca đỏ, không được tính là đã bắt.
+  const co = (ma) => async (cap) => (await cloudCo(cap, "sale_offers")).includes(ma);
+  const khong = (dk) => async (cap) => !(await dk(cap));
+  const PHA = [
+    // Hai lớp trước khi gửi còn lớp soát sau khi ghi: lượt vẫn dừng ở gate, nhưng tin đã lên cloud mất rồi.
+    ["cột cấm", "    await gatePii(exec); // NT2", "    if (!rieng) await gatePii(exec); // NT2", COT_CAM, {}, "gate", "gate", co(id(32))],
+    ["quyền đọc của khách", "    await gateAnon(exec); // AU1", "    if (!rieng) await gateAnon(exec); // AU1", ANON, {}, "gate", "gate", co(id(33))],
+    ["mã S16", "  const hitS16 = soatDuLieu(data, s16Tok);", "  const hitS16 = rieng ? null : soatDuLieu(data, s16Tok);", MA_S16, {}, "scan", "xong", co(id(34))],
+    ["bảng thô", "leaks = await Promise.race([leakGate(exec), cat]);", "leaks = rieng ? [] : await Promise.race([leakGate(exec), cat]);", BANG_THO, {}, "gate", "xong", co(id(35))],
+    ["che tên nguồn", "  if (che) {\n", "  if (che && !rieng) {\n", TEN_NGUON, {}, "xong", "scan", khong(co(id(31)))],
+    ["soát tên nguồn", "  assertNoSourceNames(data, tokens, { columns });", "  if (!rieng) assertNoSourceNames(data, tokens, { columns });", TEN_NGUON, { che: false }, "scan", "xong",
+      async (cap) => /nguonthu/i.test(await chuCloud(cap))],
+    ["mất quá nửa", "  if (xet.chan.length) {", "  if (xet.chan.length && !rieng) {", MAT_NUA, {}, "shrink", "xong", khong(co(id(1))),
+      ["    if (!v.ok) throw", "    if (!v.ok && !rieng) throw"]], // lớp này có hai chốt: theo khoá sổ và theo tổng dòng
+    ["tin đọc từ ảnh", "coAnh && IMAGE_ONLY_ROWS[table],", "coAnh && !chiS03 && IMAGE_ONLY_ROWS[table],", TIN_ANH, {}, "xong", "xong", co(id(30))],
+  ];
+  for (const [lop, cu, moi, cay, o, dung, sai, dau, ...them] of PHA) {
+    const { a, rieng, thuong } = await camHaiDuong(cay, { mod: await dotBien([[cu, moi], ...them]), ...o });
+    assert.equal(phan(thuong), dung, `${lop}: bản phá đụng cả lượt thường: ${thuong.log.slice(-400)}`);
+    assert.equal(phan(rieng), sai, `${lop}: gỡ lớp mà đường riêng không ra phán quyết sai của lớp ấy: ${rieng.log.slice(-600)}`);
+    assert.ok(await dau(a), `${lop}: gỡ lớp mà cloud không mang dấu của lớp ấy`);
+  }
+});
+
+test("PL22-AC-5/tinh: mỗi lớp soát gọi đúng một lần trong thân lượt chung của hai đường", () => {
   const goc = readFileSync(path.join(DIR, "sync-cloud.mjs"), "utf8");
   const than = goc.slice(goc.indexOf("async function chayLuot("), goc.indexOf("/** Đường chạy của tiến trình sync"));
   assert.ok(than.length > 5000, "tiền đề: phải thấy thân lượt");
+  // Bỏ qua lớp nào ở đường riêng thì ca cấy và ca bản phá ở trên thấy; ở đây chỉ giữ rằng không có lời gọi thứ hai cho một đường.
   const LOP = ["await gateAnon(exec)", "await gatePii(exec)", "cheCotNguoiBan(", "soatDuLieu(data, s16Tok)", "cheDuLieu(data, entries", "assertNoSourceNames(data, tokens", "xetChan({", "shrinkVerdict({", "leakGate(exec)"];
-  for (const l of LOP) {
-    assert.equal(than.split(l).length - 1, 1, `${l}: phải gọi đúng một lần`);
-    assert.doesNotMatch(than.split("\n").find((d) => d.includes(l)), /rieng/, `${l}: đứng dưới điều kiện của đường riêng`);
-  }
+  for (const l of LOP) assert.equal(than.split(l).length - 1, 1, `${l}: phải gọi đúng một lần`);
 });
 
 t("PL22-AC-5/rut-100: đúng 100 tin nghỉ thì gửi", async () => {

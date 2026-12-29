@@ -4,11 +4,22 @@ Chạy SAU khi PR gộp, từ checkout chính ở `main`, trên Mac mini. Lệch
 
 | Bậc | Việc | Lời cần có |
 |---|---|---|
-| 1 | Gộp PR: công tắc vắng nên lượt nạp và đồng bộ cloud chạy như trước | chữ ký Cổng Bằng chứng |
+| 1 | Gộp PR: công tắc vắng nên lượt nạp vẫn ghi toàn bộ, không đẩy riêng; bốn phần mã mới chạy ngay (kê bên dưới) | chữ ký Cổng Bằng chứng |
 | 2 | Lượt nhanh chỉ ghi phần đổi, lịch nạp 5 phút cả ngày đêm (trừ mốc 23:55 và 00:00), ba bước ảnh, giá mồi, hạng giá sang lịch 15 phút | **cần lời riêng của Mạnh** (đổi lịch nạp) |
 | 3 | Đẩy riêng tin S03 vừa đổi lên cloud | **cần lời riêng của Mạnh** (ghi dữ liệu cloud theo đường mới) |
 
-Gộp PR không bật gì. Ba điều khác ngay sau gộp, không điều nào chạm dữ liệu:
+Gộp PR không bật gì. **Bốn phần mã chạy ngay từ lượt nạp hay lượt đồng bộ đầu tiên sau gộp**, dù công tắc tắt. Ba phần đầu tính ra dữ liệu tin ở máy thu; phép so trên bài thật của bản chép (E3, E2) phải ra 0 lệch thì mới gộp:
+
+| Phần | Chạm gì | Đã so với mã cũ ở đâu |
+|---|---|---|
+| Dò phường (`pipeline/lib/do-phuong.mjs`) | `area_id` của tin S03 | E3: mọi bài S03 của bản chép |
+| Đọc tên phân khu lúc gom tin (`pipeline/lib/gom-tin-phan-khu.mjs`) | bài nào gom vào tin nào | E3: mọi bài S03 của bản chép |
+| Tính dải diện tích (`pipeline/lib/dien-tich-suy-ra.mjs`) | phát biểu dải diện tích, cổng đọc qua `offer_area_band` | E2: so mọi phát biểu của hai cây mã sau từng lượt, gồm hai đầu dải |
+| Khoá chung của hai đường lên cloud (`pipeline/sync-cloud.mjs`) | lượt đồng bộ thường chờ khoá tối đa 180 giây; quá thì dừng, `SYNC FAIL [khoa]`, chưa gửi gì | E8 |
+
+**Tắt công tắc không lùi bốn phần này.** Lùi chúng là hoàn lại PR, xem mục «Cách lùi».
+
+Ba điều khác nhìn thấy ngay sau gộp:
 
 - Cảnh báo lượt nạp S03 hỏng mở sau ba lượt liền, trước là hai.
 - Trang lượt chạy ở Ops đếm bảy bước cho lượt nạp S03 thay vì sáu: có thêm bước «Đẩy tin mới lên máy chủ», đang là bước rỗng. Lượt nạp cuối của chuỗi sáu bước hiện «đang chạy» tới khi lượt sau mở, rồi thành xong (luật của BT35).
@@ -91,6 +102,8 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 
 ## Cách lùi
 
+**Lùi bậc 2, bậc 3** bằng công tắc:
+
 ```bash
 node pipeline/lan-nhanh-s03.mjs tat --ly-do "<vì sao>"
 ```
@@ -102,6 +115,8 @@ node pipeline/lan-nhanh-s03.mjs bat --toi nap --ly-do "<vì sao>"
 ```
 
 Tắt xong thì trả lịch nạp về 15 phút, gỡ lịch `s03-nhip-15` (làn thu): dựng tin toàn bộ mất lâu hơn 5 phút nên giữ lịch 5 phút là lượt nào cũng gặp lượt trước. Lịch `s03-nhip-15` còn cài mà công tắc tắt thì tự thoát, không làm gì.
+
+**Lùi bậc 1** khi phường, cách gom hay dải diện tích sai sau gộp: tắt công tắc nếu đang bật, giám sát gộp một PR hoàn lại PR này, kéo `main` về checkout chính. Lượt nạp S03 kế tính lại mọi tin từ bài gốc bằng mã cũ, nên không phải sửa dữ liệu bằng tay; lượt đồng bộ kế đưa cloud theo.
 
 ## Lệnh kiểm sau
 

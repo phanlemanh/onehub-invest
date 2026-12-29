@@ -62,17 +62,19 @@ test("PL22-V2 danh bạ thật: mỗi tên của mọi xã trong bốn cách vi�
   assert.ok(ENTRIES.length > 1000, `danh bạ thật phải có hơn nghìn xã, có ${ENTRIES.length}`);
   const ds = dungDsPhuong(ENTRIES);
   let khop = 0;
-  const buoc = 7; // so mọi xã bằng bản cũ là bậc hai; lấy một phần bảy, đủ hơn trăm xã mỗi vùng
-  for (let i = 0; i < ENTRIES.length; i += buoc) {
+  let so = 0;
+  for (let i = 0; i < ENTRIES.length; i++) { // bậc hai theo số xã, khoảng hai mươi giây
     const a = ENTRIES[i];
     const b = ENTRIES[(i * 31 + 17) % ENTRIES.length];
     for (const chu of [`Bán căn hộ ${a.name} giá 5 tỷ`, a.name.toUpperCase().normalize("NFD"), `${bo(a.name)} 70m2`, `${a.name} gần ${b.name}, hướng Đông Nam`]) {
       const cu = banCu(chu, ENTRIES);
       assert.deepEqual(doPhuong(chu, ds), cu, chu);
+      so++;
       if (cu) khop++;
     }
   }
-  assert.ok(khop > 200, `chỉ ${khop} bài khớp, ca không đo gì`);
+  assert.equal(so, ENTRIES.length * 4, "phải so đủ mọi xã, bốn cách viết");
+  assert.ok(khop > ENTRIES.length, `chỉ ${khop} bài khớp, ca không đo gì`);
 });
 
 test("PL22-V2 chiều đỏ: bỏ chuẩn hoá NFC thì bài viết dấu tổ hợp lệch bản cũ", () => {

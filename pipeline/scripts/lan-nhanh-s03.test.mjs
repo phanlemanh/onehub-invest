@@ -7,7 +7,7 @@ import { after, test } from "node:test";
 
 import pg from "pg";
 
-import { chayLenh, docLenh, khongPgOptions, thieuDeDay } from "../lan-nhanh-s03.mjs";
+import { chayLenh, docLenh, Dung, khongPgOptions, thieuDeDay } from "../lan-nhanh-s03.mjs";
 
 const DIR = mkdtempSync(join(tmpdir(), "pl22-ln-"));
 after(() => rmSync(DIR, { recursive: true, force: true }));
@@ -19,9 +19,12 @@ test("PL22-V3 đọc lệnh: đủ cờ thì nhận, thiếu hay lạ thì từ 
   assert.deepEqual(docLenh(["luot"]), { lenh: "luot" });
   assert.deepEqual(docLenh(["bat", "--toi", "nap", "--ly-do", "thử"]), { lenh: "bat", toi: "nap", lyDo: "thử" });
   assert.deepEqual(docLenh(["tat", "--ly-do", "thử"]), { lenh: "tat", lyDo: "thử" });
-  for (const a of [[], ["la"], ["luot", "--ghi"], ["bat"], ["bat", "--toi", "tat", "--ly-do", "x"], ["bat", "--toi", "nap"], ["bat", "--toi", "nap", "--ly-do", " "],
-    ["bat", "--toi", "nap", "--toi", "day", "--ly-do", "x"], ["tat"], ["tat", "--toi", "nap", "--ly-do", "x"], ["bat", "--toi"]]) {
-    assert.throws(() => docLenh(a), /./, JSON.stringify(a));
+  const TOI = /^bat cần --toi nap hay --toi day$/, LY_DO = (l) => new RegExp(`^${l} cần --ly-do `), CO = (l, c) => new RegExp(`^cờ sai ở ${l}: ${c}$`);
+  for (const [a, khop] of [[[], /^lệnh là một trong: /], [["la"], /^lệnh là một trong: /], [["luot", "--ghi"], CO("luot", "--ghi")], [["bat"], TOI],
+    [["bat", "--toi", "tat", "--ly-do", "x"], TOI], [["bat", "--toi", "nap"], LY_DO("bat")], [["bat", "--toi", "nap", "--ly-do", " "], LY_DO("bat")],
+    [["bat", "--toi", "nap", "--toi", "day", "--ly-do", "x"], CO("bat", "--toi")], [["tat"], LY_DO("tat")], [["tat", "--toi", "nap", "--ly-do", "x"], CO("tat", "--toi")],
+    [["bat", "--toi"], CO("bat", "--toi")]]) {
+    assert.throws(() => docLenh(a), (e) => e instanceof Dung && khop.test(e.message), JSON.stringify(a));
   }
 });
 

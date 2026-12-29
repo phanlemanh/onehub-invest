@@ -9,6 +9,7 @@ import { after, before, test } from "node:test";
 
 import pg from "pg";
 
+import { docNhanhS03 } from "../../scripts/lib/canh-bao/nhat-ky-luot.mjs";
 import { chayLenh, docCheDo, doiSoat, luot } from "../lan-nhanh-s03.mjs";
 
 const URL_DB = process.env.DATABASE_URL ?? "";
@@ -74,6 +75,8 @@ test("PL22-AC-8/doi-soat: không lệch in 0, kể cả có bài mới; tin bị
   const lech = await chay(doiSoat);
   assert.equal(lech.r.khac, 1);
   assert.match(lech.dong[0], /^ĐỐI SOÁT ĐÊM S03: 1 tin khác/);
+  // Bộ đọc của cảnh báo đọc đúng dòng thật: 0 không mở, 1 mở.
+  assert.deepEqual([yen, lech].map((x) => docNhanhS03(x.dong.join("\n")).doiSoat?.khac), [0, 1]);
   assert.equal((await tin()).find((x) => x.offer_id === t.offer_id).bedrooms, t.bedrooms);
 });
 
