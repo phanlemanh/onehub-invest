@@ -8,7 +8,7 @@ case "${1:-}" in
   goi) n=1 so=2 ;;
   chan) n=2 so=2 ;;
   hong) n=3 so=2 ;;
-  so) n=4 so=3 ;;
+  so) n=4 so=4 ;;
   hen) n=5 so=5 ;;
   canh) n=6 so=6 ;;
   cu) n=7 so=4 ;;

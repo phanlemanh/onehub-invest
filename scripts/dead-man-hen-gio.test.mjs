@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { MSG, MUTATIONS, checkApiSurface, loadEntries, loadFiles } from "./check-api-surface.mjs";
 import { MODES } from "./check-mcp-tools.mjs";
+import { evaluate } from "./smoke-api-matrix.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const GOC = path.join(HERE, "..");
@@ -50,6 +51,17 @@ test("HT114-AC-4 sổ bề mặt nhận route cron đúng khuôn, và chỉ mộ
 test("HT114-AC-4 danh sách chế độ của bộ kiểm MCP bằng danh sách của sổ", () => {
   assert.ok(cheDoTrongSo().includes("cron"));
   assert.deepEqual(lechCheDo(MODES), []);
+});
+
+test("HT114-AC-4 ma trận hành vi: route cron từ chối khách và bearer chung (401, hay 503 khi máy chưa đặt khoá) là đúng sổ; cho qua là vi phạm", async () => {
+  const entries = await loadEntries();
+  const kq = (status, body) => ["khách", "bearer"].map((caller) => ({ route: ROUTE_HEN, method: "GET", caller, status, body }));
+  assert.deepEqual(evaluate(kq(401, '{"error":"unauthorized"}'), entries), { violations: [], notes: [] });
+  assert.deepEqual(evaluate(kq(503, '{"error":"not_configured"}'), entries), { violations: [], notes: [] });
+  assert.equal(evaluate(kq(200, '{"ok":true}'), entries).violations.length, 2);
+  assert.equal(evaluate(kq(502, '{"ok":false,"ma":"401"}'), entries).violations.length, 2, "đã gọi GitHub rồi mới hỏng vẫn là cho qua");
+  // Chữ ấy ở route chế độ khác không phải là từ chối quyền.
+  assert.equal(evaluate([{ route: "v1/ops/audit", method: "GET", caller: "khách", status: 503, body: '{"error":"not_configured"}' }], entries).violations.length, 1);
 });
 
 test("chiều đỏ HT114-AC-4: cron sai một chữ, cron thứ hai, ba đột biến của route cron, bộ kiểm MCP thiếu chế độ", async () => {
