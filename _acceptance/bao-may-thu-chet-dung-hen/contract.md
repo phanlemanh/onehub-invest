@@ -5,7 +5,7 @@ slug: bao-may-thu-chet-dung-hen
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, api]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-29-bao-may-thu-chet-dung-hen-design.md
 lo_trinh_ma: HT114
 approved_by: Mạnh
