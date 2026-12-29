@@ -69,7 +69,7 @@ before(async () => {
     }
     return fetchThat(`http://127.0.0.1:${cong(sv)}${u.pathname}${u.search}`, init)
   }) as typeof fetch
-  process.env.DATABASE_URL = "postgres://khong:khong@127.0.0.1:9/khong" // không ai nghe: route chạm DB là hỏng
+  process.env.DATABASE_URL = "postgres://127.0.0.1:9/khong" // không ai nghe: route chạm DB là hỏng
   process.env.OPS_API_TOKEN = KHOA_OPS
   GET = ((await import("@/app/api/v1/ops/dead-man-timer/route")) as { GET: Get }).GET
 })
