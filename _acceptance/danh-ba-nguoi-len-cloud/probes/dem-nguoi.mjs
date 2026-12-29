@@ -28,6 +28,10 @@ try {
   );
   console.log(`dem-nguoi: người đang dùng ${r.dang_dung} (mọi trạng thái ${r.moi_trang_thai}) · trong đó có tên ${r.co_ten} · số điện thoại khác nhau ${r.so_khac_nhau} (còn dùng ${r.so_con_dung})`);
   console.log(`dem-nguoi: người đang dùng trên DB này, để so với màn Ops ${r.man_ops}`);
+  // Bản mẫu DB trên M5 có thể cũ hơn bản chép mới: mốc này phải sau giờ chép thì các số trên mới dùng được cho lời 3.
+  const { rows: [m] } = await c.query(`SELECT to_char((SELECT max(created_at) FROM parties) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS nguoi,
+    to_char((SELECT max(last_seen) FROM sale_offer_records) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS tin`);
+  console.log(`dem-nguoi: mốc dữ liệu (giờ VN): người mới nhất ${m.nguoi}, tin thấy gần nhất ${m.tin}`);
 } finally {
   await c.query("ROLLBACK").catch(() => {});
   await c.end();
