@@ -1,6 +1,6 @@
 // pham-vi.mjs — HT107 AC-10: nhánh chỉ chạm tệp đã khai; mọi tên ca đã ký còn nguyên; khẳng định, ngưỡng cũ nào biến mất thì phải có trong
-// bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; dòng thêm nào có thể làm một ca không chạy cũng phải khai; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
-//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi mười hai cây tạm cấy lỗi phải đỏ đúng luật
+// bang-truoc-sau.json, và số chỗ đổi bằng số dòng khai; dòng thêm nào có thể làm một ca không chạy cũng phải khai; sổ giới hạn chung chỉ được thêm dòng của hàng này; không dòng thêm nào mang tên nguồn thật (chỉ in số). Không DB dùng chung.
+//   node _acceptance/soat-dong-bo-cloud-xanh-lai/probes/pham-vi.mjs            soát cây thật, rồi mười bốn cây tạm cấy lỗi phải đỏ đúng luật, một cây phải xanh
 //   … --phu <thư mục> [--ten-gia <tên>]                                        soát cây phủ thư mục ấy lên (dùng nội bộ cho cây tạm)
 //   … --liet-ke                                                                in các khẳng định cũ đã biến mất (để điền bảng)
 import { execFileSync, spawn } from "node:child_process";
@@ -16,10 +16,11 @@ const co = (k) => (process.argv.includes(k) ? process.argv[process.argv.indexOf(
 const [PHU, TEN_GIA] = [co("--phu"), co("--ten-gia")];
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
 
+const SLUG = "soat-dong-bo-cloud-xanh-lai", SO = "_acceptance/so-gioi-han.tsv"; // sổ giới hạn chung, kit nối thêm dòng của hàng sau lượt chấm
 const THUOC = ["pipeline/scripts/check-cloud-sync.mjs", "pipeline/scripts/sync-pii-mutation.mjs", "pipeline/sync-cloud-trang-du-an.test.mjs", "pipeline/sync-cloud-swap-pg.test.mjs",
   "pipeline/scripts/so-nhom.itest.mjs", "pipeline/scripts/source-name-entries.itest.mjs", "pipeline/scripts/so-ghep-s06-cloud.itest.mjs"];
 const DUOC = [/^_acceptance\/soat-dong-bo-cloud-xanh-lai\//, /^docs\/superpowers\/(specs|plans)\/2026-12-27-soat-dong-bo-cloud-xanh-lai/, /^pipeline\/(scripts|lib)\/check-cloud-sync/,
-  /^pipeline\/(test-nua\.json|CLAUDE\.md)$/, /^docs\/plan\/lo-trinh\.json$/, /^(PRODUCT-MAP\.md|LO-TRINH\.html)$/];
+  /^pipeline\/(test-nua\.json|CLAUDE\.md)$/, /^docs\/plan\/lo-trinh\.json$/, /^(PRODUCT-MAP\.md|LO-TRINH\.html)$/, /^_acceptance\/so-gioi-han\.tsv$/];
 
 const goc = git("merge-base", "HEAD", "origin/main").trim();
 const phu = PHU ? readdirSync(PHU, { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).map((d) => path.relative(PHU, path.join(d.parentPath, d.name))) : [];
@@ -86,6 +87,13 @@ function soat() {
   const ngoai = tepDoi.filter((f) => !THUOC.includes(f) && !DUOC.some((m) => m.test(f)));
   if (ngoai.length) loi.push(`[tep-ngoai] ${ngoai.length} tệp ngoài danh sách khai: ${ngoai.slice(0, 5).join(", ")}`);
 
+  // Sổ giới hạn chung: chỉ được THÊM dòng mà cột slug (cột 2) là hàng này; dòng cũ không được mất hay sửa. Chỉ in số.
+  const tru = (x, y) => { const con = [...y]; return x.filter((d) => { const i = con.indexOf(d); if (i >= 0) con.splice(i, 1); return i < 0; }); };
+  const [soCu, soMoi] = [truoc(SO), sau(SO)].map((x) => x.split("\n").filter(Boolean));
+  const [soMat, soLa] = [tru(soCu, soMoi), tru(soMoi, soCu).filter((d) => d.split("\t")[1] !== SLUG)];
+  if (!soCu.length) loi.push("[so-gioi-han] không đọc được sổ giới hạn ở bản gốc — phép soát mù");
+  if (soMat.length || soLa.length) loi.push(`[so-gioi-han] ${soMat.length} dòng cũ mất hay bị sửa, ${soLa.length} dòng thêm của hàng khác`);
+
   let soCa = 0;
   for (const f of THUOC) {
     const [a, b] = [tenCa(truoc(f)), tenCa(sau(f))];
@@ -98,7 +106,6 @@ function soat() {
   const { dong: bang, re_nhanh: reNhanh } = JSON.parse(readFileSync(path.join(HERE, "bang-truoc-sau.json"), "utf8"));
   const khai = bang.flatMap((x) => x.bo.map((d) => `${x.tep}\t${gon(d)}`)).sort();
   const thay = THUOC.flatMap((f) => dongMat(f).map((d) => `${f}\t${d}`)).sort();
-  const tru = (x, y) => { const con = [...y]; return x.filter((d) => { const i = con.indexOf(d); if (i >= 0) con.splice(i, 1); return i < 0; }); };
   const [chuaKhai, thua] = [tru(thay, khai), tru(khai, thay)];
   if (chuaKhai.length) loi.push(`[khang-dinh] ${chuaKhai.length} khẳng định hay ngưỡng cũ đổi mà không khai: ${chuaKhai[0].replace("\t", ": ").slice(0, 220)}`);
   if (thua.length) loi.push(`[khang-dinh] ${thua.length} dòng khai mà bản gốc không đổi: ${thua[0].replace("\t", ": ").slice(0, 220)}`);
@@ -152,12 +159,13 @@ for (const l of loi) console.log(`FAIL ${l}`);
 console.log(`${loi.length ? "FAIL" : "PASS"} phạm vi: ${so}`);
 if (PHU) process.exit(loi.length ? 1 : 0);
 
-// Mười hai cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy.
+// Mười bốn cây tạm: mỗi cây cấy một lỗi, phép soát phải thoát 1 và chỉ gọi đúng luật ấy. Cây thứ mười lăm không có lỗi, phải thoát 0.
 const CCS = "pipeline/scripts/check-cloud-sync.mjs", SN = "pipeline/scripts/so-nhom.itest.mjs", E = "pipeline/sync-cloud-swap-pg.test.mjs";
 const thay1 = (f, a, b) => { const c = sau(f); if (c.split(a).length !== 2) throw new Error(`mẫu cấy không khớp đúng một chỗ ở ${f}: ${a}`); return { [f]: c.replace(a, () => b) }; };
 // Tên giả sinh lúc chạy: viết sẵn trong tệp thì chính tệp này mang tên ấy.
 const chuNgau = () => Array.from({ length: 9 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("");
 const GIA = `${chuNgau()} ${chuNgau()}`;
+const dongSo = (slug) => [`${slug}#may-990`, slug, "low", "khac", "song", "", "", "dòng cấy thử", "", "dòng cấy thử"].join("\t");
 const CAY = [
   ["đụng sync-cloud", "tep-ngoai", () => ({ "pipeline/sync-cloud.mjs": `${sau("pipeline/sync-cloud.mjs")}\n// x\n` })],
   ["xoá một ca", "mat-ca", () => thay1(SN, 'test("SN-AC-7 ', 'test("SN-AC-7x ')],
@@ -171,6 +179,10 @@ const CAY = [
   ["gói một ca vào điều kiện môi trường", "bo-qua", () => thay1(CCS, "async function caseOverlap() {", "async function caseOverlap() {\n  if (process.env.DU_CA) {")],
   ["mở khối chú thích quanh một ca", "bo-qua", () => thay1(CCS, "async function caseOverlap() {", "async function caseOverlap() {\n/*")],
   ["cấy tên giả", "ten-nguon", () => ({ [SN]: `${sau(SN)}\n// ${GIA}\n` })],
+  ["thêm dòng sổ giới hạn của hàng khác", "so-gioi-han", () => ({ [SO]: `${sau(SO).trimEnd()}\n${dongSo("hang-khac")}\n` })],
+  ["xoá một dòng cũ của sổ giới hạn", "so-gioi-han", () => ({ [SO]: truoc(SO).split("\n").toSpliced(1, 1).join("\n") })],
+  // Chiều xanh: đúng việc kit làm sau lượt chấm thì phép soát phải đạt.
+  ["thêm dòng sổ giới hạn của chính hàng này", null, () => ({ [SO]: `${sau(SO).trimEnd()}\n${dongSo(SLUG)}\n` })],
 ];
 let sai = 0;
 const cayThu = async ([ten, luat, tao]) => {
@@ -184,9 +196,9 @@ const cayThu = async ([ten, luat, tao]) => {
       con.on("close", (status) => xong({ status, stdout }));
     });
     const goi = [...r.stdout.matchAll(/^FAIL \[([a-z-]+)\]/gm)].map((m) => m[1]);
-    const dat = r.status === 1 && goi.length === 1 && goi[0] === luat;
+    const dat = luat ? r.status === 1 && goi.length === 1 && goi[0] === luat : r.status === 0 && !goi.length;
     if (!dat) sai++;
-    console.log(`${dat ? "PASS" : "FAIL"} ĐỎ-ĐÚNG ${ten}: thoát ${r.status}, luật ${goi.join(", ") || "(không)"}`);
+    console.log(`${dat ? "PASS" : "FAIL"} ${luat ? "ĐỎ" : "XANH"}-ĐÚNG ${ten}: thoát ${r.status}, luật ${goi.join(", ") || "(không)"}`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
