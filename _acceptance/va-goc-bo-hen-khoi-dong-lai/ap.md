@@ -8,61 +8,77 @@ thư mục dựng thiếu khoá `pluginHooks` mà máy đang dùng — đã so h
 > Chỉ chạy khi Mạnh cho lời riêng ngay lúc làm — việc cài và khởi động lại gateway cần
 > lời riêng, chữ ký Cổng Bằng chứng không phủ.
 
-## 1. Lệnh áp — `cai.sh`
+## 0. Kiểm trước — `kiem-truoc.sh` (chỉ đọc)
 
-Tệp `_acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh` (do LL viết, đã soát): dựng hai
-bản từ tệp vá trong thư mục tạm (`tam_that`), `build_tu_patch` cả hai, kiểm dist build
-(còn mã album, còn `pluginHooks`/`SuppressMessageReceivedHooks`, không nhập gói
-`@openclaw` ra ngoài), so `ban-goc` với bản đang chạy — **lệch nền thì dừng ở bước này,
-chưa đụng gì** — so `ban-va` với `ban-goc` phải khác, sao lưu `dist.bak-vhz3-<giờ>` ngay
-cạnh dist (so lại từng tệp), chép vào `dist.moi-vhz3` rồi đổi tên thành `dist` (hỏng
-giữa chừng thì dừng), kiểm sau thay, rồi `openclaw plugins registry --refresh` +
-`openclaw config validate`. **KHÔNG khởi động lại gateway trong tệp này**; in `TAM=` và
-`BAK=` để bước kiểm sau và bước lùi dùng từ cửa sổ khác.
-
-Mặc định đích cài là bản thật (`~/.openclaw/extensions/zalouser`). So với runbook
-`docs/ops/runbook-openclaw-hook.md` mục «Mã album»: giữ build từ tệp vá trong thư mục
-tạm, sao lưu trước, khởi động lại đúng một lần khi Mạnh cho lời; bỏ thử bộ chiếu và
-tiền kiểm hai lượt vì bản vá không đụng phần media và phần mã album — thay bằng ba cặp
-`so-dist.mjs` và `chay-extension.sh` kiểm dist build.
+Chạy từ checkout chính `~/dev/onehub-invest`, đứng ở `main` đã có PR này. Hai lượt cách nhau ít nhất 60 phút. Lệnh dùng lại tám điều
+kiện của `collector/openclaw/tests/ma-album/tien-kiem.mjs`: cấu hình hợp lệ, monitor còn hai cờ chặn, bộ canh vừa chạy «ok», băm cấu
+hình không đổi, tệp vá không thêm đường gửi, 60 phút không có lượt agent dở, `transcript_events` mọi agent không tăng. Riêng điều kiện 6
+(so dist từng byte) do bước 1.2 của `cai.sh` làm thay.
 
 ```bash
-cd ~/dev/onehub-invest-zcode
-bash _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh
-# in TAM=… và BAK=… ; thoát 0 khi đã thay dist xong, CHƯA khởi động lại.
+cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/kiem-truoc.sh
 ```
+
+Lượt một báo đỏ điều kiện 4 và 8 vì chưa có mốc, là đúng; chép ba dòng `MAS3_…` nó in ra. Lượt hai:
+
+```bash
+MAS3_TR_MOC='<lượt một>' MAS3_TR_MOC_LUC='<lượt một>' MAS3_CFG_SHA='<lượt một>' bash _acceptance/va-goc-bo-hen-khoi-dong-lai/kiem-truoc.sh
+```
+
+Lượt hai phải thoát 0. Thoát khác 0 là **KHÔNG cài, KHÔNG khởi động lại**, báo KẸT: khởi động lại khi còn lượt agent dở thì gateway chạy
+tiếp lượt ấy. Giữ `MAS3_TR_MOC`, `MAS3_CFG_SHA` của lượt hai cho mục 1b. Lượt hai cách lúc khởi động lại quá 30 phút thì chạy lại.
+
+## 1. Lệnh áp — `cai.sh`
+
+Chỉ cài bản đã gộp vào `main`: `cai.sh` dừng khi checkout chính không ở `main`, khi tệp vá hay bộ dựng sửa dở, khi băm tệp vá khác băm
+trong lời giao. Sau đó nó dựng hai bản từ tệp vá trong thư mục tạm, kiểm bản mới còn mã album và hai cờ chặn (`pluginHooks`,
+`SuppressMessageReceivedHooks`), kiểm bản đang chạy đúng là bản chỉ có mã album (**lệch thì dừng, chưa đụng gì**), sao lưu
+`dist.bak-vhz3-<giờ>` ngay cạnh dist, thay dist, so lại từng tệp, rồi `openclaw plugins registry --refresh` và `openclaw config validate`.
+Nó in `MAIN=`, `BAM=`, `TAM=`, `BAK=`. **Tệp này KHÔNG khởi động lại gateway.**
+
+```bash
+cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh '<băm sha256 của tệp vá, ghi trong lời giao>'
+```
+
+So với runbook `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: bỏ bước thử bộ chiếu, vì bản vá không đụng phần media và mã album.
 
 ## 1b. Khởi động lại gateway — khối RIÊNG
 
-> **CHỈ chạy khi Mạnh cho lời riêng ngay lúc làm**, đúng một lần:
+> **CHỈ chạy khi Mạnh cho lời riêng ngay lúc làm**, đúng một lần, sau khi mục 0 lượt hai thoát 0:
 
 ```bash
-launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
+BAT=$(date -Iseconds); launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
 ```
 
-## 2. Số chạy thử (bản vá `177c3f14c91a31dbbe7059bcaf8b7657976a4d9a` — LL NHẬN, không sửa thêm)
+Rồi lập tệp mốc cho lệnh phán lùi, trong cùng cửa sổ (đặt lại `MAS3_TR_MOC`, `MAS3_CFG_SHA` của lượt hai trước):
 
-Sáu chế độ trên đúng bản vá cuối, giờ lấy từ tệp output đo (ngày 30/12): lượt đầu
-03:02 `mat-phien` đỏ hai ca — ca 5b thiếu dòng nhật ký khi hết vòng, và ca lượt cũ xong
-muộn kết luận not-linked khi kênh đã lên; đã sửa: nhánh hết vòng ghi dòng mất phiên,
-đường api-bị-thay ở lượt đầu vòng luôn hỏi lại. Sau gộp phép đo mới `f958fa824` (ca
-«lượt hỏi vừa tự đăng nhập xong muộn») đưa bước đăng nhập vào đầu mỗi lượt vòng, thêm
-hai ca test đơn vị; lượt cuối 03:41–03:45 mọi chế độ thoát 0:
+```bash
+P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); [ "$P" = - ] && P=''; T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
+```
 
-- `chay.sh tu-noi-lai` — «VHZ3-AC-1 đạt: 33 ca», «hai ca thật 29/12 đạt: 7 dạng»,
-  «hỏng giữa chừng đạt: 12 ca», bản phá nuốt-kho đỏ đúng 4/4 ca,
+## 2. Số chạy thử (bản vá mới, patch tại commit `2c4809191eb03de0cffec011609229f40f9a1842`)
+
+Sáu chế độ trên đúng bản vá cuối, chạy 06:32–06:36 ngày 30/12 (ngoài khung 05:30–06:30,
+tải 1 phút dưới 12, tối đa ba chế độ một lúc), giờ lấy từ tệp output đo; lượt chấm 1
+REJECT là lỗi điều kiện đầu lượt hai — đã sửa thành chờ khóa đăng nhập đang chạy thay
+vì kết luận mất phiên, kèm ca đo mới «… bị từ chối đúng lúc lượt khác còn đang đăng nhập
+lại» (bản 177c3f14c đỏ đúng hai ca này, bản mới đạt):
+
+- `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
+  «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
-- `chay.sh mat-phien` — «VHZ3-AC-2 đạt: 7 ca», «ba tình huống chồng nhau đạt: 5 phép thử»,
-  hai bản phá đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
-- `chay.sh nhat-ky` — «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai bản phá đỏ
-  đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
-- `chay.sh cho-khac` — «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ test có sẵn
-  của plugin trên bản đã vá: 234 đạt, 0 đỏ, 0 tệp không nạp được.
-- `chay.sh khoa-gui` — «VHZ3-AC-5 đạt: 7 lớp».
-- `chay.sh dien-tap` — «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
-- Test đơn vị `zalo-js.session-query.test.ts` — 18/18 (mỗi hàng bảng quyết định một ca,
-  thêm ca đăng nhập lại lượt hai quá giờ → unknown qua-gio trong 12 giây, và ca lượt A
-  vừa tự đăng nhập xong muộn khi kênh đã lên → linked, không đăng nhập thêm).
+- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «ba tình huống chồng nhau đạt:
+  5 phép thử», hai bản phá đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
+- `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
+  bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
+- `chay.sh cho-khac` — thoát 0, «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ
+  test có sẵn của plugin trên bản đã vá: 234 đạt, 0 đỏ, 0 tệp không nạp được.
+- `chay.sh khoa-gui` — thoát 0, «VHZ3-AC-5 đạt: 7 lớp».
+- `chay.sh dien-tap` — thoát 0, «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
+- Test đơn vị `zalo-js.session-query.test.ts` — 19/19 (mỗi hàng bảng quyết định một ca;
+  ca mới «lượt A bị từ chối đúng lúc lượt khác còn đang đăng nhập lại → chờ khóa, dùng
+  phiên mới»; ca O và ca D để phép gọi không bao giờ trả lời, đồng hồ giả qua 12 giây,
+  câu quá giờ do withTimeout của mã sinh ra).
 - Ghi kho lúc khoẻ: «ghi kho phiên 0 lần (trước vòng 0)» — bằng bản trước vòng.
 - Bộ test có sẵn của plugin (shard zalo): 234/234 trên bản vá, nền trước vá 216/216.
 
@@ -80,9 +96,9 @@ bản sao lưu có thật TRƯỚC khi đụng gì (thiếu thì dừng, chưa �
 `config validate`. KHÔNG khởi động lại gateway trong tệp này.
 
 ```bash
-cd ~/dev/onehub-invest-zcode
+cd ~/dev/onehub-invest
 bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
-# rồi khởi động lại gateway đúng một lần — cũng cần lời riêng của Mạnh lúc làm.
+# rồi khởi động lại gateway đúng một lần, CHỈ khi lệnh phán lùi ra «lui-bat-lai» và Mạnh cho lời riêng lúc làm.
 ```
 
 Lùi xong `diff -r` với bản sao lưu phải rỗng (đối chiếu thêm bằng `so-dist.mjs`, thoát 0).
@@ -100,22 +116,30 @@ Lùi xong `diff -r` với bản sao lưu phải rỗng (đối chiếu thêm b�
 5. `node collector/openclaw/tests/hoi-phien/so-dist.mjs ~/.openclaw/extensions/zalouser/dist <TAM mà cai.sh in ra>/ban-va/extensions/zalouser/dist` — thoát 0 (bản đang chạy
    đúng bản vá; TAM là đường cụ thể cai.sh in ra lúc cài, chép nguyên đường đó).
 
+6. **Agent vẫn 0 lượt**: `node collector/openclaw/tests/ma-album/phai-lui.mjs ~/.config/onehub/vhz3/moc.json`, chạy mỗi lượt canh trong 30
+   phút đầu. Lệnh so `transcript_events` của mọi agent với mốc trước khi cài. Không tăng là đạt; `chua-ro` là tiếp tục canh.
+
 Sau cài, đếm 14 ngày theo hợp đồng: mỗi lần kết nối đóng phải có «kênh lên» hoặc dòng
 «mất phiên»/«chưa hỏi được phiên» trong 2 phút; đếm riêng số lần đóng mang mã 1000,
 so với 10 lần của 35 ngày trước.
 
-## Điều kiện phải lùi
+## Khi có sự cố sau cài: làm theo lệnh phán lùi, không tự quyết
 
-- Kênh không lên lại trong 15 phút sau khởi động lại (health vẫn `running=false`).
-- Bộ canh hai lượt kế tiếp không «ok».
-- Nhịp báo 15 phút không `accs=1/1`.
-Lùi theo mục 4, báo ngay trên kênh.
+`phai-lui.mjs` ở mục 5.6 trả một trong ba kết quả:
+
+- `dung-goi-Manh` (ưu tiên cao nhất): `transcript_events` tăng, hoặc bộ canh báo bất cứ gì ngoài mất dấu chặn, hoặc không đọc được số.
+  **Dừng, KHÔNG lùi rồi bật lại, KHÔNG khởi động lại**, báo KẸT và gọi Mạnh. Bộ canh tắt gateway vì có lượt agent là ca này.
+- `lui-bat-lai`: gateway không lên hoặc thoát lại, kết nối đóng trong 15 phút đầu, 30 phút không có `post 202`, bộ canh chỉ báo mất dấu
+  chặn. Chạy `lui.sh` (mục 4), rồi xin lời riêng của Mạnh để khởi động lại một lần.
+- `chua-ro`: canh tiếp.
+
+Kênh vẫn `running=false` sau 15 phút, hay nhịp 15 phút không ra `accs=1/1`, mà lệnh trả `chua-ro` thì báo LL; không tự lùi.
 
 ## Khung giờ cài đề xuất
 
-Cài trong khung ít việc đêm, sau 03:00 và trước 06:00 (tránh khung bộ canh và nhịp chạy
-đêm 22:00–02:55 của máy), hoặc ban ngày có người canh. Tránh giờ đông tin nhóm (giờ
-làm việc) để khoảng chờ khởi động lại không rơi vào lúc kênh đang nhận bài dày.
+Từ 03:00 tới 05:00: dựng và build xong trước khung cấm bộ nặng 05:30–06:30 (`collector/AGENTS.md`), sau nhịp đêm 22:00–02:55. Đêm ít tin
+nên «30 phút không có `post 202`» có thể là nhóm im thật; xem nhịp tin cùng giờ đêm trước rồi mới kết luận. Hoặc cài ban ngày, có người
+canh, ngoài 14:00–14:45.
 
 ## Hai điều bắt buộc
 
