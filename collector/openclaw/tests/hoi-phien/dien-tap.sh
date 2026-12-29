@@ -7,6 +7,30 @@ dt_dau() { # $1 thư mục dist: bản mới còn đủ phần đã cài từ tr
   grep -q albumMeta "${mon[0]}" && grep -rq "albumMeta" "$1"/.setup/zalo-js-*.mjs || { echo "VHZ3-AC-6 mất mã album"; return 1; }
   grep -q pluginHooks "${mon[0]}" && grep -q SuppressMessageReceivedHooks "${mon[0]}" || { echo "VHZ3-AC-6 mất cờ hook trong monitor"; return 1; }
 }
+dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản đã vá (cả hai đã build): chạy ĐÚNG hai tệp lệnh của hồ sơ áp trên bản chép, openclaw và launchctl giả
+  local T="$1/ap" kho; kho="$(cd "$HP_DAY/../../../.." && pwd)"
+  local ho="${HP_HO_SO:-$kho/_acceptance/va-goc-bo-hen-khoi-dong-lai}" loi=0 bak p1 p2 c
+  mkdir -p "$T/bin" "$T/dung" "$T/lech" || return 1
+  for c in openclaw launchctl; do printf '#!/bin/bash\necho "%s $*" >> "%s/goi"\n' "$c" "$T" > "$T/bin/$c" && chmod +x "$T/bin/$c" || return 1; done
+  cp -R "$2/extensions/zalouser/dist" "$T/dung/dist" && cp -R "$2/extensions/zalouser/dist" "$T/lech/dist" && cp -R "$2/extensions/zalouser/dist" "$T/dau" || return 1
+  echo "// dòng lạ" >> "$T/lech/dist/index.js"; cp -R "$T/lech/dist" "$T/lech-dau"
+  dt_chay() { KHO="$kho" CHO="$1" MAS3_TMP_GOC="$T" PATH="$T/bin:$PATH" bash "${@:2}"; }
+  dt_chay "$T/dung" "$ho/cai.sh" > "$T/cai.out" 2>&1 & p1=$!
+  dt_chay "$T/lech" "$ho/cai.sh" > "$T/lech.out" 2>&1 & p2=$!
+  wait $p2 && { echo "VHZ3-AC-6 bản đang chạy lệch nền mà cai.sh vẫn cài"; loi=1; }
+  grep -q "^DỪNG 1.2" "$T/lech.out" && [ "$(ls "$T/lech")" = dist ] && diff -r "$T/lech/dist" "$T/lech-dau" > /dev/null || { echo "VHZ3-AC-6 lệch nền: cai.sh dừng sai chỗ hay đã đụng dist: $(tail -1 "$T/lech.out")"; loi=1; }
+  wait $p1 || { echo "VHZ3-AC-6 cai.sh hỏng: $(tail -2 "$T/cai.out")"; return 1; }
+  dt_dau "$T/dung/dist" || loi=1
+  node "$HP_DAY/so-dist.mjs" "$T/dung/dist" "$3/extensions/zalouser/dist" > /dev/null || { echo "VHZ3-AC-6 cai.sh chạy xong mà dist chưa phải bản mới"; loi=1; }
+  bak="$(sed -n 's/^BAK=//p' "$T/cai.out")"
+  cp -R "$T/dung/dist" "$T/moi"
+  dt_chay "$T/dung" "$ho/lui.sh" > "$T/lui-thieu.out" 2>&1 && { echo "VHZ3-AC-6 lui.sh không có bản sao lưu mà vẫn chạy"; loi=1; }
+  diff -r "$T/dung/dist" "$T/moi" > /dev/null || { echo "VHZ3-AC-6 lui.sh từ chối mà đã đụng dist"; loi=1; }
+  dt_chay "$T/dung" "$ho/lui.sh" "$bak" > "$T/lui.out" 2>&1 && diff -r "$T/dung/dist" "$T/dau" > /dev/null || { echo "VHZ3-AC-6 lui.sh lùi rồi mà khác bản đầu: $(tail -1 "$T/lui.out")"; loi=1; }
+  grep -qE "^launchctl|gateway (restart|stop|start)" "$T/goi" && { echo "VHZ3-AC-6 tệp lệnh tự khởi động lại gateway"; loi=1; }
+  [ "$(grep -c "^openclaw config validate" "$T/goi")" = 2 ] || { echo "VHZ3-AC-6 thiếu bước kiểm cấu hình sau cài hay sau lùi"; loi=1; }
+  [ "$loi" = 0 ] && echo "hai tệp lệnh của hồ sơ áp: cài được, lùi về đúng bản đầu; lệch nền hay thiếu bản sao lưu thì dừng, chưa đụng gì"
+}
 dien_tap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản đã vá (cả hai đã build) · $4 tệp vá thứ hai
   local T="$1/dt" cu="$2" moi="$3" va="$4" loi=0 C pid log dong ra n
   log="$HOME/Library/Logs/openclaw/gateway.log"
@@ -58,6 +82,8 @@ JS
   else
     echo "VHZ3 khung: không dựng được bản thiếu mã album: $(tail -1 "$T/thieu.out")"; loi=1
   fi
+
+  dt_tep_ap "$T" "$cu" "$moi" || loi=1
 
   [ "$(/bin/launchctl list | awk '/ai.openclaw.gateway$/ {print $1}')" = "$pid" ] || { echo "PID gateway thật đổi trong lúc đo"; loi=1; }
   n="$({ tail -n +"$((dong + 1))" "$log"; cat /tmp/openclaw/*.log 2>/dev/null; } | grep -cF "$1")"

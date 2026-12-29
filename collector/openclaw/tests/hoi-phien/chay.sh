@@ -2,7 +2,7 @@
 # chay.sh (VHZ3) — phép đo của hồ sơ va-goc-bo-hen-khoi-dong-lai. Dùng: chay.sh <tu-noi-lai|mat-phien|nhat-ky|cho-khac|khoa-gui|dien-tap>
 # Không chạm gateway thật, không gọi mạng, không chạm DB. HP_BAN_VA=<tệp> thay tệp vá thứ hai; HP_BAN_VA=khong đo riêng bản trước vòng (phải đỏ).
 # Không cài, không khởi động lại gì: khoa-gui, dien-tap và nửa sau của nhat-ky chạy mã gateway thật trong HOME giả sau rào của rao.sh.
-# HP_GIU=1 giữ thư mục tạm để soi.
+# HP_GIU=1 giữ thư mục tạm để soi. HP_HO_SO=<thư mục> thay chỗ lấy cai.sh, lui.sh của dien-tap, để chứng phép đo bắt được bản hỏng.
 set -u
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/dung.sh"
 CHE_DO="${1:-}"

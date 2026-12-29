@@ -47,14 +47,14 @@ evals:
     executor: script
     cmd: bash collector/openclaw/tests/hoi-phien/chay.sh dien-tap
     chay_rieng: true
-    paths: [collector/openclaw/hoi-phien-s03-extension.patch, collector/openclaw/ma-album-s03-extension.patch, collector/openclaw/tests/hoi-phien/**, collector/openclaw/tests/ma-album/dung-tu-patch.sh, collector/openclaw/tests/ma-album/dien-tap-lui.sh]
-    expected: "exit 0, dòng «VHZ3-AC-6 đạt». Dựng từ 568ed825b cộng hai tệp vá trong thư mục tạm; sao lưu bản dựng chỉ có mã album; cài bản mới; mọi tệp plugin nạp được trên bản gateway đang dùng, trong rào không mạng và không ghi ~/.openclaw; monitor còn albumMeta, pluginHooks, SuppressMessageReceivedHooks; không nhập gói @openclaw nào ra ngoài. Khôi phục sao lưu → diff -r rỗng. PID gateway thật không đổi, nhật ký thật không có dòng nào của lượt thử. Đối chứng: bản mới khác bản sao lưu; rào chặn được cả mạng lẫn ghi. Chiều đỏ: tệp vá hỏng một dòng → dừng ở bước dựng; bỏ tệp vá mã album → «VHZ3-AC-6 mất mã album»."
+    paths: [collector/openclaw/hoi-phien-s03-extension.patch, collector/openclaw/ma-album-s03-extension.patch, collector/openclaw/tests/hoi-phien/**, collector/openclaw/tests/ma-album/dung-tu-patch.sh, collector/openclaw/tests/ma-album/dien-tap-lui.sh, _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh, _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh]
+    expected: "exit 0, dòng «VHZ3-AC-6 đạt». Dựng từ 568ed825b cộng hai tệp vá trong thư mục tạm; sao lưu bản dựng chỉ có mã album; cài bản mới; mọi tệp plugin nạp được trên bản gateway đang dùng, trong rào không mạng và không ghi ~/.openclaw; monitor còn albumMeta, pluginHooks, SuppressMessageReceivedHooks; không nhập gói @openclaw nào ra ngoài. Khôi phục sao lưu → diff -r rỗng. PID gateway thật không đổi, nhật ký thật không có dòng nào của lượt thử. Đối chứng: bản mới khác bản sao lưu; rào chặn được cả mạng lẫn ghi. Chiều đỏ: tệp vá hỏng một dòng → dừng ở bước dựng; bỏ tệp vá mã album → «VHZ3-AC-6 mất mã album». Chạy đúng hai tệp lệnh cai.sh, lui.sh của hồ sơ áp trên bản chép, lệnh gateway giả: cài ra đúng bản mới, lùi về đúng bản đầu; bản đang chạy lệch nền hay thiếu đường sao lưu thì dừng, chưa đụng gì; hai tệp không tự khởi động lại gateway."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-6
     executor: judgment
     question: "Hồ sơ áp có đủ năm thứ và dùng được không: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau? Nó có nói rõ khởi động lại gateway cần lời riêng của Mạnh ngay lúc làm, và nói rõ bản vá không cứu ca phiên bị đẩy ra không?"
-    inputs: [_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md]
-    paths: [_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md]
+    inputs: [_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md, _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh, _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh]
+    paths: [_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md, _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh, _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh]
     expected: "Đạt khi đủ năm thứ, mỗi lệnh chép chạy được, và có hai câu nêu trên. Không đạt khi thiếu một thứ, hay viết như thể chữ ký cổng đã cho phép khởi động lại."
     evidence_required: [verdict, rationale, judge]
