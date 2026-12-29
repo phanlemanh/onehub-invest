@@ -21,6 +21,7 @@ import { assignStickyIds } from "./lib/offer-key.mjs";
 import { baiAnhThanhBaiDoc } from "./lib/bai-anh-thanh-tin.mjs";
 import { LUAT_DV6, LY_DO_RUT, RULE_ID as RULE_ID_THE, coBangThe, docNhanDuAn, docTheDaDuyet, phatBieuDiaChiNhom, rutTheCu, traLaiDV6 } from "./lib/dia-chi-the-nhom.mjs";
 import { normText } from "./lib/norm-text.mjs";
+import { doPhuong, dungDsPhuong } from "./lib/do-phuong.mjs";
 import { congTacGom, congTacDoiGia } from "./lib/gom-tin.mjs";
 import { congTacGoTay, giuKhoaNap } from "./lib/gom-tin-cong-tac.mjs";
 import { mucTinCay, dungGiaTin, co176, donVetDoiGia, ghiLichSuGia, SQL_LICH_SU } from "./lib/lich-su-gia.mjs";
@@ -817,37 +818,21 @@ export function matchPhuong(text, phuongSlugs) {
   return best;
 }
 
-const HUONG_GHEP = /^(?:đông|tây)\s*(?:nam|bắc)$/u;
+// PL22: danh sách chuẩn hoá nhớ theo chính mảng truyền vào, nên người gọi phải đưa lại cùng một mảng và không sửa nó.
+const DS_PHUONG = new WeakMap();
 
 /**
  * Phường theo thị trường (N1): khớp dài nhất như matchPhuong trên danh sách phường của nhiều thị trường; khớp dài nhất
- * rơi vào hai thị trường (tên trùng giữa Hà Nội và TP.HCM) thì không đoán — trả null.
+ * rơi vào hai thị trường (tên trùng giữa Hà Nội và TP.HCM) thì không đoán — trả null. Tên phường trùng hướng («Tây Nam») chỉ
+ * khớp khi bài gọi đích danh phường/xã (SV1 AC-3). Thân ở lib/do-phuong.mjs.
  * @param {string} text
  * @param {{ id: string, name: string, market: string }[]} entries
  * @returns {{ id: string, slug: string, market: string } | null}
  */
 export function matchPhuongThiTruong(text, entries) {
-  const textLower = text.normalize("NFC").toLowerCase();
-  // AC-3: tên phường trùng hướng («Tây Nam») chỉ khớp khi gọi đích danh; không thì là hướng nhà.
-  const tenHuongHopLe = (v, chu) => !HUONG_GHEP.test(v) || new RegExp(`(?<![\\p{L}])(?:phường|p\\.|p|xã)\\s*${v}(?![\\p{L}])`, "u").test(chu);
-  let best = null;
-  let bestLen = 0;
-  let tranh = false;
-  for (const e of entries) {
-    const slug = e.id.slice(e.market.length + 1);
-    const variants = [e.name, slug.replace(/-/g, " "), e.name.replace(/^(Quận|Huyện|Phường|Thị xã|Thị trấn|Xã)\s+/i, "")]
-      .map((v) => v.normalize("NFC").toLowerCase());
-    let len = 0;
-    for (const v of variants) {
-      if (v.length < 2 || /^[\d\s]+$/.test(v)) continue;
-      if (!tenHuongHopLe(v, textLower)) continue;
-      if (textLower.includes(v) && v.length > len) len = v.length;
-    }
-    if (len === 0) continue;
-    if (len > bestLen) { best = { id: e.id, slug, market: e.market }; bestLen = len; tranh = false; }
-    else if (len === bestLen && best && best.market !== e.market) tranh = true;
-  }
-  return tranh ? null : best;
+  let ds = DS_PHUONG.get(entries);
+  if (!ds) DS_PHUONG.set(entries, (ds = dungDsPhuong(entries)));
+  return doPhuong(text, ds);
 }
 
 /**

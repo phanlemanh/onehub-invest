@@ -29,6 +29,22 @@ Soát khoá/pid (`*.lock`, `kill -0`): đọc theo từng test gọi script có 
 | `scripts/watchdog-l4b-cuoi-ngay/acceptance.mjs` | không phải test | như trên | — | không phải test → ngoài phạm vi |
 | `scripts/watchdog-l4b-history/acceptance.mjs` | không phải test | như trên | — | không phải test → ngoài phạm vi |
 | `scripts/watchdog-l4d-agentdb/acceptance.mjs` | không phải test | như trên | — | không phải test → ngoài phạm vi |
+| `scripts/canh-bao-bang-job.test.mjs` | chính nó | — (chỉ chữ trong ghi chú) | dữ liệu chụp sẵn | an toàn |
+| `scripts/canh-bao-day/goi-lenh.mjs` | các test cảnh báo đẩy | `launchctl` thật khi chạy theo lịch | test tiêm lệnh giả | an toàn |
+| `scripts/canh-bao-day/node-on-dinh.test.mjs` | chính nó | `launchctl` | `launchctl` giả, PATH và HOME tạm | an toàn |
+| `scripts/canh-bao-job.test.mjs` | chính nó | `launchctl` | `launchctl` giả trong bộ nhớ hay tệp sh | an toàn |
+| `scripts/check-db-autostart.test.mjs` | chính nó | `launchctl` | HOME tạm, `launchctl` giả đầu PATH | an toàn |
+| `scripts/colima-tu-len/cai.sh` | các test của `scripts/colima-tu-len` | `launchctl` thật khi cài | `launchctl` giả trên PATH, HOME tạm | an toàn |
+| `scripts/colima-tu-len/chay.sh` | các test của `scripts/colima-tu-len` | `launchctl` thật khi chạy | `launchctl` giả trên PATH, HOME tạm | an toàn |
+| `scripts/in-gio-tung-buoc.test.mjs` | chính nó | `pgrep` | `pgrep` giả, PATH và HOME tạm | an toàn |
+| `scripts/lib/canh-bao/job.mjs` | `scripts/canh-bao-job.test.mjs` | — (chỉ đọc chữ đã chụp, không gọi lệnh) | không cần | an toàn |
+| `scripts/lib/canh-bao/xet-job.mjs` | `scripts/canh-bao-job.test.mjs` | — (chỉ in câu cảnh báo có chữ `launchctl`) | không cần | an toàn |
+| `scripts/pipeline-that-chia.test.mjs` | chính nó | `pgrep` thật | mẫu gắn thư mục tạm của chính ca | an toàn |
+| `scripts/s09-danh-ba-run.sh` | — (chỉ chữ trong ghi chú) | — | không cần | an toàn |
+| `scripts/s10-bang-hang-run.sh` | — (chỉ chữ trong ghi chú) | — | không cần | an toàn |
+| `scripts/thu-duoi-s06-in-gio.test.mjs` | chính nó | `pgrep` | `pgrep` giả đầu PATH | an toàn |
+
+Mười bốn dòng cuối thêm ở HT99 (28/12, d-20261228T121914Z-10): tệp vào kho sau ngày ký hồ sơ này, kết luận rút từ đọc mã.
 
 Khoá/pid khác đã soát (không có `pgrep`): `scripts/s05-khoa-nap.test.mjs`, `scripts/job-exit.test.mjs` (`apify-daily.state.lock`,
 `kill -0`) và `scripts/cloud-sync-do.test.mjs` (`cloud-sync-do.lock`) chạy script trên bản chép tạm → an toàn.

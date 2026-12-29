@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: c24b0eaa738e1d4c4e60b3873c55da1894ba479d
+verified_commit: 4c1f46d6cbf0400c6364d3d946e1b61b4bb57200
 human_signoff: Mạnh 2026-11-12
 ---
 
@@ -196,3 +196,7 @@ sha: 7843731cc31d0faf783740785adb3ba24d3eb8ab · suites: 6 lệnh exit 0 · eval
 ### Re-pin lần 2 — 2026-11-12, do hoá cũ do gộp main sau chữ ký (#432 vào main)
 run_id: repin-20261112T195350Z-46014
 sha: c24b0eaa738e1d4c4e60b3873c55da1894ba479d · suites: 6 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng
+
+### Re-pin lần 3 — 2026-12-29, do HT99 sửa phép đo cũ đỏ sẵn
+run_id: repin-20261229T073812Z-18990
+sha: 4c1f46d6cbf0400c6364d3d946e1b61b4bb57200 · suites: 9 lệnh exit 0 · evals: 11/11 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8 (khoá làn đổi môi trường chạy eval so pin cũ), E9 (khoá làn đổi môi trường chạy eval so pin cũ), E10 (khoá làn đổi môi trường chạy eval so pin cũ), E11 (khoá làn đổi môi trường chạy eval so pin cũ)

@@ -1,0 +1,53 @@
+Hai lượt chính đo 04:07 tới 04:34 ngày 25/12 trên M5, bản chép DB máy thu chụp 03:15:57 cùng ngày; mốc lùi 24/12 14:00
+bài S03: 558467 bài, 558467 dòng, mới nhất 2026-12-24T16:59:42.956Z
+lượt 0 (lùi về mốc, không dùng số này) · tải máy 5.0 4.9 5.4 trên 18 nhân
+  dựng tin: 234.7 s (chờ DB 106.5, tính trong máy 128.2)
+     46.8 s · 1 lần · SELECT resolve_offer_fields($1::text[]) AS r
+     28.5 s · 1 lần · INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evide
+     7.5 s · 17741 lần · INSERT INTO sale_offer_records (offer_id, originating_system_key, area_id, kind, price_vnd, area_m2, price_per
+     7.1 s · 1 lần · SELECT reconcile_stale_offers($1, $2::text[], $3) AS s
+     6.4 s · 1 lần · WITH k AS (SELECT s, f, m, array_agg(DISTINCT assertion_value_key(v)) AS vks FROM unnest($1::text[], $2::text[
+     2.3 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot' WHERE retracted
+     1.5 s · 1 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, posted_at, group_name, author_hash, sender_
+  các bước sau (toà, căn, dải diện tích, nguyên văn): 51.9 s (chờ DB 34.7, tính trong máy 17.2)
+     13.5 s · 1 lần · -- 430_dien_tich_suy_ra.sql — GC2 dien-tich-suy-ra-toa-truc: tập dải diện tích suy ra MONG MUỐN (chỉ đọc; ghi 
+     12.0 s · 1 lần · WITH tin AS ( SELECT o.offer_id, o.kind, o.post_ids, o.bedrooms AS pn, o.bathrooms AS wc, CASE WHEN o.area_m2 
+     2.5 s · 1 lần · SELECT o.offer_id, o.kind, o.property_type, o.post_ids, p.project_node_id::text AS du_an FROM sale_offers o LE
+     1.2 s · 2 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, group_name FROM stg_zalo_posts WHERE post_i
+     1.0 s · 1 lần · SELECT o.offer_id, o.post_ids FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id) WHERE o.source =
+     0.7 s · 1 lần · SELECT DISTINCT ON (post_id) post_id, label_id::text, model, probabilities -> 'o' AS o FROM silver_labels WHER
+lượt 2, thả lại 15 phút: 194 bài của 38 người đăng · tải máy 4.8 4.7 5.1 trên 18 nhân
+  dựng tin: 222.5 s (chờ DB 91.3, tính trong máy 131.2)
+     44.8 s · 1 lần · SELECT resolve_offer_fields($1::text[]) AS r
+     24.0 s · 1 lần · INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evide
+     7.1 s · 17745 lần · INSERT INTO sale_offer_records (offer_id, originating_system_key, area_id, kind, price_vnd, area_m2, price_per
+     5.2 s · 1 lần · WITH k AS (SELECT s, f, m, array_agg(DISTINCT assertion_value_key(v)) AS vks FROM unnest($1::text[], $2::text[
+     2.4 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot' WHERE retracted
+     1.3 s · 1 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, posted_at, group_name, author_hash, sender_
+     1.3 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = $4 WHERE retracted_at IS NULL A
+  các bước sau (toà, căn, dải diện tích, nguyên văn): 46.5 s (chờ DB 30.8, tính trong máy 15.7)
+     12.5 s · 1 lần · -- 430_dien_tich_suy_ra.sql — GC2 dien-tich-suy-ra-toa-truc: tập dải diện tích suy ra MONG MUỐN (chỉ đọc; ghi 
+     10.8 s · 1 lần · WITH tin AS ( SELECT o.offer_id, o.kind, o.post_ids, o.bedrooms AS pn, o.bathrooms AS wc, CASE WHEN o.area_m2 
+     1.7 s · 1 lần · SELECT o.offer_id, o.kind, o.property_type, o.post_ids, p.project_node_id::text AS du_an FROM sale_offers o LE
+     1.0 s · 1 lần · SELECT o.offer_id, o.post_ids FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id) WHERE o.source =
+     1.0 s · 2 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, group_name FROM stg_zalo_posts WHERE post_i
+  tin đổi: 178 · tin mới 1 · mang bài vừa thả 53 · cùng người đăng 67 · NGOÀI người đăng ấy 111
+     ngoài: 111 tin đổi cột field_provenance
+  bài đổi phát biểu: 70, trong đó của cùng người đăng 70 · vùng cùng người đăng: 152559 bài, 2632 tin trên 17745 tin đang sống
+lượt 3, thả lại 2 giờ kế: 1766 bài của 186 người đăng · tải máy 5.6 4.0 4.3 trên 18 nhân
+  dựng tin: 262.2 s (chờ DB 106.1, tính trong máy 156.1)
+     48.6 s · 1 lần · SELECT resolve_offer_fields($1::text[]) AS r
+     28.7 s · 1 lần · INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evide
+     9.0 s · 17821 lần · INSERT INTO sale_offer_records (offer_id, originating_system_key, area_id, kind, price_vnd, area_m2, price_per
+     6.3 s · 1 lần · WITH k AS (SELECT s, f, m, array_agg(DISTINCT assertion_value_key(v)) AS vks FROM unnest($1::text[], $2::text[
+     3.1 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot' WHERE retracted
+     2.3 s · 1 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, posted_at, group_name, author_hash, sender_
+     1.5 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = $4 WHERE retracted_at IS NULL A
+  các bước sau (toà, căn, dải diện tích, nguyên văn): 52.3 s (chờ DB 35.2, tính trong máy 17.1)
+     14.1 s · 1 lần · -- 430_dien_tich_suy_ra.sql — GC2 dien-tich-suy-ra-toa-truc: tập dải diện tích suy ra MONG MUỐN (chỉ đọc; ghi 
+     12.4 s · 1 lần · WITH tin AS ( SELECT o.offer_id, o.kind, o.post_ids, o.bedrooms AS pn, o.bathrooms AS wc, CASE WHEN o.area_m2 
+     2.1 s · 1 lần · SELECT o.offer_id, o.kind, o.property_type, o.post_ids, p.project_node_id::text AS du_an FROM sale_offers o LE
+     1.2 s · 2 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, group_name FROM stg_zalo_posts WHERE post_i
+     1.1 s · 1 lần · SELECT o.offer_id, o.post_ids FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id) WHERE o.source =
+  tin đổi: 341 · tin mới 10 · mang bài vừa thả 329 · cùng người đăng 339 · NGOÀI người đăng ấy 2
+     ngoài: 2 tin đổi cột field_provenance
