@@ -8,90 +8,39 @@ thư mục dựng thiếu khoá `pluginHooks` mà máy đang dùng — đã so h
 > Chỉ chạy khi Mạnh cho lời riêng ngay lúc làm — việc cài và khởi động lại gateway cần
 > lời riêng, chữ ký Cổng Bằng chứng không phủ.
 
-## 1. Lệnh áp
+## 1. Lệnh áp — `cai.sh`
 
-Mục 1 chạy trong MỘT phiên `bash` (dung.sh cần bash; dán vào zsh không thấy
-dung-tu-patch.sh), có `set -e` để hỏng giữa chừng thì dừng. Không cài trong khung bộ
-canh đang chạy dở. Thư mục dựng dùng `tam_that` như `dung-tu-patch.sh`, không dùng thư
-mục /tmp cố định. Cuối mục 1 in đường `TAM` và `BAK` — bước kiểm sau và bước lùi dùng
-chúng từ cửa sổ khác.
+Tệp `_acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh` (do LL viết, đã soát): dựng hai
+bản từ tệp vá trong thư mục tạm (`tam_that`), `build_tu_patch` cả hai, kiểm dist build
+(còn mã album, còn `pluginHooks`/`SuppressMessageReceivedHooks`, không nhập gói
+`@openclaw` ra ngoài), so `ban-goc` với bản đang chạy — **lệch nền thì dừng ở bước này,
+chưa đụng gì** — so `ban-va` với `ban-goc` phải khác, sao lưu `dist.bak-vhz3-<giờ>` ngay
+cạnh dist (so lại từng tệp), chép vào `dist.moi-vhz3` rồi đổi tên thành `dist` (hỏng
+giữa chừng thì dừng), kiểm sau thay, rồi `openclaw plugins registry --refresh` +
+`openclaw config validate`. **KHÔNG khởi động lại gateway trong tệp này**; in `TAM=` và
+`BAK=` để bước kiểm sau và bước lùi dùng từ cửa sổ khác.
 
-So với runbook `docs/ops/runbook-openclaw-hook.md` mục «Mã album» (sáu bước: thử bộ
-chiếu → build → sao lưu → tiền kiểm → cài → khởi động lại):
-
-- **Giữ**: build từ tệp `.patch` trong thư mục tạm; sao lưu trước; chỉ khởi động lại
-  khi Mạnh cho lời riêng ngay lúc làm, đúng một lần; kiểm hai phía sau cài.
-- **Bỏ phép thử bộ chiếu và tiền kiểm hai lượt cách ≥60 phút**: VHZ3 không đụng
-  `media`/mã album (bản vá chỉ thêm hàm hỏi phiên; mã album đã có trong bản đang chạy),
-  không có hành vi mới cần hai lượt quan sát trên máy thật — thay bằng `so-dist.mjs`
-  so ba cặp dist ở 1.2–1.4 và `chay-extension.sh` kiểm dist build ở 1.1.
-- **Thêm sau khi chép dist**: `openclaw plugins registry --refresh` và
-  `openclaw config validate` (mục 1.6) để gateway nạp lại bản ghi plugin và xác nhận
-  cấu hình còn hợp lệ trước khi khởi động lại.
+Mặc định đích cài là bản thật (`~/.openclaw/extensions/zalouser`). So với runbook
+`docs/ops/runbook-openclaw-hook.md` mục «Mã album»: giữ build từ tệp vá trong thư mục
+tạm, sao lưu trước, khởi động lại đúng một lần khi Mạnh cho lời; bỏ thử bộ chiếu và
+tiền kiểm hai lượt vì bản vá không đụng phần media và phần mã album — thay bằng ba cặp
+`so-dist.mjs` và `chay-extension.sh` kiểm dist build.
 
 ```bash
-bash <<'HUONG_DAN'
-set -e
 cd ~/dev/onehub-invest-zcode
-
-# 1.0. Dựng và build CẢ HAI bản trong thư mục tạm (mã nguồn + dist):
-. collector/openclaw/tests/hoi-phien/dung.sh
-. collector/openclaw/tests/ma-album/dung-tu-patch.sh
-TAM="$(tam_that vhz3-cai)"
-hp_dung  "$TAM/ban-vu"  "$PWD/collector/openclaw/hoi-phien-s03-extension.patch"
-hp_dung  "$TAM/ban-goc" khong
-build_tu_patch "$TAM/ban-vu"
-build_tu_patch "$TAM/ban-goc"
-
-# 1.1. Kiểm dist vừa build trước khi cài:
-#   - monitor còn albumMeta, còn pluginHooks, còn SuppressMessageReceivedHooks;
-#   - KHÔNG nhập gói @openclaw ra ngoài:
-E1_CHI_KIEM_DIST="$TAM/ban-vu/extensions/zalouser/dist" \
-  bash collector/openclaw/tests/ma-album/chay-extension.sh
-
-# 1.2. Bản CHỈ CÓ MÃ ALBUM so với bản ĐANG CHẠY — phải GIỐNG MÃ CHẠY (thoát 0).
-#      Điều kiện bắt buộc trước khi cài: bằng này chứng minh bản đang chạy đúng nền
-#      mã album mà bản vá được dựng để chồng lên:
-node collector/openclaw/tests/hoi-phien/so-dist.mjs \
-  "$TAM/ban-goc/extensions/zalouser/dist" ~/.openclaw/extensions/zalouser/dist
-
-# 1.3. Bản CÓ VÁ so với bản chỉ có mã album — phải KHÁC (thoát 1): bằng này chứng minh
-#      tệp vá có mặt trong dist mới:
-node collector/openclaw/tests/hoi-phien/so-dist.mjs \
-  "$TAM/ban-vu/extensions/zalouser/dist" "$TAM/ban-goc/extensions/zalouser/dist" \
-  && { echo "1.3 SAI: bản vá trùng bản không vá"; exit 1; }
-
-# 1.4. SAO LƯU đúng chỗ bản đang chạy (bản đang chạy nằm ở
-#      ~/.openclaw/extensions/zalouser/dist — không phải ~/dev/openclaw/dist):
-BAK=~/.openclaw/extensions/zalouser/dist.bak-vhz3-$(date +%Y%m%d-%H%M%S)
-cp -R ~/.openclaw/extensions/zalouser/dist "$BAK"
-ls "$BAK"
-
-# 1.5. CÀI — chỉ thay dist, KHÔNG chép openclaw.plugin.json. Chép vào tên mới rồi đổi
-#      tên, nối && để hỏng giữa chừng thì dừng (cp vào dist đang có sẽ tạo dist/dist):
-rm -rf ~/.openclaw/extensions/zalouser/dist.moi-vhz3
-cp -R "$TAM/ban-vu/extensions/zalouser/dist" ~/.openclaw/extensions/zalouser/dist.moi-vhz3 \
-  && rm -rf ~/.openclaw/extensions/zalouser/dist \
-  && mv ~/.openclaw/extensions/zalouser/dist.moi-vhz3 ~/.openclaw/extensions/zalouser/dist
-
-# 1.6. Kiểm ngay sau khi chép, trước khi khởi động lại:
-node collector/openclaw/tests/hoi-phien/so-dist.mjs \
-  ~/.openclaw/extensions/zalouser/dist "$TAM/ban-vu/extensions/zalouser/dist"   # thoát 0
-node collector/openclaw/tests/hoi-phien/so-dist.mjs \
-  ~/.openclaw/extensions/zalouser/dist "$BAK"                                   # phải KHÁC (thoát 1)
-openclaw plugins registry --refresh
-openclaw config validate
-
-# 1.7. KHỞI ĐỘNG LẠI GATEWAY — CHỈ KHI MẠNH CHO LỜI RIÊNG NGAY LÚC LÀM,
-#      đúng MỘT lần, theo khuôn runbook:
-launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
-
-echo "TAM=$TAM"
-echo "BAK=$BAK"
-HUONG_DAN
+bash _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh
+# in TAM=… và BAK=… ; thoát 0 khi đã thay dist xong, CHƯA khởi động lại.
 ```
 
-## 2. Số chạy thử (bản vá mới, patch tại commit `177c3f14c91a31dbbe7059bcaf8b7657976a4d9a`)
+## 1b. Khởi động lại gateway — khối RIÊNG
+
+> **CHỈ chạy khi Mạnh cho lời riêng ngay lúc làm**, đúng một lần:
+
+```bash
+launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
+```
+
+## 2. Số chạy thử (bản vá `177c3f14c91a31dbbe7059bcaf8b7657976a4d9a` — LL NHẬN, không sửa thêm)
 
 Sáu chế độ trên đúng bản vá cuối, giờ lấy từ tệp output đo (ngày 30/12): lượt đầu
 03:02 `mat-phien` đỏ hai ca — ca 5b thiếu dòng nhật ký khi hết vòng, và ca lượt cũ xong
@@ -103,34 +52,36 @@ hai ca test đơn vị; lượt cuối 03:41–03:45 mọi chế độ thoát 0:
 - `chay.sh tu-noi-lai` — «VHZ3-AC-1 đạt: 33 ca», «hai ca thật 29/12 đạt: 7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá nuốt-kho đỏ đúng 4/4 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
-- `chay.sh mat-phien` — «VHZ3-AC-2 đạt: 7 ca», «ba tình huống chồng nhau đạt: 4 phép thử»,
+- `chay.sh mat-phien` — «VHZ3-AC-2 đạt: 7 ca», «ba tình huống chồng nhau đạt: 5 phép thử»,
   hai bản phá đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
 - `chay.sh nhat-ky` — «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai bản phá đỏ
   đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
 - `chay.sh cho-khac` — «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ test có sẵn
-  của plugin trên bản đã vá: 232 đạt, 0 đỏ, 0 tệp không nạp được.
+  của plugin trên bản đã vá: 234 đạt, 0 đỏ, 0 tệp không nạp được.
 - `chay.sh khoa-gui` — «VHZ3-AC-5 đạt: 7 lớp».
 - `chay.sh dien-tap` — «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
 - Test đơn vị `zalo-js.session-query.test.ts` — 18/18 (mỗi hàng bảng quyết định một ca,
   thêm ca đăng nhập lại lượt hai quá giờ → unknown qua-gio trong 12 giây, và ca lượt A
   vừa tự đăng nhập xong muộn khi kênh đã lên → linked, không đăng nhập thêm).
 - Ghi kho lúc khoẻ: «ghi kho phiên 0 lần (trước vòng 0)» — bằng bản trước vòng.
-- Bộ test có sẵn của plugin (shard zalo): 232/232 trên bản vá, nền trước vá 216/216.
+- Bộ test có sẵn của plugin (shard zalo): 234/234 trên bản vá, nền trước vá 216/216.
 
 ## 3. Sao lưu trước
 
-Mục 1.4: `dist.bak-vhz3-<giờ>` ngay cạnh dist đang chạy, trong
-`~/.openclaw/extensions/zalouser/`. KHÔNG sao lưu từ `~/dev/openclaw/dist` — bản đang
-chạy nằm ở `~/.openclaw/extensions/zalouser/dist`.
+`cai.sh` làm sẵn (mục 1.4): `dist.bak-vhz3-<giờ>` ngay cạnh dist đang chạy, trong
+`~/.openclaw/extensions/zalouser/`, kèm `diff -r` so lại từng tệp. KHÔNG sao lưu từ
+`~/dev/openclaw/dist` — bản đang chạy nằm ở `~/.openclaw/extensions/zalouser/dist`.
 
-## 4. Cách lùi
+## 4. Cách lùi — `lui.sh`
+
+Tệp `_acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh` (do LL viết, đã soát): kiểm đường
+bản sao lưu có thật TRƯỚC khi đụng gì (thiếu thì dừng, chưa đụng gì), chép vào
+`dist.lui-vhz3`, so từng tệp, rồi đổi tên thành `dist`, so lại, `registry --refresh` +
+`config validate`. KHÔNG khởi động lại gateway trong tệp này.
 
 ```bash
-rm -rf ~/.openclaw/extensions/zalouser/dist
-cp -R "$BAK" ~/.openclaw/extensions/zalouser/dist
-node collector/openclaw/tests/hoi-phien/so-dist.mjs \
-  ~/.openclaw/extensions/zalouser/dist "$BAK"     # thoát 0
-openclaw plugins registry --refresh
+cd ~/dev/onehub-invest-zcode
+bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
 # rồi khởi động lại gateway đúng một lần — cũng cần lời riêng của Mạnh lúc làm.
 ```
 
@@ -146,7 +97,8 @@ Lùi xong `diff -r` với bản sao lưu phải rỗng (đối chiếu thêm b�
 3. `openclaw gateway call channels.status --json` — `restartPending=false`,
    `reconnectAttempts=0`, không trạng thái đóng băng.
 4. Nhật ký bộ canh hai lượt kế tiếp đều «ok».
-5. `node collector/openclaw/tests/hoi-phien/so-dist.mjs ~/.openclaw/extensions/zalouser/dist "$TAM/ban-vu/extensions/zalouser/dist"` — thoát 0 (bản đang chạy đúng bản vá).
+5. `node collector/openclaw/tests/hoi-phien/so-dist.mjs ~/.openclaw/extensions/zalouser/dist <TAM mà cai.sh in ra>/ban-va/extensions/zalouser/dist` — thoát 0 (bản đang chạy
+   đúng bản vá; TAM là đường cụ thể cai.sh in ra lúc cài, chép nguyên đường đó).
 
 Sau cài, đếm 14 ngày theo hợp đồng: mỗi lần kết nối đóng phải có «kênh lên» hoặc dòng
 «mất phiên»/«chưa hỏi được phiên» trong 2 phút; đếm riêng số lần đóng mang mã 1000,
