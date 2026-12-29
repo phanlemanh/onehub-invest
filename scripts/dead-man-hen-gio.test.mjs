@@ -12,6 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { MSG, MUTATIONS, checkApiSurface, loadEntries, loadFiles } from "./check-api-surface.mjs";
 import { chayLuot } from "./dead-man.mjs";
+import { KHOA_DM, xet } from "./lib/dead-man.mjs";
 import { docLuotGoi, xetHenGio } from "./lib/dead-man-hen-gio.mjs";
 import { MODES } from "./check-mcp-tools.mjs";
 import { evaluate } from "./smoke-api-matrix.mjs";
@@ -384,4 +385,129 @@ test("chiều đỏ HT114-AC-7: xét bộ hẹn giờ trước ba khoá cũ rồ
   const chay = await banChep("dead-man.mjs", "    xetKhoaCu();\n    canhHenGio();", "    canhHenGio();\n    xetKhoaCu();");
   const loi = await soatDocHong(chay);
   assert.ok(loi.length > 0 && loi.every((x) => x.startsWith("mất cảnh báo cũ")), loi.join(" | "));
+});
+
+// ================================================================= AC-5: mức hẹn, trên phép tính đủ phút và trên số liệu thật
+const PHUT = 60000;
+const TRE_GOI_MS = 35000; // từ nhịp tới lúc job xét: số dài nhất đo thật ở các lượt gọi
+const mau = (ten) => JSON.parse(doc(`scripts/fixtures/dead-man-${ten}-2912.json`));
+const LAN_DAY = mau("lan-day").map((x) => new Date(x));
+const S03 = mau("s03");
+const LUOT_CHAY = mau("luot-chay");
+const LICH_CU = LUOT_CHAY.filter((l) => l.event === "schedule").map((l) => new Date(l.created_at)).sort((a, b) => a - b);
+const iso = (d) => `${new Date(d).toISOString().slice(0, 16)}Z`;
+const giua = (a, q = 0.5) => [...a].sort((x, y) => x - y)[Math.min(a.length - 1, Math.floor(a.length * q))];
+
+/** Số phút giữa hai nhịp, đọc từ lịch của app/vercel.json. */
+const nhipCua = (vercel) => Number(vercel.crons[0].schedule.match(/^\*\/(\d+) \* \* \* \*$/)[1]);
+const nhipTu = (tu, toi, nhip) => {
+  const ra = [];
+  for (let g = Math.ceil(tu / (nhip * PHUT)) * nhip * PHUT; g <= toi; g += nhip * PHUT) ra.push(new Date(g + TRE_GOI_MS));
+  return ra;
+};
+const quaHan = (pushedAt, bayGio) => xet({ than: { pushedAt, connected: true, downSince: null }, bayGio }).do.has(KHOA_DM.facts);
+/** Phút từ lần đẩy cuối tới lượt đầu tiên mở issue (hàm xet thật); `boDung` bỏ đúng lượt đáng lẽ mở. */
+function treMo(cuoi, luot, { boDung = false } = {}) {
+  let bo = boDung;
+  for (let i = viTri(luot, cuoi); i < luot.length; i++) {
+    if (!quaHan(cuoi, luot[i])) continue;
+    if (bo) { bo = false; continue; }
+    return (luot[i] - cuoi) / PHUT;
+  }
+  return null;
+}
+const viTri = (luot, d) => { // lượt đầu tiên không sớm hơn d
+  let lo = 0;
+  let hi = luot.length;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (luot[m] < d) lo = m + 1; else hi = m; }
+  return lo;
+};
+
+/** Lỗi có tên của mức hẹn với một tệp vercel.json; rỗng = đạt. */
+function soatMucHen(vercel) {
+  const luot = nhipTu(+T, +sau(1440 + 300), nhipCua(vercel));
+  // Mỗi phút của một ngày, ở giây 0 và ở đúng giây của lượt xét (ca xấu nhất: tuổi vừa đúng ngưỡng nên phải chờ thêm một nhịp).
+  const cuoi = Array.from({ length: 1440 }, (_, p) => [sau(p), new Date(+sau(p) + TRE_GOI_MS)]).flat();
+  const du = cuoi.map((d) => treMo(d, luot));
+  const truot = cuoi.map((d) => treMo(d, luot, { boDung: true }));
+  const hoi = cuoi.map((d) => (luot[viTri(luot, d)] - d) / PHUT);
+  const loi = [];
+  for (const [ten, a, tran] of [["đủ nhịp", du, 110], ["trượt một nhịp", truot, 125], ["đóng khi hồi", hoi, 20]]) {
+    if (a.length !== 2880 || a.some((x) => !Number.isFinite(x))) loi.push(`${ten}: có phút không bao giờ ra kết quả`);
+    if (Math.max(...a) > tran) loi.push(`${ten}: quá ${tran} phút (${Math.max(...a).toFixed(1)})`);
+  }
+  return { loi, chu: [["đủ nhịp", du], ["trượt một nhịp", truot], ["đóng khi hồi", hoi]].map(([t, a]) => `${t} giữa ${giua(a).toFixed(1)} dài nhất ${Math.max(...a).toFixed(1)}`).join(" · ") };
+}
+
+test("HT114-AC-5 chết ở từng phút của ngày: mở trong 110 phút, trượt một nhịp 125, hồi thì đóng trong 20", (t) => {
+  const { loi, chu } = soatMucHen(JSON.parse(doc("app/vercel.json")));
+  t.diagnostic(`HT114 phút từ lần đẩy cuối: ${chu}`);
+  assert.deepEqual(loi, []);
+});
+
+test("HT114-AC-5 phát lại số liệu thật 11/12 16:00Z → 29/12 07:00Z qua job thật: đúng hai lần mở cho mỗi loại", async (t) => {
+  const s = await san();
+  try {
+    const luot = nhipTu(Date.parse("2026-12-11T16:00:00Z"), Date.parse("2026-12-29T07:00:00Z"), nhipCua(JSON.parse(doc("app/vercel.json"))));
+    const mo = new Set();
+    const lanMo = { "dm-facts": [], "dm-s03": [] };
+    let quaJob = 0;
+    for (const [i, bayGio] of luot.entries()) {
+      const pushed = LAN_DAY.findLast((d) => d <= bayGio);
+      const tt = S03.findLast((x) => new Date(x.lan_day) <= pushed);
+      const connected = { noi: true, dut: false, "chua-ro": null }[tt.s03];
+      const downSince = tt.dut_tu ? new Date(tt.dut_tu) : null;
+      const r = xet({ than: { pushedAt: pushed, connected, downSince }, bayGio, issueMo: mo });
+      const doi = Object.keys(lanMo).some((k) => (mo.has(k) ? !r.do.has(k) && !r.khongXet.has(k) : r.do.has(k)));
+      if (!doi && i % 100 !== 0) continue; // lượt không đổi trạng thái: hàm xet là đủ; cứ 100 lượt vẫn chạy job thật một lần
+      quaJob++;
+      const truoc = s.issues().length;
+      const k = await s.luot(bayGio, { than: thanVoi({ pushed, connected, down: downSince }), henGio: false });
+      assert.equal(k.ma, 0);
+      for (const x of k.viec) if (x.viec === "mo") lanMo[x.khoa].push(iso(bayGio));
+      if (!doi) assert.equal(s.issues().length, truoc, `lượt ${iso(bayGio)} mở ngoài dự tính`);
+      mo.clear();
+      for (const khoa of s.mo()) mo.add(khoa);
+    }
+    t.diagnostic(`HT114 phát lại: ${LAN_DAY.length} lần đẩy, ${luot.length} nhịp, ${quaJob} nhịp chạy job thật`);
+    assert.equal(LAN_DAY.length, 820);
+    assert.deepEqual(lanMo, { "dm-facts": ["2026-12-17T05:15Z", "2026-12-29T01:15Z"], "dm-s03": ["2026-12-27T16:15Z", "2026-12-29T05:00Z"] });
+  } finally { await s.dong(); }
+});
+
+test("HT114-AC-5 khoảng đẩy dưới ngưỡng không mở: ba khoảng dài nhất đo thật, và biên 89,9 so với 90,1 phút", async (t) => {
+  const khoang = LAN_DAY.slice(1).map((d, i) => (d - LAN_DAY[i]) / PHUT).filter((x) => x <= 90).sort((a, b) => b - a).slice(0, 3).map((x) => Number(x.toFixed(1)));
+  t.diagnostic(`HT114 ba khoảng đẩy dài nhất dưới ngưỡng: ${khoang.join(" · ")} phút`);
+  assert.deepEqual(khoang, [88.6, 85.5, 63.5]);
+  const s = await san();
+  try {
+    await s.luot(T5H, { than: thanVoi({ pushed: sau(-89.9, T5H) }), henGio: false });
+    assert.deepEqual(s.mo(), []);
+    await s.luot(T5H, { than: thanVoi({ pushed: sau(-90.1, T5H) }), henGio: false });
+    assert.deepEqual(s.mo(), ["dm-facts"]);
+  } finally { await s.dong(); }
+});
+
+test("HT114-AC-5 đối chứng: cùng phép tính trên giờ của 62 lượt lịch GitHub thật ra trung vị 297 phút", (t) => {
+  assert.equal(LICH_CU.length, 62);
+  const tre = [];
+  for (let g = +LICH_CU[0]; g < +LICH_CU.at(-1); g += PHUT) {
+    const x = treMo(new Date(g), LICH_CU);
+    if (x !== null) tre.push(x);
+  }
+  t.diagnostic(`HT114 lịch cũ: giữa ${giua(tre).toFixed(0)} · p90 ${giua(tre, 0.9).toFixed(0)} · dài nhất ${Math.max(...tre).toFixed(0)} phút`);
+  assert.ok(Math.abs(giua(tre) - 297) <= 5, `trung vị ${giua(tre).toFixed(0)}`);
+});
+
+test("HT114-AC-5 mẫu thật chỉ có giờ và chữ trong danh sách đóng", () => {
+  const DUOC = new Set(["noi", "dut", "chua-ro", "schedule", "workflow_dispatch", "completed", "success", "failure", "cancelled", "skipped"]);
+  for (const ten of ["lan-day", "s03", "luot-chay"]) {
+    for (const x of mau(ten)) for (const v of typeof x === "string" ? [x] : Object.values(x)) assert.ok(v === null || DUOC.has(v) || /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{3})?Z$/.test(v), `chuỗi lạ trong ${ten}`);
+  }
+});
+
+test("chiều đỏ HT114-AC-5: nhịp 30 phút → «quá 110 phút»", () => {
+  const that = JSON.parse(doc("app/vercel.json"));
+  const { loi } = soatMucHen({ ...that, crons: [{ ...that.crons[0], schedule: "*/30 * * * *" }] });
+  assert.ok(loi.some((x) => x.startsWith("đủ nhịp: quá 110 phút")), loi.join(" | "));
 });
