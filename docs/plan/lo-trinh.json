@@ -11966,6 +11966,67 @@
         "_acceptance/dem-tin-theo-toa-nhanh-lai/**"
       ],
       "ghi_chu": "Chỉ máy thu, không DDL cloud. HT106 chờ hàng này để chấm E11."
+    },
+    {
+      "ma": "HT114",
+      "slug": "bao-may-thu-chet-dung-hen",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT114"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "dung_tren": [
+        "VH4"
+      ],
+      "cau_giao": "Máy thu chết hay mất mạng thì cảnh báo mở trong 120 phút sau lần đẩy số liệu cuối và đóng trong 20 phút sau khi số liệu đẩy lại, nhờ một bộ hẹn giờ chạy ngoài máy thu và ngoài lịch của GitHub",
+      "bat_khi": "Bảy ngày sau khi bật: ít nhất 95% khoảng cách giữa hai lượt canh chạy xong và xanh không quá 20 phút, không khoảng nào quá 60 phút, đọc bằng lệnh đo",
+      "vi_sao": "Lịch 30 phút của job dead-man (VH4) chỉ chạy 62 lượt trong 17,4 ngày: khoảng cách giữa là 6,1 giờ, dài nhất 18 giờ. Máy thu chết thì trung vị 297 phút mới có cảnh báo, chỉ 7,3% trong 120 phút. Ngày 29/12 số liệu ngừng đẩy từ 06:44, issue mở 09:46 và còn mở sau khi đã hồi. Giám sát cấp mã 29/12.",
+      "vung": [
+        "app/vercel.json",
+        "app/src/app/api/v1/ops/dead-man-timer/**",
+        "app/src/lib/cron-guard.ts",
+        "app/src/lib/api-surface.ts",
+        "app/tests/dead-man-timer.test.tsx",
+        "app/tests/viewer-the-duyet.test.tsx",
+        ".github/workflows/dead-man.yml",
+        "scripts/dead-man.mjs",
+        "scripts/lib/dead-man.mjs",
+        "scripts/dead-man-hen-gio.test.mjs",
+        "scripts/fixtures/dead-man-*",
+        "scripts/check-api-surface*.mjs",
+        "scripts/check-mcp-tools.mjs",
+        "scripts/do-nhip-dead-man.mjs",
+        "docs/ops/runtime-map.md",
+        "_acceptance/bao-may-thu-chet-dung-hen/**"
+      ],
+      "ghi_chu": "Khoá gọi GitHub và khoá của bộ hẹn giờ do Mạnh tạo và cất; agent không cầm. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT115",
+      "slug": "mat-mang-khong-tinh-dong-bo-hong",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT115"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Lượt đồng bộ hỏng vì mất mạng trước khi ghi gì lên cloud thì không giữ cảnh báo «Đồng bộ cloud» đỏ thêm 24 giờ, và không buộc lượt kế chép trọn khi không cần",
+      "bat_khi": "Phát lại nhật ký ngày 29/12: 14 lượt hỏng vì mất mạng ở pha catalog không còn giữ thước đỏ sau hai lượt xanh; lượt hỏng vì lý do khác ở pha ấy vẫn được đếm; lượt kế sau mất mạng chạy tăng dần, số dòng mọi bảng vẫn bằng cloud",
+      "vi_sao": "Ngày 29/12 máy thu mất mạng 07:21–11:24. Đồng bộ đạt lại từ 11:58 nhưng cảnh báo số 9 còn đỏ tới khoảng 11:15 hôm sau, vì luật của HT85 chỉ miễn lỗi mạng ở pha gửi. Lượt đầu sau sự cố phải chép trọn, mất 899 giây thay vì 69–84 giây. Giám sát cấp mã 29/12.",
+      "vung": [
+        "scripts/check-freshness.mjs",
+        "scripts/check-freshness*.test.mjs",
+        "pipeline/sync-cloud.mjs",
+        "pipeline/sync-cloud*.test.mjs",
+        "_acceptance/mat-mang-khong-tinh-dong-bo-hong/**"
+      ],
+      "ghi_chu": "Đổi tiêu chí AC-9 đã ký của HT85 nên cần lời Mạnh ở Cổng Phạm vi. Chưa soạn hồ sơ: chờ canh HT85 xong lúc 15:00 ngày 30/12."
     }
   ],
   "chan_troi": [
