@@ -1831,6 +1831,8 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Hai lời này KHÔNG phủ:** mở lại TT2 đọc gộp S03 liên tục (vẫn xếp lại) · phạm vi và kế hoạch của PL22 (hạng T3, còn Cổng Phạm vi và
       Cổng 1.5) · bật thật đồng bộ tăng dần · đổi hẹn đồng bộ 15 phút xuống 2 phút · đổi nhịp nạp trên máy thu · mức p90 ≤ 30 phút (vẫn
       là số đề nghị) · tin chỉ có ảnh (giữ ở máy thu, không hiện trên cổng).
+    - **Chốt thêm 25/12 khi duyệt phạm vi PL22 tin P1 đi thẳng tới Invest** (hồ sơ `duong-theo-tung-tin`): mức p90 ≤ 30 phút là thước của S03; nhịp nạp S03 5 phút một lần, cả ngày
+      đêm. Đổi lịch thật trên máy thu và đẩy riêng lên cloud vẫn cần lời riêng của Mạnh, kèm số đo sau khi gộp.
 
 84. **Quyền dùng của từng nguồn khai ở một sổ, theo từng loại dữ liệu** (25/12). Việc: BT11 quyền dùng của nguồn một chỗ, hồ sơ
     `quyen-dung-cua-nguon-mot-cho`. Sổ: khối `source_rights` của `pipeline/mappings.yaml`.

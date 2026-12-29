@@ -80,17 +80,17 @@ node pipeline/lan-nhanh-s03.mjs bat --toi day --ly-do "<lời của Mạnh, gi�
 
 ## Số chạy thử
 
-Đo trên M5 ngày 27/12/2026, bản mã `5d4db48b2`, bản chép DB máy thu 579.638 bài S03, ba lượt mỗi lượt 200 bài, tải máy 7 tới 10 trên 18 nhân. Đẩy vào một DB đóng vai cloud.
+Đo trên M5 ngày 29/12/2026, bản mã `0cdbd69d2` (lượt chấm vòng 2), bản chép DB máy thu 590.007 bài S03, ba lượt mỗi lượt khoảng 200 bài, tải máy 2 tới 4 trên 18 nhân. Đẩy vào một DB đóng vai cloud.
 
 | Phép đo | Trung vị | Trần |
 |---|---|---|
-| Từ lúc nạp tới lúc tin sẵn sàng | 106,2 giây | 120 giây |
-| Cả lượt gồm đẩy và soát sau ghi | 116,6 giây | 180 giây |
-| Mã trước vòng, cùng máy | 264,2 giây | |
+| Từ lúc nạp tới lúc tin sẵn sàng | 92,6 giây | 120 giây |
+| Cả lượt gồm đẩy và soát sau ghi | 101,2 giây | 180 giây |
+| Mã trước vòng, cùng máy | 228,3 giây | |
 
 - Tin, phát biểu, lịch sử giá, tin trên cổng sau ba lượt: 0 khác so với ghi trọn.
 - Máy thu chậm hơn M5 nhiều nên đừng lấy số trên làm dự báo. 182 lượt nạp nhanh của máy thu ngày 26–28/12, mã cũ (phiên liên làn đọc nhật ký): cả lượt trung vị 431 giây, p90 557, lâu nhất 1.132; riêng bước dựng tin trung vị 297, p90 402, lâu nhất 863. Mức dừng 240 giây giữ nguyên.
-- Lần đo trước trong ngày, khi máy có bốn làn chạy, ra 125,3 giây, quá trần; mã cũ khi ấy 332,0 giây. Hai lần đo và điều kiện máy ở `discovery/do-nhap-2712.txt`.
+- Hai lần đo trước, ngày 27/12: 106,2 giây ở bản mã `5d4db48b2`, tải 7 tới 10; và 125,3 giây khi máy có bốn làn chạy, quá trần. Số đổi theo tải máy; điều kiện từng lần ở `discovery/do-nhap-2712.txt`.
 - Nhánh lấy thêm mã từ main thì đo lại và thay các số này trước khi trình.
 
 ## Sao lưu trước
