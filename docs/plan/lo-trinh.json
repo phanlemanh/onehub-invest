@@ -10733,6 +10733,29 @@
       "ghi_chu": "Hàng nền, miễn số trên màn. Làn thu."
     },
     {
+      "ma": "HT116",
+      "slug": "nha-gia-co-tep-quyen-thu",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT116"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "BT12"
+      ],
+      "cau_giao": "Nhà giả có tệp quyền thu: ba phép đo cũ của lịch thu S06, S09, S10 chạy lại xanh sau khi tệp bọc hỏi quyền trước khi thu",
+      "bat_khi": "Trên main đã có BT12, ba phép truoc-sau.mjs, lich.mjs và ghim-chu.sh thoát 0 với đúng số ca và điều phải đạt như trước; chiều đỏ: bỏ tệp quyền khỏi nhà giả thì tệp bọc dừng, không gọi nguồn, và phép đo đỏ",
+      "vi_sao": "Chạy thử 29/12: ba phép xanh trên main 8862f4305, đỏ trên bản ghép BT12, vì nhà giả của chúng không có tệp quyền nên tệp bọc dừng đúng thiết kế. Từ lúc BT12 gộp tới khi hàng này xong, ai chạy lại ba phép sẽ gặp đỏ. Giám sát cấp mã 29/12.",
+      "vung": [
+        "_acceptance/lich-thu-ngoai-kho-vao-kho-va-so/**",
+        "_acceptance/s10-bao-xong-khi-thu-do/**",
+        "_acceptance/ca-thu-s06-khong-truot-thoi-diem/**"
+      ],
+      "ghi_chu": "Chỉ thêm tệp quyền vào nhà giả, điều phải đạt giữ nguyên. Ba phép thuộc hồ sơ Mạnh đã ký nên cần lời của Mạnh, xin trên thẻ Cổng Bằng chứng của BT12. Dãy API3, làm sau khi BT12 gộp. Hàng nền, miễn số trên màn."
+    },
+    {
       "ma": "BT13",
       "slug": "gom-tep-thu-ve-khoi-thu",
       "dot": "nen-ba-tang-1512",

@@ -12,15 +12,25 @@ quyền có mặt và đã kiểm khớp sổ rồi máy thu mới nhận mã h�
 
 Làm đúng thứ tự, bước trước chưa đạt thì không sang bước sau. Tránh giờ có lượt thu sắp chạy.
 
+**Giữ `main` của checkout chính từ lúc gộp tới khi bước 3 thoát 0:** không ai kéo, kể cả để lấy PR khác. Luật của đợt là gộp xong kéo ngay, nên giám
+sát báo các dãy trước khi gộp. Kéo khi máy thu chưa có tệp quyền thì mọi lịch thu có hỏi quyền dừng: S01, S02, S05, S06, S08, S09, S10.
+
 1. Giám sát gộp PR trên GitHub, **chưa kéo** `main` về checkout chính.
-2. Từ một worktree đứng ở đúng commit gộp, phát tệp quyền lần đầu:
+2. Từ một worktree đứng ở đúng commit gộp (có liên kết `pipeline/node_modules`), phát tệp quyền lần đầu:
 
    ```bash
    node pipeline/lib/quyen-thu/phat.mjs
    ```
 
    Mong đợi thoát 0, in số nguồn và số đơn vị như mục 2.
-3. Kiểm tệp ở mục 5a. Lệch một nguồn cũng dừng và báo giám sát.
+3. Cũng từ worktree ấy, kiểm máy thu đã có tệp quyền đúng:
+
+   ```bash
+   bash _acceptance/quyen-thu-qua-hop-dong-doc/ap-kiem-tep-quyen.sh
+   ```
+
+   Chỉ sang bước 4 khi thoát 0 và dòng cuối là «ĐẠT: … nguồn khớp sổ, kéo main được», đúng số nguồn của mục 2. Thoát khác 0 thì không kéo, báo giám
+   sát. Quá 10 phút từ lúc phát thì tệp kiểm đỏ: phát lại (bước 2) rồi kiểm lại.
 4. Giám sát kéo `main`:
 
    ```bash
@@ -63,17 +73,8 @@ Khối thu báo không đọc được quyền mà DB vẫn sống thì phát ta
 
 ## 5. Lệnh kiểm sau
 
-a. Sau bước 2: tệp chỉ chủ máy đọc được, và quyết định của từng nguồn trùng luật vòng đời.
-
-```bash
-stat -f '%Sp %Sm' ~/.oneinvest/quyen-thu.json
-```
-
-```bash
-for s in $(jq -r '.nguon | keys[]' ~/.oneinvest/quyen-thu.json); do node collector/contract/quyen-thu.mjs $s >/dev/null 2>&1; a=$?; node pipeline/lib/vong-doi.mjs $s >/dev/null 2>&1; b=$?; [ $a = $b ] && echo "$s khớp ($a)" || echo "$s LỆCH: tệp $a, sổ $b"; done
-```
-
-Mong đợi `-rw-------`, giờ phát vừa xong, và mỗi nguồn trong sổ một dòng «khớp», đúng số nguồn của mục 2 (hôm soạn hợp đồng là 17).
+a. Trước khi kéo `main`: tệp kiểm ở bước 3. Nó đòi tệp có thật, quyền 600, phát trong 10 phút, và quyết định của từng nguồn trùng `vong-doi.mjs`; bảy
+nguồn của mười lối vào luôn được kiểm, kể cả khi tệp thiếu chúng (hôm soạn hợp đồng sổ có 17 nguồn).
 
 b. Sau bước 4, chờ hai phút: tuổi của bản quyền dưới hai phút, tức `ops-apply` đang phát.
 
