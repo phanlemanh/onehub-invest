@@ -1,5 +1,5 @@
 {
- "feature_plain": "Chín phép đo của sáu hồ sơ anh đã ký đang báo đỏ trên main dù chưa thấy sản phẩm hỏng chỗ nào. Việc này sửa chín phép ấy, cùng hai phép kèm mắc cùng lỗi mà danh sách ngày 24/12 chưa ghi, để chúng chạy lại được và vẫn bắt lỗi chúng canh. Không sửa mã sản phẩm, không đổi số nào trên màn. Nguyên nhân chung: phép so với một thứ đã đổi sau ngày ký, như nhánh nay đã gộp, lịch nay đã cài, danh sách tệp nay đã dài thêm; hai phép còn mất thư mục dữ liệu mẫu. Điều nên biết: sáu phép về phạm vi sau khi sửa chỉ xác nhận lại hàng ấy đã chạm đúng tệp lúc gộp, không canh các hàng về sau; đó đúng là lời anh đã ký. Ba phép cần cơ sở dữ liệu dùng một lần thì tôi mới đọc mã, sẽ chạy xác nhận trước khi sửa. Tên từng phép và lý do nằm ở bốn câu hỏi dưới.",
+ "feature_plain": "Chín phép đo báo đỏ sẵn trên main nay chạy lại được, và vẫn báo đỏ khi gài lại lỗi mà chúng canh. Sáu hồ sơ có phép được sửa đã chấm lại và đều đạt. Không sửa mã sản phẩm, không đổi số nào trên màn. Năm điều nên biết trước khi ký. Một: ngoài chín phép và hai phép kèm, có phép thứ mười hai thêm ngày 29/12 theo lời anh, phép dựng lại lượt thu S01 ngày 20/12. Bản sửa phép này làm mất một lớp canh: nó không còn thấy được nếu bộ thu lỡ ghi vào thư mục dữ liệu gốc. Hiện bộ thu không ghi như vậy; xem Ngoài-3 và Ngoài-8. Hai: hai phép soát tên nguồn nay chặt hơn trước, danh sách tên rỗng là đỏ. Ba: hai phép đo của chính hàng này phải sửa sau khi anh duyệt phạm vi. Phép soát sáu hồ sơ đỏ ở lần chạy đầu, vì lệnh của bộ công cụ không nhận ra hồ sơ còn dùng phép đo cũ. Phép soát ranh giới tệp đỏ sau vòng chấm 1, vì bộ công cụ tự ghi thêm vào sổ giới hạn chung. Cả hai đã sửa và đạt. Bốn: ba tiêu chí cũ giữ nguyên lời nhưng đo theo nghĩa mới, đúng câu anh đã duyệt: hai tiêu chí thôi đo việc «chưa cài lịch», một tiêu chí dùng dữ liệu mẫu tự dựng. Năm: ký hôm nay chưa có nghĩa là gộp tối nay, vì NB2, HT107 và PL22 đứng trước.",
  "will_do": [
   {
    "id": "AC-1",
@@ -104,5 +104,7 @@
    "p": "Thiếu điều kiện để dữ liệu mẫu tự dựng chạy được. Đã ghi vào thiết kế."
   }
  ],
- "decisions_plain": []
+ "decisions_plain": [],
+ "scope_plain": "Bốn việc để lại, đúng như anh đã duyệt ở Cổng Phạm vi; chưa việc nào được làm trong hàng này.",
+ "analyst_plain": ""
 }
