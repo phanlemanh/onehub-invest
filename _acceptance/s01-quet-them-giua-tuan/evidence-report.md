@@ -1,21 +1,21 @@
 ---
 schema_version: 2
 feature_slug: s01-quet-them-giua-tuan
-verdict: REJECT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 2f71248abeb822eb2fb7624df77155ff8cc3cceb
+verified_commit: b18f4c9ca5472d4444637a76e3b0339a204697fc
 human_signoff:
 ---
 
 # Evidence Report: s01-quet-them-giua-tuan
 
-Vòng 1 bị bác (REJECT). Cả sáu eval E1–E6 đều đạt, nên `failed_evals` để trống. Lý do bác nằm ở một lệnh suite hồi quy không gắn eval nào: `node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'` đỏ, với 590 ca, 588 đạt, 1 hỏng, 1 bỏ qua.
+Vòng 2 đạt (PASS). Cả sáu phép đo E1–E6 và chín lệnh suite hồi quy đều đạt. Không có mục nào phải người chấm. Còn hai lỗi mức thấp nằm ngoài hợp đồng, ghi ở mục «Ngoài hợp đồng» để người quyết ở Cổng Bằng chứng.
 
-Ca hỏng là «chưa nối được: nhận cổng đóng và tên miền không có; đứt sau khi gửi hay quá giờ thì không», trong `agent/tests/goi-model.test.ts`, assert ở dòng 78. Dòng này hỏi tên miền `khong-co.invalid` có được coi là «chưa nối được» hay không: chờ `true`, nhận `false`. Phỏng đoán là việc phân giải tên miền trên máy chấm gây ra lỗi này; phỏng đoán chưa được kiểm, và ca này chưa được chạy lại trên cây gốc để biết lỗi có sẵn từ trước hay không.
+Giờ `verified_at` dưới đây là giờ của kết quả lệnh máy cuối cùng trong nhật ký lượt chấm vòng 2, dùng chung cho mọi khối; không phải giờ riêng của từng lệnh.
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -29,61 +29,61 @@ Ca hỏng là «chưa nối được: nhận cổng đóng và tên miền khôn
 ## Evidence
 
 - eval: E1
-  run_id: minted-s01-quet-them-giua-tuan-E1-r1
+  run_id: minted-s01-quet-them-giua-tuan-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: scripts/s01-giua-tuan.test.mjs
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
   output: |
     node --test --test-name-pattern=ZC42-AC-1 scripts/s01-giua-tuan.test.mjs
-    ℹ duration_ms 8662.740625
+    ℹ duration_ms 8845.76725
 
 - eval: E2
-  run_id: minted-s01-quet-them-giua-tuan-E2-r1
+  run_id: minted-s01-quet-them-giua-tuan-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: scripts/s01-giua-tuan.test.mjs
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
   output: |
     node --test --test-name-pattern=ZC42-AC-2 scripts/s01-giua-tuan.test.mjs
-    ℹ duration_ms 16063.08825
+    ℹ duration_ms 15010.963917
 
 - eval: E3
-  run_id: minted-s01-quet-them-giua-tuan-E3-r1
+  run_id: minted-s01-quet-them-giua-tuan-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: scripts/s01-giua-tuan.test.mjs
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
   output: |
     node --test --test-name-pattern=ZC42-AC-3 scripts/s01-giua-tuan.test.mjs
-    ℹ duration_ms 13659.089583
+    ℹ duration_ms 13473.319625
 
 - eval: E4
-  run_id: minted-s01-quet-them-giua-tuan-E4-r1
+  run_id: minted-s01-quet-them-giua-tuan-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: scripts/s01-giua-tuan.test.mjs
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
   output: |
     node --test --test-name-pattern=ZC42-AC-4 scripts/s01-giua-tuan.test.mjs
-    ℹ duration_ms 200.72
+    ℹ duration_ms 181.6445
 
 - eval: E5
-  run_id: minted-s01-quet-them-giua-tuan-E5-r1
+  run_id: minted-s01-quet-them-giua-tuan-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: scripts/in-gio-tung-buoc.test.mjs
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
   output: |
     node --test scripts/in-gio-tung-buoc.test.mjs && node --test pipeline/scripts/cong-tac-that-v2.test.mjs pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs && node --test --test-name-pattern=ZC42-AC-5 scripts/s01-giua-tuan.test.mjs
-    ℹ duration_ms 64380.922583
+    ℹ duration_ms 82043.069375
 
 - eval: E6
-  run_id: minted-s01-quet-them-giua-tuan-E6-r1
+  run_id: minted-s01-quet-them-giua-tuan-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: db/db-thu.sh
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
   output: |
     bash db/db-thu.sh oneinvest_suite_zc42 --chay-trong node --test --test-concurrency=1 scripts/chuan-dau-ra.test.mjs
     may-phu-xuat-xu: M5-2 phu-2
@@ -91,68 +91,62 @@ Ca hỏng là «chưa nối được: nhận cổng đóng và tên miền khôn
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
-  exit_code: 1
-  verified_at: 2026-12-29T15:40:18Z
-  output: |
-    ℹ tests 590
-    ℹ pass 588
-    ℹ fail 1
-    ℹ skipped 1
-    test at tests/goi-model.test.ts:1:3869
-    ✖ chưa nối được: nhận cổng đóng và tên miền không có; đứt sau khi gửi hay quá giờ thì không (5014.661791ms)
-      AssertionError [ERR_ASSERTION]: false !== true (agent/tests/goi-model.test.ts:78:12)
-    may-phu-xuat-xu: M5-2 phu-2
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
+  exit_code: 0
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-lint-r1
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-test_a-r1
+  run_id: bbr88039a
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-test_b-r1
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: r1-l12-1-20261229154018
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-test_lint_rules-r1
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-s01-quet-them-giua-tuan-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-s01-quet-them-giua-tuan-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2026-12-29T15:40:18Z
+  verified_at: 2026-12-29T16:39:02Z
 
 ## Known limits
 
 ## Ngoài hợp đồng
 
+- `paths` của E1, E2 và E4 thiếu tệp mã mà chính lệnh kiểm chạy (mức thấp, đề xuất known-limits). Chi tiết ở `review-findings.md`.
+- Chiều đỏ AC-2 «bản phá đặt sleep trước cổng nguồn» nhận cả bản phá vỡ vì lý do khác (mức thấp, đề xuất known-limits). Chi tiết ở `review-findings.md`.
+
 ## Analyst
 
 carried tu round truoc — baseline khong do lai round nay
 
-Baseline khong do: round này không đo, nên mọi khối eval ghi `n-a`. Không có eval nào được liệt kê là không phân biệt (danh sách trống). Danh sách trống không có nghĩa là các eval đã được chứng minh đỏ trên cây gốc.
+Baseline khong do: round này không đo, nên mọi khối eval ghi `n-a`. Không có eval nào được liệt kê là không phân biệt (danh sách trống). Danh sách trống không có nghĩa là các eval đã được chứng minh đỏ trên cây gốc: theo sổ quyết định (d-20261229T153709Z-14), vòng này không có đường nền riêng.
 
 ## Variance
 
@@ -160,4 +154,6 @@ none — không eval nào chạy nhiều lần cho kết quả lẫn lộn.
 
 ## Iterations
 
-Round 1: E1–E6 đạt; lệnh suite `agent` đỏ một ca (`agent/tests/goi-model.test.ts`, dòng 78), không gắn eval nào. Verdict REJECT, trả về khâu thi công.
+Round 1: E1–E6 đạt; lệnh suite `agent` đỏ một ca (`agent/tests/goi-model.test.ts`, dòng 78), không gắn eval nào. Verdict REJECT. Sổ quyết định (d-20261229T163809Z-16) ghi nguyên nhân là máy chấm chờ máy chủ tên miền đúng bằng hạn 5 giây của ca, thư mục `agent` trùng `main`, và chạy lại riêng ca ấy đạt 5/5; không sửa ca đó.
+
+Round 2: chấm trên `b18f4c9ca`, sau khi siết bốn chỗ đo theo lượt chấm 1 (d-20261229T163809Z-17 và -18). E1–E6 và chín lệnh suite đều đạt, gồm cả lệnh `agent`. Verdict PASS.

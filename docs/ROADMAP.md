@@ -405,7 +405,7 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 
 | Mã · vai trò | Trạng thái (`source_registry`) | Lịch thật | Ghi chú |
 |---|---|---|---|
-| S01 · Tự thu ngắn hạn | active | thu **tuần**: CN 19:30 (`collector`, có jitter); 20:00 hằng ngày chỉ là **smoke** (1 trang kiểm selector, `smoke`) — không phải discovery | |
+| S01 · Tự thu ngắn hạn | active | thu **tuần**: CN 19:30 (`collector`, có jitter); 20:00 hằng ngày là **smoke** (1 trang kiểm selector, `smoke`); riêng thứ Tư từ 06/01/2027 lượt ấy quét đủ 15 trang (ZC42) | |
 | S02 · Hiệu chuẩn | active | 19:05 hằng ngày (`airdna-daily`), xoay vòng **43 market** trong `airdna_markets` (transform tự thêm market mới) — không phải «34 tỉnh» | chỉ `/ops/quality` (luật 5) |
 | S03 · Cộng đồng | active | gateway nhận liên tục; nạp 00:00 (`zalo-import`); tín hiệu sống 15′; bộ canh 5′ | media CHỜ tin ảnh (dbg-media) |
 | S04 · Địa giới mở | completed | một lần, chạy tay | |
@@ -416,7 +416,7 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 
 ### 2.4 Chạy đêm (launchd)
 Đo `launchctl list` 26/10 — 12 nhãn đang nạp.
-- **Theo giờ**: 19:05 S02 (`airdna-daily`) · CN 19:30 S01 tuần (`collector`) · 20:00 smoke S01 (`smoke`) · 00:00 nạp S03
+- **Theo giờ**: 19:05 S02 (`airdna-daily`) · CN 19:30 S01 tuần (`collector`) · 20:00 smoke S01 (`smoke`; thứ Tư từ 06/01/2027 quét 15 trang, ZC42) · 00:00 nạp S03
   (`zalo-import`) · 00/06/12/18h S05 (`apify-facebook`) · 05:30 S06 (`chotot`).
 - **Theo nhịp**: 15′ cloud-sync + ops-facts (`cloud-sync`) · 15′ tín hiệu sống S03 (`zalo-heartbeat`) · 5′ bộ canh
   (`zalo-watchdog`).

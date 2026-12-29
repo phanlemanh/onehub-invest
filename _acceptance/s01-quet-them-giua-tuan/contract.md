@@ -5,7 +5,7 @@ slug: s01-quet-them-giua-tuan
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-29
 design_doc: docs/superpowers/specs/2026-12-29-s01-quet-them-giua-tuan-design.md
@@ -88,3 +88,5 @@ Lượt tuần ghim đúng bản danh sách của nó nên không đổi.
 - Lùi: để trống ngày bắt đầu trong tệp bọc, gộp và kéo `main`; lượt thứ Tư về một trang.
 - Không có migration, không ghi DB, không đổi cấu hình launchd.
 - Làn thi công: phiên ZCode `s02` viết tệp bọc và ca kiểm, LL viết phần lệnh kiểm chuẩn và soát. Không ai chạy với nguồn thật trước lời Mạnh.
+- Ngoài-1 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Về sau, nếu phần dùng chung mà các phép kiểm dựa vào bị sửa, kết quả nghiệm thu cũ có thể vẫn được coi là còn đúng. Một lỗi ở lượt thu thứ Tư hay ở dấu báo hỏng khi đó có thể lộ ra muộn. — `_acceptance/s01-quet-them-giua-tuan/evals.yaml`
+- Ngoài-2 (máy định tuyến 2026-12-29, đề xuất S4 known-limits): Phép kiểm cho việc nguồn đang tạm dừng thì không được nghỉ chờ chưa đủ chặt: nó có thể báo đã bắt được lỗi dù thật ra hỏng vì lý do khác. Nếu sau này lỗi ấy xuất hiện, có thể không được phát hiện đúng. — `scripts/s01-giua-tuan.test.mjs`

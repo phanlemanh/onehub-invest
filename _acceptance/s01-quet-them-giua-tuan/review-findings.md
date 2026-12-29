@@ -1,4 +1,4 @@
-# Review findings: s01-quet-them-giua-tuan (round 1)
+# Review findings: s01-quet-them-giua-tuan (round 2)
 
 ## Trong hợp đồng
 
@@ -8,32 +8,32 @@ Không có.
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **E5 chạy trọn hai tệp test có sẵn nhưng `paths` thiếu các tệp bọc mà hai test đó chạy**
-  Người dùng thấy gì: Sau này nếu một lịch thu khác bị sửa, kết quả kiểm cũ vẫn có thể hiện đạt dù không còn đúng, nên lỗi có thể lộ ra muộn.
-  Căn cứ: Người dùng chưa gặp gì và không mất hay lộ dữ liệu; chỉ là lưới kiểm lại hẹp hơn mức nên có, ghi nhận để biết và bổ sung sau với chi phí thấp.
+- **`paths` của E1, E2 và E4 thiếu tệp mã mà chính lệnh kiểm chạy**
+  Người dùng thấy gì: Về sau, nếu phần dùng chung mà các phép kiểm dựa vào bị sửa, kết quả nghiệm thu cũ có thể vẫn được coi là còn đúng. Một lỗi ở lượt thu thứ Tư hay ở dấu báo hỏng khi đó có thể lộ ra muộn.
+  Căn cứ: Hiện lượt thu vẫn chạy đúng và không mất hay lộ dữ liệu; đây là lỗ hổng của hồ sơ kiểm, ghi lại rồi bổ sung sau với chi phí thấp.
   file: `_acceptance/s01-quet-them-giua-tuan/evals.yaml`
   severity: low
   Đề xuất: known-limits
 
-- **Hình 3 (assert «chuỗi có mặt» thay cho quan hệ mới = cũ): cảnh smoke «lành» và «0 thẻ» của ZC36 không còn so dãy lời gọi**
-  Người dùng thấy gì: Nếu về sau lượt thu thử vô tình làm thêm một bước thừa hay ngủ lâu sau khi thành công, phép kiểm cũ có thể không phát hiện.
-  Căn cứ: Hành vi hiện tại không sai và không lộ dữ liệu; ca kiểm mới của việc này vẫn so đủ các thao tác của ngày thường, nên rủi ro còn lại nhỏ và có thể siết sau.
-  file: `_acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình 4 (assertion âm tính một mình): chiều đỏ AC-1 «tệp bọc trước vòng cho trần một trang» chỉ kiểm «khác 15», lời đỏ tự viết**
-  Người dùng thấy gì: Một phép kiểm đối chứng chưa đủ chặt để chứng tỏ bản cũ thật sự chỉ quét một trang; việc quét 15 trang tối thứ Tư không bị ảnh hưởng.
-  Căn cứ: Người dùng không thấy khác biệt và không có dữ liệu nào bị đụng tới; chỉ độ tin của bằng chứng yếu hơn một chút, ghi lại là đủ.
+- **Hình 4 (không ghim thông điệp đủ phân biệt): chiều đỏ AC-2 «bản phá đặt sleep trước cổng nguồn» nhận cả bản phá vỡ vì lý do khác**
+  Người dùng thấy gì: Phép kiểm cho việc nguồn đang tạm dừng thì không được nghỉ chờ chưa đủ chặt: nó có thể báo đã bắt được lỗi dù thật ra hỏng vì lý do khác. Nếu sau này lỗi ấy xuất hiện, có thể không được phát hiện đúng.
+  Căn cứ: Người dùng không bị ảnh hưởng lúc này, không mất hay lộ dữ liệu, và siết phép kiểm về sau là việc nhỏ.
   file: `scripts/s01-giua-tuan.test.mjs`
   severity: low
   Đề xuất: known-limits
 
-- **Hình 4 (không ghim thông điệp): chiều đỏ AC-2 «bỏ điều kiện ngày bắt đầu» khớp tên ca, nên bản phá hỏng kiểu gì cũng tính là đỏ đúng**
-  Người dùng thấy gì: Phép kiểm chưa chứng minh được rằng nếu mất điều kiện ngày bắt đầu thì sẽ bị phát hiện đúng lý do, nên một lỗi quét sớm về sau có thể khó được bảo đảm là bị bắt.
-  Căn cứ: Hiện không có hậu quả với người dùng hay dữ liệu; chỉ là bằng chứng phòng ngừa yếu, có thể siết lại rẻ khi có dịp sửa tiếp.
-  file: `scripts/s01-giua-tuan.test.mjs`
-  severity: low
-  Đề xuất: known-limits
+## Chi tiết từng mục
 
-⚠ Cụm ngoài vùng phủ: 2/4 lỗi rơi vào file không bộ đo nào phủ (_acceptance/s01-quet-them-giua-tuan/evals.yaml, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs) — dừng và quyết: mở rộng hợp đồng hay rút phạm vi.
+### 1. `paths` của E1, E2, E4
+
+Vị trí: `_acceptance/s01-quet-them-giua-tuan/evals.yaml:9`. Nguồn: conventions.
+
+`paths` quyết định khi nào bằng chứng bị coi là cũ. Hàm `cay()` trong `scripts/s01-giua-tuan.test.mjs` (dòng 78) chép `scripts/lib/job-step.sh` thật vào cây tạm, và `kiemAc1`, `kiemAc2` khẳng định trên dòng JOB STEP, JOB FAIL do tệp ấy in ra; E3 và E5 có khai tệp này, E1 và E2 thì không. Ca kiểm của E4 nạp `scripts/chuan-dau-ra/xet.mjs`, tệp này import `../lib/freshness.mjs` (dòng 7), nhưng `paths` của E4 không có `scripts/lib/freshness.mjs`. Cùng loại lỗi vòng 1 đã nêu cho E5; quyết định d-20261229T163809Z-18 chỉ bổ sung cho E5.
+
+### 2. Chiều đỏ AC-2 «đặt sleep trước cổng nguồn»
+
+Vị trí: `scripts/s01-giua-tuan.test.mjs:403`. Nguồn: measurement.
+
+`assert.throws(() => kiemCong(r, "thứ Tư", 3), /thứ Tư: cổng trả 3/u)` chỉ khớp phần đầu của câu lỗi chung mà `kiemCong` (dòng 352) in ra, bất kể lệch mã thoát, cổng không được gọi hay có lần nghỉ thừa. Ca không có đối chứng dương trên bản phá (mã thoát của bản phá, sổ lời gọi bắt đầu bằng `sleep N` rồi `node:vong-doi S01`). Người soát thử `kiemCong` rút gọn với kết quả giả của một tệp bọc vỡ cú pháp và `assert.throws` vẫn qua. Ca chiều đỏ ngay trên (dòng 393–395) đã có đối chứng. Đây là độ yếu của phép đo, không phải lỗi hành vi của tệp bọc.
+
+Cụm ngoài vùng phủ: cluster: n-a (không đo được — không eval nào khai paths, hoặc dưới ngưỡng cụm).
