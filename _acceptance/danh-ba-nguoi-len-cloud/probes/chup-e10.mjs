@@ -1,4 +1,4 @@
-// chup-e10.mjs <thư mục ảnh> <tiền tố> — bốn ảnh của E10, chạy trong chup-e10.sh (DB của lượt, next dev VERCEL=1). Che email, số điện thoại và mã
+// chup-e10.mjs <thư mục ảnh> <tiền tố> — ảnh của E10 (bốn ảnh đầu trang, hai ảnh khối «Bằng chứng» ở cuối hồ sơ), chạy trong chup-e10.sh (DB của lượt, next dev VERCEL=1). Che email, số điện thoại và mã
 // tài khoản toàn chữ số trước mỗi ảnh; còn số điện thoại, email hay tên tầng A trên trang thì không chụp. Không in tên, số hay mật khẩu.
 import { execFileSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -44,6 +44,16 @@ async function mo(duong, cho) {
   for (let i = 0; i < 40; i++) { const t = ev(PAGE_TEXT_FN)?.text ?? ""; if (t.includes(cho)) return t; await ngu(1500); }
   return ev(PAGE_TEXT_FN)?.text ?? "";
 }
+/** Cuộn tới khối «Bằng chứng» (tệp HT94 đổi) trước khi chụp; không thấy khối thì đỏ. */
+async function toiBangChung() {
+  for (let i = 0; i < 20; i++) {
+    const co = ev(`() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) if (w.currentNode.nodeValue.trim() === "Bằng chứng") { w.currentNode.parentElement.scrollIntoView({ block: "start" }); return true; } return false; }`);
+    if (co) return dat(true, "khối «Bằng chứng» có trên hồ sơ");
+    await ngu(1000);
+  }
+  dat(false, "không thấy khối «Bằng chứng»");
+}
 async function chup(ten) {
   await ngu(1500);
   const n = ev(CHE); const trang = ev(PAGE_TEXT_FN);
@@ -71,6 +81,8 @@ try {
   dat(hs.includes("Hồ sơ người") && hs.includes("Liên hệ"), "hồ sơ người mở được ở vai ops");
   dat(!/Ẩn với vai Người xem/.test(hs), "vai ops thấy tên và số");
   await chup("step2");
+  await toiBangChung();
+  await chup("step2b");
   pw("close");
 
   await vao("viewer");
@@ -80,6 +92,8 @@ try {
   const hv = await mo(`/ops/people/${ma}`, "Liên hệ");
   dat(hv.includes("Ẩn với vai Người xem"), "hồ sơ ở vai Người xem ẩn tên và số");
   await chup("step4");
+  await toiBangChung();
+  await chup("step4b");
   pw("close");
 } catch (e) {
   console.log(`ĐỎ  dừng giữa chừng: ${String(e?.message ?? e).split("\n")[0].replace(new RegExp(`${EMAIL}|${SO}`, "gi"), "•••").slice(0, 160)}`); loi++;

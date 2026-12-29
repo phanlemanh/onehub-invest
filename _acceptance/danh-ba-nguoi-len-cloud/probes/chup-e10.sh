@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# chup-e10.sh <that|gia> — E10 của NG5 trong MỘT lệnh, để chạy ở khe chấm M5: DB của riêng lượt, next dev VERCEL=1, tài khoản thử tạo trong chính DB ấy, bốn ảnh.
-#   that  bản chép trọn DB máy thu (db/db-thu.sh --chay, DB xoá khi xong) → ảnh ở evidence/E10-ghim2-step*.png, kèm ba con số của lời 3
-#   gia   cụm PostGIS dùng một lần, dữ liệu giả, không chạm DB nào có thật → ảnh ở .acceptance-runs/; chạy thử cả E7 --kho trên dữ liệu giả
+# chup-e10.sh <that|gia> <slug của khoá> — E10 của NG5 trong MỘT lệnh, để chạy ở khe chấm M5: DB của riêng lượt, next dev VERCEL=1, tài khoản thử tạo trong chính DB ấy, bốn ảnh.
+#   that  bản chép trọn DB máy thu (db/db-thu.sh --chay, DB xoá khi xong), kèm ba con số của lời 3
+#   gia   cụm PostGIS dùng một lần, dữ liệu giả, không chạm DB nào có thật; chạy thử cả E7 --kho trên dữ liệu giả
+# Ảnh và nhật ký ở .acceptance-runs/<slug của khoá>/e10-<that|gia>/ — khe loại s4 chỉ kéo thư mục ấy về Mac mini.
 # Không tạo hay xoay tài khoản trên DB máy thu: DATABASE_URL luôn là DB của lượt. Còn khoá cloud trong môi trường thì dừng trước khi làm gì.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 P=_acceptance/danh-ba-nguoi-len-cloud/probes
-if [ "${2:-}" != trong ]; then
-  case "${1:-}" in that|gia) ;; *) echo "dùng: chup-e10.sh <that|gia>" >&2; exit 2 ;; esac
+case "${1:-}" in that|gia) ;; *) echo "dùng: chup-e10.sh <that|gia> <slug của khoá>" >&2; exit 2 ;; esac
+[[ "${2:-}" =~ ^[a-z0-9][a-z0-9-]+$ ]] || { echo "chup-e10: thiếu slug của khoá" >&2; exit 2; }
+if [ "${3:-}" != trong ]; then
   command -v playwright-cli >/dev/null || { echo "chup-e10: máy này thiếu playwright-cli" >&2; exit 3; }
   node $P/khong-khoa-cloud.mjs || exit 3
   unset DATABASE_URL
-  if [ "$1" = that ]; then exec bash db/db-thu.sh oneinvest_suite_ng5e --chay bash $P/chup-e10.sh that trong
-  else exec bash db/db-thu.sh oneinvest_suite_ng5e --chay-trong bash $P/chup-e10.sh gia trong; fi
+  if [ "$1" = that ]; then exec bash db/db-thu.sh oneinvest_suite_ng5e --chay bash $P/chup-e10.sh that "$2" trong
+  else exec bash db/db-thu.sh oneinvest_suite_ng5e --chay-trong bash $P/chup-e10.sh gia "$2" trong; fi
 fi
 [[ "${DATABASE_URL:-}" =~ /oneinvest_suite_ng5e[a-z0-9_]*$ ]] || { echo "chup-e10: DATABASE_URL không phải DB của lượt, dừng" >&2; exit 2; }
-RA=.acceptance-runs/danh-ba-nguoi-len-cloud/e10; [ "$1" = gia ] && RA=.acceptance-runs/thu-gia-danh-ba-nguoi  # khe s4 chỉ kéo về thư mục mang slug của khoá
-mkdir -p "$RA"; r=0
+RA=".acceptance-runs/$2/e10-$1"; mkdir -p "$RA"; r=0
+exec > >(tee "$RA/nhat-ky.txt") 2>&1
+echo "sha $(git rev-parse HEAD) · DB ${DATABASE_URL##*/} · $(date -u +%FT%TZ)"
 if [ "$1" = gia ]; then
   node $P/gieo-gia.mjs || exit 1
   node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho || { echo "ĐỎ  E7 --kho trên dữ liệu giả"; r=1; }
@@ -37,6 +40,5 @@ if [ -L app/node_modules ]; then LK="$(readlink app/node_modules)"; rm app/node_
 ( cd app && unset CI && VERCEL=1 NEXT_TELEMETRY_DISABLED=1 exec node node_modules/next/dist/bin/next dev -p $CONG ) >"$RA/dev.log" 2>&1 & DEV=$!
 for _ in $(seq 1 90); do curl -sf -o /dev/null "http://localhost:$CONG/login" && break; kill -0 $DEV 2>/dev/null || break; sleep 2; done
 curl -sf -o /dev/null "http://localhost:$CONG/login" || { echo "ĐỎ  bản chạy không lên"; tail -5 "$RA/dev.log"; exit 1; }
-if [ "$1" = that ]; then ANH=_acceptance/danh-ba-nguoi-len-cloud/evidence TT=E10-ghim2; else ANH=$RA/gia TT=E10-gia; fi
-E10_BASE="http://localhost:$CONG" node $P/chup-e10.mjs "$ANH" "$TT" || r=1
+E10_BASE="http://localhost:$CONG" node $P/chup-e10.mjs "$RA" "E10-$1" || r=1
 exit $r
