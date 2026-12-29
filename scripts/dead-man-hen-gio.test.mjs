@@ -511,3 +511,122 @@ test("chiều đỏ HT114-AC-5: nhịp 30 phút → «quá 110 phút»", () => {
   const { loi } = soatMucHen({ ...that, crons: [{ ...that.crons[0], schedule: "*/30 * * * *" }] });
   assert.ok(loi.some((x) => x.startsWith("đủ nhịp: quá 110 phút")), loi.join(" | "));
 });
+
+// ================================================================= AC-8: lệnh đo nhịp thật
+// `gh` giả của lệnh đo: chỉ nhận lời ĐỌC danh sách lượt chạy; không có --paginate thì chỉ trả trang đầu, như GitHub.
+const GH_DO = `#!/usr/bin/env node
+const fs = require("fs"), path = require("path");
+const D = process.env.FAKE_GH_DIR;
+const a = process.argv.slice(2);
+fs.appendFileSync(path.join(D, "goi.log"), JSON.stringify(a) + "\\n");
+const kb = JSON.parse(fs.readFileSync(path.join(D, "kb.json"), "utf8"));
+if (kb.thoat) { process.stderr.write("HTTP 502: may chu loi"); process.exit(kb.thoat); }
+const co = a.filter((x) => x.startsWith("-"));
+const duong = a.filter((x) => !x.startsWith("-"));
+const u = new URL("https://api.github.com/" + duong[1]);
+if (duong.length !== 2 || duong[0] !== "api" || co.some((x) => !["--paginate", "--slurp"].includes(x)) || u.pathname !== "/repos/phanlemanh/onehub-invest/actions/workflows/dead-man.yml/runs") { process.stderr.write("lenh la"); process.exit(9); }
+if (kb.tho !== undefined) { process.stdout.write(kb.tho); process.exit(0); }
+const n = Number(u.searchParams.get("per_page") || 30);
+const trang = [];
+for (let i = 0; i < Math.max(1, kb.luot.length); i += n) trang.push({ total_count: kb.luot.length, workflow_runs: kb.luot.slice(i, i + n) });
+process.stdout.write(JSON.stringify(co.includes("--paginate") ? trang : trang.slice(0, 1)));
+`;
+const DO = path.join(HERE, "do-nhip-dead-man.mjs");
+async function chayDo(kb, thamSo = ["--tu", "2026-12-11", "--den", "2026-12-29"], tep = DO) {
+  const d = mkdtempSync(path.join(TAM, "do-"));
+  writeFileSync(path.join(d, "gh"), GH_DO);
+  chmodSync(path.join(d, "gh"), 0o755);
+  writeFileSync(path.join(d, "kb.json"), JSON.stringify(kb));
+  const p = spawn(process.execPath, [tep, ...thamSo], { env: { ...process.env, PATH: `${d}:${process.env.PATH}`, FAKE_GH_DIR: d } });
+  let ra = "";
+  let loi = "";
+  p.stdout.on("data", (x) => (ra += x));
+  p.stderr.on("data", (x) => (loi += x));
+  const ma = await new Promise((r) => p.on("close", r));
+  const o = (nhan) => ra.split("\n").find((l) => l.startsWith(nhan))?.slice(nhan.length).split("|").map((x) => x.trim()).filter(Boolean) ?? null;
+  return { ma, ra, loi, o, goi: existsSync(path.join(d, "goi.log")) ? readFileSync(path.join(d, "goi.log"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [] };
+}
+const N0 = new Date("2026-12-20T00:00:00Z");
+const nhip96 = (o = {}) => Array.from({ length: 96 }, (_, i) => ({ created_at: sau(15 * i, N0).toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success", ...o }));
+const MOT_NGAY = ["--tu", "2026-12-20T00:00:00Z", "--den", "2026-12-21T00:00:00Z"];
+const LICH = "lịch GitHub";
+const HEN = "bộ hẹn giờ hay gọi tay";
+const MOI = "mọi đường";
+
+test("HT114-AC-8 trên 62 lượt lịch thật 11–29/12: giữa 6,1 giờ, dài nhất 18,0 giờ, 0% không quá 20 phút", async () => {
+  const k = await chayDo({ luot: LUOT_CHAY });
+  assert.equal(k.ma, 0, k.loi);
+  const [so, giuaKhoang, , dai, tiLe] = k.o(LICH);
+  assert.deepEqual([so, giuaKhoang, dai, tiLe], ["62", "6,1 giờ", "18,0 giờ", "0,0%"]);
+  assert.match(k.ra, /^không tính: hỏng 2 · bị bỏ 0 · bị huỷ 0 · chưa xong 0 · khác 0$/m);
+});
+
+test("HT114-AC-8 96 nhịp 15 phút trượt hai nhịp rời nhau, một lượt theo lịch chen giữa: khớp bảng viết trước", async () => {
+  // Bộ hẹn giờ: 94 lượt, 93 khoảng = 91 × 15′ + 2 × 30′ → 91/93. Mọi đường: khoảng ở phút 600–615 tách thành 7′ + 8′ → 92/94.
+  const luot = nhip96().filter((_, i) => i !== 20 && i !== 60);
+  luot.push({ created_at: sau(607, N0).toISOString(), event: "schedule", status: "completed", conclusion: "success" });
+  const k = await chayDo({ luot }, MOT_NGAY);
+  assert.equal(k.ma, 0, k.loi);
+  assert.deepEqual(k.o(HEN), ["94", "15 phút", "15 phút", "30 phút", "97,8%"]);
+  assert.deepEqual(k.o(MOI), ["95", "15 phút", "15 phút", "30 phút", "97,9%"]);
+  assert.deepEqual(k.o(LICH), ["1", "—", "—", "—", "0,0%"]);
+  assert.match(k.ra, /^lượt xanh cuối cách lúc cuối của khoảng đo: 15 phút$/m);
+});
+
+/** Lỗi có tên của bốn chuỗi kết cục; rỗng = đạt. */
+async function soatKetCuc(tep) {
+  const loi = [];
+  for (const [o, nhan] of [[{ conclusion: "skipped" }, "bị bỏ"], [{ conclusion: "failure" }, "hỏng"], [{ conclusion: "cancelled" }, "bị huỷ"], [{ status: "queued", conclusion: null }, "chưa xong"]]) {
+    const k = await chayDo({ luot: nhip96(o) }, MOT_NGAY, tep);
+    if (k.ma !== 0) loi.push(`${nhan}: thoát ${k.ma} ${k.loi}`);
+    if (k.o(MOI)?.[0] !== "0" || k.o(MOI)?.at(-1) !== "0,0%") loi.push(`tính cả lượt không chạy (${nhan}): ${k.o(MOI)?.join(" ")}`);
+    else if (!k.ra.includes(`${nhan} 96`)) loi.push(`${nhan}: không đếm đủ 96`);
+  }
+  return loi;
+}
+test("HT114-AC-8 96 nhịp đều nhau mà mọi lượt bị bỏ, hỏng, bị huỷ hay còn chờ: 0% và đếm riêng đủ 96", async () => {
+  assert.deepEqual(await soatKetCuc(DO), []);
+});
+
+async function soatNhieuTrang(tep) {
+  const luot = Array.from({ length: 250 }, (_, i) => ({ created_at: sau(5 * i, N0).toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success" })).reverse();
+  const k = await chayDo({ luot }, MOT_NGAY, tep);
+  return k.o(MOI)?.[0] === "250" ? [] : [`thiếu lượt: đọc ${k.o(MOI)?.[0]}, có 250`];
+}
+test("HT114-AC-8 quá 100 lượt: đọc đủ các trang; mọi lời gọi gh là đọc", async () => {
+  assert.deepEqual(await soatNhieuTrang(DO), []);
+  const k = await chayDo({ luot: LUOT_CHAY });
+  assert.equal(k.goi.length, 1);
+  assert.deepEqual(k.goi[0].filter((x) => x.startsWith("-")).sort(), ["--paginate", "--slurp"]);
+});
+
+test("HT114-AC-8 gh lỗi, trả lời sai khuôn, khoảng ngày không có lượt nào, thiếu tham số: thoát 2 kèm lý do, không in bảng", async () => {
+  const O = [
+    [{ thoat: 1 }, undefined, /HTTP 502/],
+    [{ tho: "<html>" }, undefined, /sai khuôn/],
+    [{ tho: '[{"message":"x"}]' }, undefined, /sai khuôn/],
+    [{ luot: LUOT_CHAY }, ["--tu", "2026-11-01", "--den", "2026-11-02"], /không có lượt nào/],
+    [{ luot: LUOT_CHAY }, [], /--tu/],
+    [{ luot: LUOT_CHAY }, ["--tu", "hôm qua"], /--tu/],
+    [{ luot: LUOT_CHAY }, ["--tu", "2026-12-20", "--den", "2026-12-19"], /--den/],
+  ];
+  for (const [kb, ts, mau] of O) {
+    const k = await chayDo(kb, ts);
+    assert.equal(k.ma, 2, `${JSON.stringify(ts)} thoát ${k.ma}`);
+    assert.match(k.loi, mau);
+    assert.equal(k.ra, "");
+  }
+});
+
+test("chiều đỏ HT114-AC-8: chỉ đọc trang đầu → «thiếu lượt»; không xét kết cục → «tính cả lượt không chạy»", async () => {
+  const sua = (tu, thanh) => {
+    const src = readFileSync(DO, "utf8");
+    assert.ok(src.includes(tu), `chỗ neo không còn: ${tu}`);
+    const tep = path.join(mkdtempSync(path.join(TAM, "do-hong-")), "do.mjs");
+    writeFileSync(tep, src.replace(tu, () => thanh));
+    return tep;
+  };
+  assert.deepEqual(await soatNhieuTrang(sua('"--paginate", ', "")), ["thiếu lượt: đọc 100, có 250"]);
+  const loi = await soatKetCuc(sua('l.status === "completed" && l.conclusion === "success"', "true"));
+  assert.ok(loi.length === 4 && loi.every((x) => x.startsWith("tính cả lượt không chạy")), loi.join(" | "));
+});
