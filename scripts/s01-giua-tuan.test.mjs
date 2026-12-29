@@ -329,7 +329,10 @@ for (const [ten, pha, chuDo] of PHA_AC1) {
 
 test("ZC42-AC-1 chiều đỏ: tệp bọc trước vòng cho trần một trang, không phải 15", () => {
   const r = chay(cay({ noiDung: docTepTruoc(), batDau: BAT_DAU }), { ...THU_TU_KE, boThu: boThu({ the: DU_15_TRANG }) });
-  assert.throws(() => assert.equal(r.env.AIRBNB_DISCOVERY_MAX_PAGES, "15", "bản trước vòng cho trần một trang"), /trần một trang/u);
+  assert.equal(r.code, 0, `bản trước vòng phải chạy lành, không phải vỡ\n${r.ra}`);
+  assert.deepEqual(r.calls, ["node:vong-doi S01", GOI_BO_THU], "bản trước vòng phải gọi bộ thu đúng một lần, không nghỉ");
+  assert.equal(r.env.AIRBNB_DISCOVERY_MAX_PAGES, "1", "bản trước vòng cho trần đúng một trang vào thứ Tư");
+  assert.throws(() => kiemAc1(r), "bộ kiểm của lượt giữa tuần phải đỏ trên bản trước vòng");
 });
 
 // ========================================================= AC-2: ngày thường ==
@@ -387,7 +390,9 @@ test("ZC42-AC-2 chiều đỏ: bản phá bỏ điều kiện ngày bắt đầu
   const x = goc.replace(/\[\[ "\$\(date \+%F\)"[^\n]*\]\]/u, "true");
   assert.notEqual(x, goc, "phá phải đổi được chữ tệp bọc");
   const r = chay(cay({ noiDung: x, batDau: BAT_DAU }), { u: "3", f: "2026-12-23", boThu: boThu() });
-  assert.throws(() => kiemAc2(r, "thứ Tư ngay trước ngày bắt đầu"), /thứ Tư ngay trước ngày bắt đầu/u);
+  assert.equal(r.code, 0, `bản phá vẫn phải chạy lành, không phải vỡ\n${r.ra}`);
+  assert.equal(r.env.AIRBNB_DISCOVERY_MAX_PAGES, "15", "bỏ điều kiện ngày thì lượt 15 trang chạy sớm");
+  assert.throws(() => kiemAc2(r, "thứ Tư ngay trước ngày bắt đầu"), /thứ Tư ngay trước ngày bắt đầu: cổng rồi bộ thu, không nghỉ, không gọi gì khác/u);
 });
 
 test("ZC42-AC-2 chiều đỏ: bản phá đặt sleep trước cổng nguồn → đỏ ở ca cổng đóng", () => {

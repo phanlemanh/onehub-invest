@@ -123,7 +123,7 @@ export const CANH = [
   ...CONG.map(([t, e, m]) => [S08, t, e, m, "", cS08]),
   [KHOI, "lành", {}, 0, "thu-br:0", {}, [], { zc42: { ma: 0, goi: "npm|off|0|1|", ra: "smoke: OK (12 cards trang 1)\n", loi: "" } }],
   [KHOI, "bộ thu đổ vỡ", { HONG: "npm:7", WEBHOOK_URL: "http://x.invalid" }, 1, "thu-br:7", {}],
-  [KHOI, "0 thẻ", { SO_THE: "0", WEBHOOK_URL: "http://x.invalid" }, 0, "thu-br:1", {}, [], { zc42: { ma: 1, goi: "npm|off|0|1|", ra: "", loi: "0 thẻ ở trang 1" } }],
+  [KHOI, "0 thẻ", { SO_THE: "0", WEBHOOK_URL: "http://x.invalid" }, 0, "thu-br:1", {}, [], { zc42: { ma: 1, goi: "npm|off|0|1|", goiThem: "curl\n", ra: "", loi: "0 thẻ ở trang 1" } }],
   ...CONG.map(([t, e, m]) => [KHOI, t, e, m, "", {}]),
   [DUOI, "có nạp", CO, 0, "cat-moc:0 doc-vung:0 thu:0 chon-nap:0 nap:0 transform:0", cDuoi],
   [DUOI, "không có việc", {}, 0, "", cDuoi],
@@ -173,7 +173,7 @@ async function soTruocSau(canh, chuMoi) {
       const dung = !dich || k === "khoa" ? a[k] === b[k]
         : k === "ma" ? b.ma === dich.ma
         : k === "ra" ? b.ra === dich.ra
-        : k === "goi" ? b.goi.split("\n").filter((d) => d.startsWith("npm|")).length === 1 && b.goi.includes(dich.goi) && /^curl$/m.test(b.goi) === (dich.ma !== 0)
+        : k === "goi" ? a.goi.includes(dich.goi) && b.goi === a.goi + (dich.goiThem ?? "")
         : dich.loi ? b.loi.includes(dich.loi) : b.loi === a.loi;
       if (!dung) lech.push(k);
     }
