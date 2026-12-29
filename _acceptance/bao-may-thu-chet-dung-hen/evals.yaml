@@ -39,7 +39,7 @@ evals:
     criterion: AC-5
     executor: script
     cmd: bash _acceptance/bao-may-thu-chet-dung-hen/rang/ca.sh hen
-    paths: [app/vercel.json, scripts/lib/dead-man.mjs, scripts/dead-man.mjs, scripts/dead-man-hen-gio.test.mjs, scripts/fixtures/dead-man-lan-day-2912.json, scripts/fixtures/dead-man-s03-2912.json, scripts/fixtures/dead-man-luot-chay-2912.json, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
+    paths: [app/vercel.json, scripts/lib/dead-man.mjs, scripts/lib/dead-man-hen-gio.mjs, scripts/dead-man.mjs, scripts/dead-man-hen-gio.test.mjs, scripts/fixtures/dead-man-lan-day-2912.json, scripts/fixtures/dead-man-s03-2912.json, scripts/fixtures/dead-man-luot-chay-2912.json, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
     expected: "Ca HT114-AC-5 đủ và xanh. Nhịp đọc từ chính app/vercel.json, độ trễ gọi 35 giây (số dài nhất đo thật), xét bằng hàm xet thật. Chết ở từng phút của 1.440 phút: lần đẩy cuối tới lúc issue mở dài nhất ≤ 110 phút; bỏ đúng nhịp đáng lẽ mở issue thì dài nhất ≤ 125 phút; lần đẩy đầu tiên khi hồi tới lúc đóng ≤ 20 phút. In p50 và dài nhất. Phát lại số liệu thật 11/12 16:00Z tới 29/12 07:00Z (hai tệp chỉ có giờ: 820 lần đẩy, và chuỗi S03 nối hay đứt) qua chayLuot với `gh` giả, không có issue VH1: dm-facts mở đúng 2 lần, 17/12 05:15Z và 29/12 01:15Z; dm-s03 mở đúng 2 lần, 27/12 16:15Z và 29/12 05:00Z; không lần nào khác. In ba khoảng đẩy dài nhất dưới ngưỡng (88,6 · 85,5 · 63,5 phút). Khoảng 89,9 phút → không mở; 90,1 phút → mở. Đối chứng: cùng bộ tính chạy với giờ của 62 lượt lịch thật ra trung vị 297 phút ± 5. Chiều đỏ: đổi nhịp thành 30 phút trên bản chép → đỏ gọi «quá 110 phút»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
@@ -47,14 +47,14 @@ evals:
     executor: script
     layer: backend-effect
     cmd: bash _acceptance/bao-may-thu-chet-dung-hen/rang/ca.sh canh
-    paths: [scripts/dead-man.mjs, scripts/lib/dead-man.mjs, scripts/dead-man-hen-gio.test.mjs, .github/workflows/dead-man.yml, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
+    paths: [scripts/dead-man.mjs, scripts/lib/dead-man.mjs, scripts/lib/dead-man-hen-gio.mjs, scripts/dead-man-hen-gio.test.mjs, .github/workflows/dead-man.yml, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
     expected: "Ca HT114-AC-6 đủ và xanh, chạy chayLuot thật với `gh` giả giữ trạng thái issue. Các ô viết trước: lượt gọi gần nhất 59 phút → không mở; 61 phút → mở đúng 1 issue dm-hen-gio, ba lượt sau vẫn 1; chưa từng có lượt gọi nào → mở; issue đang mở rồi có một lượt gọi tay → vẫn mở, cả ở chính lượt ấy lẫn ở lượt lịch cũ 30 phút sau; bộ hẹn giờ ngừng 3 giờ mà chưa lượt nào chen vào, rồi nhịp đầu tiên → không mở; hai lượt gọi cách nhau 15 phút → đóng; cách 21 phút → giữ nguyên trạng thái, dù đang mở hay không. Lượt gọi tính theo giờ tạo, kết cục nào cũng tính. Route số liệu hỏng cùng lúc → vẫn canh, có cả hai issue. Biến tắt, trống hay vắng: 0 lời gọi đọc danh sách lượt chạy, 0 issue mới; issue dm-hen-gio còn mở thì đóng. Đọc danh sách lỗi hay sai khuôn → thoát 1, một dòng nêu lý do, và ba cảnh báo cũ vẫn mở hay đóng đủ như khi đọc được. Workflow đọc bằng bộ đọc YAML: bước chạy nhận DEAD_MAN_HEN_GIO từ vars. Chiều đỏ trên bản chép: đóng khi có một lượt gọi mới → đỏ gọi «lượt tay đóng nhầm»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
     executor: script
     cmd: bash _acceptance/bao-may-thu-chet-dung-hen/rang/ca.sh cu && node --test scripts/dead-man.test.mjs scripts/dead-man-workflow.test.mjs
-    paths: [scripts/dead-man.mjs, scripts/lib/dead-man.mjs, scripts/dead-man.test.mjs, scripts/dead-man-workflow.test.mjs, .github/workflows/dead-man.yml, scripts/dead-man-hen-gio.test.mjs, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
+    paths: [scripts/dead-man.mjs, scripts/lib/dead-man.mjs, scripts/lib/dead-man-hen-gio.mjs, scripts/dead-man.test.mjs, scripts/dead-man-workflow.test.mjs, .github/workflows/dead-man.yml, scripts/dead-man-hen-gio.test.mjs, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
     expected: "Hai lệnh thoát 0. Hai tệp test của VH4 giống từng byte bản ở commit 80a754b1d. Ca HT114-AC-7: khi biến tắt, chuỗi lời gọi gh của mã mới bằng chuỗi của mã ở 80a754b1d trên cùng chuỗi tín hiệu 12 giờ gồm ngừng đẩy, S03 đứt, route hỏng, hồi. Biến bật và nhịp khoẻ: chỉ thêm đúng một lời đọc mỗi lượt. Workflow so với 80a754b1d chỉ thêm đúng một dòng, trong env của bước chạy. Chiều đỏ trên bản chép: xét bộ hẹn giờ trước ba khoá cũ rồi thoát sớm khi lỗi → đỏ gọi «mất cảnh báo cũ»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8

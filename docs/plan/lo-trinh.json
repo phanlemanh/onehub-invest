@@ -11993,6 +11993,7 @@
         ".github/workflows/dead-man.yml",
         "scripts/dead-man.mjs",
         "scripts/lib/dead-man.mjs",
+        "scripts/lib/dead-man-hen-gio.mjs",
         "scripts/dead-man-hen-gio.test.mjs",
         "scripts/fixtures/dead-man-*",
         "scripts/check-api-surface*.mjs",
