@@ -5,7 +5,7 @@ slug: s06-thu-so-hong-phai-bao
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-27
 ---
@@ -73,6 +73,7 @@ Ai đọc đầu ra này phía sau: tệp bọc lịch S06 (dấu dừng ngày, 
 - Triển khai chỉ là gộp vào `main` rồi kéo checkout chính. Không khởi động lại dịch vụ, không ghi DB ngoài lượt thu thường ngày.
 - Kiểm sau khi áp: lượt S06 kế tiếp vẫn thoát 0 nếu nguồn không chặn, dòng tổng kết có bốn số đếm mới.
 - Lời duyệt ở Cổng Phạm vi, Mạnh gõ 06:09 ngày 27/12/2026, nguyên văn: «/acceptance-gate:approve s06-thu-so-hong-phai-bao duyệt». Lời ấy nhận cả hai khuyến nghị trên thẻ: mức báo hỏng (Hỏi-1) và chạy tiếp hết lượt (Hỏi-2).
-- Ngoài-1 (máy định tuyến 2026-12-28, đề xuất S4 known-limits): Người vận hành gặp lượt thu số báo hỏng kiểu mới thì không tìm được hướng dẫn nào nói nó nghĩa là gì. Nếu danh sách số chờ nạp bị hỏng, mọi lượt sau đều dừng cho tới khi có người tự mò ra cách sửa. — `pipeline/thu-so-s06.mjs`
-- Ngoài-2 (máy định tuyến 2026-12-28, đề xuất S4 known-limits): Nếu sau này có thay đổi làm hỏng việc nhận ra trang trắng, bộ kiểm chạy hằng ngày sẽ không phát hiện. Khi đó lượt thu có thể không báo đúng là nguồn đang trả trang trống. — `pipeline/scripts/thu-so-s06-hong.test.mjs`
-- Ngoài-3 (máy định tuyến 2026-12-28, đề xuất S4 known-limits): Việc phát hiện trang tin đã mất nút hiện số mới được thử trên trang mẫu tự viết, chưa thử trên trang thật. Trang thật có thể bị xếp nhầm sang loại tin hết hạn hay bị chặn, khiến đợt hỏng không được báo đúng. — `_acceptance/s06-thu-so-hong-phai-bao/probes/lich.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-29:
+  - Ngoài-1: Người vận hành gặp lượt thu số báo hỏng kiểu mới thì không tìm được hướng dẫn nào nói nó nghĩa là gì. Nếu danh sách số chờ nạp bị hỏng, mọi lượt sau đều dừng cho tới khi có người tự mò ra cách sửa.
+  - Ngoài-2: Nếu sau này có thay đổi làm hỏng việc nhận ra trang trắng, bộ kiểm chạy hằng ngày sẽ không phát hiện. Khi đó lượt thu có thể không báo đúng là nguồn đang trả trang trống.
+  - Ngoài-3: Việc phát hiện trang tin đã mất nút hiện số mới được thử trên trang mẫu tự viết, chưa thử trên trang thật. Trang thật có thể bị xếp nhầm sang loại tin hết hạn hay bị chặn, khiến đợt hỏng không được báo đúng.

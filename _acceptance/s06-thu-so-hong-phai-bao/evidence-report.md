@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 380f6f3417ec2cee98f63ab47f3294ab17fae2ad
-human_signoff:
+human_signoff: Mạnh 2026-12-29
 ---
 
 # Evidence Report: s06-thu-so-hong-phai-bao
