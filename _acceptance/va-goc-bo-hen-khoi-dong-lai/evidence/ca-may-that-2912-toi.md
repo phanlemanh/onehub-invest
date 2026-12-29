@@ -30,8 +30,26 @@ Chỉ đọc. Giờ Việt Nam. Nguồn: nhật ký gateway, lệnh đọc `heal
 - Mã đóng không quyết định việc kênh có lên lại không. Từ 25/11 tới 26/12 có 10 lần đóng mã 1000 và một lần mã 1006; cả 11 lần kênh tự lên sau 5,6 tới 7,6 giây.
 - Ca này xảy ra được cả khi các việc nền khác không báo lỗi mạng.
 
+## Đọc mã thêm, 19:40
+
+- Mốc 7 giây là hạn giờ của một lượt sức khoẻ: `HEALTH_COLLECTION_TIMEOUT_MS = 7_000`, `src/gateway/health/collector.ts:64`. Lượt `health` 7.014 ms lúc
+  18:13:28 là lượt bị cắt vì chưa có câu trả lời. Lượt ấy có hỏi phiên S03, nên phiên đang hỏi không được đúng lúc hẹn nối lại tới hạn.
+- Mã 1000 kèm «no reason» là dấu của chính thư viện khi plugin gọi `listener.stop()` (`ManualClosure = 1000`). Plugin gọi hàm ấy sau mỗi lượt hỏi phiên
+  hỏng (`invalidateApi`, `zalo-js.ts:464`).
+
 ## Suy ra, chưa chứng minh
 
-- Lượt hỏi phiên lúc 18:13:32 hỏng vì cùng lý do làm lượt `health` chậm 7 giây. Sáng 29/12, lúc mạng hỏng, nhiều lượt `health` cũng dừng quanh 7.004 tới
-  7.016 ms, còn trung vị của 180 lượt trong nhật ký là 438 ms. Chưa tìm ra mốc 7 giây ở đâu trong mã.
-- Ai đóng kết nối lúc 18:13:27: máy chủ, hay plugin tự tắt sau một lượt hỏi mỗi phút bị hỏng. Lượt hỏi mỗi phút không ghi nhật ký, đúng chỗ AC-3 thêm vào.
+- Chuỗi khớp mọi dấu: máy chủ kênh trả lời chậm từ khoảng 18:13:15; lượt hỏi mỗi phút quá 12 giây; plugin tự tắt kết nối đang sống (mã 1000); 5 giây sau
+  lượt hỏi của bước mở kênh cũng hỏng; kênh bị bỏ qua. Nếu đúng thì lỗi này vừa làm đứt vừa giữ kênh chết, và AC-1 chặn cả hai.
+- Máy chủ cũng có thể tự đóng bằng mã 1000. Lượt hỏi mỗi phút không ghi nhật ký nên không phân biệt được trên ca này; AC-3 thêm dòng ấy.
+
+## Kênh mở lại
+
+| Giờ | Chuyện gì |
+|---|---|
+| 19:13:42 | Mạnh gõ «Cho phép mở lại» ở phiên giám sát |
+| 19:19:26 | ZV mở riêng kênh, không khởi động lại gateway |
+| 19:20:05 · 19:20:11 | bài đầu tiên · bản thu đầu tiên |
+| 19:32:06 | kiểm sau 10 phút: `running=true`, 181 bài và 13 bản thu trong 12 phút, hai lượt bộ canh «ok» sau khi mở, không cảnh báo mới, bảy khoá đủ, 0 lượt agent |
+
+S03 đứt 1 giờ 6 phút (18:13:27 tới 19:19:26). Không bù, theo lời thường trực của Mạnh.
