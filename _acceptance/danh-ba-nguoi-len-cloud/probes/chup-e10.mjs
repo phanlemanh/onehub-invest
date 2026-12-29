@@ -2,6 +2,7 @@
 // tài khoản toàn chữ số trước mỗi ảnh; còn số điện thoại, email hay tên tầng A trên trang thì không chụp. Không in tên, số hay mật khẩu.
 import { execFileSync } from "node:child_process";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -28,7 +29,7 @@ const CHE = `() => { const w = document.createTreeWalker(document.body, NodeFilt
   document.querySelectorAll("nextjs-portal").forEach((x) => x.remove());
   return n; }`;
 let loi = 0;
-const dat = (ok, chu) => { console.log(`${ok ? "đạt" : "ĐỎ"}  ${chu}`); if (!ok) loi++; };
+const dat = (ok, chu) => { console.log(`${ok ? "đạt" : "ĐỎ"}  ${chu}`); if (!ok) loi++; return ok; };
 async function vao(vai) {
   phien = `e10-${process.pid}-${vai}`;
   execFileSync("node", [path.join(GOC, "scripts/dev-ops-account.mjs"), "--vai", vai], { cwd: GOC, stdio: "ignore" });
@@ -54,13 +55,29 @@ async function toiBangChung() {
   }
   dat(false, "không thấy khối «Bằng chứng»");
 }
+/** Che rồi soát trang đang mở: số chỗ đã che, số điện thoại hay email còn lại, tên nguồn còn lại. */
+function cheVaSoat() {
+  const n = ev(CHE); const trang = ev(PAGE_TEXT_FN);
+  return { n, con: (trang.text.match(new RegExp(`${EMAIL}|${SO}`, "gi")) ?? []).length, lo: tierALeaks(tenA, { text: trang.text, attrs: [] }).leaked, sinh: /ngày sinh|giới tính/i.test(trang.text) };
+}
 async function chup(ten) {
   await ngu(1500);
-  const n = ev(CHE); const trang = ev(PAGE_TEXT_FN);
-  const con = (trang.text.match(new RegExp(`${EMAIL}|${SO}`, "gi")) ?? []).length, lo = tierALeaks(tenA, { text: trang.text, attrs: [] }).leaked;
-  dat(con === 0 && lo === 0 && !/ngày sinh|giới tính/i.test(trang.text), `ảnh ${ten}: đã che ${n} chỗ, còn ${con} số hay email, ${lo} tên nguồn, không ngày sinh hay giới tính`);
-  if (con || lo) return;
-  pw("screenshot", "--filename", path.join(path.resolve(ra), `${tien}-${ten}.png`));
+  const { n, con, lo, sinh } = cheVaSoat();
+  dat(con === 0 && lo === 0 && !sinh, `ảnh ${ten}: đã che ${n} chỗ, còn ${con} số hay email, ${lo} tên nguồn, không ngày sinh hay giới tính`);
+  if (con || lo || sinh) return;
+  const f = path.join(path.resolve(ra), `${tien}-${ten}.png`);
+  pw("screenshot", "--filename", f);
+  console.log(`băm ${tien}-${ten}.png ${createHash("sha256").update(readFileSync(f)).digest("hex")} ${new Date().toISOString()}`);
+}
+/** Đối chứng đỏ, chỉ ở lượt giả: cấy tên nguồn bịa rồi một số điện thoại vào trang, phép soát phải thấy. Không chụp. */
+function doiChung() {
+  const bia = tenA.find((x) => x.startsWith("Nguồn Bịa "));
+  if (!dat(Boolean(bia), "danh sách soát có tên nguồn bịa")) return;
+  const cay = (s) => ev(`() => { document.querySelector("h1").append(${JSON.stringify(` ${s}`)}); return true; }`);
+  dat(cheVaSoat().lo === 0, "đối chứng: trước khi cấy, 0 tên nguồn");
+  cay(bia); dat(cheVaSoat().lo === 1, "đối chứng: cấy tên nguồn bịa thì phép soát đỏ");
+  cay("0900 000 009"); const s = ev(PAGE_TEXT_FN).text.match(new RegExp(SO, "g"))?.length ?? 0;
+  dat(s === 1 && cheVaSoat().con === 0, "đối chứng: cấy số điện thoại thì phép soát thấy, che xong thì hết");
 }
 let tenA = [];
 try {
@@ -94,6 +111,7 @@ try {
   await chup("step4");
   await toiBangChung();
   await chup("step4b");
+  if (tien.endsWith("gia")) doiChung();
   pw("close");
 } catch (e) {
   console.log(`ĐỎ  dừng giữa chừng: ${String(e?.message ?? e).split("\n")[0].replace(new RegExp(`${EMAIL}|${SO}`, "gi"), "•••").slice(0, 160)}`); loi++;
@@ -101,5 +119,6 @@ try {
   try { pw("close"); } catch { /* đã đóng */ }
   await db.end(); rmSync(tam, { recursive: true, force: true });
 }
+console.log(`tên trong danh sách soát: ${tenA.length}`);
 console.log(`chup-e10: ${loi ? `${loi} ĐỎ` : "đạt hết"} · ${new Date().toISOString()}`);
 process.exit(loi ? 1 : 0);

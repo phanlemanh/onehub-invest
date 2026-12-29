@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // gieo-gia.mjs — dữ liệu GIẢ cho lượt thử E7 và E10 trên cụm PostGIS dùng một lần. Từ chối mọi DB ở cổng 5433 và mọi DB không phải DB của lượt.
+import { randomBytes } from "node:crypto";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { buocTongHopNguoi } from "../../../pipeline/lib/tong-hop-nguoi.mjs";
@@ -25,6 +26,12 @@ for (const [i, nguon, ten, soTin] of NGUOI) {
     await c.query(`INSERT INTO party_roles (party_key, role, subject_key, evidence_tier, method, run_id) VALUES ($1, 'nguoi_dang', $2, 'fact', 'source_field', 'ng5-gia')`, [K(i), `${nguon}:${id}`]);
   }
 }
+// Tên nguồn BỊA, sinh lúc chạy (viết sẵn trong kho thì tier-a-names.mjs bỏ khỏi danh sách soát): nằm trong sổ nguồn và trong một bí danh đã nghỉ, nên
+// E7 phải che nó trước khi gửi, và chup-e10.mjs dùng nó làm ca đối chứng đỏ.
+const BIA = `Nguồn Bịa ${randomBytes(4).toString("hex")}`;
+const { rowCount } = await c.query("UPDATE source_registry SET real_name = $1 WHERE code = 'S07'", [BIA]);
+if (rowCount !== 1) throw new Error("gieo-gia: không đặt được tên nguồn bịa");
+await c.query("INSERT INTO registry_aliases (object_key, kind, value, source, retired_at) VALUES ($1, 'ten', $2, 'S05', now())", [K(3), `Người ${BIA}`]);
 await buocTongHopNguoi(c, { runId: "ng5-gia", log: () => {} });
 console.log(`gieo-gia: ${NGUOI.length} người, ${so} tin (dữ liệu giả)`);
 await c.end();

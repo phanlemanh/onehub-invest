@@ -13,8 +13,19 @@ if [ "${3:-}" != trong ]; then
   command -v playwright-cli >/dev/null || { echo "chup-e10: máy này thiếu playwright-cli" >&2; exit 3; }
   node $P/khong-khoa-cloud.mjs || exit 3
   unset DATABASE_URL
-  if [ "$1" = that ]; then exec bash db/db-thu.sh oneinvest_suite_ng5e --chay bash $P/chup-e10.sh that "$2" trong
-  else exec bash db/db-thu.sh oneinvest_suite_ng5e --chay-trong bash $P/chup-e10.sh gia "$2" trong; fi
+  NM="$(readlink app/node_modules || echo thu-muc-that)"; CAY="$(git status --porcelain | shasum)"
+  if [ "$1" = that ]; then CHAY=--chay; else CHAY=--chay-trong; fi
+  rm -rf ".acceptance-runs/$2/e10-$1"; mkdir -p ".acceptance-runs/$2/e10-$1"  # thư mục của chính lệnh này, bản lượt trước
+  bash db/db-thu.sh oneinvest_suite_ng5e $CHAY bash $P/chup-e10.sh "$1" "$2" trong; r=$?
+  # Soát sau lượt, khi mọi phần dọn đã chạy: node_modules, cây, cổng, tài khoản thử. Lệch thì đỏ.
+  { NS="$(readlink app/node_modules || echo thu-muc-that)"; d=0
+    [ "$NS" = "$NM" ] && [ -e app/node_modules/next/package.json ] && echo "dọn: node_modules như trước lượt ($([ -L app/node_modules ] && echo "liên kết, bản chép riêng đã xoá" || echo "thư mục thật"))" || { echo "ĐỎ  dọn: node_modules khác trước lượt"; d=1; }
+    [ "$(git status --porcelain | shasum)" = "$CAY" ] && echo "dọn: cây như trước lượt" || { echo "ĐỎ  dọn: cây khác trước lượt"; git status --porcelain | head -5; d=1; }
+    lsof -nP -iTCP:3467 -sTCP:LISTEN >/dev/null 2>&1 && { echo "ĐỎ  dọn: cổng 3467 còn người nghe"; d=1; } || echo "dọn: cổng 3467 trống"
+    echo "chup-e10: mã lượt $r, dọn $([ $d = 0 ] && echo sạch || echo ĐỎ) · $(date -u +%FT%TZ)"; echo $d >".acceptance-runs/$2/e10-$1/don.ma"
+  } 2>&1 | tee -a ".acceptance-runs/$2/e10-$1/nhat-ky.txt"
+  [ "$(cat ".acceptance-runs/$2/e10-$1/don.ma" 2>/dev/null)" = 0 ] || exit 1
+  exit $r
 fi
 [[ "${DATABASE_URL:-}" =~ /oneinvest_suite_ng5e[a-z0-9_]*$ ]] || { echo "chup-e10: DATABASE_URL không phải DB của lượt, dừng" >&2; exit 2; }
 RA=".acceptance-runs/$2/e10-$1"; mkdir -p "$RA"; r=0
@@ -25,7 +36,8 @@ if [ "$1" = gia ]; then
   node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho || { echo "ĐỎ  E7 --kho trên dữ liệu giả"; r=1; }
 fi
 node $P/dem-nguoi.mjs || r=1
-CONG=3467; lsof -nP -iTCP:$CONG -sTCP:LISTEN >/dev/null 2>&1 && { echo "chup-e10: cổng $CONG đang bận" >&2; exit 2; }
+CONG=3467
+lsof -nP -iTCP:$CONG -sTCP:LISTEN >/dev/null 2>&1 && { echo "chup-e10: cổng $CONG đang bận" >&2; exit 2; }
 # Dọn: chỉ tiến trình và tệp của lượt này. Tệp tài khoản thử có sẵn thì cất đi rồi trả lại, không dùng và không xoá.
 LK=""; DEV=""; CAT="$(mktemp -d)"; TK="ops-role-test-account.json viewer-test-account.json"
 cp app/next-env.d.ts "$CAT/next-env.d.ts"; CO_AG=0; [ -e app/AGENTS.md ] && CO_AG=1
