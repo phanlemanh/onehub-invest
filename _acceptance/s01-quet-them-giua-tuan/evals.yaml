@@ -1,0 +1,46 @@
+schema_version: 1
+slug: s01-quet-them-giua-tuan
+# E1–E5 chạy tệp bọc thật trong thư mục tạm với node, npm, sleep, date giả; không gọi nguồn, không mở trình duyệt, không chạm DB. E6 dùng DB riêng của lượt.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test --test-name-pattern=ZC42-AC-1 scripts/s01-giua-tuan.test.mjs
+    paths: [scripts/smoke-daily.sh, scripts/s01-giua-tuan.test.mjs, pipeline/scripts/weekly-with-jitter.sh, collector/src/core/scheduler.ts, collector/src/core/conduct.ts, collector/src/collectors/airbnb-discovery.ts]
+    expected: "exit 0, có ca khớp tên. Đồng hồ giả đặt thứ Tư đúng ngày bắt đầu, và thứ Tư kế tiếp: npm giả được gọi đúng một lần, sau đúng một lần sleep có đối số nguyên 0–1799; môi trường npm giả nhận được: trần trang bằng 15, CONDUCT_JITTER và CONDUCT_WINDOW không đặt, kể cả khi môi trường ngoài đã đặt sẵn «0» và «off»; ca riêng nạp scheduler thật của kho với môi trường ấy: 20:10 thì chạy và có nghỉ giữa hai lời lấy lượt, 23:10 thì bỏ qua. Bộ thu in 15 trang: một dòng «15 trang, 241 căn» khi tổng thẻ thô là 270 (hai số khác nhau để bắt đếm nhầm), không cảnh báo, thoát 0, kể cả với LC_ALL=en_US.UTF-8 trên bash 3.2; in 9 trang: có cảnh báo, thoát 0. CHIỀU ĐỎ: bản smoke-daily.sh trước vòng cho trần 1 trang; bản phá bỏ sleep, và bản phá còn CONDUCT_JITTER=0, đều đỏ có tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test --test-name-pattern=ZC42-AC-2 scripts/s01-giua-tuan.test.mjs
+    paths: [scripts/smoke-daily.sh, scripts/s01-giua-tuan.test.mjs]
+    expected: "exit 0, có ca khớp tên. Sáu ngày khác trong tuần sau ngày bắt đầu, thứ Tư ngay trước ngày bắt đầu, và ngày bắt đầu để trống: sổ lời gọi và môi trường npm giả giống hệt bản smoke-daily.sh trước vòng (1 trang, jitter 0, window off, không sleep). Cổng nguồn trả mã 3: không npm, không sleep, thoát 0, ở thứ Tư lẫn thứ Năm; trả mã 2: thoát 1. CHIỀU ĐỎ: bản phá bỏ điều kiện ngày bắt đầu đỏ ở ca thứ Tư trước ngày bắt đầu; bản phá đặt sleep trước cổng nguồn đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test --test-name-pattern=ZC42-AC-3 scripts/s01-giua-tuan.test.mjs
+    paths: [scripts/smoke-daily.sh, scripts/s01-giua-tuan.test.mjs, scripts/lib/job-step.sh, collector/src/collectors/airbnb-discovery.ts, collector/src/core/scheduler.ts]
+    expected: "exit 0, có ca khớp tên. Đầu ra giả chép đúng khuôn dòng của bộ thu; một ca đọc mã bộ thu để đỏ khi khuôn «page N: M cards», «done: N items» hay «skip:» đổi. Trang 1 đếm 0 thẻ: thứ Tư và thứ Năm đều thoát khác 0, có «0 thẻ», dòng JOB STEP mang mã khác 0 và có JOB FAIL; trang 1 ra 0 rồi trang 2 ra 18 cũng vậy; trang 1 ra 18 thì in 18; trang 10 ra 0 mà trang 1 có thẻ thì không tính là trang 1 ra 0. Thứ Tư: hai dạng bỏ qua thoát khác 0 kèm lý do, JOB STEP mã khác 0. Thứ Năm không có dòng trang 1: thoát 0 kèm cảnh báo như cũ. Bộ thu thoát 7 ở trang 1 (trống hẳn) và ở trang 9 (đứt giữa chừng): thoát 1, JOB STEP mã 7. CHIỀU ĐỎ: bản smoke-daily.sh trước vòng thoát 0 với «0 cards» và in 1 khi trang có 18 thẻ; bản phá xét số thẻ sau job_step đỏ vì JOB STEP vẫn mã 0."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node --test --test-name-pattern=ZC42-AC-4 scripts/s01-giua-tuan.test.mjs
+    paths: [scripts/chuan-dau-ra/ban-thu.mjs, scripts/chuan-dau-ra/xet.mjs, scripts/chuan-dau-ra/muc-chuan.json, scripts/s01-giua-tuan.test.mjs, collector/src/collectors/airbnb-discovery.ts]
+    expected: "exit 0, có ca khớp tên. Dựng thư mục bản thu mẫu theo khuôn tệp mô tả thật, gọi hàm thật chọn bản kiểm và hàm thật xét nhịp, trần với tệp mức chuẩn thật. (1) tuần lành: không dấu; nhịp và trần đạt. (2) thứ Tư hỏng, ba dạng (bản dở; 0 mục 1 trang; 0 mục 2 trang): sáng thứ Năm có dấu. (3) Chủ nhật hỏng, thứ Tư kế lành 15 trang, và lành 2 trang: sáng thứ Năm dấu Chủ nhật vẫn còn, Chủ nhật lành kế thì hết. (4) Chủ nhật trước không để lại bản nào, thứ Tư lành, Chủ nhật này hỏng: sáng thứ Hai có dấu. Mỗi ca (3), (4) so với cùng lịch bỏ lượt thứ Tư: cùng dấu Chủ nhật. Cấy ba lượt trong một ngày, và một ngày 601 mục, thì nhịp và trần lệch. CHIỀU ĐỎ: ban-thu.mjs trước vòng mất dấu ở (3) và (4)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: node --test scripts/in-gio-tung-buoc.test.mjs && node --test pipeline/scripts/cong-tac-that-v2.test.mjs pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs && node --test --test-name-pattern=ZC42-AC-5 scripts/s01-giua-tuan.test.mjs
+    paths: [scripts/in-gio-tung-buoc.test.mjs, pipeline/scripts/cong-tac-that-v2.test.mjs, pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs, pipeline/scripts/so-luot-chay-tep-boc.mjs, scripts/s01-giua-tuan.test.mjs, scripts/smoke-daily.sh, scripts/lib/job-step.sh]
+    expected: "exit 0 cả ba lệnh, không chạm DB. Ca ZC42-AC-5 chạy lại trọn hai tệp ca có sẵn (in-gio-tung-buoc, cong-tac-that-v2) dưới đồng hồ giả thứ Tư sau ngày bắt đầu và thứ Năm: cùng danh sách ca, cùng kết quả, không lần sleep thật nào. Tệp bọc có đúng một lời gọi job_step smoke thu-br. CHIỀU ĐỎ: bỏ đồng hồ giả trong ca có sẵn thì lượt thứ Tư đỏ; bản phá viết hai lời gọi job_step đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-4
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_zc42 --chay-trong node --test --test-concurrency=1 scripts/chuan-dau-ra.test.mjs
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs]
+    expected: "exit 0 trên DB riêng của lượt: mọi ca đã ký của lệnh kiểm chuẩn đầu ra giữ kết quả cũ sau khi tách lượt thứ Tư."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
