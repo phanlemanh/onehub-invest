@@ -3,11 +3,12 @@
 // 22/12 17:08: một lệnh `node -e import(...)` đã khởi lượt đồng bộ thật). Mã dự án Supabase đọc từ chữ của tệp ấy, không chạy tệp.
 //
 //   node _acceptance/danh-ba-nguoi-len-cloud/ap-cloud.mjs --xem <phần>              in SQL, không gọi cloud, không đọc khoá
-//   node _acceptance/danh-ba-nguoi-len-cloud/ap-cloud.mjs --chay <phần>             phần chỉ đọc: truoc, kiem-bang, kiem-quyen, kiem-cot
-//   node _acceptance/danh-ba-nguoi-len-cloud/ap-cloud.mjs --chay <phần> --loi "…"   phần đổi cloud: bang, quyen, cot, lui-bang, lui-quyen, lui-cot
+//   node _acceptance/danh-ba-nguoi-len-cloud/ap-cloud.mjs --chay <phần>             phần chỉ đọc: truoc, kiem-bang, kiem-dat, kiem-quyen, kiem-cot
+//   node _acceptance/danh-ba-nguoi-len-cloud/ap-cloud.mjs --chay <phần> --loi "…"   phần đổi cloud: bang, dat, quyen, cot, lui-bang, lui-dat, lui-quyen, lui-cot
 //
 // `bang` = tệp DDL trừ hai câu trên sale_offers. Hai câu ấy ở phần `cot`: cột originating_system_key đã nằm trong danh sách duyệt của
 // sale_offers, nên cloud có cột là lượt đồng bộ kế tự gửi mã tin gốc, dù công tắc danh bạ Người đang tắt.
+// `dat` = migration 184 của PB44 (đã áp ở máy thu): giá trị chuẩn của loại hình «Đất» trong ref_lookup. Bảng này không nằm trong đường đồng bộ.
 import { readFileSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -18,6 +19,7 @@ const doc = (p) => readFileSync(path.join(GOC, p), "utf8");
 export const SAU = ["parties", "party_aliases", "party_roles", "party_contacts", "party_activity_stats", "party_activity_weeks"];
 const DS = SAU.map((t) => `'${t}'`).join(", ");
 const NHAN = "'registry_status', 'alias_kind', 'assertion_method', 'evidence_tier', 'registry_event_kind', 'contact_kind'";
+const DAT = "SELECT count(*)::int AS dong, max(standard_lookup_value) AS gia_tri FROM ref_lookup WHERE lookup_name = 'property_type' AND lookup_value = 'land'";
 const RONG = SAU.map((t) => `EXISTS (SELECT 1 FROM public.${t})`).join(" OR ");
 
 /** Tách tệp DDL thành [câu của sáu bảng, câu của sale_offers]. Đòi đúng hai câu sale_offers, sai thì ném (tệp đã đổi). */
@@ -32,12 +34,14 @@ export function tachDdl(sql) {
 
 export function cacPhan() {
   const [bang, cot] = tachDdl(doc("docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql"));
+  const tep = (p) => doc(p).replace(/^--.*$/gm, "").trim();
   const gd = (s) => `BEGIN;\nSET LOCAL lock_timeout = '10s';\n${s}\nCOMMIT;`;
   return {
     truoc: `SELECT (SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN (${DS}))::int AS bang_da_co,
   (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'sale_offers' AND column_name = 'originating_system_key')::int AS cot_tin_da_co,
   (SELECT count(*) FROM information_schema.role_table_grants WHERE grantee = 'sync_swap' AND table_schema = 'public' AND table_name IN (${DS}))::int AS quyen_da_co,
   (SELECT count(*) FROM pg_roles WHERE rolname = 'sync_swap')::int AS co_role,
+  (SELECT standard_lookup_value FROM ref_lookup WHERE lookup_name = 'property_type' AND lookup_value = 'land') AS dat,
   (SELECT coalesce(json_agg(json_build_object('ten', lookup_name, 'gia_tri', lookup_value) ORDER BY 1::text), '[]') FROM ref_lookup WHERE lookup_name IN (${NHAN})) AS nhan;`,
     bang: gd(bang),
     "kiem-bang": `SELECT (SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN (${DS}))::int AS bang,
@@ -48,7 +52,10 @@ export function cacPhan() {
   (SELECT count(*) FROM ref_lookup WHERE lookup_name IN (${NHAN}))::int AS nhan,
   (SELECT count(*) FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'sale_offers' AND column_name = 'originating_system_key')::int AS cot_tin;`,
     "lui-bang": gd(`DO $$ BEGIN IF ${RONG} THEN RAISE EXCEPTION 'sáu bảng đã có dòng — lùi bằng xoá bảng cần lời riêng'; END IF; END $$;\nDROP TABLE ${SAU.join(", ")};`),
-    quyen: gd(doc("docs/ops/cloud-grant-2026-12-20-danh-ba-nguoi-sync-swap.sql").replace(/^--.*$/gm, "").trim()),
+    dat: gd(tep("db/migrations/184_loai_hinh_dat_nhom_land.sql")),
+    "kiem-dat": `${DAT};`,
+    "lui-dat": gd(tep("db/migrations/lui/lui-184.sql")),
+    quyen: gd(tep("docs/ops/cloud-grant-2026-12-20-danh-ba-nguoi-sync-swap.sql")),
     "kiem-quyen": `SELECT count(*)::int AS quyen, count(*) FILTER (WHERE privilege_type NOT IN ('SELECT', 'INSERT', 'DELETE'))::int AS quyen_thua,
   count(DISTINCT table_name)::int AS bang FROM information_schema.role_table_grants WHERE grantee = 'sync_swap' AND table_schema = 'public' AND table_name IN (${DS});`,
     "lui-quyen": gd(`REVOKE ALL ON ${SAU.join(", ")} FROM sync_swap;`),
@@ -57,7 +64,7 @@ export function cacPhan() {
     "lui-cot": gd("DROP INDEX IF EXISTS sale_offers_nguon_khoa_idx;\nALTER TABLE sale_offers DROP COLUMN IF EXISTS originating_system_key;"),
   };
 }
-const CHI_DOC = new Set(["truoc", "kiem-bang", "kiem-quyen", "kiem-cot"]);
+const CHI_DOC = new Set(["truoc", "kiem-bang", "kiem-dat", "kiem-quyen", "kiem-cot"]);
 
 async function main() {
   const a = process.argv.slice(2);

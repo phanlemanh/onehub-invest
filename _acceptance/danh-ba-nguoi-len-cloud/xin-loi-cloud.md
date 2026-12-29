@@ -1,6 +1,6 @@
 # Tờ xin lời riêng: NG5 danh bạ Người lên cloud, phần chạm cloud
 
-**Trạng thái: soạn sẵn 21/12, cập nhật 23/12 02:50 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
+**Trạng thái: soạn sẵn 21/12, cập nhật 29/12 20:10 giờ VN, CHƯA trình, CHƯA chạy lệnh nào trên cloud ngoài đọc cỡ.** Chữ ký Cổng Bằng chứng không phủ ba việc dưới đây. Lệnh đầy đủ nằm ở
 `ap.md`, bước 2, 3, 4, trừ các chỗ đổi ở mục «Đổi so với bản 22/12».
 
 ## Chỉ trình khi đủ các điều này
@@ -12,10 +12,12 @@
 - [ ] Chạy khô lại trên `main` lúc đó, bản chép DB máy thu mới (lệnh `--kho` ở `ap.md` bước 4). Điền số mới vào bảng dưới.
 - [x] Đọc chỗ trống gói Supabase. Cỡ dự kiến lớn hơn nửa chỗ trống thì dừng. Đọc 22/12 06:02Z: đĩa cấp cho dự án 8 GB, đang dùng 5,05 GB, còn
       trống 3,36 GB; riêng DB 1,60 GB. Cỡ dự kiến 140 MB, bằng khoảng 4 % chỗ trống, dưới ngưỡng dừng (nửa chỗ trống là 1,68 GB). Đọc lại
-      ngay trước khi áp nếu đã qua hơn một ngày.
+      ngay trước khi áp nếu đã qua hơn một ngày: số này nay đã quá một tuần, **phải đọc lại**.
 - [x] (đo xong 23/12) Đo lại thời lượng 100 lượt đồng bộ gần nhất, gồm các lượt sau DO2 và HT69 (mục «Rủi ro thời gian»). Phần tính vào trần, lượt dài nhất
       nhân 1,252 mà trên 1.350 giây thì báo giám sát trước khi trình.
-- [ ] HT85 (bật lại đồng bộ tăng dần của HT10) đã bật và chạy ổn ít nhất hai ngày. Chưa đủ hai ngày thì chưa xin lời 3 (giám sát phán 23/12).
+- [ ] HT85 (bật lại đồng bộ tăng dần của HT10) đã bật và chạy ổn ít nhất hai ngày. Bật 28/12 10:30; giám sát hẹn hết canh lúc 15:00 ngày 30/12.
+      Tới 19:42 ngày 29/12: 83 lượt tăng dần xong; 14 lượt hỏng, đều ở bước đọc danh mục cloud lúc mất mạng 07:21–11:24 ngày 29/12.
+- [ ] `ap-cloud.mjs` và tờ này đã vào `main` (nay chỉ ở nhánh `docs/ng5-xin-loi-cloud`): lệnh áp phải chạy từ `main`.
 - [ ] Soát mã tin gốc trên dữ liệu lúc đó. Lần soát 23/12 01:16 giờ VN: 0 trên 241.148 mã khớp tên nguồn thật (S06 dạng số, S03 và S05 dạng băm).
 - [ ] Lượt đẩy đầu có giờ ban ngày, có người theo dõi, không trùng lượt chấm trên Mac mini.
 
@@ -23,21 +25,26 @@
 
 | Lời | Việc | Tác động |
 |---|---|---|
-| 1 | Tạo sáu bảng Người trên cloud, thêm nhãn tra cứu | Bảng rỗng, khách không đọc được; trang `/ops/people` trên cloud đổi thành danh sách 0 người |
+| 1 | Tạo sáu bảng Người trên cloud, thêm nhãn tra cứu; sửa một dòng tra cứu «Đất» | Bảng rỗng, khách không đọc được; trang `/ops/people` trên cloud đổi thành danh sách 0 người. Dòng «Đất»: không trang nào đổi |
 | 2 | Cấp quyền đọc, chèn, xoá trên sáu bảng cho role đồng bộ `sync_swap` | Không có quyền sửa; không role nào khác đổi |
 | 3 | Thêm cột mã tin gốc vào `sale_offers`, bật công tắc `cloud-sync:danh-ba-nguoi` | Lượt đồng bộ kế tự đẩy dữ liệu: đây chính là lượt đẩy đầu |
 
 Lời 1 và 2 có thể cho cùng lúc. Lời 3 nên cho riêng, sau khi đã kiểm xong lời 1 và 2.
 
+**Dòng «Đất» là gì:** PB44 đất trả nhóm Land đã đổi giá trị chuẩn của loại hình «Đất» trong `ref_lookup` ở máy thu (migration 184), từ `UnimprovedLand`
+sang `Land (PropertyType)`. Bảng `ref_lookup` không nằm trong đường đồng bộ, nên cloud phải sửa bằng một câu lệnh riêng. Không mã nào trong `app/`, `data-api/`, `agent/`
+đọc cột ấy (tìm trên `main` 29/12), nên sửa hay chưa thì màn hình và API đều như cũ; sửa để cloud khớp máy thu. Giá trị đang có trên cloud suy từ tệp dựng
+26/10, chưa đọc: `--chay truoc` in ra, khác `UnimprovedLand` thì dừng phần này và báo.
+
 ## Năm thứ của từng việc
 
 | | Lời 1: tạo bảng | Lời 2: cấp quyền | Lời 3: bật công tắc, đẩy lượt đầu |
 |---|---|---|---|
-| Lệnh áp | `ap.md` bước 2, tệp `docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql` | `ap.md` bước 3, tệp `docs/ops/cloud-grant-2026-12-20-danh-ba-nguoi-sync-swap.sql` | `ap.md` bước 4, `--cong-tac-nguoi bat` kèm lời nguyên văn |
-| Số chạy thử (21/12, M5) | 6 bảng, 1 cột, 24 nhãn; áp hai lần không lỗi | 18 quyền | 564.517 dòng, bảng dưới |
-| Sao lưu trước | Ghi lại: sáu bảng và cột mới chưa có; số nhãn hiện có | Ghi lại: `sync_swap` chưa có quyền nào trên sáu bảng | Sáu bảng đang rỗng; ghi số dòng `sale_offers` trên cloud |
-| Cách lùi | Xoá sáu bảng, chỉ mục và cột mới (đã chạy thử trên DB thử) | Thu hồi quyền (đã chạy thử trên DB thử) | Tắt công tắc, rồi xoá dòng trên cloud. **Xoá dòng cần thêm lời riêng** |
-| Lệnh kiểm sau | `--kiem-anon`; đếm bảng, cột, 24 nhãn | Đúng 18 dòng quyền | `--kiem-anon` và `--hai-phia` (E9, AC-8) |
+| Lệnh áp | `--chay bang`, tệp `docs/ops/cloud-schema-catchup-2026-12-20-danh-ba-nguoi.sql`; `--chay dat`, tệp `db/migrations/184_loai_hinh_dat_nhom_land.sql` | `ap.md` bước 3, tệp `docs/ops/cloud-grant-2026-12-20-danh-ba-nguoi-sync-swap.sql` | `ap.md` bước 4, `--cong-tac-nguoi bat` kèm lời nguyên văn |
+| Số chạy thử (21/12, M5) | 6 bảng, 1 cột, 24 nhãn; áp hai lần không lỗi. Dòng «Đất»: áp thật ở máy thu 25/12 09:53, đúng 1 dòng; chưa thử qua `ap-cloud.mjs` | 18 quyền | 564.517 dòng, bảng dưới |
+| Sao lưu trước | Ghi lại: sáu bảng và cột mới chưa có; số nhãn hiện có; giá trị cũ của dòng «Đất» | Ghi lại: `sync_swap` chưa có quyền nào trên sáu bảng | Sáu bảng đang rỗng; ghi số dòng `sale_offers` trên cloud |
+| Cách lùi | Xoá sáu bảng, chỉ mục và cột mới (đã chạy thử trên DB thử); `--chay lui-dat` trả giá trị cũ | Thu hồi quyền (đã chạy thử trên DB thử) | Tắt công tắc, rồi xoá dòng trên cloud. **Xoá dòng cần thêm lời riêng** |
+| Lệnh kiểm sau | `--chay kiem-bang`, `--chay kiem-dat` | Đúng 18 dòng quyền | `--kiem-anon` và `--hai-phia` (E9, AC-8) |
 
 `--kiem-anon` và `--hai-phia` chưa chạy thử được vì cần cloud thật.
 
@@ -72,12 +79,35 @@ Thứ tự áp trong buổi ấy, mỗi bước kiểm xong mới sang bước k
 |---|---|---|---|
 | Trước | `--chay truoc` | 0 bảng, 0 cột, 0 quyền, có role; ghi lại danh sách nhãn | |
 | Lời 1 | `--chay bang --loi "…"` | `--chay kiem-bang`: 6 bảng, 69 cột, 0 dòng, 0 quyền khách, 24 nhãn, 0 cột tin | `--chay lui-bang --loi "…"` (từ chối khi bảng đã có dòng; nhãn để lại) |
+| Lời 1, dòng «Đất» | `--chay dat --loi "…"` | `--chay kiem-dat`: 1 dòng, `Land (PropertyType)` | `--chay lui-dat --loi "…"` |
 | Lời 2 | `--chay quyen --loi "…"` | `--chay kiem-quyen`: 18 quyền, 0 quyền thừa, 6 bảng | `--chay lui-quyen --loi "…"` |
 | Lời 3 | `--chay cot --loi "…"`, rồi bật công tắc theo `ap.md` bước 4 | `--chay kiem-cot`: 1; rồi các phép kiểm của `ap.md` bước 4 | Tắt công tắc; `--chay lui-cot --loi "…"` |
 
 Chạy thử 23/12 trên một Postgres 17 tạm, có quyền mặc định mở cho khách như Supabase: áp hai lần, kiểm và lùi ra đúng các số trên. Chưa gọi cloud lần nào.
 
-## Rủi ro thời gian, đo lại 23/12
+## Đổi sau HT85 (đọc mã trên `main` và nhật ký, 29/12)
+
+1. **Lượt đẩy đầu tự thành lượt trọn.** Lượt tăng dần thấy quá 200.000 dòng đổi thì chính nó chép trọn, trần 1.500 giây. Không cần tắt HT85 hay ép lượt trọn. Nhật ký phải có
+   dòng `đổi kiểu: tron (đổi … dòng, quá 200000)`; tiến trình canh của HT85 sẽ ghi sự kiện «CHEP TRON», đúng mong đợi.
+2. **Tạo cột mã tin gốc là đủ gây một lượt trọn**, vì mọi dòng `sale_offers` đổi băm. Tạo cột rồi bật công tắc ngay trong cùng khoảng nghỉ giữa hai lượt, để chỉ tốn một lượt trọn.
+3. **Ngoài-2 nay có máy canh:** lùi bằng cách xoá dòng trên cloud rồi bật lại thì số dòng cloud khác sổ, lượt kế tự chép trọn.
+4. **Từ sau lượt đầu, phần lớn lượt là tăng dần.** Thêm mức dừng cho chúng: hai lượt quá 240 giây trong 24 giờ thì tiến trình canh của HT85 tự tắt HT85; lúc ấy tắt cả công tắc NG5
+   và báo giám sát. Canh của HT85 tự kết thúc sau hai ngày, nên trước lời 3 phải có canh mới.
+5. **Lùi lời 3 cũng tốn một lượt trọn** (gỡ cột làm mọi dòng `sale_offers` đổi băm lần nữa).
+
+| Giây, phần tính vào trần, nhật ký tới 29/12 19:42 | Lượt giữa | Phân vị 90 | Chậm nhất | Số lượt quá 1.200 |
+|---|---:|---:|---:|---:|
+| Lượt trọn, 212 lượt từ 23/12 | 803 | 921 | 1.413 | 3 |
+| Thêm NG5: cộng 152 giây (600 nghìn dòng theo giá đo được) | 955 | 1.073 | 1.565 | 6 |
+| Thêm NG5: nhân 1,252 (cận trên) | 1.005 | 1.153 | 1.769 | 13 |
+| Lượt tăng dần, 83 lượt từ lúc bật HT85 | 65 | 85 | 133 | trần riêng 240 |
+
+- Từ khi bật HT85 mới có hai lượt trọn (849 và 871 giây). Bình thường mỗi ngày một lượt, sau 03:00.
+- Ba lượt vượt 1.200 giây ở trên đều chưa có NG5: 26/12 18:11, 27/12 09:36 và 11:27 giờ VN. Nghĩa là mức dừng có thể nổ vì cloud hay mạng chậm chứ không do NG5; vẫn tắt trước, tìm hiểu sau.
+- Hai trong 212 lượt sẽ vượt cả trần 1.500 nếu cộng NG5. Lượt vượt trần để nguyên dữ liệu cũ (mục dưới), nhưng lượt kế lại phải chép trọn.
+- Lượt tăng dần sẽ dài thêm vì đọc và so thêm khoảng một phần tư số dòng. Chưa đo; lượt tăng dần đầu sau khi bật phải ghi lại.
+
+## Rủi ro thời gian, đo lại 23/12 (trước HT85, giữ để đối chiếu)
 
 Nhật ký 763 lượt trọn, không chạm DB. Thay bảng «Dư địa» của bản 22/12.
 
@@ -93,7 +123,8 @@ Nhật ký 763 lượt trọn, không chạm DB. Thay bảng «Dư địa» củ
 - HT85 giảm số lượt trọn trong ngày, không làm một lượt trọn nhẹ đi: mỗi ngày vẫn còn ít nhất một lượt trọn để đối soát.
 - Có lượt chậm bất thường không do NG5: hai lượt 16/12 (15:56Z và 16:41Z) vượt trần 1.500 giây dù mới gửi khoảng 1,44 triệu dòng, các lượt sát
   trước và sau khoảng 600 giây. Chưa rõ vì sao. Vì vậy một lượt chậm sau khi bật chưa chắc do NG5, nhưng vẫn tắt trước rồi tìm hiểu sau.
-- Chưa chạy khô lại số dòng NG5; làm sau khi tách hằng dùng chung khỏi `sync-cloud.mjs`.
+- Chưa chạy khô lại số dòng NG5. HT85 đã tách mẫu cột cấm, nhưng lệnh `--kho` và `--hai-phia` vẫn nạp `sync-cloud.mjs`. Đề nghị chạy `--kho` trên M5 qua khe chấm, nơi
+  không có khoá cloud; `--hai-phia` cần khoá cloud nên cần giám sát phán trước buổi áp.
 
 ### Lượt vượt trần để nguyên dữ liệu cũ trên cloud: đã kiểm bằng mã
 
@@ -121,7 +152,7 @@ gate-pre, read, so, che, scan, stage, swap (đúng phần trần 1.500 bọc). T
 
 ## Nhắc cho người áp (giới hạn đã biết của vòng 5)
 
-- **Ngoài-1:** bằng chứng không tự cũ khi ai đó sửa `pipeline/lib/danh-ba-nguoi.mjs`, `pipeline/lib/lien-lac-nguoi.mjs` hoặc
+- **Ngoài-1 (soát 29/12: ba tệp chưa đổi):** bằng chứng không tự cũ khi ai đó sửa `pipeline/lib/danh-ba-nguoi.mjs`, `pipeline/lib/lien-lac-nguoi.mjs` hoặc
   `app/src/lib/ops/people-nguon.ts`. Trước lời 3, chạy `git log 89e4353c8..origin/main` trên ba tệp này; có đổi thì chạy lại E6, E7, E12.
 - **Ngoài-4:** luật giữ hay gửi số điện thoại đọc từ chữ bài chưa có ca thử riêng. Trước lời 3, lượt chạy khô phải cho `party_contacts`
   khớp đếm thẳng; lệch một dòng cũng dừng.
@@ -130,6 +161,29 @@ gate-pre, read, so, che, scan, stage, swap (đúng phần trần 1.500 bọc). T
 
 ## Câu trình (điền số mới rồi mới gửi)
 
-> NG5 danh bạ Người lên cloud: xin anh lời riêng để (1) tạo sáu bảng trên cloud, (2) cấp quyền cho role đồng bộ. Hai việc này chưa đưa
-> dữ liệu nào lên. Kiểm xong em xin tiếp lời (3) bật công tắc, tức lượt đẩy đầu: `___` dòng, `___` MB, gồm tên và số điện thoại người bán,
-> chỉ hiện trong Cổng Ops.
+Gửi một lần, ba lời trong một câu trả lời; máy vẫn dừng ở mỗi bước kiểm lệch.
+
+> **NG5 danh bạ Người lên cloud: xin anh ba lời, áp liền trong một buổi.** Sau buổi này, trang Người ở Cổng Ops mở được từ xa, thay cho dòng «Chỉ ở máy thu».
+>
+> 1. **Tạo chỗ chứa.** Tạo sáu bảng rỗng trên cloud, khách không đọc được. Kèm sửa một dòng tra cứu «Đất» cho khớp máy thu (việc còn lại của PB44 đất trả nhóm Land), không màn nào đổi.
+> 2. **Cấp quyền.** Cho tài khoản đồng bộ được đọc, chèn, xoá trên đúng sáu bảng ấy.
+> 3. **Đẩy lượt đầu.** `___` dòng, `___` MB, gồm tên và số điện thoại người bán, chỉ hiện trong Cổng Ops. Cùng lúc, mỗi tin trên cloud có thêm mã tin gốc.
+>
+> Mã tài khoản nguồn của người bán S03, ngày sinh và giới tính không lên cloud. Lỗi ở lời 1 hay 2 thì lùi được ngay. Sau lời 3, tắt công tắc là dừng gửi; **xoá dòng đã lên cần thêm lời của anh**.
+> Rủi ro: lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi, ước giữa 955 giây trên trần 1.500. Quá 1.200 giây là em tắt và báo.
+>
+> Em khuyên cho cả ba.
+
+```text
+NG5 lời 1: tạo sáu bảng và sửa dòng Đất; lời 2: cấp quyền sync_swap; lời 3: thêm cột mã tin gốc và đẩy lượt đầu; cho hay không: ___
+```
+
+## Còn thiếu trước khi gửi
+
+| Thiếu | Cách có | Khi nào |
+|---|---|---|
+| Số dòng, số MB mới | `do-danh-ba-nguoi-cloud.mjs --kho` trên bản chép DB máy thu mới ở M5 | sau khi có bản chép mới, trước lúc trình |
+| Tên nguồn trong mã tin gốc = 0 | soát lại trên cùng bản chép | cùng lượt trên |
+| Chỗ trống Supabase | đọc trang Usage | ngày trình |
+| Hết canh HT85 | giám sát | 15:00 ngày 30/12 |
+| Tệp áp ở `main` | PR tài liệu của nhánh này | trước buổi áp |
