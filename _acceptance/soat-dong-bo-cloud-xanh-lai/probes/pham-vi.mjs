@@ -219,11 +219,14 @@ const ENV_KHO = { ...process.env, GIT_OBJECT_DIRECTORY: path.join(KHO, "objects"
   GIT_ALTERNATE_OBJECT_DIRECTORIES: [path.resolve(ROOT, git("rev-parse", "--git-path", "objects").trim()), process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES].filter(Boolean).join(path.delimiter),
   GIT_AUTHOR_NAME: "ht107", GIT_AUTHOR_EMAIL: "ht107@test.invalid", GIT_COMMITTER_NAME: "ht107", GIT_COMMITTER_EMAIL: "ht107@test.invalid" };
 mkdirSync(ENV_KHO.GIT_OBJECT_DIRECTORY);
-const gk = (a, input = "") => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, env: ENV_KHO, input }).trim();
+// Nội dung tệp đi qua đường dẫn, không qua stdin: đẩy chuỗi lớn vào stdin của tiến trình con đồng bộ thỉnh thoảng treo (29/12). Trần 60 giây để một
+// lần treo còn lại thành lỗi rõ; node kẹt trong lời gọi đồng bộ thì bẫy tín hiệu ở trên không chạy được.
+const gk = (a, input = "") => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28, env: ENV_KHO, input, timeout: 60_000, killSignal: "SIGKILL" }).trim();
+const bam = (chu) => { const t = path.join(KHO, "noi-dung"); writeFileSync(t, chu); return gk(["hash-object", "-w", "--no-filters", t]); };
 /** Cây = cây `nen` đổi các tệp trong `doi` (null là xoá). */
 const dungCay = (nen, doi) => {
   gk(["read-tree", nen]);
-  gk(["update-index", "--index-info"], Object.entries(doi).map(([f, chu]) => (chu === null ? `0 ${"0".repeat(40)}\t${f}\n` : `100644 ${gk(["hash-object", "-w", "--stdin"], chu)}\t${f}\n`)).join(""));
+  gk(["update-index", "--index-info"], Object.entries(doi).map(([f, chu]) => (chu === null ? `0 ${"0".repeat(40)}\t${f}\n` : `100644 ${bam(chu)}\t${f}\n`)).join(""));
   return gk(["write-tree"]);
 };
 const ghi = (cay, ...cha) => gk(["commit-tree", cay, ...cha.flatMap((x) => ["-p", x]), "-m", "cây tạm HT107"]);
