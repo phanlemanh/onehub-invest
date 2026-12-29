@@ -49,3 +49,39 @@ wall: 2076s
 - **claude-sonnet-5-6**: 4 agent · 10 calls · out 33,449 · in 20 · cache_read 365,046 · cache_create 265,219
 - **claude-haiku-5-5**: 23 agent · 59 calls · out 34,216 · in 118 · cache_read 1,669,558 · cache_create 1,169,203
 
+### S4 round 2 — wf_6c2c62c4-ebe (16 agent, 32,330 out-tok)
+
+| label | model | calls | out | in | cache_read | s |
+|---|---|--:|--:|--:|--:|--:|
+| synthesize:report | claude-sonnet-5-6 | 3 | 8,065 | 6 | 131,379 | 47 |
+| review:conventions | claude-opus-5-6 | 5 | 3,580 | 10 | 273,082 | 37 |
+| review:bugs | claude-opus-5-6 | 5 | 3,080 | 10 | 272,151 | 41 |
+| baseline:diffBase | claude-sonnet-5-6 | 3 | 3,072 | 6 | 100,745 | 33 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 3 | 2,735 | 6 | 99,899 | 16 |
+| review:measurement | claude-opus-5-6 | 3 | 2,127 | 6 | 118,991 | 22 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 4 | 1,488 | 8 | 102,209 | 706 |
+| machine:node scripts/suite-neu-doi.mjs ui_lint_r | claude-haiku-5-5 | 2 | 1,263 | 4 | 46,992 | 11 |
+| machine:cd app && bash ../db/db-thu.sh oneinvest | claude-haiku-5-5 | 2 | 1,135 | 4 | 47,027 | 72 |
+| machine:node scripts/suite-neu-doi.mjs portal_st | claude-haiku-5-5 | 2 | 1,127 | 4 | 46,988 | 10 |
+| machine:node scripts/suite-neu-doi.mjs app_ui -- | claude-haiku-5-5 | 2 | 961 | 4 | 46,979 | 10 |
+| machine:node scripts/suite-neu-doi.mjs app -- 'c | claude-haiku-5-5 | 2 | 936 | 4 | 46,990 | 9 |
+| machine:node scripts/suite-neu-doi.mjs agent -- | claude-haiku-5-5 | 2 | 902 | 4 | 46,978 | 13 |
+| machine:node _acceptance/chin-phep-do-cu-do-san/ | claude-haiku-5-5 | 2 | 761 | 4 | 43,377 | 7 |
+| machine:node scripts/suite-neu-doi.mjs pipeline_ | claude-haiku-5-5 | 2 | 706 | 4 | 46,987 | 267 |
+| capture:provenance | claude-sonnet-5-6 | 2 | 392 | 4 | 42,112 | 4 |
+
+
+wall: 1173s
+
+| vai tro | agents | out | cache_read | wall s | bat dau | ket thuc |
+|---|--:|--:|--:|--:|---|---|
+| review | 3 | 8,787 | 664,224 | 42 | 09:36:48 | 09:37:30 |
+| baseline | 1 | 3,072 | 100,745 | 33 | 09:36:48 | 09:37:20 |
+| machine | 10 | 12,014 | 574,426 | 1122 | 09:36:48 | 09:55:29 |
+| capture | 1 | 392 | 42,112 | 4 | 09:55:30 | 09:55:34 |
+| synthesize | 1 | 8,065 | 131,379 | 47 | 09:55:34 | 09:56:21 |
+
+- **claude-sonnet-5-6**: 3 agent · 8 calls · out 11,529 · in 16 · cache_read 274,236 · cache_create 210,850
+- **claude-opus-5-6**: 3 agent · 13 calls · out 8,787 · in 26 · cache_read 664,224 · cache_create 249,791
+- **claude-haiku-5-5**: 10 agent · 23 calls · out 12,014 · in 46 · cache_read 574,426 · cache_create 509,303
+
