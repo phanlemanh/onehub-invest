@@ -14,9 +14,13 @@ beforeEach(() => {
 });
 let san: San | null = null;
 afterEach(async () => {
+  const lech = san?.lechDong() ?? null;
   await san?.dong();
   san = null;
   vi.useRealTimers();
+  if (process.env.HP_TRUOC !== "1" && !process.env.HP_PHA) {
+    expect(lech, "VHZ3-AC-3 số dòng nhật ký khác số lượt hỏi hỏng").toBeNull();
+  }
 });
 
 const TU_MO = "VHZ3-AC-2 mất phiên mà kênh vẫn tự mở lại";
@@ -171,7 +175,8 @@ describe("chong", () => {
       expect(song(s), "VHZ3 khung: kênh chưa lên lại trước khi lượt hỏi cũ xong").toBe(true);
       const dong = s.soLanDong;
       await cho(20 * PHUT);
-      await cu;
+      expect(await cu, "VHZ3-AC-2 lượt hỏi cũ kết luận mất phiên khi kênh đã lên").not.toBe("not-linked");
+      expect(s.may.soDangNhap - phienCuoi, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
       expect(s.soLanDong - dong, "VHZ3-AC-2 lượt hỏi cũ tắt kết nối vừa lên").toBe(0);
       expect(song(s), KHONG_LEN).toBe(true);
     });

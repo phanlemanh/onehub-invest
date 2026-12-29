@@ -39,13 +39,25 @@ for (const f of cham) {
     continue;
   }
   if (f.endsWith("/shared.ts")) {
-    // Chỉ thuộc tính isLinked và dòng nhập của nó được đổi.
-    const bo = (chu) => chu.replace(/^import [\s\S]*?;$/gm, "").replace(/isLinked:[\s\S]*?(?=\n\s+unconfiguredReason:)/, "isLinked").replace(/\s+/g, " ");
+    // Chỉ thuộc tính isLinked và dòng nhập của nó được đổi; chú thích không tính.
+    const bo = (chu) => {
+      const t = ts.createSourceFile("x.ts", chu, ts.ScriptTarget.Latest, true);
+      const hoi = [];
+      (function di(m) { if (ts.isPropertyAssignment(m) && m.name.getText(t) === "isLinked") hoi.push(m); ts.forEachChild(m, di); })(t);
+      if (hoi.length !== 1) loi.push(`VHZ3-AC-5 shared.ts có ${hoi.length} chỗ isLinked, cần 1`);
+      const khong = hoi.length ? chu.slice(0, hoi[0].getStart(t)) + "isLinked: 0" + chu.slice(hoi[0].end) : chu;
+      return ts.transpileModule(khong.replace(/\b(checkZcaAuthenticated|queryZcaLinkState),/g, ""), {
+        compilerOptions: { target: ts.ScriptTarget.ESNext, module: ts.ModuleKind.ESNext, removeComments: true, verbatimModuleSyntax: true },
+      }).outputText.replace(/\s+/g, " ");
+    };
     if (bo(cu) !== bo(moi)) loi.push("VHZ3-AC-5 shared.ts đổi ngoài chỗ hỏi phiên của gateway");
     continue;
   }
   const [a, b] = [cacKhai(cu), cacKhai(moi)];
   const conLai = b.filter((x) => !x.nhap);
+  // Dòng nhập chỉ được thêm, và chỉ từ bộ công cụ plugin của gateway: không mở thêm đường ra ngoài.
+  for (const x of a.filter((y) => y.nhap)) if (!b.some((y) => y.nhap && y.ma === x.ma)) loi.push(`VHZ3-AC-5 đổi dòng nhập có sẵn: ${f}, ${x.ma.slice(0, 80)}`);
+  for (const x of b.filter((y) => y.nhap && !a.some((z) => z.ma === y.ma))) if (!/from "openclaw\/plugin-sdk\/[\w-]+";$/.test(x.ma)) loi.push(`VHZ3-AC-5 nhập ngoài bộ công cụ plugin: ${f}, ${x.ma.slice(0, 80)}`);
   for (const x of a.filter((y) => !y.nhap)) {
     const i = conLai.findIndex((y) => y.chu === x.chu || y.ma === x.ma);
     if (i < 0) loi.push(`${/^send|Typing|Reaction|Delivered|Seen|Link$/.test(x.ten) ? "VHZ3-AC-5 bản vá chạm mã gửi tin" : "VHZ3-AC-5 đổi thân hàm có sẵn"}: ${f}, ${x.ten}`);
@@ -53,6 +65,10 @@ for (const f of cham) {
   }
   for (const x of conLai) {
     const xau = x.goi.filter((g) => /^(send|upload|addReaction|react|forward)/i.test(g));
+    // Chỉ được thêm khai báo; câu lệnh chạy ngay lúc nạp tệp thì không. Dòng nhật ký chỉ một mức, một đường ghi.
+    if (x.ten === "?") loi.push(`VHZ3-AC-5 bản vá thêm câu lệnh chạy lúc nạp tệp: ${f}, ${x.ma.slice(0, 80)}`);
+    const ghi = x.goi.filter((g) => /^(console|process|fs|writeFile|appendFile|getZalouserRuntime|info|debug|error|trace|fatal|raw)$/.test(g));
+    if (f === PHIEN && ghi.filter((g) => g !== "error").length) loi.push(`VHZ3-AC-5 phần thêm ${x.ten} có đường ghi khác dòng cảnh báo: ${ghi.join(", ")}`);
     if (xau.length) loi.push(`VHZ3-AC-5 bản vá chạm mã gửi tin: ${f}, phần thêm ${x.ten} gọi ${xau.join(", ")}`);
   }
   console.log(`${f}: ${a.filter((x) => !x.nhap).length} khai báo cũ còn nguyên, thêm ${conLai.map((x) => x.ten).join(", ")}`);

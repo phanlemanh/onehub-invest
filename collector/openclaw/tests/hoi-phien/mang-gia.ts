@@ -11,8 +11,14 @@ export type Dang =
   | "503"
   | "429"
   | "html" // trang HTML chen ngang
-  | "buoc-hai" // bước một của đăng nhập được, bước hai hỏng
+  | "buoc-hai" // bước một của đăng nhập được, bước hai rớt mạng
+  | "buoc-hai-503" // như trên, bước hai trả 503: thư viện ném đúng lớp lỗi của «từ chối»
+  | "buoc-hai-rong" // như trên, bước hai trả dữ liệu rỗng
+  | "hoi-mang" // đăng nhập được, chỉ bước hỏi tài khoản rớt mạng
+  | "hoi-treo"
+  | "hoi-503"
   | "kho-loi" // kho phiên đọc lỗi
+  | "kho-loi-lan-hai" // lần đọc đầu của lượt hỏi được, lần đọc trong bước đăng nhập lỗi
   | "tu-choi-khong-data"
   | "tu-choi-data-rong"
   | "tu-choi-buoc-hai-hong" // bước một bị từ chối mà bước hai hỏng: chưa kết luận được
@@ -73,8 +79,11 @@ export class MayChuGia {
   /** Lượt hỏi tài khoản bị trả mã lỗi. */
   soTuChoiHoi = 0;
   goiNgoai: string[] = [];
+  /** Sau khi quét QR: máy chủ chỉ nhận phiên mang cookie này; phiên cũ bị từ chối ở mọi bước. */
+  chiNhanCookie: string | null = null;
+  private phienDung = new Set<number>();
 
-  readonly fetch = async (dauVao: unknown, _init?: unknown): Promise<unknown> => {
+  readonly fetch = async (dauVao: unknown, dau?: { headers?: Record<string, string> }): Promise<unknown> => {
     const url = new URL(dauVao instanceof Request ? dauVao.url : String(dauVao));
     const duong = url.pathname.split("/").pop() ?? "";
     const buoc =
@@ -90,7 +99,11 @@ export class MayChuGia {
       case "mang":
         throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ENOTFOUND" } });
       case "treo":
-        return await new Promise(() => {});
+        // Kho gói ngoài vẫn trả lời, để lượt hỏi tới được bước đăng nhập và phép đếm đăng nhập có nghĩa.
+        if (buoc !== "npm") {
+          return await new Promise(() => {});
+        }
+        break;
       case "503":
         return traLoi("", 503, `Service Unavailable ${CAU_LO}`);
       case "429":
@@ -104,6 +117,31 @@ export class MayChuGia {
           throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ECONNRESET" } });
         }
         break;
+      case "buoc-hai-503":
+        if (buoc === "hai") {
+          return traLoi("", 503, `Service Unavailable ${CAU_LO}`);
+        }
+        break;
+      case "buoc-hai-rong":
+        if (buoc === "hai") {
+          return traLoi({ error_code: -1, error_message: `may chu ban ${CAU_LO}`, data: null });
+        }
+        break;
+      case "hoi-mang":
+        if (buoc === "hoi") {
+          throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ECONNRESET" } });
+        }
+        break;
+      case "hoi-treo":
+        if (buoc === "hoi") {
+          return await new Promise(() => {});
+        }
+        break;
+      case "hoi-503":
+        if (buoc === "hoi") {
+          return traLoi("", 503, `Service Unavailable ${CAU_LO}`);
+        }
+        break;
       default:
         break;
     }
@@ -111,7 +149,12 @@ export class MayChuGia {
       return traLoi({ "dist-tags": { latest: "2.2.0" } });
     }
     if (buoc === "mot") {
+      const dungCookie = this.chiNhanCookie === null || (dau?.headers?.Cookie ?? "").includes(this.chiNhanCookie);
+      if (dungCookie) {
+        this.phienDung.add(this.soDangNhap);
+      }
       const tu =
+        !dungCookie ||
         this.dang === "tu-choi-khong-data" || this.dang === "tu-choi-buoc-hai-hong"
           ? { error_code: 102, error_message: `phien gia bi tu choi ${CAU_LO}` }
           : this.dang === "tu-choi-data-rong"
@@ -145,7 +188,7 @@ export class MayChuGia {
     if (cham) {
       await new Promise((r) => setTimeout(r, cham));
     }
-    if (this.phienBo.has(phien) || this.dang?.startsWith("tu-choi")) {
+    if (this.phienBo.has(phien) || (this.chiNhanCookie !== null && !this.phienDung.has(phien)) || this.dang?.startsWith("tu-choi")) {
       this.soTuChoiHoi += 1;
       return traLoi({ error_code: 102, error_message: `phien gia bi tu choi ${CAU_LO}` });
     }

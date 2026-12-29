@@ -20,6 +20,12 @@ dien_tap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản �
   rm -rf "$C/dist" && cp -R "$moi/extensions/zalouser/dist" "$C/dist" || return 1
   diff -rq "$C/dist" "$T/sao-luu" > /dev/null && { echo "phép đo mù: bản mới giống hệt sao lưu"; loi=1; }
   cmp -s "$moi/extensions/zalouser/openclaw.plugin.json" "$C/openclaw.plugin.json" || { echo "VHZ3-AC-6 bản mới đổi openclaw.plugin.json, thay dist là không đủ"; loi=1; }
+  # Tiền đề: máy thật đang chạy đúng một trong hai bản của phép diễn tập. Chỉ đọc.
+  local that="$HOME/.openclaw/extensions/zalouser/dist"
+  node "$HP_DAY/so-dist.mjs" "$cu/extensions/zalouser/dist" "$moi/extensions/zalouser/dist" > /dev/null && { echo "phép so dist mù: hai bản dựng khác nhau mà báo giống"; loi=1; }
+  if node "$HP_DAY/so-dist.mjs" "$cu/extensions/zalouser/dist" "$that" > "$T/so-that"; then echo "bản đang cài trên máy: cùng mã chạy với bản chỉ có mã album"
+  elif node "$HP_DAY/so-dist.mjs" "$moi/extensions/zalouser/dist" "$that" > /dev/null; then echo "bản đang cài trên máy: đã là bản có vá hỏi phiên"
+  else echo "VHZ3-AC-6 bản đang cài trên máy không phải bản nào trong hai bản dựng: $(cat "$T/so-that")"; loi=1; fi
   dt_dau "$C/dist" || loi=1
   grep -rqF "phiên S03: " "$C/dist" || { echo "VHZ3-AC-6 bản cài không có hàm hỏi phiên mới"; loi=1; }
   grep -rhoE "(from|import) ?\(?[\"']@openclaw/[^\"']+" "$C/dist" && { echo "VHZ3-AC-6 bản cài nhập gói @openclaw ra ngoài"; loi=1; }
@@ -28,7 +34,7 @@ dien_tap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản �
   cat > "$T/nha/tam/nap.mjs" <<'JS'
 import { readdirSync } from "node:fs";
 const goc = process.argv[2];
-const tep = ["", "/.setup"].flatMap((d) => readdirSync(goc + d).filter((f) => /\.m?js$/.test(f)).map((f) => `${goc}${d}/${f}`));
+const tep = readdirSync(goc, { recursive: true }).filter((f) => /\.m?js$/.test(f)).map((f) => `${goc}/${f}`);
 let hong = 0;
 for (const f of tep) await import(f).catch((e) => { hong += 1; console.log(`không nạp được ${f.slice(goc.length + 1)}: ${e.message}`); });
 console.log(`nạp ${tep.length - hong}/${tep.length} tệp`);
@@ -46,7 +52,7 @@ JS
   node -e 'const fs=require("fs");const s=fs.readFileSync(process.argv[1],"utf8");const m=s.replace(/^ .*\S.*$/m," dòng hỏng của phép đo");if(m===s)process.exit(1);fs.writeFileSync(process.argv[2],m)' "$va" "$T/va-hong.patch" || { echo "không dựng được tệp vá hỏng"; loi=1; }
   hp_dung "$T/hong" "$T/va-hong.patch" > "$T/hong.out" 2>&1 && { echo "VHZ3-AC-6 tệp vá hỏng mà vẫn dựng được"; loi=1; }
   grep -q "tệp vá hỏi phiên không áp được" "$T/hong.out" || { echo "tệp vá hỏng dừng sai chỗ: $(tail -1 "$T/hong.out")"; loi=1; }
-  if hp_dung "$T/thieu-album" "$va" > "$T/thieu.out" 2>&1 && git -C "$T/thieu-album" checkout -q -- extensions/zalouser && git -C "$T/thieu-album" apply "$va" && build_tu_patch "$T/thieu-album" >> "$T/thieu.out" 2>&1; then
+  if hp_dung "$T/thieu-album" "$va" > "$T/thieu.out" 2>&1 && git -C "$T/thieu-album" checkout -q -- extensions/zalouser && git -C "$T/thieu-album" clean -fdq extensions/zalouser/src && git -C "$T/thieu-album" apply "$va" && build_tu_patch "$T/thieu-album" >> "$T/thieu.out" 2>&1; then
     ra="$(dt_dau "$T/thieu-album/extensions/zalouser/dist")" && { echo "phép đo mù: bỏ mã album mà không thấy"; loi=1; }
     grep -q "VHZ3-AC-6 mất mã album" <<< "$ra" || { echo "bỏ mã album mà đỏ sai câu: $ra"; loi=1; }
   else

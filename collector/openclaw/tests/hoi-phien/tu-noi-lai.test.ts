@@ -19,6 +19,7 @@ afterEach(() => {
 
 const CAU_CHET = "VHZ3-AC-1 kênh nằm chết sau khi hết lỗi";
 const CAU_TAT = "VHZ3-AC-1 lỗi 20 giây làm tắt kết nối đang sống";
+const CAU_OAN = "VHZ3-AC-1 lỗi tạm mà kết luận mất phiên";
 const BAY: Dang[] = ["mang", "treo", "503", "429", "html", "buoc-hai", "kho-loi"];
 const NAM = BAY.slice(0, 5);
 
@@ -30,9 +31,13 @@ async function do_(ten: string, ca: Ca): Promise<KetQua> {
   expect(kq.goiNgoai, "VHZ3 khung: có lời gọi ra ngoài máy chủ giả").toEqual([]);
   return kq;
 }
+const CAU_DONG = "VHZ3-AC-3 số dòng nhật ký khác số lượt hỏi hỏng";
 const doiSong = (kq: KetQua) => {
   const lau = `${CAU_CHET} (${kq.lenLaiMs === null ? "60 phút vẫn chưa lên" : `${(kq.lenLaiMs / PHUT).toFixed(1)} phút`})`;
   expect(kq.lenLaiMs !== null && kq.lenLaiMs <= 15 * PHUT, lau).toBe(true);
+  if (!process.env.HP_PHA) {
+    expect(kq.lechDong, CAU_DONG).toBeNull();
+  }
 };
 
 describe("doi-chung", () => {
@@ -40,6 +45,12 @@ describe("doi-chung", () => {
     const kq = await do_("doi-chung", { dang: null, luc: "vua-dong", loiMs: 0, sauMs: 20 * PHUT });
     expect(kq.lenLaiMs, "VHZ3 khung: phiên còn mà không nối lại trong 10 giây").toBeLessThanOrEqual(10 * GIAY);
     expect(kq.soLanDong).toBe(1);
+  });
+  it("phiên còn, kênh khoẻ 60 phút", async () => {
+    const kq = await do_("khoe", { dang: null, luc: "dang-song", loiMs: 60 * PHUT, sauMs: PHUT });
+    doiSong(kq);
+    expect(kq.soLanDong).toBe(0);
+    expect(new Set(kq.hoiLucLoi)).toEqual(new Set(["linked"]));
   });
 });
 
@@ -59,7 +70,22 @@ describe("ca33", () => {
       // Bản trước vòng vừa tắt kết nối vừa để kênh chết; đòi vế chết trước để cả 33 ca cùng một câu ghim.
       doiSong(kq);
       expect(kq.soLanDong, CAU_TAT).toBe(0);
+      expect(new Set(kq.hoiLucLoi.filter((k) => k !== "linked")), CAU_OAN).toEqual(new Set(["unknown"]));
     });
+  }
+});
+
+// Hỏng ở chỗ khác bước đăng nhập đầu: đăng nhập được mà hỏi tài khoản hỏng; bước hai hỏng bằng đúng lớp lỗi của «từ chối»; kho lỗi ở lần đọc sau.
+describe("hong-giua", () => {
+  for (const dang of ["hoi-mang", "hoi-treo", "hoi-503", "buoc-hai-503", "buoc-hai-rong", "kho-loi-lan-hai"] as const) {
+    for (const luc of ["vua-dong", "vua-khoi-dong"] as const) {
+      const ten = `${dang} · ${luc} · 2 phút`;
+      it(ten, async () => {
+        const kq = await do_(ten, { dang, luc, loiMs: 2 * PHUT, sauMs: 60 * PHUT });
+        doiSong(kq);
+        expect(kq.hoiLucLoi, CAU_OAN).not.toContain("not-linked");
+      });
+    }
   }
 });
 

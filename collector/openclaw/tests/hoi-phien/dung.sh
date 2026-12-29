@@ -27,11 +27,13 @@ hp_vitest() {
   (cd "$1" && env -u DATABASE_URL HOME="$1/.nha-gia" CI=true HP_RA="$4" HP_TRUOC="$5" \
     node_modules/.bin/vitest run --config test/vitest/vitest.gateway-core.config.ts "src/gateway/hoi-phien/$2.test.ts" \
     --reporter=json --outputFile="$3") > "$3.log" 2>&1
+  echo $? > "$3.ma"
   [ -s "$3" ] || { echo "vitest không ra kết quả:"; tail -20 "$3.log"; return 1; }
 }
 # hp_test_plugin <bản dựng> <json ra>: bộ test có sẵn của plugin, đúng cấu hình vitest của kho gateway cho plugin này
 hp_test_plugin() {
   (cd "$1" && env -u DATABASE_URL HOME="$1/.nha-gia" CI=true node_modules/.bin/vitest run --config test/vitest/vitest.extension-zalo.config.ts \
     extensions/zalouser --reporter=json --outputFile="$2") > "$2.log" 2>&1
+  echo $? > "$2.ma"
   [ -s "$2" ] || { echo "bộ test plugin không ra kết quả:"; tail -20 "$2.log"; return 1; }
 }

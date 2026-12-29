@@ -90,11 +90,14 @@ Bản nháp 29/12 tối, trước Cổng 1.5: `HP_BAN_VA=khong bash collector/op
 | | không có phiên | `not-linked` · `kho-trong` | |
 | Chưa có phiên trong bộ nhớ: đăng nhập, trần 12 giây | lỗi lớp `ZcaApiError`, câu «Đăng nhập thất bại» | `not-linked` · `tu-choi` | |
 | | mọi lỗi khác | `unknown` · `mang`, `qua-gio` hoặc `may-chu` | không bỏ phiên |
-| Hỏi tài khoản, trần 12 giây | được | `linked` | lưu phiên như bản cũ; lưu hỏng → `unknown` · `kho-loi` |
+| Hỏi tài khoản, trần 12 giây | được | `linked` | lưu phiên như bản cũ: chỉ ghi khi phiên đổi, ghi hỏng thì bỏ qua (sửa 29/12 tối, xem dưới) |
 | | lỗi lớp `ZcaApiError` có mã số, đang có kết nối sống | `not-linked` · `tu-choi` | bỏ phiên trong bộ nhớ như bản cũ |
 | | như trên, không có kết nối sống, phiên có từ trước lượt hỏi | theo kết quả đăng nhập lại | bỏ phiên, đăng nhập đúng một lần bằng phiên lưu rồi hỏi lại một lần |
 | | như trên, phiên vừa đăng nhập trong lượt này | `not-linked` · `tu-choi` | không đăng nhập thêm |
 | | mọi lỗi khác | `unknown` | không bỏ phiên, không tắt kết nối |
+
+**Sửa 29/12 tối.** Bảng đầu viết «lưu hỏng → `unknown`» ngay cạnh «như bản cũ», hai vế trái nhau. ZV theo vế sau nên bản vá ghi kho phiên mỗi phút, 61 lần
+một giờ khi kênh khoẻ; bản trước vòng ghi 0 lần. Hỏi được tài khoản là phiên còn dùng được, nên giữ đúng cách lưu cũ.
 
 Kết quả khác `linked` thì ghi đúng một dòng, mức cảnh báo, qua bộ ghi nhật ký của gateway: «phiên S03: mất phiên, loại tu-choi» hoặc «phiên S03: chưa hỏi được
 phiên, loại qua-gio». Chỉ in mã loại; không in câu lỗi gốc.
@@ -126,6 +129,12 @@ phiên, loại qua-gio». Chỉ in mã loại; không in câu lỗi gốc.
 
 - [ ] Bản «đang cài» trong diễn tập là bản dựng chỉ có mã album. Cài: chỉ thay `dist`. Lùi: `diff -r` rỗng.
 - [ ] Hai chiều đỏ: tệp vá hỏng một dòng; bỏ mã album. Commit.
+
+**Bản soát độc lập, tối 29/12.** Một tác tử chưa thấy bản vá đọc phép đo, tìm ra ba lỗ chặn chấm và bảy chỗ nên sửa. Đã vá: thêm 12 ca hỏng giữa chừng
+(đăng nhập được mà hỏi tài khoản hỏng; bước hai trả 503 hay rỗng; kho lỗi ở lần đọc sau); so số dòng nhật ký với số lượt hỏi ở mọi ca; lỗi không ai bắt làm đỏ;
+kho giả theo đúng ngăn và khoá; phiên cũ bị máy chủ từ chối sau khi quét QR; bộ soát bản vá chặn dòng nhập lạ, câu lệnh lúc nạp tệp, đường ghi khác. Chiều đỏ
+thử bằng năm bản vá sai và bốn bản dựng sai, đều bị bắt. Còn lại, khai rõ: lịch và hạn 7 giây của vòng sức khoẻ, cùng `startAccount`, là bản chép trong khung;
+lệnh trạng thái chỉ đo lúc gateway tắt.
 
 **Phép đo đã đủ sáu chế độ, tối 29/12, trước khi có bản vá của ZV.** Mỗi chế độ dưới 65 giây. LL thử chiều xanh bằng một bản mẫu viết theo bảng quyết định,
 để ở thư mục nháp, không nộp và không gửi ZV. Ba điều khác lúc viết kế hoạch:
