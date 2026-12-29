@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đường đi của một lô nhãn máy nộp</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Geist', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 2rem 1.5rem; }
+    .frame { max-width: 1200px; margin: 0 auto; overflow-x: auto; }
+    h1 { font-family: 'Lora', Georgia, serif; font-size: 1.75rem; font-weight: 400; line-height: 1.3; margin-bottom: 1.5rem; }
+    svg { width: 100%; min-width: 960px; display: block; }
+    svg text { font-family: 'Geist', system-ui, sans-serif; }
+    .t { font-size: 24px; font-weight: 600; fill: #2d3142; }
+    .b { font-size: 20px; fill: #2d3142; }
+    .m { font-size: 18px; fill: #4f5d75; }
+    .l { font-size: 20px; font-weight: 500; fill: #2d3142; }
+    .c { text-anchor: middle; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <h1>Nhãn máy nộp phải qua lớp chờ, người chấp thuận rồi mới vào kho</h1>
+
+    <svg viewBox="0 0 1200 688" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Máy nộp lô vào lớp chờ, người xem lô chấp thuận thì vào kho nhãn, trả thì không thành nhãn. Lô thiếu thông tin hay có một thẻ sai bị từ chối cả lô. Lô đã chấp thuận có thể rút: nhãn rời kho, dấu vết còn. Người bấm Lưu đi thẳng vào kho nhãn.">
+      <defs>
+        <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="12" refX="15" refY="6" orient="auto"><polygon points="0 0, 16 6, 0 12" fill="#2d3142"/></marker>
+        <marker id="arrow-accent" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="12" refX="15" refY="6" orient="auto"><polygon points="0 0, 16 6, 0 12" fill="#ba4513"/></marker>
+        <marker id="arrow-link" markerUnits="userSpaceOnUse" markerWidth="16" markerHeight="12" refX="15" refY="6" orient="auto"><polygon points="0 0, 16 6, 0 12" fill="#2e5aa8"/></marker>
+      </defs>
+
+      <rect width="1200" height="688" fill="#f5f5f5"/>
+
+      <!-- Nhánh chính: nét liền -->
+      <g fill="none" stroke="#2d3142" stroke-width="2.4">
+        <path d="M 232 72 H 1024 Q 1032 72 1032 80 V 176" marker-end="url(#arrow)"/>
+        <line x1="232" y1="352" x2="288" y2="352" marker-end="url(#arrow)"/>
+        <line x1="520" y1="352" x2="576" y2="352" marker-end="url(#arrow)"/>
+        <line x1="768" y1="352" x2="896" y2="352" marker-end="url(#arrow)"/>
+      </g>
+      <!-- Nhánh lỗi: nét gạch -->
+      <line x1="132" y1="408" x2="132" y2="520" stroke="#ba4513" stroke-width="2.4" stroke-dasharray="12,7" marker-end="url(#arrow-accent)"/>
+      <!-- Nhánh trả, rút: nét chấm -->
+      <line x1="672" y1="408" x2="672" y2="520" stroke="#2e5aa8" stroke-width="3" stroke-dasharray="3,6" marker-end="url(#arrow-link)"/>
+      <line x1="1032" y1="408" x2="1032" y2="520" stroke="#2e5aa8" stroke-width="3" stroke-dasharray="3,6" marker-end="url(#arrow-link)"/>
+
+      <!-- Chữ trên mũi tên -->
+      <text class="l c" x="632" y="56">Đi thẳng, không qua lớp chờ</text>
+      <text class="l c" x="832" y="336">Chấp thuận</text>
+      <text class="l" x="148" y="456">Thiếu thông tin</text>
+      <text class="l" x="148" y="480">hay một thẻ sai</text>
+      <text class="l" x="688" y="468">Trả</text>
+      <text class="l" x="1048" y="468">Rút lô</text>
+
+      <!-- Người bấm Lưu -->
+      <rect x="32" y="32" width="200" height="80" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1.6"/>
+      <text class="t c" x="132" y="80">Người bấm Lưu</text>
+
+      <!-- Máy nộp lô -->
+      <rect x="32" y="296" width="200" height="112" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1.6"/>
+      <text class="t c" x="132" y="360">Máy nộp lô</text>
+
+      <!-- Lớp chờ -->
+      <rect x="288" y="296" width="232" height="112" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1.6"/>
+      <text class="t c" x="404" y="344">Lớp chờ</text>
+      <text class="b c" x="404" y="376">chưa tính vào số nào</text>
+
+      <!-- Người xem lô: nút trọng tâm -->
+      <rect x="576" y="296" width="192" height="112" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="1.6"/>
+      <text class="t c" x="672" y="360" style="fill:#ffffff">Người xem lô</text>
+
+      <!-- Kho nhãn -->
+      <rect x="896" y="176" width="272" height="232" rx="8" fill="#ffffff" stroke="#2d3142" stroke-width="1.6"/>
+      <text class="t c" x="1032" y="212">Kho nhãn</text>
+      <line x1="896" y1="228" x2="1168" y2="228" stroke="#bfc0c0" stroke-width="1"/>
+      <text class="m" x="916" y="254">Người bấm Lưu thì ghi</text>
+      <text class="b" x="916" y="280">người lưu</text>
+      <line x1="896" y1="296" x2="1168" y2="296" stroke="#bfc0c0" stroke-width="1"/>
+      <text class="m" x="916" y="324">Lô máy nộp thì ghi</text>
+      <text class="b" x="916" y="352">máy lưu, model, nấc,</text>
+      <text class="b" x="916" y="380">người duyệt, giờ duyệt</text>
+
+      <!-- Từ chối cả lô -->
+      <rect x="32" y="520" width="200" height="80" rx="8" fill="#ffffff" stroke="#ba4513" stroke-width="2" stroke-dasharray="12,7"/>
+      <path d="M 50 554 l 12 12 m 0 -12 l -12 12" stroke="#ba4513" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <text class="b" x="74" y="567" style="font-weight:600">Từ chối cả lô</text>
+
+      <!-- Không thành nhãn -->
+      <rect x="568" y="520" width="208" height="80" rx="8" fill="#ffffff" stroke="#2e5aa8" stroke-width="2.4" stroke-dasharray="3,6"/>
+      <text class="b c" x="672" y="567" style="font-weight:600">Không thành nhãn</text>
+
+      <!-- Nhãn rời kho -->
+      <rect x="896" y="520" width="272" height="80" rx="8" fill="#ffffff" stroke="#2e5aa8" stroke-width="2.4" stroke-dasharray="3,6"/>
+      <text class="b c" x="1032" y="554" style="font-weight:600">Nhãn của lô rời kho,</text>
+      <text class="b c" x="1032" y="580">dấu vết còn</text>
+
+      <!-- Chú giải -->
+      <line x1="32" y1="632" x2="1168" y2="632" stroke="#bfc0c0" stroke-width="1"/>
+      <line x1="32" y1="660" x2="88" y2="660" stroke="#2d3142" stroke-width="2.4" marker-end="url(#arrow)"/>
+      <text class="m" x="100" y="666">Nét liền: đường chính</text>
+      <line x1="416" y1="660" x2="472" y2="660" stroke="#ba4513" stroke-width="2.4" stroke-dasharray="12,7" marker-end="url(#arrow-accent)"/>
+      <text class="m" x="484" y="666">Nét gạch: lỗi, bị từ chối</text>
+      <line x1="816" y1="660" x2="872" y2="660" stroke="#2e5aa8" stroke-width="3" stroke-dasharray="3,6" marker-end="url(#arrow-link)"/>
+      <text class="m" x="884" y="666">Nét chấm: trả hoặc rút lô</text>
+    </svg>
+  </div>
+</body>
+</html>

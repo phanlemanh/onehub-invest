@@ -272,7 +272,7 @@ test("PL35-AC-8 đóng băng: hai lần cùng băm, đổi một nhãn đổi b�
     assert.equal(x.so_bo_lech, 1, "PL35-AC-8 bài hai người lệch phải bị loại và đếm");
     assert.ok(!x.dong.some((r) => r.ref_id === doi[1].ref_id), `PL35-AC-8 bài lệch ${doi[1].ref_id} còn trong tệp`);
     assert.equal(new Set(x.dong.map((r) => r.ref_id)).size, x.dong.length, "PL35-AC-8 mỗi ref_id đúng một dòng");
-    for (const r of x.dong) assert.deepEqual(Object.keys(r), ["building", "ref_id", "stack", "stratum", "unit_number"], `PL35-AC-8 khoá dòng ${r.ref_id}`);
+    for (const r of x.dong) assert.deepEqual(Object.keys(r), ["building", "model", "provenance", "ref_id", "stack", "stratum", "unit_number"], `PL35-AC-8 khoá dòng ${r.ref_id}`);
     const khop = x.dong.find((r) => r.ref_id === doi[0].ref_id);
     assert.deepEqual([khop.building, khop.stack, khop.unit_number], ["QB2", "10", "QB2.1210"], `PL35-AC-8 nhãn bài khớp ${doi[0].ref_id}`);
     const tho = readFileSync(a.tep, "utf8");

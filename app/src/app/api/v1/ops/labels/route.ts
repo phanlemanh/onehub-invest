@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 
 import { pool } from "@/lib/db"
+import type { NhapMay } from "@/lib/labels-cuon-chieu"
 import { chuanHoaLuot, type RawLabels } from "@/lib/labels-normalize"
 import { baiDeGhi, ghiNhan, nhomCuaLat, tienDo, tinKe } from "@/lib/labels-queries"
 import { kiemDanhMuc } from "@/lib/labels-s08"
@@ -11,13 +12,21 @@ export const dynamic = "force-dynamic"
 /**
  * /api/v1/ops/labels — gắn nhãn đánh giá (PL7 `man-gan-nhan-mu`). Quyền `label.write` (vai ops, không bearer).
  * GET ?lat=<lát>[&nhom=<mã>] → tin kế của người gọi + tiến độ + các nhóm (chỉ chữ gốc của tin — mù giá trị máy, AC-4).
- * POST { lat, item_id, values, reason } → chuẩn hoá + ghi trong một giao dịch: 400 nêu trường sai, 409 khi tin đã đủ người
- * gắn, 200 khi ghi xong. Bài có `stratum` đi luật 24 trường (GC0 + GN1), lát đời trước chín trường; ô căn cứ «Danh mục CĐT»
+ * POST { lat, item_id, values, reason, draft } → chuẩn hoá + ghi trong một giao dịch: 400 nêu trường sai, 409 khi tin đã đủ người
+ * gắn hay nháp vừa đổi, 200 khi ghi xong. `draft` { key, cells } là nháp màn đang hiện, null khi không hiện nháp. Bài có `stratum` đi luật 24 trường (GC0 + GN1), lát đời trước chín trường; ô căn cứ «Danh mục CĐT»
  * phải khớp danh mục S08 (labels-s08.ts).
  * Bảng chỉ ở máy thu: trên cloud (VERCEL=1) trả 503 «Chỉ ở máy thu».
  */
 const LAT_RE = /^[a-z0-9-]+$/
 const NHOM_RE = /^[A-Za-z0-9_-]+$/
+
+/** Nháp gửi kèm: vắng → undefined, null → null, sai khuôn → "sai". */
+function docNhapGui(d: unknown): NhapMay | null | undefined | "sai" {
+  if (d === undefined || d === null) return d
+  const { key, cells } = d as { key?: unknown; cells?: unknown }
+  if (typeof key !== "string" || typeof cells !== "object" || cells === null || Object.values(cells).some((v) => v !== null && typeof v !== "string")) return "sai"
+  return { cachDoc: key, o: cells as Record<string, string | null> }
+}
 
 function chiMayThu() {
   return process.env.VERCEL === "1"
@@ -47,12 +56,14 @@ export async function POST(req: Request) {
   if (!q.ok) return q.res
   const may = chiMayThu()
   if (may) return may
-  const body = (await req.json().catch(() => null)) as { lat?: unknown; item_id?: unknown; values?: unknown; reason?: unknown } | null
+  const body = (await req.json().catch(() => null)) as { lat?: unknown; item_id?: unknown; values?: unknown; reason?: unknown; draft?: unknown } | null
   const lat = typeof body?.lat === "string" ? body.lat : ""
   const itemId = Number(body?.item_id)
   if (!LAT_RE.test(lat) || !Number.isInteger(itemId) || itemId <= 0) {
     return NextResponse.json({ error: "Thiếu lat hoặc item_id" }, { status: 400 })
   }
+  const nhap = docNhapGui(body?.draft)
+  if (nhap === "sai") return NextResponse.json({ error: "draft không hợp lệ" }, { status: 400 })
   const bai = await baiDeGhi(itemId)
   const chuan = chuanHoaLuot(body?.values as RawLabels, bai?.stratum ? { text: bai.text, reason: body?.reason } : undefined)
   if (!chuan.ok) return NextResponse.json({ error: "Có trường sai", loi: chuan.loi }, { status: 400 })
@@ -61,7 +72,7 @@ export async function POST(req: Request) {
   if (Object.keys(loiCdt).length > 0) return NextResponse.json({ error: "Có trường sai", loi: loiCdt }, { status: 400 })
   const c = await pool.connect()
   try {
-    const kq = await ghiNhan(c, q.nguoi!.id, lat, itemId, chuan.rows, chuan.reason)
+    const kq = await ghiNhan(c, q.nguoi!.id, lat, itemId, chuan.rows, chuan.reason, nhap)
     if (!kq.ok) return NextResponse.json({ error: kq.error }, { status: kq.status })
     return NextResponse.json({ ok: true })
   } finally {
