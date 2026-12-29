@@ -30,7 +30,7 @@ Source input: lời giao của giám sát đợt `msd-nam-vong`, 29/12.
   khoá nào có trong trả lời hay nhật ký.
 - AC-3: Given GitHub từ chối, lỗi hay không trả lời, When route gọi, Then route trả 502 kèm mã lỗi trong 15 giây, không gọi lại, không lộ khoá.
 - AC-4: Given tệp cấu hình Vercel và sổ bề mặt API, When kiểm tĩnh, Then có đúng một cron 15 phút trỏ tới đúng route này, vùng chạy giữ nguyên, và một route khai chế độ `cron` mà thiếu cổng khoá, hay nhận phiên người, thì bộ kiểm đỏ nêu tên route.
-- AC-5: Given nhịp 15 phút và độ trễ gọi đo thật, When máy thu chết ở bất kỳ phút nào trong ngày, Then issue mở không muộn hơn 110 phút sau lần đẩy cuối, trượt một nhịp thì không muộn hơn 125 phút, và đóng không muộn hơn 20 phút sau lần đẩy
+- AC-5: Given nhịp 15 phút và độ trễ gọi đo thật, When máy thu chết ở bất kỳ phút nào trong ngày, Then issue mở trong 110 phút sau lần đẩy cuối, trượt một nhịp thì trong 125 phút, và đóng trong 20 phút sau lần đẩy
   đầu tiên khi hồi. Phát lại số liệu thật 11–29/12 thì cảnh báo số liệu ngừng mở đúng hai lần, cho hai lần đứt thật ngày 17/12 và 29/12.
 - AC-6: Given canh bộ hẹn giờ đang bật, When lượt gọi gần nhất cũ hơn 60 phút, Then có đúng một issue nói bộ hẹn giờ đã ngừng; issue chỉ đóng khi có hai lượt gọi liền nhau cách không quá 20 phút, nên một lượt chạy tay không đóng nó, và nhịp đầu tiên
   sau khi sống lại không mở nó. Chưa bật thì không mở issue và không gọi GitHub thêm lần nào. Không đọc được danh sách lượt chạy thì lượt ấy đỏ, còn ba cảnh báo cũ vẫn được xét đủ.

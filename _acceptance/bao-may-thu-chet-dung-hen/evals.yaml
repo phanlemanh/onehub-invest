@@ -33,7 +33,7 @@ evals:
     executor: script
     cmd: bash _acceptance/bao-may-thu-chet-dung-hen/rang/ca.sh so && node scripts/check-api-surface.mjs static && node scripts/check-api-surface.mjs mutation
     paths: [app/vercel.json, app/src/lib/api-surface.ts, app/src/app/api/**, app/src/lib/cron-guard.ts, scripts/check-api-surface.mjs, scripts/check-api-surface.test.mjs, scripts/check-mcp-tools.mjs, scripts/dead-man-hen-gio.test.mjs, _acceptance/bao-may-thu-chet-dung-hen/rang/**]
-    expected: "Ba lệnh thoát 0. Ca HT114-AC-4: app/vercel.json có đúng 1 cron, lịch */15 * * * *, đường khớp một route.ts có thật trên đĩa và khớp một dòng sổ chế độ cron; regions vẫn là hnd1. Đường trong cron sai một chữ, hay thêm cron thứ hai → đỏ nêu tên. Bảng đột biến của bộ kiểm sổ có thêm ba ô: route cron bỏ cổng khoá, route cron nhận phiên người, route cron nhận khoá Ops chung → mỗi ô trượt đúng thông điệp của nó; mọi ô cũ vẫn trượt đúng như trước. Danh sách chế độ của check-mcp-tools.mjs bằng danh sách của api-surface.ts; bản chép thiếu cron → đỏ nêu tên."
+    expected: "Ba lệnh thoát 0. Ca HT114-AC-4: app/vercel.json có đúng 1 cron, lịch */15 * * * *, đường khớp một route.ts có thật trên đĩa và khớp một dòng sổ chế độ cron; regions vẫn là hnd1. Một route chế độ cron đúng khuôn thì không bị bắt lỗi. Đường trong cron sai một chữ, hay thêm cron thứ hai → đỏ nêu tên. Bảng đột biến của bộ kiểm sổ có thêm ba ô: route cron bỏ cổng khoá, route cron nhận phiên người, route cron nhận khoá Ops chung → mỗi ô trượt đúng thông điệp của nó; mọi ô cũ vẫn trượt đúng như trước. Danh sách chế độ của check-mcp-tools.mjs bằng danh sách của api-surface.ts; bản chép thiếu cron → đỏ nêu tên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
