@@ -97,6 +97,15 @@
    "bo": []
   },
   {
+   "ca": "cloud-sync-atomic AC-7 (overlap), hoàn cảnh hai lượt",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "hai lượt chồng nhau cùng đọc một DB máy thu",
+   "sau": "lượt đọc sớm chạy từ bản sao của DB máy thu (máy thứ hai), lượt đọc muộn chạy từ DB máy thu; năm khẳng định và đối chứng đỏ giữ nguyên",
+   "noi": false,
+   "ghi": "không; từ PL22 hai lượt trên cùng một máy thu xếp hàng bằng khoá nên không còn chồng nhau, vế ấy do PL22-AC-6 đo. Thêm sau Cổng Phạm vi, 29/12",
+   "bo": []
+  },
+  {
    "ca": "cloud-sync-atomic AC-2, vế ngắt cứng",
    "tep": "pipeline/scripts/check-cloud-sync.mjs",
    "truoc": "chờ một khoảng cố định rồi ngắt",

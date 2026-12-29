@@ -123,9 +123,10 @@ function psql(db, sql) {
 }
 
 const created = new Set();
-export function makeDb(name) {
+/** `goc`: chép nguyên DB ấy của lượt; lúc chép không kết nối nào được đang mở vào nó. */
+export function makeDb(name, goc = null) {
   const full = PREFIX + name;
-  psql("oneinvest", `DROP DATABASE IF EXISTS ${full};\nCREATE DATABASE ${full};`);
+  psql("oneinvest", `DROP DATABASE IF EXISTS ${full};\nCREATE DATABASE ${full}${goc ? ` TEMPLATE ${goc} STRATEGY file_copy` : ""};`);
   created.add(full);
   return full;
 }
@@ -1048,6 +1049,9 @@ async function caseOverlap() {
   const L = buildLocalSim("ov_local");
   const C = buildCloudSim("ov_cloud");
   await runSync(L, C);
+  // PL22: hai lượt trên cùng một máy thu xếp hàng bằng khoá của DB máy thu, không còn chồng nhau. Lượt cũ chỉ còn đến được từ DB khác (bản chép ở
+  // máy thứ hai), nên lượt A chạy trên bản sao; khoá tư vấn tính theo từng DB nên hai lượt chồng nhau thật ở cloud, có hay không có khoá ấy.
+  const M = makeDb("ov_may_hai", L);
   const rd = startReader(C, 50);
   let aStaged = false;
   const slowA = cloudExec(C, {
@@ -1058,7 +1062,7 @@ async function caseOverlap() {
       }
     },
   });
-  const A = runSync(L, C, { exec: slowA, sync: { runId: "lane_a" } }).then(
+  const A = runSync(M, C, { exec: slowA, sync: { runId: "lane_a" } }).then(
     () => ({ ok: true }),
     (e) => ({ ok: false, e }),
   );
@@ -1088,16 +1092,15 @@ async function caseOverlap() {
   const { mod, dir } = await loadSyncMutant("ov-bo-chan", (src) => src.replaceAll("SELECT 1 FROM sync_stage.swaps WHERE read_at > ", "SELECT 1 FROM sync_stage.swaps WHERE false AND read_at > "));
   try {
     const dem = async (db) => (await q1(db, "SELECT count(*)::int AS n FROM nights"))[0].n;
-    const cu = await dem(L);
+    const cu = await dem(M); // bản sao chưa bị bớt đêm nào: là «lượt cũ» so với máy thu
     let doiB;
     const xongB = new Promise((xong) => (doiB = xong));
     let bat = false; // lượt A đã đọc và nạp xong, đứng ngay trước câu tráo
     const cham = cloudExec(C, { hook: async (sql) => { if (sql.startsWith("BEGIN;")) { bat = true; await xongB; } } });
-    const luotA = expectFail(runSync(L, C, { mod, exec: cham, sync: { runId: "lane_a_pha" } }), "khong-gay");
+    const luotA = expectFail(runSync(M, C, { mod, exec: cham, sync: { runId: "lane_a_pha" } }), "khong-gay");
     let xongA = false;
     luotA.then(() => (xongA = true));
     await choToi(() => bat || xongA, 900);
-    await q1(L, "DELETE FROM nights WHERE ctid IN (SELECT ctid FROM nights LIMIT 77)");
     try {
       await runSync(L, C, { sync: { runId: "lane_b_pha" } });
     } finally {
