@@ -180,6 +180,8 @@ export type PriceUnit = (typeof PRICE_UNITS)[number]
 /** Chữ lỗi khi người gắn ghi lại tin CHÍNH MÌNH đã gắn (409). Một chỗ: truy vấn ghi trả nó, biểu mẫu nhận ra nó để coi
  * lượt trước đã vào (lỗi mạng sau khi máy thu đã ghi) — hàng nhan-gia-va-luu-loi-mang. */
 export const DA_GAN_CUA_TOI = "Anh đã gắn tin này"
+/** 409: nháp trong DB khác nháp người gắn đang thấy. Màn sang tin kế, tức chính thẻ này với nháp mới. */
+export const NHAP_DA_DOI = "Nháp của tin này vừa đổi"
 
 /** Số mơ hồ: một dấu `.`/`,` theo sau đúng ba chữ số — ngăn nghìn hay thập phân? Từ chối, không đoán (Ngoài-7 của PL7). */
 export const MSG_NGAN_NGHIN = "Dấu ngăn nghìn không được nhận — gõ 4350 hoặc 4,35"

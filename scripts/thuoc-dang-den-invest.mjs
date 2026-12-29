@@ -4,17 +4,21 @@
  *
  *   node scripts/thuoc-dang-den-invest.mjs [--ngay YYYY-MM-DD] [--so-ngay N] [--json]
  *
- * Thước Mạnh chốt 24/11: S03 p50 ≤ 15′, p90 ≤ 60′; S06 p50 ≤ 30′, p90 ≤ 2 giờ.
+ * Thước: S03 p50 ≤ 10′, p90 ≤ 30′ (Mạnh chốt 25/12, PL22 Hỏi-3; trước đó 15 và 60); S06 p50 ≤ 30′, p90 ≤ 2 giờ (chốt 24/11).
+ * Tin S03 lên Invest bằng hai đường, lượt đồng bộ thường và lượt đẩy riêng (PL22): giờ hiện lấy đường tới trước. Cột «kẹt quá 30′» đếm
+ * tin S03 hiện được, vào máy quá 30 phút mà chưa có giờ hiện; nó không vào phán. Bảng in thêm thời gian làm giàu, đo bằng
+ * scripts/thuoc-vong-phut, không cộng vào p50, p90; `--json` không có phần ấy.
  * Mặc định: 7 ngày trọn gần nhất + hôm nay (`dở ngày`, không tính vào mã thoát).
  * Thoát 0: mọi ô ngày trọn xanh. Thoát 1: có ô `đỏ` hoặc `không có số`. Thoát 2: không đo được (DB, nhật ký sync, cờ).
  * Đầu ra chỉ mang mã S03, S06 (luật 6): không mã tin, tên người bán hay chữ bài.
  *
  * Tin «hiện được» = điều kiện hiện của cổng (VISIBLE), gồm tin S03 thiếu m² có dải diện tích suy ra (HT86); mốc đủ trường của
- * tin ấy tính cả lúc có dải. Mốc «hiện» đọc từ nhật ký sync (`CLOUD_SYNC_LOG`, mặc định pipeline/logs/cloud-sync.log của checkout chính); hằng số
+ * tin ấy tính cả lúc có dải. Mốc «hiện» đọc từ nhật ký sync (`CLOUD_SYNC_LOG`, mặc định pipeline/logs/cloud-sync.log của checkout chính) và
+ * nhật ký đẩy riêng (`S03_NHAT_KY_DAY`, mặc định day-rieng.jsonl cạnh nhật ký sync; vắng tệp là chưa có lượt đẩy riêng nào); hằng số
  * điều kiện hiện đọc từ app/src/lib/offers-filters.ts và vocab.generated.ts. Thiết kế:
  * docs/superpowers/specs/2026-11-30-thuoc-dang-den-invest-theo-nguon-design.md.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -29,8 +33,8 @@ const SQL_PATH = path.join(ROOT, "pipeline/sql/460_thuoc-do-tre.sql");
 export const STATEMENT_TIMEOUT_MS = 300_000;
 export const SO_NGAY_MAC_DINH = 7;
 
-/** Thước theo phút (Mạnh chốt 24/11, «Theo đề xuất»). Biên bằng thước là xanh. */
-export const THUOC = Object.freeze({ S03: { p50: 15, p90: 60 }, S06: { p50: 30, p90: 120 } });
+/** Thước theo phút (S06 Mạnh chốt 24/11; S03 chốt 25/12). Biên bằng thước là xanh. */
+export const THUOC = Object.freeze({ S03: { p50: 10, p90: 30 }, S06: { p50: 30, p90: 120 } });
 export const NGUON = Object.freeze(["S03", "S06"]);
 export const PHAN = Object.freeze({ xanh: "xanh", do: "đỏ", khongSo: "không có số", doNgay: "dở ngày" });
 
@@ -78,6 +82,39 @@ export function docLuotSync(text) {
   }
   return luot.sort((a, b) => a.bat_dau - b.bat_dau);
 }
+
+/** Nhật ký đẩy riêng của lượt đọc cạnh nhật ký sync `tepLog`; `S03_NHAT_KY_DAY` là biến mà bộ đẩy cũng đọc. */
+export function tepNhatKyDay(tepLog, env = process.env) {
+  return env.S03_NHAT_KY_DAY || path.join(path.dirname(tepLog), "day-rieng.jsonl");
+}
+
+/** Đọc lượt đẩy riêng đã xong (mỗi dòng một JSON do pipeline/lan-nhanh-s03.mjs ghi). Dòng hỏng bị bỏ: tin trong đó lấy giờ của lượt thường. */
+export function docLuotRieng(text, bao = console.error) {
+  const luot = [];
+  let hong = 0;
+  for (const dong of String(text).split("\n")) {
+    let d;
+    try {
+      d = JSON.parse(dong);
+    } catch {
+      if (dong.trim()) hong++;
+      continue;
+    }
+    const batDau = new Date(d?.bat_dau ?? NaN);
+    const xong = new Date(d?.xong ?? NaN);
+    if (Number.isNaN(batDau.getTime()) || Number.isNaN(xong.getTime()) || !Array.isArray(d.gui)) {
+      hong++;
+      continue;
+    }
+    if (!d.gui.length) continue; // lượt chỉ rút tin: không làm tin nào hiện
+    luot.push({ bat_dau: batDau, xong, gui: d.gui.map(String) });
+  }
+  if (hong) bao(`nhật ký đẩy riêng: bỏ ${hong} dòng không đọc được; tin của các lượt ấy tính theo lượt đồng bộ thường, nên phút có thể cao hơn thật`);
+  return luot.sort((a, b) => a.bat_dau - b.bat_dau);
+}
+
+/** Lượt đẩy riêng từ tệp; vắng tệp là chưa có lượt nào. */
+export const docTepRieng = (tep) => (existsSync(tep) ? docLuotRieng(readFileSync(tep, "utf8")) : []);
 
 /** Lượt «hiện» của một tin: lượt đầu tiên có giờ bắt đầu ≥ mốc đủ trường hiện. Không có → null (chờ sync). */
 export function chonLuotHien(luot, sanSang) {
@@ -204,6 +241,7 @@ export function dungBang(dongSql, ngays, homNay = ngayVN()) {
         cho_sync: Number(r.cho_sync ?? 0),
         thieu_moc: Number(r.thieu_moc ?? 0),
         chua_hien: Number(r.chua_hien ?? 0),
+        ket_30: nguon === "S03" ? Number(r.ket_30 ?? 0) : null,
       };
       o.phan = phan(o, ngay === homNay);
       ra.push({ ...o, p50: tron1(o.p50), p90: tron1(o.p90), p50_san_sang: tron1(o.p50_san_sang) });
@@ -215,7 +253,7 @@ export function dungBang(dongSql, ngays, homNay = ngayVN()) {
 const so = (x) => (x == null ? "—" : String(Math.round(x)));
 
 export function inBang(dong) {
-  const cot = ["nguồn", "ngày", "n", "p50′", "p90′", "p50 đủ trường′", "chờ sync", "thiếu mốc", "chưa hiện", "phán"];
+  const cot = ["nguồn", "ngày", "n", "p50′", "p90′", "p50 đủ trường′", "chờ sync", "thiếu mốc", "chưa hiện", "kẹt quá 30′", "phán"];
   const hang = dong.map((d) => [
     d.nguon,
     d.ngay,
@@ -226,12 +264,33 @@ export function inBang(dong) {
     String(d.cho_sync),
     String(d.thieu_moc),
     String(d.chua_hien),
+    so(d.ket_30),
     d.phan,
   ]);
   const rong = cot.map((c, i) => Math.max(c.length, ...hang.map((h) => h[i].length)));
   const dongIn = (h) => h.map((x, i) => x.padEnd(rong[i])).join("  ").trimEnd();
   const thuoc = NGUON.map((s) => `${s} p50 ≤ ${THUOC[s].p50}′, p90 ≤ ${THUOC[s].p90}′`).join(" · ");
   return [`Thước đăng → hiện trên Invest (phút): ${thuoc}`, dongIn(cot), ...hang.map(dongIn)].join("\n");
+}
+
+/** Phần làm giàu, in riêng dưới bảng: «vào máy → đã làm giàu có trên API» theo ngày, số của thước vòng phút, không tính vào phán. */
+export function inLamGiau(dongs) {
+  const o = (x) => (x == null ? "—" : typeof x === "number" ? `${Math.round(x)}′` : String(x));
+  return ["Làm giàu S03, báo riêng (vào máy → đã làm giàu có trên API, theo thước vòng phút):", ...dongs.map((d) => `  ${d.ngay}  n=${d.n}  p50 ${o(d.dau_cuoi?.p50)}  p90 ${o(d.dau_cuoi?.p90)}`)].join("\n");
+}
+
+/** Chạy thước vòng phút trên đúng cửa sổ ngày. Không đo được thì nói một dòng; mã thoát của lệnh này không đổi theo. */
+function lamGiau(co) {
+  const doi = co.ngay ? ["--ngay", co.ngay] : ["--so-ngay", String(co.soNgay ?? SO_NGAY_MAC_DINH)];
+  const r = spawnSync(process.execPath, [path.join(ROOT, "scripts/thuoc-vong-phut/thuoc-vong-phut.mjs"), ...doi, "--json"], { encoding: "utf8", timeout: STATEMENT_TIMEOUT_MS });
+  if (r.status === 0 || r.status === 1) {
+    try {
+      return inLamGiau(JSON.parse(r.stdout));
+    } catch {
+      // rơi xuống dòng «không đo được»
+    }
+  }
+  return `Làm giàu S03, báo riêng: không đo được (thước vòng phút thoát ${r.status ?? r.signal ?? "?"})`;
 }
 
 // ---------- cờ ----------
@@ -277,19 +336,21 @@ export function moClient(url = process.env.DATABASE_URL ?? "postgres://oneinvest
   return new pg.Client({ connectionString: url, connectionTimeoutMillis: 10_000, application_name: TEN });
 }
 
-/** Câu đo và tham số của một cửa sổ ngày. `sql` cho phép đo chạy một bản khác của 460 trên cùng tham số. */
-export function cauDo({ ngays, luot, hangSo, sql = readFileSync(SQL_PATH, "utf8") }) {
+/** Câu đo và tham số của một cửa sổ ngày. `sql` cho phép đo chạy một bản khác của 460 trên cùng tham số; bản trước PL22 không có $12. */
+export function cauDo({ ngays, luot, rieng = [], hangSo, sql = readFileSync(SQL_PATH, "utf8") }) {
   const tu = ngays[0];
   const den = ngays[ngays.length - 1];
   // tin sẵn sàng không sớm hơn ngày đăng đầu cửa sổ quá 2 ngày → lượt bắt đầu trước đó không bao giờ là lượt «hiện»
   const tuMs = new Date(`${congNgay(tu, -2)}T00:00:00Z`).getTime();
   const runs = luot.filter((l) => l.bat_dau.getTime() >= tuMs).map((l) => [l.bat_dau.toISOString(), l.xong.toISOString()]);
-  return { sql, params: [JSON.stringify(runs), tu, den, ...thamSoVisible(hangSo)] };
+  const params = [JSON.stringify(runs), tu, den, ...thamSoVisible(hangSo)];
+  if (sql.includes("$12")) params.push(JSON.stringify(rieng.filter((l) => l.bat_dau.getTime() >= tuMs).map((l) => [l.bat_dau.toISOString(), l.xong.toISOString(), l.gui])));
+  return { sql, params };
 }
 
 /** Đo trên một client đã nối. Trả mảng dòng NGUON × ngày đã phán. */
-export async function doTre(client, { ngays, luot, hangSo, homNay = ngayVN() }) {
-  const { sql, params } = cauDo({ ngays, luot, hangSo });
+export async function doTre(client, { ngays, luot, rieng = [], hangSo, homNay = ngayVN() }) {
+  const { sql, params } = cauDo({ ngays, luot, rieng, hangSo });
   const r = await chayChiDoc(client, sql, params);
   return dungBang(r.rows, ngays, homNay);
 }
@@ -306,7 +367,9 @@ async function main() {
   const luot = docLuotSync(readFileSync(tepLog, "utf8"));
   if (!luot.length) return thoat2("nhật ký sync không có dòng «sync xong» nào có giờ");
   let hangSo;
+  let rieng;
   try {
+    rieng = docTepRieng(tepNhatKyDay(tepLog));
     hangSo = docHangSoVisible();
   } catch (e) {
     return thoat2(e.message);
@@ -321,13 +384,13 @@ async function main() {
   }
   let dong;
   try {
-    dong = await doTre(client, { ngays, luot, hangSo, homNay });
+    dong = await doTre(client, { ngays, luot, rieng, hangSo, homNay });
   } catch (e) {
     await client.end().catch(() => {});
     return thoat2(`lỗi truy vấn đo (${e.code ?? "không mã"})`);
   }
   await client.end().catch(() => {});
-  process.stdout.write(co.json ? `${JSON.stringify(dong)}\n` : `${inBang(dong)}\n`);
+  process.stdout.write(co.json ? `${JSON.stringify(dong)}\n` : `${inBang(dong)}\n\n${lamGiau(co)}\n`);
   process.exitCode = maThoat(dong);
 }
 

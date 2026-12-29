@@ -1,0 +1,76 @@
+đo 03:50 tới 04:06 ngày 25/12 trên M5, bản chép DB máy thu chụp 03:15:57 cùng ngày
+cửa sổ 18–24/12 giờ VN · bài vào máy 83214 trong 7872 lô · bài nằm trong tin sống 41243, trong đó bài đăng lại của tin đã có 36866
+bài theo giờ VN (cả 7 ngày): 0h 954 · 1h 457 · 2h 162 · 3h 157 · 4h 182 · 5h 190 · 6h 1592 · 7h 2305 · 8h 3535 · 9h 5867 · 10h 5891 · 11h 5875 · 12h 4826 · 13h 4337 · 14h 5964 · 15h 6552 · 16h 6801 · 17h 5567 · 18h 4247 · 19h 4409 · 20h 3959 · 21h 3456 · 22h 3639 · 23h 2290
+tin S03 mới, đang sống: 2422 · chỉ có ảnh 408 · tin chữ hiện được 1172 (có m² 632, chỉ có dải 540) · chưa đủ trường 842
+  chưa đủ vì (một tin có thể thiếu nhiều ô): loại hình 233 · giá 5 · diện tích 656 · phường 126
+
+[1] THẬT, phút, p50 / p90 / p95
+2026-12-18 n 193 | cả đường 68.1 / 4730.2 / 4853.9 | gom 0.5 / 1.0 / 1.0 | nạp, dựng tin 11.8 / 16.9 / 17.8 | bổ sung trường 0.3 / 4667.3 / 4802.9 | lên cloud 36.7 / 44.3 / 44.3
+2026-12-19 n 159 | cả đường 49.0 / 3364.6 / 3463.5 | gom 0.5 / 1.0 / 1.0 | nạp, dựng tin 10.3 / 17.6 / 92.3 | bổ sung trường 0.3 / 3302.8 / 3407.5 | lên cloud 32.2 / 44.3 / 44.3
+2026-12-20 n 110 | cả đường 57.3 / 1734.9 / 1777.2 | gom 0.6 / 1.0 / 1.0 | nạp, dựng tin 10.0 / 16.8 / 17.0 | bổ sung trường 0.3 / 1681.3 / 1727.4 | lên cloud 40.8 / 44.3 / 44.3
+2026-12-21 n 151 | cả đường 55.0 / 491.1 / 822.3 | gom 0.6 / 1.0 / 1.0 | nạp, dựng tin 12.7 / 18.3 / 24.3 | bổ sung trường 0.5 / 430.7 / 783.3 | lên cloud 37.3 / 44.3 / 45.5
+2026-12-22 n 207 | cả đường 50.0 / 120.9 / 693.0 | gom 0.6 / 0.9 / 1.0 | nạp, dựng tin 13.3 / 29.2 / 64.6 | bổ sung trường 2.2 / 3.5 / 663.2 | lên cloud 31.6 / 43.7 / 49.5
+2026-12-23 n 186 | cả đường 47.5 / 122.5 / 760.6 | gom 0.4 / 0.9 / 1.0 | nạp, dựng tin 11.9 / 28.5 / 81.4 | bổ sung trường 0.3 / 2.7 / 707.2 | lên cloud 32.2 / 41.1 / 44.1
+2026-12-24 n 166 | cả đường 47.7 / 78.3 / 89.6 | gom 0.6 / 0.9 / 1.0 | nạp, dựng tin 13.2 / 19.1 / 28.5 | bổ sung trường 2.1 / 2.7 / 2.8 | lên cloud 32.9 / 57.3 / 66.7
+7 ngày n 1172 | cả đường 50.1 / 3225.6 / 4456.3 | gom 0.5 / 0.9 / 1.0 | nạp, dựng tin 12.2 / 18.7 / 36.2 | bổ sung trường 0.4 / 3167.7 / 4397.8 | lên cloud 33.1 / 44.3 / 46.3
+22–24/12 n 559 | cả đường 48.2 / 92.0 / 155.4 | gom 0.5 / 0.9 / 1.0 | nạp, dựng tin 13.0 / 25.7 / 63.5 | bổ sung trường 0.4 / 2.8 / 15.4 | lên cloud 32.3 / 44.3 / 52.3
+  có m² n 294 | cả đường 47.5 / 70.4 / 89.6 | gom 0.5 / 0.9 / 1.0 | nạp, dựng tin 12.8 / 19.6 / 30.3 | bổ sung trường 0.3 / 0.4 / 0.4 | lên cloud 33.1 / 46.2 / 55.7
+  chỉ có dải n 265 | cả đường 49.4 / 155.4 / 960.2 | gom 0.5 / 0.9 / 1.0 | nạp, dựng tin 13.0 / 32.6 / 83.7 | bổ sung trường 2.4 / 5.4 / 918.0 | lên cloud 31.4 / 43.8 / 50.9
+  vào 07–22h n 523 | cả đường 47.5 / 71.8 / 91.4 | gom 0.5 / 0.9 / 1.0 | nạp, dựng tin 12.4 / 18.3 / 22.0 | bổ sung trường 0.4 / 2.8 / 15.2 | lên cloud 32.4 / 44.4 / 53.2
+  vào 22–07h n 36 | cả đường 120.0 / 386.9 / 530.3 | gom 0.4 / 0.9 / 1.0 | nạp, dựng tin 83.7 / 111.5 / 362.6 | bổ sung trường 2.1 / 2.4 / 423.3 | lên cloud 31.8 / 42.8 / 46.3
+tin hiện được mà lượt đồng bộ chưa tới: 0
+bổ sung trường quá 5 phút, 22–24/12: 34 trên 559
+
+[2] MÔ PHỎNG trên tin 22–24/12 (n 559), phút, p50 / p90 / p95; tin phải chờ bổ sung trường quá 5 phút giữ nguyên quãng chờ thật
+HT85, hẹn 15′, 60 s: 26.0 / 61.1 / 136.2 | có m² 25.4 / 33.8 / 46.3 | vào 07–22h 25.6 / 34.3 / 46.7
+HT85, hẹn 15′, 130 s: 27.2 / 62.2 / 137.4 | có m² 26.6 / 34.9 / 47.5 | vào 07–22h 26.8 / 35.5 / 47.9
+HT85, hẹn 2′, 60 s: 17.2 / 50.1 / 127.2 | có m² 15.7 / 24.8 / 36.6 | vào 07–22h 16.8 / 26.4 / 39.9
+HT85, hẹn 2′, 130 s: 19.3 / 51.5 / 130.4 | có m² 17.9 / 27.7 / 37.8 | vào 07–22h 18.7 / 29.3 / 43.1
+nạp như nay, đồng bộ nối ngay sau dựng tin 60 s: 22.3 / 55.5 / 132.5 | có m² 21.1 / 29.7 / 41.2 | vào 07–22h 21.7 / 31.7 / 44.6
+làn nhanh 15′, nạp 60 s + đẩy 30 s: 11.2 / 57.3 / 136.2 | có m² 10.5 / 16.4 / 23.2 | vào 07–22h 10.6 / 16.2 / 23.2
+làn nhanh 5′, nạp 60 s + đẩy 30 s: 4.8 / 57.3 / 136.2 | có m² 4.5 / 6.7 / 20.9 | vào 07–22h 4.5 / 6.6 / 20.9
+làn nhanh 3′, nạp 60 s + đẩy 30 s: 3.5 / 57.3 / 136.2 | có m² 3.5 / 4.7 / 18.3 | vào 07–22h 3.4 / 4.7 / 18.3
+làn nhanh 2′, nạp 60 s + đẩy 30 s: 3.0 / 57.3 / 136.2 | có m² 3.0 / 3.7 / 18.3 | vào 07–22h 3.0 / 3.7 / 18.2
+làn nhanh 1′, nạp 60 s + đẩy 30 s: 2.4 / 57.3 / 136.2 | có m² 2.4 / 2.8 / 18.2 | vào 07–22h 2.4 / 2.8 / 18.0
+làn nhanh 15′, nạp 60 s + đẩy 30 s, cả đêm: 10.6 / 16.2 / 24.3 | có m² 9.9 / 15.8 / 16.6 | vào 07–22h 10.6 / 16.2 / 21.3
+làn nhanh 5′, nạp 60 s + đẩy 30 s, cả đêm: 4.5 / 6.7 / 21.0 | có m² 4.4 / 6.5 / 6.8 | vào 07–22h 4.5 / 6.6 / 20.2
+làn nhanh 3′, nạp 60 s + đẩy 30 s, cả đêm: 3.4 / 4.7 / 18.3 | có m² 3.4 / 4.6 / 4.8 | vào 07–22h 3.4 / 4.7 / 18.0
+làn nhanh 2′, nạp 60 s + đẩy 30 s, cả đêm: 2.9 / 3.7 / 18.3 | có m² 2.9 / 3.6 / 3.8 | vào 07–22h 3.0 / 3.7 / 18.0
+làn nhanh 1′, nạp 60 s + đẩy 30 s, cả đêm: 2.4 / 2.8 / 18.2 | có m² 2.3 / 2.8 / 2.8 | vào 07–22h 2.4 / 2.8 / 17.3
+làn nhanh 2′, nạp 30 s + đẩy 15 s, cả đêm: 2.2 / 3.0 / 17.5 | có m² 2.2 / 2.9 / 3.1 | vào 07–22h 2.2 / 3.0 / 17.3
+làn nhanh 2′, nạp 100 s + đẩy 60 s, cả đêm: 4.1 / 4.9 / 19.5 | có m² 4.1 / 4.8 / 5.0 | vào 07–22h 4.1 / 4.9 / 19.2
+làn nhanh 5′, nạp 120 s + đẩy 60 s, cả đêm: 6.0 / 8.2 / 22.5 | có m² 5.9 / 8.0 / 8.3 | vào 07–22h 6.0 / 8.1 / 21.7
+làn nhanh 15′ nạp 60 s cả đêm, lên cloud bằng HT85 hẹn 15′ 60 s: 25.1 / 30.7 / 38.3 | có m² 24.4 / 30.3 / 31.1 | vào 07–22h 25.1 / 30.7 / 35.6
+làn nhanh 5′ nạp 60 s cả đêm, lên cloud bằng HT85 hẹn 15′ 60 s: 14.0 / 20.4 / 35.5 | có m² 14.0 / 19.8 / 20.8 | vào 07–22h 13.9 / 20.4 / 24.4
+làn nhanh 2′ nạp 60 s cả đêm, lên cloud bằng HT85 hẹn 15′ 60 s: 11.3 / 17.0 / 23.9 | có m² 11.0 / 16.5 / 17.1 | vào 07–22h 11.2 / 16.9 / 22.4
+bài S03: 558467 bài, 558467 dòng, mới nhất 2026-12-24T16:59:42.956Z
+lượt 0 (lùi về mốc, không dùng số này) · tải máy 6.7 7.4 6.2 trên 18 nhân
+  dựng tin: 248.1 s (chờ DB 110.8, tính trong máy 137.3)
+     53.1 s · 1 lần · SELECT resolve_offer_fields($1::text[]) AS r
+     27.1 s · 1 lần · INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evide
+     7.6 s · 17741 lần · INSERT INTO sale_offer_records (offer_id, originating_system_key, area_id, kind, price_vnd, area_m2, price_per
+     6.1 s · 1 lần · SELECT reconcile_stale_offers($1, $2::text[], $3) AS s
+     5.5 s · 1 lần · WITH k AS (SELECT s, f, m, array_agg(DISTINCT assertion_value_key(v)) AS vks FROM unnest($1::text[], $2::text[
+     2.8 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot' WHERE retracted
+     1.4 s · 1 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, posted_at, group_name, author_hash, sender_
+  các bước sau (toà, căn, dải diện tích, nguyên văn): 51.1 s (chờ DB 34.0, tính trong máy 17.1)
+     13.2 s · 1 lần · -- 430_dien_tich_suy_ra.sql — GC2 dien-tich-suy-ra-toa-truc: tập dải diện tích suy ra MONG MUỐN (chỉ đọc; ghi 
+     12.1 s · 1 lần · WITH tin AS ( SELECT o.offer_id, o.kind, o.post_ids, o.bedrooms AS pn, o.bathrooms AS wc, CASE WHEN o.area_m2 
+     2.3 s · 1 lần · SELECT o.offer_id, o.kind, o.property_type, o.post_ids, p.project_node_id::text AS du_an FROM sale_offers o LE
+     1.1 s · 2 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, group_name FROM stg_zalo_posts WHERE post_i
+     1.0 s · 1 lần · SELECT o.offer_id, o.post_ids FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id) WHERE o.source =
+lượt 1, không có bài mới · tải máy 7.2 6.8 6.2 trên 18 nhân
+  dựng tin: 217.4 s (chờ DB 86.3, tính trong máy 131.1)
+     41.2 s · 1 lần · SELECT resolve_offer_fields($1::text[]) AS r
+     23.5 s · 1 lần · INSERT INTO field_assertions (subject_key, field, value, evidence_tier, method, method_version, rule_id, evide
+     6.8 s · 17741 lần · INSERT INTO sale_offer_records (offer_id, originating_system_key, area_id, kind, price_vnd, area_m2, price_per
+     5.1 s · 1 lần · WITH k AS (SELECT s, f, m, array_agg(DISTINCT assertion_value_key(v)) AS vks FROM unnest($1::text[], $2::text[
+     2.1 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thay-boi-luot' WHERE retracted
+     1.4 s · 1 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, posted_at, group_name, author_hash, sender_
+     1.2 s · 3 lần · UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = $4 WHERE retracted_at IS NULL A
+  các bước sau (toà, căn, dải diện tích, nguyên văn): 46.3 s (chờ DB 30.6, tính trong máy 15.8)
+     12.6 s · 1 lần · -- 430_dien_tich_suy_ra.sql — GC2 dien-tich-suy-ra-toa-truc: tập dải diện tích suy ra MONG MUỐN (chỉ đọc; ghi 
+     10.7 s · 1 lần · WITH tin AS ( SELECT o.offer_id, o.kind, o.post_ids, o.bedrooms AS pn, o.bathrooms AS wc, CASE WHEN o.area_m2 
+     1.6 s · 1 lần · SELECT o.offer_id, o.kind, o.property_type, o.post_ids, p.project_node_id::text AS du_an FROM sale_offers o LE
+     1.0 s · 1 lần · SELECT o.offer_id, o.post_ids FROM sale_offers o LEFT JOIN offer_building ob USING (offer_id) WHERE o.source =
+     0.9 s · 2 lần · SELECT DISTINCT ON (post_id) post_id, snapshot_id, agent_id, text, group_name FROM stg_zalo_posts WHERE post_i

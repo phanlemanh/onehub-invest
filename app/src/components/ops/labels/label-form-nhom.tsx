@@ -117,7 +117,7 @@ export function LabelFormNhom({
     }
     setDangLuu(true)
     try {
-      const kq = await guiNhan(fetch, { lat, item_id: tin.itemId, values, reason: lyDo })
+      const kq = await guiNhan(fetch, { lat, item_id: tin.itemId, values, reason: lyDo, draft: tin.nhap && hienNhap(lat) ? { key: tin.nhap.cachDoc, cells: tin.nhap.o } : null })
       setMatKetNoi(kq.kind === "mat-ket-noi")
       if (kq.kind === "loi-truong") {
         setLoi(kq.loi)

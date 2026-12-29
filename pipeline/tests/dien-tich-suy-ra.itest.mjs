@@ -409,3 +409,21 @@ t("GC2-AC-6/chan-that: ô thuê · toà dưới ngưỡng THẬT (24/36) → ghi
   await ghiDai(c, { write: true });
   assert.equal((await kiemPhat(c)).ma, 0);
 });
+
+t("PL22/gan-mot-lan-db: tập dải và thử ngược đọc bảng tạm khớp từng dòng với câu tự dựng; ghi xong không còn bảng tạm", async () => {
+  await ghiDai(c, { write: true, khongChan: true });
+  assert.equal((await c.query("SELECT to_regclass('pg_temp.dtsr_gan') AS r")).rows[0].r, null);
+  const sql430 = readFileSync(new URL("../sql/430_dien_tich_suy_ra.sql", import.meta.url), "utf8");
+  await c.query(`CREATE TEMP TABLE dtsr_gan AS ${sql430.slice(sql430.indexOf("WITH tin AS"), sql430.indexOf("), muc AS ("))}) SELECT * FROM gan`);
+  try {
+    const thang = await dungDai(c);
+    assert.ok(thang.length > 0, "không có dải nào để so");
+    assert.deepEqual(await dungDai(c, { ganTam: true }), thang);
+    assert.deepEqual(await thuNguoc(c, { ganTam: true }), await thuNguoc(c));
+    // Chiều đỏ: gỡ nơi gắn trong bảng tạm thì tập dải phải khác, tức câu thật sự đọc bảng ấy.
+    await c.query("UPDATE pg_temp.dtsr_gan SET truc = NULL, toa = NULL, phan_khu = NULL");
+    assert.equal((await dungDai(c, { ganTam: true })).length, 0);
+  } finally {
+    await c.query("DROP TABLE pg_temp.dtsr_gan");
+  }
+});

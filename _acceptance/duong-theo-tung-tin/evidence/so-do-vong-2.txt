@@ -1,0 +1,123 @@
+Trích từ đầu ra lệnh của lượt chấm vòng 2, sha 0cdbd69d2, M5. Giờ UTC, lấy từ nhật ký tác tử chạy lệnh. Chỉ số đếm.
+
+== E1 · db.sh PL22-AC-1
+db.sh: đạt
+
+== E2 · may-thu.sh bang-nhau
+ĐẠT 5 phút: tin 25854 khoá, 0 khác
+ĐẠT 5 phút: phát biểu 607034 khoá, 0 khác
+ĐẠT 5 phút: lịch sử giá 268501 khoá, 0 khác
+ĐẠT 5 phút: tin trên cổng 23315 khoá, 0 khác
+ĐẠT 5 phút: 9 tin đổi trong khoảng
+thả 15 phút: 126 bài · tải máy 2.2 2.6 3.0
+  LƯỢT NHANH S03 xong 2026-12-29T06:24:12.911Z: 89.4s (đọc và tính 40.9, ghi 7.3, gắn 21.9, dải 16.4, sau nạp 40.2) · tin ghi 31 · phát biểu 56 · phân xử 569
+ĐẠT 15 phút: tin 25854 khoá, 0 khác
+ĐẠT 15 phút: phát biểu 607034 khoá, 0 khác
+ĐẠT 15 phút: lịch sử giá 268501 khoá, 0 khác
+ĐẠT 15 phút: tin trên cổng 23317 khoá, 0 khác
+ĐẠT 15 phút: 31 tin đổi trong khoảng
+thả 2 giờ: 738 bài · tải máy 1.7 2.4 2.9
+  LƯỢT NHANH S03 xong 2026-12-29T06:28:06.511Z: 89.4s (đọc và tính 40.8, ghi 7.6, gắn 21.5, dải 16.4, sau nạp 40.0) · tin ghi 125 · phát biểu 287 · phân xử 671
+ĐẠT 2 giờ: tin 25854 khoá, 0 khác
+ĐẠT 2 giờ: phát biểu 607034 khoá, 0 khác
+ĐẠT 2 giờ: lịch sử giá 268501 khoá, 0 khác
+ĐẠT 2 giờ: tin trên cổng 23356 khoá, 0 khác
+ĐẠT 2 giờ: 125 tin đổi trong khoảng
+ĐẠT chiều đỏ: sửa một ô ở một DB thì phép so thấy 1 tin khác
+ĐẠT: mọi phép
+
+== E3 · may-thu.sh do-phuong
+bài S03: 590007 · tải máy 4.0 3.2 3.0 trên 18 nhân
+ĐẠT bản chép có hơn 550.000 bài
+ĐẠT dò phường: 590007 trên 590007 bài, 4 danh sách, 3468 bài khớp, 0 lệch · cũ 55.4 s, mới 3.0 s
+ĐẠT gắn phường trọn đường: 590007 bài, 3468 theo tên, 2 theo tên xã cũ, 0 lệch · cũ 56.2 s, mới 3.7 s
+ĐẠT đọc phân khu: 590007 trên 590007 bài, từ điển 76 cụm, 93434 bài có phân khu, 0 lệch · cũ 17.6 s, mới 4.4 s
+ĐẠT chiều đỏ: bỏ phân khu của một bài khỏi từ điển thì bài ấy lệch
+ĐẠT dò phường: 5 bài cấy đúng đáp án ở cả hai bản
+ĐẠT chiều đỏ: bỏ chuẩn hoá dấu thì bài dấu tổ hợp lệch
+ĐẠT: mọi phép
+
+== E4 · db.sh PL22-AC-2
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+ℹ skipped 0
+db.sh: đạt
+
+== E5 · may-thu.sh thoi-gian
+lượt lùi về mốc bằng mã cũ: 232 s
+  LƯỢT NHANH S03 xong 2026-12-29T06:44:48.374Z: 146.5s (đọc và tính 42.1, ghi 63.6, gắn 22.4, dải 15.4, sau nạp 39.7) · tin ghi 0 · phát biểu 0 · phân xử 23315 (mọi tin: chưa có mốc)
+ĐẠT lượt mốc: tin 25854 khoá, 0 khác
+ĐẠT lượt mốc: phát biểu 607034 khoá, 0 khác
+ĐẠT lượt mốc: lịch sử giá 268501 khoá, 0 khác
+ĐẠT lượt mốc: tin trên cổng 23315 khoá, 0 khác
+ĐẠT cloud thử: chép trọn 1926166 dòng, 156 s
+ĐẠT cloud thử sau lượt chép trọn: 2178 tin lệch, đều là tin chỉ đọc từ ảnh (0 tin khác)
+lô 1: 200 bài · lượt nhanh tới lúc sẵn sàng 92.6 s (nạp 4, phường từ dự án 2.6) · cả lượt 101.2 s, đẩy và soát 8.6 · gửi 553 rút 0, tải 2.9 2.9 3.0 · mã trước vòng 228.3 s, tải 2.5 2.7 2.9
+  LƯỢT NHANH S03 xong 2026-12-29T06:54:15.871Z: 85.8s (đọc và tính 40.1, ghi 7.1, gắn 21.3, dải 14.5, sau nạp 37.6) · tin ghi 47 · phát biểu 60 · phân xử 683
+  ĐẨY RIÊNG S03 xong 2026-12-29T06:54:27.139Z (run 20261229065418-dd3c90): gửi 553 tin, rút 0 tin, 8.5 s
+ĐẠT lô 1: lượt đẩy riêng xong
+lô 2: 200 bài · lượt nhanh tới lúc sẵn sàng 92.4 s (nạp 4, phường từ dự án 2.7) · cả lượt 101.2 s, đẩy và soát 8.8 · gửi 18 rút 0, tải 1.9 2.3 2.6 · mã trước vòng 228.1 s, tải 2.5 2.4 2.7
+  LƯỢT NHANH S03 xong 2026-12-29T06:59:37.145Z: 85.6s (đọc và tính 39.9, ghi 7.3, gắn 21.3, dải 14.3, sau nạp 37.3) · tin ghi 20 · phát biểu 31 · phân xử 679
+  ĐẨY RIÊNG S03 xong 2026-12-29T06:59:48.680Z (run 20261229065940-49c742): gửi 18 tin, rút 0 tin, 8.7 s
+ĐẠT lô 2: lượt đẩy riêng xong
+lô 3: 198 bài · lượt nhanh tới lúc sẵn sàng 92.7 s (nạp 4, phường từ dự án 2.6) · cả lượt 101.3 s, đẩy và soát 8.6 · gửi 29 rút 0, tải 2.7 2.4 2.6 · mã trước vòng 229.1 s, tải 1.8 2.2 2.5
+  LƯỢT NHANH S03 xong 2026-12-29T07:04:58.761Z: 85.9s (đọc và tính 39.9, ghi 7.2, gắn 21.7, dải 14.3, sau nạp 37.7) · tin ghi 34 · phát biểu 71 · phân xử 693
+  ĐẨY RIÊNG S03 xong 2026-12-29T07:05:10.081Z (run 20261229070501-16dbda): gửi 29 tin, rút 0 tin, 8.5 s
+ĐẠT lô 3: lượt đẩy riêng xong
+ĐẠT sau ba lô: tin 25854 khoá, 0 khác
+ĐẠT sau ba lô: phát biểu 607034 khoá, 0 khác
+ĐẠT sau ba lô: lịch sử giá 268501 khoá, 0 khác
+ĐẠT sau ba lô: tin trên cổng 23374 khoá, 0 khác
+ĐẠT sau ba lô: 197 tin đổi trong khoảng
+ĐẠT cloud thử sau ba lượt đẩy: 600 tin đi qua, 23374 tin ở máy thu, 2182 lệch, 0 trong đó không phải tin đọc từ ảnh (trước ba lô 2178 lệch, thêm 4)
+ĐẠT cả lượt gồm đẩy và soát sau ghi, trung vị ba lượt: 101.2 s, trần 180
+ĐẠT sẵn sàng, trung vị ba lượt: 92.6 s, trần 120 · mã trước vòng 228.3 s
+ĐẠT: mọi phép
+
+== E6 · db.sh PL22-AC-4
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+ℹ skipped 0
+db.sh: đạt
+
+== E7 · db.sh PL22-AC-5
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+ℹ skipped 0
+db.sh: đạt
+
+== E8 · db.sh PL22-AC-6
+ℹ tests 15
+ℹ pass 15
+ℹ fail 0
+ℹ skipped 0
+db.sh: đạt
+
+== E9 · probes/lich.sh
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+ℹ skipped 0
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+lich.sh: đạt
+
+== E10 · db.sh PL22-AC-8
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+ℹ skipped 0
+db.sh: đạt
+
+== E11 · probes/thuoc.sh
+
+
+== E12 · probes/tai-lieu.sh
+ca cảnh báo PL22-AC-10/hong-lien: đạt
+ca cảnh báo PL22-AC-10/cham: đạt
+ca cảnh báo PL22-AC-8/doi-soat-canh-bao: đạt
