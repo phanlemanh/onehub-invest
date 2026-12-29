@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # s06-thu-duoi-lich-va-chon-snapshot E9 (AC-9) + vế __ROOT__ của AC-8.
-# 1) Không cài lịch: launchctl list và ~/Library/LaunchAgents không có com.oneinvest.thu-duoi-s06.
-#    Đối chứng dương: launchctl list phải thấy ít nhất một job com.oneinvest.* khác (chứng minh lệnh đọc được domain).
-# 2) Phạm vi: ngoài vật hồ sơ chỉ có sáu tệp của ZC18 (+ ba tệp ZC17 khi ZC17 chưa vào main). Tự kiểm bằng danh sách giả.
+# 1) Bước cài thử và test cách ly của phép này không chạm lịch thật com.oneinvest.thu-duoi-s06: trạng thái nạp và băm plist trước, sau
+#    phải bằng nhau. Không đọc được danh sách lịch là đỏ. (HT99, d-20261228T121914Z-10: trước đây đòi máy CHƯA cài lịch; lịch đã cài
+#    ngày 29/11 theo lời Mạnh ở Cổng Phạm vi của chính hồ sơ này.)
+# 2) Phạm vi lúc hàng này gộp (khoảng cố định c644f2a50, không so nhánh đang đứng với main): ngoài vật hồ sơ chỉ có sáu tệp của ZC18 (+ ba tệp ZC17 khi ZC17 chưa vào main). Tự kiểm bằng danh sách giả.
 # 3) Cài thử trong HOME giả (launchctl giả): plist ghi ra không còn chữ __ROOT__, trỏ đúng gốc kho.
 # 4) Hai tệp test chạy với HOME tạm rỗng, không DATABASE_URL, fetch và socket bị chặn và đếm; tự kiểm bộ đếm bắt 1 lời.
 set -u
@@ -10,13 +11,13 @@ cd "$(dirname "$0")/../../.." || exit 2
 ROOT="$PWD"; n=0
 NHAN=com.oneinvest.thu-duoi-s06
 
-# 1) lịch
-LC="$(launchctl list 2>/dev/null)"
-if printf '%s\n' "$LC" | grep -q 'com\.oneinvest\.' ; then echo "doi chung launchctl: thay $(printf '%s\n' "$LC" | grep -c 'com\.oneinvest\.') job com.oneinvest.*"
-else echo "DOI CHUNG HONG: launchctl list không thấy job com.oneinvest.* nào"; n=$((n+1)); fi
-if printf '%s\n' "$LC" | grep -q "$NHAN"; then echo "DA CAI LICH: launchctl có $NHAN"; n=$((n+1)); else echo "launchctl: khong co $NHAN"; fi
-if [ -e "$HOME/Library/LaunchAgents/$NHAN.plist" ]; then echo "DA CAI LICH: LaunchAgents có $NHAN.plist"; n=$((n+1))
-else echo "LaunchAgents: khong co $NHAN.plist"; fi
+# 1) lịch: chụp trước bước 3 và 4, so lại ở cuối
+chup_lich() { local ds t p
+  ds="$(launchctl list 2>/dev/null)" && [ -n "$ds" ] || { echo "KHONG DOC DUOC LICH"; return 1; }
+  if printf '%s\n' "$ds" | grep -q "$NHAN"; then t="dang nap"; else t="khong nap"; fi
+  p="$HOME/Library/LaunchAgents/$NHAN.plist"
+  if [ -e "$p" ]; then echo "$t · plist $(shasum -a 256 "$p" | cut -c1-16)"; else echo "$t · khong co plist"; fi; }
+if LICH_TRUOC="$(chup_lich)"; then echo "lich truoc: $LICH_TRUOC"; else echo "$LICH_TRUOC: launchctl list lỗi hay rỗng"; n=$((n+1)); fi
 
 # 2) phạm vi
 CHO_PHEP='^(scripts/thu-duoi-s06\.sh|scripts/thu-duoi-s06\.test\.mjs|scripts/install-cron\.sh|scripts/install-cron-chi\.test\.mjs|pipeline/lib/thu-duoi-moc\.mjs|pipeline/scripts/thu-duoi-chon-nap-e2e\.test\.mjs|pipeline/scripts/thu-duoi-moc-symlink\.test\.mjs|pipeline/cron/com\.oneinvest\.thu-duoi-s06\.plist|pipeline/collect-s06-duoi\.mjs|pipeline/scripts/collect-s06-duoi\.test\.mjs|pipeline/test-nua\.json|_acceptance/.*|docs/.*|PRODUCT-MAP\.md|LO-TRINH\.html)$'
@@ -24,8 +25,13 @@ xet() { local k=0; while IFS= read -r f; do [ -z "$f" ] && continue
   if [[ "$f" =~ $CHO_PHEP ]]; then echo "ok $f"; else echo "NGOAI PHAM VI $f"; k=$((k+1)); fi; done; return $k; }
 if printf 'scripts/thu-duoi-s06.sh\napp/src/app/page.tsx\n' | xet | grep -q '^NGOAI PHAM VI app/src/app/page.tsx$'; then
   echo "tự kiểm: app/src/app/page.tsx → NGOAI PHAM VI"; else echo "TU KIEM HONG"; exit 1; fi
-BASE=$(git merge-base origin/main HEAD) || exit 2
-git diff --name-only "$BASE"..HEAD | xet || n=$((n+1))
+KHOANG="${PHAM_VI_KHOANG:-c644f2a50^1..c644f2a50}"   # biến chỉ dành cho ca gài lỗi của HT99
+BASE=$(git rev-parse --verify --quiet "${KHOANG%%..*}^{commit}") || { echo "KHONG CO COMMIT «${KHOANG%%..*}» — bản chép kho thiếu lịch sử?"; exit 2; }
+DAU=$(git rev-parse --verify --quiet "${KHOANG##*..}^{commit}") || { echo "KHONG CO COMMIT «${KHOANG##*..}» — bản chép kho thiếu lịch sử?"; exit 2; }
+SO=$(git diff --name-only "$BASE" "$DAU" | grep -c .)
+echo "đã soát $SO tệp trong khoảng ${BASE:0:9}..${DAU:0:9}"
+[ "$SO" -gt 0 ] || { echo "KHOANG RONG: không có tệp nào để soát"; n=$((n+1)); }
+git diff --name-only "$BASE" "$DAU" | xet || n=$((n+1))
 
 # 3) cài thử trong HOME giả
 H="$(mktemp -d)"; mkdir -p "$H/bin"
@@ -69,4 +75,8 @@ console.log(`tu kiem mang: bộ đếm bắt ${b.mang.length} lời ${b.mang.len
 if (b.mang.length !== 1) { loi++; console.log("TU KIEM HONG"); }
 process.exit(loi ? 1 : 0);
 JS
+# 5) lịch thật sau bước 3 và 4
+LICH_SAU="$(chup_lich)" || { echo "$LICH_SAU: launchctl list lỗi hay rỗng"; n=$((n+1)); }
+if [ "$LICH_SAU" = "$LICH_TRUOC" ]; then echo "lich that khong doi sau buoc cai thu va test cach ly"
+else echo "LICH DOI: truoc «$LICH_TRUOC» · sau «$LICH_SAU»"; n=$((n+1)); fi
 [ "$n" -eq 0 ] && echo "PHAM-VI OK" || { echo "PHAM-VI DO ($n)"; exit 1; }
