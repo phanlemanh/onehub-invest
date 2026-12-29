@@ -60,6 +60,9 @@ Trước khi Mạnh duyệt: LL được viết phép đo nháp; chưa ai viết
       sao lượt hỏi 18:13 hỏng thì chưa biết, nên ca ấy chạy với cả năm dạng lỗi mạng và lỗi máy chủ.
 - [ ] Đo thời gian, chia phần tới khi một lượt khoảng một phút. Commit.
 
+Bản nháp 29/12 tối, trước Cổng 1.5: `HP_BAN_VA=khong bash collector/openclaw/tests/hoi-phien/chay.sh tu-noi-lai` cho 33/33 ca và 7/7 dạng của hai ca thật đều
+đỏ đúng câu, đối chứng dương xanh, 22 giây một lượt. Chiều xanh chưa đo được vì chưa có bản vá.
+
 ## Việc 2. Bản vá (ZV) — phục vụ E1–E6; `independent: true`
 
 **Tệp:** tạo `collector/openclaw/hoi-phien-s03-extension.patch`. Trong bản dựng tạm, bản vá sửa:

@@ -1,0 +1,211 @@
+// khung.ts (VHZ3) — chạy một ca trên gateway THẬT: bước mở kênh, bộ hẹn nối lại, bộ tự kiểm 5 phút, câu hỏi phiên của vòng sức khoẻ mỗi phút.
+// Plugin thật: khai báo kênh (shared.ts), hỏi phiên và bộ nghe (zalo-js.ts), thư viện kênh thật. Giả: máy chủ, kho phiên, đồng hồ.
+// Không dùng monitor.ts: nó cần cả bộ máy xử lý bài; khung chép đúng phần quyết định kênh sống hay chết (nghe → lỗi → kênh thoát).
+import path from "node:path";
+import { vi } from "vitest";
+import { createZalouserPluginBase } from "../../../extensions/zalouser/src/shared.js";
+import { setZalouserRuntime } from "../../../extensions/zalouser/src/runtime.js";
+import { getZaloUserInfo, startZaloListener } from "../../../extensions/zalouser/src/zalo-js.js";
+import { buildChannelAccountSnapshotFromAccount } from "../../channels/plugins/status.js";
+import { channelReadyPatch } from "../../plugin-sdk/gateway-runtime.js";
+import { setActivePluginRegistry } from "../../plugins/runtime.js";
+import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-clock.js";
+import { startChannelHealthMonitor } from "../channel-health-monitor.js";
+import { createTestChannelManager, createTestChannelRegistry } from "../server-channels.test-support.js";
+import { HEALTH_REFRESH_INTERVAL_MS } from "../server-constants.js";
+import { KetNoiGia, MayChuGia, thayWs, type Dang } from "./mang-gia.js";
+
+export const GIAY = 1000;
+export const PHUT = 60 * GIAY;
+/** Hạn giờ một lượt sức khoẻ: HEALTH_COLLECTION_TIMEOUT_MS ở src/gateway/health/collector.ts (hằng không xuất ra ngoài). */
+const HAN_SUC_KHOE = 7 * GIAY;
+
+thayWs(process.env.HP_GOC ?? path.resolve(import.meta.dirname, "../../.."));
+
+export type Luc = "vua-dong" | "vua-khoi-dong" | "dang-song";
+export type Ca = {
+  dang: Dang | null;
+  luc: Luc;
+  /** Lỗi kéo dài bao lâu. */
+  loiMs: number;
+  /** Mã máy chủ đóng kết nối (lúc «vua-dong»). */
+  maDong?: number;
+  /** Theo dõi bao lâu sau khi hết lỗi. */
+  sauMs: number;
+};
+export type KetQua = {
+  /** Kênh lên lại sau khi hết lỗi bao lâu; `null` là không lên. */
+  lenLaiMs: number | null;
+  soLanDong: number;
+  soDangNhap: number;
+  goiNgoai: string[];
+  cuoi: { running?: boolean; linked?: boolean; restartPending?: boolean; reconnectAttempts?: number };
+  /** Trạng thái đóng băng ngay trước khi hết lỗi. */
+  luocLoi: KetQua["cuoi"];
+  nhatKy: string[];
+};
+
+let soCa = 0;
+export async function chayCa(ca: Ca): Promise<KetQua> {
+  const profile = `vhz3-${++soCa}`; // mỗi ca một tên: plugin giữ phiên theo tên trong bộ nhớ
+  const may = new MayChuGia();
+  vi.stubGlobal("fetch", may.fetch);
+  KetNoiGia.dangMo = [];
+  KetNoiGia.tongMo = 0;
+  KetNoiGia.mangLanh = () => may.dang === null || may.dang === "kho-loi";
+
+  const kho = new Map<string, unknown>([
+    [
+      profile,
+      {
+        profile,
+        imei: "vhz3-ma-may-gia",
+        cookie: [{ key: "vhz3", value: "cookie-gia", domain: "chat.zalo.me", path: "/" }],
+        userAgent: "vhz3-trinh-duyet-gia",
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ],
+  ]);
+  const doc = () => {
+    if (may.dang === "kho-loi") {
+      throw new Error("kho phiên giả: database is locked");
+    }
+    return may.dang === "kho-trong" ? undefined : kho.get(profile);
+  };
+  setZalouserRuntime({
+    state: {
+      openKeyedStore: () => ({
+        lookup: async () => doc(),
+        register: async (_k: string, v: unknown) => void kho.set(profile, v),
+        update: async (_k: string, f: (v: unknown) => unknown) => {
+          const v = f(doc());
+          if (v !== undefined) {
+            kho.set(profile, v);
+          }
+        },
+      }),
+    },
+  } as never);
+
+  const t0 = Date.now();
+  const nhatKy: string[] = [];
+  const ghi = (s: string) => nhatKy.push(`${((Date.now() - t0) / PHUT).toFixed(2)}' ${s}`);
+  let soLanDong = 0;
+  let lenLuc: number | null = null;
+  const cfg = { channels: { zalouser: { enabled: true, profile } } };
+  const base = createZalouserPluginBase({ setupWizard: {} as never, setupContract: {} as never });
+  const plugin = {
+    ...base,
+    gateway: {
+      apiVersion: 2,
+      // Theo channel.ts startAccount và monitor.ts: hỏi tên (bỏ qua lỗi) → nghe → lỗi thì kênh thoát.
+      startAccount: async (ctx: {
+        account: { profile: string; accountId: string };
+        abortSignal: AbortSignal;
+        setStatus: (p: Record<string, unknown>) => void;
+      }) => {
+        await getZaloUserInfo(ctx.account.profile).catch(() => null);
+        await new Promise<void>((xong, hong) => {
+          ctx.abortSignal.addEventListener("abort", () => xong(), { once: true });
+          startZaloListener({
+            accountId: ctx.account.accountId,
+            profile: ctx.account.profile,
+            abortSignal: ctx.abortSignal,
+            onMessage: () => {},
+            onError: (e) => {
+              soLanDong += 1;
+              ghi(`kênh thoát: ${e.message}`);
+              hong(e);
+            },
+          }).then(() => {
+            lenLuc = Date.now();
+            ghi("kênh lên");
+            ctx.setStatus({ accountId: ctx.account.accountId, ...channelReadyPatch() });
+          }, hong);
+        });
+      },
+    },
+  };
+  setActivePluginRegistry(createTestChannelRegistry(plugin as never));
+  const manager = createTestChannelManager({ channelIds: ["zalouser"], getRuntimeConfig: () => cfg as never });
+  const scheduler = createTestGatewayScheduler("fake-timers");
+  const trangThai = () => {
+    const a = manager.getRuntimeSnapshot().channelAccounts.zalouser?.default;
+    return { running: a?.running, linked: a?.linked, restartPending: a?.restartPending, reconnectAttempts: a?.reconnectAttempts };
+  };
+
+  // Vòng sức khoẻ: hỏi phiên bằng đúng hàm gateway dùng, nhịp thật, hạn 7 giây thật; lượt quá hạn vẫn chạy nốt ở nền như máy thật.
+  let nhipKe = 0;
+  scheduler.schedule({
+    id: "maintenance:health",
+    atMs: scheduler.now(),
+    everyMs: HEALTH_REFRESH_INTERVAL_MS,
+    run: async () => {
+      const account = plugin.config.resolveAccount(cfg as never, "default");
+      const hoi = buildChannelAccountSnapshotFromAccount({
+        plugin: plugin as never,
+        cfg: cfg as never,
+        accountId: "default",
+        account,
+        runtime: manager.getRuntimeSnapshot().channelAccounts.zalouser?.default,
+      }).catch(() => null);
+      let han: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([hoi, new Promise((r) => (han = setTimeout(r, HAN_SUC_KHOE)))]);
+      clearTimeout(han);
+      nhipKe = Date.now() + HEALTH_REFRESH_INTERVAL_MS;
+    },
+  });
+  const monitor = startChannelHealthMonitor({ scheduler, channelManager: manager });
+
+  const batLoi = () => {
+    may.dang = ca.dang;
+    ghi(`BẮT ĐẦU LỖI (${ca.dang ?? "không lỗi"})`);
+  };
+  if (ca.luc === "vua-khoi-dong") {
+    batLoi();
+  }
+  const mo = manager.startChannel("zalouser");
+  if (ca.luc !== "vua-khoi-dong") {
+    await vi.advanceTimersByTimeAsync(12 * PHUT);
+    await mo;
+    if (!trangThai().running || KetNoiGia.dangMo.length !== 1) {
+      throw new Error(`VHZ3 khung hỏng: kênh không sống trước khi gây lỗi\n${nhatKy.join("\n")}`);
+    }
+    soLanDong = 0;
+    if (ca.luc === "vua-dong") {
+      batLoi();
+      KetNoiGia.dangMo[0]!.dong(ca.maDong ?? 1006, "");
+    } else {
+      // Lỗi bắt đầu 1 giây trước một nhịp hỏi. Đây là ca xấu nhất của lỗi 20 giây: lượt hỏi quá 12 giây, kết nối bị tắt, và lượt hỏi của
+      // lần hẹn 5 giây sau vẫn rơi vào lỗi. Bắt đầu sớm 5 giây thì bản trước vòng chỉ tắt kết nối rồi kịp lên lại (đo 29/12, dạng «treo»).
+      await vi.advanceTimersByTimeAsync(nhipKe - Date.now() - GIAY);
+      batLoi();
+    }
+  }
+  const truocLoi = may.soDangNhap;
+  lenLuc = ca.luc === "dang-song" ? lenLuc : null;
+  await vi.advanceTimersByTimeAsync(ca.loiMs);
+  const luocLoi = trangThai();
+  may.dang = null;
+  const hetLoi = Date.now();
+  ghi("HẾT LỖI");
+  await vi.advanceTimersByTimeAsync(ca.sauMs);
+
+  const cuoi = trangThai();
+  const kq: KetQua = {
+    lenLaiMs: cuoi.running && KetNoiGia.dangMo.length === 1 && lenLuc !== null ? Math.max(0, lenLuc - hetLoi) : null,
+    soLanDong,
+    soDangNhap: may.soDangNhap - truocLoi,
+    goiNgoai: may.goiNgoai,
+    cuoi,
+    luocLoi,
+    nhatKy,
+  };
+  monitor.shutdown();
+  const dung = manager.stopChannel("zalouser");
+  await vi.advanceTimersByTimeAsync(10 * GIAY);
+  await dung;
+  scheduler.beginClose();
+  vi.unstubAllGlobals();
+  return kq;
+}

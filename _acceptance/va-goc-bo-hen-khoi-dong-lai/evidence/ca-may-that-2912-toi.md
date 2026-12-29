@@ -30,7 +30,7 @@ Chỉ đọc. Giờ Việt Nam. Nguồn: nhật ký gateway, lệnh đọc `heal
 - Mã đóng không quyết định việc kênh có lên lại không. Từ 25/11 tới 26/12 có 10 lần đóng mã 1000 và một lần mã 1006; cả 11 lần kênh tự lên sau 5,6 tới 7,6 giây.
 - Ca này xảy ra được cả khi các việc nền khác không báo lỗi mạng.
 
-## Đọc mã thêm, 19:40
+## Đọc mã thêm, 19:35
 
 - Mốc 7 giây là hạn giờ của một lượt sức khoẻ: `HEALTH_COLLECTION_TIMEOUT_MS = 7_000`, `src/gateway/health/collector.ts:64`. Lượt `health` 7.014 ms lúc
   18:13:28 là lượt bị cắt vì chưa có câu trả lời. Lượt ấy có hỏi phiên S03, nên phiên đang hỏi không được đúng lúc hẹn nối lại tới hạn.
@@ -41,6 +41,9 @@ Chỉ đọc. Giờ Việt Nam. Nguồn: nhật ký gateway, lệnh đọc `heal
 
 - Chuỗi khớp mọi dấu: máy chủ kênh trả lời chậm từ khoảng 18:13:15; lượt hỏi mỗi phút quá 12 giây; plugin tự tắt kết nối đang sống (mã 1000); 5 giây sau
   lượt hỏi của bước mở kênh cũng hỏng; kênh bị bỏ qua. Nếu đúng thì lỗi này vừa làm đứt vừa giữ kênh chết, và AC-1 chặn cả hai.
+- Đã dựng lại được chuỗi ấy trên bản chép (khung `collector/openclaw/tests/hoi-phien/`, 19:39): máy chủ giả chỉ chậm 30 giây, không ai đóng kết nối, thì
+  bản đang chạy tự tắt kết nối với đúng dòng «Zalo listener closed (1000): no reason» rồi nằm chết 60 phút, dấu `linked=false`, `restartPending=false`,
+  `reconnectAttempts=1` như máy thật. Phép dựng lại chứng minh chuỗi ấy xảy ra được, không chứng minh 18:13 chính là nó.
 - Máy chủ cũng có thể tự đóng bằng mã 1000. Lượt hỏi mỗi phút không ghi nhật ký nên không phân biệt được trên ca này; AC-3 thêm dòng ấy.
 
 ## Kênh mở lại
