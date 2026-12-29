@@ -229,21 +229,42 @@ Sự cố gốc và quyết định: ROADMAP §3 mục 49.
 ## Job dead-man ngoài máy (VH4, `_acceptance/dead-man-ngoai-may/`)
 
 Bộ đẩy cảnh báo VH1 chạy trên máy thu nên chết cùng máy. Job dead-man chạy ở GitHub Actions
-(`.github/workflows/dead-man.yml`, mỗi 30′, chỉ lịch và chạy tay), gọi `node scripts/dead-man.mjs`:
+(`.github/workflows/dead-man.yml`), gọi `node scripts/dead-man.mjs`. Có hai đường gọi: **bộ hẹn giờ** của Vercel mỗi 15′
+(HT114, xem dưới) và lịch `*/30` của GitHub làm dự phòng (thật ra chỉ chạy khoảng 4 lượt mỗi ngày).
 
 - Đọc `GET /api/v1/ops/dead-man` (Vercel) bằng token máy scope `ops:dead-man` — route trả đúng
   `{ pushed_at, s03: { connected, down_since } }` của dòng `ops_heartbeat`; `down_since` là `health.downSince` do
   `pipeline/lib/ops-flow.mjs` đẩy lên (cùng định nghĩa `chuoiDownTu` của VH1).
-- Mở issue nhãn `canh-bao` ở kho riêng tư `phanlemanh/onehub-coord`, thân mở đầu `canh-bao-khoa: <khoá>`:
+- Mở issue nhãn `canh-bao` ở kho riêng tư `phanlemanh/onehub-canh-bao`, thân mở đầu `canh-bao-khoa: <khoá>`:
   `dm-facts` khi lần đẩy facts cuối cũ hơn 90′ (hay vắng), `dm-s03` khi facts tươi mà S03 DOWN quá 60′,
   `dm-doc-hong` khi không đọc được route (thân nêu mã: 401, 403, 500, het-gio, sai-khuon). Mỗi khoá một issue; tự đóng ở
   lượt lành đầu tiên. Issue VH1 cùng sự cố (`facts-cu`, `s03`) đang mở thì không mở bản trùng. Ngưỡng ở một chỗ:
   `NGUONG_DM` trong `scripts/lib/dead-man.mjs`.
 - Công tắc: biến kho `DEAD_MAN_BAT` (`1` bật, `0` tắt). Secret: `DEAD_MAN_TOKEN` (token đọc), `COORD_ISSUE_TOKEN`
-  (fine-grained, chỉ Issues của `onehub-coord`) — chỉ nằm trong `env` của bước chạy script; workflow `permissions: {}`.
+  (fine-grained, chỉ Issues của kho cảnh báo) — chỉ nằm trong `env` của bước chạy script; workflow `permissions: {}`.
 - Cấp, bật, kiểm một lượt tay, gỡ và thu hồi: năm việc ở mục «Ai làm gì sau gộp» của
   `docs/superpowers/specs/2026-12-05-dead-man-ngoai-may-design.md`.
 - Giới hạn: lịch GitHub có thể trễ hay bỏ lượt khi tải cao; GitHub tắt lịch của kho công khai sau 60 ngày không hoạt động.
+
+**Bộ hẹn giờ (HT114, `_acceptance/bao-may-thu-chet-dung-hen/`).** Vercel cron (`app/vercel.json`, `*/15 * * * *`, chỉ bản
+production) gọi `GET /api/v1/ops/dead-man-timer`; route gọi GitHub một lần để chạy workflow, không đọc cơ sở dữ liệu. Máy
+thu chết thì issue mở trong 110′ sau lần đẩy facts cuối (trượt một nhịp: 125′), đóng trong 20′ sau lần đẩy đầu tiên khi hồi.
+
+- **Hai khoá, chỉ Mạnh tạo và đặt; agent không tạo, không đọc, không giữ.** Cả hai là biến Production, loại Sensitive, của
+  dự án Vercel `onehub-invest`. `CRON_SECRET`: chuỗi ngẫu nhiên, Vercel tự gửi kèm lời gọi. `DEAD_MAN_DISPATCH_TOKEN`:
+  fine-grained token của GitHub, chỉ kho `onehub-invest`, chỉ quyền Actions ghi, hạn một năm, nhắc gia hạn 30/11/2027.
+- **Canh chính bộ hẹn giờ.** Biến kho `DEAD_MAN_HEN_GIO=1` thì mỗi lượt job đọc giờ các lượt gọi gần nhất: quá 60′ không có
+  lượt gọi → issue `dm-hen-gio`; hai lượt liền nhau cách không quá 20′ → đóng; một lượt bấm tay không đóng nó. Ngưỡng ở
+  `NGUONG_HEN_GIO` trong `scripts/lib/dead-man-hen-gio.mjs` (tách khỏi `NGUONG_DM`). Biến khác 1 là tắt.
+- **Đo nhịp thật** (chỉ đọc): `node scripts/do-nhip-dead-man.mjs --tu <ngày> [--den <ngày>]`. Phải thấy: hai giờ đầu sau
+  khi gộp ít nhất 7 trong 8 nhịp; ngay sau khi bật canh, lượt kế xanh và nhật ký có `dm-hen-gio · song · giu`, không thì đặt
+  biến về 0; sau bảy ngày ít nhất 95% khoảng cách không quá 20′, không khoảng nào quá 60′.
+- **Thấy issue `dm-hen-gio`:** xem nhật ký route trên Vercel. `dead-man-timer: 401` là khoá gọi sai hay hết hạn, `403` hay
+  `404` là thiếu quyền; route trả 503 là thiếu khoá ở lần deploy ấy. Mạnh thay khoá rồi bấm Redeploy. Trong lúc ấy chỉ lịch
+  cũ của GitHub chạy, nên phát hiện chậm: giữa 4,5 giờ, dài nhất 19 giờ.
+- **Lùi, không cần deploy:** đặt `DEAD_MAN_HEN_GIO` về 0; Mạnh bấm Disable Cron Jobs trên Vercel và thu hồi token.
+- Thứ tự đặt khoá → gộp → đọc hai giờ → bật canh, cùng từng lệnh: `_acceptance/bao-may-thu-chet-dung-hen/ap.md`.
+- Cảnh báo này **chưa làm điện thoại rung**: issue do khoá của chính Mạnh mở nên GitHub không báo cho Mạnh (nối tiếp HT111).
 
 ## Leak gate kiểm anon của sync cloud (chốt 2026-10-23, `_acceptance/leak-gate-kiem-anon/`)
 

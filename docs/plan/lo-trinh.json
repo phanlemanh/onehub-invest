@@ -11998,6 +11998,8 @@
         "scripts/fixtures/dead-man-*",
         "scripts/check-api-surface*.mjs",
         "scripts/check-mcp-tools.mjs",
+        "scripts/smoke-api-matrix.mjs",
+        "docs/architecture/portals.md",
         "scripts/do-nhip-dead-man.mjs",
         "docs/ops/runtime-map.md",
         "_acceptance/bao-may-thu-chet-dung-hen/**"
