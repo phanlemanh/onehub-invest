@@ -5,7 +5,7 @@ slug: duong-theo-tung-tin
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-25
 design_doc: docs/superpowers/specs/2026-12-25-duong-theo-tung-tin-design.md
@@ -89,3 +89,7 @@ cần lời riêng của Mạnh kèm số đo.
 
 - Việc nối: tệp gọi lượt nạp và lịch chạy là làn ZCode; hàng này giao lệnh, bước đổi lịch đi qua đầu mối liên làn.
 - Số giây trên thẻ đo ở M5 dưới tải 4–8 trên 18 nhân; máy thu chậm hơn khoảng một phần tư, đối chiếu nhật ký ở design §2.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-29:
+  - Ngoài-1: Phép so hai cách nạp trên dữ liệu cấy không sinh được khoảng diện tích ước tính nào; phần ấy chỉ được so trên bản chép dữ liệu thật.
+  - Ngoài-2: Sáu phép kiểm nối tin, nhập tin, tin nghỉ chỉ xác nhận có tin thay đổi, không xác nhận đúng việc mang tên ca đã xảy ra.
+  - Ngoài-3: Một phép kiểm khoảng diện tích ước tính dùng bảng trung gian do chính nó dựng, không lấy từ bước ghi thật.
