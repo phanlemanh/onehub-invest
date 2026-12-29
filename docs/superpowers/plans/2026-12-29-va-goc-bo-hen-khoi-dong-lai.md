@@ -127,6 +127,14 @@ phiên, loại qua-gio». Chỉ in mã loại; không in câu lỗi gốc.
 - [ ] Bản «đang cài» trong diễn tập là bản dựng chỉ có mã album. Cài: chỉ thay `dist`. Lùi: `diff -r` rỗng.
 - [ ] Hai chiều đỏ: tệp vá hỏng một dòng; bỏ mã album. Commit.
 
+**Phép đo đã đủ sáu chế độ, tối 29/12, trước khi có bản vá của ZV.** Mỗi chế độ dưới 65 giây. LL thử chiều xanh bằng một bản mẫu viết theo bảng quyết định,
+để ở thư mục nháp, không nộp và không gửi ZV. Ba điều khác lúc viết kế hoạch:
+
+- Bộ test có sẵn của plugin chạy bằng đúng cấu hình của kho gateway thì nạp đủ 24 tệp, 216 ca xanh; nền 153 ca là do chạy sai cấu hình.
+- Khi gateway tắt, chỉ lệnh «channels status» dạng chữ hỏi phiên trong tiến trình lệnh; các lệnh dạng JSON không hỏi. Phép đo dùng lệnh chữ làm đối chứng
+  dương: dòng mới ra luồng lỗi, 0 dòng ở luồng ra.
+- `rao.sh` tự chứng ở mỗi lượt; lượt thử đầu nó bắt được một luật rào viết sai trước khi bộ canh chạy lần nào.
+
 ## Việc 6. Hồ sơ áp (ZV viết, LL soát) — phục vụ E7; `independent: false`
 
 **Tệp:** tạo `_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md`.

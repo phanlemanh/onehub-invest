@@ -83,7 +83,7 @@ if (cheDo === "tu-noi-lai") {
     phaiDo(doc("pha-im-lang"), IM, () => true, 10);
     phaiDo(doc("pha-lo-cau-loi"), "VHZ3-AC-3 lộ dữ liệu phiên", () => true, 10);
   }
-  ket(IM, "mười dạng đạt; CHƯA đo lệnh trạng thái trên bản gateway đang dùng");
+  ket(IM, "mười dạng đạt");
 } else if (cheDo === "cho-khac") {
   const DI_GUI = "VHZ3-AC-4 chưa hỏi được mà vẫn đi gửi";
   const LUU_CON = "nhan-nguoi-da-ghep · phiên trong bộ nhớ bị từ chối, phiên lưu còn dùng được";
