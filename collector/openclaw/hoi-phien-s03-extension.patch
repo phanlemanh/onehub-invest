@@ -1,0 +1,849 @@
+diff --git a/extensions/zalouser/src/accounts.ts b/extensions/zalouser/src/accounts.ts
+index 30cfb3976..87a669e0d 100644
+--- a/extensions/zalouser/src/accounts.ts
++++ b/extensions/zalouser/src/accounts.ts
+@@ -70,4 +70,11 @@ export async function checkZcaAuthenticated(
+   return await (await loadZalouserAccountsRuntime()).checkZaloAuthenticated(profile, options);
+ }
+ 
++// VHZ3 — cổng cho isLinked: hàm hỏi phiên ba kết quả của gateway, không đụng hàm cũ.
++export async function queryZcaLinkState(
++  profile: string,
++): Promise<"linked" | "not-linked" | "unknown"> {
++  return await (await loadZalouserAccountsRuntime()).queryZaloSession(profile);
++}
++
+ export type { ResolvedZalouserAccount } from "./types.js";
+diff --git a/extensions/zalouser/src/shared.ts b/extensions/zalouser/src/shared.ts
+index 04ecc7df6..856044e51 100644
+--- a/extensions/zalouser/src/shared.ts
++++ b/extensions/zalouser/src/shared.ts
+@@ -10,7 +10,7 @@ import {
+   listZalouserAccountIds,
+   resolveDefaultZalouserAccountId,
+   resolveZalouserAccountSync,
+-  checkZcaAuthenticated,
++  queryZcaLinkState,
+   type ResolvedZalouserAccount,
+ } from "./accounts.js";
+ import { ZalouserConfigSchema } from "./config-schema.js";
+@@ -84,8 +84,9 @@ export function createZalouserPluginBase(params: {
+     config: {
+       ...zalouserConfigAdapter,
+       isConfigured: (account) => Boolean(account.profile),
+-      isLinked: async (account) =>
+-        (await checkZcaAuthenticated(account.profile)) ? "linked" : "not-linked",
++      // VHZ3: hỏi phiên ba kết quả — "unknown" khi chưa hỏi được (mạng/máy chủ), gateway
++      // coi "unknown" là "chưa hỏi được" chứ không phải "mất phiên".
++      isLinked: async (account) => await queryZcaLinkState(account.profile),
+       unconfiguredReason: () => "not configured",
+       unlinkedReason: () => "not authenticated",
+       describeAccount: (account) =>
+diff --git a/extensions/zalouser/src/zalo-js.session-query.test.ts b/extensions/zalouser/src/zalo-js.session-query.test.ts
+new file mode 100644
+index 000000000..83eb3666f
+--- /dev/null
++++ b/extensions/zalouser/src/zalo-js.session-query.test.ts
+@@ -0,0 +1,542 @@
++// VHZ3 — test đơn vị của queryZaloSession: mỗi hàng của bảng quyết định một ca.
++// Kho phiên giả qua store bộ nhớ; thư viện kênh giả qua vi.mock("./zca-client.js").
++// Mỗi ca nạp lại module để trạng thái module (bộ nhớ api, listener, lượt đang chạy) sạch.
++import { mkdtemp, rm } from "node:fs/promises";
++import os from "node:os";
++import path from "node:path";
++import { createDeferred } from "openclaw/plugin-sdk/extension-shared";
++import type {
++  OpenAsyncKeyedStoreOptions,
++  PluginStateKeyedStore,
++} from "openclaw/plugin-sdk/plugin-state-runtime";
++import { resetPluginStateStoreForTests } from "openclaw/plugin-sdk/plugin-state-test-runtime";
++import { createPluginRuntimeMock } from "openclaw/plugin-sdk/plugin-test-runtime";
++import { withEnvAsync } from "openclaw/plugin-sdk/test-env";
++import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
++import type { API } from "./zca-client.js";
++
++const createZaloMock = vi.hoisted(() => vi.fn());
++const giaLogger = vi.hoisted(() => {
++  const l: Record<string, unknown> = {
++    subsystem: "zalouser/session",
++    isEnabled: () => true,
++    trace: vi.fn(),
++    debug: vi.fn(),
++    info: vi.fn(),
++    warn: vi.fn(),
++    error: vi.fn(),
++    fatal: vi.fn(),
++    raw: vi.fn(),
++  };
++  l.child = vi.fn(() => l);
++  return l;
++});
++
++vi.mock("./zca-client.js", () => ({ createZalo: createZaloMock }));
++vi.mock("openclaw/plugin-sdk/runtime-env", () => ({
++  createSubsystemLogger: () => giaLogger,
++}));
++
++const CAU_DANG_NHAP_THAT_BAI = "Đăng nhập thất bại";
++const CAU_QUA_GIO_TRA_HOI = "Timed out checking Zalo session";
++
++const loiZca = (tuyChinh?: { cau?: string; ma?: number }) => {
++  const e = new Error(tuyChinh?.cau ?? "may-chu-tra-loi-la");
++  (e as Error & { name?: string }).name = "ZcaApiError";
++  if (tuyChinh?.ma != null) {
++    (e as Error & { code?: number }).code = tuyChinh.ma;
++  }
++  return e;
++};
++const loiQuaGioTraHoi = () => new Error(CAU_QUA_GIO_TRA_HOI);
++const loiQuaGioDangNhap = (profile: string) =>
++  new Error(`Timed out restoring Zalo session for profile "${profile}"`);
++const loiMang = () => Object.assign(new Error("fetch failed"), { cause: new Error("ECONNRESET") });
++
++type ZaloJs = typeof import("./zalo-js.js");
++
++function taoApi(tuyChinh?: { fetchAccountInfo?: () => Promise<unknown> }): API {
++  return {
++    getContext: () => ({ imei: "imei-test", userAgent: "ua-test", language: "vi" }),
++    getCookie: vi.fn(() => ({
++      toJSON: () => ({ cookies: [{ name: "zww_con_time", value: "1" }] }),
++    })),
++    fetchAccountInfo: tuyChinh?.fetchAccountInfo ??
++      vi.fn(async () => ({
++        userId: "user-1",
++        username: "user-1",
++        displayName: "U",
++        zaloName: "U",
++        avatar: "",
++      })),
++    getAllFriends: vi.fn(async () => []),
++    listener: { on: vi.fn(), off: vi.fn(), start: vi.fn(), stop: vi.fn() },
++  } as unknown as API;
++}
++
++describe("queryZaloSession — bảng quyết định VHZ3", () => {
++  let gocTam: string | undefined;
++  let khoThu: Map<string, unknown> | undefined;
++  let khoLoiGan: Error | undefined;
++  let runtimeDaDat = false;
++
++  beforeEach(() => {
++    vi.clearAllMocks();
++    resetPluginStateStoreForTests();
++    khoThu = new Map();
++    khoLoiGan = undefined;
++    runtimeDaDat = false;
++  });
++
++  afterEach(async () => {
++    resetPluginStateStoreForTests();
++    const warn = giaLogger.warn as ReturnType<typeof vi.fn>;
++    warn.mockClear();
++    khoThu = undefined;
++    khoLoiGan = undefined;
++    if (gocTam) {
++      await rm(gocTam, { recursive: true, force: true }).catch(() => undefined);
++      gocTam = undefined;
++    }
++  });
++
++  /** Nạp lại module zalo-js với runtime mock (fake store bộ nhớ) — trạng thái module sạch. */
++  async function nap(): Promise<ZaloJs> {
++    vi.resetModules();
++    const runtime = createPluginRuntimeMock();
++    const map = khoThu as Map<string, unknown>;
++    // Fake store thuần bộ nhớ: mọi lượt đọc/ghi kho phiên đi qua đây, không đụng sqlite worker.
++    runtime.state.openKeyedStore = <T>(
++      _options: OpenAsyncKeyedStoreOptions,
++    ): PluginStateKeyedStore<T> => {
++      const phienBan = (key: string) => (map.get(`v:${key}`) as number | undefined) ?? 0;
++      return {
++        lookup: async (key: string) => {
++          if (khoLoiGan) {
++            throw khoLoiGan;
++          }
++          return map.get(key) as T | undefined;
++        },
++        register: async (key: string, value: T, opts?: { assertCurrent?: () => void }) => {
++          opts?.assertCurrent?.();
++          if (khoLoiGan) {
++            throw khoLoiGan;
++          }
++          map.set(key, value);
++          map.set(`v:${key}`, phienBan(key) + 1);
++        },
++        observe: async (key: string) => {
++          if (khoLoiGan) {
++            throw khoLoiGan;
++          }
++          return { value: map.get(key) as T | undefined, comparison: { version: phienBan(key) } };
++        },
++        compareAndApply: async (
++          key: string,
++          comparison: { version?: number } | undefined,
++          intent: { operation: "update" | "delete"; value?: T },
++        ) => {
++          if (khoLoiGan) {
++            throw khoLoiGan;
++          }
++          if (comparison?.version !== phienBan(key)) {
++            return {
++              status: "conflict",
++              current: { value: map.get(key), comparison: { version: phienBan(key) } },
++            };
++          }
++          if (intent.operation === "delete") {
++            map.delete(key);
++          } else {
++            map.set(key, intent.value);
++          }
++          map.set(`v:${key}`, phienBan(key) + 1);
++          return { status: "applied" };
++        },
++        update: async (key: string, tr: (current: unknown) => unknown) => {
++          if (khoLoiGan) {
++            throw khoLoiGan;
++          }
++          const sau = await tr(map.get(key));
++          if (sau === undefined) {
++            map.delete(key);
++          } else {
++            map.set(key, sau);
++          }
++          map.set(`v:${key}`, phienBan(key) + 1);
++        },
++      } as PluginStateKeyedStore<T>;
++    };
++    const rt = await import("./runtime.js");
++    rt.setZalouserRuntime(runtime as Parameters<typeof rt.setZalouserRuntime>[0]);
++    runtimeDaDat = true;
++    return await import("./zalo-js.js");
++  }
++
++  async function trongNhaGia(): Promise<string> {
++    gocTam = await mkdtemp(path.join(os.tmpdir(), "vhz3-sq-"));
++    return path.join(gocTam, "nha");
++  }
++
++  const dongLog = () => {
++    const warn = giaLogger.warn as ReturnType<typeof vi.fn>;
++    const goi = warn.mock.calls.map((c) => String(c[0] ?? ""));
++    warn.mockClear();
++    return goi;
++  };
++
++  async function goiKhoLen(profile: string, env: Record<string, string>) {
++    const ss = await import("./session-state.js");
++    await ss.saveStoredZaloCredentials(
++      profile,
++      {
++        imei: "imei-test",
++        cookie: [{ key: "zpsid", value: "1", domain: "chat.zalo.me" }] as never,
++        userAgent: "ua-test",
++        language: "vi",
++        createdAt: "2026-12-29T00:00:00.000Z",
++      },
++      env,
++    );
++  }
++
++  it("A · kho ném lỗi khi đọc → unknown (kho-loi), không phải not-linked", async () => {
++    const nha = await trongNhaGia();
++    khoLoiGan = new Error("kho phiên không mở được");
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("kho-loi"))).toBe(true);
++    });
++  });
++
++  it("B · kho đọc được mà không có phiên → not-linked (kho-trong)", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("not-linked");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("mất phiên") && d.includes("kho-trong"))).toBe(true);
++    });
++  });
++
++  it("C · chưa có api trong bộ nhớ, đăng nhập bị từ chối («Đăng nhập thất bại») → not-linked (tu-choi)", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      createZaloMock.mockImplementation(async () => ({
++        login: vi.fn(async () => {
++          throw loiZca({ cau: CAU_DANG_NHAP_THAT_BAI });
++        }),
++      }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("not-linked");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("mất phiên") && d.includes("tu-choi"))).toBe(true);
++    });
++  });
++
++  it("D · chưa có api, đăng nhập quá 12 giây → unknown (qua-gio), không ném", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      createZaloMock.mockImplementation(async () => ({
++        login: vi.fn(async () => {
++          throw loiQuaGioDangNhap("default");
++        }),
++      }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("qua-gio"))).toBe(true);
++    });
++  });
++
++  it("E · chưa có api, đăng nhập rớt mạng → unknown (mang)", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      createZaloMock.mockImplementation(async () => ({
++        login: vi.fn(async () => {
++          throw loiMang();
++        }),
++      }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("mang"))).toBe(true);
++    });
++  });
++
++  it("F · chưa có api, đăng nhập gặp ZcaApiError không mã (503/HTML) → unknown (may-chu)", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      createZaloMock.mockImplementation(async () => ({
++        login: vi.fn(async () => {
++          throw loiZca({ cau: "Service Unavailable" });
++        }),
++      }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("may-chu"))).toBe(true);
++    });
++  });
++
++  it("G · hỏi tài khoản được → linked, không dòng cảnh báo nào", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const api = taoApi();
++      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("linked");
++      expect(dongLog()).toEqual([]);
++    });
++  });
++
++  it("H · hỏi được nhưng lưu phiên hỏng → unknown (kho-loi)", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const api = taoApi({
++        fetchAccountInfo: vi.fn(async () => {
++          // hỏi được, rồi kho hỏng ngay trước bước lưu phiên (persist chạy sau op)
++          khoLoiGan = new Error("kho hỏng lúc lưu");
++          return { userId: "user-1", displayName: "U", zaloName: "U", avatar: "", username: "u1" };
++        }),
++      });
++      // cookie đổi mỗi lần lấy → persist thấy đổi phải ghi → đụng kho hỏng → ném.
++      let lanCookie = 0;
++      (api.getCookie as unknown as ReturnType<typeof vi.fn>).mockImplementation(() => {
++        lanCookie += 1;
++        return { toJSON: () => ({ cookies: [{ name: "zww_con_time", value: String(lanCookie) }] }) };
++      });
++      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("kho-loi"))).toBe(true);
++    });
++  });
++
++  it("I · kết nối sống, máy chủ từ chối thật (ZcaApiError có mã) → not-linked (tu-choi) và bỏ phiên trong bộ nhớ như bản cũ", async () => {
++    const nha = await trongNhaGia();
++    const zaloJs = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const api = taoApi({
++        fetchAccountInfo: vi.fn(async () => {
++          throw loiZca({ ma: 214 });
++        }),
++      });
++      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
++      const abort = new AbortController();
++      await zaloJs.startZaloListener({
++        accountId: "default",
++        profile: "default",
++        abortSignal: abort.signal,
++        onMessage: () => undefined,
++        onError: () => undefined,
++      });
++      expect((api.listener.stop as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0);
++      const kq = await zaloJs.queryZaloSession("default");
++      expect(kq).toBe("not-linked");
++      expect((api.listener.stop as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(0);
++      abort.abort();
++    });
++  });
++
++  it("J1 · kết nối vừa đóng, phiên còn trong bộ nhớ, máy chủ từ chối có mã → bỏ phiên, đăng nhập lại đúng một lần rồi hỏi lại → linked", async () => {
++    const nha = await trongNhaGia();
++    const zaloJs = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const apiBanDau = taoApi();
++      const apiLai = taoApi();
++      const loginLai = vi.fn(async () => apiLai);
++      let lanTao = 0;
++      createZaloMock.mockImplementation(async () => {
++        lanTao += 1;
++        return { login: lanTao === 1 ? vi.fn(async () => apiBanDau) : loginLai };
++      });
++      // Lượt 1: api vào bộ nhớ (listener không chạy) → linked.
++      expect(await zaloJs.queryZaloSession("default")).toBe("linked");
++      // api hiện có bắt đầu bị từ chối có mã (như kết nối vừa đóng):
++      (apiBanDau.fetchAccountInfo as unknown as ReturnType<typeof vi.fn>).mockImplementation(
++        async () => {
++          throw loiZca({ ma: 214 });
++        },
++      );
++      expect(await zaloJs.queryZaloSession("default")).toBe("linked");
++      expect(loginLai.mock.calls.length).toBe(1);
++      expect(dongLog()).toEqual([]);
++    });
++  });
++
++  it("J2 · như J1 nhưng phiên đăng nhập lại cũng bị từ chối → not-linked (tu-choi), đúng một lần đăng nhập lại", async () => {
++    const nha = await trongNhaGia();
++    const zaloJs = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const apiBanDau = taoApi();
++      const loginLai = vi.fn(async () => {
++        throw loiZca({ cau: CAU_DANG_NHAP_THAT_BAI });
++      });
++      let lanTao = 0;
++      createZaloMock.mockImplementation(async () => {
++        lanTao += 1;
++        return { login: lanTao === 1 ? vi.fn(async () => apiBanDau) : loginLai };
++      });
++      expect(await zaloJs.queryZaloSession("default")).toBe("linked");
++      (apiBanDau.fetchAccountInfo as unknown as ReturnType<typeof vi.fn>).mockImplementation(
++        async () => {
++          throw loiZca({ ma: 214 });
++        },
++      );
++      expect(await zaloJs.queryZaloSession("default")).toBe("not-linked");
++      expect(loginLai.mock.calls.length).toBe(1);
++      const log = dongLog();
++      expect(log.some((d) => d.includes("mất phiên") && d.includes("tu-choi"))).toBe(true);
++    });
++  });
++
++  it("J3 · như J1 nhưng hỏi lại gặp lỗi mạng → unknown (mang)", async () => {
++    const nha = await trongNhaGia();
++    const zaloJs = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const apiBanDau = taoApi();
++      const apiLai = taoApi({
++        fetchAccountInfo: vi.fn(async () => {
++          throw loiMang();
++        }),
++      });
++      let lanTao = 0;
++      createZaloMock.mockImplementation(async () => {
++        lanTao += 1;
++        return { login: lanTao === 1 ? vi.fn(async () => apiBanDau) : vi.fn(async () => apiLai) };
++      });
++      expect(await zaloJs.queryZaloSession("default")).toBe("linked");
++      (apiBanDau.fetchAccountInfo as unknown as ReturnType<typeof vi.fn>).mockImplementation(
++        async () => {
++          throw loiZca({ ma: 214 });
++        },
++      );
++      expect(await zaloJs.queryZaloSession("default")).toBe("unknown");
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("mang"))).toBe(true);
++    });
++  });
++
++  it("M · phiên vừa đăng nhập trong lượt này bị từ chối có mã → not-linked (tu-choi), không đăng nhập thêm", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const api = taoApi({
++        fetchAccountInfo: vi.fn(async () => {
++          throw loiZca({ ma: 214 });
++        }),
++      });
++      const login = vi.fn(async () => api);
++      createZaloMock.mockImplementation(async () => ({ login }));
++      const kq = await queryZaloSession("default");
++      expect(kq).toBe("not-linked");
++      expect(login.mock.calls.length).toBe(1);
++      const log = dongLog();
++      expect(log.some((d) => d.includes("mất phiên") && d.includes("tu-choi"))).toBe(true);
++    });
++  });
++
++  it("N · kết nối sống, hỏi gặp lỗi mạng → unknown (mang) và KHÔNG tắt kết nối", async () => {
++    const nha = await trongNhaGia();
++    const zaloJs = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const api = taoApi({
++        fetchAccountInfo: vi.fn(async () => {
++          throw loiMang();
++        }),
++      });
++      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
++      const abort = new AbortController();
++      await zaloJs.startZaloListener({
++        accountId: "default",
++        profile: "default",
++        abortSignal: abort.signal,
++        onMessage: () => undefined,
++        onError: () => undefined,
++      });
++      const kq = await zaloJs.queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      expect((api.listener.stop as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0);
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("mang"))).toBe(true);
++      abort.abort();
++    });
++  });
++
++  it("O · kết nối sống, hỏi quá 12 giây → unknown (qua-gio) và không tắt kết nối", async () => {
++    const nha = await trongNhaGia();
++    const zaloJs = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const api = taoApi({
++        fetchAccountInfo: vi.fn(async () => {
++          throw loiQuaGioTraHoi();
++        }),
++      });
++      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => api) }));
++      const abort = new AbortController();
++      await zaloJs.startZaloListener({
++        accountId: "default",
++        profile: "default",
++        abortSignal: abort.signal,
++        onMessage: () => undefined,
++        onError: () => undefined,
++      });
++      const kq = await zaloJs.queryZaloSession("default");
++      expect(kq).toBe("unknown");
++      expect((api.listener.stop as ReturnType<typeof vi.fn>).mock.calls.length).toBe(0);
++      const log = dongLog();
++      expect(log.some((d) => d.includes("chưa hỏi được phiên") && d.includes("qua-gio"))).toBe(true);
++      abort.abort();
++    });
++  });
++
++  it("P · hai lượt hỏi chồng nhau → mỗi lượt tự hỏi, không đăng nhập hai lần", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const cham = createDeferred<void>();
++      const fetch = vi.fn(async () => {
++        await cham.promise;
++        return { userId: "user-1", displayName: "U", zaloName: "U", avatar: "", username: "u1" };
++      });
++      const api = taoApi({ fetchAccountInfo: fetch });
++      const login = vi.fn(async () => api);
++      createZaloMock.mockImplementation(async () => ({ login }));
++      const luot1 = queryZaloSession("default");
++      const luot2 = queryZaloSession("default");
++      cham.resolve();
++      expect(await luot1).toBe("linked");
++      expect(await luot2).toBe("linked");
++      // Mỗi lượt tự hỏi (lượt hỏi lúc mở kênh không đợi lượt cũ treo), nhưng
++      // api đã trong bộ nhớ nên chỉ đăng nhập đúng một lần.
++      expect(login.mock.calls.length).toBe(1);
++      expect(dongLog()).toEqual([]);
++    });
++  });
++});
+diff --git a/extensions/zalouser/src/zalo-js.ts b/extensions/zalouser/src/zalo-js.ts
+index 548f3f538..1a90494a4 100644
+--- a/extensions/zalouser/src/zalo-js.ts
++++ b/extensions/zalouser/src/zalo-js.ts
+@@ -12,6 +12,7 @@ import {
+   resolveTimerTimeoutMs,
+ } from "openclaw/plugin-sdk/number-runtime";
+ import { withTimeout } from "openclaw/plugin-sdk/security-runtime";
++import { createSubsystemLogger } from "openclaw/plugin-sdk/runtime-env";
+ import {
+   normalizeLowercaseStringOrEmpty,
+   normalizeOptionalLowercaseString,
+@@ -724,6 +725,247 @@ export async function checkZaloAuthenticated(
+   }
+ }
+ 
++// VHZ3 — hàm hỏi phiên ba kết quả cho bộ hẹn tự nối lại của gateway. Hàm cũ
++// checkZaloAuthenticated giữ nguyên từng byte; chỗ gọi mới của gateway dùng hàm này.
++export type ZaloSessionQueryResult = "linked" | "not-linked" | "unknown";
++// Mã loại in vào dòng nhật ký gateway (AC-3): chỉ in mã loại, không in câu lỗi gốc.
++type ZaloSessionQueryLoai =
++  | "kho-loi" // đọc/lưu kho phiên hỏng
++  | "kho-trong" // kho đọc được mà không có phiên
++  | "tu-choi" // máy chủ từ chối thật (ZcaApiError có mã số, hoặc câu "Đăng nhập thất bại")
++  | "may-chu" // lỗi máy chủ không mã số (503, trang HTML) — chưa hỏi được
++  | "qua-gio" // quá trần 12 giây
++  | "mang"; // rớt mạng
++
++const TRA_HOI_SESSION_MS = 12_000;
++const CAU_DANG_NHAP_THAT_BAI = "Đăng nhập thất bại";
++const sessionQueryLogger = createSubsystemLogger("zalouser/session");
++
++function laZcaApiError(error: unknown): boolean {
++  return error instanceof Error && error.name === "ZcaApiError";
++}
++
++function zcaApiErrorCode(error: unknown): number | null {
++  const ma = (error as { code?: unknown }).code;
++  return typeof ma === "number" ? ma : null;
++}
++
++function phanLoaiLoiHoi(error: unknown): ZaloSessionQueryLoai {
++  if (laZcaApiError(error)) {
++    return zcaApiErrorCode(error) !== null ? "tu-choi" : "may-chu";
++  }
++  if (error instanceof Error && error.message === "Timed out checking Zalo session") {
++    return "qua-gio";
++  }
++  return "mang";
++}
++
++function phanLoaiLoiDangNhap(error: unknown): ZaloSessionQueryLoai {
++  if (laZcaApiError(error) && error.message === CAU_DANG_NHAP_THAT_BAI) {
++    return "tu-choi";
++  }
++  if (
++    error instanceof Error &&
++    error.message.startsWith("Timed out restoring Zalo session for profile")
++  ) {
++    return "qua-gio";
++  }
++  if (laZcaApiError(error)) {
++    return "may-chu";
++  }
++  return "mang";
++}
++
++function ghiDongPhien(kq: ZaloSessionQueryResult, loai: ZaloSessionQueryLoai): void {
++  // AC-3: kết quả khác "linked" ghi đúng một dòng cảnh báo qua bộ ghi của gateway.
++  if (kq === "linked") {
++    return;
++  }
++  if (kq === "not-linked") {
++    sessionQueryLogger.warn(`phiên S03: mất phiên, loại ${loai}`);
++  } else {
++    sessionQueryLogger.warn(`phiên S03: chưa hỏi được phiên, loại ${loai}`);
++  }
++}
++
++export async function queryZaloSession(
++  profileInput?: string | null,
++  options?: CredentialPersistenceOptions,
++): Promise<ZaloSessionQueryResult> {
++  return await queryZaloSessionMotTang(normalizeProfile(profileInput), options, false);
++}
++
++/** Một tầng hỏi phiên; `choDapLai` chặn gọi lại trọn tầng quá một lần. */
++async function queryZaloSessionMotTang(
++  profile: string,
++  options: CredentialPersistenceOptions | undefined,
++  choDapLai: boolean,
++): Promise<ZaloSessionQueryResult> {
++  // Hai lượt hỏi có thể chồng nhau (nhịp mỗi phút và lúc mở kênh): lượt nào cũng tự hỏi,
++  // không khóa dùng chung kết quả — lượt hỏi lúc mở kênh phải không đợi lượt cũ treo.
++  // Đăng nhập không hai lần: ensureApi tự khóa qua apiInitByProfile.
++  const luot = (async (): Promise<ZaloSessionQueryResult> => {
++    const credentialPersistence = options?.credentialPersistence ?? "persist";
++    // 1. Đọc kho phiên — không nuốt lỗi (kho hỏng là "chưa hỏi được", không phải "mất phiên").
++    let coKho: boolean;
++    try {
++      coKho = Boolean(await loadStoredZaloCredentials(profile));
++    } catch {
++      const kq = "unknown" as const;
++      ghiDongPhien(kq, "kho-loi");
++      return kq;
++    }
++    if (!coKho) {
++      const kq = "not-linked" as const;
++      ghiDongPhien(kq, "kho-trong");
++      return kq;
++    }
++    const coApiTruoc = apiByProfile.has(profile);
++    // 2. Chưa có phiên trong bộ nhớ: đăng nhập đúng một lần, trần 12 giây.
++    if (!coApiTruoc) {
++      try {
++        await withZaloApi(profile, async () => undefined, {
++          timeoutMs: TRA_HOI_SESSION_MS,
++          credentialPersistence,
++        });
++      } catch (error) {
++        const loai = phanLoaiLoiDangNhap(error);
++        const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
++        ghiDongPhien(kq, loai);
++        return kq;
++      }
++    }
++    // 3. Hỏi tài khoản, trần 12 giây; lưu phiên như bản cũ sau khi hỏi được.
++    let apiHoi: API | undefined;
++    try {
++      await withZaloApi(
++        profile,
++        async (api) => {
++          apiHoi = api;
++          await withTimeout(api.fetchAccountInfo(), TRA_HOI_SESSION_MS, {
++            message: "Timed out checking Zalo session",
++          });
++        },
++        { credentialPersistence: "read-only" },
++      );
++    } catch (error) {
++      if (laZcaApiError(error) && zcaApiErrorCode(error) !== null) {
++        // Phép kiểm đo TẠI THỜI ĐIỂM LỖI: lượt hỏi cũ xong muộn thì kết nối vừa lên
++        // không được tắt, và api của lượt lỗi có thể đã bị lượt khác thay rồi.
++        const coKetNoiSongLucLoi = activeListeners.has(profile);
++        const apiHienTai = apiByProfile.get(profile);
++        if (apiHienTai !== apiHoi) {
++          if (!choDapLai) {
++            // Api của lượt lỗi đã bị lượt khác thay hoặc đang giữa đường thay: hỏi lại
++            // trọn một tầng — tầng gọi lại đợi khóa đăng nhập của ensureApi nên không
++            // đăng nhập thêm, cũng không tắt kết nối vừa lên.
++            return await queryZaloSessionMotTang(profile, options, true);
++          }
++          if (!apiHienTai) {
++            const kq = "not-linked" as const;
++            ghiDongPhien(kq, "tu-choi");
++            return kq;
++          }
++          // Tầng gọi lại: hỏi lại MỘT lần bằng api hiện tại — không đăng nhập thêm.
++          let apiLai: API | undefined = apiHienTai;
++          try {
++            await withZaloApi(
++              profile,
++              async (api) => {
++                apiLai = api;
++                await withTimeout(api.fetchAccountInfo(), TRA_HOI_SESSION_MS, {
++                  message: "Timed out checking Zalo session",
++                });
++              },
++              { credentialPersistence: "read-only" },
++            );
++          } catch (loiHoiLai) {
++            const loai = phanLoaiLoiHoi(loiHoiLai);
++            const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
++            ghiDongPhien(kq, loai);
++            return kq;
++          }
++          return await luuPhienSauHoi(profile, apiLai);
++        }
++        if (coKetNoiSongLucLoi) {
++          // Kết nối đang sống: bỏ phiên trong bộ nhớ như bản cũ, không tắt kết nối.
++          invalidateApi(profile);
++          const kq = "not-linked" as const;
++          ghiDongPhien(kq, "tu-choi");
++          return kq;
++        }
++        if (coApiTruoc) {
++          // Kết nối vừa đóng, phiên còn trong bộ nhớ: bỏ phiên, đăng nhập lại đúng
++          // một lần bằng phiên lưu rồi hỏi lại một lần.
++          invalidateApi(profile);
++          try {
++            await withZaloApi(profile, async () => undefined, {
++              timeoutMs: TRA_HOI_SESSION_MS,
++              credentialPersistence,
++            });
++          } catch (loiDangNhapLai) {
++            const loai = phanLoaiLoiDangNhap(loiDangNhapLai);
++            const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
++            ghiDongPhien(kq, loai);
++            return kq;
++          }
++          let apiLai: API | undefined;
++          try {
++            await withZaloApi(
++              profile,
++              async (api) => {
++                apiLai = api;
++                await withTimeout(api.fetchAccountInfo(), TRA_HOI_SESSION_MS, {
++                  message: "Timed out checking Zalo session",
++                });
++              },
++              { credentialPersistence: "read-only" },
++            );
++          } catch (loiHoiLai) {
++            const loai = phanLoaiLoiHoi(loiHoiLai);
++            const kq = loai === "tu-choi" ? ("not-linked" as const) : ("unknown" as const);
++            ghiDongPhien(kq, loai);
++            return kq;
++          }
++          return await luuPhienSauHoi(profile, apiLai);
++        }
++        // Phiên vừa đăng nhập trong lượt này đã bị từ chối: không đăng nhập thêm.
++        const kq = "not-linked" as const;
++        ghiDongPhien(kq, "tu-choi");
++        return kq;
++      }
++      // Lỗi khác (mạng, quá giờ, máy chủ không mã): unknown — không bỏ phiên, không tắt kết nối.
++      const loai = phanLoaiLoiHoi(error);
++      ghiDongPhien("unknown", loai);
++      return "unknown";
++    }
++    return await luuPhienSauHoi(profile, apiHoi);
++  })();
++  return await luot;
++}
++
++async function luuPhienSauHoi(
++  profile: string,
++  api: API | undefined,
++): Promise<ZaloSessionQueryResult> {
++  if (!api) {
++    ghiDongPhien("unknown", "kho-loi");
++    return "unknown";
++  }
++  try {
++    // Lưu phiên như bản cũ nhưng KHÔNG nuốt lỗi (persistApiCredentialsIfChanged tự nuốt,
++    // bảng quyết định yêu cầu lưu hỏng → unknown · kho-loi).
++    const credentialsHoi = snapshotApiCredentials(api);
++    const isCurrent = () => apiByProfile.get(profile) === api;
++    await refreshStoredZaloCredentials(profile, credentialsHoi, isCurrent);
++  } catch {
++    const kq = "unknown" as const;
++    ghiDongPhien(kq, "kho-loi");
++    return kq;
++  }
++  return "linked";
++}
++
+ export async function getZaloUserInfo(profileInput?: string | null): Promise<ZcaUserInfo | null> {
+   return await withZaloApi(profileInput, async (api) => {
+     const info = await api.fetchAccountInfo();
