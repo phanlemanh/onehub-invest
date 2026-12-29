@@ -32,7 +32,7 @@ evals:
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh tran-va-lai
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "agent/src/runtime/tran-chung.ts", "agent/config/tran-chung.json"]
-    expected: "exit 0; ca 'AC7-AC-4': ảnh trả sai khuôn được hỏi đúng 3 lần qua 5 lượt rồi vào ô lỗi; đường gọi hỏng trọn 4 lượt rồi lành thì mọi ảnh vẫn lên, lượt hỏng dừng sau năm lỗi liền; tệp cụt ở lượt một, đủ ở lượt hai thì lên. Trần chung chạm ở ảnh thứ tư: lượt dừng, thoát mã đã khai, ba ảnh đầu giữ; sang ngày mới lượt tiếp đúng từ ảnh thứ tư. Đồng hồ giả: lượt dừng nhận ảnh mới khi quá 10 phút; model giả treo thì lượt vẫn kết thúc trong 12 phút; đếm được không quá bốn lời gọi cùng lúc và có lúc hơn một; thứ tự làm là dọn dòng rời tin, tin mới, rồi tin cũ. Mỗi lời gọi một dòng ai_spend. Model ngoài ba model bị từ chối trước khi gửi. Chiều đỏ: bỏ cột số lần hỏi đỏ 'AC7 hỏi lại không trần'; bản trừ lần khi mất đường gọi đỏ 'AC7 mất ảnh vì mạng'; đảo thứ tự đỏ 'AC7 tin mới chờ tin cũ'"
+    expected: "exit 0; ca 'AC7-AC-4': ảnh trả sai khuôn được hỏi đúng 3 lần qua 5 lượt rồi vào ô lỗi; đường gọi hỏng trọn 4 lượt rồi lành thì mọi ảnh vẫn lên, lượt hỏng dừng sau năm lỗi liền; tệp cụt ở lượt một, đủ ở lượt hai thì lên. Trần chung chạm ở ảnh thứ tư: lượt dừng, thoát mã đã khai, ba ảnh đầu giữ; sang ngày mới lượt tiếp đúng từ ảnh thứ tư. Đồng hồ giả: lượt dừng nhận ảnh mới khi quá 4 phút; model giả treo thì lượt vẫn kết thúc trong 5 phút; đang bù tin cũ mà tin mới vào thì lời gọi kế là ảnh của tin mới; đếm được không quá bốn lời gọi cùng lúc và có lúc hơn một; thứ tự làm là dọn dòng rời tin, tin mới, rồi tin cũ. Mỗi lời gọi một dòng ai_spend. Model ngoài ba model bị từ chối trước khi gửi. Chiều đỏ: bỏ cột số lần hỏi đỏ 'AC7 hỏi lại không trần'; bản trừ lần khi mất đường gọi đỏ 'AC7 mất ảnh vì mạng'; đảo thứ tự đỏ 'AC7 tin mới chờ tin cũ'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -56,7 +56,7 @@ evals:
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh dong-bo
     chay_rieng: true
     paths: ["pipeline/sync-cloud.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
-    expected: "exit 0; ca 'AC7-AC-6' với sync-cloud thật vào DB đóng vai cloud, cả lối chép trọn và lối tăng dần, thêm lối đẩy riêng khi PL22 đã ở main: công tắc bật, bốn dòng cấm (ảnh đã sang tin khác, tin chỉ có ảnh, tin nghỉ, nguồn không quyền ảnh) không tới cloud, dòng đã có trên cloud mà nay thành cấm thì bị gỡ; dòng hợp lệ tới đủ, từng cột bằng nhau; dòng đổi khoá cùng nội dung mà lượt ảnh chưa chạy thì còn ở cloud. Công tắc tắt: tập dòng gửi đi bằng tập của mã ở commit 80a754b1d trên cùng dữ liệu, từng dòng. Chiều đỏ: bản không đọc công tắc đỏ 'AC7 đổi cloud khi chưa bật'; bỏ lần lượt từng điều kiện, bốn lượt đỏ nêu đúng tên điều kiện"
+    expected: "exit 0; ca 'AC7-AC-6' với sync-cloud thật vào DB đóng vai cloud, cả lối chép trọn và lối tăng dần, và lối đẩy riêng của PL22: công tắc bật, bốn dòng cấm (ảnh đã sang tin khác, tin chỉ có ảnh, tin nghỉ, nguồn không quyền ảnh) không tới cloud, dòng đã có trên cloud mà nay thành cấm thì bị gỡ; dòng hợp lệ tới đủ, từng cột bằng nhau; dòng đổi khoá cùng nội dung mà lượt ảnh chưa chạy thì còn ở cloud. Công tắc tắt: tập dòng gửi đi bằng tập của mã ở commit 80a754b1d trên cùng dữ liệu, từng dòng. Chiều đỏ: bản không đọc công tắc đỏ 'AC7 đổi cloud khi chưa bật'; bỏ lần lượt từng điều kiện, bốn lượt đỏ nêu đúng tên điều kiện"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-7
@@ -64,7 +64,7 @@ evals:
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh go-tep
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/don-tep-anh-mo-coi.mjs"]
-    expected: "exit 0; ca 'AC7-AC-7' đồng hồ giả, thùng giả: tệp không dòng trỏ tới, tuổi 6 ngày 23 giờ thì còn, 7 ngày 1 phút thì xoá và có dòng sổ; tệp hai tin chung, một tin rời thì còn; tệp được dùng lại ở ngày thứ năm thì ra khỏi sổ chờ; 201 tệp tới hạn thì xoá 200, tệp còn lại hôm sau, chạy 96 lượt trong ngày vẫn 200; đợt lớn chỉ chạy khi lệnh khai đúng số đếm, khai lệch thì 0 tệp; sổ đồng bộ còn dòng trỏ tới thì tệp còn dù quá 7 ngày; DB khác DB máy thu mà đích là thùng thật thì dừng; lượt ảnh đang chạy thì lệnh xoá bỏ lượt; tệp lạ ở thùng không có trong sổ thì không đụng; công tắc xoá tắt thì chỉ ghi sổ; kho ảnh gốc băm trước và sau bằng nhau. Chiều đỏ: bỏ phép kiểm còn tin dùng đỏ 'AC7 xoá tệp đang dùng'; bỏ phép kiểm sổ đồng bộ đỏ 'AC7 cloud còn trỏ tới tệp'; bỏ khoá đỏ 'AC7 xoá chồng lượt ảnh'"
+    expected: "exit 0; ca 'AC7-AC-7' đồng hồ giả, thùng giả: tệp không dòng trỏ tới, tuổi 6 ngày 23 giờ thì còn, 7 ngày 1 phút thì xoá và có dòng sổ; tệp hai tin chung, một tin rời thì còn; tệp được dùng lại ở ngày thứ năm thì ra khỏi sổ chờ; 201 tệp tới hạn thì xoá 200, tệp còn lại hôm sau, chạy 288 lượt trong ngày vẫn 200; đợt lớn chỉ chạy khi lệnh khai đúng số đếm, khai lệch thì 0 tệp; sổ đồng bộ còn dòng trỏ tới thì tệp còn dù quá 7 ngày; DB khác DB máy thu mà đích là thùng thật thì dừng; lượt ảnh đang chạy thì lệnh xoá bỏ lượt; tệp lạ ở thùng không có trong sổ thì không đụng; công tắc xoá tắt thì chỉ ghi sổ; kho ảnh gốc băm trước và sau bằng nhau. Chiều đỏ: bỏ phép kiểm còn tin dùng đỏ 'AC7 xoá tệp đang dùng'; bỏ phép kiểm sổ đồng bộ đỏ 'AC7 cloud còn trỏ tới tệp'; bỏ khoá đỏ 'AC7 xoá chồng lượt ảnh'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-8
@@ -88,7 +88,7 @@ evals:
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh lich
     chay_rieng: true
     paths: ["scripts/anh-cong-khai-thuong-ky.sh", "scripts/lib/canh-bao/**", "pipeline/so-luot-chay/job-theo-lich.mjs", "pipeline/anh-cong-khai.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
-    expected: "exit 0; ca 'AC7-AC-9': công tắc tắt thì lệnh thoát 0, 0 lời gọi, 0 lần đẩy; bật thì chạy; lượt hai gọi khi lượt một đang giữ khoá thì thoát 0 với một dòng, không chờ; trong lúc lượt ảnh ngủ 30 giây, lượt nạp nhanh S03 thật và sync-cloud thật chạy xong không chờ khoá ảnh; ba nhật ký hỏng liền thì có một cảnh báo, hỏng hai rồi lành thì không; 21 tin vào sau giờ bật chờ quá ba giờ thì cảnh báo, 20 tin thì không, 2.000 tin cũ đang bù thì không, công tắc tắt thì không. Cấy một tin S06 có tệp ảnh: 0 lời gọi, 0 dòng. Lịch mới có trong sổ lượt chạy, lệnh phủ sổ không báo lịch chưa đo. git diff với nhánh chính: 0 tệp plist đổi. Chiều đỏ: dùng chung khoá với lượt nạp đỏ 'AC7 lượt nạp chờ ảnh'; bỏ khoá nguồn đỏ 'AC7 ảnh S06 lên trước cổng'"
+    expected: "exit 0; ca 'AC7-AC-9': công tắc tắt thì lệnh thoát 0, 0 lời gọi, 0 lần đẩy; bật thì lượt nạp nhanh thật dựng xong tin là gọi lượt ảnh, không chờ nó xong; lời gọi bị nuốt thì lượt vớt 15 phút làm nốt; lượt hai gọi khi lượt một đang giữ khoá thì thoát 0 với một dòng, không chờ; trong lúc lượt ảnh ngủ 30 giây, lượt nạp nhanh S03 thật và sync-cloud thật chạy xong không chờ khoá ảnh; ba nhật ký hỏng liền thì có một cảnh báo, hỏng hai rồi lành thì không; 21 tin vào sau giờ bật chờ quá một giờ thì cảnh báo, 20 tin thì không, 2.000 tin cũ đang bù thì không, công tắc tắt thì không. Cấy một tin S06 có tệp ảnh: 0 lời gọi, 0 dòng. Lịch mới có trong sổ lượt chạy, lệnh phủ sổ không báo lịch chưa đo. git diff với nhánh chính: 0 tệp plist đổi. Chiều đỏ: dùng chung khoá với lượt nạp đỏ 'AC7 lượt nạp chờ ảnh'; bỏ lời gọi sau khi dựng tin đỏ 'AC7 ảnh chờ lịch'; bỏ khoá nguồn đỏ 'AC7 ảnh S06 lên trước cổng'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-10
@@ -96,7 +96,15 @@ evals:
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh thuoc
     chay_rieng: true
     paths: ["pipeline/scripts/do-anh-cong-khai.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
-    expected: "exit 0; ca 'AC7-AC-10': 14 tin viết trước phủ năm ô, mỗi tin đúng một ô, tổng bằng 14, có tin đã ghi ảnh ở máy thu mà chưa đồng bộ (đang chờ) và tin mang ảnh của tin khác (không tính có ảnh); p50, p90 bằng số viết trước, gồm tin vào máy trước nửa đêm giờ VN; tin chờ in cạnh p50, p90, không bị bỏ khỏi mẫu. Rồi trên bản chép ở M5: từng ô bằng câu đếm viết riêng, tổng bằng số tin. Chiều đỏ: bỏ tin chờ khỏi mẫu đỏ 'AC7 thước giấu tin chờ'; lấy giờ ghi máy thu làm giờ lên cloud đỏ 'AC7 thước tính sớm'"
+    expected: "exit 0; ca 'AC7-AC-10': 14 tin viết trước phủ năm ô, mỗi tin đúng một ô, tổng bằng 14, có tin đã ghi ảnh ở máy thu mà chưa đồng bộ (đang chờ) tin ba ảnh sạch mới lên một (đang chờ), và tin mang ảnh của tin khác (không tính có ảnh); p50, p90 tới lúc đủ ảnh và tới ảnh đầu tiên bằng số viết trước, đạt khi 10 và 30 phút, chưa đạt khi 10,1 hoặc 30,1; đường nhanh chưa bật thì in 'chưa tính đích', gồm tin vào máy trước nửa đêm giờ VN; tin chờ in cạnh p50, p90, không bị bỏ khỏi mẫu. Rồi trên bản chép ở M5: từng ô bằng câu đếm viết riêng, tổng bằng số tin. Chiều đỏ: bỏ tin chờ khỏi mẫu đỏ 'AC7 thước giấu tin chờ'; lấy giờ ghi máy thu làm giờ lên cloud đỏ 'AC7 thước tính sớm'; dừng đồng hồ ở ảnh đầu tiên đỏ 'AC7 thước tính thiếu ảnh'"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E15
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh toc-do
+    chay_rieng: true
+    paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/lan-nhanh-s03.mjs", "pipeline/transform-media.mjs"]
+    expected: "exit 0 trên M5 với bản chép DB máy thu, thùng giả, cloud giả, model giả trả lời sau 2,2 giây: thả lại bài thật sao cho có 20 ảnh mới, đo từ lúc tin dựng xong tới lúc dòng ảnh cuối ở cloud, ba lượt liền đều không quá 120 giây; in từng bước và tải máy cạnh số đo. Tập dòng ảnh của lối chỉ dựng tin vừa đổi bằng đúng lối dựng trọn. Chiều đỏ: hỏi model tuần tự đỏ 'AC7 lượt ảnh quá 2 phút'"
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E14
     criterion: AC-12

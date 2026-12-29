@@ -3055,12 +3055,14 @@
         "AC1"
       ],
       "cau_giao": "Tin S03 mới có ảnh sạch thì ảnh tự lên API, không ai chạy tay; ảnh rời tin thì rời API",
-      "bat_khi": "Trong tin S03 có chữ, có tệp ảnh, vào máy bảy ngày gần nhất: tin có ảnh của chính mình trên API từ 2 trên 1.497 (đo 29/12) lên ít nhất 75%, phần còn lại đều có lý do; tin mang ảnh của tin khác từ 372 về 0",
+      "bat_khi": "Trong tin S03 có chữ, có tệp ảnh, vào máy bảy ngày gần nhất: tin có ảnh của chính mình trên API từ 2 trên 1.497 (đo 29/12) lên ít nhất 75%, phần còn lại đều có lý do; tin mang ảnh của tin khác từ 372 về 0; bảy ngày thật p50 ≤ 10 phút, p90 ≤ 30 phút từ lúc bài vào máy tới lúc tin đủ ảnh (Mạnh 29/12 19:18)",
       "vi_sao": "Mạnh 29/12: «Khi tôi nói tin đăng nghĩa là bao gồm ảnh», «Xếp việc ảnh cho tin mới ngay sau PL22», «Lên cloud là bao gồm API». Lệnh dựng ảnh chỉ chạy một lần, ngày 18/12.",
       "vung": [
         "pipeline/anh-cong-khai.mjs",
         "pipeline/don-tep-anh-mo-coi.mjs",
         "pipeline/cam-anh.mjs",
+        "pipeline/transform-media.mjs",
+        "pipeline/lan-nhanh-s03.mjs",
         "pipeline/so-luot-chay/job-theo-lich.mjs",
         "pipeline/lib/anh-cong-khai*.mjs",
         "pipeline/lib/day-anh.mjs",

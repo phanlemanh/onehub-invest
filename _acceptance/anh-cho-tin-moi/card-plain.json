@@ -15,7 +15,7 @@
   },
   {
    "id": "AC-4",
-   "p": "Sẽ dừng gọn khi chạm trần tiền trong ngày, hôm sau làm tiếp. Tin mới đi trước, tin cũ bù dần."
+   "p": "Sẽ dừng gọn khi chạm trần tiền trong ngày, hôm sau làm tiếp. Tin mới đi trước; tin cũ bù dần và nhường ngay khi có tin mới."
   },
   {
    "id": "AC-6",
@@ -31,7 +31,7 @@
   },
   {
    "id": "AC-10",
-   "p": "Sẽ báo mỗi tin đang ở đâu: có ảnh, không có ảnh gốc, ảnh bị loại vì sao, đang chờ, hay lỗi; kèm số phút chờ ảnh."
+   "p": "Sẽ đo thời gian từ lúc bài vào máy tới lúc tin đủ ảnh: một nửa số tin trong 10 phút, chín phần mười trong 30 phút. Tin chưa có ảnh thì nói rõ vì sao."
   },
   {
    "id": "AC-11",
@@ -49,7 +49,7 @@
   },
   {
    "id": "AC-9",
-   "p": "Chặn ảnh làm chậm tin: ảnh chạy lịch riêng, tin mới không phải chờ. Gộp mã xong vẫn tắt, bật tắt bằng một lệnh."
+   "p": "Chặn ảnh làm chậm tin: ảnh chạy ngay sau mỗi lượt nạp nhưng tách riêng, chữ không phải chờ. Gộp mã xong vẫn tắt, bật tắt bằng một lệnh."
   },
   {
    "id": "OOS-1",
@@ -77,7 +77,7 @@
   },
   {
    "id": "OOS-7",
-   "p": "Không rút ảnh xuống 10 phút như chữ. Đích của ảnh là một nửa số tin trong 30 phút, chín phần mười trong 60 phút."
+   "p": "Không bật đường nhanh ở việc này. Việc đó thuộc PL22 tin P1 đi thẳng tới Invest và cần lời riêng của anh; chưa bật thì ảnh chưa tới được đích 10 và 30 phút."
   }
  ],
  "coverage_plain": [

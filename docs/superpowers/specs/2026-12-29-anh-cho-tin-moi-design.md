@@ -110,13 +110,14 @@ Cột một ảnh đầu chỉ tính ảnh thứ nhất; khi ảnh ấy bị lo�
 
 ## 5. Cách làm
 
-1. **Một lệnh thường kỳ, một lịch riêng, 15 phút một lần, cả ngày đêm.** Khai lịch ở sổ lượt chạy cùng PR. Lịch riêng để model chậm không giữ lượt nạp nhanh của PL22. Lối gắn vào lượt nạp bị loại: lượt nạp giữ khoá, một lời gọi treo làm tin mới chậm theo.
-2. **Mỗi lượt:** dọn dòng rời tin trước, rồi tin mới nhất, rồi bù tin cũ tới khi hết 10 phút. Tin cũ tự được bù, không cần lượt riêng.
+1. **Một tác vụ riêng, được gọi dậy ngay khi lượt nạp nhanh dựng xong tin,** trước cả bước đẩy chữ; 15 phút một lần nó tự chạy để vớt lời gọi lỡ. Cả ngày đêm. Khai lịch ở sổ lượt chạy cùng PR. Tiến trình và khoá riêng, nên model chậm không giữ lượt nạp nhanh. Chạy ngay trong lượt nạp bị loại: lượt nạp giữ khoá, một lời gọi treo làm tin mới chậm theo.
+   Chỉ dựng lại dòng ảnh của tin vừa đổi. Bước dựng hôm nay đọc lại 51.024 ảnh, mất 64–65 giây mỗi lượt kể cả khi không ảnh nào đổi (nhật ký 29/12); bước trọn ấy giữ nhịp 15 phút làm lưới.
+2. **Mỗi lượt:** dọn dòng rời tin trước, rồi tin mới nhất, rồi đẩy ngay dòng ảnh lên cloud, rồi mới bù tin cũ. Bù nhường ngay khi có tin mới; không nhận thêm ảnh sau 4 phút, cả lượt kết thúc trong 5 phút.
 3. **Mỗi tin một giao dịch ngắn.** Đọc ảnh, hỏi model, đẩy tệp ở ngoài giao dịch; trước khi ghi thì kiểm lại ảnh còn thuộc tin. Sửa Ngoài-5 của AC1.
 4. **Một tiến trình hỏi model cho cả lượt**, tối đa bốn lời cùng lúc. Bộ chạy nay làm tuần tự và mỗi ảnh khởi một tiến trình, 2,2 giây một ảnh.
 5. **Một migration ở máy thu**, số do giám sát cấp; cloud không đổi lược đồ. Sổ kiểm thêm số lần hỏi, bản câu hỏi, giờ lên cloud lần đầu. Hai bảng mới: sổ chờ gỡ tệp (tệp, băm nội dung, cỡ, giờ rời, giờ xoá) và sổ nội dung bị cấm.
 6. **So ảnh theo nội dung, không theo khoá.** Khoá ảnh đổi khi đường tệp đổi. Băm lấy từ bảng bài S03, nơi bước nạp đã ghi, không đọc lại tệp.
-7. **Đồng bộ chỉ gửi dòng ảnh còn đúng nội dung của đúng tin, và chỉ khi công tắc bật.** Dọn ở máy thu là lớp một, điều kiện gửi là lớp hai. Giờ lên cloud ghi sau khi lượt đồng bộ đã xong.
+7. **Đồng bộ chỉ gửi dòng ảnh còn đúng nội dung của đúng tin, và chỉ khi công tắc bật.** Dọn ở máy thu là lớp một, điều kiện gửi là lớp hai. Giờ lên cloud ghi sau khi lượt đẩy đã xong. Dòng ảnh của tin mới đi bằng đường đẩy riêng của PL22: cùng khoá, cùng sổ băm, đủ mọi lớp soát; gặp lượt đồng bộ thường thì nhường, lượt ảnh kế gửi phần còn thiếu.
 8. **Xoá tệp:** 7 ngày không ai dùng, sổ đồng bộ cho thấy cloud cũng đã bỏ, tối đa 200 tệp mỗi ngày. Đợt đầu 510 tệp mở bằng lệnh của người. Khoá cấp phiên, không chạy chồng lượt ảnh. Giữ các cửa HT69 đã ký ở `don-anh-tin-anh.mjs`.
 9. **Cấm một nội dung ảnh:** một lệnh, gỡ khỏi mọi tin và khỏi thùng ngay. Bản đã nằm ở bộ nhớ đệm có thể còn mở được thêm một lúc.
 10. **Lệnh thường kỳ khoá vào S03.** Không khoá thì khi làn thu đặt tệp S06 vào kho, ảnh S06 tự lên trước khi AC9 qua cổng.
@@ -128,7 +129,23 @@ Chữ lên trước, ảnh theo sau. Không giữ tin lại chờ ảnh, vì đ�
 
 ## 6. Độ trễ
 
-Đích đề nghị cho tin có ảnh gốc, từ lúc bài vào máy tới lúc ảnh đầu tiên có ở cloud: p50 không quá 30 phút, p90 không quá 60 phút. Ghép từ ba nhịp 15 phút: bước dựng dòng ảnh, lượt ảnh, lượt đồng bộ. Chưa đo thật.
+Đích của tin có ảnh gốc, theo lời Mạnh 29/12 19:18 «Ảnh cũng theo đích 10 và 30 phút»: từ lúc bài vào máy tới lúc tin đủ ảnh, p50 không quá 10 phút, p90 không quá 30 phút. Lời này thay đích 30 và 60 của bản nháp đầu.
+
+**Đồng hồ dừng khi tin đủ ảnh:** mọi ảnh sạch trong 8 ảnh đầu đã ở cloud. Dừng ở ảnh đầu tiên thì tin tám ảnh mới lên một ảnh đã tính là đạt, trái lời «Cả bộ ảnh». Giờ ảnh đầu tiên in cạnh để tham khảo.
+
+| Chặng | Ước |
+|---|---|
+| Từ lúc vào máy tới lúc chữ hiện (PL22 §3) | p50 khoảng 7, p90 khoảng 9 tới 13 phút |
+| Dựng dòng ảnh của tin vừa đổi, hỏi model, đẩy tệp | dưới nửa phút cho 20 ảnh, bốn lời cùng lúc, 2,2 giây mỗi ảnh |
+| Đẩy riêng dòng ảnh lên cloud | 30 tới 60 giây |
+| **Tới lúc đủ ảnh** | **p50 khoảng 8 tới 10, p90 khoảng 10 tới 16 phút** |
+
+Đây là số ghép từ các phép đo riêng, chưa chạy thử. p90 còn dư, p50 sát trần. Trượt p50 thì việc kế là rút lượt nạp nhanh, không nới đích.
+
+Ba điều kiện để tới đích:
+- Đường nhanh của PL22 đã bật và nạp 5 phút một lần. Đi theo lượt đồng bộ thường thì riêng chữ đã p50 14 phút (PL22 §3).
+- Bước dựng dòng ảnh chỉ làm tin vừa đổi. Dựng trọn thì thêm hơn một phút.
+- Cloud chịu được thêm lượt đẩy: tối đa 288 lượt một ngày ngoài 288 lượt của chữ, lượt không có ảnh mới thì không gọi. Phép soát sau ghi của lượt ảnh chỉ đọc bảng ảnh. Lượt bật đầu đo đĩa cloud cùng mức dừng của PL22; cạn thì dừng và hỏi, vì nâng cỡ máy là tiền.
 
 ## 7. Thứ tự với việc khác
 

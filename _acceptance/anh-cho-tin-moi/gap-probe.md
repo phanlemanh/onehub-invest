@@ -29,4 +29,4 @@ sửa. Các sửa sau lượt này chưa được soát lại.
 | P1 | contract AC-9 | Lệnh không khoá vào S03 | Ảnh S06 tự lên trước cổng AC9 | E11: cấy tin S06 | fixed |
 | P2 | probes | Bỏ sót ảnh của bài chỉ có ảnh ghép vào tin | Đếm sai số tin mang ảnh lạ | Dùng đúng luật ghép của bước nạp | fixed: 416 thành 372 |
 | P2 | contract AC-9 | Cảnh báo kêu suốt đợt bù; lịch mới chưa vào sổ lượt chạy | Người trực quen tay bỏ qua | E11 | fixed |
-| P2 | thiết kế, evals E4 | Hai số không có câu đếm; trần 10 phút không đo giờ kết thúc | Lượt kéo dài khi model treo | E4: kết thúc trong 12 phút | fixed |
+| P2 | thiết kế, evals E4 | Hai số không có câu đếm; trần 10 phút không đo giờ kết thúc | Lượt kéo dài khi model treo | E4: kết thúc trong 5 phút | fixed |
