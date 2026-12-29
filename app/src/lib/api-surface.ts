@@ -11,16 +11,17 @@
  *   admin           — chỉ role admin (`isAdmin`); KHÔNG có nhánh bearer.
  *   session-or-noop — có phiên thì làm, khách nhận 204 và không có gì được ghi.
  *   machine         — chỉ token máy theo tên có scope (`kiemTokenMay`, TV4 ADR-0015 §2); không phiên người, bearer chung bị 403.
+ *   cron            — chỉ bộ hẹn giờ của Vercel mang khoá CRON_SECRET (`kiemCron`, HT114); không phiên người, không bearer OPS_API_TOKEN.
  * Sổ phải RỘNG BẰNG HOẶC HƠN mã: mã không bao giờ cho một người gọi mà sổ không cho (mã chặt hơn sổ thì được, ghi ở
  * `note`). Thêm route mới: thêm dòng ở đây cùng commit.
  *
  * Công cụ MCP (hồ sơ mcp-tools-theo-so-be-mat, ON15): `app/docs/api/mcp-tools.json` khai công cụ gọi các route này.
  * Đổi chế độ một route có công cụ MCP, hoặc thêm công cụ MCP mới: sửa `mcp-tools.json` cùng commit. Khoá `auth` của mỗi
- * công cụ là một trong năm chế độ trên, bằng chế độ của route nó gọi (khoá `auth` gốc của bản khai chỉ là mặc định, bản
+ * công cụ là một trong các chế độ trên, bằng chế độ của route nó gọi (khoá `auth` gốc của bản khai chỉ là mặc định, bản
  * khai hiện tại không dùng). `scripts/check-mcp-tools.mjs` (chạy trong làn `portal_static`, tức
  * `check-portal-compliance.mjs`) đỏ khi công cụ trỏ route ngoài sổ, phương thức hay chế độ lệch sổ.
  */
-export type ApiMode = "public" | "ops" | "ops-session" | "admin" | "session-or-noop" | "machine";
+export type ApiMode = "public" | "ops" | "ops-session" | "admin" | "session-or-noop" | "machine" | "cron";
 export type ApiMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 /** methodModes: chế độ riêng của phương thức khác chế độ chung (TV1 — vd GET đọc cho bearer, POST quản trị chỉ admin). */
 export type ApiSurfaceEntry = {
@@ -48,6 +49,7 @@ export const API_SURFACE: ApiSurfaceEntry[] = [
   { route: "v1/ops/change-requests/[id]/decide", methods: ["POST"], mode: "admin", note: "duyệt hoặc từ chối lệnh (TV4) — lenh.duyet; lệnh nhắm S03 cần người duyệt khác người gửi" },
   { route: "v1/ops/change-requests/pull", methods: ["GET"], mode: "machine", note: "máy thu kéo lệnh đã duyệt bằng token máy ops:pull (TV4, ADR-0015 §2)" },
   { route: "v1/ops/dead-man", methods: ["GET"], mode: "machine", note: "job dead-man ngoài máy (VH4) đọc ba giá trị pushed_at, s03.connected, s03.down_since bằng token máy ops:dead-man" },
+  { route: "v1/ops/dead-man-timer", methods: ["GET"], mode: "cron", note: "bộ hẹn giờ của job dead-man (HT114): Vercel cron gọi mỗi 15 phút, route gọi GitHub chạy workflow một lần; không đọc cơ sở dữ liệu" },
   { route: "v1/ops/truthful-coverage", methods: ["GET"], mode: "ops", note: "độ phủ nói thật" },
   { route: "v1/ops/review/[id]/decide", methods: ["POST"], mode: "ops-session", note: "quyết thẻ duyệt — review.decide: vai ops, không bearer (TV1)" },
   { route: "v1/ops/labels", methods: ["GET", "POST"], mode: "ops-session", note: "gắn nhãn đánh giá mù — label.write: vai ops, không bearer; chỉ máy thu (PL7)" },

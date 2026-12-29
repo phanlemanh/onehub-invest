@@ -2,7 +2,7 @@
 // Kiểm TĨNH sổ bề mặt API (hồ sơ so-be-mat-api, NT4): mỗi route.ts dưới app/src/app/api khớp đúng một dòng của
 // app/src/lib/api-surface.ts và cổng trong mã khớp chế độ sổ khai. Đo trạng thái cây, không đo diff.
 //   node scripts/check-api-surface.mjs static    — đo cây thật (exit 0 = đạt, 1 = vi phạm)
-//   node scripts/check-api-surface.mjs mutation  — bản nguyên phải ĐẠT, bảng đột biến M1–M29 phải TRƯỢT đúng thông điệp
+//   node scripts/check-api-surface.mjs mutation  — bản nguyên phải ĐẠT, bảng đột biến M1–M32 phải TRƯỢT đúng thông điệp
 // check-portal-compliance.mjs gọi checkApiSurface trên cây thật (làn ghim lại).
 import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
@@ -28,6 +28,9 @@ export const MSG = {
   kqMode: "chế độ sổ lệch bảng quyền (kiemQuyen)",
   machine: "chế độ machine mà mã thiếu kiemTokenMay",
   machineSession: "chế độ machine mà mã nhận phiên người",
+  cron: "chế độ cron mà mã thiếu kiemCron",
+  cronSession: "chế độ cron mà mã nhận phiên người",
+  cronBearer: "chế độ cron mà mã nhận bearer OPS_API_TOKEN",
   publicS02: "route public đọc bảng số S02 (airdna_*/ref_calib_*)",
 };
 
@@ -180,6 +183,10 @@ export function checkApiSurface({ entries, files }) {
     // TV4: route chỉ nhận token máy theo tên — phải gọi kiemTokenMay, không có cổng phiên người nào.
     if (e.mode === "machine" && !/\bkiemTokenMay\(/.test(run)) violations.push(`${e.route}: ${MSG.machine}`);
     if (e.mode === "machine" && (/\bkiemQuyen\(/.test(run) || sessionGate)) violations.push(`${e.route}: ${MSG.machineSession}`);
+    // HT114: route do bộ hẹn giờ của Vercel gọi — chỉ nhận khoá cron, không phiên người, không bearer chung.
+    if (e.mode === "cron" && !/\bkiemCron\(/.test(run)) violations.push(`${e.route}: ${MSG.cron}`);
+    if (e.mode === "cron" && (/\bkiemQuyen\(/.test(run) || sessionGate)) violations.push(`${e.route}: ${MSG.cronSession}`);
+    if (e.mode === "cron" && bearer) violations.push(`${e.route}: ${MSG.cronBearer}`);
     if (e.mode === "ops-session" && bearer) violations.push(`${e.route}: ${MSG.opsSessionBearer}`);
     if (e.mode === "admin" && bearer) violations.push(`${e.route}: ${MSG.adminBearer}`);
     if (e.mode === "session-or-noop" && !/if \(!user\) return new NextResponse\(null, \{ status: 204 \}\)/.test(run))
@@ -393,6 +400,19 @@ export const MUTATIONS = [
   ["M29", "cấy FROM airdna_scores vào db.ts ngoài bộ đổi tên", MSG.publicS02, ({ entries, files }) => {
     if (!("app/src/lib/db.ts" in files)) return null;
     return { entries, files: { ...files, "app/src/lib/db.ts": `${files["app/src/lib/db.ts"]}\nexport const diemS02 = () => pool.query("SELECT total FROM airdna_scores");\n` } };
+  }],
+  // HT114: route chế độ cron.
+  ["M30", "route cron (dead-man-timer) bỏ kiemCron", MSG.cron, ({ entries, files }) => {
+    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "const c = kiemCron(req)\n  if (!c.ok) return c.res", "");
+    return r && { entries, files: r };
+  }],
+  ["M31", "route cron (dead-man-timer) nhận phiên ops", MSG.cronSession, ({ entries, files }) => {
+    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "if (!c.ok) return c.res", "if (!c.ok && !canAccessOps(await getSessionUser())) return c.res");
+    return r && { entries, files: r };
+  }],
+  ["M32", "route cron (dead-man-timer) nhận bearer OPS_API_TOKEN", MSG.cronBearer, ({ entries, files }) => {
+    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "if (!c.ok) return c.res", 'if (!c.ok && req.headers.get("authorization") !== `Bearer ${process.env.OPS_API_TOKEN}`) return c.res');
+    return r && { entries, files: r };
   }],
 ];
 
