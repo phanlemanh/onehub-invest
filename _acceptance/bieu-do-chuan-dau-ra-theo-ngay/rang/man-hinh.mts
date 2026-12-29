@@ -8,7 +8,7 @@ import path from "node:path"
 import { BAY_NGUON, congNgay, dongCu, nhieuNgay } from "../../../app/tests/fixtures/so-thu-dong.mjs"
 import { DEFAULT_EMAIL, ensureAccount } from "../../../scripts/dev-ops-account.mjs"
 import { capture } from "../../../scripts/ui-capture-login.mjs"
-import { ChuaDu, REPO, TEP_TAI_KHOAN, banChay, docTaiKhoan } from "./ban-chay.mts"
+import { ChuaDu, REPO, TEP_TAI_KHOAN, bamUsers, banChay, docTaiKhoan } from "./ban-chay.mts"
 
 const db = new URL(process.env.DATABASE_URL ?? "postgres://trong")
 if (!process.env.DB_THU_CONTAINER || db.hostname !== "127.0.0.1" && db.hostname !== "localhost" || !db.port || db.port === "5433") throw new Error("man-hinh: chỉ chạy trên cụm dùng một lần, gọi qua chay.sh E9; không bao giờ trên :5433")
@@ -39,7 +39,7 @@ await c.connect()
 for (const d of dong) await c.query("INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES ($1,$2,$3,$4,$5)", [d.checked_at, d.check_name, d.entity, d.status, d.detail])
 let hong = 0
 // Tài khoản của riêng DB dùng một lần: mật khẩu ở tệp dưới cho người chấm bấm, xoá khi bản chạy dừng. Tệp chung ở .claude/ không bị chạm.
-const tk = await ensureAccount(c, { email: DEFAULT_EMAIL })
+let tk = await ensureAccount(c, { email: DEFAULT_EMAIL })
 const tepTk = path.join(REPO, ".acceptance-runs/bieu-do-chuan-dau-ra-theo-ngay/e9-tai-khoan.json")
 mkdirSync(path.dirname(tepTk), { recursive: true })
 const ghiTk = (password: string) => writeFileSync(tepTk, JSON.stringify({ email: tk.email, password }), { mode: 0o600 })
@@ -53,6 +53,15 @@ ghiTk(tk.password)
 const dung0 = !(await tuChoi(tepTk)), giu = (await bam()) === bamTruoc
 if (!(sai && thieu && dung0 && giu)) hong++
 console.log(`${sai && thieu && dung0 && giu ? "ĐẠT  " : "HỎNG "} tài khoản: tệp sai bị từ chối ${sai}, tệp thiếu bị từ chối ${thieu}, tệp đúng được nhận ${dung0}, mật khẩu trong DB giữ nguyên ${giu}`)
+// Chiều đỏ của dòng «bảng users không đổi» ở E10: đọc tài khoản thì dấu giữ nguyên; làm như bản E10 cũ (không có mật khẩu khớp) thì dấu phải đổi.
+const nguoi = await bamUsers(c)
+await docTaiKhoan(c, tepTk)
+const docGiu = nguoi === (await bamUsers(c))
+tk = await ensureAccount(c, { email: DEFAULT_EMAIL })
+ghiTk(tk.password)
+const xoayLo = tk.action === "rotated" && nguoi !== (await bamUsers(c))
+if (!(docGiu && xoayLo)) hong++
+console.log(`${docGiu && xoayLo ? "ĐẠT  " : "HỎNG "} dấu bảng users: bản mới giữ nguyên ${docGiu}, bản E10 cũ bị bắt ${xoayLo}`)
 await c.end()
 
 const { goc, lay, tat } = await banChay(3469, path.join(ra, "may-chu.log"), tk)
@@ -60,6 +69,8 @@ const TRANG = { collections: `${goc}/ops/collections`, quality: `${goc}/ops/qual
 for (const p of ["/ops/collections", "/ops/quality"]) await lay(p) // biên dịch trước khi chụp
 for (const [ten, url, co, sac] of [["step1-1280-sang", TRANG.collections, "1280x2400", "light"], ["step1-1280-toi", TRANG.collections, "1280x2400", "dark"],
   ["step1-375-sang", TRANG.collections, "375x3200", "light"], ["step1-375-toi", TRANG.collections, "375x3200", "dark"], ["step4-chat-luong", TRANG.quality, "1280x2400", "light"]]) {
+  // Lệnh chụp trước chặn vòng lặp hơn 5 giây, app đã đóng kết nối giữ sẵn: nhường một nhịp để fetch bỏ kết nối ấy, không thì gặp ECONNRESET.
+  await new Promise((r) => setTimeout(r, 100))
   const loi: string[] = [], ghi = (s: string) => { loi.push(s) }
   const ma = await capture({ url, out: path.join(ra, `E9-${ten}.png`), env: { ...process.env, UI_CAPTURE_SIZE: co, UI_CAPTURE_SCHEME: sac }, log: ghi, err: ghi,
     run: (args: string[]) => execFileSync("playwright-cli", [`-s=bt34-${process.pid}`, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }),

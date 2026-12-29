@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # BT34 biểu đồ số thu theo ngày — lệnh của từng phép đo. Chạy từ gốc kho: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh <E1..E10> [thư mục ra] [tệp dừng]
-# E2, E3, E4: hàm và hình trong jsdom, không chạm DB. E1, E5–E8: DB dùng một lần dựng từ migration. E10: máy thu thật, dưới khoá s4, chỉ đọc.
+# E2, E3, E4: hàm và hình trong jsdom, không chạm DB. E1, E5–E8: DB dùng một lần dựng từ migration. E10: máy thu thật, dưới khoá s4; chỉ thêm một phiên đăng nhập của tài khoản ops thử.
 # E9 (người chấm nhìn): bản chạy trên DB dùng một lần với dữ liệu giả, chụp bốn khổ vào thư mục ra; có tệp dừng thì giữ bản chạy tới khi tệp ấy xuất hiện.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

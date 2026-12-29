@@ -25,6 +25,12 @@ export async function docTaiKhoan(c: { query: (q: string, p: unknown[]) => Promi
   return { email: tk.email, password: tk.password }
 }
 
+/** Dấu vân tay cả bảng users: E10 so trước và sau; E9 chứng rằng một lần xoay mật khẩu làm dấu đổi. */
+export async function bamUsers(c: { query: (q: string) => Promise<{ rows: { n: number; h: string }[] }> }) {
+  const { rows: [r] } = await c.query("SELECT count(*)::int n, md5(coalesce(string_agg(u::text, '|' ORDER BY id), '')) h FROM users u")
+  return `${r.n} ${r.h}`
+}
+
 export async function banChay(cong: number, nhatKy: string, { email, password }: TaiKhoan) {
   const goc = `http://localhost:${cong}`, app = path.join(REPO, "app")
   if (!process.env.DATABASE_URL) throw new ChuaDu("thiếu DATABASE_URL")

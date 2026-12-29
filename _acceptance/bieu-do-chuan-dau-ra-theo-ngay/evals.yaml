@@ -1,6 +1,6 @@
 schema_version: 1
 feature_slug: bieu-do-chuan-dau-ra-theo-ngay
-# Lệnh riêng của hồ sơ ở rang/. E1–E8: DB dùng một lần của riêng lượt bằng db/db-thu.sh, chấm ở khe M5. E9 ui-check trên bản chạy. E10 buộc Mac mini, dưới khoá s4, chỉ đọc.
+# Lệnh riêng của hồ sơ ở rang/. E1–E8: DB dùng một lần của riêng lượt bằng db/db-thu.sh, chấm ở khe M5. E9 ui-check trên bản chạy. E10 buộc Mac mini, dưới khoá s4: không ghi bảng số liệu, không đổi bảng users, thêm một phiên đăng nhập cho tài khoản ops thử.
 evals:
   - id: E1
     criterion: AC-1
@@ -79,5 +79,5 @@ evals:
     executor: script
     cmd: bash _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh E10
     paths: ["app/src/lib/so-thu-theo-ngay.ts", "app/src/components/ops/collections/**", "app/src/app/ops/collections/**", "app/src/app/ops/quality/**", "scripts/so-thu-cu.mjs", "app/tests/fixtures/so-thu-doi-chieu.ts", "_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/**"]
-    expected: "exit 0, dòng cuối «E10 đạt». Trên máy thu dưới khoá s4, chỉ đọc: chạy app của nhánh ở cổng riêng, đăng nhập bằng tài khoản ops thử, lấy HTML của /ops/collections và /ops/quality rồi so từng điểm ở bảng số với dòng trong dq_check_results, lệch 0; số nguồn có hình ở hai trang cộng lại bằng số nguồn đang thu trong sổ (hôm nay 7). Lệnh dựng lại số cũ ở chế độ --thu in số ngày mỗi nguồn; số dòng của bảng trước và sau bằng nhau. Chiều đỏ: bỏ một mã khỏi HTML đã lấy thì in 6 trên 7 và đỏ. Chạy lại sau khi áp để đối chiếu cả ngày cũ. Chưa có dòng C2 thật thì thoát 2 và nói «chưa có dòng», không tính là đạt. Tệp tài khoản ops thử thiếu hay không khớp DB thì cũng thoát 2; phép đo không tự tạo hay xoay mật khẩu."
+    expected: "exit 0, dòng cuối «E10 đạt». Trên máy thu dưới khoá s4, không ghi gì ngoài một phiên đăng nhập của tài khoản ops thử: chạy app của nhánh ở cổng riêng, đăng nhập bằng tài khoản ops thử, lấy HTML của /ops/collections và /ops/quality rồi so từng điểm ở bảng số với dòng trong dq_check_results, lệch 0; số nguồn có hình ở hai trang cộng lại bằng số nguồn đang thu trong sổ (hôm nay 7). Lệnh dựng lại số cũ ở chế độ --thu in số ngày mỗi nguồn; số dòng của bảng trước và sau bằng nhau. Chiều đỏ: bỏ một mã khỏi HTML đã lấy thì in 6 trên 7 và đỏ. Chạy lại sau khi áp để đối chiếu cả ngày cũ. Chưa có dòng C2 thật thì thoát 2 và nói «chưa có dòng», không tính là đạt. Tệp tài khoản ops thử thiếu hay không khớp DB thì cũng thoát 2; phép đo không tự tạo hay xoay mật khẩu; dấu vân tay bảng users trước và sau phải bằng nhau (chiều đỏ của dấu ấy chạy ở E9, trên DB dùng một lần)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

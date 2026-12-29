@@ -6,7 +6,7 @@ import { createRequire } from "node:module"
 import path from "node:path"
 
 import { doiChieu, type Dong } from "../../../app/tests/fixtures/so-thu-doi-chieu"
-import { CHINH, ChuaDu, REPO, banChay, docTaiKhoan } from "./ban-chay.mts"
+import { CHINH, ChuaDu, REPO, bamUsers, banChay, docTaiKhoan } from "./ban-chay.mts"
 
 process.env.DATABASE_URL ??= "postgres://oneinvest:oneinvest@localhost:5433/oneinvest"
 const nk = path.join(REPO, ".acceptance-runs/bieu-do-chuan-dau-ra-theo-ngay")
@@ -18,6 +18,7 @@ const c = new pg.Client({ connectionString: process.env.DATABASE_URL, options: "
 const demDong = async () => { const { rows: [r] } = await c.query("SELECT count(*)::int n, coalesce(max(id), 0) m FROM dq_check_results WHERE check_name IN ('scorecard:chuan-dau-ra', 'scorecard:so-thu-cu')"); return `${r.n} dòng, mã lớn nhất ${r.m}` }
 await c.connect()
 try {
+  const nguoiTruoc = await bamUsers(c)
   const dangThu: string[] = (await c.query("SELECT code FROM source_registry WHERE status = 'active' ORDER BY code")).rows.map((r: { code: string }) => r.code)
   const thu = spawnSync(process.execPath, ["scripts/so-thu-cu.mjs", "--thu", "--goc", CHINH], { encoding: "utf8", timeout: 120e3 })
   xet("dựng số cũ, chạy thử", thu.status === 0, `mã ${thu.status} ${thu.stderr.trim()}`)
@@ -40,6 +41,7 @@ try {
     const bo = ra.nguon[0], thieu = doiChieu(a.replaceAll(`data-so-thu-nguon="${bo}"`, ""), dong, { chi: (m) => m !== "S02" })
     xet("chiều đỏ: gỡ một mã khỏi trang", thieu.lech.some((l) => l.startsWith(`${bo}:`)), `${thieu.nguon.length + rb.nguon.length} trên ${dangThu.length}, nêu ${bo}`)
   } finally { tat() }
+  xet("bảng users không đổi", nguoiTruoc === (await bamUsers(c)), `${nguoiTruoc.split(" ")[0]} người dùng`)
 } catch (e) {
   if (e instanceof ChuaDu) { console.log(`CHƯA ĐO ĐƯỢC: ${e.message}`); process.exitCode = 2 } else { hong++; console.log(`HỎNG  ${(e as Error).message}`) }
 } finally { await c.end() }
