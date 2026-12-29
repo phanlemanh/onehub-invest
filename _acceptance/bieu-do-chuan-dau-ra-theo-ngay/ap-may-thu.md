@@ -25,7 +25,17 @@ Chạy lại bao nhiêu lần cũng vẫn một dòng mỗi nguồn. C2 lỡ ng�
 
 ## 2. Số chạy thử
 
-Chờ số của lượt chấm E10 trên máy thu.
+Lượt chấm E10 lúc 21:19 ngày 29/12 trên máy thu, chế độ `--thu`, không ghi gì: sẽ ghi **7 dòng**, mỗi nguồn đang thu một dòng.
+
+| Nguồn | Số ngày | Từ ngày | Ngày có bản | Số mục | Bản không đọc được |
+|---|---|---|---|---|---|
+| S01 | 60 | 30/10 | 60 | 4.788 | 0 |
+| S02 | 60 | để trong máy | để trong máy | để trong máy | để trong máy |
+| S03 | 60 | 30/10 | 60 | 588.837 | 0 |
+| S06 | 60 | 30/10 | 60 | 5.340.406 | 0 |
+| S08 | 58 | 01/11 | 9 | 193.266 | 0 |
+| S09 | 46 | 13/11 | 11 | 37.481 | 0 |
+| S10 | 49 | 10/11 | 8 | 2.428 | 0 |
 
 Lệch số nguồn thì dừng và báo giám sát. Số mục đổi nhẹ theo ngày chạy là bình thường vì khoảng 60 ngày trượt theo ngày.
 

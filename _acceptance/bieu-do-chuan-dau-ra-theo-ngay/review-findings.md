@@ -1,67 +1,62 @@
-# Review findings: bieu-do-chuan-dau-ra-theo-ngay (round 1)
+# Review findings: bieu-do-chuan-dau-ra-theo-ngay (round 2)
 
 ## Trong hợp đồng
 
-- **Trang Chất lượng: S02 bị tạm dừng thì hình không mất và khối báo sai là «Chưa đo từ ngày …»** — `app/src/lib/so-thu-theo-ngay.ts:226` · medium · AC: AC-7
-  gomSoThu lấy ngayDo là ngày đo mới nhất trong CÁC DÒNG ĐƯỢC TRUYỀN VÀO, rồi coi nguồn có dòng ở ngày đó là đang thu. Ở phạm vi "s02", câu SO_THU_S02_SQL chỉ trả dòng của S02, nên ngayDo luôn là ngày cuối của chính S02 và điều kiện `ds.some((d) => d.day === ngayDo)` luôn đúng.  Kịch bản: S02 chuyển sang paused, C2 vẫn ghi sáu nguồn còn lại mỗi ngày. Trang Chất lượng vẫn vẽ hình S02 và mô tả «1 nguồn đang thu». Vì ngayDo cũ hơn hôm qua, trang còn hiện cảnh báo «Chưa đo từ ngày …, Kiểm bước đo ở khối Lượt chạy 7 ngày», dù bước đo vẫn chạy bình thường. Tình trạng này kéo dài tới khi dòng S02 cuối rơi khỏi cửa sổ 62 ngày, sau đó thành «Chưa có số».  Đã chạy thử bằng fixture của hồ sơ, S02 dừng 5 ngày, sáu nguồn kia còn dòng tới 26/12: phạm vi S02 trả ngayDo=2026-12-21, chuaDoTu=2026-12-22, nguon=[S02]; phạm vi còn lại trả ngayDo=2026-12-26, chuaDoTu=null.  Trái AC-7 («nguồn tạm dừng mất hình từ lượt đo kế tiếp»). Các ca thử tạm dừng hiện có chỉ dùng S08 ở trang Thu thập nên không bắt được. Hướng sửa: lấy ngày đo mới nhất trên mọi dòng `scorecard:chuan-dau-ra`, không chỉ các dòng đã lọc theo phạm vi.
+- **Mức chưa ai duyệt in như mức đã duyệt ở dòng thước phụ và ở nhãn ngày** — `app/src/lib/so-thu-theo-ngay.ts:147` · low · AC: AC-2
+  chuDo() chỉ xét m.limit === null, không xét verdict «chua-khai» (mức có số mà thiếu `approved`). Vì vậy câu chữ của `phu` (dòng dưới tiêu đề hình «đủ») và của chuO (nhãn ngày) in «mức từ N» y như mức đã duyệt. NhanNgay ở so-thu-hinh.tsx cũng in «mức từ» thẳng từ d.du.limit, không xét verdict. Chỉ thước chính và trần đi qua chuMuc nên có chữ «đang chờ duyệt».  Đã chạy thử bằng fixture của hồ sơ, bỏ `approved` ở thước regions_36h của S06: phu = «vùng có tin trong 36 giờ 5, mức từ 5», nhãn ngày ghi đúng câu ấy, trong khi huy hiệu đầu nguồn ghi «Chưa khai chuẩn: đủ». Người xem thấy có mức mà lại báo chưa khai, và không chỗ nào nói mức đang chờ duyệt.  AC-2 đòi mức chưa ghi ai duyệt thì nói đúng tình trạng ấy bằng chữ. Ca BT34-AC-2/ba-dang chỉ thử S01 (một thước) và chỉ tìm chữ ở phần đầu hình, nên không bắt được. Hôm nay mọi mức trong muc-chuan.json đều có `approved`, nên lỗi chỉ hiện khi thêm một mức chờ duyệt.
+- **Hình dạng 5 (tuyên quét lớp, chỉ có điểm-case): ca «mọi thước trong khuôn C2 có nhãn» bỏ sót đúng tên completeness.limit, và tên ấy đang in thô ra màn** — `app/tests/so-thu-theo-ngay.test.tsx:292` · medium · AC: AC-4
+  evals.yaml E4 hứa «Mọi tên thước, tên kênh có trong khuôn C2 đều có nhãn». Tập kiểm ở dòng 291-293 là tên từ một lượt nhieuNgay(HOM_NAY, 1) cộng bảy tên gõ tay (scan.limit, tail.limit, seller.limit, watchdog.limit, ...), chốt bằng ngưỡng ten.size >= 18. Tập này không được suy từ danh sách thước mà scripts/chuan-dau-ra/xet.mjs phát ra, và thiếu completeness.limit. xetDu (xet.mjs dòng 161-162) phát {measure: "completeness.limit", key: null} khi nguồn không có mức lẫn số đo. Đã chạy thử: lib.tenThuoc("completeness.limit") trả nguyên «completeness.limit». Dòng của một nguồn mới dựng bằng chính xetDu(undefined, []) cho nhãn ngày «completeness.limit không có số, chưa có mức». Thêm tên này vào tập ở dòng 292 thì assert dòng 294 đỏ ngay. Fixture cũng che ca này: nhánh default của soDo (app/tests/fixtures/so-thu-dong.mjs) luôn cấp một thước giả thuoc_la_s18, nên ca «nguồn mới S18» không bao giờ đi qua dạng key null của bên ghi.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Ca DB mới dùng lại mã nguồn thử K95 trong bảng chung public.source_registry, đụng với nguon-kho.test.tsx khi bộ app chạy 8 tệp song song**
-  Người dùng thấy gì: Người dùng không thấy gì khác trên màn. Người phát triển có thể gặp bộ kiểm tự động báo đỏ lúc được lúc không, dù tính năng không hỏng.
-  Căn cứ: Không mất hay lộ dữ liệu của người dùng, chỉ tốn công chạy lại; suy ra từ đọc mã, chưa tái hiện, nên ghi nhận là đủ cho vòng này.
-  file: `app/tests/so-thu-theo-ngay-db.test.tsx`
-  severity: medium
-  Đề xuất: known-limits
-
-- **paths của eval bỏ sót scripts/chuan-dau-ra/** dù ca thử chạy bằng chính mã C2, nên đổi khuôn C2 không làm bằng chứng cũ đi**
-  Người dùng thấy gì: Sau này nếu bước đo đổi cách ghi số, hồ sơ này không tự báo cần kiểm lại, nên hình trên Ops có thể sai mà chưa ai được nhắc.
-  Căn cứ: Hôm nay chưa có gì sai với người dùng; rủi ro chỉ đến khi có thay đổi sau này ở bước đo, và việc bổ sung khi đó rẻ.
+- **E9 và E10 khai thiếu paths: sửa bộ chạy hay dữ liệu giả của phép đo không làm bằng chứng cũ đi**
+  Người dùng thấy gì: Sau này nếu cách dựng bản chạy thử hay dữ liệu thử đổi, bằng chứng về hai màn hình vẫn được coi là còn đúng và không được đo lại. Người vận hành hôm nay chưa thấy gì sai.
+  Căn cứ: Không chạm dữ liệu hay màn hình người dùng, chỉ làm yếu độ tin của bằng chứng về sau và bổ sung sau tốn ít công.
   file: `_acceptance/bieu-do-chuan-dau-ra-theo-ngay/evals.yaml`
   severity: medium
   Đề xuất: known-limits
 
-- **after() vẫn ghi vào source_registry của DB máy thu sau khi rào «DB oneinvest dùng chung» đã từ chối**
-  Người dùng thấy gì: Nếu người phát triển chạy lẻ bài kiểm này sai cách, nó vẫn gửi một lệnh xoá tới danh sách nguồn thật trên máy thu. Hôm nay lệnh ấy chỉ nhắm một mã thử.
-  Căn cứ: Chỉ gây hại nếu danh sách thật có đúng mã thử ấy và có người chạy sai cách; hiện chưa thấy dữ liệu nào bị mất.
-  file: `app/tests/so-thu-theo-ngay-db.test.tsx`
-  severity: low
-  Đề xuất: known-limits
-
-- **Đường «đủ» trộn số đếm thô với phần trăm khi thước phần trăm chuyển từ chưa khai mức sang có mức**
-  Người dùng thấy gì: Với nguồn mới được duyệt mức sau vài ngày thu, các ngày trước đó có thể hiện số đếm dưới dạng phần trăm (ví dụ 963%), làm đường mức khó đọc.
-  Căn cứ: Bảy nguồn hiện tại đều đã có mức nên hôm nay chưa ai gặp; không mất dữ liệu, nhưng người đọc có thể hiểu sai khi thêm nguồn mới.
+- **docSoNgay biến trường thiếu hay sai kiểu thành 0, nên dòng JSON hỏng một phần hiện «0, không có lượt nào»**
+  Người dùng thấy gì: Nếu một ngày nào đó số đo được lưu thiếu một phần, màn hình có thể báo đỏ rằng hôm đó thu được 0 và không có lượt nào, trong khi thật ra là không đọc được. Với dữ liệu đang lưu hiện nay điều này chưa xảy ra.
+  Căn cứ: Hậu quả là báo động nhầm chứ không mất hay lộ dữ liệu, chỉ xảy ra khi dữ liệu lưu bị hỏng một phần hoặc đổi khuôn.
   file: `app/src/lib/so-thu-theo-ngay.ts`
   severity: low
   Đề xuất: known-limits
 
-- **Hình dạng 4 (assert âm tính không đối chứng): cách in «rút gọn» của E6 không trùng định dạng thật của app, nên vế ấy luôn xanh**
-  Người dùng thấy gì: Nếu sau này số của nguồn hiệu chuẩn lọt sang trang Thu thập ở dạng viết tắt, bộ kiểm tự động sẽ không phát hiện.
-  Căn cứ: Chưa thấy lộ số nào hôm nay và hai cách viết còn lại vẫn được canh; đây là chỗ hổng của lưới kiểm, sửa sau được.
-  file: `app/tests/so-thu-theo-ngay-db.test.tsx`
+- **Ghi chú S02 viết cứng mã nguồn và không có liên kết, lệch với khuôn sẵn có của trang Thu thập**
+  Người dùng thấy gì: Người vận hành thấy câu chỉ sang trang Chất lượng nhưng không bấm vào được, phải tự mở từ menu. Nếu sau này có thêm nguồn chỉ dùng hiệu chuẩn, câu ghi chú vẫn chỉ nhắc S02.
+  Căn cứ: Phiền nhẹ, người dùng tự đi được qua menu, không lộ số liệu và sửa sau rẻ.
+  file: `app/src/components/ops/collections/so-thu-theo-ngay.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Mô tả khối ghi «không nguồn nào lệch» cả khi có nguồn không đọc được dòng đo mới nhất**
+  Người dùng thấy gì: Đầu khối có thể ghi không nguồn nào lệch trong khi có một nguồn không đọc được số đo mới nhất. Người chỉ đọc câu tóm tắt có thể tưởng mọi thứ ổn, dù nhãn riêng của nguồn đó vẫn báo không đọc được.
+  Căn cứ: Chỉ xảy ra khi dòng đo bị hỏng, nhãn của nguồn vẫn cảnh báo đúng, không mất dữ liệu và sửa sau rẻ.
+  file: `app/src/components/ops/collections/so-thu-theo-ngay.tsx`
+  severity: low
+  Đề xuất: known-limits
+
+- **Hình dạng 2 (fixture viết tay, không phải đầu ra của bên ghi): 16 ca kết luận × ô ép verdict lên số của dòng «đạt», tạo dòng C2 không bao giờ ghi**
+  Người dùng thấy gì: Chữ hiện cho ngày không đo được hay chưa khai chuẩn mới được thử trên số liệu không có thật, nên nếu chữ đó sai với số liệu thật thì bộ thử không báo.
+  Căn cứ: Chỉ là độ phủ kiểm thử, chưa thấy người dùng gặp lỗi, không chạm dữ liệu.
+  file: `app/tests/so-thu-theo-ngay.test.tsx`
   severity: medium
   Đề xuất: known-limits
 
-- **Hình dạng 1 (đo chỉ dẫn thay vì đầu ra): ca «trang Chất lượng» chỉ khớp chữ trong mã nguồn page.tsx, không dựng trang**
-  Người dùng thấy gì: Nếu trang Chất lượng sau này không còn hiện hình của nguồn hiệu chuẩn, bộ kiểm tự động có thể vẫn báo đạt.
-  Căn cứ: Trang thật vẫn còn được người xem và được đo trên máy thu, nên lỗi khó đi xa; hậu quả chỉ nằm ở trang nội bộ.
-  file: `app/tests/so-thu-theo-ngay-db.test.tsx`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 2 (fixture viết tay đúng khuôn bên đọc): dòng `scorecard:so-thu-cu` không có lượt đi trọn từ lệnh ghi tới hàm đọc của app**
-  Người dùng thấy gì: Nếu sau này cách ghi số cũ đổi mà trang không đổi theo, phần lịch sử trên hình có thể biến mất mà bộ kiểm vẫn báo đạt.
-  Căn cứ: Chưa có bằng chứng hai bên đang lệch, lệnh kiểm sau khi áp sẽ nhìn thấy số cũ trên trang thật, và số cũ dựng lại được.
-  file: `app/tests/fixtures/so-thu-dong.mjs`
-  severity: medium
-  Đề xuất: known-limits
-
-- **Hình dạng 1 (đo bản song song thay vì hình được vẽ): lời hứa «mỗi điểm của hình bằng số trong dòng» chỉ đo ở bảng sr-only**
-  Người dùng thấy gì: Bộ kiểm tự động so số ở bảng đọc màn hình chứ không so chiều cao cột, nên một lỗi vẽ lệch ngày hay lệch số trên hình có thể lọt qua.
-  Căn cứ: Giới hạn này đã được ghi rõ từ trước, chưa thấy hình nào vẽ sai, và người xem trang vẫn có cơ hội phát hiện.
+- **Hình dạng 5 (tuyên «từng điểm», chỉ đo tập biết trước): doiChieu bỏ qua im lặng đường «đủ» của nguồn hay thước ngoài bảng THUOC, và không thấy điểm thừa trên đường**
+  Người dùng thấy gì: Với nguồn mới hoặc số đo đổi tên, phép đối chiếu có thể báo khớp dù đường trên hình chưa hề được so với số đã lưu. Nếu đường đó vẽ sai, người vận hành sẽ không được cảnh báo trước.
+  Căn cứ: Chưa thấy số nào hiện sai, nhưng lời cam kết từng điểm trùng khớp yếu hơn với nguồn thêm về sau; người ký có thể muốn siết trước khi dựa vào phép đo trên máy thu.
   file: `app/tests/fixtures/so-thu-doi-chieu.ts`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 3 (chỉ assert chuỗi có mặt, lời hứa là quan hệ): vị trí đường kẻ «trần» trên trục không được đo, chỉ so chữ nhãn**
+  Người dùng thấy gì: Nếu sau này đường trần bị kẻ sai độ cao mà chữ vẫn đúng, bộ thử không phát hiện và người xem có thể so cột với một đường lệch.
+  Căn cứ: Hiện chưa có lỗi nhìn thấy, chỉ thiếu lớp phòng hồi quy và thêm sau rất rẻ.
+  file: `app/tests/so-thu-theo-ngay.test.tsx`
   severity: low
   Đề xuất: known-limits
 
