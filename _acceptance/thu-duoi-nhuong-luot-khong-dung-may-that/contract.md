@@ -79,3 +79,7 @@ vì lượt nạp ngày thật đang chạy»; AC-1 đo đúng điều kiện �
   - Ngoài-1: Chạy test trên máy thu trong giờ lịch có thể làm vòng thu đuôi thật nhường lượt một lần; vòng kế tự bù, không mất dữ liệu.
   - Ngoài-2: Lượt chấm bị ngắt giữa chừng có thể để sót một tệp test tạm trong pipeline/scripts/; xoá tay.
   - Ngoài-3: Bước tự kiểm của bảng soát không chạy qua bước rút danh sách, nên bảng có thể thiếu dòng mà vẫn báo ổn.
+- HT99 (hồ sơ `chin-phep-do-cu-do-san`, Mạnh duyệt 28/12, `d-20261228T121914Z-10`) sửa ba phép đo; lời tiêu chí và chữ ký giữ nguyên:
+  - E6 (AC-6): bảng soát thêm 14 dòng cho tệp vào kho sau ngày ký.
+  - E1 (AC-1): đối chứng `2beb7d6ba` chạy bản test cũ với script thu của cùng commit ấy, thay vì với script hôm nay.
+  - E4 (AC-4) so đúng commit gộp `6da78b9f6`: xác nhận lại phạm vi lúc hàng này gộp, không canh hàng về sau. Trước đây trên main phép xanh vì không có gì để so.
