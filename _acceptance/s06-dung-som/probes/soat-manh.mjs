@@ -2,11 +2,11 @@
 // Cắt bản base và bản HEAD cùng một cách, sau mỗi ranh giới thẻ, dấu nháy, dấu phẩy, xuống dòng. So hai tập mảnh CÓ ĐẾM:
 // mảnh mới hay xuất hiện nhiều hơn thì soát cả mảnh. Tên vắt qua chỗ cắt: so cả chuỗi 2–4 mảnh liền nhau; chuỗi mới mà
 // trúng nhiều hơn tổng các mảnh của nó là đỏ. Chỉ in mã nguồn, không in chữ trúng.
-// Dùng: node soat-manh.mjs <lưới> <base> <tệp>   → 0 sạch · 1 trúng · khác = không soát được (bên gọi coi là đỏ)
+// Dùng: node soat-manh.mjs <lưới> <base> <tệp> [đầu khoảng, mặc định HEAD]   → 0 sạch · 1 trúng · khác = không soát được (bên gọi coi là đỏ)
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-const [luoi, base, tep] = process.argv.slice(2);
+const [luoi, base, tep, dau = "HEAD"] = process.argv.slice(2);
 const git = (...a) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
 const co = (ref) => git("ls-tree", "--name-only", ref, "--", tep).trim() !== "";
 const doc = (ref) => (co(ref) ? git("show", `${ref}:${tep}`).replaceAll("\0", " ") : "");
@@ -15,7 +15,7 @@ const td = napTuDien(() => {});
 const cat = (s) => s.split(/(?<=[<>"'`,\n])/);
 const dem = (ds) => { const m = new Map(); for (const x of ds) m.set(x, (m.get(x) ?? 0) + 1); return m; };
 const khoa = (x) => `${x.code}/lớp ${x.lop}`;
-const A = cat(doc(base)), B = cat(doc("HEAD")), trung = new Set();
+const A = cat(doc(base)), B = cat(doc(dau)), trung = new Set();
 const hon = (a, b) => { const ma = dem(a); return [...dem(b)].filter(([x, n]) => n > (ma.get(x) ?? 0)).map(([x]) => x); };
 
 const moi = hon(A, B);

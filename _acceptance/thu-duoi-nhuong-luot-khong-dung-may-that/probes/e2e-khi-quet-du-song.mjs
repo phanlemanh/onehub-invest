@@ -3,9 +3,10 @@
 // `db/db-thu.sh oneinvest_suite_ht46 --chay-trong` (TEST_DATABASE_URL_ADMIN trỏ cụm dùng một lần).
 // Dựng một tiến trình thật có dòng lệnh chứa scripts/chotot-daily.sh (giả lượt nạp ngày đang chạy), kiểm pgrep thật thấy nó,
 // rồi chạy: (1) tệp e2e của cây → phải xanh trọn; (2) bản tệp ấy ghim ở 2beb7d6ba (trước HT46) trong cùng điều kiện → phải đỏ ở
-// «snapshot C mới thật phải được nạp». Bản cũ chép tạm vào pipeline/scripts/ (cần đường tương đối của nó), xoá trong finally.
+// «snapshot C mới thật phải được nạp». Cả bản test cũ lẫn script thu cũ lấy ở 2beb7d6ba bằng git archive vào thư mục tạm (HT99,
+// d-20261228T121914Z-10): trước đây test cũ chạy với script thu của hôm nay, mà khung của test cũ không có bước chuyển đổi script nay gọi.
 import { spawn, spawnSync, execFileSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, symlinkSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +20,7 @@ const T = mkdtempSync(join(tmpdir(), "ht46-quet-du-"));
 mkdirSync(join(T, "scripts"));
 writeFileSync(join(T, "scripts/chotot-daily.sh"), "sleep 900\n");
 const gia = spawn("bash", [join(T, "scripts/chotot-daily.sh")], { stdio: "ignore" });
-const banCu = join(ROOT, "pipeline/scripts/.ht46-ban-truoc-e2e.test.mjs");
+const CAY_CU = join(T, "cay-cu"), banCu = join(CAY_CU, TEP);
 const dem = (s, k) => Number((s.match(new RegExp(`ℹ ${k} (\\d+)`)) ?? [])[1] ?? -1);
 try {
   await new Promise((r) => setTimeout(r, 500));
@@ -34,7 +35,9 @@ try {
   if (cay.status === 0 && qua.length === CA.length && f === 0 && s === 0) console.log(`ban cay: 2 ca HT46 pass · 0 fail · 0 skip (tổng ${p} pass)`);
   else if (s > 0) { console.log(`BAN CAY BO QUA: ${s} ca skip (DB?)`); loi++; }
   else { console.log(`BAN CAY DO: thoát ${cay.status} · pass ${p} · fail ${f}\n${cay.stdout.slice(-1200)}`); loi++; }
-  writeFileSync(banCu, execFileSync("git", ["-C", ROOT, "show", `${GHIM}:${TEP}`], { encoding: "utf8" }));
+  mkdirSync(CAY_CU);
+  execFileSync("tar", ["-xf", "-", "-C", CAY_CU], { input: execFileSync("git", ["-C", ROOT, "archive", "--format=tar", GHIM, "--", "scripts", "pipeline"], { maxBuffer: 1 << 29 }) });
+  if (!existsSync(join(CAY_CU, "pipeline/node_modules"))) symlinkSync(join(ROOT, "pipeline/node_modules"), join(CAY_CU, "pipeline/node_modules"));
   const cu = spawnSync(process.execPath, ["--test", banCu], { encoding: "utf8", env: process.env, timeout: 600_000 });
   // đối chứng nguyên nhân: CÙNG bản cũ, PATH đầu có pgrep giả thoát 1 («không có lượt quét đủ») → phải xanh. Chỉ khi đối
   // chứng xanh thì chiều đỏ ở trên mới là do nhường lượt, không do wrapper/schema trôi sau 2beb7d6ba.
@@ -50,7 +53,6 @@ try {
 } catch (e) { console.log(`PROBE HONG: ${e.message}`); loi++; }
 finally {
   gia.kill("SIGKILL");
-  rmSync(banCu, { force: true });
   rmSync(T, { recursive: true, force: true });
 }
 console.log(loi ? `E2E-CACH-LY DO (${loi})` : "E2E-CACH-LY OK");

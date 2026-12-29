@@ -1,0 +1,75 @@
+may-thu: NHÁP, hai cây cùng mang bản dò xã cũ của HT98
+may-thu: đối chứng e3dc3aafb8b03ec04e9728da4973adf62a09631e; ổ DB còn 146 GB; bắt đầu 2026-12-26T05:03:34Z
+may-thu: chép xong 2026-12-26T05:05:52Z
+ĐẠT bản chép có hơn 550.000 bài
+ĐẠT dò phường: 569213 trên 569213 bài, 4 danh sách, 3388 bài khớp, 0 lệch · cũ 57.3 s, mới 3.4 s
+ĐẠT dò phường: 5 bài cấy đúng đáp án ở cả hai bản
+ĐẠT chiều đỏ: bỏ chuẩn hoá dấu thì bài dấu tổ hợp lệch
+lượt lùi về mốc bằng mã cũ: 219 s
+  LƯỢT NHANH S03 xong 2026-12-26T05:13:56.594Z: 175.1s (đọc và tính 38.1, ghi 67.1, gắn 30.2, dải 35.3, sau nạp 68.7) · tin ghi 2 · phát biểu 0 · phân xử 18165 (mọi tin: chưa có mốc)
+ĐẠT lượt mốc: tin 24623 khoá, 0 khác
+ĐẠT lượt mốc: phát biểu 584491 khoá, 0 khác
+ĐẠT lượt mốc: lịch sử giá 258724 khoá, 0 khác
+ĐẠT lượt mốc: tin trên cổng 18165 khoá, 0 khác
+thả 5 phút: 39 bài · tải máy 8.2 8.0 7.4
+  LƯỢT NHANH S03 xong 2026-12-26T05:17:19.570Z: 107.8s (đọc và tính 40.5, ghi 7.6, gắn 24.8, dải 32.1, sau nạp 59.1) · tin ghi 9 · phát biểu 12 · phân xử 325
+ĐẠT 5 phút: tin 24623 khoá, 0 khác
+ĐẠT 5 phút: phát biểu 584491 khoá, 0 khác
+ĐẠT 5 phút: lịch sử giá 258724 khoá, 0 khác
+ĐẠT 5 phút: tin trên cổng 18168 khoá, 0 khác
+ĐẠT 5 phút: 9 tin đổi trong khoảng
+thả 15 phút: 148 bài · tải máy 8.0 8.2 7.7
+  LƯỢT NHANH S03 xong 2026-12-26T05:21:25.921Z: 116.3s (đọc và tính 41.8, ghi 9.0, gắn 27.9, dải 34.1, sau nạp 64.5) · tin ghi 31 · phát biểu 133 · phân xử 344
+ĐẠT 15 phút: tin 24623 khoá, 0 khác
+ĐẠT 15 phút: phát biểu 584525 khoá, 0 khác
+ĐẠT 15 phút: lịch sử giá 258724 khoá, 0 khác
+ĐẠT 15 phút: tin trên cổng 18169 khoá, 0 khác
+ĐẠT 15 phút: 31 tin đổi trong khoảng
+thả 2 giờ: 987 bài · tải máy 9.9 9.5 8.4
+  LƯỢT NHANH S03 xong 2026-12-26T05:25:53.175Z: 118.8s (đọc và tính 43.9, ghi 9.0, gắn 26.1, dải 36.5, sau nạp 65.1) · tin ghi 190 · phát biểu 659 · phân xử 499
+ĐẠT 2 giờ: tin 24624 khoá, 0 khác
+ĐẠT 2 giờ: phát biểu 584627 khoá, 0 khác
+ĐẠT 2 giờ: lịch sử giá 258725 khoá, 0 khác
+ĐẠT 2 giờ: tin trên cổng 18190 khoá, 0 khác
+ĐẠT 2 giờ: 191 tin đổi trong khoảng
+ĐẠT chiều đỏ: sửa một ô ở một DB thì phép so thấy 1 tin khác
+lô 1: 200 bài · lượt nhanh tới lúc sẵn sàng 112.2 s (nạp 0.0, phường từ dự án 3.6), tải 8.4 9.5 8.8 · mã trước vòng 250.4 s, tải 8.7 9.3 8.8
+  LƯỢT NHANH S03 xong 2026-12-26T05:30:11.582Z: 108.3s (đọc và tính 40.4, ghi 8.1, gắn 27.0, dải 29.9, sau nạp 59.2) · tin ghi 50 · phát biểu 72 · phân xử 540
+lô 2: 200 bài · lượt nhanh tới lúc sẵn sàng 115.0 s (nạp 0.0, phường từ dự án 3.7), tải 10.3 10.5 9.5 · mã trước vòng 243.9 s, tải 10.6 10.4 9.5
+  LƯỢT NHANH S03 xong 2026-12-26T05:36:16.887Z: 111.1s (đọc và tính 40.7, ghi 10.2, gắn 27.2, dải 29.7, sau nạp 59.3) · tin ghi 58 · phát biểu 101 · phân xử 579
+lô 3: 186 bài · lượt nhanh tới lúc sẵn sàng 113.9 s (nạp 0.0, phường từ dự án 3.8), tải 8.5 10.0 9.6 · mã trước vòng 238.6 s, tải 7.6 9.1 9.3
+  LƯỢT NHANH S03 xong 2026-12-26T05:42:14.381Z: 109.7s (đọc và tính 37.0, ghi 8.9, gắn 25.1, dải 35.7, sau nạp 63.2) · tin ghi 39 · phát biểu 74 · phân xử 598
+ĐẠT sau ba lô: tin 24626 khoá, 0 khác
+ĐẠT sau ba lô: phát biểu 584634 khoá, 0 khác
+ĐẠT sau ba lô: lịch sử giá 258727 khoá, 0 khác
+ĐẠT sau ba lô: tin trên cổng 18201 khoá, 0 khác
+ĐẠT sau ba lô: 133 tin đổi trong khoảng
+ĐẠT sẵn sàng, trung vị ba lượt: 113.9 s, trần 120 · mã trước vòng 243.9 s
+ĐẠT: mọi phép
+
+=== Lượt hai, 26/12 chiều, sau khi bước dải dựng nơi gắn một lần (nháp như lượt một) ===
+test chạm DB trên M5, mỗi tệp một DB: offer-area-band 2/2 · dien-tich-suy-ra-so 7/7 · dien-tich-suy-ra 13/13
+may-thu: NHÁP, hai cây cùng mang bản dò xã cũ của HT98
+may-thu: đối chứng e3dc3aafb8b03ec04e9728da4973adf62a09631e; ổ DB còn 139 GB; bắt đầu 2026-12-26T09:54:22Z
+may-thu: chép xong 2026-12-26T09:56:26Z
+bài S03: 569213 · tải máy 6.6 6.5 6.1 trên 18 nhân
+ĐẠT bản chép có hơn 550.000 bài
+lượt lùi về mốc bằng mã cũ: 254 s
+  LƯỢT NHANH S03 xong 2026-12-26T10:03:46.013Z: 153.0s (đọc và tính 41.2, ghi 65.4, gắn 27.7, dải 15.1, sau nạp 45.1) · tin ghi 2 · phát biểu 0 · phân xử 18165 (mọi tin: chưa có mốc)
+ĐẠT lượt mốc: tin 24623 khoá, 0 khác
+ĐẠT lượt mốc: phát biểu 584491 khoá, 0 khác
+ĐẠT lượt mốc: lịch sử giá 258724 khoá, 0 khác
+ĐẠT lượt mốc: tin trên cổng 18165 khoá, 0 khác
+lô 1: 200 bài · lượt nhanh tới lúc sẵn sàng 83.8 s (nạp 0.0, phường từ dự án 3.7), tải 7.2 9.0 8.1 · mã trước vòng 217.8 s, tải 6.2 8.3 7.9
+  LƯỢT NHANH S03 xong 2026-12-26T10:10:30.131Z: 80.0s (đọc và tính 35.2, ghi 7.2, gắn 22.3, dải 12.8, sau nạp 37.0) · tin ghi 50 · phát biểu 72 · phân xử 540
+lô 2: 200 bài · lượt nhanh tới lúc sẵn sàng 85.1 s (nạp 0.0, phường từ dự án 3.1), tải 7.1 8.2 8.0 · mã trước vòng 205.7 s, tải 5.9 7.6 7.8
+  LƯỢT NHANH S03 xong 2026-12-26T10:15:33.628Z: 81.8s (đọc và tính 36.4, ghi 7.5, gắn 22.4, dải 13.1, sau nạp 37.3) · tin ghi 58 · phát biểu 101 · phân xử 579
+lô 3: 186 bài · lượt nhanh tới lúc sẵn sàng 86.6 s (nạp 0.0, phường từ dự án 3.2), tải 6.0 6.7 7.3 · mã trước vòng 212.3 s, tải 6.2 6.5 7.2
+  LƯỢT NHANH S03 xong 2026-12-26T10:20:25.778Z: 83.1s (đọc và tính 35.9, ghi 7.8, gắn 22.7, dải 14.0, sau nạp 38.7) · tin ghi 39 · phát biểu 74 · phân xử 598
+ĐẠT sau ba lô: tin 24626 khoá, 0 khác
+ĐẠT sau ba lô: phát biểu 584634 khoá, 0 khác
+ĐẠT sau ba lô: lịch sử giá 258727 khoá, 0 khác
+ĐẠT sau ba lô: tin trên cổng 18201 khoá, 0 khác
+ĐẠT sau ba lô: 314 tin đổi trong khoảng
+ĐẠT sẵn sàng, trung vị ba lượt: 85.1 s, trần 120 · mã trước vòng 212.3 s
+ĐẠT: mọi phép
