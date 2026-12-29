@@ -172,5 +172,6 @@ Luật 6 trong `AGENTS.md`, ADR-0007, `.claude/rules/pii-spl.md`, `data-api/READ
 | AC2 | `pipeline/tests/che-chua-khoa-anh-ranh-gioi.mjs` | đòi đúng một tệp ghi bảng ảnh | khai thêm lệnh cấm ảnh |
 | BT11 | `scripts/quet-quyen-nguon.test.mjs` | ghim số dòng của tệp dựng | ghim lại số dòng |
 | PB40 | `buoc-4.mjs`, phép E6 | so với mọi dòng của tin sống | so với dòng còn đúng ảnh |
+| HT93 (thêm 30/12) | `scripts/canh-bao-bo-lich-s16.test.mjs`, ca HT93-AC-1 | ghim bảng job đúng 19 dòng | thêm đúng dòng `anh-cong-khai`, ghim 20 |
 
 Danh sách do phản biện 29/12 đọc mã mà ra, chưa chạy thử. Bước lập kế hoạch chạy trọn các ca này trên M5 rồi chốt.
