@@ -5,6 +5,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh api
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/sync-cloud.mjs", "scripts/anh-cong-khai-thuong-ky.sh", "data-api/src/lib/anh-kho-rieng.ts", "data-api/src/routes/listings.ts"]
@@ -21,6 +22,7 @@ evals:
   - id: E3
     criterion: AC-3
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh dut-giua
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/transform-media.mjs"]
@@ -37,6 +39,7 @@ evals:
   - id: E5
     criterion: AC-5
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh roi-tin
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**"]
@@ -45,6 +48,7 @@ evals:
   - id: E6
     criterion: AC-5
     executor: script
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh ban-chep-roi-tin
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**"]
@@ -53,6 +57,7 @@ evals:
   - id: E7
     criterion: AC-6
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh dong-bo
     chay_rieng: true
     paths: ["pipeline/sync-cloud.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
@@ -61,6 +66,7 @@ evals:
   - id: E8
     criterion: AC-7
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh go-tep
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/don-tep-anh-mo-coi.mjs"]
@@ -85,6 +91,7 @@ evals:
   - id: E11
     criterion: AC-9
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh lich
     chay_rieng: true
     paths: ["scripts/anh-cong-khai-thuong-ky.sh", "scripts/lib/canh-bao/**", "pipeline/so-luot-chay/job-theo-lich.mjs", "pipeline/anh-cong-khai.mjs", "_acceptance/anh-cho-tin-moi/rang/**"]
@@ -109,6 +116,7 @@ evals:
   - id: E14
     criterion: AC-12
     executor: test
+    layer: backend-effect
     cmd: bash _acceptance/anh-cho-tin-moi/rang/chay.sh hoi-lai-va-cam
     chay_rieng: true
     paths: ["pipeline/anh-cong-khai.mjs", "pipeline/lib/anh-cong-khai*.mjs", "pipeline/lib/day-anh.mjs", "agent/scripts/cong-anh-run.ts", "agent/src/agents/cong-anh.ts", "_acceptance/anh-cho-tin-moi/rang/**", "pipeline/cam-anh.mjs"]
