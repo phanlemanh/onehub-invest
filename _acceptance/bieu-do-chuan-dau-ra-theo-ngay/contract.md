@@ -5,7 +5,7 @@ slug: bieu-do-chuan-dau-ra-theo-ngay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, ops, cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-26
 design_doc: docs/superpowers/specs/2026-12-26-bieu-do-chuan-dau-ra-theo-ngay-design.md
