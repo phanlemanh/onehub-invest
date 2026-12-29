@@ -1,0 +1,116 @@
+schema_version: 1
+feature_slug: mat-mang-khong-tinh-dong-bo-hong
+# Lệnh viết thẳng, không thêm khoá vào _acceptance/config.yaml. Mục chay_rieng chỉ chạy trên M5, trong cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong); riêng E9b chạy trên bản chép DB máy thu ở M5.
+# probes/db.sh <mã> và probes/thuan.sh <mã>: bỏ mọi khoá cloud khỏi môi trường, chạy các ca của một tiêu chí, đỏ khi thiếu ca trong danh sách viết trước hay có ca bị bỏ qua. Viết ở bước viết mã.
+# Lỗi mạng dựng bằng máy chủ giả ở 127.0.0.1 (từ chối nối, cắt giữa câu trả lời, chứng chỉ hết hạn) đi qua mgmtExec thật, không tự ném chữ. Không mục nào gọi cloud thật.
+# «Commit mốc» ở mọi mục: commit main lấy vào nhánh gần nhất, ghi ở probes/khoang.txt, cập nhật mỗi lần lấy main (design doc §7). Dòng hỏng đưa cho thước ở E1b, E6 là do runMain in, không viết tay.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/thuan.sh HT115-AC-1
+    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs, scripts/fixtures/dong-bo-tang-dan/**, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Hai đoạn nhật ký thật chép vào fixture (29/12 05:00–20:25 và 05/12 17:00–07/12 01:00), chạy thước ở từng phút. 29/12: đúng một khoảng đỏ 07:40–11:58. 05–07/12: các khoảng đỏ trùng từng phút với thước của commit mốc. Chuỗi viết tay sáu lượt, không tới được cloud xen lượt đạt, ở pha danh mục và ở pha soát trước khi gửi: không đỏ, dòng in bắt đầu «Đồng bộ cloud: ổn» và nêu đúng số lượt; hai lượt cuối liền nhau đều không tới được cloud: đỏ; thêm một lượt đạt: hết đỏ. Chiều đỏ: thước của commit mốc còn đỏ lúc 12:30 ngày 29/12; bản sao miễn luôn luật hai lượt liền thì ca mất mạng kéo dài không đỏ và bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E1b
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh HT115-AC-1
+    paths: [pipeline/sync-cloud.mjs, scripts/check-freshness.mjs, pipeline/sync-cloud-khong-toi-pg.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Nhật ký do chính runMain in ra, không viết tay: ba lượt không tới được cloud (pha danh mục hai, pha soát trước khi gửi một) xen ba lượt đạt trên DB thử, đưa cho thước. Thước không đỏ và nêu 3 lượt. Cùng chuỗi mà lỗi là 57014: đỏ. Chiều đỏ: bản sao sync-cloud không in «chưa gửi gì» ở pha soát trước khi gửi thì thước đếm thiếu và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/thuan.sh HT115-AC-2
+    paths: [scripts/check-freshness.mjs, scripts/cloud-sync-hong.test.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Mười một ca, mỗi ca hai lượt hỏng xen lượt đạt, ca nào cũng phải đỏ. Pha danh mục: quá hạn 57014, thiếu bảng, 401, 429, 502, chữ lạ. Pha soát trước khi gửi: cột cấm, 500, 544. Pha soát sau tráo: hết lượt thử vì không tới được cloud, có vi phạm. Chiều đỏ: bản sao miễn cả pha danh mục thì sáu ca đầu đỏ, nêu tên từng ca; bản sao miễn mọi dòng có «fetch failed» thì ca hết lượt thử sau tráo đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh HT115-AC-3
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/sync-cloud-khong-toi-pg.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Trên DB đóng vai cloud, máy thu đổi dòng trước mỗi ca. Bốn kiểu không tới được (từ chối nối, hết giờ, chứng chỉ hết hạn, cắt giữa câu trả lời) × hai pha (danh mục, soát trước khi gửi) = tám ca: lượt hỏng mã 1, 0 dòng vào bảng tạm, sổ không có cờ, lượt kế tang-dan, băm từng dòng mọi bảng hai phía bằng nhau. 14 lượt hỏng liền rồi một lượt: tang-dan, hai phía bằng nhau. Cờ có sẵn từ lỗi soát tên nguồn, rồi một lượt không tới được cloud: lượt kế vẫn tron, nêu pha cũ. Cột cấm ở pha soát trước khi gửi, 429 và lỗi không dấu ở pha danh mục: lượt kế tron. Bị giết ở pha danh mục: lượt kế tron. Dòng trên «cloud» bị xoá tay trong lúc mất mạng: lượt kế tron vì số dòng khác sổ. Chiều đỏ: bản sao bỏ cờ cho cả pha danh mục thì ca 429 và ca lỗi không dấu đỏ; bản sao xoá cờ cũ thì ca cờ có sẵn đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh HT115-AC-4
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-khong-toi-pg.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Lỗi cấy sau COMMIT, cả lượt trọn lẫn tăng dần. Mã 500, 544 và đứt kết nối ở lần soát đầu, sạch ở lần hai: mã 0, đúng một dòng «sync xong», đúng một dòng cảnh báo thử lại, sổ không cờ. Hỏng hai lần đầu, sạch lần ba: mã 0. Lỗi ở câu soát cuối cùng của lần đầu: lần hai chạy lại đủ mọi câu, so danh sách câu của hai lần. Hỏng mãi: đúng ba lần chạy bộ câu soát. Mỗi lần soát chậm 20 giây rồi hỏng: dừng ở 45 giây cộng 2 giây sai số, không mở lần thử sau trần. Không lỗi: số lời gọi bằng commit mốc. Chiều đỏ: bản sao không thử lại thì ca 500 mã 1; bản sao tính trần riêng từng lần thử thì ca chậm vượt 47 giây."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh HT115-AC-5
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-khong-toi-pg.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Vi phạm thật dựng trên DB đóng vai cloud ngay sau COMMIT (mở quyền đọc công khai cho một bảng; thêm một dòng vào bảng tầng A). Bảy ca. Thấy ngay: SYNC FAIL [gate] có «LEAK GATE FAIL (sau tráo)» và tên bảng, bộ câu soát chạy đúng một lần, có cờ, lượt kế tron. Lần đầu 500, lần hai thấy: như trên, chạy đúng hai lần. Vi phạm ở câu đầu mà câu sau của cùng lần hỏng 500, rồi mọi lần sau cũng hỏng: bị bắt ngay lần một, bộ câu soát chạy đúng một lần, dòng hỏng có tên bảng, có cờ, lượt kế tron. Cùng ca ấy với câu sau đứng im tới trần 45 giây, và với câu sau bị cắt vì quá hạn 57014: như trên. Lỗi có mã 42501 của DB, không vi phạm: hỏng sau một lần, có cờ. Lượt trọn có vi phạm: như ca đầu. Ở cả bảy ca, thước đếm lượt ấy là hỏng. Chiều đỏ: bản sao dùng leakGate của commit mốc thì ba ca «câu sau hỏng» mất tên bảng và bị bắt; bản sao coi hết lượt thử là sạch thì ca hỏng mãi ra mã 0 và bị bắt; bản sao thử lại cả khi có vi phạm rồi lấy lần cuối, với vi phạm tự mất ở lần hai, thì mã 0 và bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh HT115-AC-6
+    paths: [pipeline/sync-cloud.mjs, scripts/check-freshness.mjs, pipeline/sync-cloud-khong-toi-pg.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Bốn ca sau COMMIT: không tới được cloud cả ba lần; 500 cả ba lần; câu soát đứng im tới hẹn giờ 45 giây của máy thu; DB thật cắt câu soát với mã 57014 trước 45 giây. Số lần chạy bộ câu soát viết trước: 3, 3, 1, 1. Mỗi ca: mã 1, một dòng SYNC FAIL [gate] có «đã ghi, chưa soát được», không có «sync xong», sổ không cờ, mã lượt trong sổ bằng mã trên «cloud». Lượt kế tang-dan, chạy đủ bộ câu soát, hai phía bằng nhau. Ghi sổ hỏng ở cùng lượt, hay có cờ từ trước: lượt kế vẫn tron. Đưa nhật ký do chính các lượt này in cho thước: một lượt thì đếm một, hai lượt xen lượt đạt thì đỏ, hai lượt liền thì đỏ. Vi phạm có thật mà lượt đầu không soát được: lượt kế thấy và hỏng. Chiều đỏ: bản sao miễn cả lượt này khỏi phép đếm thì ca xen lượt đạt không đỏ và bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh HT115-AC-7
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud-khong-toi-pg.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Chạy runRieng của PL22 với một tin mới. Cổng soát 500 một lần rồi sạch: xong, một dòng cảnh báo. Hỏng cả ba lần: «ĐẨY RIÊNG HỎNG [gate]», không cờ, lượt thường kế tang-dan và soát lại toàn cloud. Có vi phạm: hỏng, có cờ, lượt thường kế tron. Lượt riêng hỏng cổng soát rồi hai lượt thường kế cũng hỏng: thước đỏ. Ba lượt nhanh hỏng liền: phép xét cảnh báo của PL22 vẫn mở. Nhật ký của ba lượt riêng đưa cho thước và lệnh đo nhịp: số lượt thường không đổi. Chiều đỏ: bản sao để cờ ở mọi lỗi pha gate của đường riêng thì ca hai đỏ. runRieng chưa có trên main thì mục này đỏ, vì hàng này viết mã sau PL22."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/thuan.sh HT115-AC-8
+    paths: [pipeline/sync-cloud.mjs, pipeline/sync-cloud.test.mjs, scripts/check-freshness.mjs, scripts/do-nhip-cloud-sync.mjs, scripts/thuoc-dang-den-invest.mjs, scripts/lib/canh-bao/**, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Gọi mgmtExec thật tới máy chủ giả ở 127.0.0.1: từ chối nối, chứng chỉ hết hạn, cắt giữa câu trả lời; và tới một tên miền .invalid. Dòng hỏng có đúng mã lý do của từng ca và «chưa gửi gì»; quét đầu ra: 0 địa chỉ IP, 0 tên máy chủ, 0 lần gặp khoá thử. Lỗi không có mã: in «không rõ», không in chữ gốc của lý do. Đưa cùng nhật ký có dòng mới cho lệnh đo nhịp, thước 24 giờ, kho cảnh báo và đuôi nhật ký trang vận hành: số lượt, pha, kết luận trùng với khi dùng dòng cũ, trừ phép đếm của AC-1. Chiều đỏ: bản sao in nguyên chữ lý do thì phép quét địa chỉ đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9a
+    criterion: AC-9
+    executor: script
+    cmd: node _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/pham-vi.mjs
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, scripts/check-freshness.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Chỉ đọc chữ, không nạp sync-cloud.mjs. So commit mốc với đầu nhánh, đầu ghim ở gói bằng chứng, chưa ghim thì lấy HEAD. Tệp đổi nằm trong danh sách ở design doc §7. Mọi chuỗi SQL trong leakGate trùng nguyên văn và đúng thứ tự. Trùng nguyên văn trọn hàm: buildSwapSql, buildDeltaSwapSql, chonKieu, daLuiChac, dungLuot trừ phần đọc dòng hỏng, và trọn so-bam-cloud.mjs. LEAK_GATE_TRAN_S là 45, ngưỡng hai lượt liền là 2. Hợp đồng và danh sách phép đo của HT85 không đổi một byte. Không dòng thêm nào mang tên nguồn thật. Đối chứng: cây tạm lấy thêm một commit main của hàng khác rồi cập nhật mốc thì vẫn xanh. Chiều đỏ: mười bản cấy trong cây tạm (năm hàm hay tệp, hai hằng số, bớt một câu soát, sửa hợp đồng HT85, một tên giả) thì mỗi bản đỏ và nêu tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9b
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 180
+    cmd: node pipeline/scripts/check-cloud-sync-gop.mjs --nhom tat-ca
+    paths: [pipeline/sync-cloud.mjs, pipeline/lib/check-cloud-sync*, pipeline/scripts/check-cloud-sync*]
+    expected: "Lệnh của HT107, chạy trên bản chép DB máy thu ở M5: mọi ca có tên đều đạt, mã 0. Lệnh chưa có trên main thì mục này đỏ, vì hàng này viết mã sau HT107."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9c
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 90
+    cmd: bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/db.sh da-ky
+    paths: [pipeline/sync-cloud.mjs, scripts/check-freshness.mjs, pipeline/sync-cloud-swap-pg.test.mjs, pipeline/sync-cloud-tang-dan-pg.test.mjs, pipeline/sync-cloud-bat-lai-pg.test.mjs, pipeline/sync-cloud-danh-ba-nguoi.test.mjs, pipeline/sync-cloud-rieng-pg.test.mjs, pipeline/sync-cloud.test.mjs, scripts/cloud-sync-hong.test.mjs, pipeline/tests/cum-cloud.mjs, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "Trọn tám tệp test đã ký của HT47, HT10, HT85, NG5, PL22, test thuần và HT27: 0 đỏ, 0 bỏ qua, số ca không ít hơn số đếm ở commit mốc bằng cùng lệnh, và không ca đã ký nào bị sửa chữ (so từng tệp với commit mốc, chỉ cho thêm). Hai ca phải xanh nguyên văn: HT85-AC-4/pha (mã 429 ở danh mục, lỗi không rõ loại ở cổng soát) và PL22-AC-6/soat-sau-ghi. Chiều đỏ: bớt một ca khỏi bản sao của một tệp thì đỏ và nêu số thiếu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: node _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/tai-lieu.mjs
+    paths: [_acceptance/mat-mang-khong-tinh-dong-bo-hong/ap.md, _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/**]
+    expected: "ap.md đủ năm mục không trống: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; có câu gộp là có hiệu lực ở lượt kế; có việc xem ở ba lượt đầu; mọi tệp và cờ lệnh nêu trong đó có thật; không giá trị khoá, không tên nguồn thật. Chiều đỏ: xoá từng mục trong bản tạm thì năm lần đỏ, mỗi lần nêu tên mục."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
