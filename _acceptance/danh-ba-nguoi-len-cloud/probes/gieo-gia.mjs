@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// gieo-gia.mjs — dữ liệu GIẢ cho lượt thử E7 và E10 trên cụm PostGIS dùng một lần. Từ chối mọi DB ở cổng 5433 và mọi DB không phải DB của lượt.
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
+import { buocTongHopNguoi } from "../../../pipeline/lib/tong-hop-nguoi.mjs";
+
+const pg = createRequire(fileURLToPath(new URL("../../../pipeline/package.json", import.meta.url)))("pg");
+const u = new URL(process.env.DATABASE_URL ?? "postgres://x/x");
+if (u.hostname !== "127.0.0.1" || u.port === "5433" || !u.pathname.startsWith("/oneinvest_suite_ng5e")) { console.error("gieo-gia: không phải cụm dùng một lần, dừng"); process.exit(2); }
+const c = new pg.Client({ connectionString: u.href });
+await c.connect();
+const K = (n) => `pty_01GA${"X".repeat(21)}${n}`;
+const NGUOI = [[1, "S06", "Người Giả Một", 6], [2, "S06", "Người Giả Hai", 3], [3, "S05", "Người Giả Ba", 1], [4, "S03", "Người Giả Bốn", 2]];
+let so = 0;
+for (const [i, nguon, ten, soTin] of NGUOI) {
+  await c.query("INSERT INTO parties (party_key, source) VALUES ($1, $2)", [K(i), nguon]);
+  for (const [kind, value] of [["ten", ten], ["tai_khoan_nguon", `9000000${i}`], ["sdt", `+8490000000${i}`]])
+    await c.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, $2, $3, $4)", [K(i), kind, value, nguon]);
+  await c.query(`INSERT INTO party_contacts (party_key, kind, value, evidence_tier, method, rule_id, run_id) VALUES ($1, 'sdt', $2, 'observed', 'parser', 'so_tren_tin', 'ng5-gia')`, [K(i), `+8490000001${i}`]);
+  for (let k = 0; k < soTin; k++) {
+    const id = `ng5-gia-${++so}`;
+    await c.query(
+      `INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, offer_status, first_seen, last_seen, source, originating_system_key, seller_phone)
+       VALUES ($1, 'sale', 'apartment', 3000000000, 60, 'active', now() - interval '3 days', now(), $2, $1, $3)`, [id, nguon, `+8490000000${i}`]);
+    await c.query(`INSERT INTO party_roles (party_key, role, subject_key, evidence_tier, method, run_id) VALUES ($1, 'nguoi_dang', $2, 'fact', 'source_field', 'ng5-gia')`, [K(i), `${nguon}:${id}`]);
+  }
+}
+await buocTongHopNguoi(c, { runId: "ng5-gia", log: () => {} });
+console.log(`gieo-gia: ${NGUOI.length} người, ${so} tin (dữ liệu giả)`);
+await c.end();
