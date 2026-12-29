@@ -1049,7 +1049,7 @@ async function caseOverlap() {
   const L = buildLocalSim("ov_local");
   const C = buildCloudSim("ov_cloud");
   await runSync(L, C);
-  // PL22: hai lượt cùng máy thu xếp hàng bằng khoá của DB máy thu. Lượt cũ còn đến được từ DB khác, hay từ câu tráo đã gửi rồi lượt mới đứt; ca này
+  // PL22: hai lượt cùng máy thu xếp hàng bằng khoá của DB máy thu. Lượt cũ còn đến được từ DB khác, hay từ câu tráo đã gửi trước khi chính lượt ấy đứt; ca này
   // dựng lối thứ nhất: lượt A chạy trên bản sao, khoá tư vấn tính theo từng DB nên hai lượt chồng nhau thật ở cloud, có hay không có khoá ấy.
   const M = makeDb("ov_may_hai", L);
   const rd = startReader(C, 50);
