@@ -194,7 +194,7 @@ Không ghi bí mật ở đây. Giá trị gốc nằm ở `~/.oneinvest/cloud.e
 | Root / framework | `app` · Next.js · Node 24.x · Fluid compute |
 | Domain prod | `onehub-invest.vercel.app` (chưa có domain riêng) |
 | Vùng hàm | `hnd1` Tokyo, cùng vùng Supabase `ap-northeast-1`. Nguồn chính: `app/vercel.json` `regions`; mặc định project cũng đặt `hnd1` |
-| Env Production | `DATABASE_URL` (= `POOLER_TX`, pooler transaction :6543, sensitive) · `OPS_API_TOKEN` (= `CLOUD_OPS_API_TOKEN`, sensitive) · `RENAME_REFCALIB=1` |
+| Env Production | `DATABASE_URL` (= `POOLER_TX`, pooler transaction :6543, sensitive) · `OPS_API_TOKEN` (= `CLOUD_OPS_API_TOKEN`, sensitive) · `RENAME_REFCALIB=1` · `CRON_SECRET`, `DEAD_MAN_DISPATCH_TOKEN` (HT114, sensitive, chỉ Mạnh đặt) |
 | Env Preview | Không có — preview không nối DB prod (API ops có ghi). Preview trả 500 là đúng thiết kế |
 | `OPS_EMAILS` | Bỏ trống — vào /ops chỉ theo `users.role` admin/ops trên DB cloud |
 | Bảo vệ truy cập | Vercel Authentication «Standard» (`all_except_custom_domains`): domain prod công khai; URL từng deployment + preview cần đăng nhập Vercel. /ops còn cổng đăng nhập của app |
@@ -254,14 +254,17 @@ thu chết thì issue mở trong 110′ sau lần đẩy facts cuối (trượt 
   dự án Vercel `onehub-invest`. `CRON_SECRET`: chuỗi ngẫu nhiên, Vercel tự gửi kèm lời gọi. `DEAD_MAN_DISPATCH_TOKEN`:
   fine-grained token của GitHub, chỉ kho `onehub-invest`, chỉ quyền Actions ghi, hạn một năm, nhắc gia hạn 30/11/2027.
 - **Canh chính bộ hẹn giờ.** Biến kho `DEAD_MAN_HEN_GIO=1` thì mỗi lượt job đọc giờ các lượt gọi gần nhất: quá 60′ không có
-  lượt gọi → issue `dm-hen-gio`; hai lượt liền nhau cách không quá 20′ → đóng; một lượt bấm tay không đóng nó. Ngưỡng ở
+  lượt gọi → issue `dm-hen-gio`; hai lượt liền nhau cách không quá 20′ → đóng; một lượt bấm tay không đóng nó, hai lượt bấm tay sát nhau thì có (60′ sau mở lại). Ngưỡng ở
   `NGUONG_HEN_GIO` trong `scripts/lib/dead-man-hen-gio.mjs` (tách khỏi `NGUONG_DM`). Biến khác 1 là tắt.
 - **Đo nhịp thật** (chỉ đọc): `node scripts/do-nhip-dead-man.mjs --tu <ngày> [--den <ngày>]`. Phải thấy: hai giờ đầu sau
   khi gộp ít nhất 7 trong 8 nhịp; ngay sau khi bật canh, lượt kế xanh và nhật ký có `dm-hen-gio · song · giu`, không thì đặt
-  biến về 0; sau bảy ngày ít nhất 95% khoảng cách không quá 20′, không khoảng nào quá 60′.
+  biến về 0; sau bảy ngày ít nhất 95% khoảng cách không quá 20′, không khoảng nào quá 60′, và lượt xanh cuối cách
+  lúc đo không quá 20′.
 - **Thấy issue `dm-hen-gio`:** xem nhật ký route trên Vercel. `dead-man-timer: 401` là khoá gọi sai hay hết hạn, `403` hay
-  `404` là thiếu quyền; route trả 503 là thiếu khoá ở lần deploy ấy. Mạnh thay khoá rồi bấm Redeploy. Trong lúc ấy chỉ lịch
-  cũ của GitHub chạy, nên phát hiện chậm: giữa 4,5 giờ, dài nhất 19 giờ.
+  `404` là thiếu quyền; route trả 503 là thiếu khoá ở lần deploy ấy. Mạnh thay khoá rồi Redeploy, **bỏ chọn
+  «Use project's Ignore Build Step»** (không thì bản mới có thể bị huỷ và khoá mới không vào). Route không có dòng nhật ký nào
+  là cron bị tắt, hay vừa lùi về bản deploy trước HT114. Trong lúc ấy chỉ lịch cũ của GitHub chạy, nên phát hiện chậm: giữa
+  4,5 giờ, dài nhất 19 giờ. Bảng tra đủ mã: `ap.md` mục 3.
 - **Lùi, không cần deploy:** đặt `DEAD_MAN_HEN_GIO` về 0; Mạnh bấm Disable Cron Jobs trên Vercel và thu hồi token.
 - Thứ tự đặt khoá → gộp → đọc hai giờ → bật canh, cùng từng lệnh: `_acceptance/bao-may-thu-chet-dung-hen/ap.md`.
 - Cảnh báo này **chưa làm điện thoại rung**: issue do khoá của chính Mạnh mở nên GitHub không báo cho Mạnh (nối tiếp HT111).

@@ -6,7 +6,8 @@
 // Thoát 0 có bảng · 2 không đọc được, không có lượt nào trong khoảng, hay sai tham số (không in bảng).
 import { spawnSync } from "node:child_process";
 
-const DUONG = "repos/phanlemanh/onehub-invest/actions/workflows/dead-man.yml/runs?per_page=100";
+const DUONG = "repos/phanlemanh/onehub-invest/actions/workflows/dead-man.yml/runs";
+const MOI_TRANG = 100;
 const PHUT = 60000;
 const NHIP_TOT = 20; // phút: nhịp khai 15′ cộng độ trễ gọi
 
@@ -31,19 +32,25 @@ const tu = docGio("--tu", false);
 const den = new Date(Math.min(Date.now(), thamSo("--den") === undefined ? Infinity : +docGio("--den", true)));
 if (den <= tu) thoat("--den phải sau --tu, và --tu không ở tương lai");
 
-const r = spawnSync("gh", ["api", "--paginate", "--slurp", DUONG], { encoding: "utf8", maxBuffer: 1 << 28, timeout: 120000 });
-if (r.error || r.status !== 0) thoat(`gh không đọc được danh sách lượt chạy: ${(r.error?.message ?? r.stderr ?? "").trim().slice(0, 300)}`);
-let luot;
-try {
-  luot = JSON.parse(r.stdout).flatMap((t) => {
-    if (!Array.isArray(t.workflow_runs)) throw new Error("thiếu workflow_runs");
-    return t.workflow_runs;
-  });
-  luot = luot.map((l) => ({ ...l, gio: new Date(l.created_at) }));
-  if (luot.some((l) => !Number.isFinite(l.gio.getTime()))) throw new Error("created_at không phải giờ");
-} catch (e) {
-  thoat(`trả lời của GitHub sai khuôn: ${e.message.slice(0, 200)}`);
+// GitHub trả mới nhất trước: đọc từng trang, dừng ở trang đã lùi quá --tu, nên lịch sử dài không làm lệnh chậm dần.
+let luot = [];
+for (let p = 1; ; p++) {
+  const r = spawnSync("gh", ["api", `${DUONG}?per_page=${MOI_TRANG}&page=${p}`], { encoding: "utf8", maxBuffer: 1 << 28, timeout: 60000 });
+  if (r.error || r.status !== 0) thoat(`gh không đọc được danh sách lượt chạy: ${(r.error?.message ?? r.stderr ?? "").trim().slice(0, 300)}`);
+  let trang;
+  try {
+    trang = JSON.parse(r.stdout).workflow_runs;
+    if (!Array.isArray(trang)) throw new Error("thiếu workflow_runs");
+    trang = trang.map((l) => ({ ...l, gio: new Date(l.created_at) }));
+    if (trang.some((l) => !Number.isFinite(l.gio.getTime()))) throw new Error("created_at không phải giờ");
+  } catch (e) {
+    thoat(`trả lời của GitHub sai khuôn: ${e.message.slice(0, 200)}`);
+  }
+  luot.push(...trang);
+  if (trang.length < MOI_TRANG || trang.at(-1).gio < tu) break;
 }
+// Lượt mới chen vào giữa hai lần đọc đẩy lượt cũ sang trang sau: bỏ bản lặp theo id.
+luot = luot.filter((l, i) => l.id === undefined || luot.findIndex((x) => x.id === l.id) === i);
 luot = luot.filter((l) => l.gio >= tu && l.gio < den).sort((a, b) => a.gio - b.gio);
 if (luot.length === 0) thoat("không có lượt nào trong khoảng ngày này");
 

@@ -28,7 +28,7 @@ export const MSG = {
   kqMode: "chế độ sổ lệch bảng quyền (kiemQuyen)",
   machine: "chế độ machine mà mã thiếu kiemTokenMay",
   machineSession: "chế độ machine mà mã nhận phiên người",
-  cron: "chế độ cron mà mã thiếu kiemCron",
+  cron: "chế độ cron mà mã thiếu kiemCron hay không trả về lời từ chối của nó",
   cronSession: "chế độ cron mà mã nhận phiên người",
   cronBearer: "chế độ cron mà mã nhận bearer OPS_API_TOKEN",
   publicS02: "route public đọc bảng số S02 (airdna_*/ref_calib_*)",
@@ -184,7 +184,7 @@ export function checkApiSurface({ entries, files }) {
     if (e.mode === "machine" && !/\bkiemTokenMay\(/.test(run)) violations.push(`${e.route}: ${MSG.machine}`);
     if (e.mode === "machine" && (/\bkiemQuyen\(/.test(run) || sessionGate)) violations.push(`${e.route}: ${MSG.machineSession}`);
     // HT114: route do bộ hẹn giờ của Vercel gọi — chỉ nhận khoá cron, không phiên người, không bearer chung.
-    if (e.mode === "cron" && !/\bkiemCron\(/.test(run)) violations.push(`${e.route}: ${MSG.cron}`);
+    if (e.mode === "cron" && !/\bconst (\w+) = kiemCron\(\w+\);?\s*if \(!\1\.ok\) return \1\.res\b/.test(run)) violations.push(`${e.route}: ${MSG.cron}`);
     if (e.mode === "cron" && (/\bkiemQuyen\(/.test(run) || sessionGate)) violations.push(`${e.route}: ${MSG.cronSession}`);
     if (e.mode === "cron" && bearer) violations.push(`${e.route}: ${MSG.cronBearer}`);
     if (e.mode === "ops-session" && bearer) violations.push(`${e.route}: ${MSG.opsSessionBearer}`);
@@ -407,11 +407,11 @@ export const MUTATIONS = [
     return r && { entries, files: r };
   }],
   ["M31", "route cron (dead-man-timer) nhận phiên ops", MSG.cronSession, ({ entries, files }) => {
-    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "if (!c.ok) return c.res", "if (!c.ok && !canAccessOps(await getSessionUser())) return c.res");
+    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "const c = kiemCron(req)", "if (canAccessOps(await getSessionUser())) return Response.json({ ok: true })\n  const c = kiemCron(req)");
     return r && { entries, files: r };
   }],
   ["M32", "route cron (dead-man-timer) nhận bearer OPS_API_TOKEN", MSG.cronBearer, ({ entries, files }) => {
-    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "if (!c.ok) return c.res", 'if (!c.ok && req.headers.get("authorization") !== `Bearer ${process.env.OPS_API_TOKEN}`) return c.res');
+    const r = replaceIn(files, routeFile("v1/ops/dead-man-timer"), "const c = kiemCron(req)", 'if (req.headers.get("authorization") === `Bearer ${process.env.OPS_API_TOKEN}`) return Response.json({ ok: true })\n  const c = kiemCron(req)');
     return r && { entries, files: r };
   }],
 ];

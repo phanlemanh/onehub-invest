@@ -1,25 +1,22 @@
 // HT114 (_acceptance/bao-may-thu-chet-dung-hen) E4–E8: lịch Vercel, canh chính bộ hẹn giờ, mức hẹn trên số liệu thật, lệnh đo
 // nhịp. Thuần: không DB, không mạng ngoài, `gh` luôn là bản giả ghi sổ lời gọi. Chiều đỏ chạy trên bản chép.
 import assert from "node:assert/strict";
-import { execFileSync, spawn } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import http from "node:http";
+import { spawn } from "node:child_process";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import os from "node:os";
 import path from "node:path";
-import { after, test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { MSG, MUTATIONS, checkApiSurface, loadEntries, loadFiles } from "./check-api-surface.mjs";
 import { chayLuot } from "./dead-man.mjs";
+import { CAY, GOC, T, TAM, TOKEN, banChep, demApi, doc, san, sau, thanVoi } from "./fixtures/dead-man-san.mjs";
 import { KHOA_DM, xet } from "./lib/dead-man.mjs";
 import { docLuotGoi, xetHenGio } from "./lib/dead-man-hen-gio.mjs";
 import { MODES } from "./check-mcp-tools.mjs";
 import { evaluate } from "./smoke-api-matrix.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const GOC = path.join(HERE, "..");
-const doc = (tep) => readFileSync(path.join(GOC, tep), "utf8");
 
 // ================================================================= AC-4: lịch Vercel, sổ bề mặt API
 const ROUTE_HEN = "v1/ops/dead-man-timer";
@@ -60,6 +57,15 @@ test("HT114-AC-4 danh sách chế độ của bộ kiểm MCP bằng danh sách 
   assert.deepEqual(lechCheDo(MODES), []);
 });
 
+test("HT114-AC-4 route chế độ cron gọi kiemCron mà bỏ kết quả: bộ kiểm sổ đỏ nêu tên", async () => {
+  const base = { entries: await loadEntries(), files: loadFiles() };
+  const tep = `app/src/app/api/${ROUTE_HEN}/route.ts`;
+  for (const [tu, thanh] of [["  if (!c.ok) return c.res\n", ""], ["if (!c.ok) return c.res", "if (!c.ok) console.log(c.res)"], ["if (!c.ok)", "if (!c.ok && process.env.X)"]]) {
+    assert.ok(base.files[tep].includes(tu), tu);
+    assert.deepEqual(checkApiSurface({ ...base, files: { ...base.files, [tep]: base.files[tep].replace(tu, thanh) } }).violations, [`${ROUTE_HEN}: ${MSG.cron}`], tu);
+  }
+});
+
 test("HT114-AC-4 ma trận hành vi: route cron từ chối khách và bearer chung (401, hay 503 khi máy chưa đặt khoá) là đúng sổ; cho qua là vi phạm", async () => {
   const entries = await loadEntries();
   const kq = (status, body) => ["khách", "bearer"].map((caller) => ({ route: ROUTE_HEN, method: "GET", caller, status, body }));
@@ -88,87 +94,6 @@ test("chiều đỏ HT114-AC-4: cron sai một chữ, cron thứ hai, ba đột 
   assert.deepEqual(lechCheDo(MODES.filter((x) => x !== "cron")), ["bộ kiểm MCP thiếu chế độ cron"]);
 });
 
-// ================================================================= Đồ giả chung của AC-5, AC-6, AC-7
-const CU = "80a754b1d"; // main trước HT114
-const TAM = mkdtempSync(path.join(os.tmpdir(), "ht114-"));
-after(() => rmSync(TAM, { recursive: true, force: true }));
-const FIXTURE = JSON.parse(doc("scripts/fixtures/dead-man-than.json"));
-const TOKEN = "dm-thu-token-0123456789abcdef";
-const T = new Date("2026-12-04T00:00:00.000Z");
-const sau = (phut, goc = T) => new Date(goc.getTime() + phut * 60000);
-
-// `gh` giả của VH4 thêm lệnh `api`: chỉ nhận lời đọc danh sách lượt chạy của dead-man.yml, lệnh hay đường khác thoát 9.
-const GH_GIA = `#!/usr/bin/env node
-const fs = require("fs"), path = require("path");
-const D = process.env.FAKE_GH_DIR;
-const doc = (f, md) => fs.existsSync(path.join(D, f)) ? JSON.parse(fs.readFileSync(path.join(D, f), "utf8")) : md;
-const a = process.argv.slice(2);
-let stdin = "";
-try { stdin = fs.readFileSync(0, "utf8"); } catch {}
-fs.appendFileSync(path.join(D, "goi.log"), JSON.stringify({ argv: a, stdin }) + "\\n");
-const issues = doc("issues.json", []);
-const ghi = () => fs.writeFileSync(path.join(D, "issues.json"), JSON.stringify(issues));
-const xong = (s) => { if (s !== undefined) process.stdout.write(s); process.exit(0); };
-if (a[0] === "repo" && a[1] === "view") xong("true\\n");
-if (a[0] === "issue" && a[1] === "list") xong(JSON.stringify(issues.filter((i) => i.open).map((i) => ({ number: i.number, body: i.body }))));
-if (a[0] === "issue" && a[1] === "create") { issues.push({ number: issues.length + 1, body: stdin, open: true, argv: a }); ghi(); xong(); }
-if (a[0] === "issue" && a[1] === "close") { for (const i of issues) if (i.number === Number(a[2])) i.open = false; ghi(); xong(); }
-if (a[0] === "api" && a.length === 2) {
-  const u = new URL("https://api.github.com/" + a[1]);
-  if (u.pathname === "/repos/phanlemanh/onehub-invest/actions/workflows/dead-man.yml/runs" && u.searchParams.get("event") === "workflow_dispatch") {
-    const kb = doc("luot.json", { goi: [] });
-    if (kb.thoat) { process.stderr.write("HTTP 403: khong duoc doc"); process.exit(kb.thoat); }
-    if (kb.tho !== undefined) xong(kb.tho);
-    const n = Number(u.searchParams.get("per_page") || 30);
-    xong(JSON.stringify({ total_count: kb.goi.length, workflow_runs: kb.goi.slice(0, n) }));
-  }
-}
-process.stderr.write("gh gia: lenh la " + a.join(" ")); process.exit(9);
-`;
-
-/** Một sân thử: route giả, `gh` giả giữ trạng thái issue, danh sách lượt gọi đặt tay. */
-async function san() {
-  const d = mkdtempSync(path.join(TAM, "san-"));
-  const bin = path.join(d, "gh");
-  writeFileSync(bin, GH_GIA);
-  chmodSync(bin, 0o755);
-  const tt = { status: 200, than: FIXTURE };
-  const sv = http.createServer((_q, r) => r.writeHead(tt.status, { "content-type": "application/json" }).end(JSON.stringify(tt.than)));
-  await new Promise((r) => sv.listen(0, "127.0.0.1", r));
-  const doc = (f, md) => (existsSync(path.join(d, f)) ? readFileSync(path.join(d, f), "utf8") : md);
-  const url = `http://127.0.0.1:${sv.address().port}/x`;
-  const env = { ...process.env, FAKE_GH_DIR: d };
-  const nk = [];
-  return {
-    d, bin, env, url, nk, tt,
-    issues: () => JSON.parse(doc("issues.json", "[]")),
-    mo: () => JSON.parse(doc("issues.json", "[]")).filter((i) => i.open).map((i) => i.body.match(/^canh-bao-khoa: (\S+)\n/)[1]).sort(),
-    datMo: (khoa) => writeFileSync(path.join(d, "issues.json"), JSON.stringify([{ number: 1, body: `canh-bao-khoa: ${khoa}\n`, open: true, argv: [] }])),
-    goi: () => doc("goi.log", "").split("\n").filter(Boolean).map((l) => JSON.parse(l)),
-    /** Chạy một lượt lúc `bayGio`; `goi` là các lượt workflow_dispatch, mới nhất trước. */
-    async luot(bayGio, { than = thanVoi({ pushed: sau(-5, bayGio) }), status = 200, goi = [], kb = {}, henGio = true, chay = chayLuot } = {}) {
-      Object.assign(tt, { than, status });
-      const dang = goi.map((g) => (g instanceof Date ? { created_at: g.toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success" } : g));
-      writeFileSync(path.join(d, "luot.json"), JSON.stringify({ goi: dang, ...kb }));
-      return chay({ url, token: TOKEN, ghBin: bin, bayGio, ghEnv: env, ghi: (x) => nk.push(x), henGio });
-    },
-    dong: () => new Promise((r) => { sv.closeAllConnections(); sv.close(r); }),
-  };
-}
-const thanVoi = ({ pushed, connected = true, down = null }) => ({ ...FIXTURE, pushed_at: pushed.toISOString(), s03: { ...FIXTURE.s03, connected, down_since: down ? down.toISOString() : null } });
-const demApi = (s) => s.goi().filter((x) => x.argv[0] === "api").length;
-
-const CAY = ["dead-man.mjs", "lib/dead-man.mjs", "lib/dead-man-hen-gio.mjs", "lib/canh-bao/gui.mjs"];
-/** chayLuot của bản chép scripts/ trong thư mục tạm, sửa một chỗ — chỗ neo mất thì ném. */
-async function banChep(tep, tu, thanh) {
-  const d = mkdtempSync(path.join(TAM, "ban-"));
-  for (const t of CAY) { mkdirSync(path.dirname(path.join(d, t)), { recursive: true }); cpSync(path.join(HERE, t), path.join(d, t)); }
-  const src = readFileSync(path.join(d, tep), "utf8");
-  assert.ok(src.includes(tu), `chỗ neo của bản chép không còn trong ${tep}: ${tu}`);
-  writeFileSync(path.join(d, tep), src.replace(tu, () => thanh));
-  return (await import(pathToFileURL(path.join(d, "dead-man.mjs")).href)).chayLuot;
-}
-
 // ================================================================= AC-6: canh chính bộ hẹn giờ (các ô viết trước)
 const T5H = sau(300); // giờ chuẩn của các ô dưới
 const cach = (...phut) => phut.map((p) => sau(-p, T5H));
@@ -178,6 +103,7 @@ test("HT114-AC-6 xetHenGio: bảng biên viết trước", () => {
     ["chưa từng có lượt gọi", [], "ngung"],
     ["gần nhất 59′, trước đó 74′", cach(59, 74), "song"],
     ["gần nhất đúng 60′", cach(60, 75), "song"],
+    ["gần nhất 60′ 1 giây", cach(60 + 1 / 60, 75), "ngung"],
     ["gần nhất 61′", cach(61, 76), "ngung"],
     ["một lượt duy nhất vừa gọi", cach(0), "chua-ro"],
     ["hai lượt cách 15′", cach(0, 15), "song"],
@@ -199,7 +125,11 @@ test("HT114-AC-6 lượt gọi gần nhất 59′ → không mở; 61′ → m�
     const i = s.issues();
     assert.equal(i.length, 1);
     assert.ok(i[0].body.startsWith("canh-bao-khoa: dm-hen-gio\n") && i[0].open);
-    assert.equal(i[0].argv[i[0].argv.indexOf("--label") + 1], "canh-bao");
+    const co = (ten) => i[0].argv[i[0].argv.indexOf(ten) + 1];
+    assert.equal(co("--label"), "canh-bao");
+    assert.match(co("--title"), /^dead-man: bộ hẹn giờ .*ngừng$/);
+    assert.match(i[0].body, /không gọi job dead-man quá 60′/);
+    assert.match(i[0].body, /docs\/ops\/runtime-map\.md mục dead-man/);
     assert.ok(!s.nk.concat(s.goi().map((x) => JSON.stringify(x))).join("\n").includes(TOKEN), "token lộ");
   } finally { await s.dong(); }
 });
@@ -323,54 +253,16 @@ test("chiều đỏ HT114-AC-6: đóng khi có một lượt gọi mới → «l
 });
 
 // ================================================================= AC-7: việc cũ không đổi
-const cu = (tep) => execFileSync("git", ["show", `${CU}:${tep}`], { cwd: GOC, encoding: "utf8" });
-
-test("HT114-AC-7 hai tệp test của VH4 giống từng byte bản trước HT114", () => {
-  for (const tep of ["scripts/dead-man.test.mjs", "scripts/dead-man-workflow.test.mjs"]) assert.ok(doc(tep) === cu(tep), `${tep} đã đổi`);
-});
-
-// 12 giờ, mỗi 30′ một lượt: khoẻ → ngừng đẩy → hồi → S03 đứt → route hỏng → route lành, S03 còn đứt → S03 nối lại.
-const CHUOI = Array.from({ length: 24 }, (_, i) => {
-  const bayGio = sau(30 * (i + 1));
-  const tuoi = (o = {}) => ({ than: thanVoi({ pushed: sau(-5, bayGio), ...o }) });
-  if (i < 2) return tuoi();
-  if (i < 8) return { than: thanVoi({ pushed: sau(55) }) };
-  if (i < 10) return tuoi();
-  const dut = { connected: false, down: sau(300) };
-  if (i < 15) return tuoi(dut);
-  if (i < 18) return { status: 500 };
-  return i < 21 ? tuoi(dut) : tuoi();
-});
-async function chayChuoi(chay, { henGio = false } = {}) {
-  const s = await san();
-  try {
-    const viec = [];
-    for (const [i, o] of CHUOI.entries()) {
-      const bayGio = sau(30 * (i + 1));
-      viec.push(await s.luot(bayGio, { ...o, chay, henGio, goi: [bayGio, sau(-15, bayGio)] }));
-    }
-    return { goi: s.goi(), nk: s.nk, viec };
-  } finally { await s.dong(); }
-}
-
-test("HT114-AC-7 biến tắt: chuỗi lời gọi gh, nhật ký và việc đã làm trong 12 giờ bằng mã trước HT114; biến bật và nhịp khoẻ: chỉ thêm một lời đọc mỗi lượt", async () => {
-  const d = mkdtempSync(path.join(TAM, "cu-"));
-  for (const t of CAY.filter((x) => x !== "lib/dead-man-hen-gio.mjs")) { mkdirSync(path.dirname(path.join(d, t)), { recursive: true }); writeFileSync(path.join(d, t), cu(`scripts/${t}`)); }
-  const chayCu = (await import(pathToFileURL(path.join(d, "dead-man.mjs")).href)).chayLuot;
-  const [a, b, c] = await Promise.all([chayChuoi(chayCu), chayChuoi(chayLuot), chayChuoi(chayLuot, { henGio: true })]);
-  const loaiViec = new Set(a.viec.flatMap((v) => v.viec.map((x) => `${x.khoa} ${x.viec}`)));
-  for (const v of ["dm-facts mo", "dm-facts dong", "dm-s03 mo", "dm-s03 dong", "dm-doc-hong mo", "dm-doc-hong giu", "dm-doc-hong dong"]) assert.ok(loaiViec.has(v), `chuỗi thử không đi qua «${v}»`);
-  assert.deepEqual(b, a);
-  assert.deepEqual(c.goi.filter((x) => x.argv[0] !== "api"), a.goi);
-  assert.equal(c.goi.length - a.goi.length, CHUOI.length);
-});
-
-test("HT114-AC-7 workflow chỉ thêm đúng một dòng, trong env của bước chạy", () => {
-  const moi = doc(".github/workflows/dead-man.yml").split("\n");
-  const truoc = cu(".github/workflows/dead-man.yml").split("\n");
-  const them = moi.filter((l) => l.includes("DEAD_MAN_HEN_GIO"));
-  assert.deepEqual(them, ["          DEAD_MAN_HEN_GIO: ${{ vars.DEAD_MAN_HEN_GIO }}"]);
-  assert.deepEqual(moi.filter((l) => !them.includes(l)), truoc);
+test("HT114-AC-7 biến bật và nhịp khoẻ: chỉ thêm đúng một lời đọc mỗi lượt so với biến tắt", async () => {
+  const [tat, bat] = await Promise.all([false, true].map(async (henGio) => {
+    const s = await san();
+    try {
+      for (const p of [0, 15, 30]) await s.luot(sau(p, T5H), { henGio, goi: [sau(p, T5H), sau(p - 15, T5H)] });
+      return s.goi();
+    } finally { await s.dong(); }
+  }));
+  assert.deepEqual(bat.filter((x) => x.argv[0] !== "api"), tat);
+  assert.equal(bat.length - tat.length, 3);
   assert.deepEqual(Object.keys(buocChay().env).sort(), ["DEAD_MAN_HEN_GIO", "DEAD_MAN_TOKEN", "GH_TOKEN"]);
 });
 
@@ -513,7 +405,7 @@ test("chiều đỏ HT114-AC-5: nhịp 30 phút → «quá 110 phút»", () => {
 });
 
 // ================================================================= AC-8: lệnh đo nhịp thật
-// `gh` giả của lệnh đo: chỉ nhận lời ĐỌC danh sách lượt chạy; không có --paginate thì chỉ trả trang đầu, như GitHub.
+// `gh` giả của lệnh đo: chỉ nhận lời ĐỌC danh sách lượt chạy, trả đúng một trang mỗi lời gọi, như GitHub.
 const GH_DO = `#!/usr/bin/env node
 const fs = require("fs"), path = require("path");
 const D = process.env.FAKE_GH_DIR;
@@ -521,15 +413,13 @@ const a = process.argv.slice(2);
 fs.appendFileSync(path.join(D, "goi.log"), JSON.stringify(a) + "\\n");
 const kb = JSON.parse(fs.readFileSync(path.join(D, "kb.json"), "utf8"));
 if (kb.thoat) { process.stderr.write("HTTP 502: may chu loi"); process.exit(kb.thoat); }
-const co = a.filter((x) => x.startsWith("-"));
-const duong = a.filter((x) => !x.startsWith("-"));
-const u = new URL("https://api.github.com/" + duong[1]);
-if (duong.length !== 2 || duong[0] !== "api" || co.some((x) => !["--paginate", "--slurp"].includes(x)) || u.pathname !== "/repos/phanlemanh/onehub-invest/actions/workflows/dead-man.yml/runs") { process.stderr.write("lenh la"); process.exit(9); }
+const u = new URL("https://api.github.com/" + a[1]);
+if (a.length !== 2 || a[0] !== "api" || u.pathname !== "/repos/phanlemanh/onehub-invest/actions/workflows/dead-man.yml/runs") { process.stderr.write("lenh la"); process.exit(9); }
 if (kb.tho !== undefined) { process.stdout.write(kb.tho); process.exit(0); }
 const n = Number(u.searchParams.get("per_page") || 30);
-const trang = [];
-for (let i = 0; i < Math.max(1, kb.luot.length); i += n) trang.push({ total_count: kb.luot.length, workflow_runs: kb.luot.slice(i, i + n) });
-process.stdout.write(JSON.stringify(co.includes("--paginate") ? trang : trang.slice(0, 1)));
+const p = Number(u.searchParams.get("page") || 1);
+const luot = [...kb.luot, ...(p > 1 && kb.chen ? [kb.chen] : [])].sort((x, y) => (x.created_at < y.created_at ? 1 : -1)); // GitHub trả mới nhất trước
+process.stdout.write(JSON.stringify({ total_count: luot.length, workflow_runs: luot.slice((p - 1) * n, p * n) }));
 `;
 const DO = path.join(HERE, "do-nhip-dead-man.mjs");
 async function chayDo(kb, thamSo = ["--tu", "2026-12-11", "--den", "2026-12-29"], tep = DO) {
@@ -573,6 +463,28 @@ test("HT114-AC-8 96 nhịp 15 phút trượt hai nhịp rời nhau, một lượ
   assert.match(k.ra, /^lượt xanh cuối cách lúc cuối của khoảng đo: 15 phút$/m);
 });
 
+test("HT114-AC-8 ngưỡng 20 phút, p95 và khoảng giữa tính đúng trên các khoảng lệch nhau", async () => {
+  // 20 khoảng, viết tay: 10 × 5′, 7 × 20′, rồi 21′, 40′, 50′ → không quá 20′ là 17/20; hạng 10 = 5′; hạng 19 = 40′ (p90 sẽ là 21′).
+  const khoang = [5, 20, 5, 21, 5, 20, 5, 50, 5, 20, 5, 20, 5, 40, 5, 20, 5, 20, 5, 20];
+  let g = 0;
+  const luot = [0, ...khoang.map((k) => (g += k))].map((p) => ({ created_at: sau(p, N0).toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success" }));
+  const k = await chayDo({ luot }, MOT_NGAY);
+  assert.deepEqual(k.o(MOI), ["21", "5 phút", "40 phút", "50 phút", "85,0%"]);
+});
+
+test("HT114-AC-8 lịch sử dài: chỉ đọc tới trang chứa ngày bắt đầu, vẫn đủ lượt trong khoảng", async () => {
+  const luot = Array.from({ length: 1000 }, (_, i) => ({ created_at: sau(-15 * i, new Date("2026-12-20T23:50:00Z")).toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success" }));
+  const k = await chayDo({ luot }, MOT_NGAY);
+  assert.equal(k.o(MOI)[0], "96");
+  assert.ok(k.goi.length <= 2, `đọc ${k.goi.length} trang`);
+});
+
+test("HT114-AC-8 lượt mới chen vào giữa hai trang: lượt bị đẩy sang trang sau không đếm hai lần", async () => {
+  const luot = Array.from({ length: 150 }, (_, i) => ({ id: i, created_at: sau(5 * i, N0).toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success" }));
+  const k = await chayDo({ luot, chen: { id: 999, created_at: sau(5 * 150, N0).toISOString(), event: "workflow_dispatch", status: "completed", conclusion: "success" } }, MOT_NGAY);
+  assert.deepEqual(k.o(MOI), ["150", "5 phút", "5 phút", "5 phút", "100,0%"]);
+});
+
 /** Lỗi có tên của bốn chuỗi kết cục; rỗng = đạt. */
 async function soatKetCuc(tep) {
   const loi = [];
@@ -596,15 +508,14 @@ async function soatNhieuTrang(tep) {
 test("HT114-AC-8 quá 100 lượt: đọc đủ các trang; mọi lời gọi gh là đọc", async () => {
   assert.deepEqual(await soatNhieuTrang(DO), []);
   const k = await chayDo({ luot: LUOT_CHAY });
-  assert.equal(k.goi.length, 1);
-  assert.deepEqual(k.goi[0].filter((x) => x.startsWith("-")).sort(), ["--paginate", "--slurp"]);
+  assert.ok(k.goi.length >= 1 && k.goi.every((a) => a.length === 2 && a[0] === "api"), JSON.stringify(k.goi)); // không cờ nào: gh api trần là GET
 });
 
 test("HT114-AC-8 gh lỗi, trả lời sai khuôn, khoảng ngày không có lượt nào, thiếu tham số: thoát 2 kèm lý do, không in bảng", async () => {
   const O = [
     [{ thoat: 1 }, undefined, /HTTP 502/],
     [{ tho: "<html>" }, undefined, /sai khuôn/],
-    [{ tho: '[{"message":"x"}]' }, undefined, /sai khuôn/],
+    [{ tho: '{"message":"x"}' }, undefined, /sai khuôn/],
     [{ luot: LUOT_CHAY }, ["--tu", "2026-11-01", "--den", "2026-11-02"], /không có lượt nào/],
     [{ luot: LUOT_CHAY }, [], /--tu/],
     [{ luot: LUOT_CHAY }, ["--tu", "hôm qua"], /--tu/],
@@ -626,7 +537,7 @@ test("chiều đỏ HT114-AC-8: chỉ đọc trang đầu → «thiếu lượt�
     writeFileSync(tep, src.replace(tu, () => thanh));
     return tep;
   };
-  assert.deepEqual(await soatNhieuTrang(sua('"--paginate", ', "")), ["thiếu lượt: đọc 100, có 250"]);
+  assert.deepEqual(await soatNhieuTrang(sua("trang.length < MOI_TRANG", "true")), ["thiếu lượt: đọc 100, có 250"]);
   const loi = await soatKetCuc(sua('l.status === "completed" && l.conclusion === "success"', "true"));
   assert.ok(loi.length === 4 && loi.every((x) => x.startsWith("tính cả lượt không chạy")), loi.join(" | "));
 });

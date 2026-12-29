@@ -48,9 +48,12 @@ const cong = (s: http.Server) => (s.address() as AddressInfo).port
 
 const fetchThat = globalThis.fetch
 const nhatKy: string[] = []
-const consoleThat = { log: console.log, error: console.error, warn: console.warn, info: console.info }
+const dongTho: string[] = [] // ghi thẳng ra stdout, stderr; lẫn cả lời của bộ chạy test nên chỉ dùng để tìm khoá
+const KENH = ["log", "error", "warn", "info", "debug", "trace"] as const
+const consoleThat = Object.fromEntries(KENH.map((k) => [k, console[k]]))
 const TAM = mkdtempSync(join(tmpdir(), "ht114-timer-"))
 let GET: Get
+let maxDuration: number
 // Bộ kiểm sổ có await ở cấp tệp nên nạp động (tsx dịch tệp test sang CommonJS).
 let importClosure: (vao: string, files: Record<string, string>) => string[]
 let loadFiles: () => Record<string, string>
@@ -71,7 +74,7 @@ before(async () => {
   }) as typeof fetch
   process.env.DATABASE_URL = "postgres://127.0.0.1:9/khong" // không ai nghe: route chạm DB là hỏng
   process.env.OPS_API_TOKEN = KHOA_OPS
-  GET = ((await import("@/app/api/v1/ops/dead-man-timer/route")) as { GET: Get }).GET
+  ;({ GET, maxDuration } = (await import("@/app/api/v1/ops/dead-man-timer/route")) as { GET: Get; maxDuration: number })
 })
 
 after(async () => {
@@ -93,15 +96,20 @@ async function goi(get: Get, { mt = DU, header = { authorization: `Bearer ${KHOA
   dat("DEAD_MAN_DISPATCH_TOKEN", mt.goi)
   const dau = so.length
   const dauNk = nhatKy.length
-  for (const k of ["log", "error", "warn", "info"] as const) console[k] = (...a: unknown[]) => void nhatKy.push(a.map(String).join(" "))
+  const dauTho = dongTho.length
+  for (const k of KENH) console[k] = (...a: unknown[]) => void nhatKy.push(a.map(String).join(" "))
+  // Ghi thẳng ra stdout/stderr cũng là nhật ký trên Vercel; vẫn cho đi tiếp vì bộ chạy test dùng chung stdout.
+  const ghiThat = [process.stdout, process.stderr].map((l) => [l, l.write] as const)
+  for (const [l, w] of ghiThat) l.write = ((...a: Parameters<typeof w>) => (dongTho.push(typeof a[0] === "string" ? a[0] : Buffer.from(a[0]).toString("latin1")), w.apply(l, a))) as typeof w
   const t0 = performance.now()
   try {
     const res = await get(new Request(url, { headers: header }))
     const than = await res.text()
-    const noi = [than, JSON.stringify([...res.headers]), ...nhatKy.slice(dauNk)].join("\n")
+    const noi = [than, JSON.stringify([...res.headers]), ...nhatKy.slice(dauNk), ...dongTho.slice(dauTho)].join("\n")
     return { status: res.status, than, noi, nk: nhatKy.slice(dauNk), loi: so.slice(dau), ms: performance.now() - t0 }
   } finally {
     Object.assign(console, consoleThat)
+    for (const [l, w] of ghiThat) l.write = w
   }
 }
 
@@ -180,6 +188,7 @@ const TU_CHOI: O[] = [
   { ten: "môi trường thiếu cả hai", mt: {}, header: { authorization: "Bearer undefined" }, muon: 503 },
 ]
 const KHOA_TRONG: O[] = [
+  { ten: "môi trường thiếu cả hai, lời gọi «Bearer »", mt: {}, header: { authorization: "Bearer " }, muon: 503 },
   { ten: "khoá cron là chuỗi rỗng, lời gọi «Bearer »", mt: { cron: "", goi: KHOA_GOI }, header: { authorization: "Bearer " }, muon: 503 },
   { ten: "khoá cron ngắn hơn 16 ký tự", mt: { cron: "ngan-qua", goi: KHOA_GOI }, header: { authorization: "Bearer ngan-qua" }, muon: 503 },
   { ten: "khoá gọi là chuỗi rỗng", mt: { cron: KHOA_CRON, goi: "" }, header: { authorization: `Bearer ${KHOA_CRON}` }, muon: 503 },
@@ -197,7 +206,7 @@ async function soatChan(get: Get): Promise<string[]> {
   return loi
 }
 
-test("HT114-AC-2 mười ô từ chối cùng ba ô khoá trống: 401 hay 503, 0 lời gọi ra ngoài, 0 chỗ có khoá", async () => {
+test("HT114-AC-2 mười ô từ chối cùng bốn ô khoá trống: 401 hay 503, 0 lời gọi ra ngoài, 0 chỗ có khoá", async () => {
   assert.equal(TU_CHOI.length, 10)
   assert.deepEqual(await soatChan(GET), [])
 })
@@ -247,11 +256,18 @@ test("HT114-AC-3 GitHub từ chối, lỗi, đứt hay chuyển hướng: 502 n�
 })
 
 test("HT114-AC-3 GitHub treo không trả lời: 502 «het-gio» trong 15 giây, không gọi lại", async () => {
+  const t0 = performance.now()
   assert.deepEqual(await soatHong(GET, [{ ten: "treo", ma: "het-gio", tra: () => {} }]), [])
+  // Vercel cắt hàm ở maxDuration: phải còn chỗ sau trần gọi, không thì 502 «het-gio» không bao giờ ra tới ngoài.
+  assert.ok(performance.now() - t0 < (maxDuration - 2) * 1000 && maxDuration <= 15, `maxDuration ${maxDuration} giây`)
 })
 
 test("chiều đỏ HT114-AC-3: chép nguyên thân lỗi của GitHub ra ngoài → «lộ khoá»", async () => {
   const get = await banChep("chép thân lỗi", { route: ["ma = String(res.status)", "ma = await res.text()"] })
   const loi = await soatHong(get, HONG.slice(0, 1))
   assert.deepEqual(loi, ["lộ khoá: GitHub trả 401"])
+  for (const cach of ["console.debug(khoaGoi)", "process.stdout.write(khoaGoi + String.fromCharCode(10))"]) {
+    const g = await banChep(cach, { route: ["console.log(`dead-man-timer: ${ma}`)", `console.log(\`dead-man-timer: \${ma}\`)\n  ${cach}`] })
+    assert.deepEqual(await soatHong(g, HONG.slice(0, 1)), ["lộ khoá: GitHub trả 401"], cach)
+  }
 })

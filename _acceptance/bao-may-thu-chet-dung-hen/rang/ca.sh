@@ -8,23 +8,24 @@ case "${1:-}" in
   goi) n=1 so=2 ;;
   chan) n=2 so=2 ;;
   hong) n=3 so=2 ;;
-  so) n=4 so=4 ;;
+  so) n=4 so=5 ;;
   hen) n=5 so=5 ;;
   canh) n=6 so=10 ;;
-  cu) n=7 so=4 ;;
-  do) n=8 so=5 ;;
+  cu) n=7 so=5 ;;
+  do) n=8 so=8 ;;
   *) echo "ca.sh: đối số là goi, chan, hong, so, hen, canh, cu hay do"; exit 2 ;;
 esac
 if [ "$n" -le 3 ]; then
-  THU_MUC=app; LENH=(node --import tsx --test); M=tests/dead-man-timer.test.tsx
+  THU_MUC=app; LENH=(node --import tsx --test); M=(tests/dead-man-timer.test.tsx)
 else
-  THU_MUC=.; LENH=(node --test); M=scripts/dead-man-hen-gio.test.mjs
+  THU_MUC=.; LENH=(node --test); M=(scripts/dead-man-hen-gio.test.mjs)
 fi
+[ "$n" = 7 ] && M+=(_acceptance/bao-may-thu-chet-dung-hen/rang/so-ma-cu.test.mjs)
 
 # dem <tiền tố> <số ca phải chạy>: thoát 0 khi mọi ca có tiền tố xanh, không bỏ qua, và đủ số.
 dem() {
   local ra ma chay bo hong
-  ra=$(cd "$THU_MUC" && "${LENH[@]}" --test-reporter=tap --test-name-pattern "^$1" "$M" 2>&1); ma=$?
+  ra=$(cd "$THU_MUC" && "${LENH[@]}" --test-reporter=tap --test-name-pattern "^$1" "${M[@]}" 2>&1); ma=$?
   chay=$(grep -cE "^ok [0-9]+ - $1" <<<"$ra")
   bo=$(grep -cE "^(not )?ok [0-9]+ - $1.*# (SKIP|TODO)" <<<"$ra")
   hong=$(grep -E "^not ok [0-9]+ - $1" <<<"$ra")
