@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: edb85083808953c71ea1ca5bb2815e914db0926a
+verified_commit: 1fe785e37698aae1a165702197c051b8a9165daf
 human_signoff: Mạnh 2026-12-30
 ---
 
@@ -254,3 +254,7 @@ Round 2: chạy trên commit aae05a3d7 (sửa hình S02 khi tạm dừng, đư�
 ### Re-pin lần 1 — 2026-12-30, do lấy main 40ac6d3e4 và sửa địa chỉ DB giả trong test sau chữ ký
 run_id: repin-20261230T083441Z-83441
 sha: edb85083808953c71ea1ca5bb2815e914db0926a · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E9 · AC không có chốt máy: AC-9 · chập chờn (đỏ lần đầu, đạt khi chạy lại): bieu-do-chuan-dau-ra-theo-ngay E1 · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh)
+
+### Re-pin lần 2 — 2026-12-30, do BT38 sửa hai chữ đã hứa ở chữ ký
+run_id: repin-20261230T113713Z-33838
+sha: 1fe785e37698aae1a165702197c051b8a9165daf · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E9 · diff chạm vật đo ngoài làn máy: E9 — chưa chứng lại, đi vòng S4 delta · AC không có chốt máy: AC-9 · chạy lại theo phần đổi: E1 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E2 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E3 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E4 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E5 (vùng bị chạm: app/src/lib/so-thu-theo-ngay.ts), E6 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E7 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E8 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx), E10 (vùng bị chạm: app/src/components/ops/collections/so-thu-hinh.tsx)
