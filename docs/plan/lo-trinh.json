@@ -314,7 +314,8 @@
         "HT73",
         "HT7",
         "ZC25",
-        "PL40"
+        "PL40",
+        "BT36"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ. 26/12: thêm C2 (mở từ mục chờ, ghi bốn ô mỗi đêm) và BT34 (biểu đồ số thu theo ngày trên Ops). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
     },
@@ -11348,6 +11349,29 @@
       "ghi_chu": "Chặn trước: hôm nay chưa lượt nào sai nên miễn «con số trên màn đổi». Không migration, không đổi màn. Giám sát giao mở 27/12 sau khi ZC37 vào main."
     },
     {
+      "ma": "BT36",
+      "slug": "sua-phep-do-e11",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT36"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "C2"
+      ],
+      "cau_giao": "Phép đo E11 của hồ sơ C2 chạy đúng trên bản chép DB đã có dòng C2 thật, và đỏ khi chuỗi 15 phút thôi gọi một bước cũ; bộ test của C2 không đỏ khi hai dòng «đã biết» của S02, S09 hết hạn",
+      "bat_khi": "E11 đạt trên cả DB chép đã có dòng C2 lẫn DB chép chưa có; bản bỏ bước NK2 và bản bỏ bước DO3 đều làm E11 đỏ; gỡ hai dòng «đã biết» khỏi muc-tieu.json thì bộ test C2 vẫn xanh, nguồn mất số vẫn đỏ ở báo cáo sáng; hồ sơ C2 ghim lại xanh",
+      "vi_sao": "E11 đòi DB chép chưa có dòng nào của C2. Từ lần ghi đầu trên máy thu, mọi bản chép đều có, nên hồ sơ C2 không chấm lại hay ghim lại được dù sản phẩm đúng. E11 cũng chưa bắt được bản mới bỏ hai bước cũ (Ngoài-5, Mạnh ghi giới hạn đã biết khi ký 27/12). Hai dòng «đã biết» hết hạn 05/01/2027; gỡ chúng thì ca «hỏng cả ngày» của bộ test C2 đỏ.",
+      "vung": [
+        "_acceptance/chuan-dau-ra-moi-dem/**",
+        "scripts/chuan-dau-ra-moi-dem.test.mjs"
+      ],
+      "ghi_chu": "Tên ngắn: sửa phép đo E11. Hàng nền (phép đo), miễn số trên màn; không chạm mã sản phẩm, không migration. Đổi phép đo của hồ sơ đã ký nên cần lời của Mạnh ở cổng của hàng này; chữ kỳ vọng của E11 giữ nguyên. Chấm trên M5; ghim lại hồ sơ C2 cần khoá máy thu, ước khoảng 90 phút, vì sửa tệp đo và tệp test kéo theo E12 đọc máy thu."
+    },
+    {
       "ma": "HT94",
       "slug": "giau-ten-tho-khi-chay-dev",
       "dot": "nen-ba-tang-1512",
@@ -11861,6 +11885,27 @@
         "pipeline/lib/ops-facts-moc.test.mjs"
       ],
       "ghi_chu": "Làm ngay sau HT87; bốn phép đo đỏ cho tới khi hàng này xong. Sửa phép đo của hồ sơ Mạnh đã ký, cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT117",
+      "slug": "ca-goi-model-khong-cho-ten-mien",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT117"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "HT87"
+      ],
+      "cau_giao": "Ca kiểm lời gọi model nhận ra lỗi tên miền không có mà không phải chờ máy chủ tên miền của máy chạy",
+      "bat_khi": "Máy chủ tên miền không trả lời thì ca vẫn đạt dưới 3 giây; gỡ nhánh nhận lỗi tên miền khỏi laChuaNoi thì ca đỏ",
+      "vi_sao": "Đêm 29/12 ca đỏ 2 trong 3 lượt trọn bộ trên M5 ở khoảng 5.013 ms và một lần ở BT34, chạy lẻ thì đạt. Mỗi lần đỏ mất một lượt chấm dài của hàng khác.",
+      "vung": [
+        "agent/tests/goi-model.test.ts"
+      ],
+      "ghi_chu": "Không nới hạn 5 giây, không bỏ câu kiểm, không sửa mã chạy thật. Phép đo E4 của HT87 (Mạnh đã ký) có chạy tệp này, cần lời duyệt của Mạnh. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "HT98",

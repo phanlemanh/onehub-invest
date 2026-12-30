@@ -75,7 +75,11 @@ test("chưa nối được: nhận cổng đóng và tên miền không có; đ�
   try {
     assert.equal(laChuaNoi(await loi(`http://127.0.0.1:${cong}/`)), true);
     assert.equal(laChuaNoi(await loi(`http://localhost:${cong}/`)), true); // hai địa chỉ: lỗi gộp
-    assert.equal(laChuaNoi(await loi("http://khong-co.invalid/")), true);
+    // Nhãn 64 ký tự vượt giới hạn 63 của tên miền: getaddrinfo thật báo «không có» ngay trên máy, không hỏi máy chủ tên miền. Tên hợp lệ
+    // không có thật (khong-co.invalid) phải chờ máy chủ trả lời; chờ quá hạn thì lỗi là TimeoutError, không còn là lỗi tên miền.
+    const khongTen = await loi(`http://${"x".repeat(64)}.invalid/`);
+    assert.equal((khongTen as { cause?: { syscall?: string } }).cause?.syscall, "getaddrinfo", String(khongTen));
+    assert.equal(laChuaNoi(khongTen), true);
     assert.equal(laChuaNoi(await loi(`${may}/dut`)), false);
     assert.equal(laChuaNoi(await loi(`${may}/treo`, 200)), false);
     assert.equal(laChuaNoi(Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("x"), { code: "UND_ERR_CONNECT_TIMEOUT" }) })), true);
