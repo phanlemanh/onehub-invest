@@ -1,0 +1,150 @@
+schema_version: 1
+feature_slug: tin-s03-ngung-rao
+# Lệnh chạm DB chỉ chạy trên M5: DB lượt chép từ bản DB máy thu, hoặc DB trống dựng từ migration. Test và rang/ viết ở S3.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    chay_rieng: true
+    cmd: cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern="GT22-AC-1 " scripts/tin-s03-ngung-rao.itest.mjs
+    paths: ["db/migrations/192_*.sql", "pipeline/trang-thai-chao.mjs", "pipeline/scripts/tin-s03-ngung-rao.itest.mjs"]
+    expected: >
+      exit 0; tin S03 im 21 ngày + 1 giờ thành withdrawn, im đúng 21 ngày còn active; tin S05 và S06 im 40 ngày giữ trạng thái và có 0 phát biểu luật.
+      Chiều đỏ trong cùng ca: chạy chỉ 085, không 192, thì đỏ với «GT22-AC-1 tin S06 bị ngừng rao».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    chay_rieng: true
+    cmd: cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern="GT22-AC-2 " scripts/tin-s03-ngung-rao.itest.mjs
+    paths: ["db/migrations/192_*.sql", "pipeline/scripts/tin-s03-ngung-rao.itest.mjs"]
+    expected: >
+      exit 0; kênh đứt 5 ngày: tin im 25 ngày còn active, tin im 27 ngày thành withdrawn; hai bài cách nhau 5 giờ 59 phút không tính là đứt, 6 giờ thì tính;
+      quãng đứt chỉ giao một phần với quãng im thì trừ đúng phần giao; bài thử và bài S05 không lấp quãng đứt. Chiều đỏ: bỏ phép trừ thì đỏ với
+      «GT22-AC-2 tin bị ngừng rao vì ngày kênh đứt».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    chay_rieng: true
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern="GT22-AC-3 " tests/tin-ngung-rao.test.tsx
+    layer: backend-effect
+    paths: ["db/migrations/192_*.sql", "pipeline/sql/422_price_rank_du_an.sql", "app/src/lib/offers-public.ts", "app/tests/tin-ngung-rao.test.tsx"]
+    expected: >
+      exit 0; tin ngừng rao có bài đăng lại: chưa chạy lượt nào thì danh sách tin đã trả nó; sau lượt trạng thái thì active, phát biểu luật bị rút với
+      lý do thay-lai; sau lượt chấm hạng có hạng và nhãn như tin cùng giá. Chiều đỏ: bỏ vế ngày thấy cuối ở điều kiện ẩn thì đỏ với
+      «GT22-AC-3 tin đăng lại còn bị ẩn».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    chay_rieng: true
+    cmd: cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern="GT22-AC-4 " scripts/tin-s03-ngung-rao.itest.mjs
+    paths: ["pipeline/sql/420_*.sql", "pipeline/sql/422_*.sql", "pipeline/sql/424_*.sql", "pipeline/sql/425_*.sql", "pipeline/xep-hang-gia.mjs", "pipeline/scripts/tin-s03-ngung-rao.itest.mjs"]
+    expected: >
+      exit 0; ở cả 420 và 422, 424, 425: tin ngừng rao có ly_do ngung-rao ở bảng hạng, không hạng, không nhãn, không dòng ở bảng hạng toà và bảng khoảng giá;
+      mọi cột hạng của tin còn rao bằng bảng chấm trên kho đã bỏ hẳn tin ngừng rao; dải diện tích dự án không đổi. Chiều đỏ, mỗi câu một ca: trả câu SQL về bản
+      main thì đỏ với tên câu ấy.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    chay_rieng: true
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern="GT22-AC-5 " tests/tin-ngung-rao.test.tsx
+    layer: backend-effect
+    paths: ["pipeline/sql/42*.sql", "app/src/lib/deals.ts", "app/src/lib/deals-toa.ts", "app/src/lib/offers-public.ts", "app/src/app/api/v1/deals/**", "data-api/src/routes/listings.ts", "app/tests/tin-ngung-rao.test.tsx"]
+    expected: >
+      exit 0; danh sách, tổng, ô lọc, cây vị trí và hạng toà ở Ops, chế độ «Chỉ căn giá tốt» ở Invest, API căn giá tốt và API tin rao chế độ giá tốt: 0 tin ngừng
+      rao, tổng bằng câu đếm riêng, số lớn hơn 0. Chiều đỏ: chấm bằng 422 bản main thì từng nơi đỏ, gọi tên nơi đó.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    chay_rieng: true
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern="GT22-AC-6 " tests/tin-ngung-rao.test.tsx
+    layer: backend-effect
+    paths: ["app/src/lib/offers-public.ts", "data-api/src/routes/listings.ts", "app/tests/tin-ngung-rao.test.tsx"]
+    expected: >
+      exit 0; danh sách, đếm theo phường và dự án, trang một tin, tin tương tự, lấy số trên Invest, danh sách và một tin của API: tin ngừng rao vắng ở mọi nơi, tin
+      còn rao giữ nguyên. Lược đồ không có bảng hạng: kết quả bằng bản main. Chiều đỏ: bỏ điều kiện ở app rồi ở data-api, mỗi bên đỏ đúng tên bên.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6b
+    criterion: AC-6
+    executor: ui-check
+    layer: ui-observed
+    steps:
+      - Mở /vn/hanoi/listings/sale trên bản chạy đọc DB thử có một tin ngừng rao và một tin đang rao cùng dự án
+      - Chụp danh sách ở khổ 375 và 1440, tìm tên dự án
+      - Mở thẳng địa chỉ trang của tin ngừng rao
+    paths: ["app/src/lib/offers-public.ts", "app/src/app/(app)/vn/**"]
+    expected: "Danh sách chỉ có tin đang rao; trang của tin ngừng rao hiện màn không tìm thấy, không có tên hay số người bán."
+    evidence_required: [run_id, verifier, verified_at, screenshot_or_dom]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: cd app && CI=true DATABASE_URL=postgres://127.0.0.1:1/khong node --import tsx --test --test-name-pattern="GT22-AC-7 " tests/tin-ngung-rao-chu.test.ts
+    paths: ["app/src/lib/deals-chi-tiet.ts", "CONTEXT.md", "app/tests/tin-ngung-rao-chu.test.ts"]
+    expected: >
+      exit 0; chuLyDo('ngung-rao') trả đúng câu của AC-7; hai mục CONTEXT.md nói chỉ S03 và trừ ngày kênh đứt, không còn câu «21 ngày cho S03, S05, S06».
+      Chiều đỏ: chữ rơi về «Chưa chấm được hạng giá» thì đỏ.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    chay_rieng: true
+    cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay node _acceptance/tin-s03-ngung-rao/rang/khong-mat.mjs
+    long_running: 30
+    layer: backend-effect
+    paths: ["db/migrations/192_*.sql", "pipeline/trang-thai-chao.mjs", "_acceptance/tin-s03-ngung-rao/rang/khong-mat.mjs"]
+    expected: >
+      Trên bản chép thật: số dòng tin, cột nghỉ, tên và số người bán trước bằng sau; lượt hai 0 phát biểu mới, 0 rút. Số tin ngừng rao lớn hơn 0, không thì đỏ «không
+      có gì để đo». Chiều đỏ: xoá một dòng giữa hai lần đếm thì đỏ.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    chay_rieng: true
+    cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay node _acceptance/tin-s03-ngung-rao/rang/day-cloud.mjs
+    long_running: 30
+    layer: backend-effect
+    paths: ["pipeline/sync-cloud.mjs", "pipeline/lib/chan-xoa-cloud.mjs", "pipeline/sql/42*.sql", "_acceptance/tin-s03-ngung-rao/rang/day-cloud.mjs"]
+    expected: >
+      Không gọi cloud. Với từng bảng gửi cloud có đổi: in số dòng trước, sau, số khoá rút, không bảng nào quá nửa; tập cột gửi bằng bản main, không có offer_status;
+      diff của nhánh không có tệp nào ở docs/ops/cloud-schema-*. Chiều đỏ: giả rút 60% một bảng thì đỏ, gọi tên bảng.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    chay_rieng: true
+    cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay node _acceptance/tin-s03-ngung-rao/rang/dien-tap.mjs
+    long_running: 40
+    layer: backend-effect
+    paths: ["db/migrations/192_*.sql", "pipeline/sql/42*.sql", "pipeline/xep-hang-gia.mjs", "_acceptance/tin-s03-ngung-rao/rang/dien-tap.mjs", "_acceptance/tin-s03-ngung-rao/ap-may-thu.md"]
+    expected: >
+      In giờ chụp bản chép; số tin ngừng rao, số Căn giá tốt bán và thuê trước, sau; mỗi số bằng câu SQL viết riêng (không gọi hàm của 085, 192); số trong ap-may-thu.md
+      trùng số vừa in. Chiều đỏ: sửa một số trong bản chép tạm của ap-may-thu.md thì đỏ.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: script
+    chay_rieng: true
+    cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay bash _acceptance/tin-s03-ngung-rao/rang/ap-roi-lui.sh
+    long_running: 40
+    layer: backend-effect
+    paths: ["db/migrations/085_*.sql", "db/migrations/192_*.sql", "_acceptance/tin-s03-ngung-rao/ap-may-thu.md", "_acceptance/tin-s03-ngung-rao/rang/**"]
+    expected: >
+      Rút lệnh từ ap-may-thu.md rồi chạy đúng lệnh ấy: 192 lỗi thì 085 cũng không vào; áp xong lệnh kiểm xanh; lùi xong trạng thái từng tin và mọi cột hạng bằng trước
+      khi áp. Đổi một tin rồi chạy lệnh kiểm thì đỏ. Hồ sơ có đủ năm mục.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E12
+    criterion: AC-12
+    executor: script
+    chay_rieng: true
+    cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay bash _acceptance/tin-s03-ngung-rao/rang/bo-kiem-cu.sh
+    long_running: 40
+    layer: backend-effect
+    paths: ["db/migrations/192_*.sql", "pipeline/scripts/trang-thai-chao*.itest.mjs", "pipeline/scripts/pl19-khong-do-them.mjs", "pipeline/do-mot-can-nha.test.mjs", "_acceptance/tin-s03-ngung-rao/rang/bo-kiem-cu.sh"]
+    expected: >
+      Áp 085 và 192 lên DB lượt rồi chạy bộ V6, PL19 và độ trễ ngừng rao: 0 đỏ, số ca chạy lớn hơn 0, ca cần DB chưa áp tự bỏ qua có ghi lý do. Chiều đỏ: bộ V6 bản
+      main trên cùng DB phải đỏ ở ca «chưa áp 085», chứng phép đo thấy được chuyện này.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

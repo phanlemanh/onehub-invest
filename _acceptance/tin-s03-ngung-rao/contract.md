@@ -1,0 +1,82 @@
+---
+schema_version: 1
+feature: Tin S03 im quá 21 ngày thì ngừng rao và rời hạng giá, Căn giá tốt, Invest; đăng lại thì tự về
+slug: tin-s03-ngung-rao
+owner: phanlemanh@gmail.com
+risk_tier: T3
+surfaces: [cli, api, ui]
+status: draft
+approved_by:
+approved_at:
+design_doc: docs/superpowers/specs/2026-12-30-tin-s03-ngung-rao-design.md
+---
+
+# Acceptance Contract: tin-s03-ngung-rao
+
+## Context
+
+Mạnh duyệt luật «không thấy lại quá 21 ngày thì ngừng rao» ngày 09/11 (V6, migration 085). Luật chưa áp, và các câu chấm hạng giá
+cùng các trang không đọc trạng thái chào, nên tin S03 đăng từ nhiều tuần trước vẫn đứng trong Căn giá tốt và kéo trung vị giá.
+Vòng này áp luật cho riêng S03, trừ những ngày kênh S03 đứt, rồi bỏ tin ngừng rao khỏi hạng giá, Căn giá tốt và danh sách tin.
+S06 và S05 để ngoài: nhiều mục quét S06 còn dở nên không thấy lại chưa phải đã gỡ.
+
+{{SO}}
+
+Source input: lời giao của giám sát sáng 30/12; luật gốc `_acceptance/tin-ngung-rao-khong-thay-lai/contract.md`.
+
+## Criteria
+
+- AC-1: Given DB đã áp 085 và 192, When chạy bước trạng thái chào, Then chỉ tin S03 im quá 21 ngày thành ngừng rao, đúng 21 ngày thì
+  còn đang rao; không tin S05 hay S06 nào nhận phát biểu của luật hay đổi trạng thái.
+- AC-2: Given kênh S03 đứt (hai bài liền nhau của cả nguồn cách nhau từ 6 giờ), When tính ngày im của một tin, Then thời gian đứt nằm
+  trong quãng im bị trừ: tin im 25 ngày mà kênh đứt 5 ngày thì còn đang rao, tin im 27 ngày với cùng quãng đứt thì ngừng rao.
+- AC-3: Given tin đang ngừng rao, When người bán đăng lại, Then danh sách tin hiện nó ngay khi bài vào kho; lượt trạng thái kế đưa nó
+  về đang rao và lượt chấm hạng kế cho nó hạng trở lại, không ai phải bấm gì.
+- AC-4: Given tin ngừng rao, When chấm hạng giá (cấp phường, dự án, phân khu, toà, khoảng giá suy ra), Then tin mang lý do
+  `ngung-rao`, không có hạng, không có nhãn và không góp giá vào trung vị nhóm nào; tin còn rao có hạng đúng bằng hạng chấm trên một
+  kho chỉ gồm tin còn rao. Dải diện tích theo dự án giữ nguyên, vì diện tích là của căn.
+- AC-5: Given hạng đã chấm lại, When mở Căn giá tốt ở Ops, ở Invest và qua hai API, Then không nơi nào trả một tin ngừng rao, và tổng
+  trên màn bằng số dòng đếm riêng từ kho. (cross-layer)
+- AC-6: Given tin ngừng rao, When xem danh sách tin, trang một tin, tin tương tự, lấy số điện thoại trên Invest hoặc gọi API tin rao,
+  Then tin không hiện và không trả số; DB chưa có bảng hạng thì mọi trang chạy như trước. (cross-layer)
+- AC-7: Given một tin ngừng rao, When mở nó ở Ops, Then lý do không chấm hạng ghi «Ngừng rao — quá 21 ngày không thấy đăng lại»;
+  `CONTEXT.md` mục «Trạng thái chào» và «Ngừng rao» nói luật chỉ áp S03 và trừ ngày kênh đứt.
+- AC-8: Given kho trước khi áp, When chạy bước trạng thái chào hai lần liền, Then không dòng tin nào mất, tên và số người bán không
+  đổi, lần hai không ghi thêm và không thu hồi phát biểu nào.
+- AC-9: Given số đã đổi ở máy thu, When lượt đẩy cloud chạy, Then không cần cột hay bảng mới trên Supabase, `offer_status` không rời
+  máy, và không bảng nào mất quá nửa số dòng (mức khiến lượt đẩy tự dừng).
+- AC-10: Given bản chép DB máy thu chụp trong 24 giờ, When diễn tập trọn chuỗi áp, Then số tin ngừng rao và số tin ở Căn giá tốt trước, sau
+  bằng số đếm bằng câu SQL viết riêng; hồ sơ áp chép đúng các số ấy.
+- AC-11: Given hồ sơ áp, When diễn tập trên bản chép, Then 085 và 192 vào trong một giao dịch, lệnh lùi đưa mọi tin về trạng thái và
+  hạng như trước khi áp, lệnh kiểm sau báo đỏ khi số lệch; hồ sơ có đủ lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau.
+- AC-12: Given DB đã áp 085 và 192, When chạy lại bộ kiểm của V6, PL19 và độ trễ ngừng rao, Then không ca nào đỏ vì luật đã có mặt.
+
+## Coverage
+
+- Trục A, diễn biến của tin: còn thấy | im tới 21 ngày | im quá 21 ngày | im qua quãng kênh đứt | đăng lại | đã cọc, đã bán.
+  [CE: các chuyển của V6 và 059]
+- Trục B, nguồn: S03 | S05 | S06. [CE: hàm `ngung_rao_sau_ngay` của 085]
+- Trục C, nơi tin còn hiện hay còn góp số: hạng phường | dự án | phân khu, toà | khoảng giá suy ra | dải diện tích | Căn giá tốt Ops,
+  Invest, API | danh sách tin, trang một tin | số tin theo toà | số tin của môi giới. [CE: mọi câu đọc `sale_offers` trong
+  `pipeline/sql` và mọi nơi đọc `offer_price_rank` ở `app`, `data-api`, quét 30/12]
+- Trục D, vận hành: áp | chạy lại | lùi | đẩy cloud | DB chưa áp. [CE: năm thứ của hồ sơ áp, AGENTS.md]
+- Core: im quá 21 ngày (AC-1) · kênh đứt (AC-2) · đăng lại (AC-3) · mọi cấp hạng (AC-4) · Căn giá tốt (AC-5) · danh sách tin (AC-6) ·
+  chữ trên màn (AC-7) · không mất dữ liệu (AC-8) · đẩy cloud (AC-9) · số thật (AC-10) · áp, lùi (AC-11) · bộ kiểm cũ (AC-12).
+- Later: một nhóm S03 đứt riêng khi kênh vẫn sống; tin S06; trung vị giá theo phường ở trang khu vực.
+- Never: xoá tin hay che người bán vì ngừng rao.
+
+## Out of scope
+
+- S06 và S05: giữ nguyên trạng thái cho tới khi việc quét S06 đủ mục.
+- Trung vị giá theo phường và tỉ suất ở trang khu vực (`500_asset_stats.sql`): vẫn tính trên mọi tin trong kho, đổi ở việc riêng.
+- Đưa `offer_status` lên Supabase: không cần, vì màn đọc lý do trong bảng hạng đã có trên cloud.
+- Tin đã cọc, đã bán: vòng này không đổi cách hiện.
+- Sửa migration 085. Mọi điều chỉnh nằm ở 192.
+
+## Notes
+
+- Hỏi-1 (người): ẩn luôn tin ngừng rao khỏi danh sách tin Invest và API tin rao, hay chỉ bỏ khỏi Căn giá tốt? Khuyên ẩn luôn.
+- Áp luật kéo theo hai số đổi ngay vì chúng vốn đã chỉ đếm tin đang rao: số tin theo toà (có trên cloud) và số tin đang rao của từng
+  người bán ở Ops.
+- Kho công khai: hồ sơ, test và phép đếm không chứa chữ bài, tên hay SĐT. Mẫu 20 tin gửi Mạnh bằng tệp riêng ngoài kho.
+- Đường nền chưa chạy: xin một khe M5 trước khi viết mã.
