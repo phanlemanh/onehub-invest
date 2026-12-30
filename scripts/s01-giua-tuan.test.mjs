@@ -245,7 +245,24 @@ const { runCollector } = await import(tepScheduler);
 const { jitterMs } = await import(pathToFileURL(path.join(path.dirname(tepScheduler), "conduct.ts")).href);
 Math.random = () => random;
 const menGia = jitterMs();
-mock.timers.enable({ apis: ["Date", "setTimeout"], now: new Date(gio[0], gio[1] - 1, gio[2], gio[3], gio[4]) });
+// Scheduler đọc ghi tệp THẬT trước khi đặt hẹn giờ giả, nên phải chờ tới khi nó đặt xong: chờ bằng số vòng cố định thì máy chậm đặt hẹn giờ
+// sau lần tick cuối, không ai đánh thức nó và tiến trình thoát mã 13 (HT124). \`hen\`: số hẹn giờ giả đã đặt.
+const choThat = setTimeout, TRAN_CHO_MS = 20_000;
+let hen = 0;
+const batGio = (now) => {
+  mock.timers.enable({ apis: ["Date", "setTimeout"], now });
+  const gia = globalThis.setTimeout;
+  hen = 0;
+  globalThis.setTimeout = (...a) => { hen += 1; return gia(...a); };
+};
+const choToi = async (dat, dangCho) => {
+  const han = performance.now() + TRAN_CHO_MS;
+  while (!dat()) {
+    if (performance.now() > han) throw new Error("quá " + TRAN_CHO_MS / 1000 + " giây vẫn chưa thấy: " + dangCho);
+    await new Promise((r) => choThat(r, 1));
+  }
+};
+batGio(new Date(gio[0], gio[1] - 1, gio[2], gio[3], gio[4]));
 const lay = [];
 const collector = {
   id: "gia-discovery", requestsPerSecond: 1000,
@@ -257,22 +274,27 @@ const collector = {
 };
 const d = mkdtempSync(path.join(tmpdir(), "zc42-scheduler-"));
 const flush = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setImmediate(r)); };
-const chay = () => runCollector({ city: { id: "hanoi", name: "Ha Noi", country: "vn" }, collector, snapshotRoot: path.join(d, "snap"), stateDir: path.join(d, "state") })
-  .then(() => "xong", (e) => "loi: " + e.message);
-const p = chay();
+let xong = null; // kết cục của lượt đang chạy
+const chay = () => { xong = null; runCollector({ city: { id: "hanoi", name: "Ha Noi", country: "vn" }, collector, snapshotRoot: path.join(d, "snap"), stateDir: path.join(d, "state") })
+  .then(() => { xong = "xong"; }, (e) => { xong = "loi: " + e.message; }); };
+chay();
+await choToi(() => hen >= 1 || lay.length >= 2 || xong !== null, "lần nghỉ thứ nhất được đặt, hoặc hai lời lấy lượt xong");
 await flush(); const chuaNghi = [...lay];
 mock.timers.tick(Math.max(0, menGia - 1)); await flush(); const truocGio = [...lay];
 mock.timers.tick(1); await flush(); const dungGio = [...lay];
 mock.timers.tick(menGia - 1); await flush(); const giuaNghi = [...lay];
 mock.timers.tick(1); await flush(); const sauNghi = [...lay];
-mock.timers.tick(60000); await flush();
-const ketQua = await p;
+mock.timers.tick(60000);
+await choToi(() => xong !== null, "lượt 20:10 kết thúc");
+const ketQua = xong;
 const dongToi = [...dong];
 lay.length = 0; dong.length = 0;
 mock.timers.reset();
-mock.timers.enable({ apis: ["Date", "setTimeout"], now: new Date(gio[0], gio[1] - 1, gio[2], 23, 10) });
-const ketQuaToi = await chay();
+batGio(new Date(gio[0], gio[1] - 1, gio[2], 23, 10));
+chay();
+await choToi(() => hen >= 1 || xong !== null, "lượt 23:10 kết thúc hoặc đặt một lần nghỉ");
 await flush();
+const ketQuaToi = xong ?? "chưa xong: đang nghỉ giữa hai lời lấy lượt";
 rmSync(d, { recursive: true, force: true });
 process.stdout.write(JSON.stringify({ menGia, chuaNghi, truocGio, dungGio, giuaNghi, sauNghi, ketQua, dongToi, ketQuaToi, dongChieu: [...dong], layChieu: [...lay] }) + "\\n");
 `);
