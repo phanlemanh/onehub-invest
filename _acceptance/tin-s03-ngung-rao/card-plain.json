@@ -69,6 +69,10 @@
   },
   {
    "id": "OOS-5",
+   "p": "Sẽ KHÔNG đổi ô «Tin đang rao» ở hồ sơ người bán trên Ops: ô ấy vẫn cộng cả tin ngừng rao."
+  },
+  {
+   "id": "OOS-6",
    "p": "Sẽ KHÔNG sửa luật gốc đã lưu trong kho; phần chỉnh nằm ở một bản cập nhật mới, số 192."
   }
  ],
@@ -95,7 +99,7 @@
   },
   {
    "i": 5,
-   "p": "Tự đổi theo mà không phải viết mã: số tin của từng toà và số tin đang rao của từng người bán, vì hai số này vốn chỉ đếm tin đang rao."
+   "p": "Tự đổi theo mà không phải viết mã: số tin của từng toà, vì số này vốn chỉ đếm tin đang rao."
   },
   {
    "i": 6,

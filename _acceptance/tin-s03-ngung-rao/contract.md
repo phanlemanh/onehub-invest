@@ -20,7 +20,7 @@ cùng các trang không đọc trạng thái chào, nên tin S03 đăng từ nhi
 Vòng này áp luật cho riêng S03, trừ những ngày kênh S03 đứt, rồi bỏ tin ngừng rao khỏi hạng giá, Căn giá tốt và danh sách tin.
 S06 và S05 để ngoài: nhiều mục quét S06 còn dở nên không thấy lại chưa phải đã gỡ.
 
-Số chạy thử trên bản chép kho có bài mới nhất 07:03 ngày 29/12 (giờ VN), DB dùng một lần ở M5, `probes/do.mjs`:
+Số chạy thử trên bản chép kho lúc 11:33 ngày 29/12 (giờ VN), kênh S03 đứt từ 22:01 ngày 27/12 tới 19:37 ngày 28/12 đã trừ, DB dùng một lần ở M5, `probes/do.mjs`:
 
 - 23.374 tin S03 đang rao; 12.307 tin thành ngừng rao, còn 11.067. Không trừ kênh đứt thì có 12.707 tin im quá 21 ngày, trừ thì còn 12.394;
   87 tin trong số đó vẫn đang rao vì có bằng chứng mới hơn.
@@ -76,7 +76,7 @@ tin ngừng rao đều do luật 21 ngày.
 - Trục D, vận hành: áp | chạy lại | lùi | đẩy cloud | DB chưa áp. [CE: năm thứ của hồ sơ áp, AGENTS.md]
 - Core: im quá 21 ngày (AC-1) · kênh đứt (AC-2) · đăng lại (AC-3) · mọi cấp hạng (AC-4) · Căn giá tốt (AC-5) · danh sách tin (AC-6) ·
   chữ trên màn (AC-7) · không mất dữ liệu (AC-8) · đẩy cloud (AC-9) · số thật (AC-10) · áp, lùi (AC-11) · bộ kiểm cũ (AC-12).
-- Tự đổi theo, không viết mã: số tin theo toà và số tin đang rao của người bán. Hai số vốn đã chỉ đếm tin đang rao; hồ sơ áp ghi trước, sau.
+- Tự đổi theo, không viết mã: số tin theo toà, vì số này vốn chỉ đếm tin đang rao; hồ sơ áp ghi trước, sau.
 - Later: một nhóm S03 đứt riêng khi kênh vẫn sống; tin S06; trung vị giá theo phường ở trang khu vực.
 - Never: xoá tin hay che người bán vì ngừng rao.
 
@@ -87,12 +87,14 @@ tin ngừng rao đều do luật 21 ngày.
 - Trung vị giá theo phường và tỉ suất ở trang khu vực (`500_asset_stats.sql`): vẫn tính trên mọi tin trong kho, đổi ở việc riêng.
 - Đưa `offer_status` lên Supabase: không cần, vì màn đọc lý do trong bảng hạng đã có trên cloud.
 - Tin đã cọc, đã bán: vòng này không đổi cách hiện.
+- Ô «Tin đang rao» ở hồ sơ người bán trên Ops: vẫn cộng cả tin ngừng rao, vì luật đếm ấy còn quyết ai là môi giới và điểm tiềm năng.
 - Sửa migration 085. Mọi điều chỉnh nằm ở 192.
 
 ## Notes
 
 - Hỏi-1 (người): ẩn luôn tin ngừng rao khỏi danh sách tin Invest và API tin rao, hay chỉ bỏ khỏi Căn giá tốt? Khuyên ẩn luôn.
-- Áp luật kéo theo hai số đổi ngay vì chúng vốn đã chỉ đếm tin đang rao: số tin theo toà (có trên cloud) và số tin đang rao của từng
-  người bán ở Ops.
+- Áp luật kéo theo số tin theo toà đổi mà không viết mã, vì số này vốn chỉ đếm tin đang rao. Số ấy có ở API tra căn trên cloud.
+- Mọi số trên Invest và API đổi theo lượt đồng bộ thường, không đổi ngay lúc áp.
+- Hàng GT21 gom tin thuê cùng căn sửa cùng `pipeline/xep-hang-gia.mjs` và vào main trước; vòng này viết mã sau khi GT21 có sha cuối.
 - Kho công khai: hồ sơ, test và phép đếm không chứa chữ bài, tên hay SĐT. Mẫu 20 tin gửi Mạnh bằng tệp riêng ngoài kho.
 - Đường nền chưa chạy: xin một khe M5 trước khi viết mã.

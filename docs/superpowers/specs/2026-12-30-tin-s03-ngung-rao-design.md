@@ -47,7 +47,7 @@ mới nhất của nhóm nó. Trường hợp còn sót là một nhóm im rồi
 
 ## 6. Số đo
 
-Bản chép kho có bài mới nhất 07:03 ngày 29/12 (giờ VN), DB dùng một lần ở M5, `_acceptance/tin-s03-ngung-rao/probes/do.mjs`.
+Bản chép kho lúc 11:33 ngày 29/12 (giờ VN), DB dùng một lần ở M5, `_acceptance/tin-s03-ngung-rao/probes/do.mjs`.
 
 | Đo | Trước | Sau |
 |---|---|---|
@@ -68,7 +68,7 @@ Bản chép kho có bài mới nhất 07:03 ngày 29/12 (giờ VN), DB dùng m�
   nhãn: 32 ở S03, 4 ở nguồn khác.
 - 153 tin từng im quá 21 ngày rồi đăng lại; ở mốc 30 ngày là 52 tin.
 - Nhóm hổng riêng: 14 trên 89 nhóm có lần hổng quá 7 ngày, trong đó một nhóm đông. 14 tin nằm ở nhóm im quá 21 ngày, chưa bị coi là ngừng rao.
-- 996 người bán có số trên tin S03; 282 người hết tin đang rao. Người bán vẫn còn trong kho.
+- 996 người bán có số trên tin S03; 282 người hết tin S03 đang rao. Ô «Tin đang rao» ở hồ sơ người bán không đổi, vì ô ấy cộng mọi tin chưa nghỉ.
 - 12 dự án có tin S03, 9 dự án còn tin S03 đang rao; không dự án nào hết tin trên Invest.
 - Lượt ghi đầu 15 giây, lượt lùi 15 giây. Câu đếm cuối của bước trạng thái chạy quá 60 giây khi bảng phát biểu chưa có thống kê mới, còn 0,3 giây sau `ANALYZE`.
 - {{TRANG}}
