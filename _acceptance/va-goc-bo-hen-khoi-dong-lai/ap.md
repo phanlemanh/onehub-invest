@@ -58,11 +58,11 @@ P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); [ "$P" = - ] && P
 
 ## 2. Số chạy thử (bản vá mới, patch tại commit `cf2d36e92929ec95fc1b1719dc60b6b3232f9c0a`)
 
-Sáu chế độ trên đúng bản vá cuối, chạy 06:54–07:01 ngày 30/12 (tải 1 phút dưới 12,
-tối đa ba chế độ một lúc), giờ lấy từ tệp output đo; hai việc của lượt chấm 1 đã sửa:
-điều kiện nhánh phiên-vừa-tự-đăng-nhập trả về điều kiện cũ (`daDangNhapLuotNay`) —
-vì invalidateApi ngay dưới xoá luôn khóa đăng nhập; ap.md mục 2 chép đúng số tệp ra
-(bốn tình huống, 7 phép thử, plugin 235):
+Sáu chế độ trên đúng bản vá cuối, tệp ra ghi 06:54–07:01 ngày 30/12, mọi chế độ thoát 0,
+chạy hai lượt ra giống hệt nhau. Lượt chấm 1 REJECT vì đầu lượt hỏi thứ hai kết luận «mất
+phiên» trong lúc một lượt hỏi khác còn đang đăng nhập lại. Bản này chờ khoá đăng nhập đang
+chạy; hai ca đo mới «… bị từ chối đúng lúc lượt khác còn đang đăng nhập lại» đỏ trên bản
+177c3f14c và đạt trên bản này:
 
 - `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
