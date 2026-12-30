@@ -256,6 +256,7 @@ const TEP_NHAC_SOURCE_GROUPS = [
   "pipeline/scripts/hang-viec-bong.test.mjs",
   "pipeline/scripts/s05-ma-tam-dung.test.mjs",
   "pipeline/scripts/s06-region-tinh.test.mjs",
+  "pipeline/scripts/s06-thu-do-ca-luot.test.mjs",
   "pipeline/scripts/so-nhom.itest.mjs",
   "pipeline/scripts/thu-duoi-chon-nap-e2e.test.mjs",
   "pipeline/scripts/vong-doi-fixture.mjs",

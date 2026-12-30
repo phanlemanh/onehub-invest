@@ -119,6 +119,7 @@ test("429 giữa lúc chia nhỏ: dừng cả lượt mã 3, không gọi thêm,
   const { ma, out, goi, ban, dot, doan } = await quet((q) => (thueHN(q) && q.o === 175 && q.limit === 25 ? [429, "{}"] : thueHN(q) && cham(q, 163) ? [404, THAN_404] : null));
   assert.equal(ma, 3, out);
   assert.deepEqual([goi.at(-1).o, goi.at(-1).limit], [175, 25]);
+  assert.match(out, /hanoi\/nhà đất thuê: page 3: HTTP 429/, "lời lỗi nêu trang của mục, không phải trang con");
   assert.equal(ban.hanoi.m.counts.failed, 1);
   assert.deepEqual([dot.snap[0].soMuc, doan.chan.xong], [2, 2], "chạy bóng thấy đúng hai mục đã xong, ở bản thu lẫn ở nhật ký");
 });

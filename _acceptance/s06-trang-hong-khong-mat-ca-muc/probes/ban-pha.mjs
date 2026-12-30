@@ -20,6 +20,10 @@ const PHA = [
   ["AC-2 trần thấp hơn mức đã duyệt", THU, "LOI_GOI_THEM_TOI_DA = 120", "LOI_GOI_THEM_TOI_DA = 60", "nhiều tin hỏng một lượt"],
   ["AC-2 không dừng khi nhiều trang liền hỏng", QUET, "if (hongLien >= HONG_LIEN_TOI_DA)", "if (false)", "3 trang liền"],
   ["AC-2 nuốt 429 trong lúc chia nhỏ", QUET, "if (e2.dungLuot) throw e2;", "", "403/429 ném qua"],
+  ["AC-1 trang con thiếu tin thì bỏ nốt phần còn lại", QUET, "if (ads.length === 0) return;", "if (ads.length < co) return;", "nguồn trả thiếu"],
+  ["AC-2 trang lành không xoá dấu hỏng liền", QUET, "hong && so === truoc ? hongLien + 1 : 0", "hongLien + (hong && so === truoc ? 1 : 0)", "trang hỏng xen"],
+  ["AC-3 đếm sai số vị trí chưa đọc", QUET, "chuaDoc += o + CO_TRANG[bac] - v;", "chuaDoc += 1;", "hết ngân sách"],
+  ["AC-3 lời lỗi nêu trang con", THU, "fetchPage(region, feed, o, limit, page)", "fetchPage(region, feed, o, limit, o / limit)", "429 giữa lúc"],
   ["AC-3 hết lời gọi thêm mà im", QUET, "if (lyDo === null && chuaDoc > 0)", "if (false)", "hết ngân sách"],
   ["AC-3 mục dở mà thoát 0", THU, "process.exitCode = MA_THU_DO;", "", "404 không kèm lời"],
   ["AC-3 lỗi của Hà Nội ghi vào vùng khác", THU, "failed: failed.length, notes, startedAt });\n      console.log(`✅", "failed: failedCaLuot.length, notes, startedAt });\n      console.log(`✅", "404 không kèm lời"],
@@ -30,7 +34,7 @@ const PHA = [
   ["AC-4 mã 4 đè mã của bước sau", NGAY, '[ "$JOB_RC" -ne 0 ] || JOB_RC=$THU_RC', "JOB_RC=$THU_RC", "lịch hằng ngày: thoát 0 như cũ"],
   ["AC-5 tách ghi chú theo vùng (chạy bóng mất lượt)", THU, "    const failed = [];", "    notes.length = 0;\n    const failed = [];", "không trang nào hỏng"],
   ["AC-5 nối chữ vào dòng xong mục (chạy bóng đếm thiếu)", THU, "${feedCount} ads`);", "${feedCount} ads${boTin ? ` · ${boTin}` : \"\"}`);", "một tin hỏng ở mục thuê Hà Nội"],
-  ["AC-5 đổi vị trí bắt đầu", QUET, "goi(page * CO_TRANG[0], CO_TRANG[0])", "goi((page - 1) * CO_TRANG[0], CO_TRANG[0])", "không trang nào hỏng"],
+  ["AC-5 đổi vị trí bắt đầu", QUET, "goi(page * CO_TRANG[0], CO_TRANG[0], page)", "goi((page - 1) * CO_TRANG[0], CO_TRANG[0])", "không trang nào hỏng"],
 ];
 const chay = (goc, ca) => new Promise((giai) => {
   const env = { ...process.env };
@@ -48,7 +52,7 @@ try {
   const doCa = (out) => [...out.matchAll(/^\s*not ok \d+ - (.*)$/gm)].map((m) => m[1]);
   const xanh = await chay(dung("goc"));
   const soXanh = [...xanh.matchAll(/^\s*ok \d+ - /gm)].length;
-  if (doCa(xanh).length > 0 || soXanh < 18) { hong++; console.log(`HỎNG  bản không phá phải xanh trọn: ${soXanh} xanh, đỏ ${JSON.stringify(doCa(xanh))}`); } else console.log(`ĐẠT   bản không phá: ${soXanh} ca xanh`);
+  if (doCa(xanh).length > 0 || soXanh < 20) { hong++; console.log(`HỎNG  bản không phá phải xanh trọn: ${soXanh} xanh, đỏ ${JSON.stringify(doCa(xanh))}`); } else console.log(`ĐẠT   bản không phá: ${soXanh} ca xanh`);
   // Bốn bản một lúc: mỗi bản mở tiến trình con, chạy hết cùng lúc thì ca có hạn giờ chập chờn.
   for (let i = 0; i < PHA.length; i += 4) {
     await Promise.all(PHA.slice(i, i + 4).map(async ([ten, tep, cu, moi, ca], k) => {

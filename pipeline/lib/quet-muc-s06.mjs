@@ -8,7 +8,7 @@ export const CO_TRANG = [50, 25, 5, 1];
 export const HONG_LIEN_TOI_DA = 3;
 
 /**
- * `goi(o, limit)` trả mảng tin; ném lỗi mang `dungLuot` (403/429: ném thẳng ra ngoài) hoặc `trangHong` (nguồn từ chối cả trang vì một tin).
+ * `goi(o, limit, page)` trả mảng tin (`page`: trang của mục, để ghi vào lời lỗi); ném lỗi mang `dungLuot` (403/429: ném thẳng ra ngoài) hoặc `trangHong` (nguồn từ chối cả trang vì một tin).
  * `nhan(ads, page)` nhận tin ngay khi đọc được, để lỗi giữa chừng không mất phần đã có. `nganSach.con`: số lời gọi thêm còn lại của CẢ LƯỢT.
  * Trả { so, boTin: vị trí các tin hỏng đã bỏ, lyDo: vì sao mục dở, null = mục trọn }.
  */
@@ -28,13 +28,13 @@ export async function quetMuc({ goi, nghi, nhan, toiDaTrang, nganSach }) {
       nganSach.con -= 1;
       await nghi();
       let ads;
-      try { ads = await goi(v, co); } catch (e) {
+      try { ads = await goi(v, co, page); } catch (e) {
         if (!e.trangHong) throw e;
         await chia(v, bac + 1, page);
         continue;
       }
       nhanTin(ads, page);
-      if (ads.length < co) return; // hết danh sách ngay trong trang này
+      if (ads.length === 0) return; // hết danh sách ngay trong trang này; trả thiếu thì chưa phải là hết
     }
   };
 
@@ -43,7 +43,7 @@ export async function quetMuc({ goi, nghi, nhan, toiDaTrang, nganSach }) {
     const truoc = so;
     let hong = false;
     try {
-      const ads = await goi(page * CO_TRANG[0], CO_TRANG[0]);
+      const ads = await goi(page * CO_TRANG[0], CO_TRANG[0], page);
       if (ads.length === 0) break; // hết trang
       nhanTin(ads, page);
     } catch (e) {
@@ -60,6 +60,6 @@ export async function quetMuc({ goi, nghi, nhan, toiDaTrang, nganSach }) {
     if (hongLien >= HONG_LIEN_TOI_DA) { lyDo = `${HONG_LIEN_TOI_DA} trang liền không đọc được tin nào, tới trang ${page}`; break; }
     await nghi();
   }
-  if (lyDo === null && chuaDoc > 0) lyDo = `hết ngân sách lời gọi thêm, chưa đọc ${chuaDoc} tin quanh tin hỏng`;
+  if (lyDo === null && chuaDoc > 0) lyDo = `hết ngân sách lời gọi thêm, chưa đọc tối đa ${chuaDoc} vị trí quanh tin hỏng`;
   return { so, boTin, lyDo };
 }

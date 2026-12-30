@@ -7,8 +7,8 @@ p1: 4
 p2: 3
 ---
 
-Một lượt, tác tử context sạch, đọc hồ sơ nháp, mã và các bên đọc phía sau; không chạy test, không gọi nguồn. Máy soạn kiểm lại từng điểm trên mã rồi mới sửa. Các
-sửa sau lượt này chưa được soát lại.
+Một lượt, tác tử context sạch, đọc hồ sơ nháp, mã và các bên đọc phía sau; không chạy test, không gọi nguồn. Máy soạn kiểm lại từng điểm trên mã rồi mới sửa. Phần
+sửa sau lượt này đã được một tác tử khác soát lần hai trên mã (bảng thứ hai).
 
 ## Findings
 
@@ -23,3 +23,15 @@ sửa sau lượt này chưa được soát lại.
 | P2 | contract Notes | Chưa thử cỡ trang 5 và 1 với nguồn thật | Nguồn ép cỡ tối thiểu thì không bỏ đúng một tin | Hai lời gọi thật | fixed: nguồn nhận cả hai cỡ; phần chưa thử ghi ở Notes |
 | P2 | contract AC-2 | Trần không kể thử lại khi lỗi mạng | Thêm tối đa hai lời gọi mỗi mục gặp lỗi | Câu chữ | fixed: ghi rõ trong AC-2 |
 | P2 | contract Notes | Dở nhiều ngày thì lỗi khác chìm trong cùng cảnh báo | Bước nạp hỏng cùng lúc | Đọc phần cảnh báo: chỉ phân xanh, đỏ | accepted: ghi ở Notes |
+
+## Lượt soát hai, trên mã sau khi sửa (30/12, 08:55)
+
+Không có P0.
+
+| Sev | Chỗ | Thiếu gì | Xử lý |
+|---|---|---|---|
+| P1 | phép đo đã ký của sổ nhóm thu | Tệp test mới nhắc bảng nhóm mà chưa khai trong danh sách đóng của phép đo ấy | fixed: khai thêm một dòng, thêm E10 |
+| P2 | chia nhỏ trang | Trang con trả thiếu tin thì bỏ nốt phần còn lại mà vẫn báo trọn | fixed: chỉ dừng khi hết tin, thêm ca và bản phá |
+| P2 | lời lỗi | Nêu số trang con thay cho trang của mục | fixed |
+| P2 | ca kiểm | Ba nhánh chia trang chưa ca nào canh | fixed: hai ca mới, bốn bản phá mới |
+| P2 | lời báo dở | Số tin chưa đọc đếm cả vị trí sau cuối danh sách | fixed: ghi «tối đa N vị trí» |

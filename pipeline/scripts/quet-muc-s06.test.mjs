@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { CO_TRANG, HONG_LIEN_TOI_DA, quetMuc } from "../lib/quet-muc-s06.mjs";
 
 /** Nguồn giả: `tong` tin, vị trí trong `hong` làm mọi lời gọi chạm nó thành 404 trangHong — đúng hành vi đo 30/12. */
-function nguon({ tong, hong = [], no = {} }) {
+function nguon({ tong, hong = [], no = {}, thieu = [] }) {
   const goi = [];
   return {
     goi,
@@ -12,7 +12,7 @@ function nguon({ tong, hong = [], no = {} }) {
       goi.push([o, limit]);
       if (no[o]) throw no[o];
       if (hong.some((v) => v >= o && v < Math.min(o + limit, tong))) throw Object.assign(new Error(`o ${o}: HTTP 404`), { trangHong: true });
-      return Array.from({ length: Math.max(0, Math.min(limit, tong - o)) }, (_, i) => ({ list_id: o + i }));
+      return Array.from({ length: Math.max(0, Math.min(limit, tong - o)) - (thieu.includes(o) ? 1 : 0) }, (_, i) => ({ list_id: o + i }));
     },
   };
 }
@@ -59,8 +59,20 @@ test("hết ngân sách lời gọi thêm: vẫn đi tiếp trang sau nhưng m�
   const n = nguon({ tong: 300, hong: [60, 110, 160] });
   const { kq, ids, nganSach } = await chay(n, { con: 14 });
   assert.equal(nganSach.con, 0);
-  assert.match(kq.lyDo, /hết ngân sách .* chưa đọc \d+ tin/);
-  assert.ok(ids.includes(299), "trang cuối vẫn được thu");
+  assert.match(kq.lyDo, /hết ngân sách .* chưa đọc tối đa 95 vị trí/);
+  assert.deepEqual(ids.sort((a, b) => a - b), day(50, 300, [60, ...day(105, 200)]), "chỉ thiếu đúng 95 vị trí đã khai; trang cuối vẫn được thu");
+});
+
+test("trang hỏng xen trang lành thì không tính là 3 trang liền: vẫn quét tới hết mục", async () => {
+  const { kq, ids } = await chay(nguon({ tong: 500, hong: [60, 160, 260, 360] }), { con: 0 });
+  assert.match(kq.lyDo, /hết ngân sách .* chưa đọc tối đa 200 vị trí/);
+  assert.equal(ids.at(-1), 499);
+});
+
+test("nguồn trả thiếu một tin ở lời gọi thêm: vẫn đọc nốt phần còn lại của trang, chỉ dừng khi hết tin", async () => {
+  const { kq, ids } = await chay(nguon({ tong: 400, hong: [145], thieu: [100] }));
+  assert.deepEqual(ids.sort((a, b) => a - b), day(50, 400, [124, 145]));
+  assert.deepEqual(kq.boTin, [145]);
 });
 
 test(`${HONG_LIEN_TOI_DA} trang liền không đọc được tin nào: dừng mục, ghi dở — nguồn đổi hẳn thì không gọi mãi`, async () => {

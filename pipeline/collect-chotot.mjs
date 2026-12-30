@@ -116,12 +116,12 @@ export function dungItemQuet(ad, region, feed, page) {
   };
 }
 
-async function fetchPage(vung, feed, o, limit) {
-  const page = o / limit; // luôn nguyên: CO_TRANG chia hết nhau
+/** `page`: trang của mục, chỉ để ghi vào lời lỗi. Tham số `page` gửi nguồn là vị trí chia cỡ, luôn nguyên vì CO_TRANG chia hết nhau. */
+async function fetchPage(vung, feed, o, limit, page) {
   // 0111-2: vung mang `region` (mã tỉnh) hoặc `region_v2` (mã phường cũ) —
   // đúng một tham số khu vực lên API theo chế độ của vùng.
   const vungQs = vung.region !== undefined ? `region=${vung.region}` : `region_v2=${vung.region_v2}`;
-  const url = `${API}?${vungQs}&cg=${feed.cg}&st=${feed.st}&o=${o}&page=${page}&limit=${limit}&key_param_included=true`;
+  const url = `${API}?${vungQs}&cg=${feed.cg}&st=${feed.st}&o=${o}&page=${o / limit}&limit=${limit}&key_param_included=true`;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, { headers: { "user-agent": ua(), accept: "application/json" } });
@@ -222,7 +222,7 @@ async function main() {
       let kq;
       try {
         kq = await quetMuc({
-          goi: (o, limit) => fetchPage(region, feed, o, limit),
+          goi: (o, limit, page) => fetchPage(region, feed, o, limit, page),
           nghi: jitter,
           nhan: (ads, page) => {
             for (const ad of ads) if (ad.list_id) items.push(dungItemQuet(ad, region, feed, page));
