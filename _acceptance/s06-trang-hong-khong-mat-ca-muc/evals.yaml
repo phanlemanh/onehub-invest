@@ -1,0 +1,70 @@
+schema_version: 1
+slug: s06-trang-hong-khong-mat-ca-muc
+# E1–E6 không chạm DB, không gọi nguồn: bộ quét thật nối máy chủ giả trong tiến trình test, `pg` là bản giả; lịch hằng ngày thật chạy trong thư mục tạm.
+# E7, E8, E9 chạy phép đo đã ký của các phần đọc hai tệp vòng này đổi; E7 và E9 trên DB riêng của lượt.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test --test-name-pattern="^(một tin hỏng|tin hỏng ở trang cuối|nhiều tin hỏng một lượt)" pipeline/scripts/quet-muc-s06.test.mjs pipeline/scripts/s06-thu-do-ca-luot.test.mjs
+    paths: [pipeline/lib/quet-muc-s06.mjs, pipeline/collect-chotot.mjs, pipeline/scripts/quet-muc-s06.test.mjs, pipeline/scripts/s06-thu-do-ca-luot.test.mjs]
+    expected: "exit 0, có 3 ca khớp tên mẫu và ca «nhiều tin hỏng một lượt». Nguồn giả trả 404 kèm thân thật đo 30/12 cho mọi lời gọi chạm vị trí tin hỏng. Hai mục thuê Hà Nội mỗi mục thu 349 trên 350 tin, manifest ghi «bỏ 1 tin hỏng ở nguồn (vị trí 163)», counts.failed 0, lượt thoát 0. Ba tin căn hộ hỏng ở ba trang: 72 lời gọi thêm, hai mục mỗi mục 347 tin, thoát 0. CHIỀU ĐỎ: bốn bản phá AC-1 của E6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test --test-name-pattern="^(mỗi lời gọi thêm|hết ngân sách|3 trang liền|403/429|429 giữa lúc|nguồn từ chối mọi trang)" pipeline/scripts/quet-muc-s06.test.mjs pipeline/scripts/s06-thu-do-ca-luot.test.mjs
+    paths: [pipeline/lib/quet-muc-s06.mjs, pipeline/collect-chotot.mjs, pipeline/scripts/quet-muc-s06.test.mjs, pipeline/scripts/s06-thu-do-ca-luot.test.mjs]
+    expected: "exit 0, có 6 ca khớp tên. Số lần nghỉ không ít hơn số lời gọi trừ một; một mục mà trang nào cũng hỏng thì dừng sau 3 trang; cả lượt đều hỏng thì đúng 120 lời gọi thêm; 429 ở nửa sau trang hỏng thì lời gọi cuối cùng là chính lời gọi ấy, thoát 3. CHIỀU ĐỎ: năm bản phá AC-2 của E6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test --test-name-pattern="^(hết ngân sách|3 trang liền|lỗi khác|404 không kèm lời|429 giữa lúc|nguồn từ chối mọi trang)" pipeline/scripts/quet-muc-s06.test.mjs pipeline/scripts/s06-thu-do-ca-luot.test.mjs
+    paths: [pipeline/lib/quet-muc-s06.mjs, pipeline/collect-chotot.mjs, pipeline/scripts/quet-muc-s06.test.mjs, pipeline/scripts/s06-thu-do-ca-luot.test.mjs]
+    expected: "exit 0, có 7 ca khớp tên. 404 không kèm lời của tin hỏng: thoát 4, in «S06 thu dở 1 mục» và tên mục, 150 tin đã thu vẫn trong bản thu, manifest Hà Nội failed 1 và có «DỞ», manifest vùng kia failed 0. Hết lời gọi thêm: lý do nêu số tin chưa đọc, trang cuối vẫn được thu. Bị 429 giữa mục: bản thu dở mang failed 1. Vùng không thu được tin nào: không có bản thu, thoát 4. CHIỀU ĐỎ: bốn bản phá AC-3 của E6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node --test --test-name-pattern="^lịch hằng ngày" pipeline/scripts/s06-thu-do-ca-luot.test.mjs
+    paths: [scripts/chotot-daily.sh, scripts/lib/job-step.sh, pipeline/scripts/s06-thu-do-ca-luot.test.mjs]
+    expected: "exit 0, có 2 ca khớp tên. Bộ thu giả thoát 4: đủ bảy bước theo thứ tự, lượt thoát 4, có JOB FAIL bước thu mã 4. Thoát 0: đủ bảy bước, thoát 0, không JOB FAIL. Thoát 1 và 3: dừng sau bộ thu, lượt thoát 1. Mã 4 mà bước transform thoát 7: lượt thoát 7. CHIỀU ĐỎ: bốn bản phá AC-4 của E6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: node --test --test-name-pattern="^không trang (hỏng|nào hỏng)" pipeline/scripts/quet-muc-s06.test.mjs pipeline/scripts/s06-thu-do-ca-luot.test.mjs
+    paths: [pipeline/lib/quet-muc-s06.mjs, pipeline/collect-chotot.mjs, pipeline/scripts/quet-muc-s06.test.mjs, pipeline/scripts/s06-thu-do-ca-luot.test.mjs]
+    expected: "exit 0, có 2 ca khớp tên. Hai vùng × bốn mục × tám trang: 64 địa chỉ đúng từng chữ và đúng thứ tự; bản ghi đầu tiên đúng từng khoá; 1.400 tin mỗi vùng; ghi chú cộng dồn qua các vùng. Hàm thật của phần chạy bóng đọc bản thu và nhật ký của lượt này ra quyết định «run» và đếm đủ 8 mục. CHIỀU ĐỎ: ba bản phá AC-5 của E6."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/s06-trang-hong-khong-mat-ca-muc/probes/ban-pha.mjs
+    paths: [pipeline/lib/quet-muc-s06.mjs, pipeline/collect-chotot.mjs, scripts/chotot-daily.sh, scripts/lib/job-step.sh, pipeline/scripts/quet-muc-s06.test.mjs, pipeline/scripts/s06-thu-do-ca-luot.test.mjs, _acceptance/s06-trang-hong-khong-mat-ca-muc/probes/ban-pha.mjs]
+    expected: "exit 0, dòng cuối «BẢN PHÁ ĐẠT: 20/20». Bản không phá xanh 18 ca; mỗi bản phá đổi đúng một chỗ và đúng ca nêu tên phải đỏ bằng lỗi so sánh, không phải lỗi cú pháp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-2
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_zc43 --chay node --test --test-concurrency=1 pipeline/scripts/collect-chotot-chan.test.mjs pipeline/scripts/cong-tac-that.test.mjs
+    chay_rieng: true
+    paths: [pipeline/collect-chotot.mjs, pipeline/lib/quet-muc-s06.mjs, scripts/chotot-daily.sh, pipeline/scripts/collect-chotot-chan.test.mjs, pipeline/scripts/cong-tac-that.test.mjs]
+    expected: "exit 0 trên DB riêng của lượt: 429 ở trang thường vẫn đúng 10 lời gọi, thoát 3, đủ hai bản thu; nguồn hay vùng đang tạm dừng vẫn không gọi lần nào. Hai tệp ca không bị sửa trong vòng này."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-5
+    executor: test
+    cmd: node --test pipeline/scripts/hang-viec-bong-thuan.test.mjs
+    paths: [pipeline/collect-chotot.mjs, scripts/chotot-daily.sh, pipeline/hang-viec/**, pipeline/scripts/hang-viec-bong-thuan.test.mjs, pipeline/scripts/hang-viec-bong-mau.mjs]
+    expected: "exit 0, 38 ca. Tệp mẫu của phần chạy bóng tự đọc mã bộ quét và ném lỗi khi dòng nhật ký đổi chữ; tệp ca và tệp mẫu không bị sửa trong vòng này."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-5
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_zc43b --chay-trong node --test --test-concurrency=1 pipeline/scripts/hang-viec-bong.test.mjs
+    chay_rieng: true
+    paths: [pipeline/collect-chotot.mjs, scripts/chotot-daily.sh, pipeline/hang-viec/**, pipeline/scripts/hang-viec-bong.test.mjs, pipeline/scripts/hang-viec-bong-mau.mjs]
+    expected: "exit 0 trên DB riêng của lượt: mọi ca đã ký của phần chạy bóng S06 giữ kết quả."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -41,9 +41,12 @@ test("một tin hỏng giữa mục: chỉ mất đúng tin ấy, các trang sau
   assert.ok(n.goi.every(([o, l]) => o % l === 0), "vị trí luôn chia hết cho cỡ trang (tham số page là số nguyên)");
 });
 
-test("tin hỏng ở trang cuối thiếu tin, và hai tin hỏng cùng trang: vẫn chỉ mất đúng các tin ấy", async () => {
+test("tin hỏng ở trang cuối thiếu tin, hai tin hỏng cùng trang, nhiều trang hỏng một mục: vẫn chỉ mất đúng các tin ấy", async () => {
   assert.deepEqual((await chay(nguon({ tong: 210, hong: [209] }))).kq, { so: 159, boTin: [209], lyDo: null });
   assert.deepEqual((await chay(nguon({ tong: 300, hong: [101, 148] }))).kq, { so: 248, boTin: [101, 148], lyDo: null });
+  const nhieuTrang = await chay(nguon({ tong: 1000, hong: [60, 333, 334, 701] }));
+  assert.deepEqual(nhieuTrang.ids.sort((x, y) => x - y), day(50, 1000, [60, 333, 334, 701]));
+  assert.deepEqual([nhieuTrang.kq.boTin, nhieuTrang.kq.lyDo, nhieuTrang.nganSach.con], [[60, 333, 334, 701], null, 24], "ba trang hỏng tốn 36 lời gọi thêm");
 });
 
 test("mỗi lời gọi thêm đều nghỉ trước, như giữa hai trang", async () => {

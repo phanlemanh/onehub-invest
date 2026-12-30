@@ -21,8 +21,9 @@ import { realpathSync } from "node:fs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SNAP_ROOT = process.env.CHOTOT_SNAP_ROOT ?? join(ROOT, "collector", "snapshots");
 const API = process.env.CHOTOT_API ?? "https://gateway.chotot.com/v1/public/ad-listing"; // 2610-13: env cho test nhà cung cấp giả
-// ZC43: cả lượt được gọi thêm tối đa chừng này lần để chia nhỏ các trang hỏng (một tin hỏng tốn 12 lời gọi; tin căn hộ hỏng nằm ở hai mục).
-const LOI_GOI_THEM_TOI_DA = 60;
+// ZC43: cả lượt được gọi thêm tối đa chừng này lần để chia nhỏ các trang hỏng. Một tin hỏng tốn 12 lần ở mỗi mục, tin căn hộ nằm ở hai mục:
+// đủ cho năm tin căn hộ hỏng cùng lúc, thêm chưa tới 8% số lời gọi của một lượt đủ (khoảng 1.570). Không kể thử lại vì lỗi mạng.
+const LOI_GOI_THEM_TOI_DA = 120;
 // ZC43: có mục thu dở → vẫn ghi bản thu, thoát mã này. chotot-daily.sh nạp phần đã thu rồi kết thúc bằng chính mã ấy để cảnh báo kêu.
 const MA_THU_DO = 4;
 
@@ -212,11 +213,11 @@ async function main() {
   }
   console.log(`regions (source_groups): ${REGIONS.map((r) => r.city).join(", ")}`);
   const failedCaLuot = [];
+  const notes = []; // cộng dồn qua các vùng: chạy bóng (pipeline/hang-viec/dot.mjs) đọc dãy vùng đã thu từ đây, đừng tách theo vùng
   const nganSach = { con: LOI_GOI_THEM_TOI_DA };
   for (const region of REGIONS) {
     const items = [];
-    const failed = []; // mục dở của RIÊNG vùng này: vào manifest của vùng
-    const notes = [];
+    const failed = []; // mục dở của RIÊNG vùng này: vào counts.failed của vùng
     for (const feed of FEEDS) {
       let kq;
       try {
@@ -234,17 +235,20 @@ async function main() {
           // 1411-19: 403/429 — dừng CẢ LƯỢT, ghi phần đã có rồi thoát ngay.
           console.error(`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`);
           const seenDung = new Set();
+          failed.push(`${region.city}/${feed.note}: ${e.message}`); // mục đang chạy là dở; không thêm notes: chạy bóng đếm notes là mục đã xong
           const uniqueDung = items.filter((i) => !seenDung.has(i.sourceId) && seenDung.add(i.sourceId));
           if (uniqueDung.length > 0) await writeSnapshot(region.city, uniqueDung, { discovered: uniqueDung.length, failed: failed.length, notes, startedAt });
           process.exit(3);
         }
         throw e;
       }
-      const boTin = kq.boTin.length > 0 ? ` · bỏ ${kq.boTin.length} tin hỏng ở nguồn (vị trí ${kq.boTin.join(", ")})` : "";
-      const tenMuc = `${region.city} ${feed.note}`;
+      const feedCount = kq.so;
+      const boTin = kq.boTin.length > 0 ? `bỏ ${kq.boTin.length} tin hỏng ở nguồn (vị trí ${kq.boTin.join(", ")})` : null;
+      const do_ = kq.lyDo !== null ? `DỞ: ${kq.lyDo}` : null;
       if (kq.lyDo !== null) failed.push(`${region.city}/${feed.note}: ${kq.lyDo}`);
-      notes.push(`${tenMuc}: ${kq.so}${boTin}${kq.lyDo !== null ? ` · DỞ: ${kq.lyDo}` : ""}`);
-      console.log(`  ${tenMuc}: ${kq.so} ads${boTin}`);
+      notes.push([`${region.city} ${feed.note}: ${feedCount}`, boTin, do_].filter(Boolean).join(" · "));
+      console.log(`  ${region.city} ${feed.note}: ${feedCount} ads`); // chạy bóng và phép đo đọc đúng dòng này: đừng nối thêm chữ
+      if (boTin) console.log(`    ${region.city}/${feed.note} ${boTin}`);
     }
     failedCaLuot.push(...failed);
     // dedup list_id trong snapshot (cùng ad có thể xuất hiện ở 2 feed page cuối)

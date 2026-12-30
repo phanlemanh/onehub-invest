@@ -1,0 +1,86 @@
+{
+ "feature_plain": "S06 gặp một tin bị lỗi ở phía nguồn thì chỉ bỏ đúng tin ấy và thu tiếp; mục nào thu dở thì lượt báo hỏng để cảnh báo kêu. Tin thuê Hà Nội trở lại đủ từ lượt đầu sau khi gộp.",
+ "scope_plain": "Vẫn chưa làm: luật ngừng rao sau 21 ngày chưa biết mục nào thu dở (hàng ZC44), và bộ thu đuôi S06 chưa có cách bỏ tin hỏng này.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ thu đủ mọi tin khác của mục khi có một hay nhiều tin hỏng ở phía nguồn; chỉ các tin hỏng bị bỏ và vị trí của chúng được ghi lại."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ gọi thêm tới nguồn tối đa 120 lần mỗi lượt (lượt thường khoảng 1.570 lần, chỉ gọi thêm khi có trang hỏng) để đọc lại trang hỏng, vẫn một luồng và nghỉ đúng nhịp cũ; bị nguồn chặn ở bất kỳ lần gọi nào thì dừng cả lượt ngay."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ ghi rõ mục nào của vùng nào thu dở và vì sao; phần đã thu vẫn được giữ."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ vẫn nạp phần đã thu và chạy hết các bước sau, rồi mới báo cả lượt hỏng để cảnh báo máy thu kêu."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ thu y hệt như trước khi không có trang nào hỏng: cùng số lần gọi, cùng thứ tự, cùng nội dung tin; phép chạy bóng S06 đang đo không bị ảnh hưởng."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG sửa luật ngừng rao sau 21 ngày ở vòng này; việc ấy là hàng ZC44, xong trước 18/01/2027."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG sửa bộ thu đuôi S06, bộ này nay chỉ chạy một vùng."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG thêm bước thu vào sổ lượt chạy của S06; mục dở báo qua cảnh báo máy thu."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG chạy bù các lượt đã hụt; lượt đủ kế tiếp tự lấy lại tin còn đăng."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG đổi chỗ bắt đầu quét, dù có vẻ mỗi lượt bỏ 50 tin mới nhất của mỗi mục; việc này chưa kiểm."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Bản nháp đổi cách ghi chú của bản thu, làm phép chạy bóng S06 đang đo không nhận ra lượt hằng ngày. Đã sửa: giữ cách ghi cũ và thêm ca kiểm bằng chính phần chạy bóng."
+  },
+  {
+   "i": 1,
+   "p": "Bản nháp đổi chữ một dòng nhật ký mà hai bộ kiểm khác đang đọc. Đã sửa: giữ nguyên dòng ấy và chạy cả hai bộ kiểm trong hồ sơ này."
+  },
+  {
+   "i": 2,
+   "p": "Chữ «bỏ tin hỏng» nối vào dòng nhật ký cũ làm phép chạy bóng đếm thiếu mục. Đã sửa: in ở dòng riêng."
+  },
+  {
+   "i": 3,
+   "p": "Mức 60 lời gọi thêm chỉ đủ cho hai tin căn hộ hỏng cùng lúc. Đã sửa: nâng lên 120, đủ năm tin, và ghi rõ giới hạn."
+  },
+  {
+   "i": 4,
+   "p": "Vùng không thu được tin nào thì không có bản thu để ghi dở. Đã nói rõ: ca này chỉ nhật ký và cảnh báo báo."
+  },
+  {
+   "i": 5,
+   "p": "Mục bị nguồn chặn giữa chừng chưa được tính là dở. Đã sửa: tính vào số mục hỏng của bản thu."
+  },
+  {
+   "i": 6,
+   "p": "Chưa thử cỡ trang nhỏ với nguồn thật. Đã thử: nguồn nhận cả cỡ 5 và 1; riêng việc đọc tới đúng tin hỏng sẽ thấy ở lượt thật đầu tiên."
+  },
+  {
+   "i": 7,
+   "p": "Mức 120 không kể thử lại khi mạng lỗi. Đã ghi rõ trong tiêu chí."
+  },
+  {
+   "i": 8,
+   "p": "Mục dở kéo dài nhiều ngày thì cảnh báo S06 đỏ liên tục, lỗi khác có thể nằm chung cảnh báo ấy. Chấp nhận, đã ghi vào hồ sơ."
+  }
+ ]
+}

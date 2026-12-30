@@ -7,7 +7,7 @@ Ngày 30/12/2026. Hồ sơ: `_acceptance/s06-trang-hong-khong-mat-ca-muc/`.
 Bộ quét danh sách S06 đọc mỗi mục (vùng × loại nhà × bán hay thuê) theo trang 50 tin. Từ lượt 05:35 ngày 29/12, hai mục thuê của Hà Nội gãy
 giữa chừng: 7.468 và 3.955 tin (lượt 14:13 ngày 28/12) còn 150 và 50, rồi 250 và 100, rồi 600 và 300. Lượt vẫn thoát 0 nên không ai được báo.
 
-Nguyên nhân, đo bằng 5 lời gọi lúc 08:28 ngày 30/12:
+Nguyên nhân, đo bằng 5 lời gọi lúc 08:28 ngày 30/12 (hai lời gọi sau đó xác nhận nguồn nhận cỡ trang 5 và 1):
 
 - Một tin căn hộ thuê đăng khoảng 22:00 ngày 28/12 mang mã đơn vị diện tích mà nguồn không có nhãn. Trang nào chứa tin ấy thì nguồn trả 404 cho cả
   trang, thân ghi «entity not found - param value label not found, key: u.1010.size_unit.1».
@@ -18,9 +18,11 @@ Nguyên nhân, đo bằng 5 lời gọi lúc 08:28 ngày 30/12:
 ## 2. Đổi gì
 
 1. **Trang hỏng thì chia nhỏ** (`pipeline/lib/quet-muc-s06.mjs`): 50 → 25 → 5 → 1. Bỏ đúng tin hỏng, thu phần còn lại, đi tiếp trang sau. Một tin hỏng
-   tốn 12 lời gọi thêm; cả lượt được thêm tối đa 60, trên khoảng 1.570 lời gọi thường. Chỉ chia khi 404 mang đúng lời «entity not found».
-2. **Mục dở phải được nói ra.** Mục dừng vì lỗi khác, vì 3 trang liền không đọc được tin nào, hay vì hết 60 lời gọi thêm là «dở»: ghi vào manifest của
-   đúng vùng ấy (`counts.failed`, `coverage.notes`), in ở cuối lượt, bộ quét thoát mã 4.
+   tốn 12 lời gọi thêm; tin căn hộ nằm ở hai mục nên 24. Cả lượt được thêm tối đa 120, đủ cho năm tin căn hộ,
+   trên khoảng 1.570 lời gọi thường. Chỉ chia khi 404 mang đúng lời «entity not found».
+2. **Mục dở phải được nói ra.** Mục dừng vì lỗi khác, vì 3 trang liền không đọc được tin nào, hay vì hết 120 lời gọi thêm là «dở»: ghi vào
+   `counts.failed` của đúng vùng ấy và vào ghi chú, in ở cuối lượt, bộ quét thoát mã 4. Ghi chú vẫn cộng dồn qua các vùng và dòng nhật ký «… ads» giữ
+   nguyên chữ, vì phần chạy bóng S06 (BT7) đọc cả hai để nhận ra lượt hằng ngày; tin hỏng in ở dòng riêng.
 3. **Lịch hằng ngày** (`scripts/chotot-daily.sh`): mã 4 thì vẫn nạp phần đã thu và chạy đủ chuỗi, rồi cả lượt kết thúc bằng mã 4. Cảnh báo máy thu đọc mã
    thoát của launchd nên sẽ kêu.
 
@@ -30,7 +32,7 @@ Giữ nguyên: nhịp nghỉ 0,6–1,8 giây giữa hai lời gọi (lời gọi
 
 - Bỏ cả trang hỏng rồi đi tiếp: đơn giản hơn, nhưng 49 tin quanh tin hỏng bị bỏ lặp lại ở mọi lượt, vì chúng đứng cạnh nhau và trôi cùng nhau.
 - Bỏ tham số xin nhãn: đã thử, vẫn 404.
-- Chia nhỏ mọi 404: nguồn đổi đường thì phí 60 lời gọi mà không được gì.
+- Chia nhỏ mọi 404: nguồn đổi đường thì phí 120 lời gọi mà không được gì.
 - Thoát khác 0 khi chỉ bỏ một tin hỏng: tin ấy có thể nằm đó nhiều tuần, cảnh báo sẽ kêu mỗi lượt vì một việc không ai sửa được.
 
 ## 4. Việc tách ra

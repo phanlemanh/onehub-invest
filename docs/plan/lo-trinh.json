@@ -11183,6 +11183,30 @@
       "ghi_chu": "Làn zk. Hàng nền, miễn số trên màn."
     },
     {
+      "ma": "ZC43",
+      "slug": "s06-trang-hong-khong-mat-ca-muc",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC43"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "S06 trang hỏng không mất cả mục: gặp một tin hỏng ở phía nguồn thì chỉ bỏ đúng tin ấy; mục thu dở thì lượt báo hỏng",
+      "bat_khi": "Trên máy thu: lượt quét đầu sau khi gộp thu lại hai mục thuê Hà Nội, từ 300 và 600 tin (lượt 05:35 ngày 30/12) về khoảng 3.900 và 7.400; mục dừng giữa chừng thì phần đã thu vẫn nạp, manifest của đúng vùng ấy ghi dở và lượt thoát khác 0",
+      "vi_sao": "Từ 29/12 một tin căn hộ thuê mang mã mà nguồn không có nhãn làm nguồn trả 404 cho cả trang chứa nó; bộ quét bỏ phần còn lại của mục mà vẫn thoát 0, ba lượt mất khoảng 7.000 tin thuê mỗi lượt. Giám sát cấp mã 30/12.",
+      "vung": [
+        "pipeline/collect-chotot.mjs",
+        "pipeline/lib/quet-muc-s06*",
+        "pipeline/scripts/quet-muc-s06*",
+        "pipeline/scripts/s06-thu-do-ca-luot*",
+        "scripts/chotot-daily.sh"
+      ],
+      "ghi_chu": "Làn LL sửa thay phiên ZT chưa mở. Không đổi nhịp, địa chỉ, tài khoản, trần trang hay luật dừng khi bị chặn. Luật ngừng rao bỏ qua mục quét dở là hàng ZC44."
+    },
+    {
       "ma": "ZC40",
       "slug": "s06-thu-so-hong-phai-bao",
       "dot": "nen-ba-tang-1512",
