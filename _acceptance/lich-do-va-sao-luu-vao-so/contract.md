@@ -5,7 +5,7 @@ slug: lich-do-va-sao-luu-vao-so
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-29
 design_doc: docs/superpowers/specs/2026-12-29-lich-do-va-sao-luu-vao-so-design.md
