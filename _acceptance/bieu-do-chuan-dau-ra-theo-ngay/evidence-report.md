@@ -1,19 +1,19 @@
 ---
 schema_version: 2
 feature_slug: bieu-do-chuan-dau-ra-theo-ngay
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: aae05a3d79bcc96cb4d16e60a1109be5beeca988
-human_signoff:
+human_signoff: Mạnh 2026-12-30
 ---
 
 # Evidence Report: bieu-do-chuan-dau-ra-theo-ngay
 
-còn 2 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+Lượt chấm để lại 2 mục trong hợp đồng; Mạnh chọn ghi giới hạn đã biết cho cả hai ở Cổng Bằng chứng ngày 30/12 (sổ quyết định, hai dòng Trong-1 và Trong-2).
 
 Vòng 2: cả mười eval đạt và chín lệnh suite hồi quy đạt. Kết luận chờ người quyết ở Cổng Bằng chứng; đọc `review-findings.md` trước khi ký.
 

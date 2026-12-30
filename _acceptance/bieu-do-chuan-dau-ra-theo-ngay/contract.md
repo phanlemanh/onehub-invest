@@ -5,7 +5,7 @@ slug: bieu-do-chuan-dau-ra-theo-ngay
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, ops, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-26
 design_doc: docs/superpowers/specs/2026-12-26-bieu-do-chuan-dau-ra-theo-ngay-design.md
@@ -85,3 +85,13 @@ Quét bằng morphological-scan, preset ma trận kiểm (design doc mục «Kh�
 - Lệnh kiểm sau áp là E10 chạy lại sau khi có dòng số cũ, ghi trong hồ sơ áp.
 - Hồ sơ đã ký khai `components/ops/collections/**`, `ops/quality/**`, `lib/dq-checks.ts` trong `paths` sẽ cũ theo; danh sách thật chốt bằng lưới trước gộp ở bước
   kế hoạch. Lệnh mới nằm ngoài `scripts/chuan-dau-ra/` nên BT21 và C2 không phải ghim lại vì hàng này.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-30:
+  - Trong-1 (AC-2): Mức chưa ai duyệt in như mức đã duyệt ở dòng chữ nhỏ dưới tiêu đề và ở nhãn ngày, thiếu chữ «đang chờ duyệt»; hôm nay mọi mức đều đã duyệt.
+  - Trong-2 (AC-4): Nguồn mới chưa khai mức và chưa có số đo thì nhãn ngày in tên kỹ thuật «completeness.limit»; 7 nguồn hôm nay không rơi vào ca này.
+  - Ngoài-1: Đổi cách dựng bản chạy thử hay dữ liệu giả của hai phép đo màn hình (E9, E10) không làm bằng chứng cũ đi.
+  - Ngoài-2: Số đo của một ngày lưu thiếu một phần thì hình báo ngày đó thu 0, thay vì báo không đọc được.
+  - Ngoài-3: Câu chỉ sang trang Chất lượng dữ liệu của S02 không bấm được, và chỉ nhắc S02 khi sau này có thêm nguồn hiệu chuẩn.
+  - Ngoài-4: Đầu khối có thể ghi «không nguồn nào lệch» khi có nguồn không đọc được số đo mới nhất; nhãn riêng của nguồn ấy vẫn báo đúng.
+  - Ngoài-5: Chữ cho ngày không đo được hay chưa khai chuẩn mới được thử trên số liệu dựng tay.
+  - Ngoài-6: Với nguồn mới hay thước đổi tên, phép đối chiếu có thể báo khớp dù đường «đủ» chưa được so với số đã lưu.
+  - Ngoài-7: Độ cao của đường trần trên hình chưa có phép kiểm, chỉ kiểm chữ của nhãn.
