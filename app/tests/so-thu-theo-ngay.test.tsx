@@ -2,6 +2,7 @@
 // Dòng thử sinh bằng hàm thật của C2 (fixtures/so-thu-dong.mjs). Phần cần DB ở so-thu-theo-ngay-db.test.tsx. Tên ca mở đầu bằng mã tiêu chí.
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 
 import { chu, dongLai, dung, lam } from "./fixtures/jsdom-hinh"
 import { MUC_THAT, congNgay, dongCu, dongNgay, nhieuNgay, nhuSql } from "./fixtures/so-thu-dong.mjs"
@@ -131,6 +132,15 @@ test("BT34-AC-2/ba-dang không có trần, chưa khai mức, mức chờ duyệt
     assert.ok(chu(n).includes(tran), `thiếu «${tran}»: ${chu(n).slice(0, 300)}`)
     assert.equal(ke(n, "cot").line, null, `${tran}: không được kẻ trần`)
     if (du) { assert.ok(chu(n).includes(du), `thiếu «${du}»`); assert.equal(ke(n, "duong").line, null, `${du}: không được kẻ mức`) }
+  }
+  // Mức chờ duyệt phải nói «đang chờ duyệt» ở cả dòng thước phụ và nhãn ngày; mức đã duyệt thì không.
+  const choS06 = mucDoi("S06", (m) => { for (const e of m.completeness) delete e.approved })
+  for (const [muc, duoi] of [[choS06, " đang chờ duyệt"], [MUC_THAT.S06, ""]] as const) {
+    const n = cua(await hinh(dongNgay(HOM_NAY, { S06: { muc } })), "S06"), nhan = await nhanNgay(n, "duong", HOM_NAY)
+    assert.ok(chu(n.querySelectorAll("figure")[1]).includes(`vùng có tin trong 36 giờ 5, mức từ 5${duoi}`), `dòng thước phụ: ${chu(n.querySelectorAll("figure")[1]).slice(0, 200)}`)
+    assert.match(chu(nhan), new RegExp(`tin bán trong 36 giờ: 28\\.000, mức từ 25\\.000${duoi}Đúng khuôn`), chu(nhan))
+    assert.match(chu(nhan.querySelector("[data-nhan-o=completeness]")), new RegExp(`mức từ [\\d.]+${duoi}, và 1 số đo khác`), chu(nhan))
+    if (!duoi) assert.doesNotMatch(chu(n), /đang chờ duyệt/)
   }
 })
 
@@ -290,6 +300,10 @@ test("BT34-AC-4/ngay-trong ngày không có số thu vẫn hiện nhãn ở cả
 test("BT34-AC-4/ten-thuoc mọi thước và kênh trong khuôn C2 có nhãn tiếng Việt; tên lạ in nguyên tên", () => {
   const ten = new Set(nhieuNgay(HOM_NAY, 1).flatMap((d) => Object.values(JSON.parse(d.detail).cells as Record<string, { measures: { measure: string; key: string | null }[] }>).flatMap((c) => c.measures.map((m) => m.measure))))
   for (const t of ["scan.limit", "tail.limit", "seller.limit", "watchdog.limit", "scan.max_days_per_week", "scan.max_snapshots_per_day", "watchdog.silent_minutes"]) ten.add(t)
+  // Mọi tên viết thẳng trong hàm xét của C2, kể cả thước chỉ ra khi nguồn chưa khai mức.
+  const trongXet = [...readFileSync(new URL("../../scripts/chuan-dau-ra/xet.mjs", import.meta.url), "utf8").matchAll(/phanDo\("([\w.]+)"/g)].map((m) => m[1])
+  assert.ok(trongXet.includes("completeness.limit") && trongXet.length >= 6, `đọc được ${trongXet.length} tên trong xet.mjs`)
+  for (const t of trongXet) ten.add(t)
   assert.ok(ten.size >= 18, `mới có ${ten.size} thước`)
   for (const t of ten) assert.doesNotMatch(lib.tenThuoc(t), /[a-z]_|\./, `${t} chưa có nhãn`)
   for (const t of ["thuoc_moi", "scan.thuoc_moi", "constructor", "scan.toString"]) assert.equal(lib.tenThuoc(t), t)

@@ -8,7 +8,7 @@ import { Bar, BarChart, Line, LineChart, ReferenceLine, XAxis, YAxis } from "rec
 import { themeOf } from "@/components/charts/palette"
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart"
 import { fmtCompact } from "@/lib/format"
-import { CAC_O, TEN_KET_LUAN, TEN_O, ngayNgan, soVi, type NgayThu, type NguonThu } from "@/lib/so-thu-theo-ngay"
+import { CAC_O, TEN_KET_LUAN, TEN_O, choDuyet, ngayNgan, soVi, type NgayThu, type NguonThu } from "@/lib/so-thu-theo-ngay"
 
 import { Dau, DauNho } from "./so-thu-dau"
 
@@ -65,7 +65,7 @@ function NhanNgay({ nguon, d }: { nguon: NguonThu; d: NgayThu }) {
       <span>Số thu: {d.thu.chu}</span>
       {nguon.du ? (
         <span className="first-letter:uppercase">
-          {nguon.du.ten}: {d.du?.value == null ? "không có số" : `${soVi(d.du.value)}${dv}`}{d.du?.limit == null ? "" : `, mức từ ${soVi(d.du.limit)}${dv}`}
+          {nguon.du.ten}: {d.du?.value == null ? "không có số" : `${soVi(d.du.value)}${dv}`}{d.du?.limit == null ? "" : `, mức từ ${soVi(d.du.limit)}${dv}${choDuyet(d.du)}`}
         </span>
       ) : null}
       {d.chuan ? (

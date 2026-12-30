@@ -258,7 +258,7 @@ export const PARTIAL: Record<string, string[]> = {
   "src/lib/queries.ts": ["getAirdnaComparison"],
   "src/lib/freshness.ts": ["fmtOverdue", "fmtAge", "sloSummaryText", "LOCAL_ONLY_TEXT"],
   "src/lib/luot-chay.ts": ["chuBuoc", "chuChay", "chuThoiLuong"],
-  "src/lib/so-thu-theo-ngay.ts": ["xetThu", "chuDo", "chuO", "TEN_O", "TEN_KET_LUAN", "DON_VI", "TEN_THUOC", "TEN_KENH", "TEN_TRAN"],
+  "src/lib/so-thu-theo-ngay.ts": ["xetThu", "choDuyet", "chuDo", "chuO", "TEN_O", "TEN_KET_LUAN", "DON_VI", "TEN_THUOC", "TEN_KENH", "TEN_TRAN"],
 }
 const PARTIAL_LIB = new Set(["src/lib/freshness.ts", "src/lib/luot-chay.ts", "src/lib/so-thu-theo-ngay.ts"])
 /** Danh mục lượt chạy: ngoài nhãn còn khoá của sổ (tên lịch, tác vụ, bước) và mã lý do, không bao giờ lên màn. Chỉ đọc nhãn: `ten` và phần tử thứ hai của mỗi bước. */
