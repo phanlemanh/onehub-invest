@@ -1,0 +1,30 @@
+{
+ "feature_plain": "Mở mục Thuê của Căn giá tốt trên Ops, các tin rao cùng một căn thành một dòng, nhưng chỉ khi máy có bằng chứng: chung mã, chung ảnh, hoặc cùng người đăng lại gần y nguyên bài.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ gom hai tin thuê khi chung mã căn hay mã tin môi giới, chung một tấm ảnh, hoặc cùng người đăng lại gần y nguyên bài. Tin bán được gom thêm nhờ ảnh chung và mã trục."},
+  {"id":"AC-3","p":"Sẽ còn khoảng 1.679 dòng cho 1.788 tin thuê, và 527 thay vì 544 dòng bán. Không còn hai dòng nào chung mã, chung ảnh, hay cùng người cùng chữ."},
+  {"id":"AC-4","p":"Sẽ có hai trợ lý đọc độc lập mọi nhóm thuê trước khi trình ký; tối đa 3 trong 84 nhóm được phép sai."},
+  {"id":"AC-5","p":"Sẽ giữ nguyên hạng giá của mọi tin; phần gom có hỏng thì hạng giá vẫn ghi bình thường."},
+  {"id":"AC-6","p":"Sẽ hiện một dòng «3 tin · 2 người rao» ở mục Thuê, mọi số đếm khớp nhau, mở ra thấy từng tin kèm câu nói rõ máy gom theo gì."}
+ ],
+ "wont_do": [
+  {"id":"AC-2","p":"Sẽ KHÔNG gom hai tin trái nhau về mã, toà, tầng, khu, hướng, số phòng hay giá, kể cả khi chung ảnh. Tin bán và tin thuê không bao giờ chung dòng."},
+  {"id":"OOS-1","p":"323 dòng thuê vẫn trông giống nhau, vì không có gì chứng minh cùng căn. Cho chúng hết giống bằng cách hiện thêm nội thất, số WC, toà là việc riêng."},
+  {"id":"OOS-2","p":"Hai người viết bài giống nhau nhưng không chung ảnh, không chung mã thì vẫn hai dòng."},
+  {"id":"OOS-3","p":"Chỉ nhận ảnh giống hệt nhau; ảnh bị cắt hay nén lại thì chưa nhận ra."},
+  {"id":"OOS-4","p":"Tin trùng giữa S03 và S06, và tin thuê ngắn hạn: chưa gom."},
+  {"id":"OOS-5","p":"Cổng Invest, thước giá và bậc gắn căn không đổi."},
+  {"id":"OOS-6","p":"Không sửa bước đọc tin, đường đẩy lên cloud hay cấu trúc dữ liệu."}
+ ],
+ "scope_plain": "Những thứ sau để ngoài hàng này:",
+ "coverage_plain": [
+  {"i":0,"p":"Đủ cả hai loại tin của màn: bán và thuê (AC-1, AC-2, AC-3)."},
+  {"i":1,"p":"Đủ ba tình huống diện tích: cả hai tin có, một tin thiếu, cả hai thiếu (AC-1)."},
+  {"i":2,"p":"Đủ mọi bằng chứng tin S03 đang có: mã, ảnh, chữ, mã trục, hoặc không có gì (AC-1, AC-3, AC-4)."},
+  {"i":3,"p":"Cùng người rao và khác người rao (AC-1)."},
+  {"i":4,"p":"Không trái nhau, trái ở một điểm, thiếu thông tin một bên (AC-2)."},
+  {"i":5,"p":"Không ảnh, ảnh riêng, ảnh chung, ảnh bị dùng tràn lan (AC-1, AC-2)."},
+  {"i":6,"p":"Mọi chỗ đọc kết quả gom đều được kiểm; cổng Invest và thước giá không đọc (AC-5, AC-6)."}
+ ],
+ "decisions_plain": []
+}

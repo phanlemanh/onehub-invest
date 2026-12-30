@@ -8,7 +8,7 @@ evals:
     cmd: cd pipeline && node --test --test-name-pattern=GT21-AC-1 scripts/nhom-cung-can-thue.test.mjs
     paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/scripts/nhom-cung-can-thue.test.mjs", "pipeline/lib/gom-tin-ma.mjs"]
     expected: >
-      exit 0, số ca lớn hơn 0; mỗi dấu nhận × ba trạng thái m² (đủ, một bên thiếu, cả hai thiếu) × cùng hay khác người một ca; biên giá 5%, m² 3%, chữ 0,8 mỗi biên một ca ngay dưới và ngay trên. Chiều đỏ: bản sao bỏ từng dấu hoặc dời từng biên thì đỏ đúng ca của mình, ghim tên ca.
+      exit 0, số ca lớn hơn 0; tin bán: chung ảnh thì gom, chung mã trục chỉ gom khi cùng người và mọi trường giống hệt; tin thuê: mỗi dấu nhận × ba trạng thái m² (đủ, một bên thiếu, cả hai thiếu) × cùng hay khác người một ca; biên giá 5%, m² 3%, chữ 0,8 mỗi biên một ca ngay dưới và ngay trên. Chiều đỏ: bản sao bỏ từng dấu hoặc dời từng biên thì đỏ đúng ca của mình, ghim tên ca.
   - id: E2
     criterion: AC-2
     executor: test

@@ -28,7 +28,8 @@ Source input: lời giao của giám sát 30/12, số đo của phiên audit cù
 
 - **AC-1** (dấu nhận của tin thuê) Given hai tin thuê S03 mang nhãn giá tốt, chung dự án (cả hai chưa có thì chung phường), cùng loại nhà, số phòng ngủ không khác, giá lệch không quá 5%,
   When xét, Then là cùng căn khi có ít nhất một dấu: chung mã căn đầy đủ hay mã tin môi giới · chung ảnh · cùng người rao, mọi trường màn hiện ra giống hệt và chữ giống từ 0,8.
-  Cả hai có m² thì m² lệch không quá 3%, và chữ giống từ 0,8 là đủ như GT19. Một bên thiếu m² thì chỉ chung ảnh mới nhận. Khác người mà chỉ giống chữ, hay cùng người mà chỉ giống hệt trên màn: hai căn.
+  Cả hai có m² thì m² lệch không quá 3%, và chữ giống từ 0,8 là đủ như GT19. Một bên thiếu m² thì chỉ chung ảnh mới nhận. Khác người mà chỉ giống chữ, hay cùng người mà chỉ giống hệt trên màn: hai căn (tin thuê thiếu m²).
+  Tin bán giữ mọi dấu của GT19, thêm hai dấu: chung ảnh · cùng người, mọi trường giống hệt và chung mã trục.
   Chiều đỏ: bản sao bỏ từng dấu, hay dời từng biên, thì đỏ đúng ca, ghim tên ca.
 - **AC-2** (dấu loại thắng dấu nhận) Given hai tin có đủ dấu nhận kể cả chung ảnh, When trái nhau ở một trong bảy dấu loại của GT19, số phòng ngủ, loại nhà hay giá, Then không bao giờ chung nhóm, kể cả qua tin thứ ba.
   Ảnh nằm ở hơn sáu tin, hoặc ở hai tin khác số phòng, không làm bằng chứng. «S» kèm bốn số tận cùng 01–09 ở tin thuê là mã toà: hai tin chỉ chung mã ấy không thành một căn, khác mã ấy là khác toà. Tin bán và tin thuê không chung nhóm.
