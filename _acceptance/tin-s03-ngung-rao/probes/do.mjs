@@ -133,4 +133,8 @@ if (process.argv.includes("--mau")) {
   for (const m of mau) in1("mau", { ma: m.offer_id, loai: m.kind, gia_tot: m.gia_tot, gia: Number(m.price_vnd), m2: m.area_m2 && Number(m.area_m2), pn: m.bedrooms,
     dau: m.first_seen, cuoi: m.last_seen, so_lan: m.n_reposts, im_ngay: Math.round(m.im_tru * 10) / 10, nhom: cheChuThe(m.nhom, e), chu: cheChuThe(m.chu, e).slice(0, 420) });
 }
+// Cách lùi: S03 không còn N thì lượt kế tự rút mọi phát biểu của luật, tin về đang chào.
+await c.query("CREATE OR REPLACE FUNCTION ngung_rao_sau_ngay(p_source text) RETURNS integer LANGUAGE sql IMMUTABLE AS $$ SELECT NULL::integer $$");
+in1("lui", await luot());
+in1("trang_thai_sau_lui", await q(`SELECT source, offer_status, count(*)::int AS n FROM sale_offer_records WHERE retired_at IS NULL GROUP BY 1, 2 ORDER BY 1, 2`));
 await c.end();
