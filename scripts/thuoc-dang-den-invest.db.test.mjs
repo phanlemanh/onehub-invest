@@ -266,7 +266,7 @@ const DAP_AN_E1 = () => [
   { nguon: "S03", ngay: D1, n: 2, p50: 64.9, p90: 92.9, p50_san_sang: 40, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
   // S06 D2: 26.794 → xanh (≤ 30, ≤ 120). Đủ trường 6
   { nguon: "S06", ngay: D2, n: 1, p50: 26.8, p90: 26.8, p50_san_sang: 6, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.xanh },
-  // S03 D2: 19.303 → đỏ (p50 > 15). Đủ trường 0.167 (dữ kiện 01:10:10, không lấy nhãn 01:10:20)
+  // S03 D2: 19.303 → đỏ (p50 > 10). Đủ trường 0.167 (dữ kiện 01:10:10, không lấy nhãn 01:10:20)
   { nguon: "S03", ngay: D2, n: 1, p50: 19.3, p90: 19.3, p50_san_sang: 0.2, cho_sync: 0, thieu_moc: 0, chua_hien: 0, phan: PHAN.do },
 ];
 
@@ -431,7 +431,7 @@ async function phutTungTin(goc = readFileSync(SQL_PATH, "utf8"), chay = chayChiD
     .reduce((s, a) => thayMot(s, a, a.replace(/^SELECT (\w)\./, "SELECT $1.offer_id, $1.")), goc);
   const i = sql.lastIndexOf("\nSELECT nguon, to_char(ngay");
   assert.ok(i > 0, "không tìm được câu tổng kết của 460");
-  const { params } = cauDo({ ngays: [D0], luot: LUOT, hangSo: HANG_SO });
+  const { params } = cauDo({ ngays: [D0], luot: LUOT, hangSo: HANG_SO, sql });
   const r = await chay(c, `${sql.slice(0, i)}
 SELECT offer_id, round((extract(epoch FROM hien - dang) / 60)::numeric, 3)::float8 AS phut FROM t WHERE hien_duoc AND offer_id LIKE 'offer_tt1_ht86_%'`, params);
   return Object.fromEntries(r.rows.map((x) => [x.offer_id.replace("offer_tt1_ht86_", ""), x.phut]));

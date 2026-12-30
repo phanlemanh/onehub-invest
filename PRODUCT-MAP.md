@@ -12,8 +12,8 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>371 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>234 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>377 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>235 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
 ```
 
@@ -76,6 +76,7 @@ flowchart TD
 - Mỗi dự án của năm nguồn danh mục (S07, S08, S09, S10, S16) thành một bản ghi chuẩn theo khuôn chung; bộ khớp chạy bóng xếp từng bản ghi vào một ngả căn cứ; ngả rõ (điểm gần + trùng tên, cùng xã + trùng tên, trùng tên đúng một nút cùng tỉnh) của S07, S16 nối vào nút danh bạ có sẵn qua thẻ luật có băm, đảo được; S09 chỉ đọc đường nối của DA42; ô «Mã nguồn chưa nối» trên Ops đếm đủ các nguồn (`bang-noi-ma-du-an`)
 - BT1 bảng sáu số của nền — một lệnh chỉ đo in sáu số của chặng 2 (ADR-0020), đếm nhập mã chéo giữa các khối theo bảng luật, tách nhập mã thật khỏi chuỗi đường dẫn, đếm riêng test (`bang-sau-so-cua-nen`)
 - Tin căn hộ S03 ghi tên toà mà danh bạ đã có toà nhưng thiếu bí danh (Smart City; H2, E1, E2) gắn được đúng toà (`bi-danh-toa-con-thieu`)
+- Người vận hành mở Ops và thấy mỗi nguồn đang thu một hình số thu theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào (`bieu-do-chuan-dau-ra-theo-ngay`)
 - Bộ bóc SĐT của S03/S05 bắt đủ bốn dạng viết tách lạ, bỏ số 11 chữ số, và tin chọn SĐT theo luật rõ trên mọi bài của tin — dạng số ra giữ nguyên (`boc-sdt-du-va-chon-ro`)
 - Bước chụp trang của kho gặp lỗi ở bất kỳ bước nào cũng không in hay đặt tên nguồn thật ra ngoài tiến trình, và không ghi ảnh khi chưa che xong tầng A (`buoc-chup-khong-in-ten-that`)
 - Người vận hành mở sheet một căn «Giá tốt · suy ra» trên Ops và thấy tab «Căn cùng tiêu chí» liệt kê đúng số căn mà tab ghi, gồm cả tin suy ra (`can-cung-tieu-chi-gom-tin-suy-ra`)
@@ -350,6 +351,7 @@ flowchart TD
 - Thước đồng bộ cloud (check-cloud-sync) chạy lại được trên máy thu đã áp 060 và 059 — sellers dựng thành bảng theo 022, bỏ trigger lịch sử khỏi bản dump (`check-cloud-sync-sellers-view`)
 - bước kiểm local-only của check-s08-inventory chạy được trên main sau khi import-airbnb nhập import-s08-row (`check-s08-harness`) — đã giao — máy thông, cửa veto còn mở
 - Nạp mô-đun chép DB sang M5 không cần dòng passwd; nhà theo passwd chỉ tính lúc chạy thật (`chep-db-m5-nap-khong-can-passwd`)
+- Chín phép đo đã ký đang đỏ sẵn ở main chạy lại được và vẫn bắt đúng lỗi mà chúng canh (`chin-phep-do-cu-do-san`)
 - nạp lại một snapshot Chợ Tốt cũ hơn không làm lùi giá, tiêu đề và nội dung của tin đã có bản mới (`chotot-khong-lui`)
 - bộ nạp S06 từ chối snapshot thiếu finishedAt và dòng captured_at NULL có sẵn không bị đóng băng (`chotot-thieu-moc`)
 - Chữ hiện trên các trang công khai của cổng Invest không mang tên nguồn thật S01, S02, nói đúng giá rao là tin thật (`chu-nguon-tren-cong`)
@@ -430,6 +432,7 @@ flowchart TD
 - Gán dự án cho toà treo sâu — /v1/properties và sổ dự án leo tới dự án gần toà nhất bằng một luật, hai đường nói cùng một số (`du-an-cho-toa-treo-sau`)
 - Mọi tin S03, S05, S06 có chứng cứ dự án được định vị cấp dự án qua một nguồn chung trong DB (view offer_project, migration 105, chỉ máy thu), và ô Định vị của màn chặng cùng bậc B2 của thang dữ liệu đọc đúng nguồn ấy — ô Định vị S03 trên DB máy thu từ 0 lên khoảng 4.934 (`du-an-cua-tin-len-dinh-vi`)
 - dựng sẵn nguyên liệu M2 của design-floor (chưa bật) — lệnh sinh tokens DTCG + danh mục thành phần, skill onehub-ui buộc reuse-plan.md ở S1 (`dung-m2-song-song`)
+- Tin S03 mới tự hiện trên cổng Invest và API trong khoảng 10 phút kể từ lúc bài vào máy, cả ngày lẫn đêm (`duong-theo-tung-tin`)
 - Danh sách tin công khai nhanh — getPublicOffers rút trang trước, đếm tài khoản nhiều tên chỉ cho người bán của trang, tổng đếm theo hàm cửa sổ; trang đầu vn-hcmc bốn kiểu sắp dưới 1000 ms trên DB máy thu, có biên, không nới trần E4b (`e4b-danh-sach-tin-nhanh`)
 - ca «AC-6 để sau» của agent/tests/enrich-db.test.ts khoanh lượt backlog vào tin của chính ca — hết đỏ ngẫu nhiên trên DB :5433 dùng chung (`enrich-db-test-khoanh-tin`)
 - Hậu kỳ enrich-qua-de-xuat — đề xuất sống qua nạp lại, hoàn tác có audit, E1 không suy đất từ tên nhóm (`enrich-hau-ky`)
@@ -535,6 +538,7 @@ flowchart TD
 - Test quét cây PB-AC-5/PB-AC-6 không đỏ chập chờn khi bản đột biến tạm của test khác bị xoá giữa lúc quét (`pb-ac-5-khong-quet-tep-tam`) — đã giao — máy thông, cửa veto còn mở
 - Trả ra phân khu thay cụm — trang dự án, trang tin và API chỉ nói tên phân khu thật, thôi in cụm S1, nút đã nghỉ và loại hàng (`phan-khu-thay-cum`)
 - Áp hay hoàn tác một đề xuất làm giàu thì mọi tin chung bài đăng được phân xử lại; dữ liệu đã lệch được sửa một lần; hai ca đỏ của bộ test phát biểu xanh lại trên main, và test dòng chảy cloud tự dọn lược đồ tạm (`phat-bieu-db-do-tren-main`)
+- Bốn phép đo đã ký chạy đúng theo sổ tiền mới của HT87, và mỗi phép vẫn đỏ khi có lại lỗi nó canh (`phep-do-cu-theo-so-tien-moi`)
 - Số tin S03 trên Ops không cộng nhầm lời báo hỏng của nhịp dò máy thu (`pheu-s03-bo-dong-nhip-do`) — đã giao — máy thông, bằng chứng xanh-sạch
 - Phiếu model chỉ tính là độc lập khi phần lời nhắc ngoài chữ tin không mang giá trị luật đã đọc cho chính tin đó (toà, loại hình), kiểm theo giá trị thay vì theo danh sách nhãn (`phieu-doc-lap-theo-gia-tri`)
 - Suite pipeline_that chạy trên máy phát triển bỏ qua có tên, có đếm các ca chỉ máy thu chạy được; trên máy thu vẫn chạy đủ (`pipeline-that-ca-may-thu-co-ten-tren-may-phat-trien`) — đã giao — máy thông, cửa veto còn mở
@@ -556,6 +560,7 @@ flowchart TD
 - Bộ thu chi tiết S01 đọc giá từ phản hồi khối đặt phòng (nơi duy nhất trên trang còn mang giá từ 13/12/2026), vẫn đọc được phản hồi cũ còn mang giá, không lấy giá của căn khác trong danh sách gợi ý, đếm riêng căn không có giá, không thêm thời gian chờ khi phản hồi tới, và lưu thân phản hồi đó vào bản ghi căn (khoá payload.pdpBookIt, DATA-CONTRACT v17) (`s01-bat-gia-khoi-dat-phong`)
 - Bộ thu chi tiết S01 bắt lịch theo cả hai tên truy vấn của nguồn và phân loại đúng căn đã rời; lượt theo tệp ID của S02 (`s01-bat-lich-can-da-roi`)
 - Lượt tuần S01 giữ hàng đợi chi tiết của bản danh sách mà chính lượt vừa ghi trong suốt vòng thu chi tiết (ghim tên bản qua biến môi trường của bộ thu) và vòng thu dừng ngay khi một đợt ra 0 item thay vì chạy đủ 20 đợt ghi bản rỗng (`s01-luat-tuan-ghim-danh-sach`)
+- Thứ Tư S01 quét đủ 15 trang thay lượt thử một trang; trang 1 ra 0 thẻ thì lượt báo hỏng (`s01-quet-them-giua-tuan`)
 - S02 lấy token đi cửa API: đọc phiên từ profile riêng của bộ thu trên đĩa, đổi token bằng hai lời xác thực của ứng dụng, KHÔNG mở trình duyệt khi thu; bị chặn thì dừng cả lượt; lệnh login mở đúng profile cho Mạnh tự đăng nhập (ZC22) (`s02-cua-api`)
 - Tích hợp ba nhánh ZCode cho bộ thu S02: lượt thu ném lỗi giữ thư mục tạm ẩn; bộ thu dừng ngay khi appToken hết hạn; xác thực hỏng (401 sau refresh, token hết hạn hay rác) ghi dòng AUTH FAIL (`s02-luot-loi-sach-va-kiem-han-token`)
 - S02 — trang kế của danh sách căn trên bản đồ gửi offset trong thân, không gắn hậu tố vào đường dẫn; vòng phân trang có trần (ZC23) (`s02-map-listings-trang-ke`)
@@ -605,6 +610,7 @@ flowchart TD
 - Số ghép S06 không vào danh bạ Người và hiện trên Invest kèm nhãn chưa xác minh — điều kiện trước khi áp 068, migration 070 (`so-ghep-s06-nhan-danh-ba`)
 - Lệnh tạm dừng có hẹn bật lại sai kiểu không còn làm kẹt hàng lệnh, job ops-apply tìm được node dưới launchd, và token máy cấp được từ máy thu qua Management API (`so-lenh-sua-sau-tv4`)
 - Tên đường trên API và trang tin không còn số nhà, số ngõ; tên đường có số như «3 Tháng 2» vẫn nguyên (PB43) (`so-nha-khong-ra-ngoai`)
+- Bộ soát đồng bộ cloud xanh lại: 23 ca canh đường đẩy cloud và dữ liệu riêng tư đang đỏ sẵn chạy tới đúng phép đo của chúng, và ai làm lệch thước thì thấy đỏ ngay ở PR của mình (`soat-dong-bo-cloud-xanh-lai`)
 - Nối dự án S08 vào danh bạ qua một thẻ luật theo nguồn (nối nút có sẵn, đúc nút ứng viên, từ chối có lý do), đảo được, màn Ops đếm được (`soat-noi-s08-danh-ba`)
 - Test soát tên nguồn của data-api so bảng, view của lược đồ mẫu với mốc viết sẵn trong test, không với danh sách rút từ chính schema.sql đang kiểm; thêm bảng hay view lạ vào schema.sql thì test đỏ (PB21) (`soat-ten-nguon-data-api-moc-doc-lap`)
 - ZC1 — hai tin chỉ có ảnh cùng nhóm cùng thời điểm đều vào raw với sourceId khác nhau (`sourceid-tin-anh`)
@@ -670,6 +676,7 @@ flowchart TD
 - Giá trị wanted → inquiry «Yêu cầu» trong Ý định tin, mô hình Listing (bên bán) ↔ Yêu cầu (bên mua) ở CONTEXT.md, và ba chữ «tin» chỉ bài ở /ops/collections (`wanted-thanh-inquiry`)
 - ZC3 nối tiếp — watchdog Zalo quét nốt đuôi log ngày cũ khi xoay ngày (`watchdog-l4b-cuoi-ngay`)
 - bộ canh Zalo không còn tắt nhầm gateway vì quét lại lịch sử khi tệp log gateway bị coi là «tệp mới» (`watchdog-l4b-history`)
+- Mỗi nhãn đánh giá ghi ai bấm Lưu, model, phiên bản lời nhắc, nấc và giờ duyệt; nhãn máy nộp nằm ở lớp chờ tới khi người chấp thuận (`xuat-xu-nhan-lop-cho`)
 - Ngân sách Yêu cầu đọc đúng khoảng có phần lẻ viết rời ở đầu dưới, và lệnh đo ngân sách có đối chứng đỏ cho cả bốn lý do đỏ (`yc1-khoang-le-va-doi-chung-do`)
 - Bài tìm căn viết tắt («tìm 1pn…», «tìm studio…», «ac có gửi em») được luật xác định nhận là Yêu cầu, không còn thành tin rao thuê S03; dọn tin đã lọt bằng lượt transform (`yeu-cau-khong-thanh-tin-thue`)
 - Ca đối chứng ZL-AC-3 của bộ test job Zalo đúng ở mọi thế cây — main sau gộp, nhánh đổi phần nạp, nhánh đổi phần khác của tệp bọc — nên bộ scripts xanh trên main và mọi PR không còn đỏ job scripts (`zl-ac-3-doi-chung-dung-tren-main`)

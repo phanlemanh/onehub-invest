@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 86bad6a105ffcf6ccb35cb4252f68fdbf429331d
+verified_commit: 4c1f46d6cbf0400c6364d3d946e1b61b4bb57200
 human_signoff: Mạnh 2026-11-28
 ---
 
@@ -263,3 +263,7 @@ Round 2: chấm lại E1b, E2b, E4, E5, E1c, E3c, E4c, E6c, E11, E12 và bảy l
 ### Re-pin lần 1 — 2026-11-28, do hoá cũ do đổi chuỗi kết nối giả (#583)
 run_id: repin-20261128T045155Z-66241
 sha: 86bad6a105ffcf6ccb35cb4252f68fdbf429331d · suites: 8 lệnh exit 0 · evals: 18/18 eval máy đạt kỳ vọng
+
+### Re-pin lần 2 — 2026-12-29, do HT99 sửa phép đo cũ đỏ sẵn
+run_id: repin-20261229T073812Z-18990
+sha: 4c1f46d6cbf0400c6364d3d946e1b61b4bb57200 · suites: 9 lệnh exit 0 · evals: 18/18 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E1b (khoá làn đổi môi trường chạy eval so pin cũ), E2b (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ), E1c (khoá làn đổi môi trường chạy eval so pin cũ), E3c (khoá làn đổi môi trường chạy eval so pin cũ), E4c (khoá làn đổi môi trường chạy eval so pin cũ), E6c (khoá làn đổi môi trường chạy eval so pin cũ), E7 (khoá làn đổi môi trường chạy eval so pin cũ), E8 (khoá làn đổi môi trường chạy eval so pin cũ), E9 (khoá làn đổi môi trường chạy eval so pin cũ), E10 (khoá làn đổi môi trường chạy eval so pin cũ), E11 (khoá làn đổi môi trường chạy eval so pin cũ), E12 (khoá làn đổi môi trường chạy eval so pin cũ)

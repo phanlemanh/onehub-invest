@@ -78,7 +78,7 @@ export function LabelForm({ lat, itemId }: { lat: string; itemId: number }) {
     for (const f of ["price_min_vnd", "price_max_vnd"] as const) values[f] = { ...cell(f), not_stated: giaKhongNeu, unit: donVi }
     setDangLuu(true)
     try {
-      const kq = await guiNhan(fetch, { lat, item_id: itemId, values })
+      const kq = await guiNhan(fetch, { lat, item_id: itemId, values, draft: null })
       setMatKetNoi(kq.kind === "mat-ket-noi")
       if (kq.kind === "loi-truong") setLoi(kq.loi)
       else if (kq.kind === "da-co-nguoi") {

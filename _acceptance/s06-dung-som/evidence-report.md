@@ -7,7 +7,7 @@ reason:
 verified_by: feature-loop:cham-lenh
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 81110883cd3fa22a581b290268f28cfedff79507
+verified_commit: 1376a1503f1b002547b3a4c0b24cc4f685e9bde4
 human_signoff: Mạnh 2026-12-04
 ---
 
@@ -147,3 +147,7 @@ none — eval dùng trang giả và bộ thu giả, mỗi lệnh chạy một l�
 Round 1 (`48f1d7749`): sáu lệnh xanh nhưng AC-5 hỏng, trần tin là số rất lớn lọt rào; zt sửa ở `5ca16af0c`.
 
 Round 2: 6/6 eval đạt. PASS.
+
+### Re-pin lần 1 — 2026-12-29, do HT99 sửa phép đo cũ đỏ sẵn
+run_id: repin-20261229T080828Z-78700
+sha: 1376a1503f1b002547b3a4c0b24cc4f685e9bde4 · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (khoá làn đổi môi trường chạy eval so pin cũ), E2 (khoá làn đổi môi trường chạy eval so pin cũ), E3 (khoá làn đổi môi trường chạy eval so pin cũ), E4 (khoá làn đổi môi trường chạy eval so pin cũ), E5 (khoá làn đổi môi trường chạy eval so pin cũ), E6 (khoá làn đổi môi trường chạy eval so pin cũ)

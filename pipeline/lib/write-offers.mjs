@@ -13,24 +13,11 @@ import { VOCAB } from "./vocab.generated.mjs";
 import { kiemCatChuyen, resolveOffers, writeAssertions } from "./assert.mjs";
 
 /** Năm cột chỉ bộ phân xử được ghi (trục enrich_field của sổ). */
-const NAM_COT = new Set(VOCAB.enrich_field);
+export const NAM_COT = new Set(VOCAB.enrich_field);
 const COLUMN = /^[a-z_][a-z0-9_]*$/;
 
-/**
- * Upsert `offers` của một nguồn, ghi phát biểu của lượt, đối soát offer cũ cùng nguồn, rồi phân xử năm cột.
- * @param {import("pg").Client} client
- * @param {string} source mã nguồn (S03, S05)
- * @param {Record<string, unknown>[]} offers mỗi phần tử: khoá = tên cột sale_offers, có offer_id
- * @param {{ actor?: string, assertions?: Parameters<typeof writeAssertions>[1] }} [opts] `assertions`: phát biểu của
- *   bộ đọc cho lượt này (ghi với replaceOwn — lượt sau ra giá trị khác thì thay phát biểu cũ cùng phương pháp)
- * @returns {Promise<{ upserted: number, reconcile: Record<string, unknown>, assertions: {inserted: number, retracted: number},
- *   resolve: {offers: number, offers_changed: number} }>}
- */
-export async function writeOffers(client, source, offers, { actor = `transform:${source}`, assertions = [] } = {}) {
-  // Lượt rỗng mà vẫn đối soát = xoá mọi offer của nguồn (stg lỗi lọc, query trả 0 tin).
-  if (!Array.isArray(offers) || offers.length === 0) {
-    throw new Error("writeOffers: lượt nạp rỗng — không đối soát");
-  }
+/** Ném khi DB chưa áp 044, 045 hoặc chưa cắt chuyển — trước khi bộ ghi đụng dòng nào. Dùng chung với lib/ghi-phan-doi.mjs. */
+export async function kiemSanSang(client) {
   const { rows: fn } = await client.query(
     `SELECT to_regprocedure('reconcile_stale_offers(text,text[],text)') IS NOT NULL
         AND to_regclass('sale_offer_records') IS NOT NULL AS ok,
@@ -43,7 +30,10 @@ export async function writeOffers(client, source, offers, { actor = `transform:$
     throw new Error("writeOffers: chưa áp migration 045 (thiếu bảng phát biểu / hàm resolve_offer_fields)");
   }
   await kiemCatChuyen(client);
+}
 
+/** Upsert từng tin của `offers` (năm cột phân loại bị bỏ qua). Một câu ghi cho cả bộ ghi trọn lẫn bộ ghi phần đổi. */
+export async function upsertTin(client, source, offers) {
   for (const offer of offers) {
     const row = Object.fromEntries(Object.entries({ ...offer, source }).filter(([c]) => !NAM_COT.has(c)));
     const cols = Object.keys(row);
@@ -61,6 +51,26 @@ export async function writeOffers(client, source, offers, { actor = `transform:$
       cols.map((c) => row[c]),
     );
   }
+}
+
+/**
+ * Upsert `offers` của một nguồn, ghi phát biểu của lượt, đối soát offer cũ cùng nguồn, rồi phân xử năm cột.
+ * @param {import("pg").Client} client
+ * @param {string} source mã nguồn (S03, S05)
+ * @param {Record<string, unknown>[]} offers mỗi phần tử: khoá = tên cột sale_offers, có offer_id
+ * @param {{ actor?: string, assertions?: Parameters<typeof writeAssertions>[1] }} [opts] `assertions`: phát biểu của
+ *   bộ đọc cho lượt này (ghi với replaceOwn — lượt sau ra giá trị khác thì thay phát biểu cũ cùng phương pháp)
+ * @returns {Promise<{ upserted: number, reconcile: Record<string, unknown>, assertions: {inserted: number, retracted: number},
+ *   resolve: {offers: number, offers_changed: number} }>}
+ */
+export async function writeOffers(client, source, offers, { actor = `transform:${source}`, assertions = [] } = {}) {
+  // Lượt rỗng mà vẫn đối soát = xoá mọi offer của nguồn (stg lỗi lọc, query trả 0 tin).
+  if (!Array.isArray(offers) || offers.length === 0) {
+    throw new Error("writeOffers: lượt nạp rỗng — không đối soát");
+  }
+  await kiemSanSang(client);
+
+  await upsertTin(client, source, offers);
 
   const ghi = await writeAssertions(client, assertions, { replaceOwn: true });
   const { rows } = await client.query(`SELECT reconcile_stale_offers($1, $2::text[], $3) AS s`, [
