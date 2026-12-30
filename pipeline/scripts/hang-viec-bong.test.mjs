@@ -234,7 +234,7 @@ async function mayThu(ten, tep) {
 async function kiemThieuGiua(tep) {
   const m = await mayThu("thieugiua", tep);
   const { ma, cuoi } = await thuThat(m, DS3, { loi: (v) => (v === "ba" ? 500 : 200) });
-  assert.equal(ma, 0);
+  assert.equal(ma, 4, "vùng lỗi thì bộ thu thoát 4 (ZC43)");
   await m.nhip(sau(cuoi, 0.01));
   const [d, thua] = await m.dot();
   assert.ok(d && !thua, "đợt chưa được quyết");
@@ -244,7 +244,7 @@ async function kiemThieuGiua(tep) {
 async function kiemThieuCuoi(tep) {
   const m = await mayThu("thieucuoi", tep);
   const { ma, cuoi } = await thuThat(m, DS3, { loi: (v) => (v === "mot" ? 500 : 200) });
-  assert.equal(ma, 0);
+  assert.equal(ma, 4, "vùng lỗi thì bộ thu thoát 4 (ZC43)");
   await m.nhip(sau(cuoi, 59));
   assert.equal((await m.dot()).length, 0, "quyết sớm");
   await m.nhip(sau(cuoi, 61));

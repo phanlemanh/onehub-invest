@@ -58,7 +58,7 @@ evals:
     executor: test
     cmd: node --test pipeline/scripts/hang-viec-bong-thuan.test.mjs
     paths: [pipeline/collect-chotot.mjs, scripts/chotot-daily.sh, pipeline/hang-viec/**, pipeline/scripts/hang-viec-bong-thuan.test.mjs, pipeline/scripts/hang-viec-bong-mau.mjs]
-    expected: "exit 0, 38 ca. Tệp mẫu của phần chạy bóng tự đọc mã bộ quét và ném lỗi khi dòng nhật ký đổi chữ; tệp ca và tệp mẫu không bị sửa trong vòng này."
+    expected: "exit 0, 38 ca. Tệp mẫu của phần chạy bóng tự đọc mã bộ quét và ném lỗi khi dòng nhật ký đổi chữ; tệp ca này và tệp mẫu không bị sửa trong vòng này."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-5
@@ -66,7 +66,7 @@ evals:
     cmd: bash db/db-thu.sh oneinvest_suite_zc43b --chay-trong node --test --test-concurrency=1 pipeline/scripts/hang-viec-bong.test.mjs
     chay_rieng: true
     paths: [pipeline/collect-chotot.mjs, scripts/chotot-daily.sh, pipeline/hang-viec/**, pipeline/scripts/hang-viec-bong.test.mjs, pipeline/scripts/hang-viec-bong-mau.mjs]
-    expected: "exit 0 trên DB riêng của lượt: mọi ca đã ký của phần chạy bóng S06 giữ kết quả."
+    expected: "exit 0 trên DB riêng của lượt: 31 ca đã ký của phần chạy bóng S06 xanh. Vòng này đổi đúng hai dòng kiểm trong tệp ấy: vùng lỗi 500 thì bộ thu thoát 4 thay cho 0; mọi phép so về quyết định của phần chạy bóng giữ nguyên."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10
     criterion: AC-5

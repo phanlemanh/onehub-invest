@@ -20,7 +20,7 @@
   },
   {
    "id": "AC-5",
-   "p": "Sẽ thu y hệt như trước khi không có trang nào hỏng: cùng số lần gọi, cùng thứ tự, cùng nội dung tin; phép chạy bóng S06 đang đo không bị ảnh hưởng."
+   "p": "Sẽ thu y hệt như trước khi không có trang nào hỏng: cùng số lần gọi, cùng thứ tự, cùng nội dung tin; phép chạy bóng S06 đang đo vẫn nhận ra đủ lượt và đủ mục."
   }
  ],
  "wont_do": [

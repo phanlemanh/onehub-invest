@@ -68,6 +68,8 @@ JOB STEP; không có bước thu nên không thấy mã 4), và phần chạy b�
 
 ## Notes
 
+- Vòng này chạm hai phép đo đã ký của hồ sơ khác. (1) Phần chạy bóng S06 (`hang-viec-chay-bong-s06`): hai dòng kiểm đòi bộ thu thoát 0 khi một vùng lỗi, nay
+  đòi 4, đúng luật mới của AC-3; các phép so khác giữ nguyên. (2) Sổ nhóm thu (`so-nhom-mot-noi`): danh sách tệp nhắc bảng nhóm thêm một tên tệp test mới.
 - Một tin hỏng tốn 12 lời gọi thêm mỗi mục; tin căn hộ nằm ở hai mục nên 24. Lượt thường gọi khoảng 1.570 lần; 120 lần là thêm chưa tới 8%, chỉ khi có
   trang hỏng.
 - Đã gọi thử nguồn 7 lần ngày 30/12, một luồng, đúng nhịp, không bị chặn: cỡ trang 50, 25, 5 và 1 đều được nhận, cùng vị trí thì cùng tin đầu. Chưa thử đọc
