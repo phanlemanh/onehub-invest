@@ -37,7 +37,7 @@ async function quet(traLoi) {
   const goi = [];
   const srv = createServer((req, res) => {
     const u = new URL(req.url, "http://x").searchParams;
-    const q = { vung: u.get("region_v2"), cg: u.get("cg"), st: u.get("st"), o: Number(u.get("o")), limit: Number(u.get("limit")), page: u.get("page") };
+    const q = { vung: u.get("region_v2"), cg: u.get("cg"), st: u.get("st"), o: Number(u.get("o")), limit: Number(u.get("limit")), page: u.get("page"), url: req.url };
     goi.push(q);
     const t = traLoi(q);
     if (t) { res.writeHead(t[0]); res.end(t[1]); return; }
@@ -74,6 +74,19 @@ test("một tin hỏng ở mục thuê Hà Nội: hai mục thuê vẫn đủ tr
   assert.ok(ban.hanoi.m.coverage.notes.includes("hanoi căn hộ thuê: 349 · bỏ 1 tin hỏng ở nguồn (vị trí 163)"), JSON.stringify(ban.hanoi.m.coverage.notes));
   assert.equal(goi.filter((q) => thueHN(q) && q.cg === "1010" && q.o === 150 && q.limit === 50).length, 1, "trang hỏng không bị thử lại nguyên trang");
   assert.ok(goi.every((q) => Number(q.page) === q.o / q.limit), "page luôn bằng vị trí chia cỡ");
+});
+
+test("không trang nào hỏng: đúng dãy lời gọi và đúng từng tin như bản trước vòng, lượt thoát 0", async () => {
+  const { ma, out, goi, ban } = await quet(() => null);
+  assert.equal(ma, 0, out);
+  const muc = [[1000, "s"], [1010, "s"], [1000, "u"], [1010, "u"]];
+  const mong = [12000, 13000].flatMap((v) => muc.flatMap(([cg, st]) => [1, 2, 3, 4, 5, 6, 7, 8].map((p) => `/x?region_v2=${v}&cg=${cg}&st=${st}&o=${p * 50}&page=${p}&limit=50&key_param_included=true`)));
+  assert.deepEqual(goi.map((q) => q.url), mong);
+  const { fetchedAt, ...tin } = ban.hanoi.tin[0];
+  assert.match(fetchedAt, /^\d{4}-\d\d-\d\dT/);
+  assert.deepEqual(tin, { source: "chotot-ads", sourceId: "ct-1000050", kind: "ad", payload: { list_id: 1000050 }, meta: { city: "HN", region_v2: 12000, cg: 1000, st: "s", page: 1 } });
+  assert.deepEqual(ban.hanoi.m.coverage.notes, ["hanoi nhà đất bán: 350", "hanoi căn hộ bán: 350", "hanoi nhà đất thuê: 350", "hanoi căn hộ thuê: 350"]);
+  assert.deepEqual([ban.hanoi.tin.length, ban.hcmc.tin.length, ban.hanoi.m.counts], [1400, 1400, { items: 1400, failed: 0 }]);
 });
 
 test("404 không kèm lời của tin hỏng (nguồn đổi đường): mục dở, lượt thoát 4, phần đã thu vẫn ghi, chỉ vùng hỏng mang failed", async () => {
