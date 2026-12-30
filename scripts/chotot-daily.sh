@@ -14,7 +14,10 @@ VD_KQ="$(node "$ROOT"/pipeline/lib/vong-doi.mjs S06)" || VD_RC=$?
 if [ "$VD_RC" -eq 3 ]; then echo "$VD_KQ — bỏ qua lượt thu S06"; exit 0; fi
 if [ "$VD_RC" -ne 0 ]; then echo "❌ vong-doi S06 lỗi — dừng (fail-closed)"; exit 1; fi
 
-node "$ROOT/pipeline/collect-chotot.mjs" || exit 1
+# ZC43: mã 4 = có mục thu dở nhưng phần đã thu là thật → nạp tiếp, rồi kết thúc bằng mã 4 để cảnh báo kêu. Mã khác 0 còn lại dừng như cũ.
+THU_RC=0
+node "$ROOT/pipeline/collect-chotot.mjs" || THU_RC=$?
+if [ "$THU_RC" -ne 0 ] && [ "$THU_RC" -ne 4 ]; then exit 1; fi
 
 # Import snapshot mới nhất mỗi thành phố rồi transform (AU3 phần nạp,
 # claudedp-2310-8): import fail (vd DB vừa chết lại) phải THẤT BẠI RÕ RỆT —
@@ -70,4 +73,8 @@ job_run chotot-daily refresh-bait-gap node "$ROOT/pipeline/refresh-bait-gap.mjs"
 job_run chotot-daily resolve-properties node "$ROOT/pipeline/resolve-properties.mjs"
 # CG9: hạng giá chấm SAU định vị — căn S06 mới của đêm đã vào property_offers (mỗi căn một phiếu).
 job_run chotot-daily xep-hang-gia node "$ROOT/pipeline/xep-hang-gia.mjs"
+if [ "$THU_RC" -ne 0 ]; then
+  echo "JOB FAIL [chotot-daily] bước thu mã $THU_RC — có mục thu dở, xem dòng «S06 thu dở» của lượt này" >&2
+  [ "$JOB_RC" -ne 0 ] || JOB_RC=$THU_RC
+fi
 exit "$JOB_RC"

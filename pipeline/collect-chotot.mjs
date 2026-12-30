@@ -21,13 +21,16 @@ import { realpathSync } from "node:fs";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SNAP_ROOT = process.env.CHOTOT_SNAP_ROOT ?? join(ROOT, "collector", "snapshots");
 const API = process.env.CHOTOT_API ?? "https://gateway.chotot.com/v1/public/ad-listing"; // 2610-13: env cho test nhà cung cấp giả
-const LIMIT = 50; // page nhỏ = request đều nhau theo nhịp người duyệt web
-
+// ZC43: cả lượt được gọi thêm tối đa chừng này lần để chia nhỏ các trang hỏng (một tin hỏng tốn 12 lời gọi; tin căn hộ hỏng nằm ở hai mục).
+const LOI_GOI_THEM_TOI_DA = 60;
+// ZC43: có mục thu dở → vẫn ghi bản thu, thoát mã này. chotot-daily.sh nạp phần đã thu rồi kết thúc bằng chính mã ấy để cảnh báo kêu.
+const MA_THU_DO = 4;
 
 // 2610-13 (TV2b): vùng chỉ từ DB qua luật vong-doi (source_groups.status,
 // nguồn sự thật từ 047) — KHÔNG còn FALLBACK_REGIONS. DB lỗi → NÉM (main
 // bắt → exit 1, fail-closed); nguồn/vùng không active bị isRunnable chặn.
 import { isRunnable, docTrangThai } from "./lib/vong-doi.mjs";
+import { quetMuc } from "./lib/quet-muc-s06.mjs";
 async function loadRegions() {
   const pg = (await import("pg")).default;
   const c = new pg.Client({
@@ -112,11 +115,12 @@ export function dungItemQuet(ad, region, feed, page) {
   };
 }
 
-async function fetchPage(vung, feed, page) {
+async function fetchPage(vung, feed, o, limit) {
+  const page = o / limit; // luôn nguyên: CO_TRANG chia hết nhau
   // 0111-2: vung mang `region` (mã tỉnh) hoặc `region_v2` (mã phường cũ) —
   // đúng một tham số khu vực lên API theo chế độ của vùng.
   const vungQs = vung.region !== undefined ? `region=${vung.region}` : `region_v2=${vung.region_v2}`;
-  const url = `${API}?${vungQs}&cg=${feed.cg}&st=${feed.st}&o=${page * LIMIT}&page=${page}&limit=${LIMIT}&key_param_included=true`;
+  const url = `${API}?${vungQs}&cg=${feed.cg}&st=${feed.st}&o=${o}&page=${page}&limit=${limit}&key_param_included=true`;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(url, { headers: { "user-agent": ua(), accept: "application/json" } });
@@ -128,12 +132,18 @@ async function fetchPage(vung, feed, page) {
           ch.dungLuot = true;
           throw ch;
         }
+        // ZC43: 404 kèm lời «entity not found» = một tin trong trang làm nguồn từ chối cả trang. Thử lại vô ích, để quetMuc chia nhỏ.
+        // 404 khác (đổi đường, dịch vụ gỡ) đi đường lỗi thường: mục dở, lượt báo hỏng.
+        if (res.status === 404 && /entity not found/i.test(await res.text().catch(() => ""))) {
+          throw Object.assign(new Error(`page ${page}: HTTP 404 vì một tin trong trang`), { trangHong: true });
+        }
         throw new Error(`HTTP ${res.status}`);
       }
       const body = await res.json();
       return body.ads ?? [];
     } catch (e) {
       if (e.dungLuot) throw e;
+      if (e.trangHong) throw e;
       if (attempt === 3) throw new Error(`page ${page}: ${e.message} (đã thử ${attempt} lần)`);
       await sleep(1500 * attempt);
     }
@@ -201,39 +211,42 @@ async function main() {
     REGIONS = REGIONS.filter((r) => process.env.CHOTOT_REGIONS.split(",").includes(r.city));
   }
   console.log(`regions (source_groups): ${REGIONS.map((r) => r.city).join(", ")}`);
-  const failed = [];
-  const notes = [];
+  const failedCaLuot = [];
+  const nganSach = { con: LOI_GOI_THEM_TOI_DA };
   for (const region of REGIONS) {
     const items = [];
+    const failed = []; // mục dở của RIÊNG vùng này: vào manifest của vùng
+    const notes = [];
     for (const feed of FEEDS) {
-      let feedCount = 0;
-      for (let page = 1; page <= MAX_PAGES; page++) {
-        let ads;
-        try {
-          ads = await fetchPage(region, feed, page);
-        } catch (e) {
-          if (e.dungLuot) {
-            // 1411-19: 403/429 — dừng CẢ LƯỢT, ghi phần đã có rồi thoát ngay.
-            console.error(`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`);
-            const seenDung = new Set();
-            const uniqueDung = items.filter((i) => !seenDung.has(i.sourceId) && seenDung.add(i.sourceId));
-            if (uniqueDung.length > 0) await writeSnapshot(region.city, uniqueDung, { discovered: uniqueDung.length, failed: failed.length, notes, startedAt });
-            process.exit(3);
-          }
-          failed.push(`${region.city}/${feed.note}: ${e.message}`);
-          break; // fail-soft: lỗi khác — bỏ dư feed này, sang feed kế
+      let kq;
+      try {
+        kq = await quetMuc({
+          goi: (o, limit) => fetchPage(region, feed, o, limit),
+          nghi: jitter,
+          nhan: (ads, page) => {
+            for (const ad of ads) if (ad.list_id) items.push(dungItemQuet(ad, region, feed, page));
+          },
+          toiDaTrang: MAX_PAGES,
+          nganSach,
+        });
+      } catch (e) {
+        if (e.dungLuot) {
+          // 1411-19: 403/429 — dừng CẢ LƯỢT, ghi phần đã có rồi thoát ngay.
+          console.error(`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`);
+          const seenDung = new Set();
+          const uniqueDung = items.filter((i) => !seenDung.has(i.sourceId) && seenDung.add(i.sourceId));
+          if (uniqueDung.length > 0) await writeSnapshot(region.city, uniqueDung, { discovered: uniqueDung.length, failed: failed.length, notes, startedAt });
+          process.exit(3);
         }
-        if (ads.length === 0) break; // hết trang — dừng feed
-        for (const ad of ads) {
-          if (!ad.list_id) continue;
-          items.push(dungItemQuet(ad, region, feed, page));
-        }
-        feedCount += ads.length;
-        await jitter();
+        throw e;
       }
-      notes.push(`${region.city} ${feed.note}: ${feedCount}`);
-      console.log(`  ${region.city} ${feed.note}: ${feedCount} ads`);
+      const boTin = kq.boTin.length > 0 ? ` · bỏ ${kq.boTin.length} tin hỏng ở nguồn (vị trí ${kq.boTin.join(", ")})` : "";
+      const tenMuc = `${region.city} ${feed.note}`;
+      if (kq.lyDo !== null) failed.push(`${region.city}/${feed.note}: ${kq.lyDo}`);
+      notes.push(`${tenMuc}: ${kq.so}${boTin}${kq.lyDo !== null ? ` · DỞ: ${kq.lyDo}` : ""}`);
+      console.log(`  ${tenMuc}: ${kq.so} ads${boTin}`);
     }
+    failedCaLuot.push(...failed);
     // dedup list_id trong snapshot (cùng ad có thể xuất hiện ở 2 feed page cuối)
     const seen = new Set();
     const unique = items.filter((i) => !seen.has(i.sourceId) && seen.add(i.sourceId));
@@ -246,9 +259,10 @@ async function main() {
       console.log(`✅ ${region.city}: ${unique.length} ads → ${m.snapshotId}`);
     }
   }
-  if (failed.length) {
-    console.error(`⚠ ${failed.length} lỗi (đã bỏ qua):`);
-    for (const f of failed) console.error(`  - ${f}`);
+  if (failedCaLuot.length) {
+    console.error(`⚠ S06 thu dở ${failedCaLuot.length} mục (phần đã thu vẫn ghi, lượt thoát mã ${MA_THU_DO}):`);
+    for (const f of failedCaLuot) console.error(`  - ${f}`);
+    process.exitCode = MA_THU_DO;
   }
 }
 
