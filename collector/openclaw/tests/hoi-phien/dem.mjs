@@ -77,7 +77,7 @@ if (cheDo === "tu-noi-lai") {
   phaiDo(truoc, KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
   if (va !== "khong") {
     const sau = doc("sau");
-    phaiXanh(sau, [["ca7", 8], ["chong", 15], ["bang", 246]]);
+    phaiXanh(sau, [["ca7", 8], ["chong", 18], ["bang", 246]]);
     for (const [ten, s] of sau.so) {
       if (s.o) continue;
       const t = truoc.so.get(ten);
@@ -97,7 +97,7 @@ if (cheDo === "tu-noi-lai") {
     console.log("bảng kết luận: mốc của lượt hỏi × việc xen vào: câu trả lời/phiên lưu còn hay chết → kết luận");
     for (const [h, ds] of hang) console.log(`  ${h}: ${ds.join("; ")}`);
   }
-  ket(KHONG_LEN, "bảy tình huống chồng nhau đạt: 15 phép thử\nbảng mốc × việc xen vào đạt: 246 ô, ô nào cũng đỏ được\nVHZ3-AC-2 đạt: 7 ca");
+  ket(KHONG_LEN, "chín tình huống chồng nhau đạt: 18 phép thử\nbảng mốc × việc xen vào đạt: 246 ô, ô nào cũng đỏ được\nVHZ3-AC-2 đạt: 7 ca");
 } else if (cheDo === "nhat-ky") {
   const IM = "VHZ3-AC-3 bỏ qua kênh mà im lặng";
   phaiDo(doc("truoc"), IM, () => true, 10);
