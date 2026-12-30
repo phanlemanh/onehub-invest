@@ -1,0 +1,391 @@
+{
+ "_ghi": "Bản máy đọc của bảng ở design §3. bo = dòng khẳng định, ngưỡng hay điều kiện của bản gốc đã đổi hay bỏ, chép nguyên văn; pham-vi.mjs đòi tập này đúng bằng tập đếm được từ git.",
+ "dong": [
+  {
+   "ca": "check-cloud-sync-sellers-view, đối chứng trigger",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "nạp cả danh sách bảng, chờ gãy ở trigger lịch sử",
+   "sau": "nạp riêng bảng tin, chờ gãy đúng câu cũ",
+   "noi": false,
+   "ghi": "không; cùng câu lỗi",
+   "bo": []
+  },
+  {
+   "ca": "check-cloud-sync-sellers-view AC-1",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "đòi đúng tập ba trigger 059 bị bỏ",
+   "sau": "đòi đúng một danh sách trigger viết trước, trong đó đủ ba trigger 059, khớp tập trigger của DB nguồn",
+   "noi": true,
+   "ghi": "CÓ NỚI: danh sách từ 3 lên 18; tiêu chí đã ký viết «chỉ trigger lịch sử 059». 15 tên thêm là rào của máy thu (chỉ thêm dòng, kiểm gộp, cấp lớp), không tệp lệnh cloud nào tạo chúng. Trigger ngoài danh sách thì ca này đỏ và gọi tên",
+   "bo": [
+    "if (JSON.stringify(bo) === JSON.stringify([...TRIGGER_DA_BIET].sort())) pass(`bỏ đúng tập trigger lịch sử 059 (${bo.length}, kể cả bảng)`);",
+    "else fail(`tập trigger bỏ khỏi dump lệch tập 059: ${bo.join(\", \") || \"(không bỏ trigger nào — phép đo mù)\"}`);",
+    "console.log(`note: trigger bỏ khỏi dump: ${bo.join(\", \") || \"(không)\"}`);"
+   ]
+  },
+  {
+   "ca": "cloud-sync-atomic AC-1 (và các hồ sơ mượn ca)",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "đối chứng tách câu tráo theo dấu chấm phẩy",
+   "sau": "mở khối tráo ra từng câu; không mở được thì dừng",
+   "noi": false,
+   "ghi": "siết",
+   "bo": []
+  },
+  {
+   "ca": "cloud-sync-atomic AC-1 tới 7, 11; leak-gate-kiem-anon; soat-tang-a; so-ghep-s06",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "DB mô phỏng chép bảng, dừng khi gặp trigger lạ",
+   "sau": "view thành bảng, thêm bốn quan hệ sync có đọc, bật sáu bảng Người, in số dòng đã đẩy của sáu bảng",
+   "noi": false,
+   "ghi": "phủ thêm sáu bảng, bảng 0 dòng là đỏ. Trigger lạ trước đây làm mọi ca dừng, nay chỉ ca sellers-view đỏ và gọi tên",
+   "bo": [
+    "for (const t of tables) if (!(SELLERS_VIEW && t === \"sellers\")) args.push(\"-t\", `public.${BAN_GHI[t] ?? t}`);",
+    "if (!TRIGGER_DA_BIET.includes(`${bang}.${ten}`)) throw new Error(`TRIGGER LA trên bảng FILL: ${bang}.${ten} — thêm vào TRIGGER_DA_BIET nếu bỏ được khỏi DB mô phỏng`);",
+    "TRIGGER_BO.push(`${bang}.${ten}`);"
+   ]
+  },
+  {
+   "ca": "cùng các hồ sơ trên",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "khoá ngoại trỏ ra bảng không dựng làm bước dựng gãy",
+   "sau": "bỏ khoá ấy, in tên; hai khoá đã biết viết trước, khoá ngoài danh sách thì sellers-view đỏ",
+   "noi": false,
+   "ghi": "không; cloud cũng không có bảng đích",
+   "bo": []
+  },
+  {
+   "ca": "cloud-sync-atomic AC-3 (fidelity), và AC-7 (overlap) dùng cùng phép so",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "mọi bảng cùng số dòng và cùng băm với máy thu",
+   "sau": "số dòng chênh đúng bằng số dòng luật đã ký giữ lại, đếm bằng câu riêng; ô khác nhau phải là ô mang tên nguồn ở máy thu và không còn ở cloud; mọi ô khác giống hệt",
+   "noi": true,
+   "ghi": "CÓ NỚI: tiêu chí đã ký viết «cùng số dòng và cùng md5»; hai luật che và giữ lại đều ký sau nó",
+   "bo": [
+    "const local = cols.filter((r) => r.t === t).map((r) => r.c);",
+    "if (a.n !== b.n || a.h !== b.h) bad.push(`${ct} (local ${a.n}, cloud ${b.n})`);",
+    "for (const { c } of cols.filter((r) => r.t === t && r.d === \"date\" && send.includes(r.c))) {"
+   ]
+  },
+  {
+   "ca": "cloud-sync-atomic AC-3, đối chứng số bị cắt",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "bảng khác băm là đủ đỏ",
+   "sau": "ô bị cắt số phải được gọi tên",
+   "noi": false,
+   "ghi": "siết: bảng ấy đang khác băm sẵn nên đối chứng cũ không chứng được gì",
+   "bo": [
+    "if (red.some((b) => b.startsWith(\"area_breakdowns\"))) pass(\"ĐỎ-ĐÚNG số: số jsonb bị cắt độ chính xác trên bản sao → md5 area_breakdowns lệch\");"
+   ]
+  },
+  {
+   "ca": "cloud-sync-atomic AC-1, luồng đọc",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "chờ 0,3 giây sau lượt đẩy",
+   "sau": "chờ tới khi có một lần đọc bắt đầu sau lượt đẩy, có trần",
+   "noi": false,
+   "ghi": "không",
+   "bo": []
+  },
+  {
+   "ca": "cloud-sync-atomic AC-1, luồng đọc và hai bản cấy",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "câu đếm của luồng đọc không có hạn; hai bản cấy (bộ nạp kiểu cũ, tráo từng câu) để thống kê tuỳ lúc tiến trình dọn bảng tự động chạy",
+   "sau": "câu đếm quá 300 giây thì ca đỏ, gọi tên lý do; hai bản cấy cập nhật thống kê ba bảng trong cùng lời gọi với câu chèn",
+   "noi": false,
+   "ghi": "siết ở hạn 300 giây; bản cấy vẫn phải bị bắt vì để lộ bảng rỗng hay lẫn cũ mới, điều kiện đỏ giữ nguyên. Thêm sau Cổng Phạm vi, 28/12",
+   "bo": []
+  },
+  {
+   "ca": "cloud-sync-atomic AC-7 (overlap), hoàn cảnh hai lượt",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "hai lượt chồng nhau cùng đọc một DB máy thu; lượt đọc sớm chỉ bị làm chậm 150 ms mỗi mẻ",
+   "sau": "lượt đọc sớm chạy từ bản sao của DB máy thu (máy thứ hai), lượt đọc muộn chạy từ DB máy thu; lượt đọc sớm đợi ngay trước câu tráo tới khi lượt kia xong. Năm khẳng định và điều kiện của đối chứng đỏ giữ nguyên",
+   "noi": false,
+   "ghi": "không; từ PL22 hai lượt trên cùng một máy thu xếp hàng bằng khoá nên không còn chồng nhau; PL22-AC-6 đo lượt thường gặp lượt đẩy riêng và chờ quá hạn, chưa ca nào đo hai lượt thường xếp hàng. Thêm sau Cổng Phạm vi, 29/12",
+   "bo": [
+    "while (!aStaged) await sleep(20);"
+   ]
+  },
+  {
+   "ca": "cloud-sync-atomic AC-2, vế ngắt cứng",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "chờ một khoảng cố định rồi ngắt",
+   "sau": "chờ tới khi thấy dòng đã gửi rồi mới ngắt; không thấy thì ca đỏ",
+   "noi": false,
+   "ghi": "không",
+   "bo": [
+    "if ((await stagingCount(C, \"killed\")) > 0) break;"
+   ]
+  },
+  {
+   "ca": "cloud-sync-atomic AC-11, soat-tang-a (allow)",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "bảng dựng từ view không có khoá chính",
+   "sau": "khoá chính lấy theo tệp lệnh cloud đã khai",
+   "noi": false,
+   "ghi": "không",
+   "bo": []
+  },
+  {
+   "ca": "các hồ sơ dùng 12 ca",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "dữ liệu chép qua một chuỗi trong bộ nhớ",
+   "sau": "dữ liệu chảy thẳng từ DB nguồn sang DB thử; lược đồ vẫn qua bộ lọc",
+   "noi": false,
+   "ghi": "không; cùng dữ liệu, cùng thứ tự. Ca anon chạy hai nửa, lệnh gộp đòi tổng đủ 9 ô",
+   "bo": [
+    "if (++ok >= 5) return;",
+    "if (schemaOnly) args.push(\"-s\");",
+    "if (pre === \"0\") {"
+   ]
+  },
+  {
+   "ca": "so-ghep-s06-nhan-danh-ba AC-6",
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "truoc": "giữ mọi gói gửi rồi tìm chữ",
+   "sau": "tìm chữ trên từng gói lúc gửi, giữ hai cờ",
+   "noi": false,
+   "ghi": "không; vẫn soát đủ mọi gói",
+   "bo": [
+    "} else fail(`SG-fp-khong-toi: có mẻ tin ${Boolean(dongSg)}, cột cloud ${cotCloud.includes(\"field_provenance\")}, báo ${cotBaoLai}`);",
+    "await runSync(L, C, { log: (m) => w2.push(m), exec: cloudExec(C, { hook: (sql) => { if (sql.startsWith(\"INSERT INTO sync_stage.rows\")) goi.push(sql); } }) });",
+    "if (dongSg && !goi.some((x) => x.includes(\"s06-cung-tai-khoan\")) && !cotCloud.includes(\"field_provenance\") && cotBaoLai) {"
+   ]
+  },
+  {
+   "ca": "cloud-sync-atomic AC-8, stg-zalo-media-files AC-3",
+   "tep": "pipeline/scripts/sync-pii-mutation.mjs",
+   "truoc": "danh sách ba tệp viết tay",
+   "sau": "tự lần theo lệnh nạp",
+   "noi": false,
+   "ghi": "không",
+   "bo": [
+    "if (cases.has(\"sync-pii.test.mjs\")) problems.push(\"tệp test không nạp được (import lỗi)\");",
+    "return problems.length === 0;"
+   ]
+  },
+  {
+   "ca": "trang-du-an-invest AC-10",
+   "tep": "pipeline/sync-cloud-trang-du-an.test.mjs",
+   "truoc": "nhánh chỉ được thêm đúng một bảng",
+   "sau": "bảng thêm phải khai tệp lệnh tạo bảng; phép rút mù thì đỏ",
+   "noi": true,
+   "ghi": "CÓ NỚI: số bảng thêm không còn giới hạn ở một; ca cũ là luật của một PR đã gộp",
+   "bo": [
+    "assert.ok(them.every((x) => x === BANG), `hàng chỉ được thêm ${BANG} vào FILL, đang thêm: ${them.join(\", \")}`);",
+    "assert.deepEqual(goc.filter((x) => !FILL.includes(x)), [], \"hàng không được bỏ bảng nào khỏi FILL\");"
+   ]
+  },
+  {
+   "ca": "sync-cloud-swap-vuot-tran AC-11",
+   "tep": "pipeline/sync-cloud-swap-pg.test.mjs",
+   "truoc": "so mọi bảng với catalog ghim",
+   "sau": "24 bảng trong catalog so như cũ; bảng thêm sau: chạy tệp lệnh đã khai trên cụm dùng một lần rồi hỏi quyền đọc của vai công khai trên từng bảng; DB cloud thử bỏ trigger mà catalog cloud không có, và in danh sách",
+   "noi": true,
+   "ghi": "CÓ NỚI cho 16 bảng thêm sau: chứng tệp lệnh, không chứng cloud thật đã chạy tệp ấy; 24 bảng cũ không nới",
+   "bo": [
+    "assert.deepEqual(rls.map((x) => `${x.t}:${x.r}`), catalog.bang.map((b) => `${b.schema}.${b.bang}:${b.rls}`).sort());",
+    "assert.equal(catalog.bang.filter((b) => b.rls).length, rls.filter((x) => x.r).length);"
+   ]
+  },
+  {
+   "ca": "so-nhom-mot-noi AC-1",
+   "tep": "pipeline/scripts/so-nhom.itest.mjs",
+   "truoc": "rút câu đọc theo chữ cũ",
+   "sau": "rút theo câu bộ thu đang dùng",
+   "noi": false,
+   "ghi": "không",
+   "bo": []
+  },
+  {
+   "ca": "so-nhom-mot-noi AC-2",
+   "tep": "pipeline/scripts/so-nhom.itest.mjs",
+   "truoc": "đúng bằng 18 tệp",
+   "sau": "đúng bằng 39 tệp; 21 tệp mới đã soát, không tệp sản xuất nào ghi vào bảng",
+   "noi": false,
+   "ghi": "không",
+   "bo": []
+  },
+  {
+   "ca": "so-nhom-mot-noi AC-10",
+   "tep": "pipeline/scripts/so-nhom.itest.mjs",
+   "truoc": "mọi từ của tên nguồn đều cấm",
+   "sau": "theo cờ khớp nguyên cụm, như đường đẩy cloud",
+   "noi": true,
+   "ghi": "CÓ NỚI: một từ lẻ của tên có cờ không còn bị cấm; theo luật che-ten-nguon đã ký sau nó",
+   "bo": []
+  },
+  {
+   "ca": "so-nhom-mot-noi, mọi ca",
+   "tep": "pipeline/scripts/so-nhom.itest.mjs",
+   "truoc": "chạy thẳng DB dùng chung",
+   "sau": "lệnh của hàng này chạy trên DB của riêng lượt; khoá chung đổi ở đợt nâng kit",
+   "noi": false,
+   "ghi": "siết",
+   "bo": []
+  },
+  {
+   "ca": "che-ten-nguon AC-1, 3, 4",
+   "tep": "pipeline/scripts/source-name-entries.itest.mjs",
+   "truoc": "giả định DB ở trước 112",
+   "sau": "tự bỏ cột rồi đo, xong trả lại cờ thật",
+   "noi": false,
+   "ghi": "không",
+   "bo": []
+  },
+  {
+   "ca": "che-ten-nguon AC-7",
+   "tep": "pipeline/scripts/source-name-entries.itest.mjs",
+   "truoc": "giả định cờ S16 đang tắt; thư mục nhà giả",
+   "sau": "tự tắt cờ S16 rồi mới sao lưu; giữ cấu hình docker thật",
+   "noi": false,
+   "ghi": "không",
+   "bo": []
+  }
+ ],
+ "re_nhanh_ghi": "Dòng thêm có thể làm một ca hay một đoạn ca không chạy (thoát sớm, bỏ qua, rẽ nhánh). pham-vi.mjs đòi tập này đúng bằng tập đếm được từ git.",
+ "re_nhanh": [
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "tệp tự gọi lại chính nó với bộ nhớ lớn hơn, rồi thoát bằng đúng mã của lần chạy ấy",
+   "dong": [
+    "if (process.argv[2] !== \"__child\" && v8.getHeapStatistics().heap_size_limit < TRAN_MB * 0.9e6) {",
+    "process.exit(await new Promise((xong) => con.on(\"exit\", (ma, th) => xong(ma ?? (th ? 143 : 1)))));"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "chờ cụm thử sẵn sàng: cùng điều kiện cũ, thêm phần đặt cấu hình trước khi trả về",
+   "dong": [
+    "if (++ok >= 5) {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "ca sellers-view: nguồn chưa áp 060 thì ca ĐỎ rồi mới dừng",
+   "dong": [
+    "return;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "dựng bảng từ view: view 0 dòng thì không có gì để nạp, bảng vẫn được dựng",
+   "dong": [
+    "for (const t of VIEW_FILL) {",
+    "if (!data) continue;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "hàm dựng DB mô phỏng trả kết quả, không nằm trong thân ca",
+   "dong": [
+    "return args;",
+    "return ra",
+    "if (co.has(dich)) return m;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "phép so dữ liệu: bảng khớp cả số dòng lẫn băm thì khỏi tìm từng ô; trả kết quả so",
+   "dong": [
+    "return kq;",
+    "return kq;",
+    "if (chiBang && !chiBang.includes(t)) continue;",
+    "if (ga.n === gb.n && ga.h === gb.h) continue;",
+    "for (let i = 0; i < lech.length; i += 2000) {",
+    "for (const d of x.rows) gui.forEach((c, j) => {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "hàm chờ có hạn choToi: hết hạn trả sai, ca gọi nó tự đỏ",
+   "dong": [
+    "while (!(await dat())) { if (Date.now() > han) return false; await sleep(100); }",
+    "return true;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "tách câu tráo cho bản cấy; nhánh tach-cau-cu là bản phá của --rang atomic",
+   "dong": [
+    "if (PHA === \"tach-cau-cu\") return tachCauTrao(sql);",
+    "return tachCauTrao(s).flatMap((x) => (x.startsWith(\"DO $chk$\") ? moKhoiTrao(x) : [x]));"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "phép so ô: bỏ cột không gửi cloud, trả bảng đếm",
+   "dong": [
+    "for (const { t, c } of cols) {",
+    "if (!co.has(`${ct}.${c}`) || !sync.selectList(t, [c]).cols.length) continue;",
+    "return o;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "ca anon chạy tách hai nửa; lệnh gộp chạy cả hai nửa và đòi đủ 4 + 5 = 9 ô",
+   "dong": [
+    "else if (pre === \"0\") {",
+    "if (dau) {",
+    "if (dau) {",
+    "if (sau) {",
+    "if (nua) {",
+    "if (!sau) return;"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "điều kiện của một phép đạt; vế còn lại là fail",
+   "dong": [
+    "if (dongSg && !lotLuat && !cotCloud.includes(\"field_provenance\") && cotBaoLai) {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/check-cloud-sync.mjs",
+   "vi": "in số dòng sáu bảng Người khi đã có lượt đẩy chạy xong",
+   "dong": [
+    "if (soLuotXong) {"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/sync-pii-mutation.mjs",
+   "vi": "chép tệp cho bản đột biến; bo là bản phá của --rang",
+   "dong": [
+    "for (const f of tepChep(goc)) {",
+    "if (f === bo) continue;",
+    "return { dat: problems.length === 0, vanDe: problems };"
+   ]
+  },
+  {
+   "tep": "pipeline/scripts/sync-pii-mutation.mjs",
+   "vi": "chế độ --rang của phép đột biến; lượt thường không vào",
+   "dong": [
+    "if (!im) {",
+    "if (process.argv.includes(\"--rang\")) {",
+    "for (const bo of [\"pipeline/import-s08-row.mjs\", \"pipeline/tep-nap-moi.mjs\"]) {"
+   ]
+  },
+  {
+   "tep": "pipeline/sync-cloud-trang-du-an.test.mjs",
+   "vi": "hàm rút danh sách bảng; rút thiếu thì trả lời lỗi, ca đỏ",
+   "dong": [
+    "if (!khoi) return null;",
+    "return mang(khoi[1]);",
+    "if (goc.length <= 25 || !goc.includes(\"parties\")) return [`rút FILL của main thiếu (${goc.length} bảng) — phép so mù`];",
+    "return [",
+    "return rutFill(src);"
+   ]
+  },
+  {
+   "tep": "pipeline/sync-cloud-swap-pg.test.mjs",
+   "vi": "hàm so quyền; bảng không dựng được thì ghi lỗi, ca đỏ",
+   "dong": [
+    "for (const b of co) {",
+    "if (!(await c.query(\"SELECT to_regclass($1) r\", [`public.${b}`])).rows[0].r) { loi.push(`${b}: tệp khai ${khai.get(b)} không tạo bảng`); continue; }",
+    "for (const vai of [\"anon\", \"authenticated\"]) {",
+    "return { loi: [...loi, ...mo], soSanh, mo };"
+   ]
+  }
+ ]
+}
