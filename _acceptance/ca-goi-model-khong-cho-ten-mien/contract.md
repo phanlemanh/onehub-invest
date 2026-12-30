@@ -5,7 +5,7 @@ slug: ca-goi-model-khong-cho-ten-mien
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: machine-cleared
 approved_by: Mạnh
 approved_at: 2026-12-30
 design_doc: docs/superpowers/specs/2026-12-30-ca-goi-model-khong-cho-ten-mien-design.md
@@ -50,3 +50,4 @@ Source input: lời giao của phiên giám sát 30/12, `docs/plan/lo-trinh.json
 
 - Ba tiêu chí, dưới mục tiêu 8–10 của kit: hàng chỉ thay một dòng của một ca, không có hàng cùng loại để gộp.
 - Hàng này sửa tệp mà một phép đo Mạnh đã ký có chạy, nên cần Mạnh duyệt phạm vi. Điều phép đo ấy hỏi không đổi.
+- Ngoài-1 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Người dùng không bị ảnh hưởng gì. Rủi ro là phép kiểm phạm vi vẫn có thể báo đạt nếu về sau có thay đổi ngoài phần kiểm thử của trợ lý AI lọt vào đợt này, nên người ký không nên chỉ dựa vào nó. — `_acceptance/ca-goi-model-khong-cho-ten-mien/rang/do.mjs`
