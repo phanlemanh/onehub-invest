@@ -163,26 +163,43 @@ gate-pre, read, so, che, scan, stage, swap (đúng phần trần 1.500 bọc). T
 - **Ngoài-2:** nếu lùi bằng cách xoá dòng trên cloud rồi bật lại, chạy một lượt trọn (`--tron`). Lượt tăng dần sẽ chỉ gửi dòng đổi và báo xong
   dù cloud thiếu gần hết.
 
-## Câu trình (điền số mới rồi mới gửi)
+## Chữ của thẻ (điền số mới rồi mới gửi)
 
-Gửi một lần, ba lời trong một câu trả lời; máy vẫn dừng ở mỗi bước kiểm lệch.
+Bốn mục tách rời, mỗi mục một câu trả lời riêng. Chữ ký không kéo theo lời cloud nào. Mạnh gõ sáng 30/12: «chấm xong thì gửi thẻ NG5 cho tôi»: vòng chấm xanh thì gửi
+thẳng, giám sát nhận bản sao. Vòng chấm đỏ thì không gửi thẻ này, báo chỗ đỏ.
 
-> **NG5 danh bạ Người lên cloud: xin anh ba lời, áp liền trong một buổi.** Sau buổi này, trang Người ở Cổng Ops mở được từ xa, thay cho dòng «Chỉ ở máy thu».
+> **NG5 danh bạ Người lên cloud: đã chấm lại xanh, xin anh bốn câu trả lời.** Xong cả bốn, trang Người ở Cổng Ops mở được từ xa, thay cho dòng «Chỉ ở máy thu».
 >
-> 1. **Tạo chỗ chứa.** Tạo sáu bảng rỗng trên cloud, khách không đọc được. Kèm sửa một dòng tra cứu «Đất» cho khớp máy thu (việc còn lại của PB44 đất trả nhóm Land), không màn nào đổi.
-> 2. **Cấp quyền.** Cho tài khoản đồng bộ được đọc, chèn, xoá trên đúng sáu bảng ấy.
-> 3. **Đẩy lượt đầu.** Đưa lên cloud tên của `___` người bán và `___` số điện thoại, chỉ hiện trong Cổng Ops; tổng cộng `___` dòng, `___` MB. Cùng lúc, mỗi tin trên cloud có thêm mã
->    tin gốc. Sau lượt đầu, em đọc cloud đúng một lần để đếm hai phía có khớp không.
+> **Mục 1. Ký lại bằng chứng.** Em khuyên: ký.
+> - Vì sao ký lại: sau lần ký 22/12, lệnh đồng bộ và khối «Bằng chứng» trên hồ sơ người đã đổi do các việc khác. Kết quả lần này: `___` trên 15 phép chấm đạt.
+> - Khác lần trước: ảnh màn hình chụp trước trên M5 rồi mới chấm, theo lời anh 29/12; có sáu ảnh thay vì bốn; số điện thoại và mã tài khoản trên ảnh đã che. Màn so với ảnh
+>   anh đã ký: `___`.
+> - Chữ ký này không cho phép chạm cloud.
 >
-> Mã tài khoản nguồn của người bán S03, ngày sinh và giới tính không lên cloud. Lỗi ở lời 1 hay 2 thì lùi được ngay. Sau lời 3, tắt công tắc là dừng gửi; **xoá dòng đã lên cần thêm lời của anh**.
+> **Mục 2. Lời 1, tạo chỗ chứa trên cloud.** Em khuyên: cho.
+> - Chạm gì: tạo sáu bảng rỗng và thêm 24 nhãn tra cứu; sửa một dòng tra cứu «Đất» cho khớp máy thu (việc còn lại của PB44 đất trả nhóm Land). Khách không đọc được sáu bảng này.
+> - Thấy gì: trang Người trên cloud đổi thành danh sách 0 người cho tới khi xong lời 3.
+> - Lùi: xoá sáu bảng khi còn rỗng và trả giá trị cũ của dòng «Đất»; 24 nhãn tra cứu để lại.
 >
-> **Có thể phải tắt dù NG5 không lỗi.** Lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi, ước giữa 955 giây trên trần 1.500. Mức dừng là 1.200 giây: 3 trong 212 lượt gần đây đã
-> vượt khi chưa có NG5, cộng NG5 thì ước 6. Vượt là máy tự tắt NG5 rồi em báo anh; cloud giữ dữ liệu của lượt cuối.
+> **Mục 3. Lời 2, cấp quyền.** Em khuyên: cho.
+> - Chạm gì: tài khoản đồng bộ được đọc, chèn, xoá trên đúng sáu bảng ấy. Không tài khoản nào khác đổi.
+> - Lùi: thu hồi quyền.
 >
-> Em khuyên cho cả ba.
+> **Mục 4. Lời 3, đẩy lượt đầu.** Em khuyên: cho, áp ban ngày `___`.
+> - Chạm gì: đưa lên cloud tên của `___` người bán và `___` số điện thoại, tổng cộng `___` dòng, `___` MB (cloud còn trống `___` GB). Tên và số chỉ hiện trong Cổng Ops. Mỗi tin
+>   trên cloud có thêm mã tin gốc. Sau lượt đầu, em đọc cloud đúng một lần để đếm hai phía có khớp không.
+> - Không lên cloud: mã tài khoản nguồn của người bán S03, ngày sinh, giới tính.
+> - Lùi: tắt công tắc là dừng gửi, nhưng dòng đã lên vẫn ở cloud. **Xoá các dòng ấy cần thêm lời của anh.**
+> - Có thể phải tắt dù NG5 không lỗi: lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi. Mức dừng là 1.200 giây; 3 trong 212 lượt gần đây đã vượt khi chưa có NG5, cộng NG5
+>   thì ước 6. Vượt là máy tự tắt NG5 rồi em báo anh.
+> - Lời này cần lời 1 và lời 2. `___` (nếu gửi trước 15:00 ngày 30/12: HT85 còn đang canh, em chỉ áp sau khi canh hết và không lỗi).
+
+Trả lời mục 1 bằng dòng lệnh ký do thẻ Cổng Bằng chứng in ra, chép nguyên văn vào đây lúc gửi. Ba lời cloud, mỗi lời một dòng:
 
 ```text
-NG5 lời 1: tạo sáu bảng và sửa dòng Đất; lời 2: cấp quyền sync_swap; lời 3: thêm cột mã tin gốc, đẩy lượt đầu, đọc cloud một lần để đếm hai phía, máy tự tắt khi vượt mức dừng; cho hay không: ___
+NG5 lời 1, tạo sáu bảng rỗng trên cloud và sửa dòng Đất: ___
+NG5 lời 2, cấp quyền sáu bảng cho tài khoản đồng bộ: ___
+NG5 lời 3, thêm cột mã tin gốc, đẩy lượt đầu, đọc cloud một lần để đếm, máy tự tắt khi vượt mức dừng: ___
 ```
 
 ## Còn thiếu trước khi gửi
@@ -194,3 +211,4 @@ NG5 lời 1: tạo sáu bảng và sửa dòng Đất; lời 2: cấp quyền sy
 | Chỗ trống Supabase | đọc trang Usage | ngày trình |
 | Hết canh HT85 | giám sát | 15:00 ngày 30/12 |
 | Tệp áp ở `main` | PR tài liệu của nhánh này | trước buổi áp |
+| Kết quả vòng chấm, câu so màn mới với ảnh đã ký | vòng S4 delta trên M5 | sau khi HT107 vào `main` và có bản chép DB |
