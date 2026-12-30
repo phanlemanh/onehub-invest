@@ -745,7 +745,7 @@ index 000000000..8e66c39cf
 +  });
 +});
 diff --git a/extensions/zalouser/src/zalo-js.ts b/extensions/zalouser/src/zalo-js.ts
-index 548f3f538..db460113a 100644
+index 548f3f538..5cc557bbb 100644
 --- a/extensions/zalouser/src/zalo-js.ts
 +++ b/extensions/zalouser/src/zalo-js.ts
 @@ -12,6 +12,7 @@ import {
@@ -756,7 +756,7 @@ index 548f3f538..db460113a 100644
  import {
    normalizeLowercaseStringOrEmpty,
    normalizeOptionalLowercaseString,
-@@ -724,6 +725,176 @@ export async function checkZaloAuthenticated(
+@@ -724,6 +725,174 @@ export async function checkZaloAuthenticated(
    }
  }
  
@@ -913,10 +913,8 @@ index 548f3f538..db460113a 100644
 +        ghiDongPhien("not-linked", "tu-choi");
 +        return "not-linked";
 +      }
-+      if (daDangNhapLuotNay && !apiInitByProfile.has(profile)) {
++      if (daDangNhapLuotNay) {
 +        // Phiên vừa đăng nhập trong lượt gọi này đã bị từ chối: không đăng nhập thêm.
-+        // Bộ nhớ còn lượt đăng nhập đang chạy (lượt khác vừa bỏ phiên) thì bước dưới
-+        // đi vào khóa có sẵn của ensureApi và chờ, không đăng nhập thêm.
 +        ghiDongPhien("not-linked", "tu-choi");
 +        return "not-linked";
 +      }
