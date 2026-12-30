@@ -5,7 +5,7 @@ slug: bao-may-thu-chet-dung-hen
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, api]
-status: verified
+status: signed-off
 design_doc: docs/superpowers/specs/2026-12-29-bao-may-thu-chet-dung-hen-design.md
 lo_trinh_ma: HT114
 approved_by: Mạnh
@@ -67,3 +67,8 @@ Source input: lời giao của giám sát đợt `msd-nam-vong`, 29/12.
 - PR chạm `.github/workflows` nên Mạnh bấm gộp. Gộp là deploy lên production.
 - Chữ duyệt phạm vi gồm việc Mạnh sẽ tự tạo và đặt hai khoá vào Vercel. Agent không tạo, không đọc, không giữ khoá nào.
 - Không chạy tay workflow, không đóng issue nào trong lúc làm.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-30:
+  - Ngoài-1: lệnh đo nhịp không tính khoảng trống ở đầu khoảng ngày, nên bộ hẹn giờ ngừng vắt qua mốc đầu vẫn có thể báo đạt; lúc đọc số phải đối chiếu thêm số lượt chạy.
+  - Ngoài-2: mức đóng cảnh báo trong 20 phút mới được suy từ lịch hẹn giờ, chưa được đo trên việc đóng cảnh báo thật.
+  - Ngoài-3: câu trả lời khi máy chưa đặt khoá được gõ tay trong phép kiểm; đổi chữ ấy về sau thì phép kiểm trên hệ thống thật báo vi phạm nhầm.
+  - Ngoài-4: khi không đọc được danh sách lượt chạy, cảnh báo máy thu ngừng đẩy số liệu chưa có ca thử mở hay đóng.
