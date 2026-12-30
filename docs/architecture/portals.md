@@ -249,7 +249,7 @@ accounts/keys/billing từ Ops ra `/admin/**`. Ghi nhận ở đây để tránh
 10. **Sổ bề mặt API** (2026-10-23, hồ sơ `so-be-mat-api`): mọi `route.ts` dưới `app/src/app/api` khai đúng một
     dòng trong `app/src/lib/api-surface.ts` — đường, phương thức, chế độ. Thêm route = thêm dòng cùng commit.
     `scripts/check-api-surface.mjs` (chạy trong `check-portal-compliance.mjs`, tức CI) đỏ khi route chưa khai,
-    sổ còn dòng của route đã xoá, phương thức lệch, hoặc cổng trong mã khác chế độ. Năm chế độ:
+    sổ còn dòng của route đã xoá, phương thức lệch, hoặc cổng trong mã khác chế độ. Bảy chế độ:
 
     | Chế độ | Ai gọi được | Cổng trong mã |
     |---|---|---|
@@ -258,6 +258,8 @@ accounts/keys/billing từ Ops ra `/admin/**`. Ghi nhận ở đây để tránh
     | `ops-session` | chỉ người vận hành đăng nhập — máy có token KHÔNG qua | `canAccessOps`, không nhánh bearer |
     | `admin` | chỉ role `admin` — máy có token KHÔNG qua | `isAdmin`, không nhánh bearer |
     | `session-or-noop` | người đăng nhập; khách nhận 204, không có gì được ghi | `if (!user) return 204` |
+    | `machine` | chỉ token máy theo tên có scope — người và bearer chung KHÔNG qua | `kiemTokenMay` |
+    | `cron` | chỉ bộ hẹn giờ của Vercel mang khoá `CRON_SECRET` — người và bearer chung KHÔNG qua (HT114) | `kiemCron` |
 
     Sổ phải rộng bằng hoặc hơn mã: mã không bao giờ cho một người gọi mà sổ không cho (mã chặt hơn sổ thì được — ghi ở
     `note`, vd `/api/v1/ops/audit` khai `ops` nhưng phiên phải là admin). Hôm nay tin rao (`/api/v1/offers`) và căn giá tốt (`/api/v1/deals`) ở chế
@@ -271,7 +273,7 @@ accounts/keys/billing từ Ops ra `/admin/**`. Ghi nhận ở đây để tránh
 
     **Công cụ MCP theo sổ** (2026-10-24, hồ sơ `mcp-tools-theo-so-be-mat`): `app/docs/api/mcp-tools.json` khai các công
     cụ MCP gọi route ở trên. Đổi chế độ một route có công cụ MCP (vd mở lại `/api/v1/offers`), hoặc thêm công cụ MCP mới,
-    thì sửa `mcp-tools.json` cùng commit. Khoá `auth` của mỗi công cụ là một trong năm chế độ của bảng trên, bằng chế độ
+    thì sửa `mcp-tools.json` cùng commit. Khoá `auth` của mỗi công cụ là một trong các chế độ của bảng trên, bằng chế độ
     của route nó gọi — hôm nay `oneinvest_get_asset_stats` và `oneinvest_get_listings` là `public`, `oneinvest_get_offers` là `ops`; khoá `auth` gốc
     chỉ là mặc định và bản khai không dùng. `scripts/check-mcp-tools.mjs` (chạy trong làn `portal_static` —
     `check-portal-compliance.mjs`) đỏ khi công cụ trỏ route ngoài sổ, phương thức lệch sổ hoặc chế độ lệch sổ.

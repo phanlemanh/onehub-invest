@@ -1,0 +1,194 @@
+{
+ "feature_plain": "Khi máy thu chết hay mất mạng, cảnh báo mở trong 2 giờ thay vì 5 giờ (có lúc 19 giờ), và tự đóng khi số liệu đẩy lại. Điện thoại chưa rung ở hàng này.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ có một bộ hẹn giờ ở Vercel, cứ 15 phút gọi GitHub chạy lượt canh máy thu một lần. Bộ này không cần cơ sở dữ liệu nên cơ sở dữ liệu hỏng nó vẫn chạy."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ báo lỗi gọn khi GitHub không nhận lời gọi, rồi chờ nhịp 15 phút sau, không gọi dồn."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ có bộ kiểm tự động: đúng một lịch 15 phút, trỏ đúng chỗ, và địa chỉ này luôn đòi khoá."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ mở cảnh báo muộn nhất 110 phút sau lần đẩy số liệu cuối, kể cả máy chết vào phút nào trong ngày. Trượt một nhịp thì muộn nhất 125 phút. Số liệu đẩy lại thì đóng trong 20 phút."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ tự canh chính bộ hẹn giờ: ngừng quá 60 phút thì mở một cảnh báo riêng."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ nguyên ba cảnh báo đang có và lịch cũ của GitHub làm dự phòng."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ có một lệnh đọc nhịp thật, để biết bộ hẹn giờ có chạy đúng 15 phút không."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ ghi sổ tay: hai khoá tạo ở đâu, thứ tự bật, số phải thấy, cách tắt."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Chặn mọi người gọi không có đúng khoá, và không để khoá lộ ra trả lời hay nhật ký."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa làm điện thoại rung. Cảnh báo mở đúng giờ nhưng GitHub không báo cho anh, vì nó mở bằng khoá của chính anh. Việc nối tiếp, sau khi thử điện thoại xong."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Bộ hẹn giờ ngừng thì không biết ngay: thường 4,5 giờ, dài nhất 19 giờ, vì chỉ còn lịch cũ phát hiện."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đổi mức báo: số liệu ngừng 90 phút, S03 đứt 60 phút. Từng có lần 88,6 phút dù máy sống, nên có thể báo nhầm rồi tự đóng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không chống báo nhầm khi đọc số liệu hỏng đúng một lần. 55 lượt cũ chưa hỏng lần nào."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không báo được khi khoá mở cảnh báo đang có hết hạn. Giới hạn này có từ trước."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không báo được khi Vercel và GitHub cùng hỏng."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không đổi giờ lịch GitHub. Đo 589 lịch ở kho khác: tài khoản cá nhân như của mình chỉ 10% chạy đủ, đổi giờ không giúp chắc."
+  }
+ ],
+ "scope_plain": "Hàng này chỉ làm cảnh báo mở đúng giờ. PR chạm .github/workflows nên bấm gộp là việc của anh, sau khi đặt hai khoá.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bốn chỗ có thể hỏng đều có người canh: máy thu, bộ hẹn giờ, GitHub từ chối, cơ sở dữ liệu cloud. Vercel và GitHub cùng hỏng thì để ngoài."
+  },
+  {
+   "i": 1,
+   "p": "Mọi kiểu người gọi: đúng khoá, không khoá, sai khoá, người đang đăng nhập, khoá Ops chung, và gọi trùng."
+  },
+  {
+   "i": 2,
+   "p": "Đủ hai khoá, thiếu từng khoá, thiếu cả hai, và bản xem thử của PR."
+  },
+  {
+   "i": 3,
+   "p": "Máy chết ở từng phút trong ngày, nhịp đủ hay trượt một lần, lúc hồi, và 18 ngày số liệu thật."
+  },
+  {
+   "i": 4,
+   "p": "Lượt canh xanh, hỏng, bị bỏ, bị huỷ hay đang chạy đều được tính riêng."
+  }
+ ],
+ "decisions_plain": [
+  {
+   "id": "d-20261229T071508Z-1",
+   "p": "Đã tra kho tri thức trước khi chọn."
+  },
+  {
+   "id": "d-20261229T071508Z-2",
+   "p": "Vercel gọi GitHub bằng một khoá do anh tạo — đổi lại khoá ấy rộng hơn việc cần."
+  },
+  {
+   "id": "d-20261229T071508Z-3",
+   "p": "Không đổi giờ lịch GitHub vì số đo cho thấy không chắc giúp — đổi lại phải dựng bộ hẹn giờ."
+  },
+  {
+   "id": "d-20261229T071508Z-4",
+   "p": "Nhịp 15 phút: chậm nhất 106 phút; nhịp 30 phút sẽ quá 2 giờ."
+  },
+  {
+   "id": "d-20261229T071508Z-5",
+   "p": "Đặt ở Vercel, không đặt trên máy trong nhà — máy trong nhà mất mạng cùng máy thu."
+  },
+  {
+   "id": "d-20261229T071508Z-6",
+   "p": "Giữ lịch cũ làm dự phòng — bộ hẹn giờ ngừng thì vẫn có thứ báo, dù chậm."
+  },
+  {
+   "id": "d-20261229T071508Z-7",
+   "p": "Làm điện thoại rung ở hàng nối tiếp — tới lúc đó, ban đêm vẫn có thể không ai thấy."
+  },
+  {
+   "id": "d-20261229T071508Z-8",
+   "p": "KHÔNG có bước thiết kế màn, vì hàng này không có màn nào."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hồ sơ hứa đóng trong 30 phút mà không nói tính từ đâu. Nay ghi rõ: 20 phút sau khi số liệu đẩy lại."
+  },
+  {
+   "i": 1,
+   "p": "Phép thử bỏ sót S03. Nay phát lại 18 ngày số liệu thật, cả số liệu lẫn S03."
+  },
+  {
+   "i": 2,
+   "p": "Có lần máy sống mà 88,6 phút mới đẩy, sát mức báo 90. Giữ mức báo, ghi rõ có thể báo nhầm."
+  },
+  {
+   "i": 3,
+   "p": "Đọc số liệu hỏng một lần là có cảnh báo. 55 lượt cũ không hỏng lần nào, nên để vậy và ghi rõ."
+  },
+  {
+   "i": 4,
+   "p": "Lệnh đo từng tính cả lượt bị bỏ. Nay chỉ tính lượt chạy xong và xanh."
+  },
+  {
+   "i": 5,
+   "p": "Một lần chạy tay có thể đóng nhầm cảnh báo. Nay cần hai nhịp liền nhau mới đóng."
+  },
+  {
+   "i": 6,
+   "p": "Chưa chắc khoá đang có đọc được danh sách lượt chạy. Đã thêm bước kiểm ngay sau khi bật."
+  },
+  {
+   "i": 7,
+   "p": "Thêm địa chỉ mới thì một bộ thử cũ sẽ đỏ. Đã đưa vào phần phải sửa."
+  },
+  {
+   "i": 8,
+   "p": "Ba tệp gọi địa chỉ mới bằng hai tên. Nay còn một."
+  },
+  {
+   "i": 9,
+   "p": "Hứa rộng hơn phần thật sự thử với việc cũ. Đã thu lại đúng phần thử."
+  },
+  {
+   "i": 10,
+   "p": "Dễ tưởng điện thoại sẽ rung. Nay thành một câu hỏi riêng cho anh."
+  },
+  {
+   "i": 11,
+   "p": "Số giờ phát hiện bộ hẹn giờ chết bị tính thiếu. Đã đo lại: thường 4,5 giờ."
+  },
+  {
+   "i": 12,
+   "p": "Từng đòi tắt thử bộ hẹn giờ thật, sẽ để máy không ai canh. Đã bỏ, thử bằng đồ giả."
+  },
+  {
+   "i": 13,
+   "p": "Thiếu vài tệp trong danh sách phải thử lại. Đã thêm."
+  }
+ ],
+ "decisions": [
+  {
+   "id": "E9",
+   "q": "Hồ sơ áp và sổ tay đã đủ để bật bộ hẹn giờ chưa?",
+   "why": "Khuyên: Đạt. Đủ hai khoá tạo ở đâu và quyền nào, thứ tự làm, số phải thấy sau hai giờ, lúc bật canh và sau bảy ngày, cách tắt không cần deploy. Ba điều chỉ biết được khi chạy thật, hồ sơ đã ghi rõ: nhịp 15 phút của Vercel, bước deploy lại khi thay khoá, và quyền đọc danh sách lượt chạy."
+  }
+ ],
+ "analyst_plain": "Không so được với mã cũ vì các phép đo này mới viết ở hàng này. Thay vào đó mỗi phép E1–E8 tự thử một bản sai trong cùng lượt, vd nhịp 30 phút thì quá 110 phút và đỏ."
+}

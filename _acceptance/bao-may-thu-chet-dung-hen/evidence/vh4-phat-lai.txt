@@ -1,0 +1,31 @@
+# Phép phát lại của VH4 trên máy thu, chạy lại sau khi sửa job dead-man
+
+Lệnh: node _acceptance/dead-man-ngoai-may/probes/phat-lai.mjs · chỉ đọc hai nhật ký · mã nguồn ở e68d77493352f3677ddad93c3985e9a07711cf99 · 2026-12-29T12:25Z · tải máy 8.48 11.30 8.47 · thoát 0
+
+Mốc đẩy: 1815 lần push-ops-facts mã 0; khớp factsCuoi của VH1 ở 3 giờ mẫu
+Khoảng đẩy facts (max theo mốc bắt đầu lượt / theo mốc đẩy):
+  24/11 → 01/12 (tuần khoẻ AC-7): 253 lần đẩy · max 64.1′ / 65.0′
+  28/11 → 05/12: 255 lần đẩy · max 76.4′ / 78.7′
+  cả log: 1814 lần đẩy · max 562.9′ / 565.0′
+
+Phát lại facts thật (2026-11-17T02:17Z → 2026-12-29T12:03Z), ngưỡng 90′ — dm-facts mở/đóng:
+  mở 2026-11-23T15:00Z (tuổi 112′) · đóng 2026-11-23T23:00Z
+  mở 2026-12-10T04:00Z (tuổi 102′) · đóng 2026-12-10T07:00Z
+  mở 2026-12-17T05:30Z (tuổi 115′) · đóng 2026-12-17T06:30Z
+  mở 2026-12-29T01:30Z (tuổi 106′) · đóng 2026-12-29T05:00Z
+dm-s03 trên facts thật: 4 lần mở (2026-11-23T12:30Z→2026-11-23T23:00Z, 2026-12-04T13:30Z→2026-12-04T14:00Z, 2026-12-27T16:30Z→2026-12-28T13:00Z, 2026-12-29T05:00Z→2026-12-29T08:00Z)
+
+S03 (facts ép tươi, 2026-10-20T04:15Z → 2026-12-29T12:19Z): 8 chuỗi DOWN ≥ 61′ theo VH1 · 8 dm-s03 mở
+  mở 2026-10-21T06:00Z · đóng 2026-10-21T10:30Z · down_since 2026-10-21T04:44Z · chuỗi VH1 2026-10-21T04:44Z (316.9′)
+  mở 2026-10-22T12:30Z · đóng 2026-10-22T14:30Z · down_since 2026-10-22T11:11Z · chuỗi VH1 2026-10-22T11:11Z (198.7′)
+  mở 2026-11-09T04:00Z · đóng 2026-11-10T02:30Z · down_since 2026-11-09T02:41Z · chuỗi VH1 2026-11-09T02:41Z (1415.8′)
+  mở 2026-11-13T02:30Z · đóng 2026-11-14T11:30Z · down_since 2026-11-13T01:09Z · chuỗi VH1 2026-11-13T01:09Z (2043.8′)
+  mở 2026-11-23T12:30Z · đóng 2026-11-23T16:00Z · down_since 2026-11-23T11:22Z · chuỗi VH1 2026-11-23T11:22Z (276.9′)
+  mở 2026-12-04T13:00Z · đóng 2026-12-04T13:30Z · down_since 2026-12-04T11:48Z · chuỗi VH1 2026-12-04T11:48Z (77.0′)
+  mở 2026-12-27T16:30Z · đóng 2026-12-28T13:00Z · down_since 2026-12-27T15:06Z · chuỗi VH1 2026-12-27T15:06Z (1296.5′)
+  mở 2026-12-29T01:30Z · đóng 2026-12-29T08:00Z · down_since 2026-12-29T00:11Z · chuỗi VH1 2026-12-29T00:11Z (453.3′)
+chuỗi lưới không thấy: không có
+
+Tự kiểm ngưỡng 60′ trên 28/11–05/12: 1 dm-facts (2026-12-04T13:00Z)
+
+phat-lai: đạt — tuần khoẻ 0/0, 23/11 đúng 1 dm-facts, dm-s03 8 = 8 chuỗi, tự kiểm 1 ≥ 1

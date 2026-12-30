@@ -12020,6 +12020,45 @@
         "_acceptance/dem-tin-theo-toa-nhanh-lai/**"
       ],
       "ghi_chu": "Chỉ máy thu, không DDL cloud. HT106 chờ hàng này để chấm E11."
+    },
+    {
+      "ma": "HT114",
+      "slug": "bao-may-thu-chet-dung-hen",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT114"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "dung_tren": [
+        "VH4"
+      ],
+      "cau_giao": "Máy thu chết hay mất mạng thì cảnh báo mở trong 120 phút sau lần đẩy số liệu cuối và đóng trong 20 phút sau khi số liệu đẩy lại, nhờ một bộ hẹn giờ chạy ngoài máy thu và ngoài lịch của GitHub",
+      "bat_khi": "Bảy ngày sau khi bật: ít nhất 95% khoảng cách giữa hai lượt canh chạy xong và xanh không quá 20 phút, không khoảng nào quá 60 phút, đọc bằng lệnh đo",
+      "vi_sao": "Lịch 30 phút của job dead-man (VH4) chỉ chạy 62 lượt trong 17,4 ngày: khoảng cách giữa là 6,1 giờ, dài nhất 18 giờ. Máy thu chết thì trung vị 297 phút mới có cảnh báo, chỉ 7,3% trong 120 phút. Ngày 29/12 số liệu ngừng đẩy từ 06:44, issue mở 09:46 và còn mở sau khi đã hồi. Giám sát cấp mã 29/12.",
+      "vung": [
+        "app/vercel.json",
+        "app/src/app/api/v1/ops/dead-man-timer/**",
+        "app/src/lib/cron-guard.ts",
+        "app/src/lib/api-surface.ts",
+        "app/tests/dead-man-timer.test.tsx",
+        "app/tests/viewer-the-duyet.test.tsx",
+        ".github/workflows/dead-man.yml",
+        "scripts/dead-man.mjs",
+        "scripts/lib/dead-man.mjs",
+        "scripts/lib/dead-man-hen-gio.mjs",
+        "scripts/dead-man-hen-gio.test.mjs",
+        "scripts/fixtures/dead-man-*",
+        "scripts/check-api-surface*.mjs",
+        "scripts/check-mcp-tools.mjs",
+        "scripts/smoke-api-matrix.mjs",
+        "docs/architecture/portals.md",
+        "scripts/do-nhip-dead-man.mjs",
+        "docs/ops/runtime-map.md",
+        "_acceptance/bao-may-thu-chet-dung-hen/**"
+      ],
+      "ghi_chu": "Khoá gọi GitHub và khoá của bộ hẹn giờ do Mạnh tạo và cất; agent không cầm. Hàng nền, miễn số trên màn."
     }
   ],
   "chan_troi": [

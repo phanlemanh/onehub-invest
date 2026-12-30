@@ -45,6 +45,7 @@ const ALLOWED = {
   admin: [],
   "session-or-noop": [],
   machine: [], // TV4: chỉ token máy theo tên — khách và bearer chung đều bị từ chối
+  cron: [], // HT114: chỉ khoá cron của Vercel — khách và bearer chung đều bị từ chối
 };
 // Bị từ chối = 401, 403 «forbidden» (bảng quyền TV1: sai vai hoặc bearer ở hành động cấm bearer), hoặc 404 «not found»
 // (route admin giấu sự tồn tại với người không phải admin).
@@ -52,6 +53,8 @@ const denied = (r) =>
   r.status === 401 ||
   (r.status === 403 && r.body.trim() === '{"error":"forbidden"}') ||
   (r.status === 404 && r.body.trim() === "not found");
+// Route cron trên máy chưa đặt CRON_SECRET (mọi máy dev): đóng cửa bằng 503 «not_configured» trước khi làm gì.
+const chuaDatKhoa = (r) => r.status === 503 && r.body.trim() === '{"error":"not_configured"}';
 /** Chế độ sổ của một phương thức: methodModes ghi đè chế độ chung (TV1). */
 const cheDo = (e, method) => e.methodModes?.[method] ?? e.mode;
 
@@ -69,6 +72,7 @@ export function evaluate(results, entries) {
       continue;
     }
     const allowedBySo = ALLOWED[mode].includes(r.caller);
+    if (mode === "cron" && chuaDatKhoa(r)) continue;
     if (!denied(r) && !allowedBySo) violations.push(`${r.route} ${r.method}: mã cho ${r.caller} mà sổ khai ${mode} (${r.status})`);
     if (denied(r) && allowedBySo && mode !== "public") notes.push(`${r.route} ${r.method}: mã chặt hơn sổ — ${r.caller} bị từ chối (${r.status})`);
   }

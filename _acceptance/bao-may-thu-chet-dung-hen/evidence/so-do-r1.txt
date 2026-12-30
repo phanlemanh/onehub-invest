@@ -1,0 +1,128 @@
+# Số đo lượt chấm vòng 1 (29/12, mã d88926ae3) — chép nguyên văn từ đầu ra, bỏ dòng tên máy và đường dẫn máy
+
+== E1 · mã 0
+chiều đỏ bộ đếm: ĐỎ «HT114-AC-99 »: không ca nào chạy
+xanh «HT114-AC-1 »: 2 ca
+ok 1 - HT114-AC-1 khoá đúng: đúng một lời gọi chạy dead-man.yml trên main, 200 hay 204 đều là xong, URL không đổi được đích
+ok 2 - HT114-AC-1 route không nạp mã đọc cơ sở dữ liệu
+xanh «chiều đỏ HT114-AC-1:»: 1 ca
+ok 1 - chiều đỏ HT114-AC-1: ref đọc từ URL → «ref bị đổi»; nạp lib/db → «đọc cơ sở dữ liệu»
+
+__EXIT=0
+
+== E2 · mã 0
+chiều đỏ bộ đếm: ĐỎ «HT114-AC-99 »: không ca nào chạy
+xanh «HT114-AC-2 »: 2 ca
+ok 1 - HT114-AC-2 mười ô từ chối cùng bốn ô khoá trống: 401 hay 503, 0 lời gọi ra ngoài, 0 chỗ có khoá
+ok 2 - HT114-AC-2 đối chứng cùng khuôn: khoá đúng thì 200 và đúng một lời gọi
+xanh «chiều đỏ HT114-AC-2:»: 1 ca
+ok 1 - chiều đỏ HT114-AC-2: bỏ bước kiểm khoá trống → «môi trường thiếu khoá mà vẫn gọi»
+
+__EXIT=0
+
+== E3 · mã 0
+chiều đỏ bộ đếm: ĐỎ «HT114-AC-99 »: không ca nào chạy
+xanh «chiều đỏ HT114-AC-3:»: 1 ca
+ok 1 - chiều đỏ HT114-AC-3: chép nguyên thân lỗi của GitHub ra ngoài → «lộ khoá»
+xanh «HT114-AC-3 »: 2 ca
+ok 1 - HT114-AC-3 GitHub từ chối, lỗi, đứt hay chuyển hướng: 502 nêu mã, đúng một lời gọi, không lộ khoá, không theo chuyển hướng
+ok 2 - HT114-AC-3 GitHub treo không trả lời: 502 «het-gio» trong 15 giây, không gọi lại
+
+__EXIT=0
+
+== E4 (ba đột biến của chế độ cron; 29 đột biến cũ cũng bị bắt, lược bớt) · mã 0
+ok   M30 «route cron (dead-man-timer) bỏ kiemCron» TRƯỢT với «chế độ cron mà mã thiếu kiemCron hay không trả về lời từ chối của nó»
+ok   M31 «route cron (dead-man-timer) nhận phiên ops» TRƯỢT với «chế độ cron mà mã nhận phiên người»
+ok   M32 «route cron (dead-man-timer) nhận bearer OPS_API_TOKEN» TRƯỢT với «chế độ cron mà mã nhận bearer OPS_API_TOKEN»
+
+api-surface mutation: ĐẠT
+__EXIT=0
+
+== E5 · mã 0
+chiều đỏ bộ đếm: ĐỎ «HT114-AC-99 »: không ca nào chạy
+xanh «chiều đỏ HT114-AC-5:»: 1 ca
+ok 1 - chiều đỏ HT114-AC-5: nhịp 30 phút → «quá 110 phút»
+xanh «HT114-AC-5 »: 5 ca
+ok 1 - HT114-AC-5 chết ở từng phút của ngày: mở trong 110 phút, trượt một nhịp 125, hồi thì đóng trong 20
+# HT114 phút từ lần đẩy cuối: đủ nhịp giữa 98.0 dài nhất 105.0 · trượt một nhịp giữa 113.0 dài nhất 120.0 · đóng khi hồi giữa 7.6 dài nhất 14.6
+ok 2 - HT114-AC-5 phát lại số liệu thật 11/12 16:00Z → 29/12 07:00Z qua job thật: đúng hai lần mở cho mỗi loại
+# HT114 phát lại: 820 lần đẩy, 1693 nhịp, 23 nhịp chạy job thật
+ok 3 - HT114-AC-5 khoảng đẩy dưới ngưỡng không mở: ba khoảng dài nhất đo thật, và biên 89,9 so với 90,1 phút
+# HT114 ba khoảng đẩy dài nhất dưới ngưỡng: 88.6 · 85.5 · 63.5 phút
+ok 4 - HT114-AC-5 đối chứng: cùng phép tính trên giờ của 62 lượt lịch GitHub thật ra trung vị 297 phút
+# HT114 lịch cũ: giữa 297 · p90 692 · dài nhất 1170 phút
+ok 5 - HT114-AC-5 mẫu thật chỉ có giờ và chữ trong danh sách đóng
+
+__EXIT=0
+
+== E6 · mã 0
+chiều đỏ bộ đếm: ĐỎ «HT114-AC-99 »: không ca nào chạy
+xanh «chiều đỏ HT114-AC-6:»: 1 ca
+ok 1 - chiều đỏ HT114-AC-6: đóng khi có một lượt gọi mới → «lượt tay đóng nhầm»
+xanh «HT114-AC-6 »: 10 ca
+ok 1 - HT114-AC-6 xetHenGio: bảng biên viết trước
+ok 2 - HT114-AC-6 lượt gọi gần nhất 59′ → không mở; 61′ → mở đúng một issue, ba lượt sau vẫn một
+ok 3 - HT114-AC-6 chưa từng có lượt gọi nào → mở
+ok 4 - HT114-AC-6 issue đang mở, một lượt gọi tay: vẫn mở ở chính lượt ấy và ở lượt lịch cũ 30′ sau
+ok 5 - HT114-AC-6 bộ hẹn giờ ngừng 3 giờ rồi nhịp đầu tiên → không mở; hai nhịp cách 15′ → đóng; cách 21′ → giữ nguyên dù đang mở hay không
+ok 6 - HT114-AC-6 lượt gọi tính theo giờ tạo, kết cục nào cũng tính
+ok 7 - HT114-AC-6 route số liệu hỏng cùng lúc: vẫn canh, có cả hai issue
+ok 8 - HT114-AC-6 tắt: 0 lời đọc danh sách lượt chạy, 0 issue mới; issue còn mở thì đóng
+ok 9 - HT114-AC-6 biến DEAD_MAN_HEN_GIO qua dòng lệnh: chỉ «1» là bật; vắng, trống, 0 là tắt; workflow lấy biến từ vars
+ok 10 - HT114-AC-6 đọc danh sách lượt chạy lỗi hay sai khuôn: thoát 1, một dòng lý do, ba cảnh báo cũ vẫn xét đủ
+
+__EXIT=0
+
+== E7 (phần cuối) · mã 0
+✔ AC-5 kho không riêng tư → mã 2, không issue create (340.567ms)
+✔ AC-6 route hỏng 401: đúng một dm-doc-hong nêu mã, không đụng dm-facts/dm-s03, lượt lành đóng; không lộ token (275.664792ms)
+✔ AC-6 route hỏng 403: đúng một dm-doc-hong nêu mã, không đụng dm-facts/dm-s03, lượt lành đóng; không lộ token (281.023ms)
+✔ AC-6 route hỏng 500: đúng một dm-doc-hong nêu mã, không đụng dm-facts/dm-s03, lượt lành đóng; không lộ token (276.947792ms)
+✔ AC-6 route hỏng het-gio: đúng một dm-doc-hong nêu mã, không đụng dm-facts/dm-s03, lượt lành đóng; không lộ token (876.675083ms)
+✔ AC-6 route hỏng sai-khuon: đúng một dm-doc-hong nêu mã, không đụng dm-facts/dm-s03, lượt lành đóng; không lộ token (340.135208ms)
+✔ AC-6 gh hỏng in token vào stderr → mã 1, đầu ra đã che (89.516125ms)
+✔ AC-6 kiểm tĩnh: dead-man.mjs và lib/dead-man.mjs chỉ import node:* hay đường tương đối (0.329416ms)
+✔ AC-5 dm-s03 đang mở, facts quá 90′ rồi tươi lại: giữ nguyên issue, không mở bản trùng (Ngoài hợp đồng vòng 1) (761.748625ms)
+✔ AC-4 xet: facts cũ thì dm-s03 vào khongXet (trạng thái S03 trên cloud đã cũ) (0.147875ms)
+✔ AC-4 xet: dm-s03 chỉ hết khi connected === true; null, false chưa quá 60′, thiếu down_since là chưa biết (Ngoài hợp đồng vòng 2) (0.071958ms)
+✔ AC-5 dm-s03 đang mở, facts tươi mà connected null: giữ issue, không mở bản trùng (683.056125ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5926.852041
+
+__EXIT=0
+
+== E8 · mã 0
+chiều đỏ bộ đếm: ĐỎ «HT114-AC-99 »: không ca nào chạy
+xanh «chiều đỏ HT114-AC-8:»: 1 ca
+ok 1 - chiều đỏ HT114-AC-8: chỉ đọc trang đầu → «thiếu lượt»; không xét kết cục → «tính cả lượt không chạy»
+xanh «HT114-AC-8 »: 8 ca
+ok 1 - HT114-AC-8 trên 62 lượt lịch thật 11–29/12: giữa 6,1 giờ, dài nhất 18,0 giờ, 0% không quá 20 phút
+ok 2 - HT114-AC-8 96 nhịp 15 phút trượt hai nhịp rời nhau, một lượt theo lịch chen giữa: khớp bảng viết trước
+ok 3 - HT114-AC-8 ngưỡng 20 phút, p95 và khoảng giữa tính đúng trên các khoảng lệch nhau
+ok 4 - HT114-AC-8 lịch sử dài: chỉ đọc tới trang chứa ngày bắt đầu, vẫn đủ lượt trong khoảng
+ok 5 - HT114-AC-8 lượt mới chen vào giữa hai trang: lượt bị đẩy sang trang sau không đếm hai lần
+ok 6 - HT114-AC-8 96 nhịp đều nhau mà mọi lượt bị bỏ, hỏng, bị huỷ hay còn chờ: 0% và đếm riêng đủ 96
+ok 7 - HT114-AC-8 quá 100 lượt: đọc đủ các trang; mọi lời gọi gh là đọc
+ok 8 - HT114-AC-8 gh lỗi, trả lời sai khuôn, khoảng ngày không có lượt nào, thiếu tham số: thoát 2 kèm lý do, không in bảng
+
+__EXIT=0
+
+== Bộ test chung, chạy trên M5 (số ca / đạt / đỏ / bỏ qua)
+bộ | mã | ca | đạt | đỏ | bỏ qua
+agent | 0 | 590 | 589 | 0 | 1
+app (tsc, lint) | 0 | — | — | 0 lỗi, 7 cảnh báo có sẵn | —
+app_ui, pha song song | 0 | không ghi được số ca, nhật ký chỉ giữ phần cuối | — | — | —
+app_ui, pha tuần tự | 0 | 4 | 4 | 0 | 0
+pipeline_a | 0 | 1363 | 1342 | 0 | 21
+pipeline_b | 0 | 1369 | 1367 | 0 | 2
+pipeline_that | 0 | 37 | 37 | 0 | 0
+ui_lint_rules | 0 | 165 | 165 | 0 | 0
+portal_static | 0 | — | ĐẠT | — | —
+dc1 | 0 | 1 | 1 | 0 | 0
+Hai pha của app_ui chung một mã thoát: một pha đỏ là mã khác 0.

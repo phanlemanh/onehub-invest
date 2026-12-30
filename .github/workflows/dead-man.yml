@@ -32,3 +32,4 @@ jobs:
         env:
           DEAD_MAN_TOKEN: ${{ secrets.DEAD_MAN_TOKEN }}
           GH_TOKEN: ${{ secrets.COORD_ISSUE_TOKEN }}
+          DEAD_MAN_HEN_GIO: ${{ vars.DEAD_MAN_HEN_GIO }}
