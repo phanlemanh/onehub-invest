@@ -65,9 +65,9 @@ P=-; for i in $(seq 1 24); do P=$(launchctl list | awk '/ai.openclaw.gateway$/ {
 T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
 ```
 
-## 2. Số chạy thử (bản vá cuối, tệp vá sha256 `9a5d84b36933f6f446ab0328a76b703e9efe9e5f369ffb7fea960bae7367ea9c`, commit `<ZV điền sha40 commit bản vá>`)
+## 2. Số chạy thử (bản vá cuối, tệp vá sha256 `9a5d84b36933f6f446ab0328a76b703e9efe9e5f369ffb7fea960bae7367ea9c`, commit `4907d347c4edc2027d740536e88a1d1fedc0736f`)
 
-Sáu chế độ trên đúng tệp vá cuối, tệp ra ghi `<ZV điền giờ đầu–giờ cuối>` ngày 30/12, mọi chế
+Sáu chế độ trên đúng tệp vá cuối, tệp ra ghi 17:35–17:38 ngày 30/12, mọi chế
 độ thoát 0. Chỗ mã đổi so với commit `05e51d257`, đều trong hàm hỏi phiên: «mất phiên» chỉ
 khi kho trống, hoặc khi bản ghi đang ở kho đúng là bản ghi mà lần đăng nhập vừa bị từ chối đã
 dùng. Còn một ca chưa xử, có sẵn ở bản đang chạy: gateway ghi phiên cũ đè lên phiên vừa quét
