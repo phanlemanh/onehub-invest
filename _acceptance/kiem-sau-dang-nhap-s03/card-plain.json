@@ -1,0 +1,128 @@
+{
+ "feature_plain": "Quét QR đăng nhập lại S03 xong, anh thấy ngay bài mới đầu tiên vào lúc mấy giờ; mãi không có bài thì trang nói cần kiểm gì.",
+ "scope_plain": "Chỉ sửa trang Nguồn dữ liệu và phần đọc nhật ký của nó.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ chỉ báo đã đăng nhập khi lần quét thật sự xong, không báo sớm lúc mã còn đang chờ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ ghi «Bài mới đầu tiên lúc 19:39» khi bài thật vào kho sau lần quét, đúng tài khoản vừa quét."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ nhắc khi chưa có bài sau 10 phút ban ngày, 30 phút ban đêm, kèm ba việc cần kiểm theo thứ tự."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ nói riêng khi bài đã tới máy mà chưa ghi được vào kho, để anh khỏi quét lại vô ích."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ chỉ hiện mã QR còn dùng được; «Mã QR mới» cho mã mới thật, không trả lại mã đã hết hạn."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ trạng thái ở hàng tài khoản trong 60 phút, kể cả khi đóng hộp hay tải lại trang."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đọc nhẹ dù nhật ký đã 96 MB, và không bỏ sót bài ghi đúng lúc trang đang hỏi."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ an toàn: không gửi gì vào nhóm, không khởi động lại gateway, không lộ tên nhóm, người đăng hay tài khoản thu."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG còn chữ «Đã kết nối» sai hiện nay; kênh mất nối thì ghi mất nối, không biết thì không đoán."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa lệnh đăng nhập, gateway hay bộ canh."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không cứu được trường hợp tài khoản vẫn còn phiên mà kênh rơi như ngày 29/12; trang chỉ nói quét lại không giúp."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không có cảnh báo đẩy, biểu đồ hay lịch sử các lần quét."
+  },
+  {
+   "id": "OOS-4",
+   "p": "App khởi động lại giữa lúc chờ thì mất trạng thái chờ."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Mọi trạng thái sau khi bấm đều có một phép thử."
+  },
+  {
+   "i": 1,
+   "p": "Mọi loại dòng mà nhật ký nhận bài có thể ghi đều được thử, kể cả bài trùng và dòng hỏng."
+  },
+  {
+   "i": 2,
+   "p": "Giờ giao ngày và đêm thử đúng ở bốn mốc 06:59, 07:00, 21:59, 22:00."
+  },
+  {
+   "i": 3,
+   "p": "Mọi cách kênh báo trạng thái đều được thử, kể cả lúc gateway không trả lời."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Mã QR chỉ sống 100 giây mà nút xin mã mới trả lại mã cũ. Đã đưa vào phạm vi."
+  },
+  {
+   "i": 1,
+   "p": "Lúc mất nối, bản đầu mời quét lại dù quét không giúp. Đã đổi sang chỉ đường kiểm kênh."
+  },
+  {
+   "i": 2,
+   "p": "Hai trạng thái có thể cùng đúng. Đã chốt thứ tự ưu tiên."
+  },
+  {
+   "i": 3,
+   "p": "Bài trùng có thể bị tính là bài mới. Đã loại."
+  },
+  {
+   "i": 4,
+   "p": "Cách viết đầu làm hỏng các bộ kiểm đã ký. Đã đổi cách và thêm phép chạy lại chúng."
+  },
+  {
+   "i": 5,
+   "p": "Hai phép đo có thể đạt khi trang sai. Đã siết."
+  },
+  {
+   "i": 6,
+   "p": "Có thể sót bài ghi lúc chờ quét. Đã thêm phép thử; con số 30 giây vẫn là chọn, chưa đo được."
+  },
+  {
+   "i": 7,
+   "p": "Lệnh đăng nhập bị tắt đột ngột thì trang chờ mãi. Đã thêm phép thử."
+  },
+  {
+   "i": 8,
+   "p": "Tài khoản có tên riêng bị báo mất nối sai. Đã thêm phép thử."
+  },
+  {
+   "i": 9,
+   "p": "Nhật ký ghi dồn dập hay bị thay tệp chưa được thử. Đã thêm."
+  },
+  {
+   "i": 10,
+   "p": "Lời nhắc bảo khởi động lại gateway sớm hơn runbook cho phép. Đã sửa cho khớp."
+  },
+  {
+   "i": 11,
+   "p": "Bản mẫu thiếu ba trạng thái. Đã đủ 12."
+  }
+ ]
+}
