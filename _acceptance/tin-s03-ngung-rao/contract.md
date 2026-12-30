@@ -20,16 +20,16 @@ cùng các trang không đọc trạng thái chào, nên tin S03 đăng từ nhi
 Vòng này áp luật cho riêng S03, trừ những ngày kênh S03 đứt, rồi bỏ tin ngừng rao khỏi hạng giá, Căn giá tốt và danh sách tin.
 S06 và S05 để ngoài: nhiều mục quét S06 còn dở nên không thấy lại chưa phải đã gỡ.
 
-Số chạy thử trên bản chép kho lúc 11:33 ngày 29/12 (giờ VN), kênh S03 đứt từ 22:01 ngày 27/12 tới 19:37 ngày 28/12 đã trừ, DB dùng một lần ở M5, `probes/do.mjs`:
+Số chạy thử trên bản chép kho lúc 13:27 ngày 30/12 (giờ VN), DB dùng một lần ở M5, `probes/do.mjs`:
 
-- 23.374 tin S03 đang rao; 12.307 tin thành ngừng rao, còn 11.067. Không trừ kênh đứt thì có 12.707 tin im quá 21 ngày, trừ thì còn 12.394;
+- 23.847 tin S03 đang rao; 12.661 tin thành ngừng rao, còn 11.186. Không trừ kênh đứt thì có 13.331 tin im quá 21 ngày, trừ thì còn 12.748;
   87 tin trong số đó vẫn đang rao vì có bằng chứng mới hơn.
-- Danh sách tin Invest, phần S03: thuê 3.073 → 2.387, bán 3.045 → 2.380. «Chỉ căn giá tốt» trên Invest, phần S03: thuê 539 → 418, bán 542 → 366.
-- Căn giá tốt ở Ops, phần S03: thuê 1.764 → 968, bán 703 → 370.
-- API tin rao không giới hạn ngày: 23.374 → 11.067 tin S03. Số tin theo toà ở API tra căn: 7.137 → 2.962 tin, 153 → 138 toà.
-- Cả 12.307 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
-- Lùi: 23.374 tin về đang rao, 0 tin ngừng rao.
-- 153 tin từng im quá 21 ngày rồi đăng lại.
+- Danh sách tin Invest, phần S03: thuê 3.073 → 2.413, bán 3.093 → 2.388. «Chỉ căn giá tốt» trên Invest, phần S03: thuê 534 → 426, bán 553 → 374.
+- Căn giá tốt ở Ops, phần S03: thuê 1.801 → 992, bán 725 → 378.
+- API tin rao không giới hạn ngày: 23.847 → 11.186 tin S03. Số tin theo toà ở API tra căn: 7.259 → 2.959 tin, 153 → 138 toà.
+- Cả 12.661 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
+- Lùi: 23.847 tin về đang rao, 0 tin ngừng rao. 5 tin trong số ấy vừa vào kho lúc chép, chưa qua bước trạng thái nên trước đó là «chưa rõ».
+- 162 tin từng im quá 21 ngày rồi đăng lại.
 
 Source input: lời giao của giám sát sáng 30/12; luật gốc `_acceptance/tin-ngung-rao-khong-thay-lai/contract.md`.
 

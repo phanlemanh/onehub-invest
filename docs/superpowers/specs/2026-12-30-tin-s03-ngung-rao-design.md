@@ -47,38 +47,41 @@ mới nhất của nhóm nó. Trường hợp còn sót là một nhóm im rồi
 
 ## 6. Số đo
 
-Bản chép kho lúc 11:33 ngày 29/12 (giờ VN), DB dùng một lần ở M5, `_acceptance/tin-s03-ngung-rao/probes/do.mjs`.
+Bản chép kho lúc 13:27 ngày 30/12 (giờ VN), DB dùng một lần ở M5, `_acceptance/tin-s03-ngung-rao/probes/do.mjs`. Mọi số dưới đây đo trong cùng một lượt.
 
 | Đo | Trước | Sau |
 |---|---|---|
-| Tin S03 đang rao | 23.374 | 11.067 |
+| Tin S03 đang rao | 23.847 | 11.186 |
 | Tin S05, S06 ngừng rao | 0 | 0 |
-| Tin S03 mang nhãn giá tốt, mọi tuổi (thuê / bán) | 2.562 / 877 | 1.004 / 390 |
-| Tin nguồn khác mang nhãn giá tốt (thuê / bán) | 28.908 / 17.768 | 28.873 / 17.723 |
-| Tin có nhãn cấp toà (thuê / bán) | 1.433 / 435 | 505 / 174 |
-| Dòng bảng hạng cấp toà (chỉ máy thu) | 9.604 | 4.119 |
-| Dòng khoảng giá suy ra (chỉ máy thu) | 12.138 | 4.699 |
-| Dòng bảng hạng (có trên cloud) | 265.993 | 265.993 |
-| Nhóm dự án đủ 10 tin (thuê / bán) | 539 / 390 | 536 / 384 |
-| Invest, danh sách tin S03 (thuê / bán) | 3.073 / 3.045 | 2.387 / 2.380 |
-| Invest, «Chỉ căn giá tốt», S03 (thuê / bán) | 539 / 542 | 418 / 366 |
-| Invest, «Chỉ căn giá tốt», nguồn khác (thuê / bán) | 841 / 375 | 835 / 366 |
-| Ops, Căn giá tốt, S03 (thuê / bán) | 1.764 / 703 | 968 / 370 |
-| API tin rao, S03 | 23.374 | 11.067 |
-| API tra căn, số tin theo toà cộng lại | 7.137 | 2.962 |
+| Invest, danh sách tin thuê, phần S03 | 3.073 | 2.413 |
+| Invest, danh sách tin bán, phần S03 | 3.093 | 2.388 |
+| Invest, «Chỉ căn giá tốt», tin thuê S03 | 534 | 426 |
+| Invest, «Chỉ căn giá tốt», tin bán S03 | 553 | 374 |
+| Invest, «Chỉ căn giá tốt», nguồn khác, thuê và bán | 1.220 | 1.209 |
+| Ops, Căn giá tốt, tin thuê S03 | 1.801 | 992 |
+| Ops, Căn giá tốt, tin bán S03 | 725 | 378 |
+| Ops, Căn giá tốt, nguồn khác, thuê và bán | 21.430 | 21.380 |
+| API tin rao, tin S03 (mọi ngày) | 23.847 | 11.186 |
+| API tra căn, số tin theo toà cộng lại | 7.259 | 2.959 |
 | API tra căn, số toà còn ít nhất một tin | 153 | 138 |
+| Tin S03 mang nhãn giá tốt, mọi tuổi (thuê / bán) | 2.610 / 903 | 1.027 / 399 |
+| Tin nguồn khác mang nhãn giá tốt, mọi tuổi (thuê / bán) | 29.229 / 17.974 | 29.194 / 17.927 |
+| Tin có nhãn cấp toà (thuê / bán) | 1.477 / 451 | 529 / 159 |
+| Dòng bảng hạng cấp toà (chỉ máy thu) | 9.799 | 4.154 |
+| Dòng khoảng giá suy ra (chỉ máy thu) | 12.350 | 4.763 |
+| Dòng bảng hạng (có trên cloud) | 270.018 | 270.018 |
+| Nhóm dự án đủ 10 tin (thuê / bán) | 546 / 392 | 543 / 386 |
 
-- Kênh đứt: 5 quãng từ 6 giờ trở lên, cộng 120,7 giờ, ngắn nhất 16,5 giờ; mốc 12 giờ ra đúng 5 quãng ấy; mốc 3 giờ ra 7 quãng.
-- Ngày im sau khi trừ kênh đứt: tới 7 ngày 4.790 tin, 8–14 ngày 3.263, 15–21 ngày 2.927, 22–30 ngày 2.863, 31–45 ngày 4.642, trên 45 ngày 4.889.
-- Nhãn mất vì chính tin ngừng rao: 1.555 thuê, 415 bán. Tin còn rao mất nhãn vì nhóm so đổi: 16 thuê, 91 bán ở S03; 38 thuê, 46 bán ở nguồn khác. Tin mới có
-  nhãn: 32 ở S03, 4 ở nguồn khác.
-- 153 tin từng im quá 21 ngày rồi đăng lại; ở mốc 30 ngày là 52 tin.
-- Nhóm hổng riêng: 14 trên 89 nhóm có lần hổng quá 7 ngày, trong đó một nhóm đông. 14 tin nằm ở nhóm im quá 21 ngày, chưa bị coi là ngừng rao.
-- 996 người bán có số trên tin S03; 282 người hết tin S03 đang rao. Ô «Tin đang rao» ở hồ sơ người bán không đổi, vì ô ấy cộng mọi tin chưa nghỉ.
-- 12 dự án có tin S03, 9 dự án còn tin S03 đang rao; trong 473 dự án có tin đủ diện tích trên Invest, không dự án nào hết tin.
-- Lượt ghi đầu 15 giây, lượt lùi 15 giây. Câu đếm cuối của bước trạng thái chạy quá 60 giây khi bảng phát biểu chưa có thống kê mới, còn 0,3 giây sau `ANALYZE`.
+- Kênh đứt: 6 quãng từ 6 giờ trở lên, cộng 128,2 giờ, ngắn nhất 7,5 giờ; mốc 12 giờ ra 5 quãng; mốc 3 giờ ra 8 quãng.
+- Ngày im sau khi trừ kênh đứt: 0-7 ngày 4.796 · 8-14 ngày 3.279 · 15-21 ngày 3.024 · 22-30 ngày 2.993 · 31-45 ngày 4.507 · trên 45 ngày 5.248.
+- Nhãn mất vì chính tin ngừng rao: 1.580 thuê, 428 bán. Tin còn rao mất nhãn vì nhóm so đổi: 17 thuê, 103 bán ở S03; 41 thuê, 47 bán ở nguồn khác. Tin mới có nhãn: 41 ở S03, 6 ở nguồn khác.
+- 162 tin từng im quá 21 ngày rồi đăng lại; ở mốc 30 ngày là 59 tin.
+- Nhóm hổng riêng: 16 trên 89 nhóm có lần hổng quá 7 ngày, trong đó 1 nhóm đông. 14 tin nằm ở nhóm im quá 21 ngày, chưa bị coi là ngừng rao.
+- 1005 người bán có số trên tin S03; 299 người hết tin S03 đang rao. Ô «Tin đang rao» ở hồ sơ người bán không đổi, vì ô ấy cộng mọi tin chưa nghỉ.
+- 12 dự án có tin S03, 9 dự án còn tin S03 đang rao; trong 472 dự án có tin đủ diện tích trên Invest, 0 dự án hết tin.
+- Cả 12.661 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
+- Câu đếm cuối của bước trạng thái, trần 60 giây: trước `ANALYZE` 60 giây (quá giờ), sau `ANALYZE` 0,209 giây.
 - Phiên audit đo kho thật sáng 30/12, chưa trừ kênh đứt: 23.705 tin, 13.097 tin im quá 21 ngày, 720 tin bán ở Căn giá tốt; cùng cỡ với số trên.
-- Cả 12.307 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
 
 ## 7. Đường đi của một tin đăng lại
 
