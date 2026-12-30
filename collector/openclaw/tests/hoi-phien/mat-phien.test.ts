@@ -294,6 +294,7 @@ describe("chong", () => {
   }
   // Nút quét QR ở Ops chạy lệnh đăng nhập ở TIẾN TRÌNH KHÁC: phiên mới chỉ vào kho, rồi lệnh ấy gọi mở kênh. Bộ nhớ gateway không biết gì, nên bước mở
   // kênh nhập chung vào lần đăng nhập bằng phiên cũ mà lượt A đang chờ và bị từ chối theo. Lời từ chối ấy nói về phiên cũ, không phải phiên đang ở kho.
+  // Khi A cũng là bước mở kênh thì gateway cho lần mở thứ hai chờ A xong rồi mới hỏi.
   for (const ai of ["lượt hỏi", "bước mở kênh"] as const) {
     it(`quét QR ở tiến trình khác rồi mở kênh, lúc ${ai} còn đăng nhập bằng phiên cũ`, async () => {
       san = await moSan({ sucKhoeSauMs: 5 * PHUT });
@@ -311,12 +312,8 @@ describe("chong", () => {
       await a;
       await mo;
       expect(s.cacLuotHoi.map((l) => l.ketQua), "VHZ3-AC-2 kết luận mất phiên khi kho đã có phiên mới").not.toContain("not-linked");
-      if (ai === "lượt hỏi") {
-        expect(song(s), KHONG_LEN).toBe(true);
-        expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
-      } else {
-        await lenLai(s);
-      }
+      expect(song(s), KHONG_LEN).toBe(true);
+      expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
     });
   }
   it("phiên lưu chết thật, hai lượt hỏi chung một lần đăng nhập: cả hai mất phiên, không đăng nhập thêm", async () => {
