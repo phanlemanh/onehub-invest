@@ -407,7 +407,7 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 
 | Mã · vai trò | Trạng thái (`source_registry`) | Lịch thật | Ghi chú |
 |---|---|---|---|
-| S01 · Tự thu ngắn hạn | active | thu **tuần**: CN 19:30 (`collector`, có jitter); 20:00 hằng ngày chỉ là **smoke** (1 trang kiểm selector, `smoke`) — không phải discovery | |
+| S01 · Tự thu ngắn hạn | active | thu **tuần**: CN 19:30 (`collector`, có jitter); 20:00 hằng ngày là **smoke** (1 trang kiểm selector, `smoke`); riêng thứ Tư từ 06/01/2027 lượt ấy quét đủ 15 trang (ZC42) | |
 | S02 · Hiệu chuẩn | active | 19:05 hằng ngày (`airdna-daily`), xoay vòng **43 market** trong `airdna_markets` (transform tự thêm market mới) — không phải «34 tỉnh» | chỉ `/ops/quality` (luật 5) |
 | S03 · Cộng đồng | active | gateway nhận liên tục; nạp 00:00 (`zalo-import`); tín hiệu sống 15′; bộ canh 5′ | media CHỜ tin ảnh (dbg-media) |
 | S04 · Địa giới mở | completed | một lần, chạy tay | |
@@ -418,7 +418,7 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 
 ### 2.4 Chạy đêm (launchd)
 Đo `launchctl list` 26/10 — 12 nhãn đang nạp.
-- **Theo giờ**: 19:05 S02 (`airdna-daily`) · CN 19:30 S01 tuần (`collector`) · 20:00 smoke S01 (`smoke`) · 00:00 nạp S03
+- **Theo giờ**: 19:05 S02 (`airdna-daily`) · CN 19:30 S01 tuần (`collector`) · 20:00 smoke S01 (`smoke`; thứ Tư từ 06/01/2027 quét 15 trang, ZC42) · 00:00 nạp S03
   (`zalo-import`) · 00/06/12/18h S05 (`apify-facebook`) · 05:30 S06 (`chotot`).
 - **Theo nhịp**: 15′ cloud-sync + ops-facts (`cloud-sync`) · 15′ tín hiệu sống S03 (`zalo-heartbeat`) · 5′ bộ canh
   (`zalo-watchdog`).
@@ -2018,7 +2018,8 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V32 | HT86 thước TT1 theo kịp chữ giữ chỗ: `pipeline/sql/460_thuoc-do-tre.sql` đếm cả tin S03 thiếu m² hiện nhờ dải diện tích (GC3), mốc «đủ trường» của tin ấy là muộn hơn giữa dữ kiện đầu tiên và dải đầu tiên (Mạnh duyệt 23/12); tập tin thước bằng đúng tập cổng. Ca DB của thước tự dựng DB riêng ở lượt chấm và CI GitHub, nơi khác thì từng ca bỏ qua có tên; ca canh `scripts/thuoc-dang-den-invest-noi-chay.test.mjs` đỏ khi một tệp `scripts/*.test.mjs` tự thoát mà không khai. Không đổi luật tin nào lên Invest — `_acceptance/thuoc-tt1-theo-chu-giu-cho` | 🔄 chưa gộp |
 | V33 | BT21 lệnh kiểm chuẩn đầu ra từng nguồn: lệnh chỉ đọc `scripts/chuan-dau-ra/chuan-dau-ra.mjs` in cho mỗi nguồn đang thu bốn ô (đúng khuôn theo bộ kiểm BT3, tươi theo sổ nguồn, đủ theo `pipeline/sql/470_chuan_dau_ra.sql`, nhịp và trần theo bản thu trên đĩa); mức Mạnh duyệt 24/12 nằm ở `scripts/chuan-dau-ra/muc-chuan.json`, đổi mức là một PR sửa tệp ấy, cần lời Mạnh. Ô thiếu mức hiện «chưa khai chuẩn», không bao giờ «đạt». Dòng cuối «được phán n/tổng · đạt cả bốn chuẩn m/tổng»; thước MSD1 đọc số thứ hai. Không migration; bước đo mỗi ngày là C2 (V34) — `_acceptance/chuan-dau-ra-cua-nguon` | 🔄 chờ Cổng Bằng chứng |
 | V34 | C2 ghi chỉ số thu thập mỗi đêm: `scripts/chuan-dau-ra/moi-dem.mjs` chạy lệnh BT21 một lần mỗi ngày từ 11:00 giờ VN, trong job đo `pipeline/do-lam-giau.mjs` của chuỗi 15 phút, ghi mỗi nguồn đang thu một dòng `dq_check_results` `scorecard:chuan-dau-ra` (bốn ô kèm số đo, mức, số thu hôm trước); hỏng thì thử lại tối đa ba lần, không đổi mã thoát của chuỗi. Báo cáo sáng đếm nguồn chưa đạt và nguồn không có số; hiện ở bảng «Kiểm chất lượng» của `/ops/quality`; `scripts/chuan-dau-ra/chuoi-dat.mjs` đếm số ngày đạt liền, thước của MSD1. Không migration, không plist mới, không đụng `cloud-sync.sh` — `_acceptance/chuan-dau-ra-moi-dem` | 🔄 chờ Cổng Bằng chứng |
-| V36 | PL22 tin P1 đi thẳng tới Invest: lượt nạp S03 chỉ ghi tin đổi, rồi đẩy riêng tin đổi lên cloud không chờ lượt đồng bộ thường; đích p50 ≤ 10, p90 ≤ 30 phút từ lúc bài vào máy (Mạnh chốt 25/12). Công tắc `s03:lan-nhanh` ba nấc, gộp xong vẫn tắt; bật nạp nhanh kèm lịch 5 phút và bật đẩy cloud là hai lời riêng của Mạnh. Lượt 00:00 vẫn ghi toàn bộ và đếm tin khác. Thước `scripts/thuoc-dang-den-invest.mjs` đọc cả hai đường, đếm tin kẹt quá 30 phút, in làm giàu riêng — `_acceptance/duong-theo-tung-tin` (T3) | 🔄 chưa chấm; chờ HT85, BT11 vào main |
+| V36 | PL22 tin P1 đi thẳng tới Invest: lượt nạp S03 chỉ ghi tin đổi, rồi đẩy riêng tin đổi lên cloud không chờ lượt đồng bộ thường; đích p50 ≤ 10, p90 ≤ 30 phút từ lúc bài vào máy (Mạnh chốt 25/12). Công tắc `s03:lan-nhanh` ba nấc, gộp xong vẫn tắt; bật nạp nhanh kèm lịch 5 phút và bật đẩy cloud là hai lời riêng của Mạnh. Lượt 00:00 vẫn ghi toàn bộ và đếm tin khác. Thước `scripts/thuoc-dang-den-invest.mjs` đọc cả hai đường, đếm tin kẹt quá 30 phút, in làm giàu riêng — `_acceptance/duong-theo-tung-tin` (T3) | ✅ vào main 30/12 (PR 908); công tắc `tat`, chưa bật nấc nào |
+| V37 | BT34 biểu đồ số thu theo ngày: khối «Số thu theo ngày» ở `/ops/collections` (S02 ở `/ops/quality`) vẽ mỗi nguồn đang thu số thu từng ngày 14, 30, 60 ngày, mức phải có và dấu bốn chuẩn của ngày; đọc dòng C2 (V34) trong `dq_check_results`. Lệnh `scripts/so-thu-cu.mjs` ghi một lần số thu cũ tối đa 60 ngày, mỗi nguồn một dòng, tên kiểm `scorecard:so-thu-cu`. Không migration, không lịch mới. BT38 hai chữ trang số thu sửa hai lỗi chữ còn lại: mức chưa duyệt nói «đang chờ duyệt» ở mọi chỗ in mức, `completeness.limit` có nhãn — `_acceptance/bieu-do-chuan-dau-ra-theo-ngay` | ✅ gộp 30/12 (PR 914); 17:08 cùng ngày ghi 7 dòng số cũ trên máy thu: 7 trên 7 nguồn có hình, 28 → 406 điểm, lệch 0. Dấu bốn chuẩn và hình mức chỉ có từ 29/12 |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |
