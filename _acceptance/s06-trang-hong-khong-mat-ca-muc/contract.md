@@ -5,7 +5,9 @@ slug: s06-trang-hong-khong-mat-ca-muc
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-31
 design_doc: docs/superpowers/specs/2026-12-30-s06-trang-hong-khong-mat-ca-muc-design.md
 ---
 
