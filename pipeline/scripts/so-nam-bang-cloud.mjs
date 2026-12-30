@@ -6,7 +6,9 @@
 //   · dòng máy thu còn đúng băm trong sổ (chưa đổi từ lượt ấy) thì nội dung trên cloud phải bằng nó. Khác nghĩa là có cột đổi mà không được gửi,
 //     và phép so nêu bảng.cột;
 //   · dòng máy thu đã khác sổ thì hoặc đổi sau lượt, hoặc bị lượt ấy bỏ sót. Một lần đo không phân biệt được, nên chỉ đếm và nhớ băm của nó (tệp ở
-//     ngoài kho: tên bảng, băm khoá, băm dòng). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên, thì lượt giữa hai lần đo đã bỏ sót nó: lệch.
+//     ngoài kho: số khuôn, mã lượt, tên bảng, băm khoá, băm dòng, băm sổ). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên (cùng nội dung, cùng mã lượt
+//     đã ghi), thì lượt giữa hai lần đo đã bỏ sót nó: lệch. Dòng vắng sổ không mang mã lượt: chỉ một lượt ở giữa thì mới chắc là bỏ sót, nhiều lượt thì
+//     có thể nó đã được gửi, xoá, rồi thêm lại, nên chưa kết luận.
 //     Chưa có lần đo ở lượt trước để đối chiếu (lần đầu, mất tệp, đo hai lần cùng một lượt, hay lần trước có bảng không so được) thì không kết luận.
 //     Sổ y nguyên mà dòng đã đổi tiếp thì cũng có thể là bỏ sót: chưa kết luận, không nói khớp.
 //     Báo oan được trong hai ca. Một: dòng đổi, đổi về, rồi đổi lại đúng giá trị cũ giữa hai lần đo mà không lượt nào bắt được. Hai: giữa hai lần đo chỉ có
@@ -46,7 +48,7 @@ export function cotKhac(a, b) {
 /**
  * @param {{ sc: object, local: object, exec: Function, sourceEntries?: any[], boCot?: object }} o
  *   sc: mô-đun sync-cloud · local: kết nối máy thu mở bằng sc.localTypes · exec(sql): một câu gửi cloud, trả dòng của câu cuối
- *   nho: { luot, doi: { [bảng]: [[băm khoá, băm dòng, băm sổ]] } } của lần đo trước, để nhận ra dòng bị bỏ sót
+ *   nho: { khuon, luot, doi: { [bảng]: [[băm khoá, băm dòng, băm sổ]] } } của lần đo trước, để nhận ra dòng bị bỏ sót; băm sổ gồm cả mã lượt đã ghi dòng ấy
  * @returns {{ luot, chen: boolean, bang: { [ten]: { cloud, daSo, doiSau, sot, ngo, gui, cot: { [cột]: số dòng }, thieu, thua, boQua? } }, lech: string[], soi: boolean, chuaMoc: string[], nho }}
  */
 export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GIO_CHUNG, nho = null }) {
@@ -67,10 +69,13 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
 
   const so = new Map(NAM_BANG.map((b) => [b, new Map()]));
   const gui = Object.fromEntries(NAM_BANG.map((b) => [b, 0]));
-  for (const r of (await local.query("SELECT tbl, pk, encode(h, 'base64') AS h, run_id = $2 AS moi FROM cloud_sync_ledger WHERE tbl = ANY($1)", [NAM_BANG, luot])).rows) {
-    so.get(r.tbl).set(r.pk, r.h);
-    if (r.moi) gui[r.tbl]++;
+  for (const r of (await local.query("SELECT tbl, pk, encode(h, 'base64') AS h, run_id FROM cloud_sync_ledger WHERE tbl = ANY($1)", [NAM_BANG])).rows) {
+    so.get(r.tbl).set(r.pk, { h: r.h, l: r.run_id });
+    if (r.run_id === luot) gui[r.tbl]++;
   }
+  // Đúng một lượt xong kể từ lần đo trước? Cloud giữ dấu lượt 7 ngày; không còn dấu thì coi như không biết.
+  const motLuot = !!nho && nho.luot !== luot
+    && Number((await cloud(`SELECT (SELECT count(*) FROM sync_stage.swaps x WHERE x.read_at > m.read_at) AS n FROM sync_stage.swaps m WHERE m.run_id = ${lit(nho.luot)}`))[0]?.n) === 1;
   // Dòng máy thu đọc bằng chính lượt khô của đồng bộ (cùng câu đọc, cùng bộ lọc, cùng bước che). Sổ băm dòng THÔ trước che nên giữ cả bản thô.
   const tho = new Map();
   const moc = new Proxy(local, {
@@ -126,17 +131,19 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
     let daSo = 0;
     const khacSo = [...bamTho.keys()].filter((pk) => !s.has(pk));
     const nghi = [];
-    for (const [pk, h] of s) {
+    for (const [pk, { h }] of s) {
       if (bamTho.get(pk) !== h) { khacSo.push(pk); continue; }
       if (!tren.has(pk)) continue;
       daSo++;
       if (tren.get(pk).m !== md5(dong.get(pk))) nghi.push(pk);
     }
-    // Băm dòng gồm cả hai phía: dòng đổi đi rồi đổi lại thì sổ đã khác, không bị nhận nhầm là bỏ sót.
+    // Băm dòng gồm cả hai phía. Sổ tính cả mã lượt đã ghi: dòng đổi, đổi về, rồi đổi lại qua nhiều lượt thì sổ mang mã lượt khác, không phải bỏ sót.
     doi[b] = khacSo.map((pk) => [md5(pk), md5(JSON.stringify([bamTho.get(pk) ?? null, s.get(pk) ?? null])), md5(JSON.stringify(s.get(pk) ?? null))]);
+    const vang = new Set(khacSo.filter((pk) => !s.has(pk)).map(md5));
     const cu = new Map(coMoc(b) ? nho.doi[b].map(([k, h, so]) => [k, { h, so }]) : []);
-    const sot = doi[b].filter(([k, h]) => cu.get(k)?.h === h).length;
-    const ngo = doi[b].filter(([k, h, so]) => cu.get(k)?.so === so && cu.get(k).h !== h).length; // lượt ở giữa không ghi gì cho dòng ấy, mà dòng đổi tiếp
+    const yNguyen = doi[b].filter(([k, , so]) => cu.get(k)?.so === so); // sổ không cho thấy lượt nào ở giữa đã gửi dòng ấy
+    const sot = yNguyen.filter(([k, h]) => cu.get(k).h === h && (motLuot || !vang.has(k))).length;
+    const ngo = yNguyen.length - sot; // dòng đổi tiếp, hay dòng vắng sổ qua nhiều lượt: không chắc
     const cot = {};
     let docLai = 0;
     for (let i = 0; i < nghi.length; i += LO) {
@@ -156,10 +163,12 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
   }
   const sau = await maSo();
   if (nhan(sau) !== luot || sau.length !== 1 || (await maCloud()) !== luot) return { ...chen, bang };
-  return { luot, chen: false, bang, lech, soi: !chuaMoc.length, chuaMoc, nho: { luot, doi } };
+  return { luot, chen: false, bang, lech, soi: !chuaMoc.length, chuaMoc, nho: { khuon: KHUON_NHO, luot, doi } };
 }
 
-const laNho = (o) => typeof o?.luot === "string" && !!o.doi && Object.entries(o.doi).every(([b, x]) => NAM_BANG.includes(b) && Array.isArray(x) && x.every((d) => Array.isArray(d) && d.length === 3 && d.every((h) => /^[0-9a-f]{32}$/.test(h))));
+/** Đổi cách tính băm trong tệp nhớ thì tăng số này: tệp của bản cũ bị coi như không có, không bị so nhầm. */
+const KHUON_NHO = 3;
+const laNho = (o) => o?.khuon === KHUON_NHO && typeof o.luot === "string" && !!o.doi && Object.entries(o.doi).every(([b, x]) => NAM_BANG.includes(b) && Array.isArray(x) && x.every((d) => Array.isArray(d) && d.length === 3 && d.every((h) => /^[0-9a-f]{32}$/.test(h))));
 /** Phần nhớ của lần đo trước; vắng hay hỏng → null (lần đo ấy không kết luận). */
 export function docNho(tep) {
   try {
@@ -197,7 +206,7 @@ export function inKetQua(r, out = console.log) {
   if (!r.soi || ngo.length) {
     const vi = [];
     if (!r.soi) vi.push(`chưa có lần đo ở lượt trước để soi dòng bị bỏ sót${r.chuaMoc?.length ? ` (${r.chuaMoc.join(", ")})` : ""}`);
-    if (ngo.length) vi.push(`có thể bị bỏ sót: ${ngo.join(", ")} khác sổ từ lần đo trước, lượt ở giữa không ghi gì cho chúng mà chúng lại đổi tiếp`);
+    if (ngo.length) vi.push(`có thể bị bỏ sót: ${ngo.join(", ")} khác sổ từ lần đo trước, và sổ không cho biết các lượt ở giữa có gửi chúng hay không`);
     out(`CHƯA KẾT LUẬN ĐƯỢC: ${vi.join("; ")}; ${cho} dòng đang khác sổ, đo lại sau lượt kế${ngo.length ? ", vẫn thế thì đối chiếu tay" : ""}. Mọi dòng so được thì bằng nhau.`);
     return 4;
   }

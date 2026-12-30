@@ -63,7 +63,7 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
 ## Notes
 
 - Hàng nền, miễn số trên màn (ghi ở hàng lộ trình). Không có bước áp: gộp xong là xong.
-- Phần nhớ của lệnh so nằm ở `~/.local/share/onehub/so-nam-bang/khac-so.json` trên máy thu, quyền 600, chỉ gồm mã lượt, tên bảng, băm khoá và băm dòng.
+- Phần nhớ của lệnh so nằm ở `~/.local/share/onehub/so-nam-bang/khac-so.json` trên máy thu, quyền 600, chỉ gồm số khuôn, mã lượt, tên bảng, băm khoá, băm dòng và băm sổ.
 - Phép đo E5 (chốt từ chối) chỉ chạy ở Mac mini dưới khoá máy, không ở M5: nó commit bản chép kho một lần để có cây sạch, mà hook git-secrets của công ty trên M5
   chặn commit ấy vì chuỗi nối DB local mặc định đã có sẵn trong kho. Không né hook. Mọi phép đo khác chạy được ở M5.
 - Giới hạn thấy khi lấy `main` 30/12: đường đẩy riêng tin S03 của PL22 cũng đổi mã lượt trong sổ. Hai lần so mà ở giữa chỉ có lượt đẩy riêng thì lệnh so có thể
@@ -71,4 +71,7 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
 - Sau lượt chấm 1 (30/12): lệnh so bị soát ra lỗi nói «khớp» khi một bảng chưa từng có mốc (AC-4), và nói vậy khi dòng bị bỏ sót lại đổi tiếp. Cả hai nay là «chưa kết luận», thoát 4.
   Phép đo E1, E3, E9 siết thêm, `paths` thêm hai thư viện; chữ của sáu tiêu chí không đổi. Sáu lần so của HT85 không bị ảnh hưởng: từ lần thứ hai, cả năm bảng đều
   có 0 dòng khác sổ lúc đo.
+- Sau lượt chấm 2 (30/12): lệnh so báo «bỏ sót» oan khi giữa hai lần đo có nhiều lượt, dòng đổi, đổi về, rồi đổi lại, và lượt nào cũng gửi đúng. Nay lệnh nhớ cả mã lượt đã ghi dòng sổ nên không báo nữa.
+  Dòng thêm chưa có trong sổ thì không mang mã lượt: đúng một lượt ở giữa thì vẫn nói «bỏ sót», nhiều lượt thì nói «chưa kết luận», thoát 4, gọi tên bảng. Tệp nhớ của bản cũ bị coi như không có.
+  Phép đo E9 siết thêm các ca này; chữ của sáu tiêu chí không đổi.
 - Dưới mục tiêu 8 tiêu chí của kit: một kết quả, không gộp được với hàng nào cùng nhóm.
