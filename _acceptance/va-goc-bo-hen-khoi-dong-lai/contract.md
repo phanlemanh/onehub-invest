@@ -86,6 +86,7 @@ Ai đọc kết quả hỏi phiên phía sau: bước mở kênh, vòng sức kh
 - Sửa lõi gateway, đổi cấu hình gateway, đổi nhịp hỏi mỗi phút hay nhịp tự kiểm 5 phút.
 - Bộ canh tự khởi động lại gateway (VHZ2), và câu «bộ hẹn treo» trong cảnh báo của bộ canh.
 - Thu bù bài lỡ trong lúc đứt.
+- Gateway ghi phiên cũ đè lên phiên vừa quét QR ở Ops, khi quét xong đúng lúc gateway đang đăng nhập bằng phiên cũ mà máy chủ còn nhận: phải quét lại. Dấu hiệu là Ops còn báo mất phiên sau khi quét. Bản đang chạy cũng vậy; hàng VHZ5 phiên cũ đè phiên vừa quét.
 
 ## Notes
 
