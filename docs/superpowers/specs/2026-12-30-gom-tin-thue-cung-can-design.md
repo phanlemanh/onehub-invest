@@ -37,7 +37,8 @@ khoảng 17 cụm rõ ràng là căn khác nhau, ví dụ nhà trống với b�
 | Trái mã, toà hay phân khu | 3 | 0 |
 | Khác số phòng (và lệch giá) | 1 | 0 |
 
-Ảnh được so độc lập với các trường kia, nên 4 trên 137 cặp trái nhau (2,9%) là ước lượng cho mức sai của riêng dấu ảnh; cả 4 cặp đều bị dấu loại sẵn có của GT19 chặn.
+Bốn cặp trái mã, toà, khu hay số phòng đều bị dấu loại chặn. 2,9% (4/137) là mức sai **tối thiểu** của riêng dấu ảnh: phần lớn tin không có tầng hay mã căn nên chỗ trái không lộ ra. Tính cả lệch giá là 10,2%.
+Ví dụ một ảnh trống dùng cho cả S3.01 và S3.05. Vì vậy người đọc ở AC-4 phải mở ảnh, không chỉ đọc chữ.
 
 Ảnh cũng cho thấy **mô tả nhà không đủ làm bằng chứng**: 72 cặp giống hệt có mô tả nhà khớp (nội thất, loại căn, WC, toà, khu) và cả hai đều có ảnh, chỉ 40 cặp chung ảnh.
 
@@ -46,13 +47,19 @@ khoảng 17 cụm rõ ràng là căn khác nhau, ví dụ nhà trống với b�
 Khung GT19 giữ nguyên: chung dự án (chưa có thì chung phường), loại nhà, số phòng ngủ không khác, giá lệch tới 5%, bảy dấu loại, tin chỉ vào nhóm khi hợp với mọi tin trong nhóm. Đổi ở ba chỗ:
 
 - **Dấu nhận mới, cho cả bán và thuê: chung ảnh.** Hai tin có cùng mã băm của một tệp ảnh. Ảnh nằm ở hơn sáu tin, hoặc ở hai tin khác số phòng ngủ, không làm bằng chứng (ảnh quảng cáo, ảnh mẫu).
+  Số tin mang ảnh đếm trên **mọi tin S03**, bán và thuê, có nhãn hay không; số phòng trống không tính là khác. Đo 30/12 mới đếm trong tin có nhãn; số trên mọi tin đo lại ở bước dựng, trước khi chấm.
 - **Tin thiếu m²:**
-  - cả hai cùng thiếu: nhận khi chung mã căn, chung mã tin môi giới, chung ảnh, hoặc cùng người rao mà mọi trường hiện ra giống hệt và chữ giống từ 0,8;
+  - cả hai cùng thiếu: nhận khi chung mã căn, chung mã tin môi giới, chung ảnh, hoặc cùng người rao mà mọi trường hiện ra giống hệt và chữ giống từ 0,8. Hai tin đều có ảnh mà không chung tấm nào thì chữ giống không đủ (đo 30/12: 0 cặp);
   - một bên thiếu: chỉ nhận khi chung ảnh;
   - chữ giống mà khác người: không gom.
-- **Tin bán, cùng người, mọi trường giống hệt, chung mã trục** («C3L2.xx05»): nhận dù chữ viết khác nhau.
+- **Tin bán, cùng người, mọi trường giống hệt, chung mã trục có tên toà** («C3L2.xx05»): nhận dù chữ viết khác nhau. «XX05» đứng một mình không nhận.
 
-Ở tin thuê, «S» kèm bốn số tận cùng 01–09 đọc là mã toà. Bán và thuê không bao giờ chung nhóm.
+Ở tin thuê:
+
+- Mã toà viết liền quy về dạng có chấm trước khi so: S503 là S5.03, S1003 là S10.03, BS1003 là BS10.03. Hôm nay S503 và S5.03 bị coi là trái nhau.
+- Mã tin môi giới tách khỏi mã toà, mã căn: chung mã môi giới là dấu nhận, nhưng khác toà hay khác căn vẫn là trái. Hôm nay một mã khớp là đủ hết trái.
+
+Bán và thuê không bao giờ chung nhóm. Hai luật này không đổi con số nào ở mục 4.
 
 ## 4. So các mức
 
@@ -74,7 +81,9 @@ Năm dòng còn lại không đủ bằng chứng: một cặp ghi hai mã khác
 
 ## 5. Thước để đóng MS4
 
-Đề nghị dùng **dòng lặp có bằng chứng**: số dòng phải bớt để không còn hai dòng nào chung mã, chung ảnh, hay cùng người cùng chữ. Thuê 109 về 0, bán 17 về 0, đếm bằng phép đếm viết riêng.
+Đề nghị dùng **dòng lặp có bằng chứng**: hai dòng có một dấu nhận **và không trái nhau ở dấu nào**. Thuê 109 về 0, bán 17 về 0, đếm bằng phép đếm viết riêng.
+Còn lại các cặp có bằng chứng mà cố ý giữ hai dòng, in riêng kèm lý do. Thuê 15 cặp: 10 lệch giá quá 5%, 3 trái toà hay khu, 1 khác số phòng, 1 bị chặn vì trái với tin khác trong nhóm.
+Bán 23 cặp: 14 lệch giá, 5 bị chặn vì nhóm, 4 trái mã, hướng hay số phòng.
 «Dòng nhìn giống hệt» không về 0 được bằng cách gom: 323 dòng thuê còn lại là căn khác nhau, hoặc không có gì để biết. Trong 560 cặp ấy, 159 cặp cả hai có ảnh mà khác ảnh, 153 cặp trái mã, toà, khu hay hướng trong chữ.
 
 Cách làm các dòng ấy thôi trông như lặp là hiện chỗ khác nhau. Nếu dòng hiện thêm nội thất, loại căn, số WC và toà đọc từ chữ bài, số giống hệt còn khoảng 116 (chỉ thêm nội thất: 208). Đây là hàng riêng, vì phải thêm trường vào bước đọc tin.
@@ -102,13 +111,14 @@ Cổng Invest, thước giá, bậc dữ liệu không đọc cột này.
 
 - `pipeline/lib/nhom-cung-can.mjs`: dấu ảnh, luật thiếu m², mã trục, mã toà viết liền.
 - `pipeline/lib/doc-tin-cung-can.mjs`: đọc cả tin thuê, thêm người rao, mã băm ảnh, các trường hiện ra.
-- `pipeline/xep-hang-gia.mjs`: dòng nhật ký ghi riêng bán và thuê.
+- `pipeline/xep-hang-gia.mjs`: gom bán và gom thuê ở hai điểm lưu riêng, một bên hỏng thì bên kia vẫn ghi; dòng nhật ký ghi riêng bán và thuê. Thiếu cột ảnh thì chỉ bỏ dấu ảnh.
 - `app/src/components/ops/deal-cung-can.tsx`: câu «Máy gom theo mã hoặc chữ bài giống nhau» thêm «ảnh».
 - `CONTEXT.md` mục «Tin cùng căn».
+- Phép đo của GT19: `probes/viec.mjs` (đòi mọi nhóm là tin bán), `probes/kiem-nhom.mjs` (coi thiếu m² là trái), `app/tests/deals-tin-cung-can.test.tsx` (ghim câu chữ cũ). Hai probe thu về tin bán, ca test nhận câu mới; ngưỡng đã ký không đổi.
 
 Không migration, không đổi cột, không sửa `transform-zalo.mjs`, `sync-cloud.mjs`, `dvhc.mjs`.
 
 ## 8. Áp và lùi
 
 Cột nhóm đã có trên máy thu và cloud. Lượt nạp S03 kế tiếp sau khi `main` ở máy thu có mã mới sẽ tự ghi lại cột, nên **gộp chính là áp**. Cột này máy tính lại mỗi lượt, không phải dữ liệu gốc.
-Lùi: hoàn lại commit gộp; lượt nạp kế ghi lại theo luật cũ. Trước khi kéo `main` về máy thu: sao lưu `offer_price_rank`.
+Lùi: hoàn lại commit gộp; lượt nạp kế ghi lại theo luật cũ, diễn tập trên bản chép ở AC-7. Trước khi kéo `main` về máy thu: sao lưu `offer_price_rank`. Sau lượt nạp đầu: chạy phép đếm của AC-3 trên DB máy thu, đặt cạnh số chạy thử.

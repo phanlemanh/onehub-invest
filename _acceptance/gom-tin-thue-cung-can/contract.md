@@ -20,30 +20,35 @@ Hàng GT21 «gom tin thuê cùng căn», giám sát giao sáng 30/12, nối GT19
 Đo chỉ đọc trên DB máy thu sáng 30/12: 1.788 tin thuê S03 trên Căn giá tốt chiếm đúng 1.788 dòng, 384 dòng nhìn giống hệt một dòng khác. Đọc bài gốc thì phần lớn không phải một căn đăng lại:
 màn không có m², tầng, số phòng tắm để phân biệt, nên nhà trống và nhà đủ đồ hiện ra như nhau. Gom hết những dòng ấy sẽ giấu căn thật khỏi người vận hành.
 
-Bằng chứng mới tìm được khi đo: hai tin dùng chung một tệp ảnh. 137 cặp tin thuê chung ảnh, chỉ 4 cặp trái nhau ở mã, toà, khu hay số phòng, và cả bốn đã bị dấu loại của GT19 chặn.
+Bằng chứng mới tìm được khi đo: hai tin dùng chung một tệp ảnh. trong 137 cặp tin thuê chung ảnh, 4 cặp trái nhau ở toà, khu hay số phòng và 10 cặp lệch giá quá 5%; dấu loại chặn cả 14.
 
 Source input: lời giao của giám sát 30/12, số đo của phiên audit cùng buổi.
 
 ## Criteria
 
 - **AC-1** (dấu nhận của tin thuê) Given hai tin thuê S03 mang nhãn giá tốt, chung dự án (cả hai chưa có thì chung phường), cùng loại nhà, số phòng ngủ không khác, giá lệch không quá 5%,
-  When xét, Then là cùng căn khi có ít nhất một dấu: chung mã căn đầy đủ hay mã tin môi giới · chung ảnh · cùng người rao, mọi trường màn hiện ra giống hệt và chữ giống từ 0,8.
+  When xét, Then là cùng căn khi có ít nhất một dấu: chung mã căn đầy đủ hay mã tin môi giới · chung ảnh · cùng người rao, mọi trường màn hiện ra giống hệt và chữ giống từ 0,8 (hai tin đều có ảnh mà không chung tấm nào thì chữ không đủ).
   Cả hai có m² thì m² lệch không quá 3%, và chữ giống từ 0,8 là đủ như GT19. Một bên thiếu m² thì chỉ chung ảnh mới nhận. Khác người mà chỉ giống chữ, hay cùng người mà chỉ giống hệt trên màn: hai căn (tin thuê thiếu m²).
-  Tin bán giữ mọi dấu của GT19, thêm hai dấu: chung ảnh · cùng người, mọi trường giống hệt và chung mã trục.
+  Tin bán giữ mọi dấu của GT19, thêm hai dấu: chung ảnh · cùng người, mọi trường giống hệt và chung mã trục có tên toà.
   Chiều đỏ: bản sao bỏ từng dấu, hay dời từng biên, thì đỏ đúng ca, ghim tên ca.
 - **AC-2** (dấu loại thắng dấu nhận) Given hai tin có đủ dấu nhận kể cả chung ảnh, When trái nhau ở một trong bảy dấu loại của GT19, số phòng ngủ, loại nhà hay giá, Then không bao giờ chung nhóm, kể cả qua tin thứ ba.
-  Ảnh nằm ở hơn sáu tin, hoặc ở hai tin khác số phòng, không làm bằng chứng. «S» kèm bốn số tận cùng 01–09 ở tin thuê là mã toà: hai tin chỉ chung mã ấy không thành một căn, khác mã ấy là khác toà. Tin bán và tin thuê không chung nhóm.
+  Ảnh nằm ở hơn sáu tin, hoặc ở hai tin khác số phòng, không làm bằng chứng; đếm trên mọi tin S03, có nhãn hay không, và số phòng trống không tính là khác.
+  Ở tin thuê, mã toà viết liền là cùng toà với dạng có chấm (S503 là S5.03, S1003 là S10.03) và không phải mã căn; chung mã môi giới mà khác toà hay khác căn thì vẫn là trái nhau. Tin bán và tin thuê không chung nhóm.
   Chiều đỏ: bản sao bỏ từng luật thì đỏ đúng ca.
 - **AC-3** (số trên màn, dữ liệu thật) (cross-layer) Given bản chép DB máy thu mới, When chạy bước xếp hạng rồi đếm bằng câu của màn, Then dòng thuê còn 93,9% số tin thuê, lệch không quá 3 điểm (đo 30/12: 1.788 → 1.679);
-  dòng bán còn 73,2% số tin bán, lệch không quá 3 điểm (544 → 527); **dòng lặp có bằng chứng về 0** ở cả thuê (109) và bán (17), và 0 cặp trong nhóm trái nhau, đếm bằng phép đếm viết riêng, không dùng lại hàm gom.
-  Lệnh in thêm số dòng còn nhìn giống hệt (thuê 384 → khoảng 323, bán 12 → khoảng 5) và số nhóm theo từng loại bằng chứng. Chiều đỏ: tách một nhóm chung ảnh, và cấy hai tin trái mã vào một nhóm, thì lệnh thoát 1, ghim mã tin.
-- **AC-4** (đọc tay trước khi trình ký) Given mọi nhóm thuê (khoảng 84) và mọi nhóm bán có tin mới vào so với luật GT19, When hai trợ lý đọc độc lập, mỗi người so từng tin với tin đại diện,
-  Then cận trên Wilson 95% của tỉ lệ nhóm thuê có tin lạ không quá 10% theo người đọc chặt hơn, «chưa chắc» tính là sai (84 nhóm thì nhiều nhất 3); nhóm bán mới: 0 nhóm sai. Tỉ lệ in riêng cho từng loại bằng chứng.
+  dòng bán còn 73,2% số tin bán, lệch không quá 3 điểm (544 → 527); **dòng lặp có bằng chứng về 0** ở cả thuê (109) và bán (17), tức không còn hai dòng nào có một dấu nhận mà không trái nhau ở dấu nào; và 0 cặp trong nhóm trái nhau. Đếm bằng phép đếm viết riêng, không dùng lại hàm gom.
+  Cặp có bằng chứng mà vẫn hai dòng in riêng theo lý do (lệch giá, trái dấu, ảnh dùng tràn, bị chặn vì nhóm), không quá 30 cặp thuê và 45 cặp bán (đo 30/12: 15 và 23).
+  Lệnh in thêm số dòng còn nhìn giống hệt (thuê 384 → khoảng 323, bán 12 → khoảng 5) và số nhóm theo từng loại bằng chứng. Chiều đỏ: bỏ dấu ảnh khỏi hàm gom thì phép đếm phải ra hàng chục dòng lặp thuê; cấy hai tin trái mã vào một nhóm thì thoát 1, ghim mã tin.
+- **AC-4** (đọc tay trước khi trình ký) Given mọi nhóm thuê (khoảng 84) và mọi nhóm bán có tin mới vào so với luật GT19, When hai trợ lý đọc độc lập, mỗi người so từng tin với tin đại diện và **mở ảnh** của tin có ảnh, xếp ảnh chung là ảnh trong căn, ảnh toà hay tiện ích, hay ảnh mẫu (chỉ ảnh trong căn tính là cùng căn),
+  Then cận trên Wilson 95% của tỉ lệ nhóm thuê có tin lạ không quá 10% theo người đọc chặt hơn, «chưa chắc» tính là sai (84 nhóm thì nhiều nhất 3); nhóm bán mới: 0 nhóm sai. Tỉ lệ in riêng cho từng loại bằng chứng; nhóm chỉ dựa vào ảnh có quá 2 nhóm sai cũng là quá ngưỡng.
   Quá ngưỡng thì bỏ loại bằng chứng gây sai rồi đo lại, không trình ký. Bảng đọc chỉ có mã tin và phân loại, không có chữ bài.
 - **AC-5** (không làm hỏng bước xếp hạng) (cross-layer) Given bước `xep-hang-gia`, When chạy hai lần liền, Then 0 mã nhóm đổi, phần gom thêm không quá 15 giây trên bản chép, mọi cột khác của `offer_price_rank` bằng bản trước khi đổi mã;
-  nhật ký ghi riêng số tin và số nhóm của bán và của thuê. Phần gom hỏng, hay DB chưa có cột ảnh, thì hạng vẫn ghi và có một dòng cảnh báo. Chiều đỏ: bản sao không bọc lỗi thì đỏ.
+  nhật ký ghi riêng số tin và số nhóm của bán và của thuê. Gom thuê hỏng thì nhóm bán vẫn ghi đủ; thiếu cột ảnh thì chỉ mất dấu ảnh; cả hai ca có một dòng cảnh báo, thoát 0. Chiều đỏ: bản sao gom chung một điểm lưu thì nhóm bán trống, ca đỏ.
 - **AC-6** (một căn một dòng ở mục Thuê) (cross-layer) Given nhóm ba tin thuê của hai người, When mở `/ops/deals` mục Thuê, Then một dòng ghi «3 tin · 2 người rao»; số trên tab, số cạnh ô lọc, cây vị trí và danh sách theo toà cùng đếm một căn;
   sheet có mục «Tin cùng căn» đủ ba tin, câu giải thích là «Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.» Chiều đỏ: câu đếm đổi khoá về mã tin thì đỏ, ghim tên câu.
+
+- **AC-7** (GT19 còn nguyên, lùi được) (cross-layer) Given nhánh này, When chạy lại phép đo của GT19 trên bản chép và ca test của nó, Then đạt đúng ngưỡng đã ký, chỉ thu phép đếm về tin bán và đổi một câu chữ;
+  When hoàn lại mã về gốc nhánh rồi xếp hạng một lượt trên bản chép, Then nhóm bán bằng lượt trước khi đổi mã và không tin thuê nào còn mã nhóm. Chiều đỏ: để sót một mã nhóm ở tin thuê thì lệnh thoát 1.
 
 ## Coverage
 
@@ -87,5 +92,5 @@ Lệnh đo sau áp: phép đếm của AC-3 ở chế độ chỉ đọc. Số t
 - Hỏi-2: gom luôn tin bán nhờ ảnh và mã trục trong vòng này? Khuyến nghị: có, cùng một hàm, 544 còn 527 dòng. Lối khác: chỉ đổi tin thuê, 12 dòng bán vẫn lặp.
 - Hỏi-3: phần còn nhìn giống hệt xử lý bằng cách hiện thêm nội thất, loại căn, WC, toà ở một hàng riêng ngay sau hàng này? Khuyến nghị: hàng riêng, vì phải đổi bước đọc tin. Lối khác: làm chung, vòng này dài thêm và chạm bước đọc tin đang có hàng khác giữ.
 - Hạng T2: không chạm schema, xác thực hay đường lên cloud. Gộp chính là áp: lượt nạp S03 kế tiếp ghi lại cột nhóm. Hồ sơ áp ghi sao lưu, số chạy thử, lệnh kiểm và cách lùi.
-- Đổi ba tệp mà bằng chứng GT19 dựa vào, nên phải ghim lại GT19 trước khi gộp. Ngưỡng AC-3 của GT19 là 72,6–78,6% dòng trên tin; mức mới 73,2% còn trong ngưỡng nhưng sát mép dưới.
+- Đổi ba tệp mà bằng chứng GT19 dựa vào, nên phải ghim lại GT19 trước khi gộp (AC-7). Ngưỡng AC-3 của GT19 là 72,6–78,6% dòng trên tin; mức mới 73,2% còn trong ngưỡng nhưng sát mép dưới.
 - Kho công khai: hồ sơ, test, probe không chứa chữ bài, tên, SĐT, mã thật.
