@@ -10,7 +10,6 @@ import { createRequire } from "node:module";
 const DAY = path.dirname(fileURLToPath(import.meta.url)), GOC = path.resolve(DAY, "../../..");
 const pg = createRequire(path.join(GOC, "pipeline/package.json"))("pg");
 const { xepHangGia } = await import(path.join(GOC, "pipeline/xep-hang-gia.mjs"));
-const { chay, dongIn, dongLuat } = await import(path.join(GOC, "pipeline/trang-thai-chao.mjs"));
 const url = new URL(process.env.DATABASE_URL ?? "postgres://khong/khong");
 if (!/^\/oneinvest_suite_/.test(url.pathname)) { console.error("do: chỉ chạy trên DB oneinvest_suite_*"); process.exit(2); }
 
@@ -85,8 +84,27 @@ const than085 = (await q(`SELECT pg_get_functiondef('bang_chung_khong_thay_lai(t
 const moc = "x.moc > x.lan + make_interval(days => r.n)";
 if (than085.split(moc).length !== 2) throw new Error("085 lệch chữ mốc");
 await c.query(than085.replace(moc, `${moc} + s03_dut_trong(x.lan, x.moc)`));
-const luot = async () => { await c.query("BEGIN"); const t = Date.now(); const k = await chay(c); await c.query("COMMIT"); return { giay: (Date.now() - t) / 1000, in: dongIn(k), luat: dongLuat(k) }; };
+// Từng bước của pipeline/trang-thai-chao.mjs, đo giờ riêng. Không gọi chay(): câu đếm cuối của nó chạy quá 5 phút ngay sau lượt ghi đầu
+// (đo 30/12 trên M5), vì thống kê bảng phát biểu chưa có luật. Câu ấy đo riêng ở dưới, trước và sau ANALYZE, trần 60 giây.
+const do1 = async (ten, s) => { const t = Date.now(); const r = await q(s); return { [ten]: { giay: (Date.now() - t) / 1000, kq: Object.values(r[0] ?? {})[0] ?? null } }; };
+const luot = async () => {
+  await c.query("BEGIN");
+  const k = { ...(await do1("bang_chung_nguon", "SELECT ghi_bang_chung_chao(NULL)")), ...(await do1("luat", "SELECT ghi_khong_thay_lai(NULL)")),
+    ...(await do1("phan_xu", "SELECT resolve_offer_status(NULL)::text")) };
+  await c.query("COMMIT");
+  return k;
+};
+const CAU_DEM = `SELECT count(DISTINCT r.offer_id)::int AS n FROM field_assertions fa JOIN sale_offer_records r ON fa.rule_id = 'khong-thay-lai:' || r.offer_id
+  WHERE fa.field = 'offer_status' AND fa.retracted_at IS NULL AND fa.rule_id LIKE 'khong-thay-lai:%' AND r.retired_at IS NULL AND r.offer_status = 'withdrawn'`;
+const demCoTran = async () => {
+  await c.query("SET statement_timeout = '60s'");
+  try { return await do1("dem", CAU_DEM); } catch (e) { return { dem: { giay: 60, kq: String(e.message).slice(0, 60) } }; } finally { await c.query("RESET statement_timeout"); }
+};
 in1("luot_1", await luot());
+in1("dem_truoc_analyze", await demCoTran());
+await c.query("ANALYZE field_assertions");
+await c.query("ANALYZE sale_offer_records");
+in1("dem_sau_analyze", await demCoTran());
 in1("luot_2", await luot());
 in1("trang_thai_sau", await q(`SELECT source, offer_status, count(*)::int AS n FROM sale_offer_records WHERE retired_at IS NULL GROUP BY 1, 2 ORDER BY 1, 2`));
 
@@ -114,6 +132,11 @@ in1("hien_tren_invest", (await q(`WITH m AS (SELECT max(posted_at) AS t FROM stg
   SELECT count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days')::int AS s03_trong_30_ngay,
          count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days' AND o.offer_status = 'withdrawn')::int AS trong_do_ngung_rao
     FROM public.sale_offers o, m WHERE o.source = 'S03' AND o.property_type IS NOT NULL AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL`))[0]);
+in1("du_an_con_0_tin_tren_invest", (await q(`WITH m AS (SELECT max(posted_at) AS t FROM stg_zalo_posts), x AS (
+    SELECT p.project_node_id AS pj, count(*) AS truoc, count(*) FILTER (WHERE o.offer_status <> 'withdrawn') AS sau
+      FROM public.sale_offers o JOIN offer_project p USING (offer_id), m
+     WHERE p.status = 'mot_du_an' AND o.last_seen >= m.t - interval '30 days' AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL GROUP BY 1)
+  SELECT count(*)::int AS du_an, count(*) FILTER (WHERE sau = 0)::int AS con_0 FROM x`))[0]);
 in1("moi_gioi", (await q(`WITH t AS (SELECT seller_phone_hash AS h, bool_or(offer_status = 'withdrawn') AS co, bool_or(offer_status = 'active') AS con FROM public.sale_offers WHERE source = 'S03' AND seller_phone_hash IS NOT NULL GROUP BY 1)
   SELECT count(*)::int AS nguoi_co_so, count(*) FILTER (WHERE co AND NOT con)::int AS het_tin_dang_chao FROM t`))[0]);
 in1("du_an", (await q(`SELECT count(DISTINCT p.project_node_id) FILTER (WHERE true)::int AS du_an_co_tin_s03, count(DISTINCT p.project_node_id) FILTER (WHERE o.offer_status <> 'withdrawn')::int AS con_tin_dang_rao
