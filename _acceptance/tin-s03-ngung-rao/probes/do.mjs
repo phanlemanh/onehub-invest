@@ -76,7 +76,7 @@ const chup = async (ten) => {
   v.dong_hang = (await q(`SELECT count(*)::int AS n FROM offer_price_rank`))[0].n;
   v.dai_m2 = (await q(`SELECT count(*)::int AS n FROM project_area_band`))[0].n;
   v.khoang_suy_ra = (await q(`SELECT count(*)::int AS n FROM offer_inferred_price_range`))[0].n;
-  v.toa = (await q(`SELECT count(*)::int AS toa, coalesce(sum(active_listing_count), 0)::int AS tin FROM registry_building_listing_counts`))[0];
+  v.toa = (await q(`SELECT count(*)::int AS toa, coalesce(sum(active_listing_count), 0)::int AS tin FROM v_chieu_listing_counts`))[0]; // view tính của 175, 190; bảng registry_building_listing_counts là bản chép, chỉ mới sau lượt đồng bộ
   in1(`hang_${ten}`, v);
 };
 const lang = () => {};
