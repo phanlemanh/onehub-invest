@@ -24,9 +24,20 @@ const SCRIPTS = [
   ["pipeline/scripts/weekly-with-jitter.sh", "S01"],
 ];
 
+// ZC42: đồng hồ giả đứng đầu PATH của tệp bọc — chỉ trả lời +%u và +%F (thứ Năm, ngày thường); còn lại chuyển cho
+// date thật vì job_step cũng dùng. Tệp bọc smoke nay chọn lượt theo ngày trong tuần (thứ Tư thì ngủ tới 30 phút,
+// quét 15 trang); không ghim ngày thì ca thứ ba đỏ mọi thứ Tư từ ngày bắt đầu và ngủ thật.
+const DONG_HO_GIA = `#!/bin/bash
+case "\${1:-}" in +%u) echo 4; exit 0 ;; +%F) echo 2027-01-07; exit 0 ;; esac
+exec /bin/date "$@"
+`;
+
 function fixture(script) {
   const S = mkdtempSync(join(tmpdir(), "vd-gate-"));
   const root = join(S, "repo");
+  const bin = join(S, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "date"), DONG_HO_GIA, { mode: 0o755 });
   mkdirSync(join(root, "pipeline/lib"), { recursive: true });
   mkdirSync(join(root, "scripts"), { recursive: true });
   mkdirSync(join(root, "pipeline/scripts"), { recursive: true });
@@ -51,13 +62,13 @@ function fixture(script) {
     mkdirSync(join(root, "scripts/lib"), { recursive: true });
     copyFileSync(join(REPO, "scripts/lib/job-step.sh"), join(root, "scripts/lib/job-step.sh"));
   }
-  return { S, root, dest, runs: join(S, "runs.log"), cleanup: () => rmSync(S, { recursive: true, force: true }) };
+  return { S, root, dest, bin, runs: join(S, "runs.log"), cleanup: () => rmSync(S, { recursive: true, force: true }) };
 }
 
 const chay = (fx, rc, extraPatch) => {
   if (extraPatch) extraPatch(fx);
   const r = spawnSync("bash", [fx.dest], {
-    env: { ...process.env, VONG_DOI_RC: String(rc), PATH: process.env.PATH },
+    env: { ...process.env, VONG_DOI_RC: String(rc), PATH: `${fx.bin}:${process.env.PATH}` },
     encoding: "utf8", timeout: 30_000,
   });
   return { code: r.status, out: (r.stdout + r.stderr) };
