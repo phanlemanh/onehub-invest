@@ -27,7 +27,8 @@ node "$SO" "$GOC" "$CHO/dist" || { echo "DỪNG 1.2: bản đang chạy không p
 if node "$SO" "$MOI" "$GOC" > /dev/null; then echo "DỪNG 1.3: bản có vá trùng bản không vá"; exit 1; fi
 # 1.4 sao lưu, so lại từng tệp
 BAK="$CHO/dist.bak-vhz3-$(date +%Y%m%d-%H%M%S)"; cp -R "$CHO/dist" "$BAK"; diff -r "$CHO/dist" "$BAK"; echo "BAK=$BAK"
-# 1.5 chép vào tên mới rồi đổi tên
+# 1.5 chép vào tên mới rồi đổi tên. Từ đây hỏng ở đâu cũng phải nói rõ dist có thể đã đổi, vì mọi lần dừng trước đó đều có nghĩa «chưa đụng gì»
+trap 'ma=$?; [ "$ma" = 0 ] || echo "HỎNG SAU BƯỚC 1.5 (mã $ma): dist có thể ĐÃ ĐỔI. KHÔNG khởi động lại gateway. Lùi ngay: bash lui.sh '"'"'$BAK'"'"'"' EXIT
 rm -rf "$CHO/dist.moi-vhz3"; cp -R "$MOI" "$CHO/dist.moi-vhz3"; diff -r "$MOI" "$CHO/dist.moi-vhz3"
 rm -rf "$CHO/dist"; mv "$CHO/dist.moi-vhz3" "$CHO/dist"
 # 1.6 kiểm sau khi thay

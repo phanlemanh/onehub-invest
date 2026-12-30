@@ -9,7 +9,7 @@ dt_dau() { # $1 thư mục dist: bản mới còn đủ phần đã cài từ tr
 }
 dt_nhap_ngoai() { grep -rhoE "(from|import) ?\(?[\"']@openclaw/[^\"']+" "$1"; }
 dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản đã vá (cả hai đã build) · $4 tệp vá: chạy ĐÚNG ba tệp lệnh của hồ sơ áp trên bản chép, openclaw và launchctl giả
-  local T="$1/ap" kho; kho="$(cd "$HP_DAY/../../../.." && pwd)"
+  local T="$1/ap" kho p3; kho="$(cd "$HP_DAY/../../../.." && pwd)"
   local ho="${HP_HO_SO:-$kho/_acceptance/va-goc-bo-hen-khoi-dong-lai}" loi=0 bak p1 p2 c k bam
   mkdir -p "$T/bin" "$T/kho/collector" "$T/dung" "$T/lech" || return 1
   for c in openclaw launchctl; do printf '#!/bin/bash\necho "%s $*" >> "%s/goi"\n' "$c" "$T" > "$T/bin/$c" && chmod +x "$T/bin/$c" || return 1; done
@@ -32,9 +32,17 @@ dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản 
   dt_kiem_truoc "$T" "$ho" || loi=1
   dt_chay "$T/dung" "$ho/cai.sh" "$bam" > "$T/cai.out" 2>&1 & p1=$!
   dt_chay "$T/lech" "$ho/cai.sh" "$bam" > "$T/lech.out" 2>&1 & p2=$!
+  # lệnh openclaw hỏng SAU khi đã thay dist: script phải nói dist đã đổi và cách lùi
+  mkdir -p "$T/bin-hong" "$T/nua" && cp -R "$2/extensions/zalouser/dist" "$T/nua/dist" && printf '#!/bin/bash\nexit 3\n' > "$T/bin-hong/openclaw" && chmod +x "$T/bin-hong/openclaw" || return 1
+  KHO="$T/kho" CHO="$T/nua" MAS3_TMP_GOC="$T" PATH="$T/bin-hong:$PATH" bash "$ho/cai.sh" "$bam" > "$T/nua.out" 2>&1 & p3=$!
   wait $p2 && { echo "VHZ3-AC-6 bản đang chạy lệch nền mà cai.sh vẫn cài"; loi=1; }
   grep -q "^DỪNG 1.2" "$T/lech.out" && [ "$(ls "$T/lech")" = dist ] && diff -r "$T/lech/dist" "$T/lech-dau" > /dev/null || { echo "VHZ3-AC-6 lệch nền: cai.sh dừng sai chỗ hay đã đụng dist: $(tail -1 "$T/lech.out")"; loi=1; }
+  grep -q "HỎNG SAU BƯỚC 1.5" "$T/lech.out" && { echo "VHZ3-AC-6 cai.sh dừng trước khi thay dist mà báo đã đổi"; loi=1; }
+  wait $p3; [ $? = 3 ] || { echo "VHZ3-AC-6 openclaw hỏng mã 3 sau khi thay dist mà cai.sh không thoát 3"; loi=1; }
+  bak="$(sed -n 's/^BAK=//p' "$T/nua.out")"
+  [ -n "$bak" ] && tail -1 "$T/nua.out" | grep -qF "dist có thể ĐÃ ĐỔI. KHÔNG khởi động lại gateway. Lùi ngay: bash lui.sh '$bak'" || { echo "VHZ3-AC-6 cai.sh hỏng sau khi thay dist mà không nói: $(tail -1 "$T/nua.out")"; loi=1; }
   wait $p1 || { echo "VHZ3-AC-6 cai.sh hỏng: $(tail -2 "$T/cai.out")"; return 1; }
+  grep -q "HỎNG SAU BƯỚC 1.5" "$T/cai.out" && { echo "VHZ3-AC-6 cai.sh cài được mà vẫn báo hỏng"; loi=1; }
   dt_dau "$T/dung/dist" || loi=1
   node "$HP_DAY/so-dist.mjs" "$T/dung/dist" "$3/extensions/zalouser/dist" > /dev/null || { echo "VHZ3-AC-6 cai.sh chạy xong mà dist chưa phải bản mới"; loi=1; }
   bak="$(sed -n 's/^BAK=//p' "$T/cai.out")"
@@ -46,15 +54,23 @@ dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản 
   [ "$(grep -c "^openclaw config validate" "$T/goi")" = 2 ] || { echo "VHZ3-AC-6 thiếu bước kiểm cấu hình sau cài hay sau lùi"; loi=1; }
   [ "$loi" = 0 ] && echo "ba tệp lệnh của hồ sơ áp: chỉ cài bản đã gộp đúng băm; cài được, lùi về đúng bản đầu; lệch nền, thiếu bản sao lưu hay còn lượt agent thì dừng, chưa đụng gì"
 }
-dt_kiem_truoc() { # $1 thư mục tạm · $2 thư mục hồ sơ áp: kiem-truoc.sh chỉ cho qua khi mọi điều kiện trừ điều 6 đều đạt. Đầu ra tám điều kiện là giả, tien-kiem.mjs thật có test riêng.
+dt_kiem_truoc() { # $1 thư mục tạm · $2 thư mục hồ sơ áp: kiem-truoc.sh chỉ cho qua khi mọi điều kiện trừ điều 6 đều đạt. Ma trận dùng đầu ra giả, mỗi điều kiện một ca; rồi một ca chạy tien-kiem.mjs thật trên cây trống để chứng hai bên đọc cùng một khuôn.
   local T="$1" loi=0 ca muon i d
-  for ca in 6:0 7:1 8:1 thieu:1; do
+  for ca in 6:0 1:1 2:1 3:1 4:1 5:1 7:1 8:1 thieu:1; do
     muon="${ca#*:}"; ca="${ca%:*}"
     { for i in 1 2 3 4 5 6 7 8; do [ "$ca" = thieu ] && [ $i = 3 ] && continue; d="ok  "; { [ "$i" = "$ca" ] || [ $i = 6 ]; } && d="ĐỎ  "; echo "$d E7 $i. điều $i"; done; echo "MAS3_CFG_SHA=x"; } > "$T/tk-$ca.txt"
     echo "import { readFileSync } from 'node:fs'; process.stdout.write(readFileSync('$T/tk-$ca.txt', 'utf8')); process.exit(1);" > "$T/tk-$ca.mjs"
     KHO="$T/kho" TIEN_KIEM="$T/tk-$ca.mjs" bash "$2/kiem-truoc.sh" > "$T/tk-$ca.out" 2>&1; d=$?
     [ "$d" = "$muon" ] || { echo "VHZ3-AC-6 kiem-truoc.sh ca $ca thoát $d, cần $muon: $(tail -1 "$T/tk-$ca.out")"; loi=1; }
+    # điều đỏ phải được gọi tên trong phần «Còn đỏ», không chỉ thoát khác 0
+    case "$ca" in 6|thieu) ;; *) sed -n '/^DỪNG 0: KHÔNG cài/,$p' "$T/tk-$ca.out" | grep -q "^ĐỎ   E7 $ca\." || { echo "VHZ3-AC-6 kiem-truoc.sh không gọi tên điều $ca đang đỏ"; loi=1; };; esac
   done
+  # tien-kiem.mjs THẬT: gateway.log trống nên điều 7 đạt, mọi điều khác thiếu nên đỏ. kiem-truoc.sh phải đọc đủ tám, miễn đúng điều 6.
+  mkdir -p "$T/tk-trong" && : > "$T/tk-trong/gateway.log"
+  KHO="$T/kho" MAS3_OC_DIR="$T/tk-trong/oc" MAS3_SRC="$T/tk-trong/src" MAS3_WD_SCRIPT="$T/tk-trong/w.sh" MAS3_WD_LOG="$T/tk-trong/w.log" MAS3_GW_LOG="$T/tk-trong/gateway.log" \
+    MAS3_DIST_GOC="$T/tk-trong/dist" MAS3_CFG_SHA= MAS3_TR_MOC= MAS3_TR_MOC_LUC= bash "$2/kiem-truoc.sh" > "$T/tk-that.out" 2>&1; d=$?
+  d="$d $(grep -c "^ok   E7 7\." "$T/tk-that.out") $(sed -n '/^DỪNG 0: KHÔNG cài/,$p' "$T/tk-that.out" | sed -n 's/^ĐỎ   E7 \([0-9]\)\..*/\1/p' | tr -d '\n')"
+  [ "$d" = "1 1 123458" ] || { echo "VHZ3-AC-6 kiem-truoc.sh đọc sai đầu ra của tien-kiem.mjs thật: «$d», cần «1 1 123458»: $(tail -2 "$T/tk-that.out")"; loi=1; }
   return $loi
 }
 dien_tap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản đã vá (cả hai đã build) · $4 tệp vá thứ hai
@@ -113,10 +129,14 @@ JS
 
   dt_tep_ap "$T" "$cu" "$moi" "$va" || loi=1
 
+  # đối chứng dương: chạy một lệnh gateway thật trong chỗ cài thử; nhật ký của CHÍNH nó phải bị cùng mẫu tìm bắt được
+  tt_goi "$T/nha" channels status --timeout 1000 > "$T/log-thu.out" 2>&1
+  n="$(cat "$T/log-thu.out" "$T"/nha/log/*.log 2>/dev/null | grep -cF -e "$1" -e gai-ho-so)"
+  [ "$n" -gt 0 ] || { echo "phép đo mù: đầu ra của lượt thử không mang dấu nào để tìm: $(tail -2 "$T/log-thu.out")"; loi=1; }
+
   [ "$(/bin/launchctl list | awk '/ai.openclaw.gateway$/ {print $1}')" = "$pid" ] || { echo "PID gateway thật đổi trong lúc đo"; loi=1; }
   n="$({ tail -n +"$((dong + 1))" "$log"; cat /tmp/openclaw/*.log 2>/dev/null; } | grep -cF -e "$1" -e gai-ho-so)" # đường thư mục tạm, hoặc tên hồ sơ giả mà mọi chỗ cài thử đều mang
   [ "$n" = 0 ] || { echo "nhật ký thật có $n dòng của lượt thử"; loi=1; }
-  grep -q gai-ho-so "$T/nha/.openclaw/openclaw.json" || { echo "phép đo mù: chỗ cài thử không mang tên hồ sơ giả"; loi=1; }
   [ "$loi" = 0 ] || return 1
   echo "chiều đỏ: tệp vá hỏng dừng ở bước dựng; bỏ mã album thì đỏ đúng câu"
   echo "gateway thật không đổi: cùng PID, nhật ký thật 0 dòng của lượt thử"

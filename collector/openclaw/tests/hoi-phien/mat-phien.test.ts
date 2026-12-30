@@ -1,5 +1,5 @@
 // VHZ3-AC-2 — phiên mất thật thì kênh đứng yên ở «mất phiên», không thử mãi; phiên lưu còn dùng được thì kênh tự lên.
-// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là bốn tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng.
+// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là bảy tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng.
 import { appendFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getZaloUserInfo } from "../../../extensions/zalouser/src/zalo-js.js";
@@ -137,6 +137,15 @@ describe("ca7", () => {
   });
 });
 
+/** «Chưa hỏi được» ở bước mở kênh: gateway tự thử lại. Kênh phải tự lên, không ai bấm gì. */
+async function lenLai(s: San) {
+  let giay = 0;
+  for (; giay < 600 && !song(s); giay += 5) {
+    await cho(5 * GIAY);
+  }
+  expect(song(s), KHONG_LEN).toBe(true);
+}
+
 describe("chong", () => {
   it("quét QR trong lúc chưa hỏi được: phiên mới thắng", async () => {
     const s = await dangSong();
@@ -201,6 +210,84 @@ describe("chong", () => {
       expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(1);
       if (ai === "bước mở kênh") {
         expect(song(s), KHONG_LEN).toBe(true);
+      }
+    });
+  }
+  // Phiên 1 trong bộ nhớ đã bị bỏ. Lượt A bỏ nó, đăng nhập phiên 2 rồi hỏi lần hai, câu trả lời về ở giây thứ 9 là «từ chối»; lúc ấy lượt B đã bỏ phiên 2
+  // và đã lên phiên 3, hay còn đăng nhập phiên 3 tới giây thứ 10,5. A hết vòng, nhưng phiên bị từ chối không còn là phiên hiện tại.
+  for (const ai of ["lượt hỏi", "bước mở kênh"] as const) {
+    for (const luotB of ["đã lên phiên mới", "còn đang đăng nhập"] as const) {
+      it(`${ai} ở lần hỏi thứ hai bị từ chối lúc lượt khác ${luotB}`, async () => {
+        san = await moSan({ sucKhoeSauMs: 5 * PHUT });
+        const s = san;
+        await getZaloUserInfo(s.hoSo);
+        s.may.phienBo.add(1);
+        s.may.cham.set(2, 9 * GIAY);
+        if (luotB === "còn đang đăng nhập") {
+          s.may.chamDangNhap.set(3, 10 * GIAY);
+        }
+        const a = ai === "bước mở kênh" ? s.mo() : s.hoiPhien();
+        await cho(500);
+        expect([s.may.soDangNhap, s.may.soTuChoiHoi], "VHZ3 khung: lượt A chưa ở lần hỏi thứ hai").toEqual([2, 1]);
+        s.may.cham.delete(2);
+        s.may.phienBo.add(2);
+        const b = s.hoiPhien();
+        await cho(8 * GIAY);
+        expect([s.may.soDangNhap, s.may.soTuChoiHoi, s.cacLuotHoi.length], "VHZ3 khung: lượt B chưa thay phiên khi lượt A còn chờ").toEqual([3, 2, luotB === "đã lên phiên mới" ? 1 : 0]);
+        await cho(30 * GIAY);
+        await a;
+        expect(await b, KHONG_LEN).toBe("linked");
+        expect(s.may.soTuChoiHoi, "VHZ3 khung: lượt A chưa bị từ chối ở lần hỏi thứ hai").toBe(3);
+        expect(s.cacLuotHoi.map((l) => l.ketQua), "VHZ3-AC-2 kết luận mất phiên khi phiên đã được lượt khác thay").not.toContain("not-linked");
+        expect(s.may.soDangNhap - 1, "VHZ3-AC-2 số lần đăng nhập lại").toBe(2);
+        if (ai === "bước mở kênh") {
+          await lenLai(s);
+        }
+      });
+    }
+  }
+  // Hai cách khác để hết vòng mà phiên bị từ chối không nói lên gì về phiên lưu.
+  for (const ai of ["lượt hỏi", "bước mở kênh"] as const) {
+    it(`${ai} bị từ chối sau khi lượt khác bỏ phiên rồi đăng nhập lại hỏng vì mạng`, async () => {
+      san = await moSan({ sucKhoeSauMs: 5 * PHUT });
+      const s = san;
+      s.may.cham.set(1, 9 * GIAY);
+      const a = ai === "bước mở kênh" ? s.mo() : s.hoiPhien();
+      await cho(500);
+      s.may.cham.delete(1);
+      s.may.phienBo.add(1);
+      s.may.dang = "buoc-hai";
+      const b = s.hoiPhien();
+      await cho(2 * GIAY);
+      expect([await b, s.may.soDangNhap, s.may.soTuChoiHoi], "VHZ3 khung: lượt B chưa bỏ phiên rồi hỏng ở bước đăng nhập").toEqual(["unknown", 2, 1]);
+      s.may.dang = null;
+      await cho(30 * GIAY);
+      await a;
+      expect(s.may.soTuChoiHoi, "VHZ3 khung: lượt A chưa bị từ chối").toBe(2);
+      expect(s.cacLuotHoi.map((l) => l.ketQua), "VHZ3-AC-2 kết luận mất phiên khi phiên đã được lượt khác thay").not.toContain("not-linked");
+      if (ai === "bước mở kênh") {
+        await lenLai(s);
+      }
+    });
+    it(`${ai} chưa tự đăng nhập mà gặp hai phiên bị từ chối liền nhau`, async () => {
+      san = await moSan({ sucKhoeSauMs: 5 * PHUT });
+      const s = san;
+      await getZaloUserInfo(s.hoSo);
+      s.may.cham.set(1, 9 * GIAY);
+      const a = ai === "bước mở kênh" ? s.mo() : s.hoiPhien();
+      await cho(500);
+      s.may.cham.delete(1);
+      s.may.phienBo.add(1);
+      const b = s.hoiPhien();
+      await cho(2 * GIAY);
+      expect([await b, s.may.soDangNhap, s.may.soTuChoiHoi], "VHZ3 khung: lượt B chưa lên phiên 2").toEqual(["linked", 2, 1]);
+      s.may.phienBo.add(2);
+      await cho(30 * GIAY);
+      await a;
+      expect(s.may.soTuChoiHoi, "VHZ3 khung: lượt A chưa bị từ chối hai lần").toBe(3);
+      expect(s.cacLuotHoi.map((l) => l.ketQua), "VHZ3-AC-2 kết luận mất phiên khi chưa thử phiên lưu").not.toContain("not-linked");
+      if (ai === "bước mở kênh") {
+        await lenLai(s);
       }
     });
   }

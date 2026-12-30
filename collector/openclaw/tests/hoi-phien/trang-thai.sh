@@ -61,6 +61,14 @@ trang_thai() { # $1 thư mục tạm · $2 bản trước vòng · $3 bản đã
   # đối chứng dương cho phép đọc của bộ canh: thêm câu «not linked» vào đúng đầu ra ấy thì phải thành «mất nối»
   { cat "$T/sau-status.out"; echo "zalouser default: not linked"; } > "$T/chung-status.out"; cp "$T/sau-channels.out" "$T/chung-channels.out"; : > "$T/chung-channels.err"
   grep -q "bộ canh: mất nối" <<< "$(tt_ket_luan "$T/chung")" || { echo "VHZ3 khung: phép đọc của bộ canh không nhận ra «not linked»"; loi=1; }
+  # đối chứng dương cho phép đếm của nhịp 15 phút: đổi đúng dòng kênh ấy thành đang nối thì phải ra 1/1, thành mất nối («disconnected» chứa «connected») thì 0/1
+  local dong; dong="$(cat "$T/sau-channels.out" "$T/sau-channels.err" | grep -m1 "Zalo Personal")"
+  for n in connected:1/1 disconnected:0/1; do
+    echo "$dong, ${n%:*}" > "$T/dem-channels.out"; : > "$T/dem-channels.err"; cp "$T/sau-status.out" "$T/dem-status.out"
+    grep -q "nhịp 15 phút: ${n#*:} " <<< "$(tt_ket_luan "$T/dem")" || { echo "VHZ3 khung: phép đếm nhịp 15 phút đọc sai «${n%:*}»: $(tt_ket_luan "$T/dem")"; loi=1; }
+  done
+  # phép đếm chép tay ở tt_ket_luan phải đúng câu lệnh trong script nhịp thật
+  [ "$(grep -cF -e 'grep -c "Zalo Personal"' -e 'grep "Zalo Personal" | grep -cw connected' "$HP_KHO"/collector/scripts/*-heartbeat.sh)" = 2 ] || { echo "VHZ3 khung: script nhịp 15 phút đã đổi phép đếm, sửa tt_ket_luan theo"; loi=1; }
   a="$(tt_ket_luan "$T/truoc")"; z="$(tt_ket_luan "$T/sau")"
   echo "bản trước vòng — $a"; echo "bản đã vá — $z"
   [ "$a" = "$z" ] && grep -q "0/1" <<< "$a" || { echo "VHZ3-AC-3 bộ canh hay nhịp 15 phút kết luận khác bản trước vòng"; loi=1; }
