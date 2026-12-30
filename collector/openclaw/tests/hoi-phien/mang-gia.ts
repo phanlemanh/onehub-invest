@@ -77,6 +77,8 @@ export class MayChuGia {
   cham = new Map<number, number>();
   /** Lần đăng nhập nào trả lời chậm, và chậm bao lâu (lượt khác còn đang đăng nhập lại). */
   chamDangNhap = new Map<number, number>();
+  /** Lần đọc kho kế tiếp chậm bao lâu; giá trị là của lúc bắt đầu đọc. */
+  chamKho = 0;
   soDangNhap = 0;
   /** Lượt hỏi tài khoản bị trả mã lỗi. */
   soTuChoiHoi = 0;
@@ -194,6 +196,9 @@ export class MayChuGia {
     const cham = this.cham.get(phien);
     if (cham) {
       await new Promise((r) => setTimeout(r, cham));
+      if (this.dang === "mang") {
+        throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ECONNRESET" } });
+      }
     }
     if (this.phienBo.has(phien) || (this.chiNhanCookie !== null && !this.phienDung.has(phien)) || this.dang?.startsWith("tu-choi")) {
       this.soTuChoiHoi += 1;
@@ -239,6 +244,17 @@ export class KetNoiGia {
     KetNoiGia.dangMo = KetNoiGia.dangMo.filter((k) => k !== this);
     setTimeout(() => this.onclose?.({ code, reason }), 5);
   }
+}
+
+/** Bước quét QR giả: báo có mã, chờ `cho`, rồi đăng nhập thật bằng phiên mới. Phần còn lại (ghi kho, thay phiên trong bộ nhớ) là mã thật của plugin. */
+export function thayQuetQR(goc: string, quet: () => Promise<{ imei: string; cookie: unknown[]; userAgent: string }>): void {
+  const sdk = createRequire(path.join(goc, "extensions/zalouser/package.json"))("zca-js");
+  sdk.Zalo.prototype.loginQR = async function (_: unknown, bao: (e: unknown) => void) {
+    bao({ type: sdk.LoginQRCallbackEventType.QRCodeGenerated, data: { image: "gia" }, actions: {} });
+    const phien = await quet();
+    bao({ type: sdk.LoginQRCallbackEventType.GotLoginInfo, data: phien });
+    return await this.login(phien);
+  };
 }
 
 /** Đặt kết nối giả vào chỗ gói `ws` TRƯỚC khi thư viện kênh được nạp. */

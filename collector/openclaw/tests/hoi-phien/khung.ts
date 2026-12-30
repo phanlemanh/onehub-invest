@@ -7,7 +7,7 @@ import { vi } from "vitest";
 import { createZalouserPluginBase } from "../../../extensions/zalouser/src/shared.js";
 import { setZalouserRuntime } from "../../../extensions/zalouser/src/runtime.js";
 import { ZALOUSER_CREDENTIALS_NAMESPACE, zalouserCredentialStoreKey } from "../../../extensions/zalouser/src/session-state.js";
-import { getZaloUserInfo, startZaloListener } from "../../../extensions/zalouser/src/zalo-js.js";
+import { getZaloUserInfo, startZaloListener, startZaloQrLogin } from "../../../extensions/zalouser/src/zalo-js.js";
 import { buildChannelAccountSnapshotFromAccount } from "../../channels/plugins/status.js";
 import { enableConsoleCapture, setConsoleTimestampPrefix } from "../../logging/console.js";
 import { loggingState } from "../../logging/state.js";
@@ -18,14 +18,15 @@ import { createTestGatewayScheduler } from "../../test-utils/gateway-scheduler-c
 import { startChannelHealthMonitor } from "../channel-health-monitor.js";
 import { createTestChannelManager, createTestChannelRegistry } from "../server-channels.test-support.js";
 import { HEALTH_REFRESH_INTERVAL_MS } from "../server-constants.js";
-import { CAU_LO, GAI, KetNoiGia, MayChuGia, thayWs, type Dang } from "./mang-gia.js";
+import { CAU_LO, GAI, KetNoiGia, MayChuGia, thayQuetQR, thayWs, type Dang } from "./mang-gia.js";
 
 export const GIAY = 1000;
 export const PHUT = 60 * GIAY;
 /** Hạn giờ một lượt sức khoẻ: HEALTH_COLLECTION_TIMEOUT_MS ở src/gateway/health/collector.ts (hằng không xuất ra ngoài). */
 const HAN_SUC_KHOE = 7 * GIAY;
 
-thayWs(process.env.HP_GOC ?? path.resolve(import.meta.dirname, "../../.."));
+const GOC = process.env.HP_GOC ?? path.resolve(import.meta.dirname, "../../..");
+thayWs(GOC);
 
 /** Luồng ra mà launchd ghi thành gateway.log: cùng hai bước gateway thật bật lúc chạy (bắt console, đóng dấu giờ), chỉ thay đích ghi. */
 const luongRa: string[] = [];
@@ -39,7 +40,7 @@ setConsoleTimestampPrefix(true);
 
 export type KetQuaHoi = "linked" | "not-linked" | "unknown" | "loi";
 /** Bản phá: làm hành vi của bản vá hỏng đúng một chỗ, để chứng phép đo bắt được chỗ ấy. Đặt qua HP_PHA. */
-export type Pha = "nuot-kho" | "moi-loi-chua-ro" | "khong-dang-nhap-lai";
+export type Pha = "nuot-kho" | "moi-loi-chua-ro" | "khong-dang-nhap-lai" | "luon-mat";
 const PHA = (process.env.HP_PHA || null) as Pha | null;
 
 export type TrangThai = { running?: boolean; linked?: boolean; restartPending?: boolean; reconnectAttempts?: number };
@@ -59,6 +60,9 @@ export type San = {
   nhipKe: number;
   /** Ghi phiên mới vào kho, như bước quét QR vừa xong; từ đó máy chủ từ chối phiên cũ. */
   ghiPhienMoi: () => void;
+  /** Mở mã QR trước (như người vận hành), rồi `quetXong` là lúc điện thoại bấm đồng ý. */
+  moQuetQR: () => Promise<void>;
+  quetXong: () => void;
   /** Số lần plugin ghi vào kho phiên. */
   soGhiKho: number;
   luongRa: () => string[];
@@ -96,6 +100,23 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolea
     kho.set(O, { ...cu, imei: `${GAI.maMay}-moi`, cookie: [{ key: "vhz3", value: cookie, domain: "chat.zalo.me", path: "/" }], createdAt: new Date().toISOString() });
     may.chiNhanCookie = cookie;
   };
+  let quetXong = () => {};
+  const moQuetQR = async () => {
+    const cho = new Promise<void>((r) => (quetXong = r));
+    thayQuetQR(GOC, async () => {
+      await cho;
+      const cookie = `${GAI.cookie}-moi`;
+      may.chiNhanCookie = cookie;
+      return { imei: `${GAI.maMay}-moi`, cookie: [{ key: "vhz3", value: cookie, domain: "chat.zalo.me", path: "/" }], userAgent: "vhz3-trinh-duyet-gia" };
+    });
+    may.dang = "tu-choi-khong-data"; // plugin chỉ đưa mã khi phiên cũ đang không dùng được
+    const mo = startZaloQrLogin({ profile, timeoutMs: 5 * GIAY });
+    await vi.advanceTimersByTimeAsync(5 * GIAY);
+    if (!(await mo).qrDataUrl) {
+      throw new Error("VHZ3 khung: không mở được mã QR");
+    }
+    may.dang = null;
+  };
   let docTruoc = -1;
   const doc = (o: string) => {
     // Hai lần đọc của một lượt hỏi nằm trong cùng một mili giây của đồng hồ giả.
@@ -110,7 +131,15 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolea
     logging: createRuntimeLogging(),
     state: {
       openKeyedStore: ({ namespace }: { namespace: string }) => ({
-        lookup: async (k: string) => doc(`${namespace}/${k}`),
+        lookup: async (k: string) => {
+          const v = doc(`${namespace}/${k}`);
+          const cham = may.chamKho;
+          may.chamKho = 0;
+          if (cham) {
+            await new Promise((r) => setTimeout(r, cham));
+          }
+          return v;
+        },
         register: async (k: string, v: unknown) => {
           san.soGhiKho += 1;
           kho.set(`${namespace}/${k}`, v);
@@ -221,8 +250,13 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolea
     ghi,
     nhatKy,
     trangThai,
-    hoiPhien: () => isLinked(plugin.config.resolveAccount(cfg as never, "default"), cfg),
+    hoiPhien: async () => {
+      const ketQua = await isLinked(plugin.config.resolveAccount(cfg as never, "default"), cfg);
+      return PHA === "luon-mat" ? "not-linked" : ketQua; // chỉ lượt hỏi do phép đo gọi, để kênh vẫn mở được mà gây việc xen vào
+    },
     ghiPhienMoi,
+    moQuetQR,
+    quetXong: () => quetXong(),
     luongRa: () => [...luongRa],
     lechDong: () => {
       const dem = (ds: string[]) => ({ unknown: ds.filter((x) => x === "unknown").length, "not-linked": ds.filter((x) => x === "not-linked").length });

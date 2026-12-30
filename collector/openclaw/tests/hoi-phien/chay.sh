@@ -10,7 +10,7 @@ PHA_MA="" # bản phá sửa chính mã plugin (pha-ham-cu.mjs), mỗi bản m�
 PHA="" # bản phá chạy trên bản đã vá: mỗi bản hỏng đúng một chỗ, phép đo phải đỏ đúng câu
 case "$CHE_DO" in
   tu-noi-lai) PHA="nuot-kho";;
-  mat-phien) PHA="moi-loi-chua-ro khong-dang-nhap-lai";;
+  mat-phien) PHA="moi-loi-chua-ro khong-dang-nhap-lai luon-mat";;
   nhat-ky) PHA_MA="im-lang lo-cau-loi"; HP_CHU="$(bash "$HP_DAY/chu-bo-canh-do.sh")" || exit 1; export HP_CHU;;
   cho-khac) PHA_MA="chua-ro-la-con ham-cu-goi-ham-moi";;
   khoa-gui|dien-tap) ;;

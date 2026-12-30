@@ -77,8 +77,9 @@ if (cheDo === "tu-noi-lai") {
   phaiDo(truoc, KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
   if (va !== "khong") {
     const sau = doc("sau");
-    phaiXanh(sau, [["ca7", 8], ["chong", 15]]);
+    phaiXanh(sau, [["ca7", 8], ["chong", 15], ["bang", 226]]);
     for (const [ten, s] of sau.so) {
+      if (s.o) continue;
       const t = truoc.so.get(ten);
       console.log(`  ca ${ten}: đăng nhập ${s.soDangNhap}${t ? ` (trước vòng ${t.soDangNhap})` : ""}`);
       if (/^[1236]/.test(ten) && !(t && s.soDangNhap <= t.soDangNhap)) loi.push(`VHZ3-AC-2 đăng nhập nhiều hơn bản trước vòng ở ca ${ten}: ${s.soDangNhap}, trước vòng ${t?.soDangNhap ?? "không có số"}`);
@@ -86,8 +87,17 @@ if (cheDo === "tu-noi-lai") {
     if ([...sau.so.keys()].filter((t) => /^[1236]/.test(t)).length !== 4) loi.push("VHZ3 khung: thiếu số đăng nhập của ca 1, 2, 3 hoặc 6");
     phaiDo(doc("pha-moi-loi-chua-ro"), TU_MO, (c) => /^[123] /.test(c.ten), 3, "tuy-y");
     phaiDo(doc("pha-khong-dang-nhap-lai"), KHONG_LEN, (c) => c.ten.startsWith("4 "), 1, "tuy-y");
+    // Bảng quét hết: ô nào cũng phải đỏ được, bằng bản lúc nào cũng nói «mất phiên» hoặc bản không bao giờ nói. Đỏ vì khung hỏng thì không tính.
+    const phaBang = ["pha-luon-mat", "pha-moi-loi-chua-ro"].map((b) => new Map(doc(b).ca.filter((c) => c.nhom === "bang").map((c) => [c.ten, c])));
+    const mu = sau.ca.filter((c) => c.nhom === "bang" && !phaBang.some((b) => b.get(c.ten)?.loi.includes("VHZ3-AC-2 ")));
+    if (mu.length) loi.push(`phép đo mù ở ${mu.length} ô của bảng, vd «${mu[0].ten}»`);
+    const NGAN = { linked: "còn phiên", unknown: "chưa hỏi được", "not-linked": "MẤT PHIÊN" };
+    const hang = new Map();
+    for (const { o, kq } of sau.so.values()) if (o) hang.set(`${o.moc} × ${o.viec}`, [...(hang.get(`${o.moc} × ${o.viec}`) ?? []), `${o.traLoi}/${o.con ? "còn" : "chết"} → ${NGAN[kq] ?? kq}`]);
+    console.log("bảng kết luận: mốc của lượt hỏi × việc xen vào: câu trả lời/phiên lưu còn hay chết → kết luận");
+    for (const [h, ds] of hang) console.log(`  ${h}: ${ds.join("; ")}`);
   }
-  ket(KHONG_LEN, "bảy tình huống chồng nhau đạt: 15 phép thử\nVHZ3-AC-2 đạt: 7 ca");
+  ket(KHONG_LEN, "bảy tình huống chồng nhau đạt: 15 phép thử\nbảng mốc × việc xen vào đạt: 226 ô, ô nào cũng đỏ được\nVHZ3-AC-2 đạt: 7 ca");
 } else if (cheDo === "nhat-ky") {
   const IM = "VHZ3-AC-3 bỏ qua kênh mà im lặng";
   phaiDo(doc("truoc"), IM, () => true, 10);

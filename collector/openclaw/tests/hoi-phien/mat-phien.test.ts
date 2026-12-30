@@ -1,8 +1,9 @@
 // VHZ3-AC-2 — phiên mất thật thì kênh đứng yên ở «mất phiên», không thử mãi; phiên lưu còn dùng được thì kênh tự lên.
-// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là bảy tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng.
+// Lời đòi viết cho bản ĐÃ VÁ. Nhóm «chong» là bảy tình huống hai việc xảy ra cùng lúc trong Review Focus của kế hoạch, đếm riêng; nhóm «bang» ở bang.ts.
 import { appendFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getZaloUserInfo } from "../../../extensions/zalouser/src/zalo-js.js";
+import { cacO, chayO, tenO } from "./bang.js";
 import { GIAY, moSan, PHUT, type San } from "./khung.js";
 import { KetNoiGia, type Dang } from "./mang-gia.js";
 
@@ -311,5 +312,11 @@ describe("chong", () => {
       expect(s.soLanDong - dong, "VHZ3-AC-2 lượt hỏi cũ tắt kết nối vừa lên").toBe(0);
       expect(song(s), KHONG_LEN).toBe(true);
     });
+  }
+});
+
+describe("bang", () => {
+  for (const o of cacO) {
+    it(tenO(o), async () => await chayO(o, (s) => void (san = s)));
   }
 });
