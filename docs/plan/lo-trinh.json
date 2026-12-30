@@ -314,7 +314,8 @@
         "HT73",
         "HT7",
         "ZC25",
-        "PL40"
+        "PL40",
+        "BT36"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ. 26/12: thêm C2 (mở từ mục chờ, ghi bốn ô mỗi đêm) và BT34 (biểu đồ số thu theo ngày trên Ops). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
     },
@@ -11207,6 +11208,30 @@
       "ghi_chu": "Làn ZV. Không đổi trần tin, ngưỡng captcha, nhịp nghỉ hay dấu dừng ngày. Không chạm tệp tới khi xong ba lượt đo S06 ngày 27, 28, 29/12."
     },
     {
+      "ma": "ZC42",
+      "slug": "s01-quet-them-giua-tuan",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-dem",
+      "phu": [
+        "ZC42"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [],
+      "cau_giao": "S01 quét thêm giữa tuần: thứ Tư quét đủ 15 trang thay lượt thử một trang, giữ nghỉ ngẫu nhiên và cửa sổ giờ như lượt tuần; trang 1 ra 0 thẻ thì lượt báo hỏng",
+      "bat_khi": "Trên máy thu: lượt thứ Tư đầu tiên mở quá một trang và ghi đúng một bản danh sách; sau ba lượt thứ Tư, số căn S01 thấy trong 35 ngày từ 1.000 trở lên (29/12 là 994) và số căn mới của từng lượt có ghi; cấy trang 1 ra 0 thẻ thì lượt thoát khác 0",
+      "vi_sao": "Số căn S01 thấy trong 35 ngày xuống 994, dưới mức 1.000 Mạnh duyệt. Mỗi tuần thêm khoảng 120 căn mới trong khi cần khoảng 200. Lượt thử hằng ngày đọc nhầm số trang thành số thẻ nên trang 1 ra 0 thẻ vẫn báo lành. Giám sát chọn lối này và cấp mã 29/12.",
+      "vung": [
+        "scripts/smoke-daily.sh",
+        "scripts/in-gio-tung-buoc.test.mjs",
+        "scripts/s01-giua-tuan.test.mjs",
+        "pipeline/scripts/cong-tac-that-v2.test.mjs",
+        "scripts/chuan-dau-ra/ban-thu.mjs"
+      ],
+      "ghi_chu": "Phiên s02 viết tệp bọc và ca kiểm; LL viết phần lệnh kiểm chuẩn và soát. Không đổi lịch launchd, số trang của lượt tuần, địa chỉ hay cách truy cập nguồn. Chạy thật từ thứ Tư nào là lời Mạnh ở Cổng Phạm vi. Thu chi tiết theo tệp ID chỉ xét sau ba tuần đo."
+    },
+    {
       "ma": "BT31",
       "slug": "lich-do-va-sao-luu-vao-so",
       "dot": "nen-ba-tang-1512",
@@ -11298,6 +11323,29 @@
         "pipeline/so-luot-chay/**"
       ],
       "ghi_chu": "Chặn trước: hôm nay chưa lượt nào sai nên miễn «con số trên màn đổi». Không migration, không đổi màn. Giám sát giao mở 27/12 sau khi ZC37 vào main."
+    },
+    {
+      "ma": "BT36",
+      "slug": "sua-phep-do-e11",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-thu",
+      "phu": [
+        "BT36"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "C2"
+      ],
+      "cau_giao": "Phép đo E11 của hồ sơ C2 chạy đúng trên bản chép DB đã có dòng C2 thật, và đỏ khi chuỗi 15 phút thôi gọi một bước cũ; bộ test của C2 không đỏ khi hai dòng «đã biết» của S02, S09 hết hạn",
+      "bat_khi": "E11 đạt trên cả DB chép đã có dòng C2 lẫn DB chép chưa có; bản bỏ bước NK2 và bản bỏ bước DO3 đều làm E11 đỏ; gỡ hai dòng «đã biết» khỏi muc-tieu.json thì bộ test C2 vẫn xanh, nguồn mất số vẫn đỏ ở báo cáo sáng; hồ sơ C2 ghim lại xanh",
+      "vi_sao": "E11 đòi DB chép chưa có dòng nào của C2. Từ lần ghi đầu trên máy thu, mọi bản chép đều có, nên hồ sơ C2 không chấm lại hay ghim lại được dù sản phẩm đúng. E11 cũng chưa bắt được bản mới bỏ hai bước cũ (Ngoài-5, Mạnh ghi giới hạn đã biết khi ký 27/12). Hai dòng «đã biết» hết hạn 05/01/2027; gỡ chúng thì ca «hỏng cả ngày» của bộ test C2 đỏ.",
+      "vung": [
+        "_acceptance/chuan-dau-ra-moi-dem/**",
+        "scripts/chuan-dau-ra-moi-dem.test.mjs"
+      ],
+      "ghi_chu": "Tên ngắn: sửa phép đo E11. Hàng nền (phép đo), miễn số trên màn; không chạm mã sản phẩm, không migration. Đổi phép đo của hồ sơ đã ký nên cần lời của Mạnh ở cổng của hàng này; chữ kỳ vọng của E11 giữ nguyên. Chấm trên M5; ghim lại hồ sơ C2 cần khoá máy thu, ước khoảng 90 phút, vì sửa tệp đo và tệp test kéo theo E12 đọc máy thu."
     },
     {
       "ma": "HT94",
@@ -11920,6 +11968,36 @@
         "_acceptance/m2-ac10-so-cap-co-dinh/**"
       ],
       "ghi_chu": "Phải soát phần tăng của danh mục là đúng rồi mới đổi số. Bộ này là phép đo của ba hồ sơ (dung-m2-song-song, don-clone-tam-design-floor, m2-ac10-so-cap-co-dinh); sửa phép đo của hồ sơ Mạnh đã ký thì cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Chưa xếp dãy. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT107",
+      "slug": "soat-dong-bo-cloud-xanh-lai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT107"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Bộ soát đồng bộ cloud xanh lại: các ca canh đường đẩy cloud và dữ liệu riêng tư đang đỏ sẵn trên main chạy tới đúng phép đo của chúng, và PR nào làm lệch thước thì đỏ ngay ở PR ấy",
+      "bat_khi": "Chạy lệnh gộp trên M5 ở main: số ca đỏ sẵn trong 23 ca từ 23 về 0; mỗi ca có chiều đỏ còn bắt được lỗi cấy; bộ test pipeline đỏ khi cấy từng kiểu lệch thước",
+      "vi_sao": "HT85 đo 27/12: 23 ca đỏ ở cả main sạch, nên lỗi thật ở đường đẩy cloud sẽ bị lẫn. Không ca nào nằm trong bộ test chạy mỗi PR.",
+      "vung": [
+        "pipeline/scripts/check-cloud-sync*",
+        "pipeline/scripts/sync-pii-mutation*",
+        "pipeline/scripts/so-nhom.itest.mjs",
+        "pipeline/scripts/source-name-entries.itest.mjs",
+        "pipeline/sync-cloud-trang-du-an.test.mjs",
+        "pipeline/sync-cloud-swap-pg.test.mjs",
+        "pipeline/test-nua.json",
+        "pipeline/lib/check-cloud-sync*",
+        "pipeline/CLAUDE.md"
+      ],
+      "ghi_chu": "Viết mã sau khi HT85 và ZC37 vào main, không sửa pipeline/sync-cloud.mjs. SLT-DC-7 không tính vào 23: đã có người sửa, đi cùng ZC37. Hàng nền, miễn số trên màn. Giám sát cấp mã 27/12."
     },
     {
       "ma": "BT32",

@@ -60,7 +60,7 @@ try {
   // Chiều đỏ: khai «chỉ chọn vùng» là xong thì lượt S02 bị giết lúc thu ra ok — phép so phải thấy.
   const k = CANH.findIndex((x) => ten(x[0]) === "s02-ngay" && x[1] === "bị dừng giữa lúc thu");
   const s02 = MUC.find((m) => m.schedule === "s02-ngay");
-  const [sai] = await trangThai("bản phá", { ...s02, shortForms: [...s02.shortForms, ["chon-vung"]] }, chay[k].ghim);
+  const [sai] = await trangThai("bản phá", { ...s02, steps: ["chon-vung"], shortForms: [] }, chay[k].ghim);
   assert.equal(sai.status, "ok", "ZC36-AC-4 chiều đỏ không dựng được");
   // Chiều đỏ thứ hai (lỗi có thật ở vòng chấm 1): ghim bước chọn bản bằng mã của lệnh, bỏ dấu «có bản hỏng» → tệp bọc thoát 1 mà sổ ra ok.
   const h = CANH.find((x) => x[1] === "bỏ bản hỏng, nạp được bản khác");

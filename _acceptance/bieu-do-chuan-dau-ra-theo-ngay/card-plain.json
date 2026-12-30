@@ -1,0 +1,135 @@
+{
+ "feature_plain": "Anh mở Ops và nhìn thấy số thu của từng nguồn theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ vẽ cho mỗi nguồn đang thu một hình số thu mỗi ngày và một đường của chuẩn «đủ», đúng số đã lưu."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ kẻ mức phải có và trần số mục ngay trên hình; đổi mức thì đường kẻ đổi theo."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ để trống ngày không có số, và chỉ hiện «0» khi đúng là không thu được gì."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ đánh dấu từng ngày theo bốn chuẩn: đạt, lệch, không đo được, chưa khai; chỉ vào ngày nào thì hiện đủ số ngày ấy."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ dựng lại số thu của 60 ngày qua, để ngày đầu tiên đã có đường mà nhìn (Hỏi-2)."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ nói rõ khi chưa có số, khi không đọc được số, và khi phép đo hằng ngày đã đứng từ ngày nào; phần còn lại của trang vẫn dùng được."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ hiện cùng một hình ở Ops trên máy thu và Ops trên máy chủ, chỉ dùng mã nguồn S0x."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đọc được trên máy tính và điện thoại, nền sáng và nền tối; chọn xem 14, 30 hay 60 ngày."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ có đủ 7 trên 7 nguồn đang thu có hình trên máy thu thật."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-6",
+   "p": "Sẽ KHÔNG để số của nguồn hiệu chuẩn S02 hiện ở trang Thu thập; hình của nó nằm ở trang Chất lượng (Hỏi-3)."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG dựng lại bốn chuẩn của ngày cũ, vì một số nguồn không còn giữ số cũ."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG tách hai lịch thu của S01 và S09, nên cột của hai nguồn này cao thấp theo lịch."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG vẽ riêng hai kênh thu phụ của S06; hai kênh ấy lệch thì vẫn có dấu."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG bỏ hay sửa hình «Luồng 7 ngày» đang có, và không thêm đường đọc số cho máy khác."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG đổi mức chuẩn nào và không gửi cảnh báo từ hình này."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Mọi tình huống của một ngày (có số, 0, không có lượt, không đọc được, chưa đo, chưa trọn) với cả nguồn hằng ngày và hằng tuần: AC-1, AC-3."
+  },
+  {
+   "i": 1,
+   "p": "Đủ bốn kết luận ở cả bốn chuẩn: AC-4. Hai loại chưa xảy ra trên máy thu nên thử bằng dữ liệu giả."
+  },
+  {
+   "i": 2,
+   "p": "Nguồn hằng ngày, hằng tuần, S02, vừa tạm dừng và mới thêm: AC-1, AC-6, AC-7."
+  },
+  {
+   "i": 3,
+   "p": "Ba chỗ nhìn: trang Thu thập trên máy thu, trên máy chủ, và trang Chất lượng: AC-6, AC-8."
+  },
+  {
+   "i": 4,
+   "p": "Các chỗ khác đọc cùng bảng số không bị thêm dòng lạ: AC-8."
+  },
+  {
+   "i": 5,
+   "p": "Cách để hở ngày thiếu số theo thói quen của công cụ theo dõi Grafana."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Nguồn vừa tạm dừng: nay mất hình từ lượt đo kế tiếp, trên cả máy thu lẫn máy chủ."
+  },
+  {
+   "i": 1,
+   "p": "Phép đo đứng mấy ngày mà nhãn vẫn ghi đạt: nay giữ hình cũ và ghi «Chưa đo từ ngày nào»."
+  },
+  {
+   "i": 2,
+   "p": "Ngày cũ không thu được gì từng có thể hiện trống: nay hiện «0» với nguồn thu hằng ngày."
+  },
+  {
+   "i": 3,
+   "p": "Một bản thu hỏng làm mất số cả ngày: nay vẽ phần đọc được và nói có bản hỏng."
+  },
+  {
+   "i": 4,
+   "p": "Phép kiểm trên máy thu không mở trang thật: nay lấy đúng hai trang đang chạy để so."
+  },
+  {
+   "i": 5,
+   "p": "Mức chưa duyệt có thể bị kẻ như mức thật: nay chỉ kẻ mức đã duyệt."
+  },
+  {
+   "i": 6,
+   "p": "Việc này có thể làm cũ bằng chứng của hai việc liền trước: nay đặt lệnh mới ở chỗ không đụng tới."
+  },
+  {
+   "i": 7,
+   "p": "Phép soát số S02 bỏ sót vài cách in: nay soát đủ ba cách."
+  },
+  {
+   "i": 8,
+   "p": "Lỡ một ngày đo trông như ngày không thu: nay ghi rõ «chưa đo»."
+  },
+  {
+   "i": 9,
+   "p": "Số đã quá cũ trông như số mới: nay có dấu riêng."
+  }
+ ]
+}

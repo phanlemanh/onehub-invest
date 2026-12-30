@@ -1104,6 +1104,14 @@ _Avoid_: nguồn tồn, inventory source
 - Code: `co-rut` · RESO: —
 _Avoid_: shrink, tụt kho
 
+**Số thu theo ngày**: Khối trên trang Thu thập (S02 ở trang Chất lượng) vẽ mỗi nguồn đang thu hai hình: cột số thu mỗi ngày kèm trần, và đường số đo của chuẩn «đủ» kèm mức; dưới cột là dấu của bốn chuẩn từng ngày (BT34).
+- Code: `so-thu-theo-ngay`, `scorecard:chuan-dau-ra`, `scorecard:so-thu-cu` · RESO: —
+_Avoid_: scorecard, biểu đồ thu, luồng 60 ngày
+
+**Bốn chuẩn đầu ra**: Bốn câu hỏi xét một nguồn mỗi ngày: «đúng khuôn», «tươi», «đủ», «nhịp, trần»; mỗi chuẩn một kết luận «đạt», «lệch», «không đo được» hoặc «chưa khai chuẩn» (BT21, C2).
+- Code: `shape`, `freshness`, `completeness`, `pacing` · `dat`, `lech`, `khong-do-duoc`, `chua-khai` · RESO: —
+_Avoid_: điểm chất lượng nguồn, SLA
+
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —
 _Avoid_: Job
