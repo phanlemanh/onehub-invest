@@ -1,0 +1,143 @@
+{
+ "feature_plain": "Khi cần nạp lại bài S03 từ dữ liệu gốc, dù bị ngắt giữa chừng, không bài nào mất ảnh đang có. Bằng cách nạp hôm nay, một lần nạp lại bị ngắt có thể làm mất ảnh của 14.453 bài.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ giữ ảnh đã tải được và đúng thứ tự ảnh của bài: bản thu ghi «tải lỗi» không bao giờ thay được nó, nạp trước hay sau cũng vậy."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ mọi cách ghi khác như hôm nay: ảnh mới vẫn vào, ảnh mà bài đã bỏ vẫn rời đi."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho nạp lại bị ngắt ở bất kỳ chỗ nào rồi chạy tiếp, ra đúng kết quả như không bị ngắt."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ nạp đủ mọi bản thu sau khi bị ngắt, không bản nào bị bỏ qua."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ báo hỏng và dừng ngay khi ảnh đã tải bù mà chưa vào được kho, kèm cách nạp lại. Hôm nay lệnh vẫn báo xong."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ nguyên lượt nạp 15 phút và lượt nửa đêm: cùng thứ tự, cùng kết quả, không chậm hơn quá 10%."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ thử trên bài thật của ngày 22/11: số bài có ảnh phải bằng số đếm thẳng từ dữ liệu gốc (17.497 bài khi đếm sáng 30/12)."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ dừng và gọi tên tệp khi tệp nhớ chỗ đã nạp tới bị hỏng, thay vì lặng lẽ nạp lại từ đầu như hôm nay. Tin S03 mới đợi tới khi có người đặt lại tệp ấy."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG để bài nào mất ảnh khi dựng lại kho từ đầu bằng lệnh nạp Hà Nội."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ KHÔNG để tài liệu dữ liệu ghi 5 bản thu tải bù ảnh trong khi thật ra có 35."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ KHÔNG nới những điều việc tải bù ảnh đã ký: không sửa dữ liệu gốc, bị nguồn chặn thì dừng hẳn."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa nạp lại thật trên máy thu. Việc ấy vẫn bị cấm sau khi gộp, tới khi có khung giờ riêng, vì tin S03 mới sẽ phải đợi khoảng 3,3 giờ."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không tải thêm ảnh cho bài còn thiếu ảnh."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa dữ liệu gốc, cấu trúc kho hay lịch chạy."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không làm lệnh nạp Hà Nội nhanh hơn."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đổi thứ tự để tin mới vào trước khi nạp lại."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Chưa lo trường hợp cùng một bài mà bộ ảnh khác nhau giữa hai lần thu; dữ liệu gốc hiện chưa có bài nào như vậy."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Chưa tự nạp ngay ảnh tải bù khi lệnh bị tắt giữa chừng; lệnh nạp hằng tuần sẽ đưa chúng vào."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Mọi kiểu bài gặp trên 68.084 bản thu thật đều có ca thử, kể cả bài nhiều ảnh (AC-1 giữ ảnh đã tải)."
+  },
+  {
+   "i": 1,
+   "p": "Sáu chỗ có thể bị ngắt trong một lượt nạp đều được thử (AC-3 ngắt rồi chạy tiếp, AC-4 không bỏ bản nào, AC-11 tệp nhớ chỗ)."
+  },
+  {
+   "i": 2,
+   "p": "Bốn đường chính đưa bài S03 vào kho đều được thử: nửa đêm, 15 phút, lệnh Hà Nội, tải bù; hai đường phụ dùng chung bộ nạp nên không có bài thử riêng (AC-3, AC-5, AC-6, AC-7)."
+  },
+  {
+   "i": 3,
+   "p": "Mọi tình trạng của tệp nhớ chỗ đã nạp tới đều được thử ở cả ba nơi dùng nó: chưa có, rỗng, sai khuôn, không đọc được, đúng (AC-11 tệp nhớ chỗ)."
+  },
+  {
+   "i": 4,
+   "p": "Cả hai kiểu tên của 35 bản thu tải bù đều có mặt trong bài thử (AC-3)."
+  },
+  {
+   "i": 5,
+   "p": "Nơi dùng danh sách ảnh phía sau không phải đổi: dạng và thứ tự giữ nguyên; tính thử trên toàn bộ dữ liệu gốc không bài nào khác."
+  }
+ ],
+ "decisions_plain": [
+  {
+   "id": "d-20261230T020147Z-1",
+   "p": "Đã đọc kho tri thức trước khi chọn cách làm."
+  },
+  {
+   "id": "d-20261230T020147Z-2",
+   "p": "Làm chung hai việc nạp lại vì cùng một lỗi; đổi lại hồ sơ có 11 tiêu chí."
+  },
+  {
+   "id": "d-20261230T020147Z-3",
+   "p": "Sửa cách ghi ảnh thay vì nhớ thêm danh sách chờ; đổi lại luật giữ ảnh phải thử kỹ từng trường hợp."
+  },
+  {
+   "id": "d-20261230T020147Z-4",
+   "p": "Bỏ cách xếp bản tải bù xuống cuối; đổi lại phép đo cũ của nó phải thay."
+  },
+  {
+   "id": "d-20261230T020147Z-5",
+   "p": "KHÔNG nạp lại thật trên máy thu; đổi lại lần nạp thật đầu tiên vẫn có thể lộ lỗi mới."
+  },
+  {
+   "id": "d-20261230T020147Z-6",
+   "p": "Thay bảy phép đo đã ký của việc tải bù ảnh. Phép cũ đo «xếp bản tải bù xuống cuối», nay bỏ; phép mới đo «không bài nào mất ảnh»."
+  },
+  {
+   "id": "d-20261230T020147Z-7",
+   "p": "Cho một lượt thử trên bài thật ở máy thu, tối đa 25 phút, trong kho dữ liệu tạm rồi xoá."
+  },
+  {
+   "id": "d-20261230T020147Z-8",
+   "p": "KHÔNG viết bản tả giao diện vì không có màn nào."
+  },
+  {
+   "id": "d-20261230T021052Z-9",
+   "p": "Giữ 11 tiêu chí trong một hồ sơ; đổi lại lượt chấm lâu hơn."
+  }
+ ]
+}

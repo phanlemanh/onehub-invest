@@ -313,8 +313,7 @@
         "HT11",
         "HT73",
         "HT7",
-        "ZC25",
-        "PL40"
+        "ZC25"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: số nguồn đang thu đạt đủ bốn chuẩn (đúng khuôn, tươi, đủ, an toàn) 7 ngày liền; 15/12 chưa đo được. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): HT49, ZC7, FR1 dời từ MSV1-sau; NK2, HT11, HT7, ZC25, PL40 từ hàng chưa có mốc. Còn ở mục chờ mà vòng này cần: TV18, ON17, TT5, TT6. Chờ điều kiện: BT16, BT17. 19/12: HT49 bỏ khỏi mốc — đã giao trong hồ sơ của HT48 (migration 140), đóng sang mục chờ. 26/12: thêm C2 (mở từ mục chờ, ghi bốn ô mỗi đêm) và BT34 (biểu đồ số thu theo ngày trên Ops). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
     },
@@ -8443,26 +8442,6 @@
       ]
     },
     {
-      "ma": "PL40",
-      "slug": "nap-lai-raw-s03-giu-anh-da-bu",
-      "dot": "nap-bu-2911",
-      "nhom": "doc-tin",
-      "phu": [
-        "PL40"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 5,
-      "dung_tren": [],
-      "cau_giao": "Nạp lại raw S03 giữ ảnh đã tải bù, không mất ảnh của bài cũ",
-      "bat_khi": "Nạp lại một ngày raw S03: số bài có ảnh không giảm",
-      "vi_sao": "Nạp bù 29/11 — hang-viec dãy P4.",
-      "vung": [
-        "pipeline/finalize-hanoi.sh",
-        "pipeline/tests/finalize-hanoi*"
-      ]
-    },
-    {
       "ma": "PL41",
       "slug": "street-raw-tran-dem-tren-phat-bieu-song",
       "dot": "nap-bu-2911",
@@ -8832,15 +8811,26 @@
       "dot": "nap-bu-2911",
       "nhom": "collector",
       "phu": [
-        "ZC25"
+        "ZC25",
+        "PL40"
       ],
       "hang": "T2",
       "vai": "nen",
-      "tieu_chi": 6,
+      "tieu_chi": 11,
       "dung_tren": [],
-      "cau_giao": "Nạp lại raw S03 chịu được ngắt giữa chừng, chạy lại tiếp đúng chỗ dừng",
-      "bat_khi": "Ngắt lượt nạp lại giữa chừng rồi chạy lại: số bài và ảnh bằng lượt không ngắt",
-      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 02:50Z (Ngoài-1, 4, 5 của ZC20 + ca DB AC-1 qua sapXepReplay; làn ZCode); rào không replay raw S03 từ state 0 tới khi ZC25 gộp."
+      "cau_giao": "Nạp lại raw S03 chịu được ngắt giữa chừng, theo thứ tự nào cũng giữ đủ ảnh đã tải bù",
+      "bat_khi": "Ngắt lượt nạp lại giữa chừng rồi chạy lại, hay nạp ngược thứ tự: số bài và ảnh bằng lượt không ngắt",
+      "vi_sao": "Nạp bù 29/11 — GS cấp 27/11 02:50Z (Ngoài-1, 4, 5 của ZC20 + ca DB AC-1 qua sapXepReplay; làn ZCode); rào không replay raw S03 từ state 0 tới khi ZC25 gộp. Gánh PL40 (giám sát 30/12): cùng một lỗi gốc, câu ghi bài S03 thay trọn danh sách ảnh theo bản nạp sau.",
+      "vung": [
+        "pipeline/import-airbnb.mjs",
+        "pipeline/lib/gop-anh-bai.mjs",
+        "pipeline/backfill-s03-media-2511.mjs",
+        "pipeline/tests/nap-lai-raw-s03*",
+        "scripts/zalo-import-daily.sh",
+        "scripts/apify-facebook-daily.sh",
+        "collector/docs/DATA-CONTRACT.md"
+      ],
+      "ghi_chu": "30/12: 11 tiêu chí, giữ một vòng vì hai mã chung một câu ghi; tách thì nhánh sau phải sửa lại đúng câu ấy. Năm tệp làn thu do Claude làm thay, ZV soát trước khi gộp (điều phối liên làn phán 30/12). Gộp rồi vẫn giữ rào «không nạp lại raw S03 từ đầu» tới khi liên làn báo gỡ."
     },
     {
       "ma": "ZC26",
@@ -14189,6 +14179,14 @@
         "PB45"
       ],
       "mo_lai_khi": "Phép đếm dem-ca.mts trên bản chép mới ra ít nhất 1 tin ở ô mất tên, ô số trên 31 trước «Tháng», hay ô hẻm kèm số trước «Tháng»"
+    },
+    {
+      "ma": "PL40",
+      "dot": "nap-bu-2911",
+      "cau_giao": "Nạp lại raw S03 giữ ảnh đã tải bù, không mất ảnh của bài cũ",
+      "phu": [],
+      "ly_do": "Gộp 30/12 vào ZC25 (giám sát phán): cùng một câu ghi bài S03 làm mất ảnh, sửa một lần cho cả hai. Kiểm ở ZC25 tiêu chí về ảnh sau khi nạp lại.",
+      "mo_lai_khi": "ZC25 đóng mà nạp lại một ngày raw S03 vẫn giảm số ảnh của bài cũ."
     }
   ],
   "da_bac": [
