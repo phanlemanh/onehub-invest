@@ -673,6 +673,30 @@
       "ghi_chu": "Làn ZCode (bộ thu); giao qua liên làn. Khuôn dòng do VH1 định nghĩa; điều kiện D1 đọc dòng nằm ở VH1. Đăng nhập lại S02 là việc tài khoản của Mạnh, không thuộc hàng. Dưới mục tiêu cỡ, làn thu. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
     },
     {
+      "ma": "VHZ6",
+      "slug": "khoa-tin-rieng-tai-khoan-s03",
+      "dot": "van-hanh-on-dinh-1411",
+      "nhom": "l08-dut-thi-biet",
+      "phu": [
+        "P1"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "VHZ1"
+      ],
+      "cau_giao": "Thêm tài khoản thu S03 ở Ops thì khoá tin nhắn riêng có sẵn từ lần ghi đầu; bộ canh đỏ khi tài khoản nào đang bật mà thiếu khoá, hoặc khi kênh vừa tự trả mã ghép cho người nhắn",
+      "bat_khi": "Trên cấu hình giả: thêm tài khoản hay bật nhóm cho tài khoản chưa có → mọi tài khoản mang khoá ngay ở lần ghi ấy; khoá đặt giá trị khác → Ops từ chối ghi; bộ canh gặp tài khoản thiếu khoá hoặc một yêu cầu ghép mới → đỏ trong một nhịp 5 phút; máy thu thật chạy thử chỉ đọc → vẫn ok",
+      "vi_sao": "30/12: tài khoản thu phụ thêm qua Ops không có khoá, đã tự trả lời hai người nhắn riêng; bộ canh vẫn báo ok và Mạnh là người phát hiện. GS mở hàng 30/12, xếp ưu tiên.",
+      "vung": [
+        "app/src/lib/zalo-admin.ts",
+        "scripts/zalo-watchdog.sh",
+        "scripts/lib/khoa-tin-rieng.sh"
+      ],
+      "ghi_chu": "Làn chung: app làn Claude, bộ canh làn ZCode (ZV) qua liên làn. Phép đo chỉ chạy trên cấu hình chép và openclaw giả; không gọi máy chủ kênh, không đổi ~/.openclaw. Căn cứ: dò sự cố 30/12 của liên làn."
+    },
+    {
       "ma": "PL1",
       "cau_giao": "Importer bỏ qua mọi snapshot thử (zalo-mock, e2e, TEST) và không ghi chúng vào stg_*",
       "vai": "nen",
