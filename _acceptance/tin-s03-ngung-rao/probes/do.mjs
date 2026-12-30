@@ -52,6 +52,20 @@ in1("quay_lai", (await q(`WITH b AS (
       FROM sale_offer_records r JOIN stg_zalo_posts p ON p.post_id = ANY (r.post_ids) WHERE r.source = 'S03' AND r.retired_at IS NULL)
   SELECT ${[14, 21, 30].flatMap((n) => [`count(*) FILTER (WHERE sau - posted_at - s03_dut_trong(posted_at, sau) > interval '${n} days')::int AS tro_lai_sau_${n}`]).join(", ")},
          count(DISTINCT offer_id)::int AS tin FROM b`))[0]);
+// Mẫu số: tin từng im quá 21 ngày (đã trừ kênh đứt), gồm quãng giữa hai bài và quãng đang im. «du_theo_doi»: quãng im bắt đầu từ 42 ngày trở lên
+// trước mốc của nhóm, để quãng nào cũng có ít nhất 21 ngày sau ngưỡng mà đăng lại.
+in1("mau_so_quay_lai", (await q(`WITH b AS (
+    SELECT r.offer_id, p.posted_at, lead(p.posted_at) OVER (PARTITION BY r.offer_id ORDER BY p.posted_at) AS sau
+      FROM sale_offer_records r JOIN stg_zalo_posts p ON p.post_id = ANY (r.post_ids) WHERE r.source = 'S03' AND r.retired_at IS NULL),
+  k AS (SELECT b.offer_id, b.posted_at, b.sau, i.moc,
+      extract(epoch FROM coalesce(b.sau, i.moc) - b.posted_at - s03_dut_trong(b.posted_at, coalesce(b.sau, i.moc))) / 86400 AS im FROM b JOIN gt22_im i USING (offer_id))
+  SELECT count(*) FILTER (WHERE im > 21)::int AS lan_im, count(*) FILTER (WHERE im > 21 AND sau IS NOT NULL)::int AS lan_dang_lai,
+         count(DISTINCT offer_id) FILTER (WHERE im > 21)::int AS tin_tung_im, count(DISTINCT offer_id) FILTER (WHERE im > 21 AND sau IS NOT NULL)::int AS tin_dang_lai,
+         count(*) FILTER (WHERE im > 21 AND posted_at <= moc - interval '42 days')::int AS lan_im_du_theo_doi,
+         count(*) FILTER (WHERE im > 21 AND sau IS NOT NULL AND posted_at <= moc - interval '42 days')::int AS lan_dang_lai_du_theo_doi FROM k`))[0]);
+in1("quang_vang_3_ngay_cuoi", await q(`WITH b AS (SELECT posted_at, lead(posted_at) OVER (ORDER BY posted_at) AS sau FROM stg_zalo_posts WHERE posted_at > (SELECT max(posted_at) FROM stg_zalo_posts) - interval '3 days')
+  SELECT to_char(posted_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS tu, round(extract(epoch FROM sau - posted_at) / 60, 1) AS phut FROM b WHERE sau - posted_at > interval '10 minutes' ORDER BY sau - posted_at DESC LIMIT 12`));
+if (process.argv.includes("--chi-quay-lai")) { await c.end(); process.exit(0); }
 
 // Nhóm có bị đứt riêng không (kênh sống mà một nhóm mất bài lâu rồi có lại).
 in1("nhom_dut_rieng", (await q(`WITH g AS (SELECT group_name, posted_at - lag(posted_at) OVER (PARTITION BY group_name ORDER BY posted_at) AS ho, lag(posted_at) OVER (PARTITION BY group_name ORDER BY posted_at) AS truoc, posted_at
