@@ -81,7 +81,7 @@ const chup = async (ten) => {
 };
 const lang = () => {};
 await xepHangGia(c, { runId: "gt22-truoc", log: lang });
-await c.query("CREATE TABLE gt22_truoc AS SELECT offer_id, nhan, cap, nut, trung_vi FROM offer_price_rank");
+await c.query("CREATE TABLE gt22_truoc AS SELECT offer_id, nhan, cap, nut, trung_vi, duoi_trung_vi_pct FROM offer_price_rank");
 await chup("truoc");
 
 // Ghi luật nháp qua đúng lệnh thật: bản 085, chỉ thêm quãng đứt vào điều kiện.
@@ -133,10 +133,16 @@ in1("nhan_doi", await q(`SELECT CASE WHEN o.source = 'S03' THEN 'S03' ELSE 'khac
     count(*) FILTER (WHERE t.nhan IS NOT NULL AND h.nhan IS NULL AND o.offer_status <> 'withdrawn')::int AS mat_vi_nhom_doi,
     count(*) FILTER (WHERE t.nhan IS NULL AND h.nhan IS NOT NULL)::int AS moi_co_nhan
   FROM public.sale_offers o LEFT JOIN gt22_truoc t USING (offer_id) LEFT JOIN offer_price_rank h USING (offer_id) GROUP BY 1, 2 ORDER BY 1, 2`));
-in1("hien_tren_invest", (await q(`WITH m AS (SELECT max(posted_at) AS t FROM stg_zalo_posts)
-  SELECT count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days')::int AS s03_trong_30_ngay,
-         count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days' AND o.offer_status = 'withdrawn')::int AS trong_do_ngung_rao
-    FROM public.sale_offers o, m WHERE o.source = 'S03' AND o.property_type IS NOT NULL AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL`))[0]);
+// Đúng điều kiện VISIBLE và chế độ «Chỉ căn giá tốt» của Invest (app/src/lib/offers-public.ts), S03 và nguồn khác; hang_truoc là bảng hạng trước khi áp.
+const VIS = `o.kind IN ('sale','rent_lt') AND o.property_type IS NOT NULL AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_id IS NOT NULL
+  AND (o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))
+  AND (o.kind <> 'sale' OR o.price_vnd >= 500000000) AND (o.kind <> 'rent_lt' OR (o.price_vnd >= 500000 AND o.price_vnd < 500000000))
+  AND o.last_seen >= (SELECT max(posted_at) FROM stg_zalo_posts) - interval '30 days'`;
+in1("hien_tren_invest", await q(`SELECT CASE WHEN o.source = 'S03' THEN 'S03' ELSE 'khac' END AS nguon, o.kind, count(*)::int AS truoc,
+    count(*) FILTER (WHERE o.offer_status <> 'withdrawn')::int AS sau,
+    count(*) FILTER (WHERE t.cap = 'du_an' AND t.nhan = 'gia-tot' AND t.duoi_trung_vi_pct <= 50)::int AS gia_tot_truoc,
+    count(*) FILTER (WHERE h.cap = 'du_an' AND h.nhan = 'gia-tot' AND h.duoi_trung_vi_pct <= 50)::int AS gia_tot_sau
+  FROM public.sale_offers o LEFT JOIN gt22_truoc t USING (offer_id) LEFT JOIN offer_price_rank h USING (offer_id) WHERE ${VIS} GROUP BY 1, 2 ORDER BY 1, 2`));
 // Tin ngừng rao có ngày thấy cuối khác ngày bài mới nhất của chính nó không (phiên audit thấy số tồn nhảy 2.993 tin ngày 26/12).
 in1("ngay_thay_cuoi", (await q(`SELECT count(*)::int AS tin, count(*) FILTER (WHERE p.moi IS NULL)::int AS khong_thay_bai,
     count(*) FILTER (WHERE p.moi > o.last_seen + interval '1 minute')::int AS bai_moi_hon, count(*) FILTER (WHERE p.moi < o.last_seen - interval '1 minute')::int AS bai_cu_hon
