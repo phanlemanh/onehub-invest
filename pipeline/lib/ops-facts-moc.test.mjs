@@ -12,6 +12,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 import { captureOpsFacts, localDbUrl, mutantPush } from "../scripts/capture-ops-facts.mjs";
 import { dropOpsSchema, makeOpsSchema, schemaUrl } from "../scripts/ops-facts-fixture.mjs";
+import { chotDbThu } from "./db-thu-chot.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const S = `ht68_moc_${process.pid}`;
@@ -26,7 +27,8 @@ const CAY_24H = [-1, -2, +1, -25];
 const CAY_AI = [-1, +1, -31 * 24];
 const MONG = { [M1.toISOString()]: { s03: 2, ai: 1 }, [M2.toISOString()]: { s03: 3, ai: 2 } };
 
-const admin = new pg.Client({ connectionString: localDbUrl() });
+// Tệp này dựng và xoá lược đồ: chỉ nhận DB của lượt.
+const admin = new pg.Client({ connectionString: chotDbThu({ ten: "ops-facts-moc", url: localDbUrl() }) });
 let setupErr = null;
 
 before(async () => {
@@ -37,6 +39,8 @@ before(async () => {
     await c.connect();
     try {
       await c.query(readFileSync(path.join(HERE, "..", "..", "db/migrations/052_ai_calls.sql"), "utf8"));
+      // HT87: hàm đọc sổ cần thêm bảng ai_spend và cột bậc giá.
+      await c.query(readFileSync(path.join(HERE, "..", "..", "db/migrations/183_tran_chung_tien_model.sql"), "utf8"));
       for (const [i, h] of CAY_24H.entries()) {
         await c.query(
           `INSERT INTO airbnb_snapshots (snapshot_id, city, source, collected_at, manifest) VALUES ($1, 'hanoi', 'zalo-agent', $2, '{}'::jsonb)`,

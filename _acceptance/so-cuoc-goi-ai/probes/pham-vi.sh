@@ -1,11 +1,16 @@
 #!/bin/bash
-# AC-10 (so-cuoc-goi-ai): tệp đổi so merge-base origin/main chỉ trong danh sách của hợp đồng (+ docs/architecture/portals.md
+# AC-10 (so-cuoc-goi-ai): tệp đổi trên nhánh gốc của hồ sơ (hai commit cố định dưới đây, HT97) chỉ trong danh sách của hợp đồng (+ docs/architecture/portals.md
 # theo luật cổng — dòng sổ S3; bốn test bất biến của kho khai trang/khối mới — dòng sổ S3); không chạm làn ZCode. Đối chứng: cùng hàm phân loại trên tệp giả.
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)" || exit 2; cd "$ROOT" || exit 2
 echo "root $ROOT sha $(git rev-parse HEAD)"
-base=$(git merge-base origin/main HEAD) || { echo "KHONG TINH DUOC DIEM RE NHANH"; exit 2; }
-files=$(git diff --name-only "$base" HEAD) || { echo "GIT DIFF LOI"; exit 2; }
+# Bằng chứng của lúc ký: không xét nhánh đang đứng, không canh thay đổi mới.
+GOC=48cfb8473f0fed1074d077a43d2c8de85da12282
+CHOT=a30e4bc52bff32beb867cfe29ed48068d58ce623
+for c in "$GOC" "$CHOT"; do
+  git cat-file -e "$c^{commit}" 2>/dev/null || { echo "KHONG DO DUOC: kho thieu commit $c"; exit 2; }
+done
+files=$(git diff --name-only "$GOC" "$CHOT") || { echo "GIT DIFF LOI"; exit 2; }
 cho_phep() {
   case "$1" in
     collector/*|pipeline/import-*|pipeline/cron/*) return 1 ;;
