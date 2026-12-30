@@ -137,6 +137,11 @@ in1("hien_tren_invest", (await q(`WITH m AS (SELECT max(posted_at) AS t FROM stg
   SELECT count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days')::int AS s03_trong_30_ngay,
          count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days' AND o.offer_status = 'withdrawn')::int AS trong_do_ngung_rao
     FROM public.sale_offers o, m WHERE o.source = 'S03' AND o.property_type IS NOT NULL AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL`))[0]);
+// Tin ngừng rao có ngày thấy cuối khác ngày bài mới nhất của chính nó không (phiên audit thấy số tồn nhảy 2.993 tin ngày 26/12).
+in1("ngay_thay_cuoi", (await q(`SELECT count(*)::int AS tin, count(*) FILTER (WHERE p.moi IS NULL)::int AS khong_thay_bai,
+    count(*) FILTER (WHERE p.moi > o.last_seen + interval '1 minute')::int AS bai_moi_hon, count(*) FILTER (WHERE p.moi < o.last_seen - interval '1 minute')::int AS bai_cu_hon
+  FROM public.sale_offers o LEFT JOIN LATERAL (SELECT max(z.posted_at) AS moi FROM stg_zalo_posts z WHERE z.post_id = ANY (o.post_ids)) p ON true
+ WHERE o.source = 'S03' AND o.offer_status = 'withdrawn'`))[0]);
 in1("du_an_con_0_tin_tren_invest", (await q(`WITH m AS (SELECT max(posted_at) AS t FROM stg_zalo_posts), x AS (
     SELECT p.project_node_id AS pj, count(*) AS truoc, count(*) FILTER (WHERE o.offer_status <> 'withdrawn') AS sau
       FROM public.sale_offers o JOIN offer_project p USING (offer_id), m
