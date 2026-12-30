@@ -5,7 +5,7 @@ slug: soat-dong-bo-cloud-xanh-lai
 owner: phanlemanh@gmail.com
 risk_tier: T2      # máy suy: chỉ sửa tệp thước và test, không tệp nào khớp t3_paths; thước thuộc năm hồ sơ T3 đã ký nên việc đổi cách đo hỏi ở Hỏi-1
 surfaces: [cli]
-status: verified
+status: signed-off
 approved_by: "Mạnh"
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-27-soat-dong-bo-cloud-xanh-lai-design.md
@@ -76,3 +76,10 @@ Hàng nền, miễn số trên màn.
 - Lúc trình thẻ: 17 trong 23 ca đã chứng là thước cũ; sáu ca (allow, fidelity, atomic, fail, overlap, anon) chưa kết luận, số đo ở design doc §2.
 - Nếu lượt chạy lại sau HT85 lộ một ca là lỗi thật: hàng này dừng, báo giám sát và hỏi Mạnh nghiệm thu phần còn lại hay chờ hàng sửa; không sửa thước cho xanh.
 - Bảng «trước và sau» của từng phép đo đã ký ở design doc §3; đó là phạm vi của Hỏi-1.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-30:
+  - Ngoài-1: Phép đo E2 không khai tệp đường đẩy cloud trong đầu vào, nên đường đẩy đổi thì bằng chứng của nó không bị báo cũ.
+  - Ngoài-2: Lời hứa «các ca kia vẫn đo được khi DB có đối tượng mới» chỉ thử trên một ca, là ca stage.
+  - Ngoài-3: Số phép tối thiểu của mỗi ca chỉ được kiểm lớn hơn 0, nên hạ số ấy thì không có gì báo đỏ.
+  - Ngoài-4: Số ca, số ca bỏ qua và giới hạn 60 giây ghi trong kỳ vọng của E5, E6, E7, E8 không có phép so tự động.
+  - Ngoài-5: Bộ đọc kết quả test của lệnh gộp chỉ được thử bằng chuỗi tự gõ, không bằng đầu ra thật.
+  - Trong hợp đồng, AC-6: Phép đếm «không ghi vào DB dùng chung» không thấy bảng tạo, ghi rồi xoá; nó chỉ có hại khi ai đó gỡ đường nối vào DB của riêng lượt.
