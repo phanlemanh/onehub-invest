@@ -35,16 +35,31 @@ const tokenTruc = async () => (await c.query(
   `SELECT DISTINCT code, x FROM (SELECT code, real_name AS x FROM source_registry UNION ALL
      SELECT code, unnest(source_ids) FROM source_registry) t WHERE x IS NOT NULL AND btrim(x) <> '' ORDER BY 1, 2`)).rows
   .map((r) => `${r.code}|${r.x}`);
+/** Tiền đề của nhóm ca «chưa áp 112»: DB của lượt không có cột cờ. */
+const doiTruoc112 = async () => {
+  assert.equal((await cotSo()).some((r) => r.column_name === "match_whole"), false, "fixture: DB thử phải ở trạng thái trước 112");
+};
+let coThat = []; // mã nguồn đang khai cờ ở DB nguồn, trả lại sau nhóm ca 112
 const khoa = (es) => [...new Set(es.map((e) => `${e.code}|${e.realName}`))].sort();
 
 before(async () => {
   assert.match(URL_THU, /\/oneinvest_suite_[a-z0-9_]+$/, "chỉ chạy trên DB thử oneinvest_suite_* (bash db/db-thu.sh … --chay)");
   await c.connect();
+  // Nguồn đã áp 112: đưa DB của lượt về trước 112, nhớ cờ thật để trả lại cho các ca đọc dữ liệu thật (AC-4 trở đi).
+  if ((await cotSo()).some((r) => r.column_name === "match_whole"))
+    coThat = (await c.query("SELECT code FROM source_registry WHERE match_whole ORDER BY 1")).rows.map((r) => r.code);
+  await c.query("ALTER TABLE source_registry DROP COLUMN IF EXISTS match_whole");
 });
 after(async () => { await c.end(); });
 
 test("AC-3 (b) DB chưa áp 112 (thiếu cột): hai bản hàm nạp trả đủ token, mọi cờ false, không ném", async () => {
-  assert.equal((await cotSo()).some((r) => r.column_name === "match_whole"), false, "fixture: DB thử phải ở trạng thái trước 112");
+  await doiTruoc112();
+  // Chiều đỏ của tiền đề: DB còn cột thì phải dừng, không đo nhầm trạng thái sau 112.
+  await c.query("BEGIN");
+  try {
+    await c.query(M112);
+    await assert.rejects(doiTruoc112, /trạng thái trước 112/);
+  } finally { await c.query("ROLLBACK"); }
   for (const [ten, nap] of [["pipeline", () => docSourceNameEntries(c)], ["app", () => appLoi.docSourceNameEntriesVoi(c)]]) {
     const es = await nap();
     assert.deepEqual(khoa(es), await tokenTruc(), `bản ${ten}: tập token lệch câu SELECT trực tiếp`);
@@ -108,6 +123,8 @@ test("AC-3 (a) đã áp 112, dòng giả S90 match_whole=true: mỗi token S90 m
     assert.ok(s90.every((e) => e.wholeOnly === true), `bản ${ten}: token S90 phải mang cờ`);
     assert.ok(es.filter((e) => e.code !== "S90").every((e) => e.wholeOnly === false), `bản ${ten}: dòng khác phải cờ false`);
   }
+  const tra = await c.query("UPDATE source_registry SET match_whole = true WHERE code = ANY($1)", [coThat]);
+  assert.equal(tra.rowCount, coThat.length, "trả cờ thật của sổ nguồn thiếu dòng");
 });
 
 // ---- AC-4: ma trận chỗ đọc × ba ca trên DB thử có S90 ----
@@ -239,9 +256,15 @@ test("AC-3 (c) không có bảng source_registry: hai bản hàm nạp trả []"
 test("AC-7 sao lưu rồi khôi phục dòng S16 trên DB thử: về đúng bản sao lưu, cờ về false, kể cả khi S16 đã có đơn vị thu", async () => {
   const AP = path.join(ROOT, "_acceptance", "che-ten-nguon-khong-lay-tu-dau", "ap-may-thu");
   const home = mkdtempSync(path.join(tmpdir(), "cten-sao-luu-"));
-  const env = { ...process.env, HOME: home, DB_AP: new URL(URL_THU).pathname.slice(1) };
+  // HOME giả để bản sao lưu không rơi vào thư mục thật; docker vẫn phải đọc cấu hình của người chạy (ngữ cảnh colima).
+  const env = { ...process.env, HOME: home, DOCKER_CONFIG: process.env.DOCKER_CONFIG ?? path.join(process.env.HOME, ".docker"), DB_AP: new URL(URL_THU).pathname.slice(1) };
   const dong = async () => JSON.stringify((await c.query(`SELECT to_jsonb(s) - 'match_whole' AS j, match_whole FROM source_registry s WHERE code = 'S16'`)).rows);
+  const nhuTruoc = async (truoc) => {
+    assert.ok((await dong()) === truoc, "AC-7 khôi phục: dòng S16 không về đúng bản sao lưu"); // so bằng boolean để lỗi không in giá trị
+  };
   try {
+    // Bản sao lưu viết cho lúc trước khi khai cờ S16; sổ thật nay đã khai, nên đưa dòng về đúng trạng thái ấy.
+    assert.equal((await c.query("UPDATE source_registry SET match_whole = false WHERE code = 'S16'")).rowCount, 1, "tiền đề: sổ nguồn có dòng S16");
     const truoc = await dong();
     const ra = execFileSync("bash", [path.join(AP, "sao-luu.sh")], { env, encoding: "utf8" });
     const tep = ra.match(/đã sao lưu: (\S+)/)?.[1];
@@ -255,7 +278,13 @@ test("AC-7 sao lưu rồi khôi phục dòng S16 trên DB thử: về đúng b�
     await c.query(`UPDATE source_registry SET real_name = $1, source_ids = $2, match_whole = true WHERE code = 'S16'`, [TEN, [MIEN]]);
     assert.ok((await dong()) !== truoc, "bước đổi dòng S16 của ca không có tác dụng");
     execFileSync("bash", [path.join(AP, "khoi-phuc-s16.sh"), tep], { env, encoding: "utf8" });
-    assert.ok((await dong()) === truoc, "AC-7 khôi phục: dòng S16 không về đúng bản sao lưu"); // so bằng boolean để lỗi không in giá trị
+    await nhuTruoc(truoc);
+    // Chiều đỏ: lệch đúng một ô thì phép so phải thấy.
+    await c.query("BEGIN");
+    try {
+      await c.query("UPDATE source_registry SET label_vi = label_vi || ' x' WHERE code = 'S16'");
+      await assert.rejects(() => nhuTruoc(truoc), /không về đúng bản sao lưu/);
+    } finally { await c.query("ROLLBACK"); }
   } finally {
     await c.query(`DELETE FROM collection_units WHERE source_code = 'S16' AND group_key = 'cten-thu'`);
     rmSync(home, { recursive: true, force: true });
