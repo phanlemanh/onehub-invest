@@ -9,7 +9,7 @@ cd "$KHO"
 git ls-files --error-unmatch collector/openclaw/hoi-phien-s03-extension.patch > /dev/null || { echo "DỪNG 0: main chưa có tệp vá"; exit 1; }
 BAM="$(shasum -a 256 collector/openclaw/hoi-phien-s03-extension.patch | cut -d' ' -f1)"; echo "MAIN=$(git rev-parse HEAD)"; echo "BAM=$BAM"
 [ "${1:-}" = "$BAM" ] || { echo "DỪNG 0: băm trong lời giao «${1:-thiếu}» khác tệp vá trên main"; exit 1; }
-SO="$PWD/collector/openclaw/tests/hoi-phien/so-dist.mjs"
+LUI="$PWD/_acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh"; SO="$PWD/collector/openclaw/tests/hoi-phien/so-dist.mjs"
 . collector/openclaw/tests/hoi-phien/dung.sh
 TAM="$(tam_that vhz3-cai)"; echo "TAM=$TAM"
 # 1.0 dựng và build hai bản
@@ -28,11 +28,11 @@ if node "$SO" "$MOI" "$GOC" > /dev/null; then echo "DỪNG 1.3: bản có vá tr
 # 1.4 sao lưu, so lại từng tệp
 BAK="$CHO/dist.bak-vhz3-$(date +%Y%m%d-%H%M%S)"; cp -R "$CHO/dist" "$BAK"; diff -r "$CHO/dist" "$BAK"; echo "BAK=$BAK"
 # 1.5 chép vào tên mới rồi đổi tên. Từ đây hỏng ở đâu cũng phải nói rõ dist có thể đã đổi, vì mọi lần dừng trước đó đều có nghĩa «chưa đụng gì»
-trap 'ma=$?; [ "$ma" = 0 ] || echo "HỎNG SAU BƯỚC 1.5 (mã $ma): dist có thể ĐÃ ĐỔI. KHÔNG khởi động lại gateway. Lùi ngay: bash lui.sh '"'"'$BAK'"'"'"' EXIT
+trap 'ma=$?; [ "$ma" = 0 ] || echo "HỎNG SAU BƯỚC 1.5 (mã $ma): dist có thể ĐÃ ĐỔI. KHÔNG khởi động lại gateway. Lùi ngay: bash '"'"'$LUI'"'"' '"'"'$BAK'"'"'"' EXIT
 rm -rf "$CHO/dist.moi-vhz3"; cp -R "$MOI" "$CHO/dist.moi-vhz3"; diff -r "$MOI" "$CHO/dist.moi-vhz3"
 rm -rf "$CHO/dist"; mv "$CHO/dist.moi-vhz3" "$CHO/dist"
 # 1.6 kiểm sau khi thay
 diff -r "$MOI" "$CHO/dist"
 openclaw plugins registry --refresh
 openclaw config validate
-echo "ĐÃ THAY DIST, CHƯA KHỞI ĐỘNG LẠI. Lùi: bash lui.sh '$BAK'"
+echo "ĐÃ THAY DIST, CHƯA KHỞI ĐỘNG LẠI. Lùi: bash '$LUI' '$BAK'"

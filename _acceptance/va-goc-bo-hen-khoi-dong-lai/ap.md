@@ -41,7 +41,8 @@ cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh '<
 ```
 
 `cai.sh` in câu «HỎNG SAU BƯỚC 1.5» nghĩa là nó ĐÃ BẮT ĐẦU thay dist — dist trên máy
-CÓ THỂ ĐÃ ĐỔI. Gặp câu ấy thì **KHÔNG khởi động lại gateway**, chạy lùi ngay rồi báo LL:
+CÓ THỂ ĐÃ ĐỔI. Gặp câu ấy thì **KHÔNG khởi động lại gateway**, chạy lùi ngay rồi báo LL. Câu ấy in sẵn dòng lệnh lùi
+đủ đường dẫn, chép nguyên là chạy được từ thư mục nào cũng được; dòng dưới là cùng lệnh, đứng ở `~/dev/onehub-invest`:
 
 ```bash
 bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
@@ -79,7 +80,7 @@ nhất một lần. Test đơn vị 37 ca, LL đã phá mười điều kiện, 
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
 - `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «chín tình huống chồng nhau đạt:
-  18 phép thử», «bảng mốc × việc xen vào đạt: 246 ô, ô nào cũng đỏ được», hai bản phá
+  18 phép thử», «bảng mốc × việc xen vào đạt: 221 ô, ô nào việc xen vào cũng xảy ra thật, ô nào cũng đỏ được», hai bản phá
   đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
 - `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
   bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
@@ -107,6 +108,9 @@ bản sao lưu có thật TRƯỚC khi đụng gì (thiếu thì dừng, chưa �
 ```bash
 cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
 ```
+
+`lui.sh` in «HỎNG GIỮA LÚC LÙI» nghĩa là dist có thể đã đổi hay đang thiếu: **KHÔNG khởi động lại gateway**, chạy lại đúng dòng lệnh
+nó in ra; vẫn hỏng thì dừng và báo LL. Bản sao lưu không bị đụng.
 
 Rồi khởi động lại gateway đúng một lần, CHỈ khi lệnh phán lùi ra «lui-bat-lai» và Mạnh cho lời riêng lúc làm.
 

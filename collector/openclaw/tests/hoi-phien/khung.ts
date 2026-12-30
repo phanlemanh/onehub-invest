@@ -55,6 +55,8 @@ export type San = {
   hoiPhien: () => Promise<KetQuaHoi>;
   /** Mọi lượt hỏi phiên đã xong, theo giờ xong. */
   cacLuotHoi: { luc: number; ketQua: KetQuaHoi }[];
+  /** Số lượt hỏi phiên đang chờ kết quả, kể cả lượt gateway hỏi trước khi mở kênh. */
+  dangHoi: number;
   soLanDong: number;
   lenLuc: number | null;
   nhipKe: number;
@@ -159,13 +161,14 @@ export async function moSan(tuyChon: { sucKhoeSauMs?: number; chiPlugin?: boolea
   const nhatKy: string[] = [];
   const ghi = (s: string) => nhatKy.push(`${((Date.now() - t0) / PHUT).toFixed(2)}' ${s}`);
   luongRa.length = 0;
-  const san = { soGhiKho: 0, soLanDong: 0, lenLuc: null, nhipKe: 0, cacLuotHoi: [] } as unknown as San;
+  const san = { soGhiKho: 0, dangHoi: 0, soLanDong: 0, lenLuc: null, nhipKe: 0, cacLuotHoi: [] } as unknown as San;
   const cfg = { channels: { zalouser: { enabled: true, profile } } };
   const base = createZalouserPluginBase({ setupWizard: {} as never, setupContract: {} as never });
   const hoiGoc = base.config.isLinked as (a: unknown, c: unknown) => Promise<KetQuaHoi>;
   const isLinked = async (account: unknown, cauHinh: unknown): Promise<KetQuaHoi> => {
     const truoc = { tuChoi: may.soTuChoiHoi, dangNhap: may.soDangNhap };
-    let ketQua: KetQuaHoi = await hoiGoc(account, cauHinh);
+    san.dangHoi += 1;
+    let ketQua: KetQuaHoi = await hoiGoc(account, cauHinh).finally(() => void (san.dangHoi -= 1));
     if (PHA === "nuot-kho" && may.dang === "kho-loi") {
       ketQua = "not-linked";
     } else if (PHA === "moi-loi-chua-ro" && ketQua === "not-linked") {

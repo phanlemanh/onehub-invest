@@ -18,6 +18,7 @@ dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản 
   # kho tạm đứng ở main với đúng tệp vá đang đo: cai.sh chỉ nhận bản đã gộp
   k=(git -C "$T/kho" -c user.name=thu -c user.email=thu@vhz3.invalid -c core.hooksPath=/dev/null)
   cp -R "$kho/collector/openclaw" "$T/kho/collector/openclaw" && cp "$4" "$T/kho/collector/openclaw/hoi-phien-s03-extension.patch" || return 1
+  mkdir -p "$T/kho/_acceptance/va-goc-bo-hen-khoi-dong-lai" && cp "$ho"/*.sh "$T/kho/_acceptance/va-goc-bo-hen-khoi-dong-lai/" || return 1
   env -u GIT_DIR -u GIT_WORK_TREE git init -q -b main "$T/kho" && "${k[@]}" add -A && "${k[@]}" commit -q -m thu || { echo "không dựng được kho tạm"; return 1; }
   bam="$(shasum -a 256 "$4" | cut -d' ' -f1)"
   dt_chay() { KHO="$T/kho" CHO="$1" MAS3_TMP_GOC="$T" PATH="$T/bin:$PATH" bash "${@:2}"; }
@@ -40,7 +41,13 @@ dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản 
   grep -q "HỎNG SAU BƯỚC 1.5" "$T/lech.out" && { echo "VHZ3-AC-6 cai.sh dừng trước khi thay dist mà báo đã đổi"; loi=1; }
   wait $p3; [ $? = 3 ] || { echo "VHZ3-AC-6 openclaw hỏng mã 3 sau khi thay dist mà cai.sh không thoát 3"; loi=1; }
   bak="$(sed -n 's/^BAK=//p' "$T/nua.out")"
-  [ -n "$bak" ] && tail -1 "$T/nua.out" | grep -qF "dist có thể ĐÃ ĐỔI. KHÔNG khởi động lại gateway. Lùi ngay: bash lui.sh '$bak'" || { echo "VHZ3-AC-6 cai.sh hỏng sau khi thay dist mà không nói: $(tail -1 "$T/nua.out")"; loi=1; }
+  [ -n "$bak" ] && tail -1 "$T/nua.out" | grep -qF "dist có thể ĐÃ ĐỔI. KHÔNG khởi động lại gateway. Lùi ngay: bash '$T/kho/_acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh' '$bak'" || { echo "VHZ3-AC-6 cai.sh hỏng sau khi thay dist mà không nói: $(tail -1 "$T/nua.out")"; loi=1; }
+  # lùi hỏng giữa chừng (openclaw vẫn hỏng) thì phải nói; rồi chạy ĐÚNG dòng lệnh cai.sh đã in, đứng ở thư mục khác, thì phải về bản đầu
+  CHO="$T/nua" PATH="$T/bin-hong:$PATH" bash "$ho/lui.sh" "$bak" > "$T/lui-hong.out" 2>&1; c=$?
+  [ "$c" = 3 ] && tail -1 "$T/lui-hong.out" | grep -qF "HỎNG GIỮA LÚC LÙI (mã 3)" || { echo "VHZ3-AC-6 lui.sh hỏng giữa chừng mà không nói (mã $c): $(tail -1 "$T/lui-hong.out")"; loi=1; }
+  rm -rf "$T/nua/dist"; c="$(sed -n 's/.*Lùi ngay: //p' "$T/nua.out")"
+  ( cd / && CHO="$T/nua" PATH="$T/bin:$PATH" bash -c "$c" ) > "$T/lui-in.out" 2>&1 && diff -r "$T/nua/dist" "$T/dau" > /dev/null || { echo "VHZ3-AC-6 dòng lệnh lùi mà cai.sh in ra không lùi được: $(tail -1 "$T/lui-in.out")"; loi=1; }
+  grep -q "HỎNG GIỮA LÚC LÙI" "$T/lui-in.out" && { echo "VHZ3-AC-6 lui.sh lùi được mà vẫn báo hỏng"; loi=1; }
   wait $p1 || { echo "VHZ3-AC-6 cai.sh hỏng: $(tail -2 "$T/cai.out")"; return 1; }
   grep -q "HỎNG SAU BƯỚC 1.5" "$T/cai.out" && { echo "VHZ3-AC-6 cai.sh cài được mà vẫn báo hỏng"; loi=1; }
   dt_dau "$T/dung/dist" || loi=1
@@ -51,7 +58,7 @@ dt_tep_ap() { # $1 thư mục tạm · $2 bản chỉ có mã album · $3 bản 
   diff -r "$T/dung/dist" "$T/moi" > /dev/null || { echo "VHZ3-AC-6 lui.sh từ chối mà đã đụng dist"; loi=1; }
   dt_chay "$T/dung" "$ho/lui.sh" "$bak" > "$T/lui.out" 2>&1 && diff -r "$T/dung/dist" "$T/dau" > /dev/null || { echo "VHZ3-AC-6 lui.sh lùi rồi mà khác bản đầu: $(tail -1 "$T/lui.out")"; loi=1; }
   grep -qE "^launchctl|gateway (restart|stop|start)" "$T/goi" && { echo "VHZ3-AC-6 tệp lệnh tự khởi động lại gateway"; loi=1; }
-  [ "$(grep -c "^openclaw config validate" "$T/goi")" = 2 ] || { echo "VHZ3-AC-6 thiếu bước kiểm cấu hình sau cài hay sau lùi"; loi=1; }
+  [ "$(grep -c "^openclaw config validate" "$T/goi")" = 3 ] || { echo "VHZ3-AC-6 thiếu bước kiểm cấu hình sau cài hay sau lùi"; loi=1; }
   [ "$loi" = 0 ] && echo "ba tệp lệnh của hồ sơ áp: chỉ cài bản đã gộp đúng băm; cài được, lùi về đúng bản đầu; lệch nền, thiếu bản sao lưu hay còn lượt agent thì dừng, chưa đụng gì"
 }
 dt_kiem_truoc() { # $1 thư mục tạm · $2 thư mục hồ sơ áp: kiem-truoc.sh chỉ cho qua khi mọi điều kiện trừ điều 6 đều đạt. Ma trận dùng đầu ra giả, mỗi điều kiện một ca; rồi một ca chạy tien-kiem.mjs thật trên cây trống để chứng hai bên đọc cùng một khuôn.

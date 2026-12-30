@@ -11,16 +11,20 @@ import { GIAY, type KetQuaHoi, moSan, PHUT, type San } from "./khung.js";
 import { KetNoiGia } from "./mang-gia.js";
 
 export const MOC = ["đọc kho", "đăng nhập", "hỏi phiên sẵn có", "hỏi phiên vừa đăng nhập", "đăng nhập lại", "hỏi lần hai", "hỏi lúc kết nối đang sống"] as const;
-export const VIEC = ["không gì", "lượt khác đã thay phiên", "lượt khác đang đăng nhập", "lượt khác bỏ phiên, đăng nhập hỏng vì mạng", "kênh lên rồi kết nối đóng", "quét QR xong", "quét QR xong, phiên mới rớt mạng ngay"] as const;
+export const VIEC = ["không gì", "lượt khác đã thay phiên", "lượt khác đang đăng nhập", "lượt khác bỏ phiên, đăng nhập hỏng vì mạng", "kênh lên rồi kết nối đóng", "lượt khác chờ chung lần đăng nhập", "kênh mở, chờ chung lần đăng nhập", "quét QR xong", "quét QR xong, phiên mới rớt mạng ngay"] as const;
 export const TRA_LOI = ["được", "từ chối", "rớt mạng", "quá giờ"] as const;
 type O = { moc: (typeof MOC)[number]; viec: (typeof VIEC)[number]; traLoi: (typeof TRA_LOI)[number]; con: boolean };
 
 const cho = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 const laQR = (viec: O["viec"]) => viec.startsWith("quét QR xong");
 const DANG_NHAP = new Set<string>(["đăng nhập", "đăng nhập lại"]);
+const chung = (viec: O["viec"]) => viec.endsWith("chờ chung lần đăng nhập");
 
 /** Ô có thể xảy ra thật. Trả câu lý do nếu không. */
 function boVi({ moc, viec, traLoi, con }: O): string | null {
+  // Lượt A giữ khoá đăng nhập thì lượt khác và kênh chỉ chờ chung: không ai thay, bỏ hay đóng được gì. Ngoài hai mốc ấy thì không có gì để chờ chung.
+  if (viec !== "không gì" && !laQR(viec) && chung(viec) !== DANG_NHAP.has(moc)) return "đang đăng nhập thì mọi lượt khác chờ chung, và chỉ lúc ấy";
+  if (moc === "đọc kho" && viec === "lượt khác bỏ phiên, đăng nhập hỏng vì mạng") return "chưa ai đăng nhập thì không có phiên để bỏ";
   if (!con && (traLoi === "được" || laQR(viec))) return "phiên lưu vừa dùng được thì chưa chết";
   if (moc === "đọc kho" && (traLoi === "rớt mạng" || traLoi === "quá giờ")) return "bước đọc kho không ra mạng; kho đọc lỗi đo ở E1";
   if (moc === "đọc kho" && traLoi === "từ chối" && (laQR(viec)) !== con) return "kho trống là phiên lưu chết, trừ khi vừa quét QR";
@@ -42,42 +46,58 @@ export function phaiLa({ moc, viec, traLoi, con }: O): KetQuaHoi[] {
   return con ? ["linked", "unknown"] : ["unknown", "not-linked"];
 }
 
-async function xen(s: San, viec: O["viec"], coPhien: boolean) {
-  const cu = s.may.soDangNhap;
-  if (viec === "không gì") return;
+/** Gây việc xen vào. Trả về phép kiểm, gọi ngay trước khi câu trả lời của lượt A về: việc ghi trên nhãn phải để lại dấu vết thật, ở mọi mốc. */
+async function xen(s: San, viec: O["viec"], coPhien: boolean, a0: number): Promise<() => void> {
+  const { may } = s;
+  const cu = may.soDangNhap;
+  const da = s.cacLuotHoi.length;
+  const hong = may.soHongBuocHai;
+  const phai = (dung: boolean, cau: string) => expect(dung, `VHZ3 khung: việc xen vào không xảy ra (${viec}): ${cau}`).toBe(true);
+  if (viec === "không gì") return () => phai(may.soDangNhap === cu && s.cacLuotHoi.length === da, "có lượt khác chen vào");
   if (laQR(viec)) {
     s.quetXong();
     await cho(2 * GIAY);
-    expect(s.may.chiNhanCookie, "VHZ3 khung: chưa quét QR xong").not.toBeNull();
+    expect(may.chiNhanCookie, "VHZ3 khung: chưa quét QR xong").not.toBeNull();
     if (viec !== "quét QR xong") {
-      const dang = s.may.dang;
-      s.may.dang = "mang";
-      const da = s.cacLuotHoi.length;
+      const dang = may.dang;
+      may.dang = "mang";
+      const daHoi = s.cacLuotHoi.length;
       void s.hoiPhien(); // lượt khác hỏi trên phiên vừa quét thì rớt mạng: phiên ấy bị bỏ khỏi bộ nhớ
       await cho(1 * GIAY);
-      expect(s.cacLuotHoi.length, "VHZ3 khung: lượt hỏi trên phiên vừa quét chưa xong").toBe(da + 1);
-      s.may.dang = dang;
+      expect(s.cacLuotHoi.length, "VHZ3 khung: lượt hỏi trên phiên vừa quét chưa xong").toBe(daHoi + 1);
+      may.dang = dang;
     }
-    return;
+    return () => {};
+  }
+  if (viec === "lượt khác chờ chung lần đăng nhập") {
+    void s.hoiPhien();
+    return () => expect([s.dangHoi, may.soDangNhap - cu, may.dangChoDangNhap, KetNoiGia.dangMo.length], `VHZ3 khung: việc xen vào không xảy ra (${viec})`).toEqual([2, 0, 1, 0]);
+  }
+  if (viec === "kênh mở, chờ chung lần đăng nhập") {
+    void s.mo();
+    return () => expect([s.dangHoi, may.soDangNhap - cu, may.dangChoDangNhap, KetNoiGia.dangMo.length], `VHZ3 khung: việc xen vào không xảy ra (${viec})`).toEqual([2, 0, 1, 0]);
   }
   if (viec === "kênh lên rồi kết nối đóng") {
     if (KetNoiGia.dangMo.length === 0) void s.mo();
     await cho(7.4 * GIAY);
-    // Lượt A đang giữ khoá đăng nhập thì kênh cũng phải chờ: chưa có gì để đóng.
-    if (coPhien) expect(KetNoiGia.dangMo.length, "VHZ3 khung: kênh chưa lên để đóng").toBe(1);
-    KetNoiGia.dangMo[0]?.dong(1006, "");
-    return;
+    phai(KetNoiGia.dangMo.length === 1, "kênh chưa lên để đóng");
+    KetNoiGia.dangMo[0]!.dong(1006, "");
+    return () => phai(KetNoiGia.dangMo.length === 0, "kết nối chưa đóng");
   }
-  // Lượt B gặp đúng phiên A đang dùng và bị từ chối, nên bỏ phiên ấy rồi đăng nhập lại.
-  if (coPhien) s.may.phienBo.add(cu);
-  if (viec === "lượt khác đang đăng nhập") s.may.chamDangNhap.set(cu + 1, 10 * GIAY);
-  if (viec === "lượt khác bỏ phiên, đăng nhập hỏng vì mạng" && coPhien) s.may.dang = "buoc-hai";
+  // Lượt B gặp đúng phiên A đang dùng và bị từ chối, nên bỏ phiên ấy rồi đăng nhập lại. Lúc kênh đang sống thì chính kênh đăng nhập lại, sau 5 giây.
+  if (coPhien) may.phienBo.add(cu);
+  if (viec === "lượt khác đang đăng nhập") may.chamDangNhap.set(cu + 1, 10 * GIAY);
+  if (viec === "lượt khác bỏ phiên, đăng nhập hỏng vì mạng") may.dang = "buoc-hai";
   void s.hoiPhien();
   await cho(2 * GIAY);
-  s.may.dang = null;
-  if (coPhien && KetNoiGia.dangMo.length === 0 && s.lenLuc === null) {
-    expect(s.may.soDangNhap - cu, `VHZ3 khung: lượt B chưa bỏ phiên (${viec})`).toBe(1);
-  }
+  // Mạng lành lại ngay sau lần đăng nhập hỏng đầu tiên, để câu trả lời của lượt A về trên mạng lành.
+  while (may.dang === "buoc-hai" && may.soHongBuocHai === hong && Date.now() < a0 + 8 * GIAY) await cho(0.25 * GIAY);
+  if (may.dang === "buoc-hai") may.dang = null;
+  return () => {
+    phai(may.soDangNhap > cu, "không có lần đăng nhập nào thêm");
+    if (viec === "lượt khác đang đăng nhập") phai(may.dangChoDangNhap === 1, "không ai còn đang đăng nhập");
+    if (viec === "lượt khác bỏ phiên, đăng nhập hỏng vì mạng") phai(may.soHongBuocHai > hong, "không lần đăng nhập nào hỏng");
+  };
 }
 
 export async function chayO(o: O, giu: (s: San) => void): Promise<void> {
@@ -120,8 +140,9 @@ export async function chayO(o: O, giu: (s: San) => void): Promise<void> {
   may.cham.clear();
   may.chamDangNhap.clear();
   if (may.dang === "kho-trong" && o.con) may.dang = null; // lượt A đã đọc thấy kho trống
-  await xen(s, o.viec, o.moc !== "đọc kho" && !DANG_NHAP.has(o.moc));
+  const kiem = await xen(s, o.viec, o.moc !== "đọc kho", a0);
   await cho(Math.max(0, a0 + 8.5 * GIAY - Date.now()));
+  kiem();
 
   if (o.traLoi === "từ chối") may.phienBo.add(cua);
   else may.phienBo.delete(cua);

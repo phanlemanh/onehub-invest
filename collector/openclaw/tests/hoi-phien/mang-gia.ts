@@ -80,6 +80,9 @@ export class MayChuGia {
   /** Lần đọc kho kế tiếp chậm bao lâu; giá trị là của lúc bắt đầu đọc. */
   chamKho = 0;
   soDangNhap = 0;
+  /** Lần đăng nhập đang chờ trả lời, và lần hỏng ở bước hai vì mạng: dấu vết để bảng biết việc xen vào có xảy ra thật hay không. */
+  dangChoDangNhap = 0;
+  soHongBuocHai = 0;
   /** Lượt hỏi tài khoản bị trả mã lỗi. */
   soTuChoiHoi = 0;
   goiNgoai: string[] = [];
@@ -102,7 +105,9 @@ export class MayChuGia {
     const lan = this.soDangNhap; // lần đăng nhập của CHÍNH lời gọi này, dù trả lời muộn hơn lần sau
     const chamVao = buoc === "mot" ? this.chamDangNhap.get(lan) : undefined;
     if (chamVao) {
+      this.dangChoDangNhap += 1;
       await new Promise((r) => setTimeout(r, chamVao));
+      this.dangChoDangNhap -= 1;
     }
     switch (this.dang) {
       case "mang":
@@ -123,6 +128,7 @@ export class MayChuGia {
       case "tu-choi-buoc-hai-hong":
         // Phiên trong bộ nhớ không còn (kết nối đóng là plugin bỏ phiên), nên lượt hỏi nào cũng đi qua bước hai.
         if (buoc === "hai") {
+          this.soHongBuocHai += 1;
           throw new TypeError(`fetch failed ${CAU_LO}`, { cause: { code: "ECONNRESET" } });
         }
         break;
