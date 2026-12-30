@@ -1,5 +1,5 @@
 {
- "feature_plain": "Trợ lý gắn nhãn có khoá riêng để nộp nhãn. Khoá ấy chỉ gửi được nhãn vào hàng chờ anh chấp thuận, không làm được việc nào khác trên Ops, và thu hồi được bất cứ lúc nào.",
+ "feature_plain": "Trợ lý gắn nhãn có khoá riêng để nộp nhãn. Khoá ấy chỉ gửi được nhãn vào hàng chờ anh chấp thuận, không làm được việc nào khác trên Ops, và thu hồi được bất cứ lúc nào. Một điểm còn hở trong phép đo AC-2 (khoá không mở được cửa khác): cửa xem ảnh tin chưa được đo đúng cách; ký nghĩa là nhận điểm này làm giới hạn. PR của việc này do anh tự bấm gộp, vì nó thêm một câu vào luật 7.",
  "will_do": [
   {
    "id": "AC-1",
@@ -119,5 +119,6 @@
    "i": 4,
    "p": "Phép thử «không cấp được khoá trên cloud» có thể đạt vì lý do khác. Đã đòi đúng lý do từ chối và thêm ca đối chứng."
   }
- ]
+ ],
+ "scope_plain": "Phần để lại cho việc sau, giữ như đã duyệt ở Cổng Phạm vi:"
 }
