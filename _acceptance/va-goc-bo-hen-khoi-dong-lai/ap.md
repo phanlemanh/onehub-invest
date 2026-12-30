@@ -57,13 +57,12 @@ So với runbook `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: bỏ b
 BAT=$(date -Iseconds); launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
 ```
 
-PID ngay sau khi bật có thể chưa hiện (`-`): đọc lại mỗi vài giây; quá 2 phút vẫn `-`
-mới để rỗng (runbook, dòng `pidSauBat`):
-
-Rồi lập tệp mốc cho lệnh phán lùi, trong cùng cửa sổ (đặt lại `MAS3_TR_MOC`, `MAS3_CFG_SHA` của lượt hai trước):
+Rồi lập tệp mốc cho lệnh phán lùi, trong cùng cửa sổ (đặt lại `MAS3_TR_MOC`, `MAS3_CFG_SHA` của lượt hai trước). Lệnh đầu chờ PID hiện,
+tối đa 2 phút; quá 2 phút thì để rỗng (runbook, dòng `pidSauBat`):
 
 ```bash
-P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); [ "$P" = - ] && P=''; T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
+P=-; for i in $(seq 1 24); do P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); case "$P" in ''|-) P=''; sleep 5;; *) break;; esac; done; echo "PID: ${P:-chưa có sau 2 phút}"
+T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
 ```
 
 ## 2. Số chạy thử (bản vá mới, patch tại commit `cf2d36e92929ec95fc1b1719dc60b6b3232f9c0a`)
@@ -107,10 +106,10 @@ bản sao lưu có thật TRƯỚC khi đụng gì (thiếu thì dừng, chưa �
 `config validate`. KHÔNG khởi động lại gateway trong tệp này.
 
 ```bash
-cd ~/dev/onehub-invest
-bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
-# rồi khởi động lại gateway đúng một lần, CHỈ khi lệnh phán lùi ra «lui-bat-lai» và Mạnh cho lời riêng lúc làm.
+cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
 ```
+
+Rồi khởi động lại gateway đúng một lần, CHỈ khi lệnh phán lùi ra «lui-bat-lai» và Mạnh cho lời riêng lúc làm.
 
 Lùi xong `diff -r` với bản sao lưu phải rỗng (đối chiếu thêm bằng `so-dist.mjs`, thoát 0).
 
@@ -123,14 +122,23 @@ thì `phai-lui.mjs` so với thời điểm trước cài và phán «lui-bat-la
 
 ```bash
 BAT=$(date -Iseconds); launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
-# PID ngay sau khi bật có thể chưa hiện (`-`): đọc lại mỗi vài giây, quá 2 phút mới để rỗng:
-P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); [ "$P" = - ] && P=''
+P=-; for i in $(seq 1 24); do P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); case "$P" in ''|-) P=''; sleep 5;; *) break;; esac; done; echo "PID: ${P:-chưa có sau 2 phút}"
 T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
-# canh lại 30 phút đầu bằng tệp mốc mới:
+```
+
+Canh lại 30 phút đầu bằng tệp mốc mới:
+
+```bash
 node collector/openclaw/tests/ma-album/phai-lui.mjs ~/.config/onehub/vhz3/moc.json
 ```
 
-## 5. Lệnh kiểm sau (sáu điều đã dùng hai lần ngày 29/12; điều 6 — agent 0 lượt — là bắt buộc)
+### Cài lại khi máy đã có VHZ3
+
+`cai.sh` chỉ nhận bản đang chạy là bản CHỈ có mã album, nên cài bản mới đè lên bản VHZ3 cũ sẽ dừng. Làm mục 0
+trước; lượt hai thoát 0 thì chạy `lui.sh` với bản sao lưu của lần cài trước, rồi `cai.sh` ngay sau. Giữa hai lệnh KHÔNG khởi động lại
+gateway: chỉ khởi động lại một lần, sau khi cài xong (mục 1b).
+
+## 5. Lệnh kiểm sau (sáu điều; năm điều đầu đã dùng hai lần ngày 29/12, điều 6 — agent 0 lượt — là bắt buộc)
 
 1. `openclaw gateway call health --json` — kênh zalouser `linked=true`, `running=true`,
    `lifecycle=ready`, không `lastError`.
