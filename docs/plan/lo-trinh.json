@@ -11946,6 +11946,36 @@
       "ghi_chu": "Phải soát phần tăng của danh mục là đúng rồi mới đổi số. Bộ này là phép đo của ba hồ sơ (dung-m2-song-song, don-clone-tam-design-floor, m2-ac10-so-cap-co-dinh); sửa phép đo của hồ sơ Mạnh đã ký thì cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Chưa xếp dãy. Hàng nền, miễn số trên màn."
     },
     {
+      "ma": "HT107",
+      "slug": "soat-dong-bo-cloud-xanh-lai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT107"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Bộ soát đồng bộ cloud xanh lại: các ca canh đường đẩy cloud và dữ liệu riêng tư đang đỏ sẵn trên main chạy tới đúng phép đo của chúng, và PR nào làm lệch thước thì đỏ ngay ở PR ấy",
+      "bat_khi": "Chạy lệnh gộp trên M5 ở main: số ca đỏ sẵn trong 23 ca từ 23 về 0; mỗi ca có chiều đỏ còn bắt được lỗi cấy; bộ test pipeline đỏ khi cấy từng kiểu lệch thước",
+      "vi_sao": "HT85 đo 27/12: 23 ca đỏ ở cả main sạch, nên lỗi thật ở đường đẩy cloud sẽ bị lẫn. Không ca nào nằm trong bộ test chạy mỗi PR.",
+      "vung": [
+        "pipeline/scripts/check-cloud-sync*",
+        "pipeline/scripts/sync-pii-mutation*",
+        "pipeline/scripts/so-nhom.itest.mjs",
+        "pipeline/scripts/source-name-entries.itest.mjs",
+        "pipeline/sync-cloud-trang-du-an.test.mjs",
+        "pipeline/sync-cloud-swap-pg.test.mjs",
+        "pipeline/test-nua.json",
+        "pipeline/lib/check-cloud-sync*",
+        "pipeline/CLAUDE.md"
+      ],
+      "ghi_chu": "Viết mã sau khi HT85 và ZC37 vào main, không sửa pipeline/sync-cloud.mjs. SLT-DC-7 không tính vào 23: đã có người sửa, đi cùng ZC37. Hàng nền, miễn số trên màn. Giám sát cấp mã 27/12."
+    },
+    {
       "ma": "BT32",
       "slug": "doi-deepseek-ban-1214",
       "dot": "nen-ba-tang-1512",
