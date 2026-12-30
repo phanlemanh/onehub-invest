@@ -36,7 +36,7 @@ tin S06 cũ vẫn góp giá, vì S06 chưa có luật.
    lượt trạng thái. DB không có bảng hạng thì không thêm điều kiện.
 4. **Chữ**: lý do «Ngừng rao — quá 21 ngày không thấy đăng lại» ở Ops; `CONTEXT.md` hai mục.
 5. **Bước trạng thái chào**: câu đếm cuối của `trang-thai-chao.mjs` chạy quá 5 phút ngay sau lượt ghi đầu (đo 30/12 trên M5), nên bật luật
-   mà không sửa thì job mỗi giờ kẹt. Đổi câu đếm cho không phải ghép chuỗi trên mọi tin.
+   mà không sửa thì job mỗi giờ kẹt. Đổi câu đếm cho không phải ghép chuỗi trên mọi tin. Cả bước phải xong dưới 60 giây trên bản chép đủ cỡ (AC-11).
 6. **Bộ kiểm cũ**: ca «chưa áp 085» của V6 đòi DB chưa có luật. Áp xong, mọi bản chép đều có luật, nên ca ấy phải tự bỏ qua có ghi lý do.
 
 ## 5. Vì sao trừ kênh đứt theo cả nguồn
@@ -75,7 +75,8 @@ Bản chép kho lúc 13:27 ngày 30/12 (giờ VN), DB dùng một lần ở M5, 
 - Kênh đứt: 6 quãng từ 6 giờ trở lên, cộng 128,2 giờ, ngắn nhất 7,5 giờ; mốc 12 giờ ra 5 quãng; mốc 3 giờ ra 8 quãng.
 - Ngày im sau khi trừ kênh đứt: 0-7 ngày 4.796 · 8-14 ngày 3.279 · 15-21 ngày 3.024 · 22-30 ngày 2.993 · 31-45 ngày 4.507 · trên 45 ngày 5.248.
 - Nhãn mất vì chính tin ngừng rao: 1.580 thuê, 428 bán. Tin còn rao mất nhãn vì nhóm so đổi: 17 thuê, 103 bán ở S03; 41 thuê, 47 bán ở nguồn khác. Tin mới có nhãn: 41 ở S03, 6 ở nguồn khác.
-- 162 tin từng im quá 21 ngày rồi đăng lại; ở mốc 30 ngày là 59 tin.
+- Lần đứt ngắn không bị tính: trong bản chép, quãng vắng dài nhất ngày 30/12 là 17,8 phút. Lần đứt 13,5 phút ngày 30/12 là số giám sát báo, chưa đối chiếu với bản chép (bản chép dừng ở bài lúc 13:14); nó ngắn hơn mốc 6 giờ nên luật không trừ, và E2 có ca đúng cỡ ấy.
+- Ẩn oan: 12.893 tin từng im quá 21 ngày kể từ 18/10, 162 tin đăng lại (1,3%). Chỉ tính lần im đã theo dõi thêm đủ 21 ngày: 103 trên 6.522 lần (1,6%). Bài đăng lại mà máy tách thành tin mới không đếm được; khi ấy tin mới vẫn hiện. Ở mốc 30 ngày có 59 lần đăng lại.
 - Nhóm hổng riêng: 16 trên 89 nhóm có lần hổng quá 7 ngày, trong đó 1 nhóm đông. 14 tin nằm ở nhóm im quá 21 ngày, chưa bị coi là ngừng rao.
 - 1005 người bán có số trên tin S03; 299 người hết tin S03 đang rao. Ô «Tin đang rao» ở hồ sơ người bán không đổi, vì ô ấy cộng mọi tin chưa nghỉ.
 - 12 dự án có tin S03, 9 dự án còn tin S03 đang rao; trong 472 dự án có tin đủ diện tích trên Invest, 0 dự án hết tin.

@@ -23,11 +23,11 @@
   },
   {
    "id": "AC-10",
-   "p": "Sẽ diễn tập trọn chuỗi áp trên bản chép kho và đối chiếu số bằng một câu đếm viết riêng."
+   "p": "Sẽ diễn tập trọn chuỗi áp và lùi trên bản chép kho: số trước, sau khớp một câu đếm viết riêng, và một lệnh lùi đưa mọi tin, mọi hạng giá về như trước."
   },
   {
    "id": "AC-11",
-   "p": "Sẽ có một lệnh lùi đưa mọi tin và hạng giá về như trước, đã thử trên bản chép trước khi áp thật."
+   "p": "Sẽ sửa bước cập nhật trạng thái chạy mỗi giờ để cả bước xong dưới 60 giây. Hiện câu đếm cuối của nó chạy quá 5 phút chưa xong sau khi bật luật; không sửa thì việc chạy mỗi giờ bị kẹt."
   }
  ],
  "wont_do": [
@@ -41,7 +41,7 @@
   },
   {
    "id": "AC-8",
-   "p": "Sẽ KHÔNG mất tin hay người bán nào trong kho; chạy lại lần hai không đổi gì, mỗi lần xong trong 5 phút."
+   "p": "Sẽ KHÔNG mất tin hay người bán nào trong kho; chạy lại lần hai không đổi gì."
   },
   {
    "id": "AC-9",
@@ -49,7 +49,7 @@
   },
   {
    "id": "AC-12",
-   "p": "Sẽ KHÔNG để bộ kiểm cũ nào của luật này đỏ; ca nào được bỏ qua phải ghi tên."
+   "p": "Sẽ KHÔNG để bộ kiểm cũ nào của luật này đỏ. Chỉ bỏ qua các ca có ghi tên, và chỉ khi kho đã có luật."
   },
   {
    "id": "OOS-1",
@@ -69,7 +69,7 @@
   },
   {
    "id": "OOS-5",
-   "p": "Sẽ KHÔNG đổi ô «Tin đang rao» ở hồ sơ người bán trên Ops: ô ấy vẫn cộng cả tin ngừng rao."
+   "p": "Sẽ KHÔNG đổi ô «Tin đang rao» ở hồ sơ người bán, môi giới trên Ops: ô ấy vẫn cộng cả tin ngừng rao. Việc này để ở GT24 số tin đang rao của môi giới."
   },
   {
    "id": "OOS-6",
@@ -103,7 +103,7 @@
   },
   {
    "i": 6,
-   "p": "Để sau: một nhóm S03 đứt riêng khi kênh vẫn sống, tin S06, giá trung vị ở trang khu vực."
+   "p": "Để sau: số tin đang rao của môi giới (GT24), một nhóm S03 đứt riêng khi kênh vẫn sống, tin S06, giá trung vị ở trang khu vực."
   },
   {
    "i": 7,

@@ -29,7 +29,8 @@ Số chạy thử trên bản chép kho lúc 13:27 ngày 30/12 (giờ VN), DB d�
 - API tin rao không giới hạn ngày: 23.847 → 11.186 tin S03. Số tin theo toà ở API tra căn: 7.259 → 2.959 tin, 153 → 138 toà.
 - Cả 12.661 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
 - Lùi: 23.847 tin về đang rao, 0 tin ngừng rao. 5 tin trong số ấy vừa vào kho lúc chép, chưa qua bước trạng thái nên trước đó là «chưa rõ».
-- 162 tin từng im quá 21 ngày rồi đăng lại.
+- Ẩn oan: 12.893 tin từng im quá 21 ngày kể từ 18/10, 162 tin đăng lại (1,3%). Chỉ tính lần im đã theo dõi thêm đủ
+  21 ngày: 103 trên 6.522 lần (1,6%). Bài đăng lại mà máy tách thành tin mới không đếm được.
 
 Source input: lời giao của giám sát sáng 30/12; luật gốc `_acceptance/tin-ngung-rao-khong-thay-lai/contract.md`.
 
@@ -55,16 +56,18 @@ tin ngừng rao đều do luật 21 ngày.
 - AC-7: Given một tin ngừng rao, When mở nó ở Ops, Then lý do không chấm hạng ghi «Ngừng rao — quá 21 ngày không thấy đăng lại»;
   `CONTEXT.md` mục «Trạng thái chào» và «Ngừng rao» nói luật chỉ áp S03 và trừ ngày kênh đứt. (cross-layer)
 - AC-8: Given kho trước khi áp, When chạy bước trạng thái chào hai lần liền, Then không dòng tin nào mất, tên và số người bán không
-  đổi, lần hai không ghi thêm và không thu hồi phát biểu nào; mỗi lần xong trong 5 phút, kể cả lần đầu ghi hơn một vạn phát biểu.
+  đổi, lần hai không ghi thêm và không thu hồi phát biểu nào.
 - AC-9: Given số đã đổi ở máy thu, When lượt đẩy cloud chạy, Then không cần cột hay bảng mới trên Supabase, `offer_status` không rời
   máy, và không bảng nào mất quá nửa số dòng (mức khiến lượt đẩy tự dừng).
-- AC-10: Given bản chép DB máy thu, When diễn tập trọn chuỗi áp, Then số tin ngừng rao và số tin ở Căn giá tốt trước, sau bằng số đếm bằng
-  câu SQL viết riêng; hồ sơ áp ghi các số ấy kèm giờ chụp bản chép, làm số tham chiếu.
-- AC-11: Given hồ sơ áp, When diễn tập trên bản chép, Then 085 và 192 vào trong một giao dịch, lệnh lùi đưa mọi tin về trạng thái và
-  hạng như trước khi áp, lệnh kiểm sau so với số kỳ vọng đo tại chỗ ngay trước khi áp, lệch là đỏ; bản chép mới hơn hồ sơ
-  mà áp đúng thì vẫn xanh; hồ sơ có đủ lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau.
-- AC-12: Given DB đã áp 085 và 192, When chạy lại bộ kiểm của V6, PL19 và độ trễ ngừng rao, Then không ca nào đỏ; chỉ các ca đòi DB chưa có luật được bỏ qua, theo
-  một danh sách ghi đích danh.
+- AC-10: Given bản chép DB máy thu và hồ sơ áp, When diễn tập trọn chuỗi, Then 085 và 192 vào trong một giao dịch; số tin ngừng rao và số tin
+  ở Căn giá tốt trước, sau bằng số đếm bằng câu SQL viết riêng; lệnh lùi đưa mọi tin về trạng thái và hạng như trước khi áp; lệnh kiểm sau
+  so với số kỳ vọng đo tại chỗ ngay trước khi áp, lệch là đỏ, bản chép mới hơn hồ sơ mà áp đúng thì vẫn xanh. Hồ sơ có đủ lệnh áp, số chạy
+  thử kèm giờ chụp, sao lưu, cách lùi, lệnh kiểm sau.
+- AC-11: Given bản chép đủ cỡ vừa áp 085 và 192, chưa cập nhật thống kê bảng, When chạy trọn bước trạng thái chào bằng đúng lệnh của tác vụ mỗi
+  giờ, Then cả bước, tính cả câu đếm cuối, xong dưới 60 giây trên M5 ở lượt ghi đầu, lượt hai và lượt lùi. Không sửa câu đếm cuối thì tác vụ
+  mỗi giờ kẹt, nên việc sửa nằm trong vòng này.
+- AC-12: Given DB đã áp 085 và 192, When chạy lại bộ kiểm của V6, PL19 và độ trễ ngừng rao, Then không ca nào đỏ; chỉ các ca đòi DB chưa có
+  luật được bỏ qua, theo một danh sách ghi đích danh. DB chưa áp luật thì chính các ca ấy vẫn chạy, không ca nào bị bỏ qua.
 
 ## Coverage
 
@@ -76,9 +79,9 @@ tin ngừng rao đều do luật 21 ngày.
   `pipeline/sql` và mọi nơi đọc `offer_price_rank` ở `app`, `data-api`, quét 30/12]
 - Trục D, vận hành: áp | chạy lại | lùi | đẩy cloud | DB chưa áp. [CE: năm thứ của hồ sơ áp, AGENTS.md]
 - Core: im quá 21 ngày (AC-1) · kênh đứt (AC-2) · đăng lại (AC-3) · mọi cấp hạng (AC-4) · Căn giá tốt (AC-5) · danh sách tin (AC-6) ·
-  chữ trên màn (AC-7) · không mất dữ liệu (AC-8) · đẩy cloud (AC-9) · số thật (AC-10) · áp, lùi (AC-11) · bộ kiểm cũ (AC-12).
+  chữ trên màn (AC-7) · không mất dữ liệu (AC-8) · đẩy cloud (AC-9) · số thật, áp, lùi (AC-10) · thời gian chạy (AC-11) · bộ kiểm cũ (AC-12).
 - Tự đổi theo, không viết mã: số tin theo toà, vì số này vốn chỉ đếm tin đang rao; hồ sơ áp ghi trước, sau.
-- Later: một nhóm S03 đứt riêng khi kênh vẫn sống; tin S06; trung vị giá theo phường ở trang khu vực.
+- Later: số tin đang rao của môi giới (GT24); một nhóm S03 đứt riêng khi kênh vẫn sống; tin S06; trung vị giá theo phường ở trang khu vực.
 - Never: xoá tin hay che người bán vì ngừng rao.
 
 ## Out of scope
@@ -88,7 +91,8 @@ tin ngừng rao đều do luật 21 ngày.
 - Trung vị giá theo phường và tỉ suất ở trang khu vực (`500_asset_stats.sql`): vẫn tính trên mọi tin trong kho, đổi ở việc riêng.
 - Đưa `offer_status` lên Supabase: không cần, vì màn đọc lý do trong bảng hạng đã có trên cloud.
 - Tin đã cọc, đã bán: vòng này không đổi cách hiện.
-- Ô «Tin đang rao» ở hồ sơ người bán trên Ops: vẫn cộng cả tin ngừng rao, vì luật đếm ấy còn quyết ai là môi giới và điểm tiềm năng.
+- Ô «Tin đang rao» ở hồ sơ người bán trên Ops: vẫn cộng cả tin ngừng rao, vì luật đếm ấy còn quyết ai là môi giới. Để ở hàng riêng
+  GT24 số tin đang rao của môi giới.
 - Sửa migration 085. Mọi điều chỉnh nằm ở 192.
 
 ## Notes

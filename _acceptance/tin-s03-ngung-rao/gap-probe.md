@@ -20,3 +20,5 @@ Người đọc: một tác tử con chỉ đọc năm tệp (thiết kế, hợ
 | P1 | design, contract AC-6, AC-7, AC-11 | Tin withdrawn vì lý do khác cũng bị gọi là quá 21 ngày | Câu lý do sai, lùi không về như cũ | Đếm tin withdrawn trước khi áp; một định nghĩa chung | fixed: đo 0 tin withdrawn trước khi áp ở mọi nguồn; hợp đồng thêm định nghĩa, chỉ S03 |
 | P1 | contract AC-10, AC-11, E4, E5, E9 đến E12 | Số chạy thử trôi theo ngày; mốc so là main đang chạy | Áp đúng mà kiểm sau đỏ; sau gộp chiều đỏ hết đỏ [chin-phep-do-cu-do-san#F1] | Đo kỳ vọng tại chỗ trước khi áp; ghim sha | fixed: AC-10, AC-11, E10, E11 đổi; mốc so ghim b77b045bf |
 | P1 | contract AC-5, AC-7, E5, E7 | Hai màn người nhìn không có phép đo trên màn | Ops hiện ô trống mà test vẫn xanh | Ui-check trên DB thử qua bước thật | fixed: thêm E5b, E7b, E7c, nhãn cross-layer cho AC-7 |
+
+Ghi chú 30/12 chiều: sau lượt phản biện, AC-10 và AC-11 cũ gộp thành AC-10; AC-11 nay là thời gian chạy của bước trạng thái. Mã trong bảng trên là mã lúc phản biện.

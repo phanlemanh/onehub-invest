@@ -19,7 +19,7 @@ evals:
     cmd: cd pipeline && bash ../db/db-thu.sh oneinvest_suite_gt22 --chay-trong node --test --test-concurrency=1 --test-name-pattern="GT22-AC-2 " scripts/tin-s03-ngung-rao.itest.mjs
     paths: ["db/migrations/192_*.sql", "pipeline/scripts/tin-s03-ngung-rao.itest.mjs"]
     expected: >
-      exit 0; kênh đứt 5 ngày: tin im 25 ngày còn active, tin im 27 ngày thành withdrawn; hai bài cách nhau 5 giờ 59 phút không tính là đứt, 6 giờ thì tính;
+      exit 0; kênh đứt 5 ngày: tin im 25 ngày còn active, tin im 27 ngày thành withdrawn; hai bài cách nhau 13,5 phút hay 5 giờ 59 phút không tính là đứt, 6 giờ thì tính;
       ba tuần mà đêm nào cũng vắng bài 5 giờ thì ngưỡng không trôi; quãng đứt chỉ giao một phần với quãng im thì trừ đúng phần giao; bài thử và bài S05 không lấp quãng đứt. Chiều đỏ: bỏ phép trừ thì đỏ với
       «GT22-AC-2 tin bị ngừng rao vì ngày kênh đứt».
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -127,9 +127,8 @@ evals:
     layer: backend-effect
     paths: ["db/migrations/192_*.sql", "pipeline/trang-thai-chao.mjs", "_acceptance/tin-s03-ngung-rao/rang/khong-mat.mjs"]
     expected: >
-      Trên bản chép thật: số dòng tin, cột nghỉ, tên và số người bán trước bằng sau; lượt hai 0 phát biểu mới, 0 rút; mỗi lượt gọi đúng lệnh thật và dưới 300 giây. Số tin ngừng rao lớn hơn 0, không thì đỏ «không
-      có gì để đo». Chiều đỏ: xoá một dòng giữa hai lần đếm thì đỏ;
-      lệnh bản b77b045bf thì đỏ vì quá giờ ở câu đếm cuối.
+      Trên bản chép thật: số dòng tin, cột nghỉ, tên và số người bán trước bằng sau; lượt hai 0 phát biểu mới, 0 rút. Số tin ngừng rao lớn hơn 0, không thì đỏ «không
+      có gì để đo». Chiều đỏ: xoá một dòng giữa hai lần đếm thì đỏ.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9
@@ -156,7 +155,7 @@ evals:
       mỗi số kèm giờ chụp. Chiều đỏ: câu đếm riêng lấy 22 ngày thay 21 thì đỏ.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
-    criterion: AC-11
+    criterion: AC-10
     executor: script
     chay_rieng: true
     cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay bash _acceptance/tin-s03-ngung-rao/rang/ap-roi-lui.sh
@@ -168,6 +167,19 @@ evals:
       khi áp. Lệnh kiểm so với số đo tại chỗ ngay trước khi áp: đổi ngày của vài tin trước khi áp mà áp đúng thì vẫn xanh, đổi trạng
       thái một tin sau khi áp thì đỏ. Hồ sơ có đủ năm mục.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E13
+    criterion: AC-11
+    executor: script
+    chay_rieng: true
+    cmd: bash db/db-thu.sh oneinvest_suite_gt22 --chay node _acceptance/tin-s03-ngung-rao/rang/do-gio.mjs
+    long_running: 30
+    layer: backend-effect
+    paths: ["db/migrations/192_*.sql", "pipeline/trang-thai-chao.mjs", "_acceptance/tin-s03-ngung-rao/rang/do-gio.mjs"]
+    expected: >
+      Trên bản chép đủ cỡ, tắt autovacuum và không ANALYZE sau khi áp: gọi đúng tệp trang-thai-chao.mjs như tác vụ mỗi giờ, đo từ lúc khởi tới lúc thoát. Lượt ghi đầu, lượt hai, lượt
+      lùi đều thoát 0 và dưới 60 giây; in giờ từng lượt, số tin và số phát biểu. Bản chép dưới 20.000 tin S03 hay lượt đầu ghi dưới 10.000 phát biểu thì đỏ «bản chép không đủ cỡ».
+      Chiều đỏ: tệp trang-thai-chao.mjs bản b77b045bf trên cùng DB bị ngắt ở giây 60, đỏ với «GT22-AC-11 bước trạng thái chạy quá giờ».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E12
     criterion: AC-12
     executor: script
@@ -178,5 +190,5 @@ evals:
     paths: ["db/migrations/192_*.sql", "pipeline/scripts/trang-thai-chao*.itest.mjs", "pipeline/scripts/pl19-khong-do-them.mjs", "pipeline/do-mot-can-nha.test.mjs", "_acceptance/tin-s03-ngung-rao/rang/bo-kiem-cu.sh"]
     expected: >
       Áp 085 và 192 lên DB lượt rồi chạy bộ V6, PL19 và độ trễ ngừng rao: 0 đỏ; ca bỏ qua đúng bằng danh sách đích danh trong bo-kiem-cu.sh, bỏ qua thêm một ca là đỏ; số ca chạy bằng tổng trừ danh sách ấy. Chiều đỏ: bộ V6 bản
-      b77b045bf trên cùng DB phải đỏ ở ca «chưa áp 085», chứng phép đo thấy được chuyện này.
+      b77b045bf trên cùng DB phải đỏ ở ca «chưa áp 085», chứng phép đo thấy được chuyện này. Dưới ngưỡng: DB lượt chỉ có migration tới 084 thì các ca ấy chạy thật, không ca nào bị bỏ qua.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
