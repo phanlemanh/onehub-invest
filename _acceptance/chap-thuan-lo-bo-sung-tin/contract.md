@@ -22,8 +22,8 @@ theo lô với ba điều kiện (ROADMAP §3 mục 61): tách ca biên, soát m
 Mục 63 (24/11) viết «Ô đầu tiên xin lên nấc là số phòng ngủ; số WC chờ sửa lời nhắc», vì model điền số WC ở 36 bài mà người ghi «không nêu». Lượt chấm bóng dùng
 lời nhắc khác, đòi bài nói thẳng mới điền, nhưng chưa ai đo nó trên 36 bài ấy. Hợp đồng này vì thế chỉ mở lô số WC sau khi đo đạt (AC-2, tờ áp bước 3).
 
-Chữ ký Cổng Bằng chứng của hồ sơ này phủ luôn việc áp lên máy thu theo `ap-may-thu.md`: migration 195, lượt đóng thẻ trùng của NB9, một lượt đọc hai lần gọi model
-(ước 0,3–0,4 USD, trần 1 USD, trong trần chung 20 USD mỗi ngày) và lượt nạp kết quả.
+Chữ ký Cổng Bằng chứng của hồ sơ này phủ luôn việc áp lên máy thu theo `ap-may-thu.md`, đúng thứ tự: migration 195, một lượt đọc hai lần gọi model
+(ước 0,3–0,4 USD, trần 1 USD, trong trần chung 20 USD mỗi ngày), nạp kết quả, rồi mới tới lượt đóng thẻ trùng của NB9.
 
 Source input: hàng NB5, NB12 trong `docs/plan/lo-trinh.json`; ROADMAP §3 mục 61, 63.
 

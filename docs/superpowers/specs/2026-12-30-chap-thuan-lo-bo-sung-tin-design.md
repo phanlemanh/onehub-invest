@@ -90,7 +90,7 @@ Phản hồi của máy chủ khi mở lô không mang dấu nào cho biết dò
 ## 6. NB12
 
 `phanNhom` của `pipeline/lib/dong-the-bo-sung-tin.mjs` thêm một điều kiện: thẻ có `evidence.doi_chieu` khác rỗng thì không thuộc nhóm hai. Câu đếm độc
-lập đổi theo. Lượt đóng thật của NB9 (đã ký 27/11, bị rào chờ NB12) chạy sau khi hàng này gộp.
+lập đổi theo. Lượt đóng thật của NB9 (đã ký 27/11, bị rào chờ NB12) chạy sau khi hàng này gộp và sau lượt đọc hai lần (mục 8).
 
 ## 7. Phần tách sang NB14
 

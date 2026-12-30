@@ -35,7 +35,7 @@
   },
   {
    "id": "AC-9",
-   "p": "Sẽ cho chạy lượt dọn thẻ trùng đang bị giữ, và giữ lại các thẻ còn phần đối chiếu chưa ai xem."
+   "p": "Sẽ cho chạy lượt dọn thẻ trùng đang bị giữ, sau lượt máy đọc hai lần, và giữ lại các thẻ còn phần đối chiếu chưa ai xem."
   },
   {
    "id": "AC-10",
