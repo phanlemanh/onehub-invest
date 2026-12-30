@@ -1,0 +1,109 @@
+schema_version: 1
+feature_slug: chap-thuan-lo-bo-sung-tin
+# Mọi eval chạm DB chạy trên DB riêng của lượt, ở M5 qua khe chấm. Bản sao mã nói ở «chiều đỏ» do chính phép đo dựng trong thư mục tạm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-1
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "pipeline/scripts/nap-cham-bong.mjs", "agent/src/enrich/cham-bong/**"]
+    expected: "exit 0; tệp vào do chính chay() của NB1 sinh với model giả, không viết tay: 9 đề xuất gồm khớp, bỏ trống, lệch hai lần, bác đồng thuận, thiếu một lần đọc, bài đổi chữ sau khi đọc, đề xuất đã quyết, thẻ có ô khác vừa được quyết, tệp có dòng JSON cụt → số nạp và số bỏ theo lý do đúng bằng số tính tay; thẻ có ô khác vừa được quyết vẫn nạp; nạp lần hai thêm 0 dòng, băm bảng không đổi. Chiều đỏ: bỏ phép so băm chữ bài thì đỏ «bài đã đổi chữ vẫn được nạp»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-2
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**"]
+    expected: "exit 0; ma trận ô (5) × ô tin (trống, trùng, lệch) × kết cục (5) × giá trị khác trên thẻ hay trên tin chung bài × lịch sử (mới, bị đánh sai, ở lô trả, ở lô rút) × phiên bản đọc (cũ, mới): tập vào lô bằng tập tính tay; ô chưa ký nấc 2, hay số WC thiếu tệp số đo đạt, thì lô của ô ấy đóng; mỗi đề xuất chờ nằm đúng một chỗ, tổng khớp câu đếm viết độc lập. Chiều đỏ: bỏ từng điều kiện một trong bản sao, mỗi lần đỏ gọi tên điều kiện ấy"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-3
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts", "app/src/components/ops/review/lo/**"]
+    expected: "exit 0; lô 200: mở ra 75 đề xuất khác nhau, mở lại ba lần và mở bằng người khác cùng một tập, cùng thứ tự; đánh dấu 5 dòng, xong 2 trang rồi mở phiên mới: còn đủ 5 dấu và 2 trang; lô 8: đủ 8; rút 200 lần trên 200 lô gieo giống nhau thì đề xuất đầu và cuối danh sách được chọn với tần suất trong khoảng tin cậy 99,9% của 75/200; trang dựng từ phản hồi thật có đủ mọi dòng của mẫu, kể cả từ dòng thứ 11. Chiều đỏ: bảng mặc định 10 dòng một trang thì đỏ «màn thiếu dòng»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-4
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts", "app/src/components/ops/review/lo/**", "app/src/lib/ops/the-cai-loi.ts"]
+    expected: "exit 0; mẫu 75, 40, 8, 1 cho 7, 4, 1, 1 thẻ cài; mỗi thẻ cài đổi số, giữ nguyên câu trích, câu căn cứ mang số cài; phản hồi lúc mở, HTML, thứ tự dòng, phản hồi của lối mở bài gốc: không khoá hay giá trị nào phân biệt được thẻ cài; không câu trích nào lặp hai dòng cùng tin; sau chấp thuận không giá trị cài nào ở field_assertions hay sale_offers. Chiều đỏ: ba bản sao (thêm khoá lộ, căn cứ giữ số thật, bài gốc hiện giá trị thẻ) đều đỏ «lộ thẻ cài»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-5
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts"]
+    expected: "exit 0; 0 và 2 dòng sai với 5/7 thẻ cài → chấp thuận được; 3 và 5 dòng sai → bị trả; 0 dòng sai với 0/7 hay 4/7 thẻ cài → 409, phải soát lại, phản hồi không nêu dòng sót, mẫu 75 giữ nguyên, thẻ cài đổi hết, dấu trên dòng thật còn; các ca không đạt thì băm sale_offer_records, field_assertions, enrichment_proposals, review_queue không đổi; đánh sai 7 thẻ cài cộng 2 dòng thật → vẫn đạt; hai người cùng chốt → một được, một 409; chưa chốt, thiếu trang, đã trả, máy khách tự khai số dòng sai → 409. Chiều đỏ: bỏ vế thẻ cài thì ca 0/7 đỏ «chấp thuận khi người soát không bắt được lỗi»; ngưỡng 4 thì ca 3 dòng đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-6
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts", "app/src/app/api/v1/ops/review/[[]id]/decide/route.ts"]
+    expected: "exit 0; lô 100 với mẫu 75, 2 dòng sai, 5 đề xuất đổi giữa chừng (thẻ bị bác, tin có giá trị, đề xuất bị thay, bài đổi chữ, đề xuất khác giá trị chen vào): ghi đúng 93, kê 5 lý do, đề xuất bỏ qua không để lại phát biểu sống nào ở field_assertions; 2 dòng sai vẫn chờ; dòng đã soát có method hitl bậc fact, dòng ngoài mẫu có method e2_llm hay e1_rule; tin chung bài ngoài lô có giá trị sẵn thì không đổi; thẻ ba ô còn hai ô chờ vẫn pending, thẻ chỉ còn đối chiếu chuyển đúng hạng mục đối chiếu; lỗi ở dòng 60 thì lùi trọn; hai người chấp thuận cùng lúc chỉ một lần ghi. Chiều đỏ: ghi cả lô bằng hitl thì đỏ «dòng ngoài mẫu mang bậc người»; bỏ bước xét lại thì đỏ «ghi giá trị của bài đã đổi»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-7
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts", "app/src/lib/ops/review-dau-trang.ts", "scripts/bao-cao-ngay.mjs"]
+    expected: "exit 0; mỗi thao tác đúng một dòng ops_audit đủ khoá trong cùng giao dịch; làm hỏng câu ghi nhật ký thì cả thao tác lùi; sau khi chấp thuận lô 100, «Đã quyết hôm nay» và số của báo cáo ngày tăng đúng bằng số thẻ có dòng trong mẫu, không tính 25 thẻ ngoài mẫu; hai câu SQL vẫn giống nhau từng ký tự"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-8
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts"]
+    expected: "exit 0; chạy trên cả hai thân hàm hoàn tác (063 đang chạy ở máy thu và 066): băm ô của tin, tin chung bài, căn, trọn dòng đề xuất và trọn dòng thẻ trước chấp thuận bằng sau khi rút; căn đã có sẵn đúng giá trị ấy từ tin khác vẫn giữ; duyệt lại từng thẻ sau khi rút cho đúng bậc; dòng người sửa sau chấp thuận giữ nguyên và nằm trong danh sách không đè; chạy reconcile_stale_offers giữa chấp thuận và rút: lượt nạp không vỡ, đề xuất bị gộp được liệt ra; đã có thẻ chờ mới cho cùng tin thì đề xuất gắn sang thẻ ấy; rút lần hai 0 thay đổi; nhật ký có đủ hai lần. Chiều đỏ: gọi thẳng revert_enrichment thì đỏ «đề xuất không về chờ» và «căn mất giá trị vốn có»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-9
+    chay_rieng: true
+    paths: ["pipeline/lib/dong-the-bo-sung-tin.mjs", "pipeline/scripts/dong-the-bo-sung-tin*", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**"]
+    expected: "exit 0; 12 thẻ nhóm hai, 3 mang đối chiếu chưa xét, 1 mang mảng đối chiếu rỗng: đóng đúng 9, 3 thẻ giữ pending, câu đếm độc lập ra 9; toàn bộ test của NB9 còn xanh. Chiều đỏ: bỏ điều kiện mới thì đỏ «đóng thẻ còn đối chiếu»"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-10
+    chay_rieng: true
+    paths: ["db/migrations/*_lo_bo_sung_tin.sql", "db/migrations/lui/*lo_bo_sung_tin*", "app/src/lib/ops/review-batches.ts", "app/src/lib/autonomy-levels.ts", "_acceptance/chap-thuan-lo-bo-sung-tin/rang/**", "app/src/app/api/v1/ops/review/batches/**", "app/src/lib/api-surface.ts"]
+    expected: "exit 0; bốn đường mở, chốt, chấp thuận, rút × chưa đăng nhập, Xem, Vận hành, bearer: chỉ Vận hành trở lên qua, các vai khác nhận 401 hay 403 và phản hồi không mang chữ bài; lược đồ không có review_queue thì trang hiện thông báo có sẵn, không 500. Chiều đỏ: bỏ kiemQuyen ở một đường thì đỏ gọi tên đường ấy"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-10
+    executor: ui-check
+    ref: config:executors.design.ui_check
+    layer: ui-observed
+    chay_rieng: true
+    paths: ["app/src/components/ops/review/**", "app/src/app/ops/review/**"]
+    steps:
+      - "Mở app trên DB riêng của lượt có dữ liệu gieo (một lô 100, một lô 8), đăng nhập tài khoản ops thử của lượt."
+      - "Ở 1280 và 375: Theo lô → Soát lô → đánh sai 2 dòng → soát hết các trang → Chốt soát → Chấp thuận → Rút cả lô, chụp mỗi trạng thái."
+      - "Làm lại trọn đường bằng bàn phím ở 1280."
+      - "Mở lô đánh sai 4 dòng để thấy lô bị trả; lô không đánh dòng nào để thấy yêu cầu soát lại; mở màn khi không còn lô; chặn đường tải để thấy lỗi và Thử lại."
+      - "Mở tab Từng thẻ, so với ảnh màn hiện tại."
+    expected: "Mỗi trạng thái ST-* của đặc tả UX có ảnh ở hai khổ, sáng và tối; nút Sai nằm trong khung ở 375; trang không cuộn ngang; số trên màn khớp số trong DB của lượt; che email ở thanh bên"
+    evidence_required: [run_id, screenshot, verifier, verified_at]
