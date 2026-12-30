@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: aae05a3d79bcc96cb4d16e60a1109be5beeca988
+verified_commit: edb85083808953c71ea1ca5bb2815e914db0926a
 human_signoff: Mạnh 2026-12-30
 ---
 
@@ -250,3 +250,7 @@ none — mọi eval chạy một lượt, không có kết quả lẫn lộn.
 Round 1: lượt đầu bị giám sát dừng trước khi có phán quyết (phép đo E10 đặt lại mật khẩu tài khoản ops thử trên DB máy thu; phép đo đã sửa, kết quả E10 của lượt đó không dùng làm bằng chứng). Chạy lại: E1–E10 đạt; hai lệnh suite hồi quy (`agent`, `app`) đỏ, và một phát hiện trong hợp đồng ở AC-7 (S02 tạm dừng mà hình không mất). Trả về khâu viết mã.
 
 Round 2: chạy trên commit aae05a3d7 (sửa hình S02 khi tạm dừng, đường «đủ» không trộn đơn vị, siết phép đo). E1–E10 đạt, chín lệnh suite hồi quy đạt. Chờ người quyết ở Cổng Bằng chứng.
+
+### Re-pin lần 1 — 2026-12-30, do lấy main 40ac6d3e4 và sửa địa chỉ DB giả trong test sau chữ ký
+run_id: repin-20261230T083441Z-83441
+sha: edb85083808953c71ea1ca5bb2815e914db0926a · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · ngoài làn máy: E9 · AC không có chốt máy: AC-9 · chập chờn (đỏ lần đầu, đạt khi chạy lại): bieu-do-chuan-dau-ra-theo-ngay E1 · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang/chay.sh)
