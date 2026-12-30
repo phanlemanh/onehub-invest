@@ -5,7 +5,7 @@ slug: sua-phep-do-e11
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 design_doc: docs/superpowers/specs/2026-12-29-sua-phep-do-e11-design.md
 approved_by: Mạnh
 approved_at: 2026-12-29
@@ -58,3 +58,11 @@ Bảng phủ ca: design doc §4.
 - Điều kiện gộp ngoài bốn tiêu chí: hồ sơ C2 ghim lại xanh trong chính PR này, vì nhánh sửa tệp mà mười hai phép đo của C2 theo dõi. Lượt ghim ấy chạy trọn E11 mới và
   E12 trên máy thu, dưới khoá.
 - Không migration, không lịch chạy, không cloud. Gộp xong máy thu không phải áp gì.
+- Ngoài-1 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Nếu lượt kiểm chạy sau 23 giờ hoặc vắt qua nửa đêm, kết quả hiện «chưa đạt» thay vì «không đo được», dù sản phẩm không lỗi. — `_acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.sh`
+- Ngoài-2 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Lượt kiểm chạy khuya có thể báo hỏng dù mã đúng, làm người đọc kết quả tưởng có lỗi thật. — `_acceptance/sua-phep-do-e11/rang/chuoi-mot.mjs`
+- Ngoài-3 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Khi máy chấm cạn bộ nhớ, bộ canh có thể dừng nhầm một việc khác đang chạy trên cùng máy, tuy khả năng rất thấp. — `_acceptance/sua-phep-do-e11/rang/chay.sh`
+- Ngoài-4 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Kiểm vào khoảng 23 giờ tới nửa đêm, hoặc lượt kiểm kéo qua ngày mới, sẽ báo đỏ dù sản phẩm đúng. — `_acceptance/sua-phep-do-e11/rang/chuoi-mot.mjs`
+- Ngoài-5 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Một nửa số lượt kiểm danh sách «đã biết» chỉ lặp lại nửa kia, nên trông như kiểm thêm một trường hợp mà thực ra không. — `_acceptance/sua-phep-do-e11/rang/da-biet.mjs`
+- Ngoài-6 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Sau này khi một việc khác sửa xong một giới hạn còn lại, một phép kiểm của việc này sẽ báo đỏ dù việc kia làm đúng. — `_acceptance/sua-phep-do-e11/rang/pham-vi.mjs`
+- Ngoài-7 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Khi máy chấm cạn bộ nhớ, hệ thống báo đã dừng lượt kiểm nhưng phần nặng nhất vẫn chạy thêm một lúc và để lại tệp tạm, việc khác trên máy chưa được trả bộ nhớ ngay. — `_acceptance/sua-phep-do-e11/rang/chay.sh`
+- Ngoài-8 (máy định tuyến 2026-12-30, đề xuất S4 known-limits): Nếu sau này bước đo vẫn ghi dòng kết quả nhưng thôi lưu ảnh chụp trạng thái, phép kiểm có thể vẫn báo đạt. — `_acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs`
