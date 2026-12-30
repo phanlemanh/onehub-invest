@@ -56,23 +56,23 @@ Rồi lập tệp mốc cho lệnh phán lùi, trong cùng cửa sổ (đặt l�
 P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); [ "$P" = - ] && P=''; T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
 ```
 
-## 2. Số chạy thử (bản vá mới, patch tại commit `2c4809191eb03de0cffec011609229f40f9a1842`)
+## 2. Số chạy thử (bản vá mới, patch tại commit `cf2d36e92929ec95fc1b1719dc60b6b3232f9c0a`)
 
-Sáu chế độ trên đúng bản vá cuối, chạy 06:32–06:36 ngày 30/12 (ngoài khung 05:30–06:30,
-tải 1 phút dưới 12, tối đa ba chế độ một lúc), giờ lấy từ tệp output đo; lượt chấm 1
-REJECT là lỗi điều kiện đầu lượt hai — đã sửa thành chờ khóa đăng nhập đang chạy thay
-vì kết luận mất phiên, kèm ca đo mới «… bị từ chối đúng lúc lượt khác còn đang đăng nhập
-lại» (bản 177c3f14c đỏ đúng hai ca này, bản mới đạt):
+Sáu chế độ trên đúng bản vá cuối, chạy 06:54–07:01 ngày 30/12 (tải 1 phút dưới 12,
+tối đa ba chế độ một lúc), giờ lấy từ tệp output đo; hai việc của lượt chấm 1 đã sửa:
+điều kiện nhánh phiên-vừa-tự-đăng-nhập trả về điều kiện cũ (`daDangNhapLuotNay`) —
+vì invalidateApi ngay dưới xoá luôn khóa đăng nhập; ap.md mục 2 chép đúng số tệp ra
+(bốn tình huống, 7 phép thử, plugin 235):
 
 - `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
-- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «ba tình huống chồng nhau đạt:
-  5 phép thử», hai bản phá đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
+- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «bốn tình huống chồng nhau đạt:
+  7 phép thử», hai bản phá đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
 - `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
   bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
 - `chay.sh cho-khac` — thoát 0, «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ
-  test có sẵn của plugin trên bản đã vá: 234 đạt, 0 đỏ, 0 tệp không nạp được.
+  test có sẵn của plugin trên bản đã vá: 235 đạt, 0 đỏ, 0 tệp không nạp được.
 - `chay.sh khoa-gui` — thoát 0, «VHZ3-AC-5 đạt: 7 lớp».
 - `chay.sh dien-tap` — thoát 0, «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
 - Test đơn vị `zalo-js.session-query.test.ts` — 19/19 (mỗi hàng bảng quyết định một ca;
@@ -80,7 +80,7 @@ lại» (bản 177c3f14c đỏ đúng hai ca này, bản mới đạt):
   phiên mới»; ca O và ca D để phép gọi không bao giờ trả lời, đồng hồ giả qua 12 giây,
   câu quá giờ do withTimeout của mã sinh ra).
 - Ghi kho lúc khoẻ: «ghi kho phiên 0 lần (trước vòng 0)» — bằng bản trước vòng.
-- Bộ test có sẵn của plugin (shard zalo): 234/234 trên bản vá, nền trước vá 216/216.
+- Bộ test có sẵn của plugin (shard zalo): 235/235 trên bản vá, nền trước vá 216/216.
 
 ## 3. Sao lưu trước
 
