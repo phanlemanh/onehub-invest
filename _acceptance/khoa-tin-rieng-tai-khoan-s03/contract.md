@@ -5,9 +5,9 @@ slug: khoa-tin-rieng-tai-khoan-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, config]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2026-12-31
 design_doc: docs/superpowers/specs/2026-12-30-khoa-tin-rieng-tai-khoan-s03-design.md
 ---
 
@@ -77,7 +77,7 @@ dòng ok.
 
 - Mức nghiêm: chạm an toàn S03. Phép đo chỉ chạy trên cấu hình chép, kho giả và openclaw giả trong thư mục tạm; không chạy trọn bộ canh trên HOME
   thật, vì khi đỏ nó tắt gateway.
-- «Đỏ» nghĩa là bộ canh phản ứng theo lựa chọn ở câu hỏi của thẻ duyệt: tắt gateway và báo như các lớp cũ, hoặc chỉ báo.
+- «Đỏ» nghĩa là bộ canh tắt gateway và báo như các lớp cũ (Mạnh chọn ở Cổng Phạm vi 31/12/2026).
 - Khi đỏ vì mã ghép, mốc không tự tiến: người đọc rồi xử mốc thì bộ canh mới xanh lại, như lớp canh lượt agent. Lệnh xử mốc nằm trong hồ sơ áp.
 - Tệp bộ canh chạy từ checkout chính, nên gộp vào main rồi kéo về là áp ngay, không qua bước cài. Lùi bằng một commit hoàn lại.
 - Đoạn canh cũ bị ghim băm trong một phép đo đã ký, nên phép kiểm mới nằm ở tệp riêng.
