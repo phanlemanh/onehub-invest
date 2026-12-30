@@ -1,0 +1,25 @@
+schema_version: 1
+feature_slug: tran-gio-bo-test-pipeline-ci
+# Không mục nào chạm DB hay cần khe M5. Hai probe viết ở bước làm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/tran-gio-bo-test-pipeline-ci/probes/mot-so.mjs
+    paths: [.github/workflows/ci-test.yml, _acceptance/tran-gio-bo-test-pipeline-ci/probes/**]
+    expected: "Đọc tệp workflow: job pipeline có timeout-minutes 45 và dòng ấy có chú thích mang số đo, ngày; năm job kia giữ 30, 20, 30, 25, 30 theo thứ tự app, collector, agent, data-api, scripts. So bản trước và sau commit đổi (ghim trong moc.json): đúng một dòng của ci-test.yml khác nhau, scripts/ci-bo-qua.json và mọi tệp test không đổi. Chiều đỏ trên bản sao, mỗi bản đỏ đúng câu: để nguyên 30; đổi nhầm job app; bỏ một bước của job pipeline; thiếu chú thích."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: script
+    cmd: config:executors.script.ci_test_static
+    paths: [.github/workflows/ci-test.yml, scripts/check-ci-test.mjs]
+    expected: "Bộ kiểm sẵn có của tệp workflow in PASS: sáu job, trigger, service DB, lệnh test đúng bảng, trần job data-api vẫn 25; mọi chiều đỏ có sẵn của nó vẫn bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/tran-gio-bo-test-pipeline-ci/probes/ci-that.mjs
+    paths: [.github/workflows/ci-test.yml, _acceptance/tran-gio-bo-test-pipeline-ci/probes/**]
+    expected: "Đọc GitHub bằng gh, chỉ đọc: lượt ci-test mới nhất đã xong của một commit mang đúng bản ci-test.yml đang có trên cây (so băm tệp) có đủ sáu job success; in mã lượt, commit, số phút job pipeline. Chưa có lượt nào như vậy, còn job chưa xong, bị cắt hay đỏ thì phép đo đỏ và nêu tên job. Chiều đỏ: đưa vào kết quả thật của lượt 52525722430 (job pipeline bị cắt ở 30 phút) thì đỏ, gọi tên pipeline."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

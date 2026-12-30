@@ -1,0 +1,13 @@
+{
+ "feature_plain": "Bộ test pipeline trên CI được chạy tối đa 45 phút thay vì 30, để PR không đỏ chỉ vì gặp máy GitHub chậm.",
+ "will_do": [
+  {"id": "AC-1", "p": "Sẽ đổi đúng một số trong tệp CI: trần giờ của job pipeline, từ 30 lên 45 phút, kèm chú thích số đo. Đổi lại, một ca treo thật sẽ báo muộn thêm 15 phút."},
+  {"id": "AC-2", "p": "Sẽ chỉ trình ký khi lượt CI thật của chính PR này xanh cả sáu job. PR chạm tệp CI nên sau khi ký, anh tự bấm gộp."}
+ ],
+ "wont_do": [
+  {"id": "OOS-1", "p": "Không làm bộ test chạy nhanh hơn; đó là HT120 rút ngắn năm tệp test giá, làm sau."},
+  {"id": "OOS-2", "p": "Không đổi trần của năm job kia; job lâu nhất trong số đó mất 12,7 phút."},
+  {"id": "OOS-3", "p": "Không thêm luật canh con số 45 vào bộ kiểm tệp CI."}
+ ],
+ "coverage_plain": [{"i": 0, "p": "Không quét thêm: hàng chỉ đổi một số trong một tệp."}]
+}
