@@ -1,0 +1,39 @@
+{
+ "feature_plain": "Thêm tài khoản thu S03 thì khoá tin nhắn riêng có sẵn, và bộ canh báo đỏ nếu một tài khoản thiếu khoá hoặc vừa tự trả lời ai. Việc này sinh từ sự cố 30/12: tài khoản phụ đã trả lời hai người mà bộ canh vẫn báo ổn.",
+ "will_do": [
+  {"id": "AC-1", "p": "Sẽ đặt sẵn khoá tin nhắn riêng cho mọi tài khoản S03, mỗi khi Ops ghi cấu hình. Tài khoản thêm mới có khoá ngay từ đầu."},
+  {"id": "AC-3", "p": "Sẽ cho bộ canh báo đỏ trong vòng 5 phút khi một tài khoản đang bật mà thiếu khoá, kể cả khi nó được thêm ngoài Ops."},
+  {"id": "AC-4", "p": "Sẽ cho bộ canh báo đỏ trong vòng 5 phút khi kênh vừa tự trả mã ghép cho ai đó, dù cấu hình trông đúng."},
+  {"id": "AC-5", "p": "Sẽ giữ nguyên mọi lớp canh cũ. Không phép đo đã ký nào phải sửa."},
+  {"id": "AC-6", "p": "Sẽ chạy thử hai phép kiểm mới trên máy thu thật, chỉ đọc, trước khi gộp."}
+ ],
+ "wont_do": [
+  {"id": "AC-2", "p": "Chặn mọi lần ghi từ Ops khi có tài khoản đặt khoá sai giá trị. Gỡ chính tài khoản đó thì vẫn được."},
+  {"id": "OOS-1", "p": "Sẽ KHÔNG thêm lại tài khoản thứ hai."},
+  {"id": "OOS-2", "p": "Sẽ KHÔNG đổi cấu hình tài khoản chính, không khởi động lại gateway."},
+  {"id": "OOS-3", "p": "Sẽ KHÔNG vá thêm plugin kênh. Bộ canh đọc bảng yêu cầu ghép của gateway thay cho nhật ký."},
+  {"id": "OOS-4", "p": "Sẽ KHÔNG đổi thứ tự gỡ tài khoản, vì bước này đã đúng."},
+  {"id": "OOS-5", "p": "Sẽ KHÔNG thêm ô khoá tin nhắn riêng trên trang Ops."}
+ ],
+ "coverage_plain": [
+  {"i": 0, "p": "Đã xét mọi đường một tài khoản vào cấu hình, với mọi giá trị khoá có thể có. Số đếm lấy từ máy thu thật ngày 30/12."}
+ ],
+ "gap_probe_plain": [
+  {"i": 0, "p": "Bản đầu định sửa ngay trong hàm ghi, làm hỏng một phép đo bạn đã ký. Đã đổi chỗ sửa."},
+  {"i": 1, "p": "Bản đầu hứa đo một đường không bao giờ chạy tới. Đã thay bằng ca có thật."},
+  {"i": 2, "p": "Thiếu tệp kiểm mới thì bộ canh vẫn báo ổn. Nay nó nói rõ là chưa kiểm."},
+  {"i": 3, "p": "Cách ghi dòng báo ổn làm hỏng một phép đo cũ. Đã đổi cách ghi."},
+  {"i": 4, "p": "Danh sách phép đo cũ phải chạy lại còn thiếu. Đã liệt kê đủ."},
+  {"i": 5, "p": "Cả kênh đang tắt mà vẫn báo đỏ thì oan. Đã thêm ca này."},
+  {"i": 6, "p": "Khoá để rỗng ở tài khoản bị hiểu là có khoá. Đã sửa luật."},
+  {"i": 7, "p": "Kho bận đúng lần chạy đầu có thể che mất một lần tự trả lời. Đã sửa."},
+  {"i": 8, "p": "Gateway đổi khuôn kho thì phép kiểm có thể mù mãi. Nay ba nhịp liền không đọc được là có cảnh báo."},
+  {"i": 9, "p": "Người cũ nhắn lại sau 60 phút vẫn được máy trả lời. Đã tách thành ca riêng."},
+  {"i": 10, "p": "Sau khi đỏ, bật lại gateway sẽ đỏ tiếp nếu chưa xử dấu mốc. Cách xử sẽ nằm trong hồ sơ áp."},
+  {"i": 11, "p": "Một phép đo chưa kiểm rằng phép đo cũ không bị sửa. Đã thêm."},
+  {"i": 12, "p": "Kiểu cấu hình cũ, không có danh sách tài khoản, không được xét. Nay bộ canh nói rõ là không xét."},
+  {"i": 13, "p": "Chưa xét khoá đặt sai ở cấp chung của kênh. Đã thêm ca."},
+  {"i": 14, "p": "Một phép đo chỉ chạy được trên Mac mini. Đã ghi rõ."}
+ ],
+ "scope_plain": "Những việc vòng này không làm:"
+}

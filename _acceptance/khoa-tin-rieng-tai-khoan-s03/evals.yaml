@@ -7,47 +7,47 @@ evals:
     executor: script
     cmd: bash _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/ops.sh khoa-san
     paths: [app/src/lib/zalo-admin.ts, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
-    expected: "exit 0, dòng «VHZ6-AC-1 đạt: 8 ca». Bốn bố cục (tài khoản chính có nhóm riêng, thừa hưởng nhóm, bố cục cũ, đã có tài khoản hai) × hai việc (thêm tài khoản; bật nhóm cho tài khoản chưa có): sau lần ghi, mọi tài khoản có dmPolicy «disabled», mọi khoá khác giữ nguyên, đúng một lần ghi tệp và ở lần ghi ấy khoá đã có. Bố cục cũ: khoá nằm ở cấp kênh. Chiều đỏ: bản sao bỏ bước điền khoá → đỏ «tài khoản thứ 2 thiếu khoá tin nhắn riêng»."
+    expected: "exit 0, dòng «VHZ6-AC-1 đạt: 15 ca». Bốn bố cục (tài khoản chính có nhóm riêng, thừa hưởng nhóm, bố cục cũ, đã có tài khoản hai), không cái nào có khoá, × ba việc (thêm tài khoản, bật nhóm, tắt nhóm); và gỡ tài khoản hai khi tài khoản chính thiếu khoá ở ba bố cục có danh sách. Sau lần ghi: mọi tài khoản có dmPolicy «disabled», mọi khoá khác giữ nguyên, đúng một lần ghi tệp và ở lần ghi ấy khoá đã có. Bố cục cũ còn nguyên bố cục sau khi bật tắt nhóm thì khoá nằm ở cấp kênh. Thước tĩnh: mọi lời gọi hàm ghi trong zalo-admin.ts đi qua bước điền khoá. Chiều đỏ: bản sao bỏ bước điền ở từng nơi gọi → đỏ «tài khoản thứ n thiếu khoá tin nhắn riêng»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
     executor: script
     cmd: bash _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/ops.sh tu-choi
     paths: [app/src/lib/zalo-admin.ts, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
-    expected: "exit 0, dòng «VHZ6-AC-2 đạt: 18 ca». Sáu giá trị sai (pairing, open, allowlist, null, rỗng, số) × ba việc (thêm tài khoản, bật nhóm, tắt nhóm): lời gọi ném lỗi có chữ «dmPolicy», tệp cấu hình nguyên từng byte, không có bản sao lưu mới. Gỡ đúng tài khoản sai ở cả sáu giá trị: gỡ được, phần còn lại có khoá. Lời lỗi không in tên tài khoản. Chiều đỏ: bản sao bỏ lớp dmPolicy trong hàm kiểm → đỏ «tệp bị ghi»."
+    expected: "exit 0, dòng «VHZ6-AC-2 đạt: 36 ca». Sáu giá trị sai (pairing, open, allowlist, null, rỗng, số) × hai chỗ (ở tài khoản, ở cấp kênh) × ba việc (thêm tài khoản, bật nhóm, tắt nhóm): lời gọi ném lỗi có chữ «dmPolicy», tệp cấu hình nguyên từng byte, không có bản sao lưu mới. Gỡ đúng tài khoản sai ở cả sáu giá trị: gỡ được, phần còn lại có khoá. Lời lỗi không in tên tài khoản. Chiều đỏ: bản sao bỏ lớp dmPolicy trong hàm kiểm → đỏ «tệp bị ghi»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
     executor: script
     cmd: bash _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/bo-canh.sh thieu-khoa
     paths: [scripts/zalo-watchdog.sh, scripts/lib/khoa-tin-rieng.sh, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
-    expected: "exit 0, dòng «VHZ6-AC-3 đạt: 10 ca». Trọn bộ canh chạy ở HOME, ROOT, PATH giả, lệnh tắt gateway là bản giả ghi sổ. Đỏ: thiếu khoá ở tài khoản chính, ở tài khoản hai, cả hai; giá trị pairing, open, allowlist, null; cấp kênh sai mà tài khoản không khai. Không đỏ: khoá chỉ ở cấp kênh; tài khoản thiếu khoá đang tắt. Mỗi ca đỏ có đúng một dòng cảnh báo nêu «tài khoản thứ n», không có tên hay mã cấy sẵn. Chiều đỏ: bản sao gỡ lời gọi phép kiểm → bộ canh báo ok trên cấu hình 30/12."
+    expected: "exit 0, dòng «VHZ6-AC-3 đạt: 14 ca». Trọn bộ canh chạy ở HOME, ROOT, PATH giả, lệnh tắt gateway là bản giả ghi sổ. Đỏ: thiếu khoá ở tài khoản chính, ở tài khoản hai, cả hai; giá trị pairing, open, allowlist, rỗng; null ở tài khoản dù cấp kênh đúng; cấp kênh sai mà tài khoản không khai; bố cục cũ có cấp kênh sai. Không đỏ: khoá chỉ ở cấp kênh; tài khoản thiếu khoá đang tắt; cả kênh đang tắt; bố cục cũ không khai khoá (dòng ok ghi «không xét»). Mỗi ca đỏ có đúng một dòng cảnh báo nêu «tài khoản thứ n», không có tên hay mã cấy sẵn. Chiều đỏ: bản sao gỡ lời gọi phép kiểm → bộ canh báo ok trên cấu hình 30/12."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
     executor: script
     cmd: bash _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/bo-canh.sh ma-ghep
     paths: [scripts/zalo-watchdog.sh, scripts/lib/khoa-tin-rieng.sh, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
-    expected: "exit 0, dòng «VHZ6-AC-4 đạt: 9 ca». Kho giả dựng đúng khuôn bảng của gateway đang dùng. Lần đầu có sẵn hai yêu cầu: ghi mốc, không đỏ. Thêm một yêu cầu: đỏ một lần, và còn đỏ ở nhịp sau tới khi người xử mốc. Yêu cầu cũ hết hạn bị xoá: không đỏ. Cùng người nhắn lại: không đỏ, vì máy không trả thêm. Yêu cầu của kênh khác: không đỏ. Kho chưa có, khoá bận, thiếu bảng: không đỏ, một dòng nhắc; mốc hỏng: đỏ, giữ nguyên mốc. Mã ghép và danh tính cấy sẵn không xuất hiện ở tệp nào bộ canh ghi. Chiều đỏ: bản sao không so mốc → đỏ sai ở lần đầu."
+    expected: "exit 0, dòng «VHZ6-AC-4 đạt: 15 ca». Kho giả dựng đúng khuôn bảng của gateway đang dùng. Lần đầu có sẵn hai yêu cầu: ghi mốc, không đỏ. Thêm một yêu cầu: đỏ một lần, và còn đỏ ở nhịp sau tới khi người xử mốc. Yêu cầu cũ hết hạn bị xoá: không đỏ. Cùng người nhắn lại trong 60 phút: không đỏ, vì máy không trả thêm; sau 60 phút, giờ tạo mới: đỏ. Yêu cầu của kênh khác: không đỏ. Kho bận đúng lần đầu rồi có yêu cầu mới: đỏ, không bị nuốt vào mốc. Bảng rỗng lần đầu rồi có một dòng: đỏ. Kho chưa có, khoá bận, thiếu bảng: một dòng nhắc, không đỏ; ba nhịp liền: đúng một cảnh báo, không tắt gì. Mốc hỏng hoặc mất sau lần đầu: đỏ, giữ nguyên tệp. Mã ghép và danh tính cấy sẵn không xuất hiện ở tệp nào bộ canh ghi. Chiều đỏ: bản sao không so mốc → đỏ sai ở lần đầu."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
     executor: script
     cmd: bash _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/bo-canh.sh nhu-cu
-    paths: [scripts/zalo-watchdog.sh, scripts/lib/khoa-tin-rieng.sh, scripts/audit-p1-resilience/acceptance.mjs, scripts/watchdog-l4b-cuoi-ngay/acceptance.mjs, scripts/watchdog-l4b-history/acceptance.mjs, scripts/zalo-watchdog-song.test.mjs, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
-    expected: "exit 0, dòng «VHZ6-AC-5 đạt». Cấu hình đúng: dòng ok giữ nguyên phần đầu của bản trước vòng và thêm «tin riêng khoá 2/2»; ba bộ đọc dòng ok (trang Ops, bộ đẩy cảnh báo, thước đo nguồn) cho cùng kết quả với bản cũ. Mỗi lớp canh cũ bị phá một chỗ: cùng dòng cảnh báo như bản trước vòng. Ba phép đo đã ký chạy trọn bộ canh, và bộ thử kiểm sống: xanh, tệp phép đo không đổi so với main."
+    paths: [scripts/zalo-watchdog.sh, scripts/lib/khoa-tin-rieng.sh, scripts/audit-p1-resilience/acceptance.mjs, scripts/watchdog-l4b-cuoi-ngay/acceptance.mjs, scripts/watchdog-l4b-history/acceptance.mjs, scripts/watchdog-l4d-agentdb/**, scripts/canh-bao-s03-ngung-thu/acceptance.mjs, scripts/zalo-watchdog-song.test.mjs, scripts/chuan-dau-ra.test.mjs, app/tests/nhom-moi-requiremention.test.tsx, app/tests/go-tai-khoan-kiem-cfg.test.tsx, app/tests/go-tai-khoan-kiem-id.test.tsx, app/tests/login-kiem-id.test.tsx, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
+    expected: "exit 0, dòng «VHZ6-AC-5 đạt». Cấu hình đúng: dòng ok giữ nguyên phần đầu của bản trước vòng và thêm «tin riêng khoá 2/2»; ba bộ đọc dòng ok (trang Ops, bộ đẩy cảnh báo, thước đo nguồn) cho cùng kết quả với bản cũ. Mỗi lớp canh cũ bị phá một chỗ: cùng dòng cảnh báo như bản trước vòng. Tệp phép kiểm bị xoá hay hỏng cú pháp: dòng ok ghi «tin riêng KHÔNG KIỂM», có một cảnh báo, không tắt gì. Chạy và xanh: năm phép đo đã ký chạy trọn bộ canh, bộ thử kiểm sống, thước đo nguồn. Mười một tệp phép đo đã ký, gồm bốn tệp của trang Ops, không đổi một byte so với main."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-5
     executor: test
     cmd: config:executors.test.app_ui
     paths: [app/src/lib/zalo-admin.ts, app/tests/nhom-moi-requiremention.test.tsx, app/tests/go-tai-khoan-kiem-cfg.test.tsx, app/tests/go-tai-khoan-kiem-id.test.tsx, app/tests/login-kiem-id.test.tsx]
-    expected: "exit 0; đủ ca NM-AC-*, GC-AC-*, GT-AC-*, LK-AC-* xanh và bốn tệp phép đo ấy không đổi so với main."
+    expected: "exit 0; đủ ca NM-AC-*, GC-AC-*, GT-AC-*, LK-AC-* xanh (tệp không đổi so với main: đo ở E5)."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-6
     executor: script
     cmd: bash _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/ho-so-ap.sh
     paths: [scripts/lib/khoa-tin-rieng.sh, _acceptance/khoa-tin-rieng-tai-khoan-s03/ap.md, _acceptance/khoa-tin-rieng-tai-khoan-s03/probes/**]
-    expected: "exit 0, dòng «VHZ6-AC-6 đạt». Hồ sơ áp đủ năm mục và mang đúng băm tệp bộ canh, tệp phép kiểm của nhánh. Trên Mac mini: hai phép kiểm chạy trên cấu hình và kho thật ở chế độ chỉ đọc, in «tin riêng khoá 1/1» và số yêu cầu ghép, không in tên; băm, giờ sửa của cấu hình không đổi; không gọi lệnh openclaw nào. Máy khác: in «không đọc được ở đây» và thoát 3."
+    expected: "exit 0, dòng «VHZ6-AC-6 đạt». Hồ sơ áp đủ năm mục và mang đúng băm tệp bộ canh, tệp phép kiểm của nhánh. Trên Mac mini: hai phép kiểm chạy trên cấu hình và kho thật ở chế độ chỉ đọc, in «tin riêng khoá 1/1» và số yêu cầu ghép, không in tên; băm, giờ sửa của cấu hình không đổi; không gọi lệnh openclaw nào. Chấm trên Mac mini; máy khác in «không đọc được ở đây» và thoát 3, tính là chưa đo."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
