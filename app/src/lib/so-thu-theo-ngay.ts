@@ -72,6 +72,7 @@ const TEN_THUOC: Record<string, string> = {
   units_per_run: "căn ở lượt mới nhất, so với cao nhất bốn lượt trước",
   units_vs_published: "căn so với số nguồn công bố",
   projects_per_run: "dự án có hàng, so với cao nhất bốn lượt trước",
+  "completeness.limit": "số đo của chuẩn «đủ»",
 }
 const TEN_KENH: Record<string, string> = { scan: "quét đủ", tail: "đuôi", seller: "số người bán", watchdog: "bộ canh" }
 const TEN_TRAN: Record<string, string> = {
@@ -149,10 +150,13 @@ const maThuoc = (m: Do): string => (m.measure === "completeness.limit" ? (m.key 
 const mucCua = (m: Do | undefined): Muc =>
   !m ? { loai: "khong-co" } : m.limit === null ? { loai: "chua-khai" } : { loai: m.verdict === "chua-khai" ? "cho-duyet" : "duyet", so: m.limit }
 
+/** Mức có số mà chưa ai duyệt: chữ theo sau con số ở mọi chỗ in mức. */
+export const choDuyet = (m: { limit: number | null; verdict: KetLuan }): string => (m.limit !== null && m.verdict === "chua-khai" ? " đang chờ duyệt" : "")
+
 function chuDo(m: Do): string {
   const dv = DON_VI_DO[m.unit] ?? ""
   const gt = m.value === null ? "không có số" : `${soVi(m.value)}${dv}`
-  return `${tenThuoc(maThuoc(m))} ${gt}, ${m.limit === null ? "chưa có mức" : `mức ${m.min ? "từ" : "tới"} ${soVi(m.limit)}${dv}`}`
+  return `${tenThuoc(maThuoc(m))} ${gt}, ${m.limit === null ? "chưa có mức" : `mức ${m.min ? "từ" : "tới"} ${soVi(m.limit)}${dv}${choDuyet(m)}`}`
 }
 /** Gần mức hay vượt mức bao nhiêu: số lớn hơn là đáng nói hơn. */
 const satMuc = (m: Do): number => {
