@@ -5,7 +5,7 @@ slug: danh-tinh-rieng-tro-ly-gan-nhan
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [api, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-29
 design_doc: docs/superpowers/specs/2026-12-29-danh-tinh-rieng-tro-ly-gan-nhan-design.md
@@ -63,3 +63,10 @@ Source input: hàng NB6 trong `docs/plan/lo-trinh.json`; ROADMAP §3 mục 61, c
 - Bảng quyền `app/src/lib/ops-access.ts` không đổi. Vùng thật rộng hơn vùng khai ở lộ trình: thêm `labels-batches.ts`, `api-surface.ts`, lệnh nộp, lệnh cấp khoá, `CONTEXT.md`, `AGENTS.md`.
 - Chỉ viết mã sau khi NB2 đã áp xong trên máy thu (giám sát giao 28/12).
 - Phép đo chạm DB chạy ở M5 trên DB dùng một lần. Bước áp trên DB máy thu chỉ chạy sau khi gộp, dưới khoá máy, đúng hồ sơ áp đã ký.
+- Known limits — chọn ở Cổng Bằng chứng 2026-12-30:
+  - Ngoài-1: lô có ô ghi sai kiểu thì cửa nộp báo lỗi chung của máy chủ, không nói thẻ nào sai; lô không được ghi.
+  - Ngoài-3: lùi lúc mất kết nối kho thì bước lùi vẫn báo xong và xoá tệp khoá, trong khi khoá còn hiệu lực trong kho; phải đếm lại khoá sống rồi thu hồi lần nữa.
+  - Ngoài-4: phép kiểm «ca đo cũ không bị nới» chỉ so dòng có chữ assert, có thể lọt một kỳ vọng bị sửa ở dòng nối.
+  - Ngoài-5: phép kiểm «nhãn cũ còn nguyên» sau khi áp chưa được thử với một nhãn cũ bị đổi thật.
+  - Ngoài-6: phép kiểm «không chạm công cụ Zalo» chưa có đối chứng; việc từ chối ở cửa vẫn được đo riêng.
+  - Trong hợp đồng, AC-2: cửa xem ảnh tin chưa được chứng là từ chối khoá trợ lý, vì ảnh thử không có thật nên ai gọi cũng nhận 404.
