@@ -19,8 +19,8 @@ Hàng DO5 nối căn vào thang bậc, giám sát giao 30/12, mốc MSD4, hạn 
 báo cáo ngày ghi 0 căn, vì hai hàm tính bậc hỏi hàm `offer_unit_key()` luôn trả rỗng thay vì đọc view `offer_unit`. Migration 194 nối
 lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
 
-- Báo cáo ngày, «Đơn vị ở B3 trở lên»: 0 lên khoảng 38 căn hộ. 38 chưa trừ tin có loại nhà do máy ghi tạm; số ấy chưa đo, phải có trước khi trình thẻ.
-- Báo cáo ngày, «Tin S03 đã gắn căn»: 0 lên 78 tin, vì đổi cách đếm (Hỏi-1).
+- Báo cáo ngày, «Đơn vị ở B3 trở lên»: 0 lên 38 căn hộ. Đã trừ tin có loại nhà do máy ghi tạm (0 tin, đo 09:24).
+- Báo cáo ngày, «Tin S03 đã gắn căn»: 0 lên 78 tin, vì đổi cách đếm.
 - `/ops/quality`, dòng chuyển bậc của ngày áp: khoảng 47 tin rời, 38 căn mới, lý do «gắn căn»; khối này không có câu giải thích riêng.
 
 ## Criteria
@@ -51,7 +51,7 @@ lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
 
 ## Coverage
 
-Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB máy thu 08:33 30/12, ô chưa có số ghi «chưa đo».
+Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB máy thu 08:33 và 09:24 30/12.
 
 | Trục | Giá trị | Thước đủ | AC |
 |---|---|---|---|
@@ -72,5 +72,5 @@ Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB m�
 ## Notes
 
 - Ngày áp, số đúng là số của phép đếm riêng chạy cùng lúc, không phải 38.
-- Hỏi-1 (dòng «Tin S03 đã gắn căn» đếm gì): xem `decisions.jsonl`.
+- Hỏi-1 (đổi cách giả việc gắn căn ở bốn bộ kiểm đã ký): xem `decisions.jsonl`. Trả lời «không» thì bốn bộ ấy đỏ khi 194 vào.
 - Căn mất tin vì bị gỡ gắn hiện lý do «biến mất», tin trở lại hiện «mới nhận», theo luật chuyển bậc đã ký ở DO1. Hàng này không đổi các lý do ấy.

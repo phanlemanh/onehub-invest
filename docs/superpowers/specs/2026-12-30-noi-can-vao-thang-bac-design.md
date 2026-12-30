@@ -18,7 +18,7 @@ quả vào chỗ khác, view `offer_unit`. Hàng này nối hai chỗ lại. Kh�
 | Căn được tính nếu nối | 38, đều là căn hộ, đều ở B3 |
 | Căn ở B4, B5 nếu nối | 0 |
 
-Chưa đo, cần một lượt đọc trước hoặc trong bước làm: xem mục 7.
+Lượt đọc 09:24 cùng ngày xác nhận lại 38 căn: xem mục 7.
 
 ## 3. Cách làm
 
@@ -47,18 +47,18 @@ nên ra 0, đổi sang đếm `offer_unit`; và một dòng nói còn bao nhiêu
 
 ## 4. Bảng phủ ca
 
-Số trong ô là số tin đếm 08:33 30/12. «Chưa đo» là chưa có số, không phải bằng 0.
+Số trong ô là số tin S03 đếm 08:33 và 09:24 30/12.
 
 ### 4.1 Tin × mức gắn
 
 | Tin S03, S05, S06 | Đủ năm trường lõi | Thiếu trường lõi | Ai đọc đầu ra này phía sau |
 |---|---|---|---|
 | Gắn đúng một căn, căn còn hiệu lực | 47 tin → 38 căn ở B3 | 31 tin (đều thiếu diện tích) → vẫn là tin ở B0 | Ảnh chụp bậc mỗi ngày, báo cáo ngày, khối đo hằng ngày trên `/ops/quality` |
-| Như trên, nhưng loại nhà do máy ghi tạm | chưa đo → vẫn là một tin, không mất | chưa đo → tin ở B0 | Như trên |
+| Như trên, nhưng loại nhà do máy ghi tạm | 0 tin hôm nay → có thì vẫn là một tin, không mất | có thì là tin ở B0 | Như trên |
 | Hai tin trở lên cùng một căn | nằm trong 47 tin → 38 căn | tin thiếu vẫn là tin riêng, căn vẫn tính nhờ tin đủ | Như trên |
-| Gắn tới trục | chưa đo → tin ở B2 như cũ | tin ở B0 | Dòng «đạt bậc đích», phần chờ câu 4 |
-| Gắn tới toà | chưa đo → tin ở B2 hoặc B1 như cũ | tin ở B0 | Như trên |
-| Xung đột toà hoặc trục | chưa đo → không thành căn | tin ở B0 | Không ai đọc riêng |
+| Gắn tới trục | 1.180 tin ở B2 như cũ | 25 tin ở B0 | Dòng «đạt bậc đích», phần chờ câu 4 |
+| Gắn tới toà | 2.104 tin ở B2 như cũ | 3.839 tin ở B0 | Như trên |
+| Xung đột toà hoặc trục | 0 tin hôm nay → có thì không thành căn | có thì là tin ở B0 | Không ai đọc riêng |
 | Căn đã ngừng hoặc đã gộp trong danh bạ | view đã loại → là tin | tin ở B0 | Không ai đọc riêng |
 | Tin đã nghỉ | không nằm trong tập | không nằm trong tập | Không ai đọc riêng |
 | S05, S06 | bộ gắn căn chỉ chạy cho S03 → vẫn là tin | tin ở B0 | Ảnh chụp bậc |
@@ -80,11 +80,11 @@ Số trong ô là số tin đếm 08:33 30/12. «Chưa đo» là chưa có số,
 | Phân khúc | Bậc đích | Cách nhận ra | Số S03 hôm nay |
 |---|---|---|---|
 | Căn hộ gắn đúng căn | B5 | `offer_unit.muc = 'can'` | 38 căn ở B3, 0 đạt |
-| Căn hộ che mã căn | B2, phải tới trục | `muc = 'truc'`, `status = 'gan'` | chưa đo |
+| Căn hộ che mã căn | B2, phải tới trục | `muc = 'truc'`, `status = 'gan'` | 1.180 tin ở B2; 25 tin còn ở B0 |
 | Nhà phố, đất có số nhà thật | B4 | Không có đường gắn: bộ gắn chỉ nhận căn hộ, và chưa bước nào ghi số nhà cho S03 | 0, vì chưa có cách nhận |
-| Nhà phố, đất không số nhà | B2 | Tin ở B2 | chưa đo |
-| Loại khác hay chưa rõ loại | Khung không đặt | Ghi riêng, không cộng | chưa đo |
-| S06 | B1, làm thước | Ghi riêng, không cộng | chưa tách |
+| Nhà phố, đất không số nhà | B2 | Tin ở B2 | 278 tin ở B2, 5 ở B1, 165 ở B0, đều là nhà phố |
+| Loại khác hay chưa rõ loại | Khung không đặt | Ghi riêng, không cộng | 4.366 tin chưa rõ loại, đều ở B0 |
+| S06 | B1, làm thước | Ghi riêng, không cộng | 23.569 tin ở B2 (tin S06) |
 
 Ngoài phạm vi: gắn nhà phố, đất theo số nhà, vì danh bạ chưa có nhà thấp tầng đúng khuôn (DA12). S05, vì khung không đặt bậc đích cho nguồn này.
 
@@ -96,7 +96,7 @@ Tìm trong kho 30/12 mọi tệp gọi `unit_data_level`, `data_level_units` hay
 
 | Chỗ | Trước | Sau | Có câu giải thích |
 |---|---|---|---|
-| Báo cáo ngày, «Đơn vị ở B3 trở lên» | 0 | khoảng 38, trừ phần loại nhà ghi tạm | Có |
+| Báo cáo ngày, «Đơn vị ở B3 trở lên» | 0 | 38 | Có |
 | Báo cáo ngày, «Tin S03 đã gắn căn» | 0 | 78 | Có |
 | Báo cáo ngày, tổng đơn vị và số ở B2 | như cũ | bớt tin đã vào căn, thêm căn | Có |
 | `/ops/quality`, dòng chuyển bậc của ngày áp | không có | khoảng 47 tin rời, 38 căn mới, lý do «gắn căn» | Không có câu riêng; chỉ có lý do |
@@ -107,7 +107,7 @@ Tìm trong kho 30/12 mọi tệp gọi `unit_data_level`, `data_level_units` hay
 | Chỗ | Vì sao |
 |---|---|
 | `pipeline/scripts/thang-bac.itest.mjs`, `pipeline/scripts/do-hang-ngay.test.mjs`, `agent/tests/ghi-tam.test.ts` | Giả việc gắn căn bằng cách thay thân `offer_unit_key()`. Sau 194 cách ấy không còn tác dụng. Đổi sang thay view `offer_unit` trong giao dịch bị huỷ; điều phải đạt giữ nguyên. Đầu bài mới nêu hai tệp đầu |
-| `_acceptance/doi-gia-cung-can/probes/gt6-db.mjs`, chiều đỏ «b5» | Cùng cách giả. Sau 194 căn dựng không lên B5, phép đo E9 của hồ sơ ấy đỏ sai thông điệp. Sửa cách giả như trên. Tệp nằm trong thư mục hồ sơ đã ký nên PR của DO5 buộc hồ sơ ấy phải ghim lại. Lối khác: để nguyên tệp, sửa ở một hàng riêng; khi đó E9 của hồ sơ ấy đỏ từ lúc DO5 gộp. Giám sát chọn |
+| `_acceptance/doi-gia-cung-can/probes/gt6-db.mjs`, chiều đỏ «b5» | Cùng cách giả. Sau 194 căn dựng không lên B5, phép đo E9 của hồ sơ ấy đỏ sai thông điệp. Sửa cách giả như trên. Tệp nằm trong thư mục hồ sơ đã ký nên PR của DO5 buộc hồ sơ ấy phải ghim lại. Giám sát chọn sửa trong DO5, xếp lượt ghim ban đêm trên M5 trước 07/01. Là đổi phép đo đã ký nên thành Hỏi-1 |
 | `thang-bac.itest.mjs` nạp lại nguyên 087 trong giao dịch | Nạp lại xong là đo thân cũ mà vẫn xanh. Phải nạp thêm 105, 129, 194 và kiểm thân đang đo có dấu 194 |
 | `app/scripts/bac-dem-sql.ts` | Phép đếm độc lập giả định «chưa có căn nào». Phải tự đếm cả căn |
 
@@ -145,13 +145,18 @@ chỉ đọc của nó, không thêm cột vào ảnh chụp.
 
 ## 7. Số cần đo thêm
 
-| Số | Để làm gì | Đo ở đâu |
-|---|---|---|
-| Số tin gắn căn có loại nhà ghi tạm | **Phải có trước khi trình thẻ**: 38 chưa trừ các tin này; nếu cả 47 tin đều ghi tạm thì số thật là 0 | Một câu chỉ đọc |
-| Thân hai hàm đang chạy trên máy thu có đúng một đoạn cần thay không | Biết 194 áp được | Một câu chỉ đọc |
-| Thời gian `data_level_units()` trước và sau | Giữ trần 2 giây đã ký ở hồ sơ dự án của tin | M5, DB của lượt |
-| Tin S03 gắn tới trục đủ trường lõi, theo loại nhà | Điền bảng 4.3 | Một câu chỉ đọc |
-| Phần S03 trong 29.862 tin ở B2 | Điền bảng 4.3 | Cùng câu trên |
+Lượt đọc 09:24 30/12 trên DB máy thu (giao dịch chỉ đọc) đã trả lời bốn trong năm số:
+
+| Số | Kết quả |
+|---|---|
+| Tin gắn căn đủ trường lõi mà loại nhà do máy ghi tạm | 0 trên 47. Số căn sau điều kiện của 129 vẫn là 38 |
+| Thân hai hàm đang chạy có đúng một đoạn cần thay | Có, mỗi hàm một đoạn; `unit_data_level()` đã mang vá 129 |
+| Tin S03 gắn tới trục đủ trường lõi, theo loại nhà | 1.180, đều là căn hộ |
+| Phần S03 ở B2 | 6.300 trên 29.869 tin; còn lại 23.569 là S06 |
+| Thời gian `data_level_units()` trước và sau | Chưa đo riêng; đo trên M5, DB của lượt |
+
+Câu đọc nối `data_level_units()` với `offer_unit` rồi gom nhóm mất 7,0 giây trên máy thu đang có việc khác chạy. Chưa biết phần nào của 7 giây là của
+hàm. Trần 2 giây (AC-6) vì vậy phải đo cả thân cũ lẫn thân mới; thân cũ đã vượt trần thì báo giám sát trước khi sửa.
 
 ## 8. Phương án đã bỏ
 

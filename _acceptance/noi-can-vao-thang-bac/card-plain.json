@@ -64,7 +64,7 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "Bảng đầy đủ nằm trong bản thiết kế; số lấy từ dữ liệu máy thu 08:33 ngày 30/12, chỗ chưa có số ghi «chưa đo»."
+   "p": "Bảng đầy đủ nằm trong bản thiết kế; số lấy từ dữ liệu máy thu 08:33 và 09:24 ngày 30/12."
   },
   {
    "i": 1,
@@ -95,7 +95,7 @@
  "gap_probe_plain": [
   {
    "i": 0,
-   "p": "Số 38 căn chưa trừ các tin có loại nhà do máy ghi tạm. Chưa đo; thẻ chỉ trình khi đã có số này."
+   "p": "Số 38 căn chưa trừ các tin có loại nhà do máy ghi tạm. Đã đo: không tin nào như vậy, vẫn là 38 căn."
   },
   {
    "i": 1,
@@ -107,11 +107,11 @@
   },
   {
    "i": 3,
-   "p": "Các phép đo cũ bị chạm chưa có danh sách. Đã liệt kê mười sáu lệnh; một phép đo của việc đổi giá cùng căn (GT6) phải sửa và chạy lại."
+   "p": "Các phép đo cũ bị chạm chưa có danh sách. Đã liệt kê mười sáu lệnh; bốn bộ phải đổi cách giả dữ liệu, thành câu hỏi trên thẻ."
   },
   {
    "i": 4,
-   "p": "Hồ sơ chỉ báo một số đổi trong khi có ba chỗ đổi. Đã liệt kê đủ và thêm một câu hỏi."
+   "p": "Hồ sơ chỉ báo một số đổi trong khi có ba chỗ đổi. Đã liệt kê đủ."
   }
  ]
 }
