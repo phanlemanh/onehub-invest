@@ -375,7 +375,7 @@
         "NB6",
         "NB7",
         "NB3",
-        "NB12",
+        "NB14",
         "DO1b"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: tỉ lệ giá trị do máy quyết trên trang Chất lượng (15/12: 0); cận dưới Wilson của độ đúng theo ô; phút người trên 100 nhãn. Không nâng nấc nào ở lượt cắt này. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): NB2, NB5, NB6, NB7, NB3, NB12, DO1b từ hàng chưa có mốc. Chờ điều kiện: BT25 (đã có lời về model trọng tài, ROADMAP §3 mục 82; còn chờ NB7). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
@@ -6089,7 +6089,8 @@
       "slug": "chap-thuan-lo-bo-sung-tin",
       "nhom": "nguoi-o-bien",
       "phu": [
-        "NB5"
+        "NB5",
+        "NB12"
       ],
       "hang": "T3",
       "vai": "Người vận hành",
@@ -6097,15 +6098,45 @@
       "dung_tren": [
         "NB1"
       ],
-      "cau_giao": "Người vận hành mở Hàng duyệt, chọn «Bổ sung tin», thấy các thẻ ô số xếp thành bảng lô có bằng chứng và suy luận trên từng dòng cùng ca biên tách riêng, soát mẫu 75 thẻ rồi chấp thuận cả lô một lần và rút được cả lô; thẻ lệch giá trị đang có và thẻ đối chiếu xếp theo kiểu lệch để quyết một lần cho cả nhóm, phán quyết đối chiếu được ghi lại",
-      "bat_khi": "Trên Ops máy thu: ô «Chờ duyệt» của «Bổ sung tin» từ 786 (đo 21/11) xuống mức đích chốt ở S1 sau lượt chấm bóng; mỗi lô ghi mã lô, người chấp thuận, giờ, cỡ mẫu và số lỗi mẫu; lô có lỗi mẫu vượt ngưỡng không chấp thuận được; ô loại hình và toà chỉ nhận lô khi mẫu 75 thẻ không lỗi; lệnh rút theo mã lô đưa tin và đề xuất về đúng như trước; ca biên không vào lô",
+      "cau_giao": "Người vận hành mở Hàng duyệt, chọn «Bổ sung tin», thấy đề xuất số WC và số phòng ngủ xếp thành lô có bằng chứng trên từng dòng, soát mẫu 75 dòng rồi chấp thuận cả lô một lần và rút được cả lô; lượt đóng thẻ trùng của NB9 không đóng thẻ mang đối chiếu chưa xét",
+      "bat_khi": "Trên Ops máy thu: đề xuất số WC và số phòng ngủ khớp hai lần đọc còn chờ xuống đúng số dòng bị đánh sai cộng dòng bỏ qua sau lô đầu (ước 150–220 trước lô, số thật chốt sau lượt đọc hai lần); mỗi lô ghi mã lô, người chấp thuận, giờ, cỡ mẫu, số dòng sai và số thẻ cài bắt được; lô vượt ngưỡng sai không chấp thuận được; rút lô đưa tin, căn, đề xuất và thẻ về đúng như trước; ca biên không vào lô; lượt đóng nhóm 2 giữ lại đúng các thẻ mang evidence.doi_chieu (9/232 ngày 27/11)",
       "vi_sao": "Mục 61 quyết định 1 (sửa mục 35). Đường quyết thẻ hiện chỉ nhận người, từng thẻ, kèm lý do; bảng lô là bề mặt duyệt Mạnh thấy kiểm nhanh và tin hơn (21/11).",
-      "ghi_chu": "Sửa 24/11 (mục 63 quyết định 1): ca chưa chắc xử theo nhóm, không mỗi tin một thẻ. Đo 24/11 trên 1.047 thẻ chờ, sau khi NB9 đóng 232 thẻ trùng giá trị đang lưu còn 815, gồm bốn tập rời nhau: (a) 230 thẻ đối chiếu chưa từng có đề xuất (lệch ý định 124, lệch giá 103, lệch diện tích 5) — ba kiểu lệch là ba quyết định, hàng này ghi phán quyết đối chiếu; (b) 230 thẻ có đề xuất loại hình hoặc phòng ngủ lệch giá trị đang có (122 tin đang «apartment» bị đề xuất «house») — tập khác với (a), trùng số là ngẫu nhiên; (c) khoảng 190 thẻ ô số còn trống (180 số WC); (d) 167 thẻ toà chờ PL20. Phần (a) làm cỡ hàng có thể vượt 10 tiêu chí, chốt ở S1. Số 786 ở bat_khi là mốc 21/11; mức đích chốt lại ở S1.",
+      "ghi_chu": "Sửa 30/12 (giám sát phán): hàng giữ phần lô và gánh NB12; phần quyết theo nhóm (đề xuất lệch, thẻ đối chiếu) sang NB14. Chờ PL20: 167 thẻ toà. Đo 24/11: số WC 237 đề xuất, số phòng ngủ 67 (trùng 47, lệch 12, tin trống 8).",
       "vung": [
         "app/src/app/ops/review",
         "app/src/components/ops/review*",
         "app/src/app/api/v1/ops/review",
-        "app/src/lib/enrich-choices.ts"
+        "app/src/lib/enrich-choices.ts",
+        "app/src/lib/ops",
+        "app/src/lib/autonomy-levels.ts",
+        "agent/src/enrich/cham-bong",
+        "pipeline/lib/dong-the-bo-sung-tin.mjs",
+        "db/migrations"
+      ]
+    },
+    {
+      "dot": "nguoi-o-bien-2111",
+      "ma": "NB14",
+      "slug": "quyet-de-xuat-lech-theo-nhom",
+      "nhom": "nguoi-o-bien",
+      "phu": [
+        "NB14"
+      ],
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "NB5"
+      ],
+      "cau_giao": "Người vận hành quyết một lần cho cả nhóm đề xuất lệch giá trị tin đang có và cả nhóm thẻ đối chiếu, xếp theo kiểu lệch, phán quyết đối chiếu được ghi lại và rút được cả nhóm",
+      "bat_khi": "Trên Ops máy thu: đề xuất loại hình và phòng ngủ lệch giá trị đang có (230 thẻ, 24/11) và thẻ chỉ có đối chiếu (230 thẻ: ý định 124, giá 103, diện tích 5, 24/11; ba số cộng 232, chênh 2 chưa rõ vì sao) đều có phán quyết theo nhóm; mỗi nhóm ghi mã, người, giờ, cỡ mẫu; rút nhóm trả tin và thẻ như trước",
+      "vi_sao": "Tách từ NB5 (giám sát phán 30/12): NB3 chỉ cần phần lô, gộp cả hai thì hợp đồng 12 tiêu chí cho hai kết quả. Mục 63 quyết định 1: ca chưa chắc xử theo nhóm, không mỗi tin một thẻ.",
+      "ghi_chu": "Hai tiêu chí viết sẵn từ NB5. (1) Nhóm lệch giá trị đang có: gom theo ô và chiều đổi (đang có → đề xuất); «Giữ giá trị đang có» bác cả nhóm, tin không đổi; «Nhận đề xuất» chỉ cho phần hai lần đọc khớp, ở loại hình cần mẫu 75 không lỗi; rút được cả nhóm. (2) Nhóm đối chiếu: ba nhóm ý định, giá, diện tích; soát mẫu rồi ghi một phán quyết cho cả nhóm, mỗi thẻ một dòng enrich:doi-chieu trong nhật ký, tin không đổi. Phải chốt ở S1: vế «áp cho cả tin về sau» của mục 63 là máy tự quyết ca mới, cần thước trôi của NB3; lượt đọc hai lần cho ô loại hình (NB5 chỉ đọc thẻ có ô số).",
+      "vung": [
+        "app/src/app/ops/review",
+        "app/src/components/ops/review*",
+        "app/src/app/api/v1/ops/review",
+        "app/src/lib/ops"
       ]
     },
     {
@@ -8055,22 +8086,6 @@
       "vung": [
         "agent"
       ]
-    },
-    {
-      "ma": "NB12",
-      "slug": "dong-the-nhom-hai-co-doi-chieu",
-      "dot": "nap-bu-2911",
-      "nhom": "nguoi-o-bien",
-      "phu": [
-        "NB12"
-      ],
-      "hang": "T2",
-      "vai": "nen",
-      "tieu_chi": 5,
-      "dung_tren": [],
-      "cau_giao": "Thẻ «Bổ sung tin» mang đối chiếu chưa xét không bị đóng cùng đợt nhóm 2 theo luật",
-      "bat_khi": "Lượt đóng nhóm 2 giữ lại đúng các thẻ mang evidence.doi_chieu (9/232 ngày 27/11)",
-      "vi_sao": "Nạp bù 29/11 — Ngoài-2 của NB9, Mạnh «mở hợp đồng mới» 27/11; GS cấp NB12 (rào: không chạy lượt thật NB9 trước khi NB12 quyết)."
     },
     {
       "ma": "NB13",
@@ -14299,6 +14314,10 @@
     {
       "ma": "VH18",
       "ly_do": "gộp vào VH5 (giám sát 21/12): thước Đồng bộ cloud của HT27 đỏ thì mở cùng issue, là một tiêu chí của VH5"
+    },
+    {
+      "ma": "NB12",
+      "ly_do": "gộp vào NB5 (giám sát 30/12): giữ thẻ mang đối chiếu chưa xét khi NB9 đóng nhóm 2 là một tiêu chí của NB5"
     }
   ]
 }

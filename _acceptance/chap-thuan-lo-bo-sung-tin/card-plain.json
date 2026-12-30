@@ -3,7 +3,7 @@
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ nạp kết quả hai lần máy đọc vào kho máy thu, kèm câu trích và lý do; bài đã đổi chữ hay chưa đọc đủ hai lần thì để ngoài và đếm riêng."
+   "p": "Sẽ cho máy đọc hai lần các thẻ có số WC hay số phòng ngủ (một lượt, ước 0,3–0,4 USD, trần 1 USD) và nạp kết quả vào kho máy thu; bài đã đổi chữ hay chưa đọc đủ hai lần thì để ngoài và đếm riêng."
   },
   {
    "id": "AC-2",
@@ -11,7 +11,7 @@
   },
   {
    "id": "AC-3",
-   "p": "Sẽ rút ngẫu nhiên 75 dòng một lần rồi giữ nguyên mẫu ấy; tải lại trang vẫn còn các dấu đã đánh. Mỗi dòng có đoạn bài gốc tô đậm chỗ máy dựa vào."
+   "p": "Sẽ rút ngẫu nhiên 75 dòng rồi giữ nguyên mẫu ấy; tải lại trang vẫn còn các dấu đã đánh. Mỗi dòng có đoạn bài gốc tô đậm chỗ máy dựa vào và mở được bài gốc; giá trị trên thẻ được giấu tới khi chốt để dòng cài lỗi không tự lộ."
   },
   {
    "id": "AC-4",
@@ -19,7 +19,7 @@
   },
   {
    "id": "AC-5",
-   "p": "Sẽ chặn chấp thuận khi mẫu sai từ 3 dòng (cả lô bị trả), hoặc khi người soát bắt được dưới 5 trên 7 dòng cài (phải soát lại)."
+   "p": "Sẽ chặn chấp thuận khi mẫu sai từ 3 dòng (cả lô bị trả), hoặc khi người soát bắt được quá ít dòng cài lỗi (soát lại một vòng bằng mẫu mới; vẫn thiếu thì trả lô)."
   },
   {
    "id": "AC-6",
@@ -27,11 +27,11 @@
   },
   {
    "id": "AC-7",
-   "p": "Sẽ lưu ai mở, ai duyệt, lúc nào, sai mấy dòng cho từng lô; «Đã quyết hôm nay» chỉ cộng thẻ người đã soát."
+   "p": "Sẽ lưu ai mở, ai duyệt, lúc nào, sai mấy dòng cho từng lô; «Đã quyết hôm nay» chỉ cộng thẻ đã đóng mà người đã soát."
   },
   {
    "id": "AC-8",
-   "p": "Sẽ rút được cả lô: tin, căn và thẻ trở lại đúng như trước. Dòng nào người đã sửa sau đó thì không đè, chỉ liệt ra."
+   "p": "Sẽ rút được cả lô: tin, căn và thẻ trở lại như trước. Dòng người đã sửa hay tin đã gộp sau đó thì không đè, chỉ liệt ra. Rút vì sai thì ô ấy đóng tới khi ký lại."
   },
   {
    "id": "AC-9",
@@ -45,7 +45,7 @@
  "wont_do": [
   {
    "id": "OOS-1",
-   "p": "Sẽ KHÔNG quyết theo nhóm cho 230 đề xuất lệch giá trị đang có và 230 thẻ đối chiếu; để hàng làm ngay sau."
+   "p": "Sẽ KHÔNG quyết theo nhóm cho 230 đề xuất lệch giá trị đang có và 230 thẻ đối chiếu; đó là hàng NB14, làm ngay sau."
   },
   {
    "id": "OOS-2",

@@ -22,7 +22,8 @@ dòng sai, rồi chấp thuận cả lô một lần. Sai từ 3 dòng thì lô 
 | Kết cục lượt thử, loại hình · toà · phòng ngủ | khớp 0/7 · 4/10 · 5/8 | như trên |
 
 **Lượt chấm bóng đủ của NB1 chưa từng chạy** trên máy thu: kho kết quả có 57 dòng, đều của lượt thử 22/11. Bảng lô không có dữ liệu nếu thiếu
-lượt ấy. Ước 1 USD cho khoảng 1.078 thẻ (0,0312 USD mỗi 30 thẻ); lời tiền có từ Cổng Bằng chứng NB1 21/11, trần 3 USD mỗi lượt.
+lượt ấy. NB5 thêm vào lệnh của NB1 cờ `--chi-o` để chỉ đọc thẻ có ô số WC hay số phòng ngủ: ô khác chưa vào lô nên đọc chưa dùng tới. Thời gian và tiền ở
+`ap-may-thu.md` bước 3.
 
 Ước cỡ lô số WC: 150–220 đề xuất (237 nhân khoảng tin cậy trên). Lô số phòng ngủ chỉ khoảng 8 dòng.
 
@@ -36,16 +37,19 @@ lượt ấy. Ước 1 USD cho khoảng 1.078 thẻ (0,0312 USD mỗi 30 thẻ);
    chung bài, xét lại đủ điều kiện vào lô, chụp trạng thái trước, gọi hàm cũ, rồi rút phát biểu của đề xuất nào ra `skipped`. Lối kia (ghi tất cả là người) làm hơn trăm giá trị chưa ai nhìn đứng trên mọi nguồn khác, và về sau không lần đọc nào thắng được.
 3. **Rút lô trả về ảnh chụp trước khi chấp thuận.** `revert_enrichment` đưa ô trên tin về trống nhưng để đề xuất ở `reverted`, giữ `decided_by` cũ
    (lần sau dòng ấy sẽ mang bậc người dù không ai soát), và xoá ô của căn kể cả khi căn đã có giá trị ấy từ trước (063:177–182). Hàm mới bọc nó rồi
-   trả đúng ảnh chụp: ô của căn, trọn dòng đề xuất, trọn dòng thẻ. Tin đã có thẻ chờ mới thì gắn đề xuất sang thẻ ấy. Dòng nào đã có người sửa
+   trả đúng ảnh chụp: trọn dòng đề xuất, trọn dòng thẻ, ô của căn (trừ khi tin sống khác của căn còn mang số ấy). Lịch sử «bị đánh sai» khớp theo bài, ô và giá trị, vì đối
+   soát đêm có thể xoá mã đề xuất. Tin đã có thẻ chờ mới thì gắn đề xuất sang thẻ ấy. Dòng nào đã có người sửa
    sau thì không đè, in ra danh sách. Máy thu đang chạy thân 063, DB dựng từ migration chạy 066: phép đo chạy cả hai.
 4. **Mẫu do máy chủ rút một lần và ghi lại trước khi hiện.** Mở lại lô thấy đúng mẫu cũ. Lô bị trả hay bị rút thì các đề xuất ấy không vào lô mới khi phiên
    bản đọc chưa đổi; dòng người đã đánh sai thì không bao giờ vào lô nữa. Thiếu hai rào này thì mở đi mở lại sẽ có lần rút được mẫu sạch.
+
+Một lô gồm mọi đề xuất đủ điều kiện của cùng một ô và cùng một phiên bản đọc.
 
 Lô không dùng `ghi_tam_lo` (NB10): lô ấy tự rút sau 14 ngày nếu chưa đo bù, còn lô ở đây đã có người soát.
 
 ## 4. Dữ liệu
 
-Migration mới, số do giám sát cấp, chỉ máy thu, không DDL cloud:
+Migration `195_lo_bo_sung_tin.sql` (số giám sát cấp 30/12), chỉ máy thu, không DDL cloud:
 - `enrichment_shadow_reads`: kết quả hai lần đọc theo đề xuất (kết cục, hai giá trị, câu trích, căn cứ, model, phiên bản lời nhắc, băm chữ bài).
 - `enrichment_batches`: mã lô, ô, trạng thái (`pending` · `approved` · `returned` · `withdrawn`, cùng bộ với lô nhãn NB2), nấc, phiên bản đọc, cỡ mẫu, số lỗi,
   số thẻ cài và số bắt được, người, giờ mở, giờ chốt, giờ quyết, người và giờ rút.
@@ -64,11 +68,22 @@ Mỗi dòng là một chữ ký; dòng số WC trỏ tới tệp số đo ở m�
 ## 5. Đường chạy
 
 NB1 ghi thêm băm chữ bài vào từng dòng kết quả (khoá hiện có gộp cả tập ô của thẻ nên không dùng được để biết bài đổi chữ). Tệp chấm bóng → lệnh nạp vào `enrichment_shadow_reads` → máy chủ tính lô lúc mở màn → `POST …/ops/review/batches` (mở lô, rút mẫu) →
-`PUT …/batches/:id/pages/:n` (lưu dấu Sai và trang đã soát) → `POST …/batches/:id/close` (máy chủ tự đếm) → `POST …/batches/:id/approve` hay tự `returned` → `POST …/batches/:id/withdraw`.
-Quyền `review.decide`, như route quyết từng thẻ.
+`GET …/batches` (danh sách lô, ngoài lô) · `GET …/batches/:id` (trang dòng) · `GET …/batches/:id/rows/:n/post` (bài gốc) → `PUT …/batches/:id/pages/:n` (lưu dấu Sai và trang đã soát) → `POST …/batches/:id/close` (máy chủ tự đếm) → `POST …/batches/:id/approve` hay tự `returned` → `POST …/batches/:id/withdraw`.
+Mọi đường, kể cả ba đường đọc, đòi quyền `review.decide`, như route quyết từng thẻ.
 
 Thẻ cài lỗi: 9% cỡ mẫu, làm tròn, ít nhất một thẻ; mẫu 75 thêm 7 dòng, tức 8,5% của 82. Sinh bằng luật: lấy đề xuất khớp ngoài mẫu, đổi số đi một, giữ nguyên câu trích, đổi cùng số ấy trong câu căn cứ (không đổi được gọn thì chọn đề xuất khác). Đây là loại «suy luận sai
-từ trích đúng». Bắt dưới 70% thì chưa chấp thuận được: mục 61 lấy 0,7 làm mức cho hệ số bắt lỗi; mẫu 75 cần 5 trên 7. Loại «trích thiếu» đi với NB7. Lô không đủ đề xuất ngoài mẫu thì lấy từ đề xuất đã khớp ngoài lô (số phòng ngủ: 47 dòng trùng giá trị đang có), không cài trên
+từ trích đúng». Ngưỡng ghép cả số dòng sai lẫn số thẻ cài bắt được, để độ đúng tối thiểu (khoảng tin cậy
+95%, lấy số sai chia tỉ lệ bắt) luôn từ 90%:
+
+| Dòng sai trên 75 | Bắt 5/7 | Bắt 6/7 | Bắt 7/7 |
+|---|---|---|---|
+| 0 | 95,1% | 95,1% | 95,1% |
+| 1 | 92,0% | 92,5% | 92,8% |
+| 2 | 89,3%, soát lại | 90,1% | 90,8% |
+| 3 | trả lô | trả lô | trả lô (88,9%) |
+
+Bảy thẻ cài là ít: người chỉ bắt được một nửa số lỗi vẫn đạt 5/7 ở khoảng 23% số lần. Vì vậy mỗi lô đều cài lại, và số bắt được cộng dồn qua các lô cho NB7, NB3.
+Soát lại dùng mẫu mới, rút từ dòng chưa soát: giữ mẫu cũ thì dòng nào mới xuất hiện chính là thẻ cài. Vòng hai xét riêng; dòng đã đánh sai ở vòng một vẫn bị loại. Loại «trích thiếu» đi với NB7. Lô không đủ đề xuất ngoài mẫu thì lấy từ đề xuất đã khớp ngoài lô (số phòng ngủ: 47 dòng trùng giá trị đang có, đọc trước khi NB9 đóng chúng), không cài trên
 bản sao của dòng trong mẫu vì câu trích lặp sẽ tự lộ. Lối mở bài chỉ hiện chữ bài và ảnh, không hiện giá trị của thẻ.
 Phản hồi của máy chủ khi mở lô không mang dấu nào cho biết dòng nào là thẻ cài.
 
@@ -77,18 +92,10 @@ Phản hồi của máy chủ khi mở lô không mang dấu nào cho biết dò
 `phanNhom` của `pipeline/lib/dong-the-bo-sung-tin.mjs` thêm một điều kiện: thẻ có `evidence.doi_chieu` khác rỗng thì không thuộc nhóm hai. Câu đếm độc
 lập đổi theo. Lượt đóng thật của NB9 (đã ký 27/11, bị rào chờ NB12) chạy sau khi hàng này gộp.
 
-## 7. Phần đề nghị tách thành hàng kế: quyết theo nhóm lệch
+## 7. Phần tách sang NB14
 
-`cau_giao` của NB5 có thêm một kết quả thứ hai: 230 đề xuất lệch giá trị đang có và 230 thẻ đối chiếu, mỗi kiểu lệch quyết một lần. Đề nghị tách,
-vì ba lý do: (a) NB3 chỉ cần phần lô; (b) thêm phần này thì hợp đồng lên 12 tiêu chí, hai kết quả; (c) nó dùng lại đúng khung lô ở đây, làm sau rẻ hơn.
-
-Hai tiêu chí viết sẵn cho hàng kế:
-- *Nhóm lệch giá trị đang có:* gom theo ô và chiều đổi (đang có → đề xuất). «Giữ giá trị đang có» bác cả nhóm, tin không đổi. «Nhận đề xuất» chỉ
-  cho phần hai lần đọc khớp, cần mẫu 75 không lỗi ở loại hình. Rút được cả nhóm.
-- *Nhóm đối chiếu:* ba nhóm ý định, giá, diện tích; soát mẫu rồi ghi một phán quyết cho cả nhóm, mỗi thẻ một dòng `enrich:doi-chieu` trong nhật ký, tin không đổi.
-Vế «áp cho cả tin về sau» của mục 63 là máy tự quyết ca mới, cần thước trôi của NB3; ghi ở hàng kế làm điều phải chốt.
-
-Không tách thì chép hai tiêu chí trên thành AC-11, AC-12.
+Quyết theo nhóm cho đề xuất lệch giá trị đang có và thẻ đối chiếu là hàng NB14 `quyet-de-xuat-lech-theo-nhom`, làm ngay sau (giám sát phán 30/12). Hai tiêu
+chí viết sẵn nằm ở `ghi_chu` của hàng ấy trong `docs/plan/lo-trinh.json`. NB14 dùng lại khung lô, thẻ cài và rút lô ở đây.
 
 <!-- <<<UX-SPEC-TEMPLATE -->
 ## Đặc tả UX
@@ -97,7 +104,7 @@ Không tách thì chép hai tiêu chí trên thành AC-11, AC-12.
 
 - Suôn sẻ: Hàng duyệt, hạng mục Bổ sung tin → tab Theo lô → Soát lô → ba trang dòng → Chốt soát → Chấp thuận → lô nằm ở «Lô đã quyết», có nút Rút cả lô
 - Biên: không lô nào; lô dưới 75 dòng thì soát hết; thẻ bị người khác quyết trong lúc soát
-- Lỗi & quay lại: quá ngưỡng → lô bị trả, không ghi gì; bắt thiếu thẻ cài → soát lại cùng mẫu; tải lại trang → còn nguyên dấu; mất mạng lúc chốt → giữ dấu đã đánh, nút Thử lại; máy chủ không ở máy thu → thông báo có sẵn
+- Lỗi & quay lại: quá ngưỡng → lô bị trả, không ghi gì; bắt thiếu thẻ cài → soát lại một vòng, mẫu mới; tải lại trang → còn nguyên dấu; mất mạng lúc chốt → giữ dấu đã đánh, nút Thử lại; máy chủ không ở máy thu → thông báo có sẵn
 
 ### 2. Kiểm kê màn
 
@@ -116,7 +123,8 @@ Không tách thì chép hai tiêu chí trên thành AC-11, AC-12.
 | ST-lo-error | Các lô | «Không tải được các lô» | Thử lại |
 | ST-soat-mo | Soát lô | Trang dòng, số đã soát, số đánh sai | Đánh Sai, bấm Soát xong trang này |
 | ST-soat-dat | Soát lô | Số dòng sai, số thẻ cài bắt được, các dòng ấy | Chấp thuận hoặc để sau |
-| ST-soat-lai | Soát lô | «Chưa đủ để chấp thuận», bắt được mấy trên mấy, không lộ dòng sót | Soát lại |
+| ST-soat-lai | Soát lô | «Chưa đủ để chấp thuận», bắt được mấy trên mấy, không lộ dòng sót | Soát lại mẫu mới |
+| ST-khong-nguon | Các lô | Lô không mở được vì thiếu dòng để cài lỗi | Sang tab Từng thẻ |
 | ST-soat-tra | Soát lô | «Lô bị trả», số dòng sai, ngưỡng | Về các lô |
 | ST-lo-daduyet | Các lô | Số giá trị đã ghi, số bỏ qua kèm lý do, người, giờ | Rút cả lô nếu cần |
 <!-- UX-STATE-TABLE>>> -->
@@ -127,8 +135,13 @@ Khuôn hàng duyệt đang có (cột hạng mục bên trái, bảng bên phả
 từng thẻ».
 <!-- UX-SPEC-TEMPLATE>>> -->
 
-## 8. Áp lên máy thu (thứ tự, điền số chạy thử ở vòng chấm)
+## 8. Áp lên máy thu
 
-1. Sao lưu ba bảng đụng tới. 2. Migration. 3. NB9 `--thu` rồi chạy thật. 4. Lượt chấm bóng đủ (gọi model, ghi `ai_calls`, cần khoá `s4`). 5. Nạp kết quả.
-6. Đo số WC: lấy lời đọc của hai lần trên 36 bài người ghi «không nêu»; cả hai lần cùng điền một số ở không quá 3 bài thì mở lô số WC, quá thì để đóng và báo Mạnh.
-7. Mở màn, đếm lô. Lùi: rút lô, gỡ ba bảng và hàm; đề xuất và thẻ không mất.
+Tờ áp: `_acceptance/chap-thuan-lo-bo-sung-tin/ap-may-thu.md`. Thứ tự: migration 195 → một lượt đọc hai lần (thẻ có ô số, kèm các bài người ghi
+«không nêu» số WC) → nạp kết quả → NB9 chạy thật → mở lô. NB9 đứng sau vì nó đóng 47 dòng phòng ngủ trùng giá trị, là nguồn thẻ cài của lô phòng ngủ.
+
+Số đo mở lô số WC. Tập bài: bài có nhãn người «không nêu» ở ô số WC mà bộ làm giàu đã điền một số (36 bài, đo 24/11; lệnh rút lại danh sách lúc chạy).
+Sai là khi hai lần đọc cùng ra một số; đếm này chặt hơn lô thật, vì lô còn đòi số ấy trùng đề xuất. Bài đọc lỗi không tính vào mẫu số và in riêng. Sai
+không quá 1 trên 12 (3 trên 36) thì mở; dưới 30 bài đọc đủ thì không kết luận, lô số WC để đóng. Đây là phép lọc thô: 3 trên 36 còn cho tỉ lệ sai thật tới 22%;
+chốt chặn thật vẫn là mẫu 75 dòng của từng lô. Bài đo không có thẻ nằm ở tệp riêng của lượt, lệnh nạp không đọc tệp ấy. Kết quả là tệp JSON trong hồ sơ (số bài, số sai, mã lượt, phiên bản lời nhắc), dòng số WC của sổ nấc trỏ tới nó; không có tệp hay
+tệp không đạt thì máy chủ không mở lô số WC.

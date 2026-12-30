@@ -115,7 +115,8 @@ function SoatLo({ onVe, onDuyet, onTra }: { onVe: () => void; onDuyet: (n: numbe
   const saiThat = MAU.filter((d) => sai.has(d.id) && !d.cai).length
   const batCai = MAU.filter((d) => sai.has(d.id) && d.cai).length
   const biTra = saiThat >= 3
-  const thieuCai = !biTra && batCai < 5 // dưới 70% của 7
+  const canBat = saiThat === 2 ? 6 : 5
+  const thieuCai = !biTra && batCai < canBat
   const danh = (id: number) => setSai((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
   const cot = useMemo<ColumnDef<DataGridFeatures, Dong>[]>(() => [
     { id: "dx", header: "Đề xuất", size: 76, cell: ({ row }) => <Badge variant="primary-outline" className="tabular-nums">{row.original.deXuat}</Badge> },
@@ -150,8 +151,8 @@ function SoatLo({ onVe, onDuyet, onTra }: { onVe: () => void; onDuyet: (n: numbe
         <Alert variant="destructive"><TriangleAlertIcon aria-hidden /><AlertTitle>Lô bị trả: {saiThat} dòng sai trong 75, ngưỡng là 3.</AlertTitle>
           <AlertDescription>Không giá trị nào được ghi. Các thẻ ở lại hàng chờ và không vào lô mới tới khi máy đọc lại bằng cách đọc khác.</AlertDescription></Alert>
       ) : thieuCai ? (
-        <Alert variant="warning"><TriangleAlertIcon aria-hidden /><AlertTitle>Chưa đủ để chấp thuận: bắt được {batCai}/7 thẻ cài lỗi, cần ít nhất 5.</AlertTitle>
-          <AlertDescription>Soát lại đúng 75 dòng này, máy trộn thẻ cài khác. Các dòng đã đánh sai vẫn giữ.</AlertDescription></Alert>
+        <Alert variant="warning"><TriangleAlertIcon aria-hidden /><AlertTitle>Chưa đủ để chấp thuận: bắt được {batCai}/7 thẻ cài lỗi, cần ít nhất {canBat}.</AlertTitle>
+          <AlertDescription>Soát lại một vòng với 75 dòng khác và thẻ cài khác. Dòng đã đánh sai vẫn bị loại khỏi lô.</AlertDescription></Alert>
       ) : (
         <Alert variant="success"><CheckIcon aria-hidden /><AlertTitle>Đạt ngưỡng: {saiThat} dòng sai trong 75. Bắt được {batCai}/7 thẻ cài lỗi.</AlertTitle>
           <AlertDescription>{saiThat > 0 ? "Dòng sai bị loại khỏi lô, ở lại hàng chờ để duyệt riêng." : "Không dòng nào bị loại."}</AlertDescription></Alert>
@@ -164,7 +165,7 @@ function SoatLo({ onVe, onDuyet, onTra }: { onVe: () => void; onDuyet: (n: numbe
           {!chot && xong.size < SO_TRANG && <Button size="sm" onClick={xongTrang}>Soát xong trang này</Button>}
           {!chot && xong.size === SO_TRANG && <Button size="sm" onClick={() => setChot(true)}><LockIcon data-icon="inline-start" aria-hidden />Chốt soát</Button>}
           {chot && biTra && <Button size="sm" onClick={onTra}>Về các lô</Button>}
-          {chot && thieuCai && <Button size="sm" onClick={() => { setChot(false); setXong(new Set()); setTrang(0) }}>Soát lại</Button>}
+          {chot && thieuCai && <Button size="sm" onClick={() => { setChot(false); setSai(new Set()); setXong(new Set()); setTrang(0) }}>Soát lại</Button>}
           {chot && !biTra && !thieuCai && <Button size="sm" onClick={() => setHoi(true)}>Chấp thuận {186 - saiThat} đề xuất</Button>}
         </div>
       </div>

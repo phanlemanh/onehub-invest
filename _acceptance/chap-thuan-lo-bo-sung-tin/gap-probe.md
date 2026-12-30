@@ -2,12 +2,12 @@
 slug: chap-thuan-lo-bo-sung-tin
 at: 2026-12-30T02:07:32Z
 verdict: findings
-p0: 3
-p1: 8
-p2: 1
+p0: 5
+p1: 14
+p2: 3
 ---
 
-Một lượt, tác tử ngữ cảnh sạch, đọc hồ sơ và đối chiếu với mã; không chạy test, không chạm DB. Các sửa sau lượt này chưa được soát lại.
+Một lượt, tác tử ngữ cảnh sạch, đọc hồ sơ và đối chiếu với mã; không chạy test, không chạm DB. Lượt hai (30/12) soát lại các sửa ấy bằng tác tử khác: 6 đã bịt, 5 bịt một phần, 1 chưa, và thêm 10 phát hiện ở bảng dưới. Các sửa sau lượt hai chưa được soát lại.
 
 ## Findings
 
@@ -25,3 +25,13 @@ Một lượt, tác tử ngữ cảnh sạch, đọc hồ sơ và đối chiếu
 | P1 | contract AC-3, AC-4; evals E4 | Thẻ cài tự lộ qua thẻ gốc, câu căn cứ, câu trích lặp; thiếu loại «trích thiếu» | Người soát mở thẻ là biết dòng cài | So nội dung bài gốc và căn cứ | fixed: bài gốc không hiện giá trị, căn cứ đổi theo số cài, không cài trên bản sao; human-gate1: câu hỏi 3 cho loại «trích thiếu» |
 | P1 | contract AC-3, AC-5 | Không có chỗ lưu dấu Sai và trang đã soát | Tải lại trang trên điện thoại là soát lại từ đầu | Mở phiên mới còn đủ dấu | fixed: lưu theo trang ở máy chủ; E3 và E5 thêm ca |
 | P2 | contract AC-6, AC-7; evals E7 | Hạng mục thẻ theo ảnh chụp cũ; AC-7 và E7 lệch lời về «Đã quyết hôm nay» | Thẻ chỉ còn đối chiếu kẹt ở Bổ sung tin | Kiểm hạng mục sau chấp thuận | fixed: dựng lại phần tóm của thẻ; AC-7 chốt chỉ cộng thẻ có dòng đã soát |
+| P0 | decisions dòng 2 | Ngưỡng nói 90,8% chỉ đúng khi người soát không sót lỗi nào | Lô sai 2 dòng, bắt 5/7 vẫn qua mà độ đúng tối thiểu chỉ 89,3% | Bảng ngưỡng ghép dòng sai với số bắt được | fixed: sai 2 dòng thì phải bắt từ 6/7; E5 đo từng ô của bảng |
+| P0 | decisions dòng 1 | Bản sửa bỏ mất câu «số WC chờ sửa lời nhắc»; không nói các mức lên nấc chưa đủ | Mạnh ký mà không biết đang thay điều đã chốt 24/11 | Đọc câu hỏi 1 | human-gate1: câu hỏi 1 nêu cả hai điều |
+| P1 | contract AC-4, AC-5 | Soát lại giữ mẫu cũ thì dòng mới chính là thẻ cài | So hai danh sách là đánh trúng cả 7 | So vòng một với vòng hai | fixed: vòng hai dùng mẫu mới, tối đa một vòng; E4 thêm phép so |
+| P1 | ap-may-thu; design mục 5 | NB9 đóng 47 dòng là nguồn thẻ cài của lô phòng ngủ | Lô 8 dòng không có thẻ cài | Ca không có nguồn | fixed: đọc và nạp trước, NB9 chạy sau; không có nguồn thì lô không mở; E4 thêm ca |
+| P1 | evals E11 | Các bước không thi công được: không đánh thẻ cài thì không tới Chấp thuận, thiếu lô cho từng ca | Vòng chấm kẹt hay người chấm tự sửa bước | Mỗi kịch bản một lô | fixed: năm lô 100 và một lô 8, danh sách thẻ cài đọc từ DB của lượt |
+| P1 | AC-1; evals E1 | Phép đếm trên bài «không nêu» không có ca kiểm; hai ngưỡng chỏi nhau | Bộ đếm sai làm lô số WC mở nhầm | Ca gieo 40 bài | fixed: vế mới ở AC-1, một ngưỡng 1 trên 12, E1 và E2 thêm ca |
+| P1 | AC-10; evals E10 | Thiếu ba đường đọc và đường lưu trang | Vai Xem đọc được chữ bài | Lặp theo tệp route thật | fixed: thiết kế liệt đủ tám đường; E10 liệt từ thư mục |
+| P1 | contract Đường đo; evals E7 | «Xuống 0» trái AC-6; so thẻ với đề xuất; thẻ chưa đóng không được đếm | Làm đúng mà thước báo chưa xong | Lô có thẻ hai ô | fixed: đo bằng đề xuất, còn đúng dòng sai và dòng bỏ qua; E7 gieo thẻ hai ô |
+| P2 | ap-may-thu; decisions dòng 7 | Ước lấy từ 30 thẻ cũ nhất; giá đọc lại lệch | Cỡ lô thật ngoài khoảng ước | Đếm lại hôm áp | fixed: ghi rõ không phải mẫu ngẫu nhiên; sửa giá đọc lại |
+| P2 | AC-8, AC-2 | Rút lô có thể xoá số của căn mà tin khác còn mang; đối soát đêm làm mất lịch sử đánh sai | Dòng người đã nói sai quay lại lô | Ca tin sống khác, ca gộp mã | fixed: giữ số khi tin sống khác còn mang; khớp lịch sử theo bài, ô, giá trị; E2, E8 thêm ca |
