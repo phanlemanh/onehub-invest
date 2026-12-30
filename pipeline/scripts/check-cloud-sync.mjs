@@ -15,13 +15,26 @@
 //   anon      leak gate kiểm quyền đọc công khai anon/authenticated (leak-gate-kiem-anon, AU1)
 //   pii-cot   leak gate đỏ khi bảng người bán ở cloud có cột ngoài CLOUD_ALLOW / bảng tầng A có dòng (NT2)
 //   so-ghep   nhãn số chưa xác minh từ view 070 lên cloud, thiếu cột vẫn chạy, field_provenance không tới (so-ghep-s06-nhan-danh-ba E6)
+//   (anon --nua 1|2: nửa đầu tới hết loại quan hệ, nửa sau từ đường cấp quyền; không cờ thì chạy trọn)
 //   sellers-view  nguồn sau 060/059 dựng được DB mô phỏng; sellers là bảng ở hai phía, sync đổ đủ dòng (check-cloud-sync-sellers-view)
 import { execFileSync, spawn } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import v8 from "node:v8";
 import pg from "pg";
+import { dungTen, dungTuDau, taoDoGoi, xetOHaiVe } from "../lib/check-cloud-sync-chia.mjs";
+import { cauCoHan, FK_BO, kemThongKe, khoaCloud, moKhoiTrao, QUAN_HE_DOC_THEM, tachCauTrao, TRIGGER_059, TRIGGER_BO } from "../lib/check-cloud-sync-khai.mjs";
+
+// Ca overlap giữ hai lượt đẩy trong một tiến trình, đỉnh 8,2 GB (đo 27/12); trần mặc định của Node khoảng 4 GB. Lời gọi không khai trần thì
+// tự chạy lại chính mình với trần 12 GB, để mọi khoá lệnh cũ dùng tiếp được.
+const TRAN_MB = 12288;
+if (process.argv[2] !== "__child" && v8.getHeapStatistics().heap_size_limit < TRAN_MB * 0.9e6) {
+  const con = spawn(process.execPath, [`--max-old-space-size=${TRAN_MB}`, ...process.argv.slice(1)], { stdio: "inherit" });
+  for (const th of ["SIGTERM", "SIGINT"]) process.on(th, () => con.kill(th));
+  process.exit(await new Promise((xong) => con.on("exit", (ma, th) => xong(ma ?? (th ? 143 : 1)))));
+}
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PIPE = path.join(HERE, "..");
@@ -29,7 +42,12 @@ const ROOT = path.join(PIPE, "..");
 const MIGRATION = path.join(ROOT, "db/migrations/038_sync_stage.sql");
 const LOCK_037 = path.join(ROOT, "db/migrations/037_lock_anon_enable_rls.sql");
 const POSTGIS_RELS = ["spatial_ref_sys", "geometry_columns", "geography_columns"];
-const CT_SRC = "one-invest-db"; // nguồn dữ liệu — chỉ đọc
+const CT_SRC = process.env.CLOUD_SYNC_SRC_CT ?? "one-invest-db"; // nguồn dữ liệu — chỉ đọc
+// Lệnh gộp đặt: nhãn lượt để nó dọn đúng container của lượt mình; nguồn dữ liệu gieo tay thì bảng Người 0 dòng không phải lỗi.
+const LUOT = process.env.CCS_LUOT ?? null;
+const NGUON_GIEO = process.env.CCS_NGUON_GIEO === "1";
+// Bản phá của lệnh gộp (--rang atomic): "tach-cau-cu" trả hàm tách câu về trước HT107; "khoi-khong-chen" bỏ mọi câu chèn khỏi khối tráo.
+const PHA = process.env.CCS_PHA ?? null;
 const IMAGE = "kartoza/postgis:17-3.5";
 let CT = null; // container tạm của lượt này
 let PORT = null;
@@ -39,7 +57,7 @@ const urlOf = (db) => LOCAL_URL.replace(/:5433\/oneinvest$/, `:${PORT}/${db}`);
 
 function startTemp(tag) {
   const name = `acc-cloudsync-${tag}-${process.pid}`;
-  execFileSync("docker", ["run", "-d", "--rm", "--name", name, "-e", "POSTGRES_USER=oneinvest", "-e", "POSTGRES_PASS=oneinvest",
+  execFileSync("docker", ["run", "-d", "--rm", "--name", name, ...(LUOT ? ["--label", `ccs-luot=${LUOT}`] : []), "-e", "POSTGRES_USER=oneinvest", "-e", "POSTGRES_PASS=oneinvest",
     "-e", "POSTGRES_DB=oneinvest", "-e", "ALLOW_IP_RANGE=0.0.0.0/0", "-p", "127.0.0.1::5432", IMAGE], { stdio: "pipe" });
   CT = name;
   PORT = execFileSync("docker", ["port", name, "5432/tcp"], { encoding: "utf8" }).trim().split("\n")[0].split(":").pop();
@@ -49,7 +67,15 @@ function startTemp(tag) {
   for (let i = 0; i < 240; i++) {
     try {
       psql("oneinvest", "SELECT 1;");
-      if (++ok >= 5) return;
+      if (++ok >= 5) {
+        // container dùng một lần: không cần bền đĩa, tắt để chép dữ liệu nhanh hơn
+        for (const k of ["fsync", "synchronous_commit", "full_page_writes"]) psql("oneinvest", `ALTER SYSTEM SET ${k} = off;`);
+        // Hai lượt đẩy chung một tiến trình: lượt này che tên, băm cả phút không nhả vòng lặp thì kết nối đang mở của lượt kia quá 60 giây
+        // đăng nhập và bị Postgres đóng («Connection terminated unexpectedly», thử riêng 27/12 ra đúng câu ấy). Lượt thật mỗi lượt một tiến trình.
+        psql("oneinvest", "ALTER SYSTEM SET authentication_timeout = '600s';");
+        psql("oneinvest", "SELECT pg_reload_conf();");
+        return;
+      }
     } catch {
       ok = 0;
     }
@@ -57,8 +83,20 @@ function startTemp(tag) {
   }
   throw new Error(`container tạm ${name} không sẵn sàng sau 180s`);
 }
+/** Ca đỏ thì in dấu vết của cụm thử trước khi xoá: hết bộ nhớ, tiến trình Postgres bị giết, kết nối quá hạn đăng nhập. Chỉ in số đếm. */
+function dauVetCum() {
+  try {
+    const tt = execFileSync("docker", ["inspect", "-f", "chạy {{.State.Running}}, mã thoát {{.State.ExitCode}}, hết bộ nhớ {{.State.OOMKilled}}", CT], { encoding: "utf8" }).trim();
+    const nk = execFileSync("bash", ["-c", `{ docker logs "$1" 2>&1; docker exec "$1" bash -c 'cat $(find / -name "*.log" -path "*postgres*" -size -50M 2>/dev/null) /dev/null'; docker exec "$1" bash -c 'grep -h "^oom_kill " /sys/fs/cgroup/memory.events 2>/dev/null; true'; } 2>/dev/null || true`, "_", CT], { encoding: "utf8", maxBuffer: 1 << 28 });
+    const dem = (m) => (nk.match(m) ?? []).length;
+    note(`cụm thử lúc ca đỏ: ${tt}; tiến trình Postgres bị giết ${dem(/terminated by signal/g)}, dựng lại sau sự cố ${dem(/reinitializing|automatic recovery in progress/g)}, quá hạn đăng nhập ${dem(/authentication timeout|canceling authentication/g)}, oom_kill ${nk.match(/^oom_kill (\d+)/m)?.[1] ?? "không đọc được"}`);
+  } catch (e) {
+    note(`không đọc được dấu vết cụm thử: ${String(e.message).split("\n")[0].slice(0, 160)}`);
+  }
+}
 function stopTemp() {
   if (!CT) return;
+  if (FAILED) dauVetCum();
   try {
     execFileSync("docker", ["rm", "-f", CT], { stdio: "pipe" });
   } catch (e) {
@@ -85,9 +123,10 @@ function psql(db, sql) {
 }
 
 const created = new Set();
-export function makeDb(name) {
+/** `goc`: chép nguyên DB ấy của lượt; lúc chép không kết nối nào được đang mở vào nó. */
+export function makeDb(name, goc = null) {
   const full = PREFIX + name;
-  psql("oneinvest", `DROP DATABASE IF EXISTS ${full};\nCREATE DATABASE ${full};`);
+  psql("oneinvest", `DROP DATABASE IF EXISTS ${full};\nCREATE DATABASE ${full}${goc ? ` TEMPLATE ${goc} STRATEGY file_copy` : ""};`);
   created.add(full);
   return full;
 }
@@ -145,23 +184,59 @@ function veSellersBang(db, { data }) {
   psql(db, `COPY public.sellers (${SELLERS_COT.join(", ")}) FROM STDIN;\n${dong}\\.\n`);
 }
 
-// Trigger bị bỏ khỏi bản dump (bảng, tên) — ca sellers-view đối chiếu với tập đã biết của 059.
-export const TRIGGER_BO = [];
-export const TRIGGER_DA_BIET = ["sale_offer_records.history_doi_gia", "sale_offer_records.history_doi_trang_thai", "sale_offer_records.history_tin_moi"];
-function dump(tables, { schemaOnly, giuTrigger = false }) {
-  const args = ["exec", "-e", "PGPASSWORD=oneinvest", CT_SRC, "pg_dump", "-U", "oneinvest", "-h", "localhost", "-d", SRC_DB, "--no-owner", "--no-acl"];
-  if (schemaOnly) args.push("-s");
-  for (const t of tables) if (!(SELLERS_VIEW && t === "sellers")) args.push("-t", `public.${BAN_GHI[t] ?? t}`);
+// Bảng FILL nay là VIEW ở nguồn: bản dump bỏ chúng, DB mô phỏng dựng thành bảng cùng cột (cloud giữ chúng là bảng).
+const nguonSql = (sql) => execFileSync("docker", ["exec", "-e", "PGPASSWORD=oneinvest", CT_SRC, "psql", "-U", "oneinvest", "-h", "localhost",
+  "-d", SRC_DB, "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1", "-c", sql], { encoding: "utf8", maxBuffer: 1 << 30 });
+const VIEW_FILL = nguonSql(`SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind IN ('v','m')
+  AND relname = ANY(ARRAY[${FILL.map((t) => `'${t}'`).join(",")}]) ORDER BY 1`).trim().split("\n").filter((t) => t && !BAN_GHI[t] && t !== "sellers");
+// Khoá chính trên cloud của bảng dựng từ view: đọc từ chính tệp lệnh cloud đã khai, không chép tay.
+const KHOA_CLOUD = khoaCloud(ROOT);
+function veViewBang(db, { data }) {
+  for (const t of VIEW_FILL) {
+    const cot = nguonSql(`SELECT quote_ident(attname) || '|' || format_type(atttypid, atttypmod) FROM pg_attribute
+      WHERE attrelid = 'public.${t}'::regclass AND attnum > 0 AND NOT attisdropped ORDER BY attnum`).trim().split("\n").map((d) => d.split("|"));
+    const khoa = data ? sync.KHOA_VIEW[t] : KHOA_CLOUD[t];
+    if (!data && !khoa) throw new Error(`bảng ${t} chưa có khoá chính trong docs/ops/cloud-schema-catchup-*.sql`);
+    psql(db, `CREATE TABLE public.${t} (${cot.map((c) => c.join(" ")).join(", ")}${khoa ? `, PRIMARY KEY (${khoa.join(", ")})` : ""});`);
+    if (!data) continue;
+    const ten = cot.map(([c]) => c).join(", ");
+    psql(db, `COPY public.${t} (${ten}) FROM STDIN;\n${nguonSql(`COPY (SELECT ${ten} FROM public.${t}) TO STDOUT`)}\\.\n`);
+  }
+}
+
+// Trigger, khoá ngoại ra ngoài đã bỏ khỏi bản dump — ca sellers-view so với danh sách khai (lib/check-cloud-sync-khai.mjs). Ca khác vẫn dựng
+// được khi nguồn có thêm trigger, view hay khoá ngoại: một chỗ lệch chỉ làm đỏ một ca, có tên.
+const triggerDaBo = [];
+const fkDaBo = [];
+function thamSoDump(tables, them) {
+  const args = ["exec", "-e", "PGPASSWORD=oneinvest", CT_SRC, "pg_dump", "-U", "oneinvest", "-h", "localhost", "-d", SRC_DB, "--no-owner", "--no-acl", ...them];
+  for (const t of tables) if (!(SELLERS_VIEW && t === "sellers") && !VIEW_FILL.includes(t)) args.push("-t", `public.${BAN_GHI[t] ?? t}`);
+  return args;
+}
+/** Nạp trọn bảng vào DB mô phỏng: lược đồ qua chuỗi (còn lọc trigger, khoá ngoại), dữ liệu chảy thẳng từ pg_dump sang psql.
+ * Dữ liệu qua một chuỗi thì vỡ trần 512 MB của Node (đo 27/12). Thứ tự như pg_dump: trước dữ liệu, dữ liệu, sau dữ liệu. */
+function napDump(db, tables) {
+  psql(db, dump(tables, { schemaOnly: true, muc: "pre-data" }));
+  const a = thamSoDump(tables, ["--section=data"]);
+  const b = ["exec", "-i", "-e", "PGPASSWORD=oneinvest", CT, "psql", "-U", "oneinvest", "-h", "localhost", "-d", db, "-X", "-q", "-At", "-v", "ON_ERROR_STOP=1"];
+  execFileSync("bash", ["-c", 'set -o pipefail; n=$1; shift; docker "${@:1:n}" | docker "${@:n+1}" >/dev/null', "_", String(a.length), ...a, ...b], { stdio: ["ignore", "pipe", "pipe"] });
+  psql(db, dump(tables, { schemaOnly: true, muc: "post-data" }));
+}
+function dump(tables, { schemaOnly, giuTrigger = false, muc = null }) {
+  if (!schemaOnly) throw new Error("dữ liệu đi qua napDump, không qua chuỗi");
+  const args = thamSoDump(tables, muc ? [`--section=${muc}`] : ["-s"]);
   // 059: trigger lịch sử trên sale_offer_records gọi hàm public.history_*() mà pg_dump -t không kèm — DB mô phỏng chỉ
   // cần hình bảng + dữ liệu, nên bỏ câu CREATE TRIGGER (một dòng mỗi câu trong đầu ra pg_dump).
   const ra = execFileSync("docker", args, { encoding: "utf8", maxBuffer: 1 << 30 });
   if (giuTrigger) return ra;
-  return ra.replace(/^CREATE TRIGGER (\S+) .* ON public\.(\S+) .*;$/gm, (_, ten, bang) => {
-    // Trigger ngoài tập đã biết của 059 → dừng mọi ca, gọi tên: DB mô phỏng không được lặng lẽ thiếu một hành vi mới.
-    if (!TRIGGER_DA_BIET.includes(`${bang}.${ten}`)) throw new Error(`TRIGGER LA trên bảng FILL: ${bang}.${ten} — thêm vào TRIGGER_DA_BIET nếu bỏ được khỏi DB mô phỏng`);
-    TRIGGER_BO.push(`${bang}.${ten}`);
-    return "";
-  });
+  const co = new Set(tables.map((t) => BAN_GHI[t] ?? t).filter((t) => !VIEW_FILL.includes(t)));
+  return ra
+    .replace(/^CREATE (?:CONSTRAINT )?TRIGGER (\S+) .* ON public\.(\S+) .*;$/gm, (_, ten, bang) => (triggerDaBo.push(`${bang}.${ten}`), ""))
+    .replace(/^ALTER TABLE ONLY public\.(\S+)\n {4}ADD CONSTRAINT \S+ FOREIGN KEY \(([^)]*)\) REFERENCES public\.([a-z0-9_]+)\(.*;$/gm, (m, bang, cot, dich) => {
+      if (co.has(dich)) return m;
+      fkDaBo.push(`${bang}.${cot} -> ${dich}`);
+      return "";
+    });
 }
 
 /** Vẽ lại hình trước 044 trong DB mô phỏng: bảng bản ghi đổi tên về sale_offers/listings, bỏ bốn cột 044 (cột ở lại
@@ -183,13 +258,16 @@ function veHinhCu(db, { cloud }) {
     ALTER TABLE public.property_offers DROP CONSTRAINT IF EXISTS property_offers_offer_id_fkey;`);
 }
 
+/** Bảng của DB local mô phỏng: FILL cộng các bảng sync-cloud đọc thêm ở máy thu. */
+const BANG_LOCAL = [...FILL, ...QUAN_HE_DOC_THEM];
 /** DB «local mô phỏng»: bảng FILL + source_registry chép nguyên từ local (được sửa thoải mái). */
 export function buildLocalSim(name = "local") {
   const db = makeDb(name);
   psql(db, "CREATE EXTENSION IF NOT EXISTS postgis;");
-  psql(db, dump([...FILL, "source_registry"], { schemaOnly: false }));
+  napDump(db, BANG_LOCAL);
   veHinhCu(db, { cloud: false });
   veSellersBang(db, { data: true });
+  veViewBang(db, { data: true });
   return db;
 }
 
@@ -219,6 +297,7 @@ export function buildCloudSim(name = "cloud", { roles = true, defaultAcl = true,
   psql(db, ddl);
   veHinhCu(db, { cloud: true });
   veSellersBang(db, { data: false });
+  veViewBang(db, { data: false });
   // bảng người bán trên cloud chỉ mang cột trong CLOUD_ALLOW (trạng thái đích NT2 — leak gate đỏ khi có cột khác)
   const extra = psql(db, `SELECT format('ALTER TABLE public.%I DROP COLUMN %I;', table_name, column_name)
     FROM information_schema.columns WHERE table_schema = 'public' AND (${Object.entries(sync.CLOUD_ALLOW)
@@ -367,10 +446,16 @@ export function cloudExec(db, { log, hook } = {}) {
   };
 }
 
+const dongNguoi = Object.fromEntries(sync.BANG_NGUOI.map((t) => [t, 0]));
+let soLuotXong = 0;
+let nghe = null; // { gui, nhatKy }: ca nào cần soát câu gửi và nhật ký của lượt mặc định thì đặt
 async function runSync(localDb, cloudDb, opts = {}) {
   const local = await client(localDb, { types: opts.rawTypes ? undefined : sync.localTypes });
   try {
-    return await sync.syncOnce({ local, exec: opts.exec ?? cloudExec(cloudDb), log: opts.log ?? (() => {}), ...opts.sync });
+    const kq = await (opts.mod ?? sync).syncOnce({ local, exec: opts.exec ?? cloudExec(cloudDb, { log: nghe?.gui }), log: opts.log ?? ((m) => nghe?.nhatKy.push(m)), batNguoi: true, ...opts.sync });
+    soLuotXong++;
+    for (const t of sync.BANG_NGUOI) dongNguoi[t] = Math.max(dongNguoi[t], kq.counts[t] ?? 0);
+    return kq;
   } finally {
     await local.end();
   }
@@ -391,6 +476,11 @@ async function md5Map(db) {
     await c.end();
   }
 }
+const choToi = async (dat, tranGiay) => {
+  const han = Date.now() + tranGiay * 1000;
+  while (!(await dat())) { if (Date.now() > han) return false; await sleep(100); }
+  return true;
+};
 const sameMap = (a, b) => Object.keys(a).every((k) => a[k] === b[k]);
 
 async function stagingCount(db, runId) {
@@ -417,6 +507,8 @@ async function countsOf(db) {
   }
 }
 
+/** Một lần đếm thường dưới vài giây; hạn 300 giây bằng hạn mỗi câu của lượt đẩy thật. */
+const HAN_DOC_GIAY = 300;
 /** Luồng đọc: mỗi `everyMs` một snapshot REPEATABLE READ đếm mọi bảng + view; gắn pha
  * «tráo-mở» khi có phiên đang giữ khoá advisory của lượt tráo. */
 function startReader(db, everyMs = 50) {
@@ -432,7 +524,7 @@ function startReader(db, everyMs = 50) {
           `SELECT EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objid = ${sync.ADVISORY_KEY} AND granted
             AND database = (SELECT oid FROM pg_database WHERE datname = current_database())) AS open`,
         );
-        const { rows } = await c.query(sql);
+        const { rows } = await cauCoHan(c, sql, HAN_DOC_GIAY, "câu đếm của luồng đọc");
         await c.query("COMMIT");
         reads.push({ open: lk[0].open, counts: Object.fromEntries(rows.map((r) => [r.t, r.n])) });
         await sleep(everyMs);
@@ -441,6 +533,7 @@ function startReader(db, everyMs = 50) {
       await c.end();
     }
   })();
+  done.catch(() => {}); // luồng đọc gãy giữa lượt đẩy thì lỗi ra ở stop(), không làm sập cả tiến trình
   return { reads, stop: async () => ((stop = true), await done) };
 }
 
@@ -461,8 +554,11 @@ function classify(read, oldC, newC) {
 }
 
 /** Tách SQL tráo thành câu cấp cao nhất (câu bắt đầu ở cột 0; thân DO thụt lề). */
-const splitSwap = (sql) =>
-  sql.split(/;\n(?=(?:BEGIN|SET|SELECT|DO|DELETE|INSERT|COMMIT)\b)/).map((s) => (s.endsWith(";") ? s : `${s};`));
+const splitSwap = (sql) => {
+  if (PHA === "tach-cau-cu") return tachCauTrao(sql);
+  const s = PHA === "khoi-khong-chen" ? sql.replace(/^  INSERT INTO public\.[^;]*;\n/gm, "") : sql;
+  return tachCauTrao(s).flatMap((x) => (x.startsWith("DO $chk$") ? moKhoiTrao(x) : [x]));
+};
 
 /** exec giả lập bộ nạp KIỂU CŨ: gặp SQL tráo thì TRUNCATE … CASCADE rồi INSERT từng bảng
  * có nghỉ (đúng hình dạng cửa sổ trống của sync-cloud cũ). */
@@ -473,7 +569,7 @@ function legacyExec(db) {
     await base(`TRUNCATE ${CLOUD.join(", ")} RESTART IDENTITY CASCADE`);
     for (const st of splitSwap(sql)) {
       if (!st.startsWith("INSERT INTO public.")) continue;
-      await base(st);
+      await base(kemThongKe(st));
       await base("SELECT pg_sleep(0.3)");
     }
     return [];
@@ -487,7 +583,7 @@ function splitExec(db) {
     if (!sql.startsWith("BEGIN;")) return base(sql, opts);
     for (const st of splitSwap(sql)) {
       if (st === "BEGIN;" || st === "COMMIT;" || st.startsWith("SET LOCAL") || st.startsWith("SELECT pg_advisory")) continue;
-      await base(st);
+      await base(kemThongKe(st));
     }
     return [];
   };
@@ -528,20 +624,13 @@ async function phaseTable(reads, oldC, newC) {
   return tbl;
 }
 
-async function caseAtomic() {
-  const L = buildLocalSim("atomic_local");
-  const C = buildCloudSim("atomic_cloud");
-  await runSync(L, C);
-  const newC = await countsOf(C);
-  await makeOldDiffer(C);
-  const oldC = await countsOf(C);
-  const differ = [...CLOUD, ...VIEWS].filter((t) => oldC[t] !== newC[t]);
-  const same = [...CLOUD, ...VIEWS].filter((t) => oldC[t] === newC[t] && newC[t] >= 2);
-  if (!same.length) pass(`fixture: số dòng cũ ≠ mới ở ${differ.length} bảng/view (mọi bảng ≥2 dòng + 2 view)`);
-  else fail(`fixture: cũ = mới ở ${same.join(", ")} — thước không phân biệt được ở các bảng này`);
+/** Lượt đẩy thật dưới luồng đọc: không lần đọc nào thấy bảng rỗng hay lẫn cũ, mới. */
+async function doLuotThat(L, C, oldC, newC) {
   const rd = startReader(C);
   await runSync(L, C, { sync: { swapPause: 2 } });
-  await sleep(300);
+  // Lần đọc đang dở lúc tráo xong vẫn thấy bản cũ (REPEATABLE READ): chờ hết một lần đọc BẮT ĐẦU sau lượt đẩy.
+  const daDoc = rd.reads.length;
+  await choToi(() => rd.reads.length >= daDoc + 2, 180);
   await rd.stop();
   const tbl = await phaseTable(rd.reads, oldC, newC);
   console.log(`  bảng đọc (pha × trạng thái): ${JSON.stringify(tbl)}`);
@@ -556,6 +645,20 @@ async function caseAtomic() {
   else fail(`${bad} lần đọc thấy 0 hoặc lẫn`);
   if ((tbl["ngoài×new"] ?? 0) > 0) pass("sau COMMIT luồng đọc thấy bản mới");
   else fail("luồng đọc không bao giờ thấy bản mới");
+}
+
+async function caseAtomic() {
+  const L = buildLocalSim("atomic_local");
+  const C = buildCloudSim("atomic_cloud");
+  await runSync(L, C);
+  const newC = await countsOf(C);
+  await makeOldDiffer(C);
+  const oldC = await countsOf(C);
+  const differ = [...CLOUD, ...VIEWS].filter((t) => oldC[t] !== newC[t]);
+  const same = [...CLOUD, ...VIEWS].filter((t) => oldC[t] === newC[t] && newC[t] >= 2);
+  if (!same.length) pass(`fixture: số dòng cũ ≠ mới ở ${differ.length} bảng/view (mọi bảng ≥2 dòng + 2 view)`);
+  else fail(`fixture: cũ = mới ở ${same.join(", ")} — thước không phân biệt được ở các bảng này`);
+  if (!PHA) await doLuotThat(L, C, oldC, newC);
 
   // chiều đỏ (i): bộ nạp kiểu cũ trên cùng fixture
   await makeOldDiffer(C);
@@ -566,6 +669,8 @@ async function caseAtomic() {
   const z1 = r1.reads.filter((r) => ["zero", "mixed"].includes(classify(r, oldC2, newC))).length;
   if (z1 > 0) pass(`ĐỎ-ĐÚNG truncate: bộ nạp kiểu cũ — luồng đọc thấy 0/lẫn ${z1} lần`);
   else fail("thước không bắt được bộ nạp TRUNCATE kiểu cũ");
+
+  if (PHA) await runSync(L, C); // bản phá để cloud trống sau bộ nạp kiểu cũ: nạp lại rồi mới đo phần dưới
 
   // chiều đỏ (ii): chính SQL tráo, gửi từng câu tự COMMIT, cùng móc thử
   await makeOldDiffer(C);
@@ -620,7 +725,12 @@ async function caseFail() {
   const sb = await stagingCount(C, "failswap");
   if (rb.ok && sameMap(before, await md5Map(C)) && sb === 0) pass(`(b) gãy-tráo: md5 không đổi, 0 dòng staging, ${rb.msg.slice(0, 120)}`);
   else fail(`(b) gãy-tráo: ${rb.msg}; staging ${sb}`);
+  // chiều đỏ cùng chỗ gãy: tráo gửi từng câu tự COMMIT thì dữ liệu cloud đổi, phép so md5 phải thấy
+  const rd = await expectFail(runSync(L, C, { exec: splitExec(C), sync: { runId: "failsplit" } }), "swap");
+  if (rd.ok && !sameMap(before, await md5Map(C))) pass("ĐỎ-ĐÚNG tráo từng câu gãy giữa chừng: dữ liệu cloud đổi, phép so md5 thấy");
+  else fail(`thước không bắt được tráo từng câu gãy giữa chừng: ${rd.msg.slice(0, 160)}`);
   await q1(C, "ALTER TABLE listings DROP COLUMN must_have");
+  await runSync(L, C); // trả cloud về trạng thái lành cho các vế sau
 
   // (c) cloud chưa có sync_stage
   await q1(C, "DROP SCHEMA sync_stage CASCADE");
@@ -635,12 +745,11 @@ async function caseFail() {
 
   // (d) kill -9 giữa pha nạp → lượt sau dọn khi quá 2 giờ; staging trẻ của lượt khác còn nguyên
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), "__child", L, C, "killed", CT, PORT], { stdio: "ignore" });
-  for (let i = 0; i < 600; i++) {
-    if ((await stagingCount(C, "killed")) > 0) break;
-    await sleep(100);
-  }
+  const ra1 = new Promise((r) => child.on("exit", r));
+  const thayDong = await choToi(async () => (await stagingCount(C, "killed")) > 0 || child.exitCode !== null, 900);
+  if (!thayDong || child.exitCode !== null) fail(`(d) không ngắt được giữa pha nạp: thấy dòng ${thayDong}, tiến trình con tự thoát ${child.exitCode}`);
   child.kill("SIGKILL");
-  await new Promise((r) => child.on("exit", r));
+  await ra1;
   const left = await stagingCount(C, "killed");
   await q1(C, "UPDATE sync_stage.rows SET staged_at = now() - interval '3 hours' WHERE run_id = 'killed'");
   await q1(C, "INSERT INTO sync_stage.rows (run_id, tbl, payload, staged_at) VALUES ('young', 'x', '{}', now() - interval '10 minutes')");
@@ -663,34 +772,26 @@ async function compareToLocal(L, C) {
   const bad = [];
   try {
     const { rows: cols } = await lc.query(
-      `SELECT table_name AS t, column_name AS c, data_type AS d FROM information_schema.columns
-       WHERE table_schema = 'public' AND table_name = ANY($1) ORDER BY table_name, ordinal_position`,
-      [FILL],
-    );
-    const { rows: ccols } = await cc.query(
-      `SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = 'public'`,
-    );
-    const cloudSet = new Set(ccols.map((r) => `${r.t}.${r.c}`));
-    for (const t of FILL) {
+      `SELECT table_name AS t, column_name AS c FROM information_schema.columns
+       WHERE table_schema = 'public' AND data_type = 'date' AND table_name = ANY($1) ORDER BY table_name, ordinal_position`, [FILL]);
+    const co = new Set((await cc.query("SELECT table_name || '.' || column_name AS k FROM information_schema.columns WHERE table_schema = 'public'")).rows.map((r) => r.k));
+    for (const { t, c } of cols) {
       const ct = sync.RENAME(t);
-      const local = cols.filter((r) => r.t === t).map((r) => r.c);
-      const send = sync.selectList(t, local).cols.filter((c) => cloudSet.has(`${ct}.${c}`));
-      const lsel = sync.selectList(t, send).sql;
-      const csel = send.map((c) => `"${c}"`).join(", ");
-      const h = `SELECT count(*)::int AS n, md5(coalesce(string_agg(row_to_json(x)::text, '|' ORDER BY row_to_json(x)::text), '')) AS h FROM`;
-      const a = (await lc.query(`${h} (SELECT ${lsel} FROM ${t}) x`)).rows[0];
-      const b = (await cc.query(`${h} (SELECT ${csel} FROM ${ct}) x`)).rows[0];
-      if (a.n !== b.n || a.h !== b.h) bad.push(`${ct} (local ${a.n}, cloud ${b.n})`);
-      for (const { c } of cols.filter((r) => r.t === t && r.d === "date" && send.includes(r.c))) {
-        const x = (await lc.query(`SELECT min("${c}")::text||'..'||max("${c}")::text AS r FROM ${t}`)).rows[0].r;
-        const y = (await cc.query(`SELECT min("${c}")::text||'..'||max("${c}")::text AS r FROM ${ct}`)).rows[0].r;
-        if (x !== y) bad.push(`date ${ct}.${c}: local ${x} ≠ cloud ${y}`);
-      }
+      if (!co.has(`${ct}.${c}`) || !sync.selectList(t, [c]).cols.length) continue;
+      const x = (await lc.query(`SELECT min("${c}")::text||'..'||max("${c}")::text AS r FROM ${t}`)).rows[0].r;
+      const y = (await cc.query(`SELECT min("${c}")::text||'..'||max("${c}")::text AS r FROM ${ct}`)).rows[0].r;
+      if (x !== y) bad.push(`date ${ct}.${c}: local ${x} ≠ cloud ${y}`);
     }
   } finally {
     await lc.end();
     await cc.end();
   }
+  const chia = await chiaLyDo(L, C);
+  for (const [ct, o] of Object.entries(chia)) if (khongRo(o)) bad.push(`${ct} ${JSON.stringify(o)}`);
+  const lech = Object.entries(chia).filter(([, o]) => o.vang || o.thua || o.dongLech);
+  note(`so ${Object.keys(chia).length} bảng, ${Object.keys(chia).length - lech.length} giống hệt, lệch có lý do: ${lech.map(([t, o]) => `${t} ${JSON.stringify(o)}`).join(" · ") || "0"}`);
+  const danhBa = Object.keys(sync.COT_BAN_CHIEU);
+  note(`năm bảng chiếu danh bạ (máy thu/cloud, chỗ không rõ): ${danhBa.map((t) => `${t} ${chia[t].may}/${chia[t].cloud}, ${khongRo(chia[t])}`).join(" · ")}`);
   return bad;
 }
 
@@ -707,13 +808,21 @@ async function caseFidelity() {
   // node-pg) và cắt độ chính xác số trong jsonb (đúng lỗi JSON.parse) → thước phải đỏ
   const C2 = buildCloudSim("fid_red");
   await runSync(L, C2);
+  // xoá một dòng, sửa một ô: phép chia lý do phải thấy đúng hai chỗ không rõ, đúng bảng
+  const cay = await q1(C2, `WITH d AS (DELETE FROM party_aliases WHERE id = (SELECT min(id) FROM party_aliases) RETURNING 1),
+    u AS (UPDATE listings SET name = coalesce(name, '') || ' x' WHERE id = (SELECT min(id) FROM listings) RETURNING 1)
+    SELECT (SELECT count(*)::int FROM d) AS d, (SELECT count(*)::int FROM u) AS u`);
+  const saiHai = await chiaLyDo(L, C2, ["party_aliases", "listings"]);
+  const thay = [khongRo(saiHai.party_aliases), khongRo(saiHai.listings)];
+  if (cay[0].d === 1 && cay[0].u === 1 && thay[0] === 1 && thay[1] === 1) pass("ĐỎ-ĐÚNG dòng mất, ô đổi: mỗi bảng đúng một chỗ không rõ lý do");
+  else fail(`thước không bắt đúng dòng mất, ô đổi: cấy ${JSON.stringify(cay[0])}, thấy ${thay.join(", ")}`);
   await q1(C2, "ALTER TABLE nights DROP CONSTRAINT nights_pkey; UPDATE nights SET night = night - 1");
   await q1(C2, `UPDATE area_breakdowns SET payload = jsonb_set(payload, '{adr}', to_jsonb(round((payload->>'adr')::numeric, 2)))
     WHERE payload ? 'adr' AND (payload->>'adr') ~ '\\.[0-9]{3,}'`);
   const red = await compareToLocal(L, C2);
   if (red.some((b) => b.startsWith("date nights.night"))) pass(`ĐỎ-ĐÚNG date: ngày lùi một ngày trên bản sao → thước bắt (${red.find((b) => b.startsWith("date nights"))})`);
   else fail("thước không bắt được ngày lùi một ngày");
-  if (red.some((b) => b.startsWith("area_breakdowns"))) pass("ĐỎ-ĐÚNG số: số jsonb bị cắt độ chính xác trên bản sao → md5 area_breakdowns lệch");
+  if (red.some((b) => /^area_breakdowns .*"payload":\{[^}]*"khac":[1-9]/.test(b))) pass("ĐỎ-ĐÚNG số: số jsonb bị cắt độ chính xác trên bản sao → area_breakdowns lệch, gọi tên cột payload");
   else fail("thước không bắt được số jsonb bị cắt");
   dropDb(C2);
 
@@ -734,6 +843,76 @@ async function caseFidelity() {
     fail(`(ii) lượt gãy khi cloud có cột generated/mặc định: [${e.phase}] ${e.message}`);
   }
 }
+
+// ─── phép chia lý do: mỗi dòng, mỗi ô lệch thuộc đúng một lý do; chỉ in số đếm, tên bảng, tên cột ───
+/** Dòng mà luật đã ký giữ ở lại máy thu, viết lại độc lập với LOCAL_ONLY_ROWS của đường đẩy. */
+const GIU_LAI = {
+  party_aliases: "kind = 'tai_khoan_nguon' AND source = 'S03'",
+  party_contacts: "kind <> 'sdt'",
+  dq_check_results: "check_name = 's03-moc-ngay'",
+};
+async function chiaLyDo(L, C, chiBang = null) {
+  const lc = await client(L);
+  const cc = await client(C);
+  const kq = {};
+  try {
+    const soNguon = (await lc.query("SELECT real_name AS ten, match_whole AS ca FROM source_registry UNION SELECT unnest(source_ids), match_whole FROM source_registry")).rows.filter((x) => x.ten);
+    const ten = dungTen(soNguon.map((x) => x.ten));
+    const tuDau = dungTuDau(soNguon);
+    const cot = async (c) => {
+      const o = {};
+      for (const { t, c: k } of (await c.query("SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = 'public' ORDER BY table_name, ordinal_position")).rows) (o[t] ??= []).push(k);
+      return o;
+    };
+    const [ml, mc] = [await cot(lc), await cot(cc)];
+    for (const t of FILL) {
+      if (chiBang && !chiBang.includes(t)) continue;
+      const ct = sync.RENAME(t);
+      // Danh sách cột gửi lấy từ sync; biểu thức che thì không (cheJs): vế máy thu để chữ gốc.
+      const gui = sync.selectList(t, ml[t], [], [], { cheJs: true }).cols.filter((c) => mc[ct].includes(c));
+      const dong = `SELECT ${sync.selectList(t, gui, [], [], { cheJs: true }).sql} FROM public."${t}"`;
+      const cdong = `SELECT ${gui.map((c) => `"${c}"`).join(", ")} FROM public."${ct}"`;
+      const giuLai = GIU_LAI[t] ? (await lc.query(`SELECT count(*)::int AS n FROM public."${t}" WHERE ${GIU_LAI[t]}`)).rows[0].n : 0;
+      const o = { may: 0, cloud: 0, khoa: true, vang: 0, thua: 0, giuLai, giuLaiVang: 0, dongLech: 0, o: {} };
+      kq[ct] = o;
+      // Tổng băm không phụ thuộc thứ tự: bảng giống hệt thì khỏi kéo băm từng dòng.
+      const gon = (d) => `SELECT count(*)::int AS n, coalesce(sum(hashtextextended(row_to_json(x)::text, 0)::numeric), 0)::text AS h FROM (${d}) x`;
+      const [ga, gb] = (await Promise.all([lc.query(gon(dong)), cc.query(gon(cdong))])).map((x) => x.rows[0]);
+      [o.may, o.cloud] = [ga.n, gb.n];
+      if (ga.n === gb.n && ga.h === gb.h) continue;
+      const pk = (await cc.query(`SELECT a.attname AS c FROM pg_index i JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY (i.indkey)
+        WHERE i.indisprimary AND i.indrelid = $1::regclass`, [`public."${ct}"`])).rows.map((x) => x.c);
+      // Không khoá chính thì không ghép được dòng: dòng khác băm là dòng thừa một phía, tính trọn là không rõ.
+      o.khoa = pk.length > 0 && pk.every((c) => gui.includes(c));
+      const khoa = o.khoa ? `jsonb_build_array(${pk.map((c) => `x."${c}"`).join(", ")})::text` : "md5(row_to_json(x)::text)";
+      const bam = (d) => ({ text: `SELECT ${khoa} AS k, md5(row_to_json(x)::text) AS h FROM (${d}) x`, rowMode: "array" });
+      const [a, b] = await Promise.all([lc.query(bam(dong)), cc.query(bam(cdong))]);
+      const [ma, mb] = [new Map(a.rows), new Map(b.rows)];
+      const vang = [...ma.keys()].filter((k) => !mb.has(k));
+      const lech = [...ma].filter(([k, h]) => mb.has(k) && mb.get(k) !== h).map(([k]) => k);
+      o.vang = vang.length;
+      o.thua = [...mb.keys()].filter((k) => !ma.has(k)).length;
+      o.dongLech = lech.length;
+      if (vang.length && GIU_LAI[t] && o.khoa) o.giuLaiVang = (await lc.query(`SELECT count(*)::int AS n FROM (${dong}) x WHERE ${GIU_LAI[t]} AND ${khoa} = ANY ($1)`, [vang])).rows[0].n;
+      for (let i = 0; i < lech.length; i += 2000) {
+        const ks = lech.slice(i, i + 2000);
+        const lay = (c, d) => c.query({ text: `SELECT ${khoa}, ${gui.map((x) => `to_jsonb(x."${x}")::text`).join(", ")} FROM (${d}) x WHERE ${khoa} = ANY ($1)`, values: [ks], rowMode: "array" });
+        const [x, y] = await Promise.all([lay(lc, dong), lay(cc, cdong)]);
+        const my = new Map(y.rows.map((d) => [d[0], d]));
+        for (const d of x.rows) gui.forEach((c, j) => {
+          const k = xetOHaiVe(d[j + 1], my.get(d[0])[j + 1], ten, tuDau, true);
+          if (k !== "giong") (o.o[c] ??= {})[k] = (o.o[c][k] ?? 0) + 1;
+        });
+      }
+    }
+  } finally {
+    await lc.end();
+    await cc.end();
+  }
+  return kq;
+}
+/** Số chỗ không giải thích được: dòng thừa ở cloud, dòng mất ngoài luật giữ lại, dòng luật bảo giữ mà vẫn lên cloud, ô lệch không vì che tên. */
+const khongRo = (o) => o.thua + (o.vang - o.giuLaiVang) + (o.giuLai - o.giuLaiVang) + Object.values(o.o).reduce((n, x) => n + (x.khac ?? 0), 0);
 
 // ─── ca keep (AC-4 / E4) ─────────────────────────────────────────────────
 async function freeArea(L) {
@@ -773,9 +952,19 @@ async function caseKeep() {
   await lc.query("SET session_replication_role = replica");
   await lc.query("DELETE FROM areas WHERE ctid IN (SELECT ctid FROM areas TABLESAMPLE BERNOULLI (70))");
   await lc.end();
+  const daGui = [];
+  const nhatKy = [];
+  nghe = { gui: daGui, nhatKy };
   const r = await expectFail(runSync(L, C), "shrink");
+  nghe = null;
   if (r.ok && sameMap(before, await md5Map(C))) pass(`chặn tụt: dừng trước tráo, md5 cloud + saved_markets không đổi — ${r.msg.slice(0, 90)}`);
   else fail(`chặn tụt: ${r.msg}`);
+  // HT85: chặn trước khi gửi, gọi đúng một bảng. DB mô phỏng không có sổ băm nên đây là vế tổng số dòng; vế đếm khoá theo sổ do test của HT85 đo.
+  const nap = daGui.filter((x) => /^(INSERT INTO sync_stage\.rows|BEGIN;)/.test(x)).length;
+  const bangChan = nhatKy.map((m) => m.match(/CHẶN XOÁ (\S+): (\d+) khoá trên (\d+)/)).filter(Boolean);
+  if (nap === 0 && daGui.length > 0 && bangChan.length === 1 && bangChan[0][1] === "areas" && Number(bangChan[0][2]) > Number(bangChan[0][3]) / 2)
+    pass(`chặn quá nửa số khoá: 0 câu nạp hay tráo trong ${daGui.length} câu gửi cloud, gọi đúng areas (mất ${bangChan[0][2]} trên ${bangChan[0][3]})`);
+  else fail(`chặn quá nửa số khoá: ${nap} câu nạp hay tráo, bảng bị gọi ${bangChan.map((m) => m[1]).join(", ") || "(không)"}`);
 
   // chiều đỏ: bộ nạp kiểu cũ (TRUNCATE CASCADE) trên cùng fixture
   const L2 = buildLocalSim("keep_local2");
@@ -860,26 +1049,35 @@ async function caseOverlap() {
   const L = buildLocalSim("ov_local");
   const C = buildCloudSim("ov_cloud");
   await runSync(L, C);
+  // PL22: hai lượt cùng máy thu xếp hàng bằng khoá của DB máy thu. Lượt cũ còn đến được từ DB khác, hay từ câu tráo đã gửi trước khi chính lượt ấy đứt; ca này
+  // dựng lối thứ nhất: lượt A chạy trên bản sao, khoá tư vấn tính theo từng DB nên hai lượt chồng nhau thật ở cloud, có hay không có khoá ấy.
+  const M = makeDb("ov_may_hai", L);
   const rd = startReader(C, 50);
   let aStaged = false;
+  let doiB1;
+  const xongB1 = new Promise((xong) => (doiB1 = xong)); // lượt A đợi ở ngay trước câu tráo: máy chậm mấy thì B vẫn tráo trước
   const slowA = cloudExec(C, {
     hook: async (sql) => {
       if (sql.startsWith("INSERT INTO sync_stage.rows")) {
         aStaged = true;
         await sleep(150);
       }
+      if (sql.startsWith("BEGIN;")) await xongB1;
     },
   });
-  const A = runSync(L, C, { exec: slowA, sync: { runId: "lane_a" } }).then(
+  const A = runSync(M, C, { exec: slowA, sync: { runId: "lane_a" } }).then(
     () => ({ ok: true }),
     (e) => ({ ok: false, e }),
   );
-  while (!aStaged) await sleep(20);
+  let aXong = false;
+  A.then(() => (aXong = true));
+  await choToi(() => aStaged || aXong, 900);
   await q1(L, "DELETE FROM nights WHERE ctid IN (SELECT ctid FROM nights LIMIT 77)");
   const B = await runSync(L, C, { sync: { runId: "lane_b" } }).then(
     () => ({ ok: true }),
     (e) => ({ ok: false, e }),
   );
+  doiB1();
   const a = await A;
   await rd.stop();
   if (B.ok) pass("lượt B (đọc muộn) tráo xong");
@@ -895,6 +1093,32 @@ async function caseOverlap() {
   const st = await stagingCount(C);
   if (st === 0) pass("0 dòng staging còn lại");
   else fail(`còn ${st} dòng staging`);
+
+  // chiều đỏ: bản sao bỏ phép từ chối lượt cũ hơn → lượt A đọc sớm, tráo sau, đè dữ liệu mới bằng dữ liệu cũ
+  const { mod, dir } = await loadSyncMutant("ov-bo-chan", (src) => src.replaceAll("SELECT 1 FROM sync_stage.swaps WHERE read_at > ", "SELECT 1 FROM sync_stage.swaps WHERE false AND read_at > "));
+  try {
+    const dem = async (db) => (await q1(db, "SELECT count(*)::int AS n FROM nights"))[0].n;
+    const cu = await dem(M); // bản sao chưa bị bớt đêm nào: là «lượt cũ» so với máy thu
+    let doiB;
+    const xongB = new Promise((xong) => (doiB = xong));
+    let bat = false; // lượt A đã đọc và nạp xong, đứng ngay trước câu tráo
+    const cham = cloudExec(C, { hook: async (sql) => { if (sql.startsWith("BEGIN;")) { bat = true; await xongB; } } });
+    const luotA = expectFail(runSync(M, C, { mod, exec: cham, sync: { runId: "lane_a_pha" } }), "khong-gay");
+    let xongA = false;
+    luotA.then(() => (xongA = true));
+    await choToi(() => bat || xongA, 900);
+    try {
+      await runSync(L, C, { sync: { runId: "lane_b_pha" } });
+    } finally {
+      doiB();
+    }
+    const rA = await luotA;
+    const [moi, tren] = [await dem(L), await dem(C)];
+    if (bat && moi === cu - 77 && tren === cu) pass(`ĐỎ-ĐÚNG bỏ phép từ chối lượt cũ: dữ liệu cũ đè dữ liệu mới (cloud ${tren} đêm, máy thu ${moi})`);
+    else fail(`thước không bắt được lượt cũ đè lượt mới: cloud ${tren}, cũ ${cu}, mới ${moi}; ${rA.msg.slice(0, 160)}`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 // ─── ca anon (leak-gate-kiem-anon AU1 — AC-1…AC-8, AC-11) ────────────────
@@ -933,10 +1157,14 @@ async function loadMutant() {
 }
 
 async function caseAnon() {
+  const nua = process.argv.includes("--nua") ? Number(process.argv[process.argv.indexOf("--nua") + 1]) : 0;
+  if (![0, 1, 2].includes(nua)) throw new Error("--nua chỉ nhận 1 hoặc 2");
+  const [dau, sau] = [nua !== 2, nua !== 1];
   const L = buildLocalSim("anon_local");
   // AC-6 — cloud không có role anon. Role là đối tượng cấp cluster: ô này chạy TRƯỚC khi dựng cloud có role.
-  const pre = psql("oneinvest", "SELECT count(*) FROM pg_roles WHERE rolname = 'anon';").trim();
-  if (pre === "0") {
+  const pre = dau ? psql("oneinvest", "SELECT count(*) FROM pg_roles WHERE rolname = 'anon';").trim() : null;
+  if (!dau) note("nửa 2: ô «không role» đo ở nửa 1");
+  else if (pre === "0") {
     const N = buildCloudSim("anon_norole", { roles: false });
     const r6 = await expectFail(runSync(L, N, { sync: { runId: "anon_norole" } }), "gate");
     if (r6.ok && r6.msg.includes("cloud không có role anon")) pass(`ĐỎ-ĐÚNG thiếu role anon: ${r6.msg.slice(0, 160)}`);
@@ -985,6 +1213,7 @@ async function caseAnon() {
   }
 
   // AC-2 — bảng users; cloud lệch local trước lượt; đối chứng đỏ bằng bản đột biến bỏ chốt trước khi gửi
+  if (dau) {
   const mut = await loadMutant();
   try {
     await makeOldDiffer(C);
@@ -1025,6 +1254,7 @@ async function caseAnon() {
   } else {
     fail(`bảng users: ${r2.msg.slice(0, 300)}; thiếu ${JSON.stringify(t2)}; md5 giữ ${same}; staging ${st2}`);
   }
+  }
 
   // AC-3 — loại quan hệ
   await q1(C, `CREATE MATERIALIZED VIEW acc_mv AS SELECT 1 AS x;
@@ -1032,9 +1262,12 @@ async function caseAnon() {
     CREATE TABLE acc_part_1 PARTITION OF acc_part FOR VALUES FROM (0) TO (10);
     CREATE TABLE spatial_ref_sys_copy (id int);
     REVOKE ALL ON acc_mv, acc_part, acc_part_1, spatial_ref_sys_copy FROM anon, authenticated, PUBLIC;`);
+  if (dau) {
   await cell("view v_ruler_p2_area", "GRANT SELECT ON v_ruler_p2_area TO anon", ["anon đọc được public.v_ruler_p2_area (view"]);
   await cell("materialized view", "GRANT SELECT ON acc_mv TO anon", ["anon đọc được public.acc_mv (materialized view"]);
   await cell("bảng phân vùng", "GRANT SELECT ON acc_part TO anon", ["anon đọc được public.acc_part (bảng phân vùng"]);
+  }
+  if (sau) {
 
   // AC-4 — đường cấp
   await cell("authenticated", "GRANT SELECT ON users TO authenticated", ["authenticated đọc được public.users (bảng, cấp thẳng"], ["anon đọc được"]);
@@ -1047,9 +1280,17 @@ async function caseAnon() {
   await cell("spatial_ref_sys_copy", "GRANT SELECT ON spatial_ref_sys_copy TO anon", ["anon đọc được public.spatial_ref_sys_copy (bảng"],
     ["public.spatial_ref_sys (", "geometry_columns", "geography_columns"]);
 
-  // AC-8 — mọi ô đỏ đều được gỡ bằng chính lệnh nó in
-  if (red === 9 && healed === red) pass(`AC-8 ma trận gỡ: ${healed}/${red} ô đỏ xanh lại bằng lệnh gỡ in trong thông điệp`);
-  else fail(`AC-8 ma trận gỡ: ${healed} ô gỡ xanh / ${red} ô đỏ (kỳ vọng 9/9)`);
+  }
+  // AC-8 — mọi ô đỏ đều được gỡ bằng chính lệnh nó in; chạy tách thì 4 ô ở nửa 1, 5 ô ở nửa 2, lệnh gộp cộng lại đòi đủ 9
+  if (nua) {
+    const kyVong = nua === 1 ? 4 : 5;
+    if (red === kyVong && healed === red) pass(`AC-8 ma trận gỡ: ${healed}/${red} ô của nửa ${nua} xanh lại bằng lệnh gỡ in trong thông điệp`);
+    else fail(`AC-8 ma trận gỡ, nửa ${nua}: ${healed} ô gỡ xanh / ${red} ô đỏ (kỳ vọng ${kyVong}/${kyVong})`);
+  } else {
+    if (red === 9 && healed === red) pass(`AC-8 ma trận gỡ: ${healed}/${red} ô đỏ xanh lại bằng lệnh gỡ in trong thông điệp`);
+    else fail(`AC-8 ma trận gỡ: ${healed} ô gỡ xanh / ${red} ô đỏ (kỳ vọng 9/9)`);
+  }
+  if (!sau) return;
 
   // AC-7 — quyền mở giữa lượt (lúc tráo) → đỏ sau tráo; đối chứng hook không cấp → xanh
   let fired = false;
@@ -1374,12 +1615,23 @@ async function caseSellersView() {
   const [bL, bC] = [psql(L, bamCot(choPhep)).trim(), psql(C, bamCot(choPhep)).trim()];
   if (bL === bC && bC.split(":")[0] === goc.split(":")[0]) pass(`sync đổ ${bC.split(":")[0]} dòng sellers sang cloud mô phỏng, các cột cho phép khớp local`);
   else fail(`sync sellers lệch: local ${bL} · cloud ${bC}`);
-  // Trigger bị bỏ khỏi dump: đúng tập đã biết của 059, không trigger lạ, không CONSTRAINT TRIGGER nào còn sót.
-  const bo = [...new Set(TRIGGER_BO)].sort();
-  console.log(`note: trigger bỏ khỏi dump: ${bo.join(", ") || "(không)"}`);
-  if (JSON.stringify(bo) === JSON.stringify([...TRIGGER_DA_BIET].sort())) pass(`bỏ đúng tập trigger lịch sử 059 (${bo.length}, kể cả bảng)`);
-  else fail(`tập trigger bỏ khỏi dump lệch tập 059: ${bo.join(", ") || "(không bỏ trigger nào — phép đo mù)"}`);
-  const conLai = dump([...FILL, "source_registry"], { schemaOnly: true }).match(/^CREATE (CONSTRAINT )?TRIGGER .*$/gm) ?? [];
+  // Trigger, khoá ngoại bỏ khỏi dump: đúng danh sách khai, đúng tập của nguồn. Lệch thì gọi tên; người xem rồi khai ở lib/check-cloud-sync-khai.mjs.
+  const bo = [...new Set(triggerDaBo)].sort();
+  const trongNguon = nguonSql(`SELECT c.relname || '.' || t.tgname FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+    WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY(ARRAY[${BANG_LOCAL.map((t) => `'${BAN_GHI[t] ?? t}'`).join(",")}])`)
+    .trim().split("\n").filter(Boolean).sort();
+  const thieu059 = TRIGGER_059.filter((t) => !trongNguon.includes(t));
+  if (JSON.stringify(bo) === JSON.stringify(trongNguon) && !thieu059.length) pass(`bỏ đúng tập trigger của nguồn (${bo.length}, có đủ ba trigger lịch sử 059)`);
+  else fail(`tập trigger bỏ khỏi dump lệch nguồn: thiếu trigger 059 ${thieu059.join(", ") || "(không)"}; bỏ ${bo.length}, nguồn ${trongNguon.length}`);
+  const soKhai = (ten, thay, khai) => {
+    const [la, mat] = [thay.filter((x) => !khai.includes(x)), khai.filter((x) => !thay.includes(x))];
+    if (!la.length && !mat.length) pass(`${ten} bỏ khỏi DB mô phỏng đúng danh sách khai (${thay.length})`);
+    else fail(`${ten} lệch danh sách khai ở pipeline/lib/check-cloud-sync-khai.mjs: chưa khai ${la.join(", ") || "(không)"}; khai mà nguồn không có ${mat.join(", ") || "(không)"}`);
+  };
+  soKhai("trigger", trongNguon, [...TRIGGER_BO]);
+  soKhai("khoá ngoại ra ngoài", [...new Set(fkDaBo)].sort(), [...FK_BO]);
+  note(`view dựng thành bảng: ${VIEW_FILL.join(", ")}`);
+  const conLai = dump(BANG_LOCAL, { schemaOnly: true }).match(/^CREATE (CONSTRAINT )?TRIGGER .*$/gm) ?? [];
   if (!conLai.length) pass("bản dump đã xử lý không còn câu tạo trigger");
   else fail(`bản dump còn câu tạo trigger: ${conLai[0].slice(0, 80)}`);
   // Đối chứng ghim lý do: dump cũ nạp vào DB trống (có postgis) phải gãy đúng vì phụ thuộc không được dump.
@@ -1400,7 +1652,7 @@ async function caseSellersView() {
   dropDb(dbV);
   const dbT = makeDb("sv_cu_trigger");
   psql(dbT, "CREATE EXTENSION IF NOT EXISTS postgis;");
-  const lT = loiNap(dbT, dump([...FILL, "source_registry"], { schemaOnly: true, giuTrigger: true }));
+  const lT = loiNap(dbT, dump(["sale_offers"], { schemaOnly: true, giuTrigger: true }));
   if (lT && /history_\w+\(\) does not exist/.test(lT)) pass("ĐỎ-ĐÚNG dump giữ CREATE TRIGGER (đường dump thật của thước) gãy vì hàm history_* không được dump");
   else fail(`DOI CHUNG KHONG BAT (trigger): ${lT ? lT.split("\n").find((x) => /ERROR/.test(x)) : "nạp được"}`);
   dropDb(dbT);
@@ -1468,15 +1720,25 @@ async function caseSoGhep() {
   }
 
   // field_provenance: có ở local, không ở payload, không ở cloud.
-  const goi = [];
   const w2 = [];
-  await runSync(L, C, { log: (m) => w2.push(m), exec: cloudExec(C, { hook: (sql) => { if (sql.startsWith("INSERT INTO sync_stage.rows")) goi.push(sql); } }) });
+  const tin = { phaiCo: '"sg-ghep"', cam: "s06-cung-tai-khoan" };
+  const demTruoc = taoDoGoi(tin);
+  await runSync(L, C, { exec: cloudExec(C, { hook: (sql) => demTruoc.xem(sql) }) });
+  const soGoi = demTruoc.ket().goi;
+  // Cùng một lượt gửi, bốn phép tìm: một trên gói thật, ba có cấy chữ cấm ở gói đầu, giữa, cuối (cùng dữ liệu nên cùng số gói với lượt trước).
+  const viTri = { đầu: 1, giữa: Math.ceil(soGoi / 2), cuối: soGoi };
+  const that = taoDoGoi(tin);
+  const cay = Object.entries(viTri).map(([ten, vt]) => [ten, taoDoGoi({ ...tin, cay: vt })]);
+  await runSync(L, C, { log: (m) => w2.push(m), exec: cloudExec(C, { hook: (sql) => [that, ...cay.map(([, d]) => d)].forEach((d) => d.xem(sql)) }) });
+  const { goi, co: dongSg, lot: lotLuat } = that.ket();
+  const mu = cay.filter(([, d]) => !d.ket().lot).map(([ten]) => ten);
+  if (goi === soGoi && goi >= 3 && !mu.length) pass(`ĐỎ-ĐÚNG SG-tim-chu: chữ cấm cấy ở gói đầu, giữa, cuối của ${goi} gói đều thấy`);
+  else fail(`SG-tim-chu mù ở gói ${mu.join(", ") || "(không)"}; số gói ${goi}, lượt trước ${soGoi}`);
   const cotCloud = (await q1(C, `SELECT column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'sale_offers'`)).map((r) => r.c);
-  const dongSg = goi.find((x) => x.includes('"sg-ghep"'));
   const cotBaoLai = w2.some((m) => m.includes("sale_offers.field_provenance"));
-  if (dongSg && !goi.some((x) => x.includes("s06-cung-tai-khoan")) && !cotCloud.includes("field_provenance") && cotBaoLai) {
+  if (dongSg && !lotLuat && !cotCloud.includes("field_provenance") && cotBaoLai) {
     pass("SG-fp-khong-toi field_provenance ở lại máy: không trong payload, không trên cloud, log báo cột ở lại");
-  } else fail(`SG-fp-khong-toi: có mẻ tin ${Boolean(dongSg)}, cột cloud ${cotCloud.includes("field_provenance")}, báo ${cotBaoLai}`);
+  } else fail(`SG-fp-khong-toi: có mẻ tin ${dongSg}, lọt luật ${lotLuat}, cột cloud ${cotCloud.includes("field_provenance")}, báo ${cotBaoLai}`);
 
   await q1(C, "ALTER TABLE sale_offers ADD COLUMN field_provenance jsonb");
   const leaks = await sync.piiColumnLeaks(cloudExec(C));
@@ -1517,6 +1779,11 @@ if (!CASES[which]) {
 try {
   startTemp(which);
   await CASES[which]();
+  if (soLuotXong) {
+    console.log(`bảng Người đã đẩy: ${sync.BANG_NGUOI.map((t) => `${t}=${dongNguoi[t]}`).join(" ")}`);
+    const rong = sync.BANG_NGUOI.filter((t) => !dongNguoi[t]);
+    if (rong.length && !NGUON_GIEO) fail(`bảng Người đẩy 0 dòng: ${rong.join(", ")} — ca không đo gì ở các bảng ấy`);
+  }
 } catch (e) {
   fail(`ca ${which} ném lỗi: ${e.stack || e.message}`);
 } finally {

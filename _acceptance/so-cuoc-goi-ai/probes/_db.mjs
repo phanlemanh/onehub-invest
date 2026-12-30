@@ -10,9 +10,13 @@ export const pg = createRequire(path.join(ROOT, "app/package.json"))("pg")
 export const SERVER = process.env.SCA_PG_SERVER ?? "postgres://oneinvest:oneinvest@localhost:5433"
 export const MIGRATION = readFileSync(path.join(ROOT, "db/migrations/052_ai_calls.sql"), "utf8")
 
+const chiDbThu = (ten) => {
+  if (!/^oneinvest_p4_sca_[a-z0-9_]+$/.test(ten)) throw new Error(`tên DB thử sai: ${ten}, chỉ nhận oneinvest_p4_sca_*`)
+}
+
 /** Dựng lại DB thử rỗng `ten` (DROP + CREATE), áp 052; trả client đã nối. */
 export async function dbRong(ten) {
-  if (!/^oneinvest_p4_sca_[a-z0-9_]+$/.test(ten)) throw new Error(`tên DB thử sai: ${ten}`)
+  chiDbThu(ten)
   const admin = new pg.Client({ connectionString: `${SERVER}/postgres` })
   await admin.connect()
   await admin.query(`DROP DATABASE IF EXISTS ${ten}`)
@@ -24,7 +28,16 @@ export async function dbRong(ten) {
   return c
 }
 
+/** HT87 trần chung tiền model: trang và khối aiCalls đọc thêm bảng ai_spend và cột bậc giá của migration 183. Chỉ nhận DB thử của
+ * hồ sơ này. Dòng giá mồi của lượt trước mang đơn vị đồng, 183 không nhận, nên gỡ trước rồi `moi()` ghi lại. */
+export async function them183(c) {
+  chiDbThu((await c.query("select current_database() as d")).rows[0].d)
+  await c.query("delete from ai_model_prices where model like 'sca-mau-%'")
+  await c.query(readFileSync(path.join(ROOT, "db/migrations/183_tran_chung_tien_model.sql"), "utf8"))
+}
+
 export async function xoaDb(ten) {
+  chiDbThu(ten)
   const admin = new pg.Client({ connectionString: `${SERVER}/postgres` })
   await admin.connect()
   await admin.query(`DROP DATABASE IF EXISTS ${ten}`)
@@ -43,6 +56,13 @@ export function mau(now = Date.now()) {
     { at: h(30), viec: "sca-mau-enrich", model: "sca-mau-moi", input_tokens: 700, output_tokens: 70, latency_ms: 400, ok: true },
   ]
 }
+
+/** `n` nhóm mồi thêm, mỗi nhóm một cuộc: làm đầu ra của trang dài hơn 64 KB mà không trông vào lượng dữ liệu của DB nguồn. */
+export const mauDay = (n, now = Date.now()) =>
+  Array.from({ length: n }, (_, i) => ({
+    at: new Date(now - 2 * 3600e3).toISOString(), viec: `sca-mau-day-${String(i).padStart(4, "0")}`, model: "sca-mau-dat",
+    input_tokens: 1000, output_tokens: 200, latency_ms: 500, ok: true,
+  }))
 
 export async function moi(c, calls) {
   for (const [m, v, r] of GIA_MAU) await c.query("insert into ai_model_prices (model, gia_vao, gia_ra) values ($1,$2,$3) on conflict (model) do nothing", [m, v, r])
