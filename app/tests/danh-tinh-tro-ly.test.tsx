@@ -401,7 +401,7 @@ test("NB6-AC-5 năm lối cấp bị từ chối, đúng luật bị phạm; hai
   const { c, url } = await db()
   const CA: [string, string[], string | undefined, RegExp][] = [
     ["qua-mgmt", ["--scope", PHAM_VI, "--qua-mgmt"], undefined, /không cấp lên cloud/], ["ghi-cloud-env", ["--scope", PHAM_VI, "--ghi-cloud-env"], undefined, /không cấp lên cloud/],
-    ["db-may-khac", ["--scope", PHAM_VI], "postgres://thu:thu@may-khac.invalid:5432/khong", /DB ở chính máy này/],
+    ["db-may-khac", ["--scope", PHAM_VI], "postgres://may-khac.invalid:5432/khong", /DB ở chính máy này/],
     ["gop-truoc", ["--scope", `${PHAM_VI},ops:pull`], undefined, /đứng một mình/], ["gop-sau", ["--scope", `ops:pull,${PHAM_VI}`], undefined, /đứng một mình/],
   ]
   let mang = 0

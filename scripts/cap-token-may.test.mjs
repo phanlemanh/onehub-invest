@@ -212,7 +212,7 @@ test("VH4 danh sách scope cho phép khớp đúng các cửa kiemTokenMay trong
 
 // ---- NB6 danh-tinh-rieng-tro-ly-gan-nhan: phạm vi labels:submit có bốn luật riêng ----
 /** Một lượt cấp với cloud.env đủ cấu hình giả, exec và fetch giả ghi lại lời gọi. */
-async function capNhan(chayFn, argv, { url = "postgres://thu:thu@127.0.0.1:1/khong", pghost } = {}) {
+async function capNhan(chayFn, argv, { url = "postgres://127.0.0.1:1/khong", pghost } = {}) {
   const h = homeTam("SUPABASE_MGMT_TOKEN=t-thu\n");
   const g = execGia([{ name: "nb6-thu" }]);
   const out = ghiLai(), err = ghiLai();
@@ -232,8 +232,8 @@ async function capNhan(chayFn, argv, { url = "postgres://thu:thu@127.0.0.1:1/kho
 const TU_CHOI_NHAN = [
   ["kèm --qua-mgmt", ["--scope", "labels:submit", "--qua-mgmt"], {}, /không cấp lên cloud/],
   ["kèm --ghi-cloud-env", ["--scope", "labels:submit", "--ghi-cloud-env"], {}, /không cấp lên cloud/],
-  ["DB ở máy khác", ["--scope", "labels:submit"], { url: "postgres://thu:thu@may-khac.invalid:5432/khong" }, /DB ở chính máy này/],
-  ["localhost mà ?host= trỏ máy khác", ["--scope", "labels:submit"], { url: "postgres://thu:thu@localhost:1/khong?host=may-khac.invalid" }, /DB ở chính máy này/],
+  ["DB ở máy khác", ["--scope", "labels:submit"], { url: "postgres://may-khac.invalid:5432/khong" }, /DB ở chính máy này/],
+  ["localhost mà ?host= trỏ máy khác", ["--scope", "labels:submit"], { url: "postgres://localhost:1/khong?host=may-khac.invalid" }, /DB ở chính máy này/],
   ["URL không nêu host, PGHOST trỏ máy khác", ["--scope", "labels:submit"], { url: "postgres:///khong", pghost: "may-khac.invalid" }, /DB ở chính máy này/],
   ["đứng trước phạm vi khác", ["--scope", "labels:submit,ops:pull"], {}, /đứng một mình/],
   ["đứng sau phạm vi khác", ["--scope", "ops:pull,labels:submit"], {}, /đứng một mình/],
@@ -258,7 +258,7 @@ test("NB6-AC-5 DB không nhận thì không để lại tệp khoá nào, kể c
   const { chay } = await import(pathToFileURL(TEP).href);
   const h = homeTam("A=1\n");
   try {
-    await assert.rejects(chay({ argv: ["--name", "nb6-thu", "--scope", "labels:submit"], home: h, env: { DATABASE_URL: "postgres://thu:thu@127.0.0.1:1/khong" }, out: ghiLai(), err: ghiLai() }), /ECONNREFUSED/);
+    await assert.rejects(chay({ argv: ["--name", "nb6-thu", "--scope", "labels:submit"], home: h, env: { DATABASE_URL: "postgres://127.0.0.1:1/khong" }, out: ghiLai(), err: ghiLai() }), /ECONNREFUSED/);
     assert.deepEqual(readdirSync(path.join(h, ".oneinvest")), ["cloud.env"]);
   } finally {
     rmSync(h, { recursive: true, force: true });
