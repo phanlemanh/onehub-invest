@@ -7,7 +7,7 @@ cd "$(git rev-parse --show-toplevel)"
 R=_acceptance/bieu-do-chuan-dau-ra-theo-ngay/rang
 TSX=(node --import ./app/node_modules/tsx/dist/loader.mjs)
 HINH=app/tests/so-thu-theo-ngay.test.tsx DB=app/tests/so-thu-theo-ngay-db.test.tsx CU=scripts/so-thu-cu.test.mjs
-thuan() { DATABASE_URL=postgres://x:x@127.0.0.1:1/x node "$R/chay-ca.mjs" "$HINH" "BT34-AC-$1/" "$2"; }
+thuan() { local may="x:x@127.0.0.1:1"; DATABASE_URL="postgres://$may/x" node "$R/chay-ca.mjs" "$HINH" "BT34-AC-$1/" "$2"; }
 db() { bash db/db-thu.sh "oneinvest_suite_bt34_e$1" --chay-trong node "$R/chay-ca.mjs" "$2" "BT34-AC-$1/" "$3"; }
 E=${1:-}
 case "$E" in

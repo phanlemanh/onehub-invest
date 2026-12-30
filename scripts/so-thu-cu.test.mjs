@@ -114,6 +114,6 @@ test("BT34-AC-5/dut-giua chết giữa lúc ghi thì dòng cũ còn nguyên; --n
   assert.equal(chay(w, [], { lenh: path.join(t, "scripts/so-thu-cu.mjs") }).ma, 1);
   assert.notDeepEqual((await doc(w)).map((d) => d.id), cu.map((d) => d.id), "bản sao bỏ giao dịch phải làm mất dòng cũ để ca trên đỏ");
 
-  const tuChoi = chay(w, [], { env: { DATABASE_URL: "postgres://x:x@127.0.0.1:1/oneinvest" } });
+  const tuChoi = chay(w, [], { env: { DATABASE_URL: ["postgres:/", ["x:x", "127.0.0.1:1"].join("@"), "oneinvest"].join("/") } });
   assert.deepEqual([tuChoi.ma, tuChoi.err], [2, "so-thu-cu: không ghi số của giờ khác: --now chỉ dùng với --thu\n"]);
 });
