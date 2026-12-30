@@ -9,7 +9,7 @@ evals:
     executor: script
     cmd: node _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs ZC36-AC-1
     paths: [scripts/airdna-daily.sh, pipeline/scripts/weekly-with-jitter.sh, scripts/s08-danh-muc/s08-weekly.sh, scripts/smoke-daily.sh, scripts/thu-duoi-s06.sh, scripts/lib/job-step.sh, _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs]
-    expected: "exit 0, dòng «ZC36-AC-1 đạt: 52 cảnh trên năm tệp». Mỗi cảnh: mã thoát, dãy lời gọi (kèm đối số, biến môi trường), stdout, stderr bỏ dòng JOB, khoá để lại của bản mới bằng bản cũ; mã của bản cũ bằng số ghi sẵn, nên cảnh giả sai cũng đỏ. Chiều đỏ: sáu bản phá, mỗi tệp ít nhất một bản, mỗi bản lệch đúng cảnh và đúng trường ghi sẵn; lọt thì «ZC36-AC-1 chiều đỏ lọt»."
+    expected: "exit 0, dòng «ZC36-AC-1 đạt: 52 cảnh trên năm tệp». Mỗi cảnh: mã thoát, dãy lời gọi (kèm đối số, biến môi trường), stdout, stderr bỏ dòng JOB, khoá để lại của bản mới bằng bản cũ; mã của bản cũ bằng số ghi sẵn, nên cảnh giả sai cũng đỏ. Hai cảnh smoke «lành» và «0 thẻ» là ngoại lệ có tên từ ZC42 (Mạnh duyệt 29/12/2026): bản mới phải ra đúng giá trị ghi trong bảng cảnh. Chiều đỏ: sáu bản phá, mỗi tệp ít nhất một bản, mỗi bản lệch đúng cảnh và đúng trường ghi sẵn; lọt thì «ZC36-AC-1 chiều đỏ lọt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2

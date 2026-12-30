@@ -36,13 +36,15 @@ const NODE_DOC = NODE.replace('echo "ra $v";', 'case "$v" in vung) printf "%s\\n
 const NPM = `#!/bin/bash
 echo "npm|\${CONDUCT_WINDOW:-}|\${CONDUCT_JITTER:-}|\${AIRBNB_DISCOVERY_MAX_PAGES:-}|$(printf '«%s»' "$@")" >> "$SO"
 [ "\${TREO:-0}" = 1 ] && exec /bin/sleep 60 >/dev/null 2>&1
-echo "page 1: \${THE-12} cards"; echo "loi npm" >&2
+echo "page 1: \${SO_THE-12} cards"; echo "loi npm" >&2
 for h in \${HONG//,/ }; do [ "\${h%%:*}" = npm ] && exit "\${h#*:}"; done; exit 0
 `;
 const GIA = {
   node: NODE_DOC, npm: NPM,
   curl: '#!/bin/bash\necho "curl" >> "$SO"\n', pgrep: '#!/bin/bash\n[ "${QUET:-0}" = 1 ]\n',
   mktemp: '#!/bin/bash\nexec /usr/bin/mktemp "$GOC_CAY/tam.XXXXXX"\n',
+  // ZC42: tệp bọc S01 nay chọn lượt theo thứ trong tuần. Đồng hồ giả đứng ở thứ Năm để kết quả không đổi theo ngày chạy; câu hỏi giờ khác chuyển cho date thật.
+  date: '#!/bin/bash\ncase "$*" in +%u) echo 4;; +%F) echo 2027-01-07;; *) exec /bin/date "$@";; esac\n',
   sleep: '#!/bin/bash\ncase "$1" in 1|0.*) exec /bin/sleep "$1";; esac\necho "ngu" >> "$SO"\n',
 };
 
@@ -96,7 +98,9 @@ const cTuan = { tepThem: { "pipeline/scripts/weekly-collect.sh": '#!/bin/bash\ne
 const cDuoi = { thuMuc: ["state/thu-duoi"] };
 const CO = { CHON: "/x/ban-moi" };
 const CONG = [["cổng đóng", { HONG: "cong:3" }, 0], ["cổng lỗi", { HONG: "cong:2" }, 1]];
-// [tệp, tên cảnh, biến, mã thoát mong đợi, dãy «bước:mã» mong đợi, cây, đối số, tuỳ chọn]
+// [tệp, tên cảnh, biến, mã thoát của bản cũ, dãy «bước:mã» của bản mới, cây, đối số, tuỳ chọn]
+// «zc42»: hai cảnh mà ZC42 (s01-quet-them-giua-tuan, Mạnh duyệt 29/12/2026) cố ý đổi so với bản cũ: số thẻ in ra là số thật, và 0 thẻ thì báo hỏng.
+// Ở hai cảnh ấy bản mới phải ra ĐÚNG các giá trị ghi trong «zc42», không phải «khác bản cũ thì bỏ qua».
 export const CANH = [
   [S02, "lành", {}, 0, "chon-vung:0 thu:0 transform:0 do-phu:0", cS02],
   [S02, "chưa có bản dựng", {}, 0, "dung:0 chon-vung:0 thu:0 transform:0 do-phu:0", { thuMuc: cS02.thuMuc, tepThem: { "collector/x": "" } }],
@@ -117,9 +121,9 @@ export const CANH = [
   [S08, "không có bản mới", {}, 1, "thu:0", { tepThem: cS08.tepThem }],
   [S08, "thiếu tệp cấu hình", {}, 1, "", { thuMuc: cS08.thuMuc }],
   ...CONG.map(([t, e, m]) => [S08, t, e, m, "", cS08]),
-  [KHOI, "lành", {}, 0, "thu-br:0", {}],
+  [KHOI, "lành", {}, 0, "thu-br:0", {}, [], { zc42: { ma: 0, goi: "npm|off|0|1|", ra: "smoke: OK (12 cards trang 1)\n", loi: "" } }],
   [KHOI, "bộ thu đổ vỡ", { HONG: "npm:7", WEBHOOK_URL: "http://x.invalid" }, 1, "thu-br:7", {}],
-  [KHOI, "0 thẻ", { THE: "0", WEBHOOK_URL: "http://x.invalid" }, 0, "thu-br:0", {}],
+  [KHOI, "0 thẻ", { SO_THE: "0", WEBHOOK_URL: "http://x.invalid" }, 0, "thu-br:1", {}, [], { zc42: { ma: 1, goi: "npm|off|0|1|", goiThem: "curl\n", ra: "", loi: "0 thẻ ở trang 1" } }],
   ...CONG.map(([t, e, m]) => [KHOI, t, e, m, "", {}]),
   [DUOI, "có nạp", CO, 0, "cat-moc:0 doc-vung:0 thu:0 chon-nap:0 nap:0 transform:0", cDuoi],
   [DUOI, "không có việc", {}, 0, "", cDuoi],
@@ -164,7 +168,16 @@ async function soTruocSau(canh, chuMoi) {
   const kq = await theoLo(canh, async (c) => {
     const [a, b] = await Promise.all([chayCanh(c, cu[c[0]]), chayCanh(c, chuMoi[c[0]])]);
     const lech = [];
-    for (const k of ["ma", "goi", "ra", "loi", "khoa"]) if (a[k] !== b[k]) lech.push(k);
+    const dich = c[7]?.zc42;
+    for (const k of ["ma", "goi", "ra", "loi", "khoa"]) {
+      const dung = !dich || k === "khoa" ? a[k] === b[k]
+        : k === "ma" ? b.ma === dich.ma
+        : k === "ra" ? b.ra === dich.ra
+        : k === "goi" ? a.goi.includes(dich.goi) && b.goi === a.goi + (dich.goiThem ?? "")
+        : dich.loi ? b.loi.includes(dich.loi) : b.loi === a.loi;
+      if (!dung) lech.push(k);
+    }
+    if (dich && a.ma === b.ma && a.ra === b.ra) lech.push("cảnh ZC42 mà bản mới y bản cũ");
     if (a.ghim.length) lech.push("bản cũ có dòng JOB");
     if (a.ma !== c[3]) lech.push(`cảnh giả sai: bản cũ thoát ${a.ma}, đợi ${c[3]}`);
     if (/^la\|/m.test(a.goi + b.goi)) lech.push("lời gọi lạ");
@@ -188,7 +201,7 @@ async function ac1() {
     [TUAN, '"$@" || exit $?', '"$@" || exit 1', ["thu tuần hỏng: ma"]],
     [TUAN, '"$@" || exit $?', '$@ || exit $?', ["lành: goi"]],
     [S08, "CONDUCT_WINDOW=off CONDUCT_JITTER=0", "CONDUCT_WINDOW=off", ["lành: goi", "thu hỏng: goi", "nạp hỏng: goi", "không có bản mới: goi"]],
-    [KHOI, "if ! job_step smoke thu-br buoc_thu_br; then", "job_step smoke thu-br buoc_thu_br; if false; then", ["bộ thu đổ vỡ: ma, goi, ra, loi"]],
+    [KHOI, "if ! job_step smoke thu-br buoc_thu_br; then", "job_step smoke thu-br buoc_thu_br; if false; then", ["bộ thu đổ vỡ: ma, loi", "0 thẻ: ma, goi, ra, loi"]],
     [DUOI, 'if buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; then', 'buoc nap node "$ROOT/pipeline/import-chotot.mjs" "$SNAP"; if true; then', ["nạp hỏng: ma, ra"]],
   ];
   for (const [tep, tu, thanh, doi] of PHA) {
