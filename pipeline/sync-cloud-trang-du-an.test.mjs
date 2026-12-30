@@ -10,6 +10,7 @@ import { after, before, test } from "node:test";
 import pg from "pg";
 import { findSourceNames } from "./lib/mask-source-names.mjs";
 import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
+import { tepLenhBang } from "./lib/check-cloud-sync-khai.mjs";
 import { BANG_TUY_CHON, CHILD_OF_LIVE, CLOUD_ALLOW, FILL, RENAME, localTypes, syncOnce } from "./sync-cloud.mjs";
 
 const DB = process.env.DATABASE_URL;
@@ -79,12 +80,27 @@ const moLocal = async (schema) => {
   return l;
 };
 
+/** Danh sách FILL rút từ chữ của một bản sync-cloud, mở cả phần trải `...TÊN`. Không thấy khối → null. */
+function rutFill(src) {
+  const khoi = src.match(/export const FILL = \[([\s\S]*?)\];/);
+  if (!khoi) return null;
+  const mang = (chu) => [...chu.replace(/\/\/[^\n]*/g, "").matchAll(/"([a-z0-9_]+)"|\.\.\.([A-Z_]+)/g)].flatMap((m) =>
+    m[1] ? [m[1]] : mang(src.match(new RegExp(`export const ${m[2]} = Object\\.freeze\\(\\[([\\s\\S]*?)\\]\\)`))?.[1] ?? ""));
+  return mang(khoi[1]);
+}
+/** Lệch của danh sách nhánh so với danh sách main. Bảng thêm phải khai tệp lệnh cloud, và tệp ấy phải tạo đúng bảng. */
+function lechFill(goc, fill, khai, tepTao) {
+  if (goc.length <= 25 || !goc.includes("parties")) return [`rút FILL của main thiếu (${goc.length} bảng) — phép so mù`];
+  return [
+    ...fill.filter((x) => !goc.includes(x) && !(khai.has(x) && tepTao[x]?.includes(khai.get(x)))).map((x) => `${x}: thêm vào FILL mà không khai tệp lệnh tạo bảng trên cloud`),
+    ...goc.filter((x) => !fill.includes(x)).map((x) => `${x}: bị bỏ khỏi FILL`),
+  ];
+}
 /** FILL của nhánh chính (để đo phần hàng này thêm). Không đọc được (CI cạn lịch sử) → null, ca dựa vào phép soát trực tiếp. */
 function fillCuaMain() {
   try {
     const src = execFileSync("git", ["show", "origin/main:pipeline/sync-cloud.mjs"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-    const khoi = src.match(/export const FILL = \[([\s\S]*?)\];/);
-    return khoi ? [...khoi[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]) : null;
+    return rutFill(src);
   } catch {
     return null;
   }
@@ -102,9 +118,15 @@ test("DA13-E14/trong-fill", () => {
 test("DA13-E14/fill-so-voi-main", (t) => {
   const goc = fillCuaMain();
   if (!goc) return t.skip("không đọc được origin/main — ca trong-fill đã soát trực tiếp");
-  const them = FILL.filter((x) => !goc.includes(x));
-  assert.ok(them.every((x) => x === BANG), `hàng chỉ được thêm ${BANG} vào FILL, đang thêm: ${them.join(", ")}`);
-  assert.deepEqual(goc.filter((x) => !FILL.includes(x)), [], "hàng không được bỏ bảng nào khỏi FILL");
+  const tepTao = tepLenhBang(new URL("..", import.meta.url).pathname);
+  assert.deepEqual(rutFill(readFileSync(new URL("./sync-cloud.mjs", import.meta.url), "utf8")), [...FILL], "phép rút chữ phải ra đúng FILL đang chạy");
+  assert.deepEqual(lechFill(goc, FILL, BANG_TUY_CHON, tepTao), []);
+  // Chiều đỏ của phép so: bảng không khai lệnh, bảng khai tệp không tạo nó, bảng bị bỏ, danh sách rút thiếu.
+  const khaiSai = new Map([...BANG_TUY_CHON, ["bang_khai_sai", CATCHUP]]);
+  assert.match(lechFill(goc, [...FILL, "bang_la"], BANG_TUY_CHON, tepTao).join(), /^bang_la: thêm vào FILL mà không khai/);
+  assert.match(lechFill(goc, [...FILL, "bang_khai_sai"], khaiSai, tepTao).join(), /^bang_khai_sai: thêm vào FILL mà không khai/);
+  assert.match(lechFill(goc, FILL.filter((x) => x !== "areas"), BANG_TUY_CHON, tepTao).join(), /^areas: bị bỏ khỏi FILL/);
+  assert.match(lechFill(goc.filter((x) => x !== "parties"), FILL, BANG_TUY_CHON, tepTao).join(), /phép so mù/);
 });
 
 // ───── Đối chứng dương: lượt sạch chép đủ dòng, đủ cột của view ─────
