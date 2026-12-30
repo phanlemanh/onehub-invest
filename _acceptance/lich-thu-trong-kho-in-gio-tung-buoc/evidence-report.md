@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 4c6f5e8c0b28700b06e22674f8b6f55c76b00bac
+verified_commit: e4f956628a7c84f3649f24023da922c1cf4772db
 human_signoff: Mạnh 2026-12-25
 ---
 
@@ -239,3 +239,7 @@ Round 2: đã sửa cả hai lỗi và chấm lại trên commit mới; mọi ev
 ### Re-pin lần 1 — 2026-12-25, do sửa ca thử S02 cho CI Linux và lấy main f173b6062
 run_id: repin-20261225T020112Z-28040
 sha: 4c6f5e8c0b28700b06e22674f8b6f55c76b00bac · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E7 · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/pham-vi.sh)
+
+### Re-pin lần 2 — 2026-12-30, do lấy main (PL22) và sửa chiều đỏ E8 của ZC36 theo lời Mạnh 30/12
+run_id: repin-20261230T000429Z-86098
+sha: e4f956628a7c84f3649f24023da922c1cf4772db · suites: 9 lệnh exit 0 · evals: 10/10 eval máy đạt kỳ vọng · ngoài làn máy: E7 · diff chạm vật đo ngoài làn máy: E7 — chưa chứng lại, đi vòng S4 delta · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/lich-thu-trong-kho-in-gio-tung-buoc/probes/truoc-sau.mjs)
