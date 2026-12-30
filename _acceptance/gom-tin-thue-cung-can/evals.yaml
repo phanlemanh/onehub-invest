@@ -25,7 +25,7 @@ evals:
     layer: backend-effect
     paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/lib/doc-tin-cung-can.mjs", "pipeline/xep-hang-gia.mjs", "app/src/lib/deals.ts", "_acceptance/gom-tin-thue-cung-can/probes/**"]
     expected: >
-      Trên bản chép: dòng thuê trên tin thuê trong 90,9–96,9%, dòng bán trên tin bán trong 70,2–76,2%; phép đếm viết riêng thấy 0 dòng lặp có bằng chứng và 0 cặp trái nhau trong nhóm, ở cả bán và thuê; số nhóm nhờ ảnh lớn hơn 0; in cặp có bằng chứng mà vẫn hai dòng theo lý do, không quá 30 thuê và 45 bán; in dòng còn nhìn giống hệt, số ảnh bị loại vì dùng tràn và số nhóm theo loại bằng chứng, cạnh số nền 30/12. Chiều đỏ: chạy với hàm gom bỏ dấu ảnh thì thoát 1 với từ 20 dòng lặp thuê; cấy hai tin trái mã, và cấy hai tin chung mã môi giới khác căn, vào một nhóm thì thoát 1, ghim mã tin.
+      Trên bản chép: dòng thuê trên tin thuê trong 90,9–96,9%, dòng bán trên tin bán trong 70,2–76,2%; phép đếm viết riêng thấy 0 dòng lặp có bằng chứng và 0 cặp trái nhau trong nhóm, ở cả bán và thuê; số nhóm nhờ ảnh lớn hơn 0; in cặp có bằng chứng mà vẫn hai dòng theo đúng bốn lý do của AC-3, không quá 2% số tin thuê và 6% số tin bán, cặp không thuộc lý do nào tính là dòng lặp; in dòng còn nhìn giống hệt, số ảnh bị loại vì dùng tràn và số nhóm theo loại bằng chứng, cạnh số nền 30/12. Chiều đỏ: chạy với hàm gom bỏ dấu ảnh thì thoát 1 với từ 20 dòng lặp thuê; cấy hai tin trái mã, và cấy hai tin chung mã môi giới khác căn, vào một nhóm thì thoát 1, ghim mã tin.
   - id: E4
     criterion: AC-4
     executor: script

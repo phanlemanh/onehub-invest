@@ -9,7 +9,7 @@ p2: 2
 
 # Phản biện ngữ cảnh sạch
 
-Người đọc: một tác tử con chỉ đọc thiết kế, hợp đồng, phép đo, sổ quyết định, mã gom hiện có và bài học từ hồ sơ trước. Hai phát hiện đầu lúc nêu là P0; phiên thợ đã sửa, nên bảng ghi mức P1. Phần sửa chưa được tác tử khác đọc lại.
+Người đọc: một tác tử con chỉ đọc thiết kế, hợp đồng, phép đo, sổ quyết định, mã gom hiện có và bài học từ hồ sơ trước. Hai phát hiện đầu lúc nêu là P0; phiên thợ đã sửa, nên bảng ghi mức P1. Phần sửa do chính phiên thợ đọc lại một lượt theo lời giám sát 30/12; chưa có người đọc độc lập.
 
 ## Findings
 

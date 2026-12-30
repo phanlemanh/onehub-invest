@@ -81,12 +81,12 @@ Năm dòng còn lại không đủ bằng chứng: một cặp ghi hai mã khác
 
 ## 5. Thước để đóng MS4
 
-Đề nghị dùng **dòng lặp có bằng chứng**: hai dòng có một dấu nhận **và không trái nhau ở dấu nào**. Thuê 109 về 0, bán 17 về 0, đếm bằng phép đếm viết riêng.
-Còn lại các cặp có bằng chứng mà cố ý giữ hai dòng, in riêng kèm lý do. Thuê 15 cặp: 10 lệch giá quá 5%, 3 trái toà hay khu, 1 khác số phòng, 1 bị chặn vì trái với tin khác trong nhóm.
+Đề nghị dùng **dòng lặp có bằng chứng**: hai dòng có một dấu nhận **và không có lý do để tách** (bốn lý do ở AC-3). Thuê 109 về 0, bán 17 về 0, đếm bằng phép đếm viết riêng.
+Còn lại các cặp cố ý giữ hai dòng, in riêng kèm lý do. Thuê 15 cặp: 10 lệch giá quá 5%, 3 trái toà hay khu, 1 khác số phòng, 1 bị chặn vì trái với tin khác trong nhóm.
 Bán 23 cặp: 14 lệch giá, 5 bị chặn vì nhóm, 4 trái mã, hướng hay số phòng.
 «Dòng nhìn giống hệt» không về 0 được bằng cách gom: 323 dòng thuê còn lại là căn khác nhau, hoặc không có gì để biết. Trong 560 cặp ấy, 159 cặp cả hai có ảnh mà khác ảnh, 153 cặp trái mã, toà, khu hay hướng trong chữ.
 
-Cách làm các dòng ấy thôi trông như lặp là hiện chỗ khác nhau. Nếu dòng hiện thêm nội thất, loại căn, số WC và toà đọc từ chữ bài, số giống hệt còn khoảng 116 (chỉ thêm nội thất: 208). Đây là hàng riêng, vì phải thêm trường vào bước đọc tin.
+Cách làm các dòng ấy thôi trông như lặp là hiện chỗ khác nhau. Nếu dòng hiện thêm nội thất, loại căn, số WC và toà đọc từ chữ bài, số giống hệt còn khoảng 116 (chỉ thêm nội thất: 208). Đây là hàng GT23, giám sát cấp mã 30/12, chưa mở, vì phải thêm trường vào bước đọc tin.
 
 ## 6. Bảng phủ ca (cặp tin thuê giống hệt cùng người, 641 cặp)
 
@@ -106,6 +106,8 @@ Một bài chỉ thuộc một tin (0 trên 22.699 bài thuộc từ hai tin), n
 
 **Ai đọc đầu ra này phía sau:** danh sách, số trên tab, số cạnh ô lọc, cây vị trí, trang theo toà và mục «Tin cùng căn» của `/ops/deals` đều đã đọc cột nhóm cho mọi loại tin; lượt đẩy cloud mang cột ấy đi nguyên.
 Cổng Invest, thước giá, bậc dữ liệu không đọc cột này.
+
+GT22 «tin S03 ngừng rao sau 21 ngày» cùng sửa `pipeline/xep-hang-gia.mjs` và ghép sau hàng này. Mọi số ở đây đo khi chưa áp luật ngừng rao.
 
 ## 7. Chỗ sửa
 

@@ -4762,6 +4762,31 @@
       "dot": "dinh-vi-gom-tin-s03-1011"
     },
     {
+      "ma": "GT21",
+      "slug": "gom-tin-thue-cung-can",
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 7,
+      "nhom": "l07-mot-can-mot-dong",
+      "dung_tren": [
+        "GT19"
+      ],
+      "phu": [
+        "GT21"
+      ],
+      "cau_giao": "Người vận hành mở mục Thuê của Căn giá tốt trên Ops và thấy các tin rao cùng một căn thành một dòng khi có bằng chứng chung mã, chung ảnh hoặc cùng người đăng lại gần y nguyên bài",
+      "bat_khi": "Trên /ops/deals không còn hai dòng S03 nào có bằng chứng cùng căn mà không có lý do để tách (đo 30/12: thuê 109, bán 17); đọc tay mọi nhóm thuê, cận trên Wilson 95% của tỉ lệ sai không quá 10%",
+      "vi_sao": "Đo 30/12: 1.788 tin thuê S03 chiếm đúng 1.788 dòng vì GT19 chỉ gom tin bán; 384 dòng nhìn giống hệt; đọc 40 cụm mẫu thì khoảng 17 cụm là căn khác nhau mà màn không hiện chỗ khác.",
+      "vung": [
+        "pipeline/lib/nhom-cung-can.mjs",
+        "pipeline/lib/doc-tin-cung-can.mjs",
+        "pipeline/xep-hang-gia.mjs",
+        "app/src/components/ops/deal-cung-can.tsx"
+      ],
+      "ghi_chu": "Giám sát giao và cấp mã 30/12. GT22 (tin S03 ngừng rao) ghép sau vì cùng sửa xep-hang-gia.mjs. GT23 (Căn giá tốt hiện đủ chỗ khác nhau) là hàng riêng, chưa mở.",
+      "dot": "dinh-vi-gom-tin-s03-1011"
+    },
+    {
       "ma": "GT7",
       "slug": "ngan-bai-da-gop",
       "hang": "T2",

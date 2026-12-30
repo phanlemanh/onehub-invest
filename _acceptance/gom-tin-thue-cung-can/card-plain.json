@@ -7,7 +7,7 @@
   },
   {
    "id": "AC-3",
-   "p": "Sẽ còn khoảng 1.679 dòng cho 1.788 tin thuê, và 527 thay vì 544 dòng bán. Hai dòng có bằng chứng cùng căn mà vẫn tách thì phải có lý do, như lệch giá quá 5% hay khác toà."
+   "p": "Sẽ còn khoảng 1.679 dòng cho 1.788 tin thuê, và 527 thay vì 544 dòng bán. Hai số này đo khi chưa áp luật ngừng rao; GT22 làm sau sẽ giảm thêm. Hai dòng có bằng chứng cùng căn mà vẫn tách thì phải có lý do, như lệch giá quá 5% hay khác toà."
   },
   {
    "id": "AC-4",
@@ -33,7 +33,7 @@
   },
   {
    "id": "OOS-1",
-   "p": "323 dòng thuê vẫn trông giống nhau, vì không có gì chứng minh cùng căn. Cho chúng hết giống bằng cách hiện thêm nội thất, số WC, toà là việc riêng."
+   "p": "323 dòng thuê vẫn trông giống nhau, vì không có gì chứng minh cùng căn. Hiện thêm nội thất, loại căn, số WC, toà để phân biệt là hàng GT23, chưa mở."
   },
   {
    "id": "OOS-2",
