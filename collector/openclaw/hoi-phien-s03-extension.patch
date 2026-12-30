@@ -41,10 +41,10 @@ index 04ecc7df6..856044e51 100644
        describeAccount: (account) =>
 diff --git a/extensions/zalouser/src/zalo-js.session-query.test.ts b/extensions/zalouser/src/zalo-js.session-query.test.ts
 new file mode 100644
-index 000000000..5b0ee8f57
+index 000000000..3c321ae7a
 --- /dev/null
 +++ b/extensions/zalouser/src/zalo-js.session-query.test.ts
-@@ -0,0 +1,1169 @@
+@@ -0,0 +1,1240 @@
 +// VHZ3 — test đơn vị của queryZaloSession: mỗi hàng của bảng quyết định một ca.
 +// Kho phiên giả qua store bộ nhớ; thư viện kênh giả qua vi.mock("./zca-client.js").
 +// Mỗi ca nạp lại module để trạng thái module (bộ nhớ api, listener, lượt đang chạy) sạch.
@@ -126,6 +126,7 @@ index 000000000..5b0ee8f57
 +  let gocTam: string | undefined;
 +  let khoThu: Map<string, unknown> | undefined;
 +  let khoLoiGan: Error | undefined;
++  let docHongLan = 0; // lần đọc kho thứ mấy thì hỏng, đúng một lần
 +  let soLanChamKhoHong = 0;
 +  let runtimeDaDat = false;
 +  /** Giữ đúng một lần đọc kho: đọc xong giá trị rồi mới chờ, như máy thật đọc chậm. */
@@ -136,6 +137,7 @@ index 000000000..5b0ee8f57
 +    vi.clearAllMocks();
 +    resetPluginStateStoreForTests();
 +    khoThu = new Map();
++    docHongLan = 0;
 +    khoLoiGan = undefined;
 +    runtimeDaDat = false;
 +    giuDocKho = undefined;
@@ -169,6 +171,9 @@ index 000000000..5b0ee8f57
 +          if (khoLoiGan) {
 +            soLanChamKhoHong += 1;
 +            throw khoLoiGan;
++          }
++          if (docHongLan > 0 && --docHongLan === 0) {
++            throw new Error("kho bận một nhịp");
 +          }
 +          const giaTri = map.get(key) as T | undefined;
 +          if (giuDocKho && !giuDocKho.daDoc && (giuDocKho.boQua = (giuDocKho.boQua ?? 0) - 1) < 0) {
@@ -1189,6 +1194,72 @@ index 000000000..5b0ee8f57
 +    });
 +  });
 +
++  it("P19 · kho hỏng đúng lần đọc để đăng nhập rồi lành ngay, phiên lưu còn nguyên → unknown (kho-loi), không phải mất phiên", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      createZaloMock.mockImplementation(async () => ({ login: vi.fn(async () => taoApi()) }));
++      docHongLan = 2;
++      expect(await queryZaloSession("default")).toBe("unknown");
++      expect(createZaloMock.mock.calls.length).toBe(0);
++      expect(dongLog().filter((d) => d.includes("kho-loi")).length).toBe(1);
++      expect(await queryZaloSession("default")).toBe("linked");
++    });
++  });
++
++  it("P17 · tiến trình khác quét QR xong trong lúc lượt hỏi đi nhờ lần đăng nhập bằng phiên cũ → tự thử phiên mới, ra linked", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession } = await nap();
++    const env = { OPENCLAW_STATE_DIR: nha };
++    await withEnvAsync(env, async () => {
++      await goiKhoLen("default", env);
++      const cham = createDeferred<void>();
++      const loginCu = vi.fn(async () => {
++        await cham.promise;
++        throw loiZca({ cau: CAU_DANG_NHAP_THAT_BAI });
++      });
++      createZaloMock.mockImplementationOnce(async () => ({ login: loginCu }));
++      const luotA = queryZaloSession("default");
++      await choToi(() => loginCu.mock.calls.length === 1);
++      const ss = await import("./session-state.js"); // như lệnh đăng nhập ở tiến trình khác: chỉ ghi kho
++      const cu = await ss.loadStoredZaloCredentials("default", env);
++      await ss.saveStoredZaloCredentials("default", { ...cu!, imei: "imei-moi", lastUsedAt: "2026-12-30T00:00:00.000Z" }, env);
++      const loginMoi = vi.fn(async () => taoApi());
++      createZaloMock.mockImplementation(async () => ({ login: loginMoi }));
++      const luotB = queryZaloSession("default");
++      await new Promise((r) => setTimeout(r, 30));
++      expect(loginMoi.mock.calls.length).toBe(0); // lượt B đang đi nhờ
++      cham.resolve();
++      expect(await luotA).toBe("unknown");
++      expect(await luotB).toBe("linked");
++      expect((loginMoi.mock.calls as unknown[][])[0]?.[0]).toMatchObject({ imei: "imei-moi" });
++      expect(loginMoi.mock.calls.length).toBe(1);
++    });
++  });
++
++  it("P18 · đi nhờ lần đăng nhập của lệnh khác mà bị từ chối → tự thử phiên lưu đúng một lần rồi kết luận", async () => {
++    const nha = await trongNhaGia();
++    const { queryZaloSession, getZaloUserInfo } = await nap();
++    await withEnvAsync({ OPENCLAW_STATE_DIR: nha }, async () => {
++      await goiKhoLen("default", { OPENCLAW_STATE_DIR: nha });
++      const cham = createDeferred<void>();
++      const login = vi.fn(async () => {
++        await cham.promise;
++        throw loiZca({ cau: CAU_DANG_NHAP_THAT_BAI });
++      });
++      createZaloMock.mockImplementation(async () => ({ login }));
++      const khac = getZaloUserInfo("default").catch(() => null);
++      await choToi(() => login.mock.calls.length === 1);
++      const luot = queryZaloSession("default");
++      await new Promise((r) => setTimeout(r, 30));
++      cham.resolve();
++      await khac;
++      expect(await luot).toBe("not-linked");
++      expect(login.mock.calls.length).toBe(2);
++    });
++  });
++
 +  it("P · hai lượt hỏi chồng nhau → mỗi lượt tự hỏi, không đăng nhập hai lần", async () => {
 +    const nha = await trongNhaGia();
 +    const { queryZaloSession } = await nap();
@@ -1215,7 +1286,7 @@ index 000000000..5b0ee8f57
 +  });
 +});
 diff --git a/extensions/zalouser/src/zalo-js.ts b/extensions/zalouser/src/zalo-js.ts
-index 548f3f538..bdab83f5b 100644
+index 548f3f538..f7386d76e 100644
 --- a/extensions/zalouser/src/zalo-js.ts
 +++ b/extensions/zalouser/src/zalo-js.ts
 @@ -12,6 +12,7 @@ import {
@@ -1226,7 +1297,7 @@ index 548f3f538..bdab83f5b 100644
  import {
    normalizeLowercaseStringOrEmpty,
    normalizeOptionalLowercaseString,
-@@ -724,6 +725,236 @@ export async function checkZaloAuthenticated(
+@@ -724,6 +725,242 @@ export async function checkZaloAuthenticated(
    }
  }
  
@@ -1310,31 +1381,25 @@ index 548f3f538..bdab83f5b 100644
 +  return luu ? JSON.stringify(luu) : null;
 +}
 +
-+async function soatPhienLuu(
++// Mỗi lần đăng nhập do lượt hỏi mở ra dùng bản ghi nào. Lượt đi nhờ xét lời từ chối theo bản ghi này.
++const banGhiCuaLanDangNhap = new WeakMap<Promise<API>, string>();
++
++// Cửa DUY NHẤT của kết luận "mất phiên" từ PHIÊN LƯU: kho trống, hoặc bản ghi ĐANG ở kho chính là
++// bản ghi vừa bị từ chối. Quét QR (kể cả ở tiến trình khác) và lần đăng nhập thành công nào cũng
++// ghi lại bản ghi ấy, nên kho đã đổi là bằng chứng nói về phiên cũ. Không so bộ nhớ: phiên mới có
++// thể chưa vào bộ nhớ này, hoặc đã bị bỏ khỏi đó.
++async function soatBanGhi(
 +  profile: string,
-+  phienLuu: string | null,
++  banGhi: string | null | undefined,
 +): Promise<"con-nguyen" | "kho-loi" | "phien-doi"> {
 +  try {
-+    return (await docPhienLuu(profile)) === phienLuu ? "con-nguyen" : "phien-doi";
++    return (await docPhienLuu(profile)) === banGhi ? "con-nguyen" : "phien-doi";
 +  } catch {
 +    return "kho-loi";
 +  }
 +}
 +
-+// Cửa DUY NHẤT của kết luận "mất phiên" từ PHIÊN LƯU (kho trống, đăng nhập bị từ chối). Bằng
-+// chứng chỉ có giá trị khi tới lúc kết luận kho vẫn giữ đúng bản ghi lúc đi hỏi: quét QR và lần
-+// đăng nhập thành công nào cũng ghi lại bản ghi ấy TRƯỚC khi đặt phiên vào bộ nhớ. So bộ nhớ thì
-+// không đủ: phiên mới có thể đã bị bỏ khỏi bộ nhớ, bộ nhớ lại trống y như trước. Kho đã đổi là
-+// "chưa hỏi được", gateway tự hỏi lại sau.
-+async function ketLuanMatPhien(
-+  profile: string,
-+  phienLuu: string | null,
-+  loai: "kho-trong" | "tu-choi",
-+): Promise<ZaloSessionQueryResult> {
-+  const soat = await soatPhienLuu(profile, phienLuu);
-+  if (soat !== "con-nguyen") {
-+    return chuaHoiDuoc(soat);
-+  }
++function matPhien(loai: "kho-trong" | "tu-choi"): ZaloSessionQueryResult {
 +  ghiDongPhien("not-linked", loai);
 +  return "not-linked";
 +}
@@ -1351,43 +1416,57 @@ index 548f3f538..bdab83f5b 100644
 +  // Hai lượt hỏi có thể chồng nhau (nhịp mỗi phút và lúc mở kênh): lượt nào cũng tự hỏi,
 +  // không khóa dùng chung kết quả — lượt hỏi lúc mở kênh phải không đợi lượt cũ treo.
 +  // Đăng nhập không hai lần: ensureApi tự khóa qua apiInitByProfile.
-+  // 1. Đọc kho phiên — không nuốt lỗi (kho hỏng là "chưa hỏi được", không phải "mất phiên").
-+  let phienLuu: string | null;
-+  try {
-+    phienLuu = await docPhienLuu(profile);
-+  } catch {
-+    return chuaHoiDuoc("kho-loi");
-+  }
-+  if (!phienLuu) {
-+    return ketLuanMatPhien(profile, phienLuu, "kho-trong");
-+  }
-+  // 2. Vòng hỏi tối đa hai lượt: đầu mỗi lượt chưa có phiên trong bộ nhớ thì đăng nhập
-+  //    (trần 12 giây, phân loại lỗi đăng nhập; cả lời gọi chỉ tự đăng nhập một lần).
++  // Vòng hỏi tối đa hai lượt; cả lời gọi chỉ tự đăng nhập một lần.
 +  let phienTuDangNhap: API | undefined;
 +  for (let luotHoi = 0; luotHoi < 2; luotHoi++) {
++    // 1. Đọc kho phiên — không nuốt lỗi (kho hỏng là "chưa hỏi được", không phải "mất phiên").
++    let phienLuu: string | null;
++    try {
++      phienLuu = await docPhienLuu(profile);
++    } catch {
++      return chuaHoiDuoc("kho-loi");
++    }
++    if (!phienLuu) {
++      const soat = await soatBanGhi(profile, null);
++      return soat === "con-nguyen" ? matPhien("kho-trong") : chuaHoiDuoc(soat);
++    }
++    // 2. Chưa có phiên trong bộ nhớ thì đăng nhập (trần 12 giây, phân loại lỗi đăng nhập).
 +    if (!apiByProfile.has(profile)) {
-+      if (phienTuDangNhap && !apiInitByProfile.has(profile)) {
++      const dangChay = apiInitByProfile.get(profile);
++      if (phienTuDangNhap && !dangChay) {
 +        // Đã tự đăng nhập một lần mà lượt khác bỏ mất phiên ấy: không đăng nhập thêm trong lượt này.
 +        return chuaHoiDuoc("phien-doi");
 +      }
 +      let phienMoi: API | undefined;
++      const dangNhap = withZaloApi(
++        profile,
++        async (api) => {
++          phienMoi = api;
++        },
++        { timeoutMs: TRA_HOI_SESSION_MS },
++      );
++      const lan = apiInitByProfile.get(profile);
++      if (lan && lan !== dangChay) {
++        banGhiCuaLanDangNhap.set(lan, phienLuu);
++      }
 +      try {
-+        await withZaloApi(
-+          profile,
-+          async (api) => {
-+            phienMoi = api;
-+          },
-+          { timeoutMs: TRA_HOI_SESSION_MS },
-+        );
++        await dangNhap;
 +      } catch (error) {
 +        const loai = phanLoaiLoiDangNhap(error);
-+        if (loai === "tu-choi") {
-+          return ketLuanMatPhien(profile, phienLuu, loai);
++        if (loai !== "tu-choi" && loai !== "kho-loi") {
++          return chuaHoiDuoc(loai);
 +        }
-+        // Đăng xuất hay quét QR lúc đang đăng nhập thì ensureApi cũng ném câu "không có phiên
-+        // lưu"; đó không phải kho hỏng.
-+        const doi = loai === "kho-loi" && (await soatPhienLuu(profile, phienLuu)) === "phien-doi";
-+        return chuaHoiDuoc(doi ? "phien-doi" : loai);
++        const banGhi = lan && banGhiCuaLanDangNhap.get(lan);
++        const soat = await soatBanGhi(profile, banGhi);
++        if (soat === "con-nguyen") {
++          return loai === "tu-choi" ? matPhien(loai) : chuaHoiDuoc(loai);
++        }
++        if (soat === "phien-doi" && lan === dangChay && luotHoi === 0) {
++          // Đi nhờ một lần đăng nhập mà không chắc nó dùng bản ghi đang ở kho (kho đã có phiên khác,
++          // hoặc lệnh khác mở lần ấy): tự thử bản ghi đang ở kho đúng một lần.
++          continue;
++        }
++        return chuaHoiDuoc(soat);
 +      }
 +      phienTuDangNhap = phienMoi;
 +      if (!apiByProfile.has(profile)) {
@@ -1442,14 +1521,12 @@ index 548f3f538..bdab83f5b 100644
 +      if (coKetNoiSongLucLoi) {
 +        // Kết nối đang sống: bỏ phiên và tắt kết nối như bản cũ.
 +        invalidateApi(profile);
-+        ghiDongPhien("not-linked", "tu-choi");
-+        return "not-linked";
++        return matPhien("tu-choi");
 +      }
 +      if (phienTuDangNhap === apiHoi) {
 +        // Phiên vừa đăng nhập trong lượt gọi này đã bị từ chối: bỏ phiên như bản cũ, không đăng nhập thêm.
 +        invalidateApi(profile);
-+        ghiDongPhien("not-linked", "tu-choi");
-+        return "not-linked";
++        return matPhien("tu-choi");
 +      }
 +      // Kết nối vừa đóng, phiên còn trong bộ nhớ: bỏ phiên, lượt hai đăng nhập lại
 +      // đúng một lần bằng phiên lưu rồi hỏi lại.
