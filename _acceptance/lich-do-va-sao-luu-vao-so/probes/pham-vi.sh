@@ -46,5 +46,5 @@ nhat_ky $TL || { echo "BT31-AC-5 $TL chưa chỉ đúng tệp nhật ký của b
 CU="$(mktemp)"; trap 'rm -f "$CU"' EXIT
 git show "$GOC:$TL" > "$CU" || exit 2
 nhat_ky "$CU" && { echo "BT31-AC-5 chiều đỏ lọt: tài liệu trước vòng cũng qua" >&2; exit 1; }
-if git merge-base --is-ancestor $CUOI origin/main 2>/dev/null; then node _acceptance/lich-do-va-sao-luu-vao-so/probes/soat-chu.mjs $GOC; else node _acceptance/lich-do-va-sao-luu-vao-so/probes/soat-chu.mjs; fi || exit $?
+node _acceptance/lich-do-va-sao-luu-vao-so/probes/soat-chu.mjs || exit $?
 echo "BT31-AC-5 đạt: đúng $(echo "$MONG" | wc -l | tr -d ' ') tệp mã; không đổi job-step.sh, sao-luu-ngoai-may.mjs, tệp lịch hay migration nào; tài liệu cảnh báo chỉ đúng nhật ký; soát chữ sạch"
