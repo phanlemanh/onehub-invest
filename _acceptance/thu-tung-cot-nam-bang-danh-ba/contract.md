@@ -68,4 +68,7 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
   chặn commit ấy vì chuỗi nối DB local mặc định đã có sẵn trong kho. Không né hook. Mọi phép đo khác chạy được ở M5.
 - Giới hạn thấy khi lấy `main` 30/12: đường đẩy riêng tin S03 của PL22 cũng đổi mã lượt trong sổ. Hai lần so mà ở giữa chỉ có lượt đẩy riêng thì lệnh so có thể
   báo «bỏ sót» oan. Công tắc của đường ấy chưa bật; hàng HT123 sửa, phải vào `main` trước khi hỏi bật nấc `day`.
+- Sau lượt chấm 1 (30/12): lệnh so bị soát ra lỗi nói «khớp» khi một bảng chưa từng có mốc (AC-4), và nói vậy khi dòng bị bỏ sót lại đổi tiếp. Cả hai nay là «chưa kết luận», thoát 4.
+  Phép đo E1, E3, E9 siết thêm, `paths` thêm hai thư viện; chữ của sáu tiêu chí không đổi. Sáu lần so của HT85 không bị ảnh hưởng: từ lần thứ hai, cả năm bảng đều
+  có 0 dòng khác sổ lúc đo.
 - Dưới mục tiêu 8 tiêu chí của kit: một kết quả, không gộp được với hàng nào cùng nhóm.
