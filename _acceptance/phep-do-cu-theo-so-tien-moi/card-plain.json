@@ -1,0 +1,29 @@
+{
+ "feature_plain": "Anh gõ «Ngoài-1: mở hợp đồng mới» khi ký HT87 trần chung tiền model ngày 24/12; đây là hợp đồng ấy. Bốn phép kiểm của hai việc anh đã ký đang báo đỏ oan, việc này sửa cho chúng chạy đúng lại mà không đụng sản phẩm.",
+ "will_do": [
+  {"id":"AC-1","p":"Sẽ sửa phép kiểm bản tin vận hành (HT68) cho chạy với sổ tiền mới: đủ ba ca xanh, và vẫn đỏ khi thiếu bảng tiền."},
+  {"id":"AC-2","p":"Sẽ sửa phép kiểm trang Cuộc gọi AI (PL29): số trên trang phải bằng số tổng hợp, thêm một cuộc gọi là thấy lệch."},
+  {"id":"AC-3","p":"Sẽ sửa phép kiểm khối số gửi lên cloud (PL29): chạy đúng cả khi trang dài hơn 64 KB, và vẫn đỏ khi có chữ tự do lọt vào."},
+  {"id":"AC-4","p":"Sẽ sửa phép kiểm phạm vi tệp của PL29 để so đúng nhánh gốc của việc ấy: 57 tệp, chạy ở nhánh nào cũng ra cùng kết quả."},
+  {"id":"AC-5","p":"Sẽ chỉ sửa một tệp kiểm và sáu tệp đo; lời hai hồ sơ đã ký giữ từng chữ, phép đo chỉ ghi vào DB thử."},
+  {"id":"AC-6","p":"Sẽ chạy lại đủ 12 phép kiểm máy của PL29 trên M5; chữ ký 29/10 của anh giữ nguyên."}
+ ],
+ "wont_do": [
+  {"id":"OOS-1","p":"Không chạy lại cả hồ sơ HT68, chỉ chạy đúng phép kiểm bị đỏ của nó."},
+  {"id":"OOS-2","p":"Không sửa khoảng 85 tệp đo của các hồ sơ khác có cùng kiểu so nhầm nhánh; chúng chỉ đỏ khi có ai chạy lại ở nhánh khác."},
+  {"id":"OOS-3","p":"Không chấm lại giao diện trang Cuộc gọi AI; phần ấy đã chấm ở HT87."},
+  {"id":"OOS-4","p":"Không sửa sản phẩm, cấu trúc DB hay trần tiền."}
+ ],
+ "coverage_plain": [
+  {"i":0,"p":"Bốn phép kiểm. Đợt quét 24/12 chạy lại 97 lệnh của 29 hồ sơ và 69 phép đo, không thấy phép nào khác đỏ do HT87 (AC-1 đến AC-4)."},
+  {"i":1,"p":"Mỗi phép phải xanh trên mã mới và đỏ lại khi cấy đúng lỗi nó canh (AC-1 đến AC-4)."},
+  {"i":2,"p":"Tệp được sửa, lời đã ký và tên DB được ghi, so với danh sách viết trước (AC-5, AC-6)."}
+ ],
+ "gap_probe_plain": [
+  {"i":0,"p":"Phép đo của chính việc này mắc lại lỗi nó đi sửa. Đã sửa: so hai mốc cố định."},
+  {"i":1,"p":"Sửa thêm sau khi chốt có thể lọt. Đã sửa: trước khi gộp, máy xét tới tận đầu nhánh."},
+  {"i":2,"p":"Kết quả tuỳ máy và tuỳ ngày. Đã sửa: phép đo tự tạo dữ liệu, chạy trên cả hai trạng thái DB."},
+  {"i":3,"p":"Lời hứa «chỉ ghi DB thử» viết chưa khớp. Đã sửa, và thử cả năm script với một DB sai tên."},
+  {"i":4,"p":"Bản trước nói sửa phép kiểm phạm vi thì vẫn canh được, thật ra không canh thay đổi mới. Đã nói rõ ở Hỏi-1."}
+ ]
+}
