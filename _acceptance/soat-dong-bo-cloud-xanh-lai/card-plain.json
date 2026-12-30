@@ -1,0 +1,121 @@
+{
+ "feature_plain": "Chỉ đo lượt chép trọn lên cloud: 23 phép canh dữ liệu riêng tư và đường đẩy cloud từng đỏ sẵn nay đạt cả 23 trên bản chép dữ liệu máy thu; 12 phép chính vẫn đỏ đúng câu khi cấy lỗi. Cloud chạy lượt tăng dần từ 10:30 ngày 28/12; lượt ấy chưa được 23 phép này đo. Lượt chép trọn vẫn chạy mỗi đêm sau 03:00, khi đổi quá 200.000 dòng, và khi lượt trước hỏng.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho 12 phép canh đường đẩy cloud chạy hết trên bản chép dữ liệu thật của máy thu; phép nào không chạy tới chỗ đo thì tính là đỏ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ không để một thay đổi cấu trúc dữ liệu làm chết cả bộ; phần tự động lạ trong cơ sở dữ liệu vẫn làm một phép đỏ và được gọi tên tới khi có người xem."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ làm phép canh «thay dữ liệu một nhát» bắt được lỗi trở lại: thử thay từng bảng rời thì phải đỏ."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ để phép canh ảnh riêng tư tự tìm đủ tệp cần dùng, nên thêm tệp mới không còn làm nó đỏ oan."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ bắt mỗi bảng mới gửi cloud khai lệnh tạo bảng, và kiểm bằng cách chạy thật rằng người ngoài không đọc được bảng ấy."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ cho ba phép canh sổ nhóm đọc đúng cách bộ thu đang làm, chạy trên bản chép riêng, không ghi vào dữ liệu dùng chung."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ cho bốn phép canh che tên nguồn tự dựng điều kiện ban đầu thay vì trông vào dữ liệu đang có."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ thêm một phép kiểm dưới một phút vào mỗi PR, bắt năm kiểu lệch, gọi tên tệp phải sửa."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có một lệnh chạy cả 23 phép và in từng dòng kết quả; phép nào là lỗi thật thì kể riêng, không gộp vào số xanh."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-10",
+   "p": "Sẽ KHÔNG đổi đường đẩy cloud, cấu trúc dữ liệu hay ứng dụng; cách đo chỉ đổi đúng những dòng có trong bảng «trước và sau»."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa đường đẩy cloud: HT85 bật lại đồng bộ tăng dần đang giữ tệp ấy. Thấy lỗi thật thì báo ngay."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không tính phép đỏ thứ 24 (SLT-DC-7, đối chiếu dữ liệu thật): đã có bản sửa đi cùng ZC37."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa đổi lệnh chung của bộ sổ nhóm: để tới đợt nâng bộ công cụ, vì đổi bây giờ làm mọi PR phải chấm lại."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không nhận hai phép do HT85 làm đỏ thêm; HT85 tự sửa."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không viết lại 12 phép canh theo cách dựng mới của HT85: phải mở lại năm hồ sơ đã ký."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không chấm lại các hồ sơ cũ dùng chung phép canh, trừ khi lưới trước gộp đòi."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không phủ phần giữ tin đọc từ ảnh ở lại máy thu: đã có phép canh ở hai hồ sơ khác."
+  },
+  {
+   "id": "OOS-8",
+   "p": "Không đặt lịch chạy định kỳ: cài lịch mới trên máy thu là việc riêng, cần lời của Mạnh."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ 23 phép đang đỏ, lấy từ lượt chạy 40 nhóm phép trên bản main sạch."
+  },
+  {
+   "i": 1,
+   "p": "Đủ mười kiểu lệch đã làm chúng đỏ, mỗi kiểu lấy từ nguyên nhân tìm được khi chạy thật."
+  },
+  {
+   "i": 2,
+   "p": "Mỗi phép phải chứng ba điều: mã đúng thì xanh, cấy lỗi thì đỏ đúng tên, không chạy tới chỗ đo thì đỏ."
+  },
+  {
+   "i": 3,
+   "p": "Chạy trọn trên M5; ở mỗi PR chỉ có phép kiểm nhanh. Phần chạy trên máy kiểm của GitHub chưa kiểm chứng."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Lời hứa «mỗi phép có một bản cấy lỗi» chưa đủ căn cứ: hai phép chưa có. Đã thêm cho hai phép ấy và viết sẵn bảng 23 dòng, mỗi dòng một cách bắt lỗi."
+  },
+  {
+   "i": 1,
+   "p": "Chưa nói làm gì nếu một phép hoá ra bắt được lỗi thật. Đã thêm: dừng, báo, hỏi lại; không sửa phép canh cho xanh."
+  },
+  {
+   "i": 2,
+   "p": "Hai chỗ ghi «không nới» mà thật ra có nới. Đã đổi sang danh sách viết trước, tên lạ thì đỏ, và ghi rõ «có nới»."
+  },
+  {
+   "i": 3,
+   "p": "Chưa có cách kiểm rằng cách đo chỉ đổi đúng những dòng đã duyệt. Đã thêm bảng máy đọc được và một bản cấy lỗi cho nó."
+  },
+  {
+   "i": 4,
+   "p": "16 bảng mới chỉ được kiểm bằng chữ có trong tệp lệnh. Đã đổi thành chạy lệnh thật rồi hỏi quyền đọc từng bảng."
+  }
+ ],
+ "scope_plain": "Tám việc dưới đây không nằm trong hàng này, đúng như anh duyệt ngày 27/12.",
+ "analyst_plain": "Không phép nào được so với mã cũ, vì các lệnh đo là mới nên mã cũ không có để chạy. Thay vào đó, 12 phép canh đường đẩy cloud có bản cấy lỗi riêng và đỏ đúng câu."
+}

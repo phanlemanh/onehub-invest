@@ -17,7 +17,7 @@ import { xet } from "./lib/canh-bao/dieu-kien.mjs";
 import { docTinHieu } from "./lib/canh-bao/doc-nguon.mjs";
 import { dongGoi } from "./lib/canh-bao/gui.mjs";
 import { BANG_CLOUD } from "./lib/canh-bao/bang-cloud.mjs";
-import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TEN_CHAN_XOA, TEN_JOB, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./lib/canh-bao/job.mjs";
+import { BANG_JOB, BUOC_MODEL, CHUA_BAT, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_JOB, TEN_NHANH_CHAM, TEN_TU_NHAT_KY, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./lib/canh-bao/job.mjs";
 import { catLuot, docKhoang, xetChu } from "./lib/canh-bao/nhat-ky-luot.mjs";
 import { KHUON_DONG, RUNBOOK_JOB, soan } from "./lib/canh-bao/soan.mjs";
 import { docEntries, soat } from "./lib/canh-bao/soat.mjs";
@@ -288,7 +288,7 @@ test("VH5-AC-1 nối: launchctl lỗi hay lạ khuôn → WARN không đo đư�
 const BANG_VIET_TAY = [
   // [nhãn (nhãn mang tên nguồn: tám chữ đầu của băm), tên, ngưỡng, mã không tính]
   ["cloud-sync", "cloud-sync", 2, []],
-  ["s03-nap-15phut", "s03-nap-15phut", 2, []],
+  ["s03-nap-15phut", "s03-nap-15phut", 3, []],
   ["thu-duoi-s06", "thu-duoi-s06", 6, []],
   ["ops-apply", "ops-apply", 6, []],
   ["băm 835624eb", "s03-nap-dem", 1, []],
@@ -310,8 +310,8 @@ const BANG_VIET_TAY = [
 /** Job gỡ khỏi máy thu sau các bản chụp 21/12 (HT93, 24/12): còn trong bản chụp, không còn ở bảng. [nhãn, tên, mã không tính] */
 const DA_GO = [["s16-thuoc-tinh", "s16-thuoc-tinh", [40]]];
 const SO_JOB = BANG_VIET_TAY.length;
-/** Tên trong khoá và chữ issue: job đã bật + ba bước model + chặn xoá của đồng bộ cloud (HT85). */
-const SO_TEN = SO_JOB + 4;
+/** Tên trong khoá và chữ issue: job đã bật + ba bước model + chặn xoá của đồng bộ cloud (HT85) + hai tên của lượt nhanh S03 (PL22). */
+const SO_TEN = SO_JOB + 6;
 
 test("VH5-AC-3 thuần: bảng job so từng dòng với bảng viết tay", () => {
   assert.equal(BANG_JOB.length, SO_JOB);
@@ -1502,7 +1502,8 @@ test("VH5-AC-8 mọi gói khớp khuôn đóng, tên đúng bảng, đủ ba dò
     const dong = [p.tieu_de, ...p.than.split("\n")];
     for (const l of dong) assert.ok(KHUON_DONG.some((re) => re.test(l)), `${ten} ${v.viec}: dòng lệch khuôn «${l}»`);
     assert.equal(p.tieu_de, `[canh-bao] Job nền thất bại — ${ten}`);
-    if (v.viec !== "dong") {
+    // Hai tên PL22 đọc từ nhật ký lượt xanh: không có mã thoát hay lượt đỏ để nêu.
+    if (v.viec !== "dong" && ![TEN_NHANH_CHAM, TEN_DOI_SOAT].includes(ten)) {
       assert.match(p.than, /^Mã thoát: (?:\d+|bị hệ thống dừng(?: \(tín hiệu \d+\))?)$/m, `${ten} ${v.viec}: mã thoát`);
       assert.match(p.than, /^Lượt đỏ liền: \d+$/m, `${ten} ${v.viec}: lượt đỏ liền`);
       assert.match(p.than, /^Đỏ từ: .* giờ VN \(.*Z\)$/m, `${ten} ${v.viec}: giờ đỏ đầu`);
@@ -1671,7 +1672,7 @@ test("VH5-AC-9 chuỗi trích: số lượt mỗi job khớp số phat-lai in, c
   }
   console.log(`lượt xong sau mốc cuối cửa sổ, không phát lại: ${JSON.stringify(sau)}`);
   const coDuLieu = Object.keys(CHUOI.luot).filter((t) => CHUOI.luot[t].length);
-  const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && t !== TEN_CHAN_XOA && !coDuLieu.includes(t));
+  const khong = TEN_JOB.filter((t) => !BUOC_MODEL.includes(t) && !TEN_TU_NHAT_KY.includes(t) && !coDuLieu.includes(t));
   const daGo = DA_GO.map(([, ten]) => ten);
   const batCo = coDuLieu.filter((t) => daGo.includes(t) || BANG_JOB.some((j) => j.ten === t));
   assert.equal(batCo.length, 8, "13 đo trên 8 job đã bật có kết cục trích được");
@@ -1874,4 +1875,72 @@ test("HT85-AC-11 cảnh báo: qua chayLuot với gh giả — lượt đầu b�
   await chay();
   await chay();
   assert.deepEqual([h.dem("mo", K_CHAN), h.dem("dong", K_CHAN), h.dem("mo", K_CLOUD)], [1, 1, 0]);
+});
+
+// ================================================================= PL22 (duong-theo-tung-tin) AC-10: lượt nhanh S03
+const K_NAP = "job-fail:s03-nap-15phut";
+const K_CHAM = `job-fail:${TEN_NHANH_CHAM}`;
+const K_DOI = `job-fail:${TEN_DOI_SOAT}`;
+const DAU_NAP = "JOB STEP [s03-import-daily] bước transform-zalo mã 0 giây 9 nhanh 1\n";
+const CUOI_NHANH = "lượt nhanh: bỏ đọc gộp + enrich (chạy ở lượt 00:00)\n";
+/** Chạy `n` lượt nhanh cách nhau 5 phút giả, mỗi lượt `giay(i)` giây; dòng in theo đúng khuôn của scripts/zalo-import-daily.sh. Bước dựng tin luôn in 9
+ *  giây: cảnh báo phải đọc giây của cả lượt, không phải của một bước. */
+function luotNhanh(a, n, giay) {
+  for (let i = 0; i < n; i++) {
+    const s = giay(i);
+    const dong = s === null ? "" : `LƯỢT NHANH S03 xong ${new Date(a.gio()).toISOString()}: 9s (đọc và tính 1, ghi 1, gắn 1, dải 1, sau nạp 1) · tin ghi 0 · x\nLƯỢT NHANH S03 trọn lượt ${new Date(a.gio()).toISOString().slice(0, 19)}Z: ${s}s\n`;
+    a.luot("s03-nap-15phut", `${DAU_NAP}${dong}${CUOI_NHANH}`, 0);
+  }
+}
+
+test("PL22-AC-10/hong-lien: ba lượt nhanh hỏng liền thì mở, hai lượt thì không", () => {
+  const so = (n) => {
+    const a = phienNhatKy();
+    for (let i = 0; i < n; i++) a.luot("s03-nap-15phut", "JOB FAIL [s03-import-daily] bước transform-zalo mã 1\n❌ nạp fail\n", 1);
+    return a.p.so("mo", K_NAP);
+  };
+  assert.deepEqual([so(2), so(3)], [0, 1]);
+});
+
+test("PL22-AC-10/cham: mọi lượt suốt một giờ quá 240 giây thì mở một issue nêu số lượt và lượt lâu nhất; một lượt trong giờ là không mở, và là hồi", () => {
+  const mo = (n, giay) => {
+    const a = phienNhatKy();
+    luotNhanh(a, n, giay);
+    return [a.p.so("mo", K_CHAM), a];
+  };
+  assert.equal(mo(12, () => 300)[0], 0, "mới 55 phút");
+  const [m, a] = mo(14, (i) => (i === 5 ? 342 : 300));
+  assert.equal(m, 1);
+  assert.equal(mo(14, () => 240)[0], 0, "đúng 240 giây chưa phải quá");
+  assert.equal(mo(20, (i) => (i === 10 ? 100 : 300))[0], 0, "một lượt trong giờ cắt chuỗi");
+  assert.equal(mo(20, (i) => (i > 0 && i < 13 ? null : 300))[0], 0, "hai lượt chậm cách nhau hơn nửa giờ không có số: không phải suốt một giờ");
+  assert.equal(mo(20, () => null)[0], 0, "lượt nhanh đang tắt: không có dòng nào để đọc");
+  const v = a.p.mo.find((x) => x.khoa === K_CHAM);
+  const than = thanCua(v);
+  assert.ok(than.includes("Lượt chậm: 13 lượt liền, lâu nhất 342 giây"), than.join("\n"));
+  for (const l of than) assert.ok(KHUON_DONG.some((re) => re.test(l)), `dòng lệch khuôn «${l}»`);
+  assert.equal(docGoiTinWf(JSON.stringify(dongGoi(v, soan(v)))).khoa, K_CHAM, "workflow nhận");
+  assert.deepEqual(soat([dongGoi(v, soan(v))], ENTRIES).chan, []);
+  luotNhanh(a, 3, () => 90);
+  assert.equal(a.p.so("dong", K_CHAM), 1, "hết chậm thì đóng");
+  const [, b] = mo(14, () => 300);
+  luotNhanh(b, 30, () => null);
+  assert.equal(b.p.so("dong", K_CHAM), 1, "tắt lượt nhanh thì issue không treo mãi");
+});
+
+test("PL22-AC-8/doi-soat-canh-bao: đối soát đêm có tin khác thì mở, đêm sau bằng 0 thì đóng; dòng đọc khớp chữ lượt nhanh thật in", () => {
+  const dem = (a, n) => a.luot("s03-nap-dem", `${DAU_NAP}ĐỐI SOÁT ĐÊM S03: ${n} tin khác · ${new Date(a.gio()).toISOString()} · 90s\nJOB STEP [s03-import-daily] bước enrich-run mã 0 giây 5 nhanh 0\n`, 0);
+  const a = phienNhatKy();
+  dem(a, 0);
+  assert.equal(a.p.so("mo", K_DOI), 0);
+  dem(a, 3);
+  assert.equal(a.p.so("mo", K_DOI), 1);
+  const than = thanCua(a.p.mo.find((x) => x.khoa === K_DOI));
+  assert.ok(than.includes("Tin khác: 3"), than.join("\n"));
+  for (const l of than) assert.ok(KHUON_DONG.some((re) => re.test(l)), `dòng lệch khuôn «${l}»`);
+  dem(a, 0);
+  a.buoc(2);
+  assert.equal(a.p.so("dong", K_DOI), 1);
+  for (const [tep, chu] of [["scripts/zalo-import-daily.sh", 'echo "LƯỢT NHANH S03 trọn lượt $(date -u +%FT%TZ): ${SECONDS}s"'],
+    ["pipeline/lan-nhanh-s03.mjs", "`ĐỐI SOÁT ĐÊM S03: ${ra.khac} tin khác · ${new Date().toISOString()} · "]]) assert.ok(readFileSync(path.join(ROOT, tep), "utf8").includes(chu), chu);
 });

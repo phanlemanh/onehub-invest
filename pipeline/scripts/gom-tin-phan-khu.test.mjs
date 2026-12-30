@@ -26,6 +26,20 @@ test("GT5-AC-5 cụm dài thắng: beverly solari không đếm thêm beverly", 
 test("GT5-AC-5 chữ không nêu phân khu → rỗng", () => assert.deepEqual(tapPhanKhu("chính chủ bán 2pn giá tốt", TD), []));
 test("GT5-AC-5 không khớp giữa từ (orion, rbx)", () => assert.deepEqual(tapPhanKhu("orion rbx", TD), []));
 test("GT5-AC-5 có dấu và không dấu như nhau", () => assert.deepEqual(tapPhanKhu("ban can hai au", TD), ["1:hai au"]));
+test("PL22 mỗi chữ chỉ đọc một lần với mỗi từ điển; hai từ điển không lẫn nhau, mảng trả ra sửa được mà không hỏng lần sau", () => {
+  const td = dungTuDien(DONG);
+  let doc = 0;
+  const dem = new Proxy(td, { get: (o, k, r) => { if (k === Symbol.iterator) doc += 1; return Reflect.get(o, k, r); } });
+  const dau = tapPhanKhu("rb view hồ", dem);
+  dau.push("hỏng");
+  assert.deepEqual([tapPhanKhu("rb view hồ", dem), doc], [["16:rainbow"], 1]);
+  assert.deepEqual([tapPhanKhu("ori 2pn", dem), doc], [["16:origami"], 2]);
+  assert.deepEqual(tapPhanKhu("rb view hồ", dungTuDien(DONG.filter((r) => r.name === "The Origami"))), []);
+});
+test("PL22 tên có dấu câu và tên lặp liền nhau đọc như cũ", () => {
+  const td = dungTuDien([{ du_an: "9", name: "L'Art (A+B)", aliases: ["c.1"], bi_danh: [] }]);
+  assert.deepEqual(["căn L'ART a+b.", "căn c.1", "c.1 c.1", "cx1", "l'art"].map((t) => tapPhanKhu(t, td).length), [1, 1, 1, 0, 0]);
+});
 test("GT5-AC-5 câu SQL chỉ đọc nút subzone con của project và bí danh ten còn sống", () => {
   assert.match(SQL.tuDien, /n\.node_type = 'subzone'/);
   assert.match(SQL.tuDien, /p\.node_type = 'project'/);

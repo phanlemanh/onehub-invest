@@ -108,6 +108,13 @@ async function nanCloud(c) {
     AND table_type = 'BASE TABLE' AND (table_name LIKE 'stg\\_%' OR table_name LIKE 'airdna%')`)).rows) await c.query(`DROP TABLE public.${q(t)} CASCADE`);
   for (const t of ["source_registry", "airbnb_snapshots", "data_flow_snapshot", "media", ...SC.TIER_A_TABLES])
     if ((await c.query("SELECT to_regclass($1) r", [`public.${t}`])).rows[0].r) await c.query(`TRUNCATE public.${q(t)} CASCADE`);
+  // Trigger của máy thu trên bảng gửi cloud: cloud chỉ có trigger trong catalog, nên bỏ phần còn lại.
+  const trgCo = new Set(catalog.trigger.map((x) => `${x.bang}.${x.ten}`));
+  const trgLa = (await c.query(`SELECT c.relname b, t.tgname n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid
+    WHERE NOT t.tgisinternal AND c.relnamespace = 'public'::regnamespace AND c.relname = ANY($1) ORDER BY 1, 2`, [FILL_CLOUD])).rows
+    .filter((x) => !trgCo.has(`${x.b}.${x.n}`));
+  for (const { b, n } of trgLa) await c.query(`DROP TRIGGER ${q(n)} ON public.${q(b)}`);
+  console.log(`trigger máy thu bỏ khỏi cloud thử (${trgLa.length}): ${trgLa.map((x) => `${x.b}.${x.n}`).join(", ")}`);
   await c.query("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC");
   const mig = readFileSync(MIG, "utf8");
   await c.query(mig);
@@ -585,13 +592,60 @@ t("E11 AC-10 lệnh đặt mật khẩu gửi bộ kiểm SCRAM, 0 chữ rõ; cl
   rmSync(dir, { recursive: true, force: true });
 });
 
+/** Bảng vào FILL sau ngày ghim catalog: dựng lại đúng cách cloud có nó (quyền mặc định của Supabase mở cho hai vai công khai, rồi chạy các
+ *  tệp lệnh đã khai theo thứ tự tên tệp), rồi hỏi quyền đọc của hai vai trên từng bảng. Trả { loi, soSanh, mo }; mọi thứ lùi lại khi xong. */
+async function soatBangThemSau(c, bang, khai, docTep = (f) => readFileSync(path.join(ROOT, f), "utf8")) {
+  const loi = bang.filter((b) => !khai.has(b)).map((b) => `${b}: vào FILL sau ngày ghim mà không khai tệp lệnh tạo bảng`);
+  const co = bang.filter((b) => khai.has(b));
+  const mo = [];
+  let soSanh = 0;
+  await c.query("BEGIN");
+  try {
+    for (const b of co) await c.query(`DROP TABLE IF EXISTS public.${q(b)} CASCADE`);
+    await c.query("ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated");
+    for (const f of [...new Set(co.map((b) => khai.get(b)))].sort()) await c.query(docTep(f));
+    for (const b of co) {
+      if (!(await c.query("SELECT to_regclass($1) r", [`public.${b}`])).rows[0].r) { loi.push(`${b}: tệp khai ${khai.get(b)} không tạo bảng`); continue; }
+      for (const vai of ["anon", "authenticated"]) {
+        soSanh++;
+        if ((await c.query("SELECT has_table_privilege($1, $2, 'SELECT') r", [vai, `public.${b}`])).rows[0].r) mo.push(`${b}: ${vai} đọc được`);
+      }
+    }
+  } finally {
+    await c.query("ROLLBACK");
+  }
+  return { loi: [...loi, ...mo], soSanh, mo };
+}
+
 t("E12 AC-11 bộ đồ thử rút từ catalog cloud ghim băm; RLS đúng bảng; đường Postgres là role sync_swap thật; NOBYPASSRLS → đỏ", async () => {
   assert.equal(createHash("sha256").update(readFileSync(CATALOG)).digest("hex"), CATALOG_SHA, "tệp catalog đổi so với băm đã ghim");
   const cloud = await moCloud();
   const rls = (await cloud.admin.query(`SELECT n.nspname || '.' || c.relname t, c.relrowsecurity r FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE (n.nspname = 'public' AND c.relname = ANY($1)) OR (n.nspname = 'sync_stage' AND c.relname IN ('rows', 'swaps')) ORDER BY 1`, [FILL_CLOUD])).rows;
-  assert.deepEqual(rls.map((x) => `${x.t}:${x.r}`), catalog.bang.map((b) => `${b.schema}.${b.bang}:${b.rls}`).sort());
-  assert.equal(catalog.bang.filter((b) => b.rls).length, rls.filter((x) => x.r).length);
+  const ghim = new Set(catalog.bang.map((b) => `${b.schema}.${b.bang}`));
+  const trong = rls.filter((x) => ghim.has(x.t));
+  assert.deepEqual(trong.map((x) => `${x.t}:${x.r}`), catalog.bang.map((b) => `${b.schema}.${b.bang}:${b.rls}`).sort());
+  assert.equal(catalog.bang.filter((b) => b.rls).length, trong.filter((x) => x.r).length);
+  // Bảng thêm sau: không so với catalog cũ được, nên chạy đúng tệp lệnh cloud của nó rồi hỏi quyền.
+  const sau = rls.filter((x) => !ghim.has(x.t)).map((x) => x.t.replace(/^public\./, ""));
+  const soat = (khai, docTep, bang = sau) => soatBangThemSau(cloud.admin, bang, khai, docTep);
+  const doc = (f) => readFileSync(path.join(ROOT, f), "utf8");
+  const that = await soat(SC.BANG_TUY_CHON);
+  assert.deepEqual(that.loi, []);
+  assert.equal(that.soSanh, sau.length * 2);
+  // Đối chứng dương: chưa thu quyền thì hai vai công khai đọc được mọi bảng, nên phép hỏi quyền không mù.
+  const chuaThu = await soat(SC.BANG_TUY_CHON, (f) => doc(f).replace(/^REVOKE [^;]*;/gm, ""));
+  assert.equal(chuaThu.mo.length, sau.length * 2, chuaThu.loi.join("; "));
+  // Chiều đỏ: mỗi cách khai sai một câu riêng, gọi tên bảng.
+  const [m] = sau;
+  const tep = SC.BANG_TUY_CHON.get("offer_area_band");
+  const suaTep = (sua) => (f) => (f === tep ? sua(doc(f)) : doc(f));
+  assert.deepEqual((await soat(new Map([...SC.BANG_TUY_CHON].filter(([b]) => b !== m)))).loi.filter((x) => /không khai/.test(x)), [`${m}: vào FILL sau ngày ghim mà không khai tệp lệnh tạo bảng`]);
+  assert.deepEqual((await soat(new Map([["offer_area_band", SC.BANG_TUY_CHON.get("media_public")]]), doc, ["offer_area_band"])).loi, [`offer_area_band: tệp khai ${SC.BANG_TUY_CHON.get("media_public")} không tạo bảng`]);
+  const haiVai = ["offer_area_band: anon đọc được", "offer_area_band: authenticated đọc được"];
+  assert.deepEqual((await soat(SC.BANG_TUY_CHON, suaTep((x) => x.replace("REVOKE ALL ON offer_area_band", "REVOKE ALL ON areas")))).loi, haiVai);
+  assert.deepEqual((await soat(SC.BANG_TUY_CHON, suaTep((x) => `${x}\nGRANT SELECT ON offer_area_band TO anon;`))).loi, haiVai.slice(0, 1));
+  console.log(`bảng ghim ${trong.length}, bảng thêm sau ${sau.length}, phép hỏi quyền ${that.soSanh}: ${sau.join(", ")}`);
   const pol = (await cloud.admin.query(`SELECT count(*)::int n FROM pg_policies WHERE tablename = ANY($1)`, [FILL_CLOUD])).rows[0].n;
   const trg = (await cloud.admin.query(`SELECT count(*)::int n FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND c.relname = ANY($1)`, [FILL_CLOUD])).rows[0].n;
   assert.deepEqual([pol, trg], [catalog.policy.length, catalog.trigger.length]);
