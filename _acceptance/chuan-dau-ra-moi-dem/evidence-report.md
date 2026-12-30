@@ -6,7 +6,7 @@ failed_evals: []
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e9aa6bf60f314ca0d10eff758a9a814208d2086b
+verified_commit: e20b445007f5d560020837ed125e98635aa7e6d0
 human_signoff: Mạnh 2026-12-27
 ---
 
@@ -241,3 +241,7 @@ Round 3: thêm E13 và E14 cho hai bộ test chạy lâu, sửa ca SLT-DC-7. E1�
 ### Re-pin lần 1 — 2026-12-28, do lấy main có bản sửa CG19-AC-2, sau lượt đỏ repin-20261227T151026Z-71565; trọn làn trên Mac mini vì E10 của BT21 buộc máy thu
 run_id: repin-20261228T155523Z-80460
 sha: e9aa6bf60f314ca0d10eff758a9a814208d2086b · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · giữ theo phần đổi từ c85148d (paths không giao phần đổi, không chạy lại): E1←minted-chuan-dau-ra-moi-dem-E1-r3, E2←minted-chuan-dau-ra-moi-dem-E2-r3, E3←minted-chuan-dau-ra-moi-dem-E3-r3, E4←minted-chuan-dau-ra-moi-dem-E4-r3, E5←minted-chuan-dau-ra-moi-dem-E5-r3, E6←c85148d, E7←minted-chuan-dau-ra-moi-dem-E7-r3, E8←minted-chuan-dau-ra-moi-dem-E8-r3, E9←minted-chuan-dau-ra-moi-dem-E9-r3, E11←minted-chuan-dau-ra-moi-dem-E11-r3, E12←minted-chuan-dau-ra-moi-dem-E12-r3 · chạy lại theo phần đổi: E10 (vùng bị chạm: CONTEXT.md), E13 (lệnh trùng một suite chung — suite luôn chạy), E14 (lệnh trùng một suite chung — suite luôn chạy)
+
+### Re-pin lần 2 — 2026-12-30, do BT36 sửa phép đo E11 và ba ca test của C2, Mạnh duyệt phạm vi 29/12
+run_id: repin-20261230T101028Z-88322
+sha: e20b445007f5d560020837ed125e98635aa7e6d0 · suites: 9 lệnh exit 0 · evals: 14/14 eval máy đạt kỳ vọng · chạy lại theo phần đổi: E1 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E2 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E3 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E4 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E5 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E6 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E7 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E8 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E9 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E10 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E11 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E12 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E13 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs), E14 (mã trong thư mục hồ sơ đổi so pin cũ: _acceptance/chuan-dau-ra-moi-dem/rang/chuoi-15-phut.mjs)
