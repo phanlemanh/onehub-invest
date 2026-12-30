@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 41471a2f69a2b9098bb92e2df1ee83478e20eb21
+verified_commit: e20b445007f5d560020837ed125e98635aa7e6d0
 human_signoff:
 ---
 
@@ -141,3 +141,7 @@ none — không eval nào chạy nhiều lần.
 ## Iterations
 
 Round 1: cả bốn eval và các lệnh suite đều đạt.
+
+### Re-pin lần 1 — 2026-12-30, do BT36 sửa phép đo E11 và ba ca test của C2, Mạnh duyệt phạm vi 29/12
+run_id: repin-20261230T101028Z-88322
+sha: e20b445007f5d560020837ed125e98635aa7e6d0 · suites: 9 lệnh exit 0 · evals: 4/4 eval máy đạt kỳ vọng · giữ theo phần đổi từ 41471a2 (paths không giao phần đổi, không chạy lại): E4←minted-sua-phep-do-e11-E4-r1 · chạy lại theo phần đổi: E1 (vùng bị chạm: scripts/chuan-dau-ra/ban-thu.mjs), E2 (vùng bị chạm: scripts/chuan-dau-ra/ban-thu.mjs), E3 (vùng bị chạm: scripts/chuan-dau-ra/ban-thu.mjs)
