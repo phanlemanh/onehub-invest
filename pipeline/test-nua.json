@@ -6,6 +6,7 @@
   ],
   "a": [
     "lam-tuoi-so-du-an.test.mjs",
+    "scripts/quyen-nguon.test.mjs",
     "so-thuc-the/kiem.test.mjs",
     "scripts/assert-rut-thay.test.mjs",
     "scripts/transform-zalo-loai-tin-doi-chieu.test.mjs",
@@ -27,6 +28,8 @@
     "scripts/lich-nguon-kho-vao-db.test.mjs",
     "scripts/so-luot-chay-ket-luot.test.mjs",
     "scripts/so-luot-chay-ket-luot-thuan.test.mjs",
+    "scripts/so-luot-chay-them-buoc.test.mjs",
+    "scripts/so-luot-chay-them-buoc-thuan.test.mjs",
     "scripts/hang-viec-bong.test.mjs",
     "scripts/hang-viec-bong-thuan.test.mjs",
     "scripts/entrypoint-symlink.test.mjs",
@@ -89,6 +92,8 @@
     "scripts/thuoc-tinh-s06-luoc-do.test.mjs",
     "scripts/thuoc-tinh-s06-nguon-khac.test.mjs",
     "scripts/do-danh-ba-nguoi-cloud.test.mjs",
+    "scripts/check-cloud-sync-chia.test.mjs",
+    "scripts/check-cloud-sync-gop.test.mjs",
     "scripts/nhom-cung-can.test.mjs",
     "scripts/xep-hang-nhom-cung-can.test.mjs"
   ],
@@ -123,6 +128,7 @@
     "scripts/du-an-tren-tin-s03.test.mjs",
     "scripts/enrich-nguoi-s03.test.mjs",
     "scripts/eval-classify-ghep.test.mjs",
+    "scripts/xuat-xu-nhan.test.mjs",
     "scripts/gan-sdt-s06.test.mjs",
     "scripts/gia-ty-chan-dong.test.mjs",
     "scripts/gia-ty-sau-khoang-trang.test.mjs",
@@ -198,6 +204,12 @@
     "scripts/doi-gia-reso.test.mjs",
     "scripts/gom-tin-doi-gia.test.mjs",
     "scripts/lich-su-gia.test.mjs",
+    "scripts/check-cloud-sync-khai.test.mjs",
+    "scripts/check-cloud-sync-khop.test.mjs",
+    "scripts/ghi-phan-doi.test.mjs",
+    "scripts/ghi-phan-doi-db.test.mjs",
+    "scripts/do-phuong.test.mjs",
+    "scripts/lan-nhanh-s03.test.mjs",
     "sync-cloud-nam-bang-pg.test.mjs"
   ]
 }

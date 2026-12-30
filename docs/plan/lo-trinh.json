@@ -11302,6 +11302,29 @@
       "ghi_chu": "Đổi AC-4 của hồ sơ BT6 so-luot-chay-moi-job đã ký, nên cần Mạnh duyệt phạm vi; view đổi bằng migration mới. Lượt 4 bước của Đồng bộ máy chủ là đoạn đầu của lượt đủ 11 bước: vòng phải quyết cách phân biệt đã kết với đang chạy tiếp. Giám sát giao thêm hàng 24/12."
     },
     {
+      "ma": "BT35",
+      "slug": "them-buoc-cuoi-khong-hong-luot-cu",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "BT35"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 6,
+      "dung_tren": [
+        "BT33",
+        "ZC37"
+      ],
+      "cau_giao": "Thêm một bước vào cuối chuỗi của một tác vụ thì lượt đã chạy trọn chuỗi cũ vẫn hiện «Xong» trên Ops, không thành «Dừng giữa chừng»",
+      "bat_khi": "Trên bản chép nhật ký thật, khai giả thêm một bước cuối: số lượt «Xong» thành dở từ mọi lượt về 0, trừ lượt mới nhất chưa quá 100 phút và lượt theo chuỗi cũ hơn một đời; ở lần thêm bước cuối thật đầu tiên, số lượt dở của tác vụ ấy trên Ops máy thu trước và sau bằng nhau",
+      "vi_sao": "Ngoài-6 của hồ sơ BT33, Mạnh chọn «mở hợp đồng mới» lúc ký 26/12: trạng thái sai trên màn Ops không tự gỡ được, nên phải xử lý trước lần thêm bước ở cuối chuỗi. Từ 26/10 tới nay các tệp bọc đổi chuỗi 25 lần, 10 lần là thêm ở cuối.",
+      "vung": [
+        "pipeline/so-luot-chay/**"
+      ],
+      "ghi_chu": "Chặn trước: hôm nay chưa lượt nào sai nên miễn «con số trên màn đổi». Không migration, không đổi màn. Giám sát giao mở 27/12 sau khi ZC37 vào main."
+    },
+    {
       "ma": "HT94",
       "slug": "giau-ten-tho-khi-chay-dev",
       "dot": "nen-ba-tang-1512",
@@ -11924,6 +11947,36 @@
       "ghi_chu": "Phải soát phần tăng của danh mục là đúng rồi mới đổi số. Bộ này là phép đo của ba hồ sơ (dung-m2-song-song, don-clone-tam-design-floor, m2-ac10-so-cap-co-dinh); sửa phép đo của hồ sơ Mạnh đã ký thì cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Chưa xếp dãy. Hàng nền, miễn số trên màn."
     },
     {
+      "ma": "HT107",
+      "slug": "soat-dong-bo-cloud-xanh-lai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT107"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Bộ soát đồng bộ cloud xanh lại: các ca canh đường đẩy cloud và dữ liệu riêng tư đang đỏ sẵn trên main chạy tới đúng phép đo của chúng, và PR nào làm lệch thước thì đỏ ngay ở PR ấy",
+      "bat_khi": "Chạy lệnh gộp trên M5 ở main: số ca đỏ sẵn trong 23 ca từ 23 về 0; mỗi ca có chiều đỏ còn bắt được lỗi cấy; bộ test pipeline đỏ khi cấy từng kiểu lệch thước",
+      "vi_sao": "HT85 đo 27/12: 23 ca đỏ ở cả main sạch, nên lỗi thật ở đường đẩy cloud sẽ bị lẫn. Không ca nào nằm trong bộ test chạy mỗi PR.",
+      "vung": [
+        "pipeline/scripts/check-cloud-sync*",
+        "pipeline/scripts/sync-pii-mutation*",
+        "pipeline/scripts/so-nhom.itest.mjs",
+        "pipeline/scripts/source-name-entries.itest.mjs",
+        "pipeline/sync-cloud-trang-du-an.test.mjs",
+        "pipeline/sync-cloud-swap-pg.test.mjs",
+        "pipeline/test-nua.json",
+        "pipeline/lib/check-cloud-sync*",
+        "pipeline/CLAUDE.md"
+      ],
+      "ghi_chu": "Viết mã sau khi HT85 và ZC37 vào main, không sửa pipeline/sync-cloud.mjs. SLT-DC-7 không tính vào 23: đã có người sửa, đi cùng ZC37. Hàng nền, miễn số trên màn. Giám sát cấp mã 27/12."
+    },
+    {
       "ma": "BT32",
       "slug": "doi-deepseek-ban-1214",
       "dot": "nen-ba-tang-1512",
@@ -11945,6 +11998,29 @@
         "agent/src/agents/vlm-anh-s03.ts"
       ],
       "ghi_chu": "Đo lại ước 0,09 USD. Sau HT87, model không có dòng giá thì bị từ chối, nên đổi mã phải kèm dòng giá. Lượt đọc đêm dùng Haiku, không bị ảnh hưởng. Vẫn ghim đúng mã, không để mã tự nhảy bản."
+    },
+    {
+      "ma": "HT108",
+      "slug": "dem-tin-theo-toa-nhanh-lai",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT108"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "dung_tren": [],
+      "cau_giao": "Phép đếm tin đang rao theo toà ở máy thu chạy nhanh lại mà số đếm không đổi, và lược đồ mẫu của data-api khớp lại cơ sở dữ liệu thật",
+      "bat_khi": "Trên cùng một bản chép ở M5, số tin từng toà của câu mới bằng câu cũ, và trọn bộ kiểm data-api chạy xong; sau khi áp ở máy thu, một lượt lam-tuoi-ban-chieu ghi số giây mới cạnh số cũ 877–1078; phép so lược đồ mẫu với cơ sở dữ liệu thật ra 0 lệch",
+      "vi_sao": "Chạy thử HT106 ngày 27/12 trên M5: một lần đọc phép đếm này quá 300 giây kể cả sau ANALYZE, nên ba lệnh kiểm trọn bộ của data-api không xong. Ở máy thu, mỗi lượt làm tươi bốn bảng chiếu mất 877–1078 giây. Lược đồ mẫu thiếu cột value_low mà migration 154 thêm ngày 02/12. Giám sát cấp mã và số migration 190 ngày 27/12.",
+      "vung": [
+        "db/migrations/190_*",
+        "db/migrations/lui/lui-190.sql",
+        "data-api/db/schema.sql",
+        "pipeline/tests/dem-tin-theo-toa.*",
+        "_acceptance/dem-tin-theo-toa-nhanh-lai/**"
+      ],
+      "ghi_chu": "Chỉ máy thu, không DDL cloud. HT106 chờ hàng này để chấm E11."
     }
   ],
   "chan_troi": [

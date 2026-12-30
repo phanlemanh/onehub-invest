@@ -11,3 +11,4 @@
 {"ts": "2026-12-03T12:19:09Z", "round": 2, "evalId": "E5", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "HOME=\"$(mktemp -d)\" node --test scripts/thu-so-s06-run.test.mjs"}
 {"ts": "2026-12-03T12:19:14Z", "round": 2, "evalId": "E6", "run_id": "r2-20261203T121750Z", "exit_code": 0, "cmd": "bash _acceptance/s06-dung-som/probes/soat-ten.sh"}
 {"ts": "2026-12-03T12:23:14Z", "round": 2, "evalId": "E6", "run_id": "r2b-20261203T122308Z", "exit_code": 0, "cmd": "bash _acceptance/s06-dung-som/probes/soat-ten.sh"}
+{"ts":"2026-12-29T08:46:50Z","kind":"repin","run_id":"repin-20261229T080828Z-78700","sha":"1376a1503f1b002547b3a4c0b24cc4f685e9bde4","suites_exit":[0,0,0,0,0,0,0,0,0],"evals_exit":{"E1":0,"E2":0,"E3":0,"E4":0,"E5":0,"E6":0},"wall_s":2301.8,"so_lenh":18,"pham_vi":"phan-doi","tong_ket":{"ket_cuc":"xanh","phut":38.4,"so_lenh":18,"model_goi":0,"model_carry":0,"chap_chon":0}}

@@ -452,7 +452,7 @@ sources:
     staging: stg_s08_inventory
     transform: "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs (thuộc tính căn → phát biểu Unit, DA77)"
     method: "field cấu trúc trực tiếp (item inventory_unit, DATA-CONTRACT v4)"
-    policy: "thông tin dự án (kể cả giá chủ đầu tư, trạng thái quỹ căn) là công khai — được lên cloud, cổng Invest, API qua danh bạ (mục 38); tên nguồn thật là tầng A, không rời máy; stg_s08_inventory không sync nguyên bảng; căn sơ cấp chưa thành tin trong danh sách Bán (mục 39 Hỏi-3)"
+    policy: "thông tin dự án (kể cả giá chủ đầu tư, trạng thái quỹ căn) là công khai — được lên cloud, cổng Invest, API qua danh bạ (mục 38); tên nguồn thật là tầng A, không rời máy; stg_s08_inventory không sync nguyên bảng; căn sơ cấp chưa thành tin trong danh sách Bán (mục 39 Hỏi-3); quyền từng loại dữ liệu: source_rights (mục 84)"
     checked_on: "2026-10-24"  # tra research-local/reso/dd-2.1.json
     fields:
       project_id: "khoá nối sang nút dự án qua s08_project_links (migration 074), không phải field RESO; là bí danh của nút dự án"
@@ -478,7 +478,7 @@ sources:
     staging: stg_s10_stock
     transform: "pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs (thuộc tính căn → phát biểu Unit, DA77)"
     method: "field bóc theo vị trí ô của bảng hàng (089)"
-    policy: "thông tin dự án là công khai (mục 38); tên nguồn thật là tầng A; stg_s10_stock không sync nguyên bảng"
+    policy: "thông tin dự án, giá và quỹ căn chỉ nội bộ tới khi Mạnh có lời; quyền từng loại dữ liệu: source_rights (mục 84); tên nguồn thật là tầng A; stg_s10_stock không sync nguyên bảng"
     checked_on: "2026-12-22"  # tra research-local/reso/dd-2.1.json
     fields:
       unit_number: "→ UnitNumber (mã căn; khoá so theo docs/architecture/quy-uoc-thuoc-tinh-can.md §3)"
@@ -494,7 +494,7 @@ sources:
     staging: [stg_s16_item, stg_s16_khu, stg_s16_toa, stg_s16_can, stg_s16_can_chi_tiet]
     transform: "pipeline/lib/s16-dung.mjs (cây toà → căn, DA33); pipeline/scripts/thuoc-tinh-can-s16.mjs (thuộc tính căn → phát biểu Unit, DA40)"
     method: "field cấu trúc trực tiếp; thuộc tính căn: giá trị có mặt là của chủ đầu tư (trường rỗng ⇔ chủ căn được sửa) → lớp fact, source_field"
-    policy: "mã căn, khu_id, toa_id và thuộc tính căn lấy bằng đăng nhập không rời máy thu (sync-cloud chặn ^stg_s16; field_assertions không ở FILL); giá chủ đầu tư S16 chưa lên Invest/cloud (Mạnh, Cổng Phạm vi DA40 18/11)"
+    policy: "mã căn, khu_id, toa_id và thuộc tính căn lấy bằng đăng nhập không rời máy thu (sync-cloud chặn ^stg_s16; field_assertions không ở FILL); giá chủ đầu tư S16 chưa lên Invest/cloud (Mạnh, Cổng Phạm vi DA40 18/11); tên toà và tra từng căn đã ra cổng, API qua danh bạ; quyền từng loại dữ liệu: source_rights (mục 84)"
     checked_on: "2026-11-18"  # tra research-local/reso/dd-2.1.json
     fields:
       area_using: "→ LivingArea (living_area; cao tầng thông thuỷ, thấp tầng sàn sử dụng)"
@@ -1141,14 +1141,78 @@ node_attributes:
     land_use_expiration_date: { dd: null, noi: [Subdivision, Complex, Building], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có LandUseExpirationDate; (2) đặc trưng VN: đất có thời hạn mất giá dần tới ngày hết hạn; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
     delivery_standard: { dd: null, noi: [Subdivision, Complex], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có DeliveryStandard; (2) đặc trưng VN: bàn giao thô hay hoàn thiện đổi giá mua; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi và miền ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
     building_coverage_ratio: { dd: null, noi: [Subdivision], rationale: "(1) tra DD 2.1 ngày 04/12: DD 2.1 không có BuildingCoverageRatio; (2) đặc trưng VN: mật độ xây dựng là chỉ tiêu quy hoạch công bố; (3) migration 171; (4) CHECK và trigger field_assertions của 171; (5) khai ở mappings này; (6) DQ: kiểm nơi ghi ở pipeline/dq-enum-vocab.mjs", checked_on: "2026-12-04" }
-# Nguồn không bao giờ hiển thị công khai (PB7 data-api-tin-hien-thi): chỗ DUY NHẤT viết danh sách. Bộ sinh phát hằng
-# SOURCE_HIDDEN vào app (luật «tin hiển thị được» của cổng Invest), data-api (/v1/listings), agent và pipeline. Mỗi mục:
-# code (mã S0x của source_registry) · can_cu (luật của kho). Đây là chính sách, không phải field hay enum dữ liệu.
-nguon_khong_hien_thi:
+# Quyền dùng của từng nguồn (BT11, ROADMAP §3 mục 84): chỗ DUY NHẤT khai. Năm loại dữ liệu, mỗi ô một trong: [portal, api] · [portal] ·
+# [api] · [calibration] (chỉ trang Chất lượng của Ops) · [internal] (chỉ Ops). Ô không ghi = chưa khai, bị chặn. Mỗi quyền portal, api phải có
+# căn cứ ở `basis`: luat:N (AGENTS.md) · roadmap:N (§3) · ho-so:<slug> (hồ sơ có approved_by). Đổi quyền cần lời riêng của Mạnh.
+# Sửa xong chạy node pipeline/vocab.mjs --write; tắt một ô còn đường chưa lọc thì --check đỏ và nêu đường phải sửa.
+source_rights:
+  - code: S01
+    listings: [portal, api]
+    media: [portal]
+    basis: { listings: { portal: "luat:5", api: "ho-so:data-api-tin-hien-thi" }, media: { portal: "roadmap:84" } }
   - code: S02
-    can_cu: "AGENTS.md luật 5 — S02 chỉ để hiệu chuẩn, số S02 không lên cổng hay API công khai"
+    listings: [calibration]
+    aggregate_index: [calibration]
+    basis: { listings: { calibration: "luat:5" }, aggregate_index: { calibration: "luat:5" } }
+  - code: S03
+    listings: [portal, api]
+    media: [portal, api]
+    project_info: [portal, api]
+    basis: { listings: { portal: "luat:6", api: "luat:6" }, media: { portal: "luat:6", api: "luat:6" }, project_info: { portal: "ho-so:gan-tin-len-cloud", api: "ho-so:danh-ba-len-cloud" } }
+  - code: S04
+    project_info: [portal, api]
+    basis: { project_info: { portal: "roadmap:84", api: "roadmap:84" } }
+  - code: S05
+    listings: [portal, api]
+    media: [internal]
+    basis: { listings: { portal: "roadmap:84", api: "roadmap:84" }, media: { internal: "roadmap:84" } }
+  - code: S06
+    listings: [portal, api]
+    media: [portal, api]
+    project_info: [portal, api]
+    aggregate_index: [internal]
+    basis: { listings: { portal: "luat:6", api: "luat:6" }, media: { portal: "luat:6", api: "luat:6" }, project_info: { portal: "ho-so:trang-du-an-invest", api: "ho-so:data-api-du-an-cho-inventory" }, aggregate_index: { internal: "roadmap:27" } }
+  - code: S07
+    listings: [internal]
+    project_info: [portal, api]
+    aggregate_index: [internal]
+    basis: { listings: { internal: "roadmap:84" }, project_info: { portal: "luat:5", api: "luat:5" }, aggregate_index: { internal: "roadmap:27" } }
   - code: S08
-    can_cu: "AGENTS.md luật 6 — S02, S08 không tính là tin hiển thị được (Mạnh chốt 02/11)"
+    listings: [internal]
+    project_info: [portal, api]
+    developer_price: [portal, api]
+    basis: { listings: { internal: "luat:6" }, project_info: { portal: "luat:5", api: "luat:5" }, developer_price: { portal: "luat:5", api: "luat:5" } }
+  - code: S09
+    project_info: [portal, api]
+    developer_price: [portal, api]
+    basis: { project_info: { portal: "luat:5", api: "luat:5" }, developer_price: { portal: "ho-so:trang-du-an-invest", api: "ho-so:data-api-du-an-cho-inventory" } }
+  - code: S10
+    project_info: [internal]
+    developer_price: [internal]
+    basis: { project_info: { internal: "roadmap:84" }, developer_price: { internal: "roadmap:84" } }
+  - code: S11
+    project_info: [portal, api]
+    basis: { project_info: { portal: "luat:5", api: "luat:5" } }
+  - code: S12
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S13
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S14
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S15
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
+  - code: S16
+    listings: [internal]
+    project_info: [portal, api]
+    developer_price: [internal]
+    basis: { listings: { internal: "roadmap:84" }, project_info: { portal: "roadmap:84", api: "roadmap:84" }, developer_price: { internal: "roadmap:84" } }
+  - code: S17
+    project_info: [internal]
+    basis: { project_info: { internal: "roadmap:84" } }
 
 # Ngoại lệ có chủ ý của `vocab.mjs --lint` — mỗi mục: path (tương đối gốc kho) · axis · reason. Mục thiếu reason
 # hoặc không còn khớp chỗ viết tay nào → lint đỏ. Tập này ghim ở hợp đồng PL6 AC-5; thêm mục là đổi phạm vi.

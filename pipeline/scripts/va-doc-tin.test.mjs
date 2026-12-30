@@ -105,7 +105,8 @@ const BANG_PH = [
 ];
 test("SV1-AC-3 tên phường trùng hướng chỉ khớp khi gọi đích danh; ca đỏ bỏ luật hướng", async () => {
   await kiemHaiChieu("SV1-AC-3", BANG_PH, (m, c) => m.matchPhuongThiTruong(c, PHUONG)?.id ?? null,
-    [["if (!tenHuongHopLe(v, textLower)) continue;", ""]], "hướng Tây Nam");
+    // Luật hướng nằm ở lib/do-phuong.mjs (PL22): đột biến gỡ nó khỏi danh sách tên ngay trước lúc dò.
+    [["  return doPhuong(text, ds);", "  for (const n of [...ds.theoDau.values()].flat()) n.dichDanh = null;\n  return doPhuong(text, ds);"]], "hướng Tây Nam");
 });
 
 // ---- AC-4: số ngữ cảnh không phải giá ----

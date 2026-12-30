@@ -3,7 +3,7 @@
 // Chiều đỏ: mồi thêm một cuộc rồi so với số cũ → «LECH SO». DB thử xoá trong finally.
 import { spawnSync } from "node:child_process"
 import path from "node:path"
-import { ROOT, SERVER, dbRong, mau, moi, xoaDb } from "./_db.mjs"
+import { ROOT, SERVER, dbRong, mau, moi, them183, xoaDb } from "./_db.mjs"
 import { tongHopDong, tomTat } from "../../../pipeline/lib/ai-calls.mjs"
 
 console.log(`root ${ROOT} sha ${spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim()}`)
@@ -20,12 +20,14 @@ const soNhom = (nhom) => JSON.stringify(nhom.filter((n) => n.viec.startsWith("sc
 let bad = 0
 const c = await dbRong(TEN)
 try {
+  await them183(c)
   const calls = mau()
   await moi(c, calls)
   const ky = tongHopDong(calls, GIA)
   const t = dung("local")
+  if (t.state !== "fresh") console.log(`TRANG KHONG DOC DUOC SO: ${t.loi}`)
   if (soNhom(t.nhom) !== soNhom(ky)) { console.log(`LECH SO: trang ${soNhom(t.nhom)} != tong hop ${soNhom(ky)}`); bad = 1 }
-  else console.log(`ok so trang = tong hop: ${ky.length} nhom, ${tomTat(ky).cuoc} cuoc, chi phi ${tomTat(ky).chiPhi} d, ${tomTat(ky).nhomChuaCoGia} nhom chua co gia`)
+  else console.log(`ok so trang = tong hop: ${ky.length} nhom, ${tomTat(ky).cuoc} cuoc, chi phi ${tomTat(ky).chiPhi} USD, ${tomTat(ky).nhomChuaCoGia} nhom chua co gia`)
   for (const [can, nhan] of [[`${tomTat(ky).cuoc} cuộc`, "o tom tat so cuoc"], ["sca-mau-judge", "dong viec"], ["chưa có giá", "chi phi null"]])
     if (t.html.includes(can)) console.log(`ok html co ${nhan}`)
     else { console.log(`THIEU TREN TRANG: ${nhan}`); bad = 1 }

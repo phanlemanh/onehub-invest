@@ -1,5 +1,5 @@
 /**
- * PB10 (`_acceptance/data-api-nguon-an-dong-khi-so-rong`): sổ nguồn ẩn hỏng thì /v1/listings ĐÓNG (503
+ * PB10 (`_acceptance/data-api-nguon-an-dong-khi-so-rong`), BT11: sổ quyền dùng của nguồn hỏng thì /v1/listings ĐÓNG (503
  * HIDDEN_SOURCES_NOT_CONFIGURED) trước khi chạm DB, không lặng lẽ trả tin của nguồn phải ẩn.
  *
  * Route dựng bằng `taoListingsRoute(<sổ>)` trong tiến trình test — không sửa tệp sinh trong cây nguồn.
@@ -22,8 +22,8 @@ process.env.NODE_ENV = "test";
 
 const { pool } = await import("../src/db/client.js");
 const { taoListingsRoute } = await import("../src/routes/listings.js");
-const { kiemNguonAn, LOI_NGUON_AN } = await import("../src/lib/nguon-an.js");
-const { SOURCE_HIDDEN } = await import("../src/contract/vocab.generated.js");
+const { kiemQuyenNguon, LOI_NGUON_AN } = await import("../src/lib/nguon-an.js");
+const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
 const { default: appThat } = await import("../src/app.js");
 
 // Bộ ghi SQL: mọi câu đi qua pool trong lúc gọi route.
@@ -96,31 +96,40 @@ async function khoaNganHan(): Promise<string> {
 }
 
 // ── AC-1: bộ kiểm sổ ───────────────────────────────────────────────────────────────────────────────────────────────
-const TRANG_THAI: [string, unknown, string[] | null][] = [
-  ["hop-le", ["S02", "S08"], ["S02", "S08"]],
+type Muc = Record<string, unknown>;
+const muc = (code: string, listings: string[], media: string[] = []): Muc =>
+  ({ code, listings, media, project_info: [], developer_price: [], aggregate_index: [] });
+const thieuLoai = (): Muc => { const m = muc("S06", ["portal", "api"]); delete m.media; return m; };
+const TRANG_THAI: [string, unknown, { listings: string[]; media: string[] } | null][] = [
+  ["hop-le", [muc("S02", ["calibration"]), muc("S03", ["portal", "api"], ["api"]), muc("S06", ["api"], ["internal"])], { listings: ["S03", "S06"], media: ["S03"] }],
+  ["hop-le-khong-nguon-nao", [muc("S02", ["calibration"])], { listings: [], media: [] }],
   ["rong", [], null],
-  ["phan-tu-rong", [""], null],
-  ["sai-khuon", ["S2"], null],
-  ["khoang-trang", [" S02"], null],
-  ["trung", ["S02", "S02"], null],
+  ["phan-tu-rong", [{}], null],
+  ["phan-tu-null", [null], null],
+  ["sai-khuon", [muc("S2", ["api"])], null],
+  ["khoang-trang", [muc(" S06", ["api"])], null],
+  ["trung", [muc("S06", ["api"]), muc("S06", ["internal"])], null],
+  ["thieu-loai", [thieuLoai()], null],
+  ["gia-tri-la", [muc("S06", ["public"])], null],
+  ["danh-sach-ma", ["S06"], null],
   ["undefined", undefined, null],
   ["null", null, null],
-  ["khong-phai-mang", "S02", null],
+  ["khong-phai-mang", "S06", null],
 ];
 const HONG = TRANG_THAI.filter(([, , mong]) => mong === null);
 
-test("PB10-AC-1 bộ kiểm sổ nguồn ẩn", () => {
-  assert.equal(TRANG_THAI.length, 9, "PB10 ma trận trạng thái sổ thiếu ô");
+test("PB10-AC-1 bộ kiểm sổ quyền dùng của nguồn", () => {
+  assert.equal(TRANG_THAI.length, 14, "PB10 ma trận trạng thái sổ thiếu ô");
   const loi: string[] = [];
   let so = 0;
   for (const [ten, vao, mong] of TRANG_THAI) {
-    let ra: string[] | null;
-    try { ra = kiemNguonAn(vao); } catch (e) { loi.push(`PB10 bộ kiểm ném lỗi: ${ten} (${(e as Error).message})`); so++; continue; }
+    let ra: ReturnType<typeof kiemQuyenNguon>;
+    try { ra = kiemQuyenNguon(vao); } catch (e) { loi.push(`PB10 bộ kiểm ném lỗi: ${ten} (${(e as Error).message})`); so++; continue; }
     if (mong === null && ra !== null) loi.push(`PB10 sổ hỏng được nhận: ${ten}`);
     if (mong !== null && JSON.stringify(ra) !== JSON.stringify(mong)) loi.push(`PB10 sổ hợp lệ bị từ chối: ${ten}`);
     so++;
   }
-  assert.equal(so, 9, "PB10 ma trận trạng thái sổ thiếu ô");
+  assert.equal(so, 14, "PB10 ma trận trạng thái sổ thiếu ô");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
@@ -177,13 +186,13 @@ test("PB10-AC-2 sổ hỏng thì /v1/listings đóng", async () => {
     }
   }
   assert.equal(so, HONG.length * 27, "PB10 ma trận sổ hỏng × đường thiếu ô");
-  assert.equal(so, 216, "PB10 ma trận sổ hỏng × đường thiếu ô");
+  assert.equal(so, 324, "PB10 ma trận sổ hỏng × đường thiếu ô");
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });
 
 test("PB10-AC-2 đối chứng: sổ hợp lệ thì cùng 27 đường mở và bộ ghi SQL thấy câu đọc bảng tin", async () => {
   const O = await maTranDuong();
-  const hopLe = appVoi(SOURCE_HIDDEN);
+  const hopLe = appVoi(SOURCE_RIGHTS);
   const loi: string[] = [];
   for (const o of O) {
     const tu = cauSql.length;
@@ -253,7 +262,11 @@ test("PB10-AC-5 sổ hỏng không lan sang route khác", async () => {
       if (a.status !== b.status) loi.push(`PB10 sổ hỏng lan sang ${d}: ${a.status} ≠ ${b.status}`);
     }
     const l = await app.request("/v1/listings?limit=1");
-    if (l.status !== 503) loi.push(`PB10 app dựng với sổ hỏng không đóng /v1/listings: ${l.status}`);
+    const ma = ((await l.json()) as { error?: { code?: string } }).error?.code;
+    if (l.status !== 503 || ma !== "HIDDEN_SOURCES_NOT_CONFIGURED") loi.push(`PB10 app dựng với sổ hỏng không đóng /v1/listings đúng mã: ${l.status} ${ma}`);
+    const m = await app.request("/v1/listings/khong-co");
+    const maMot = ((await m.json()) as { error?: { code?: string } }).error?.code;
+    if (m.status !== 503 || maMot !== "HIDDEN_SOURCES_NOT_CONFIGURED") loi.push(`PB10 app dựng với sổ hỏng không đóng một tin đúng mã: ${m.status} ${maMot}`);
   }
   assert.deepEqual(loi, [], `\n${loi.join("\n")}`);
 });

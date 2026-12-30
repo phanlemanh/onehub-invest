@@ -4,6 +4,7 @@
 // lớp inferred vào field_provenance dạng gợi ý (061). Thiết kế: docs/superpowers/specs/2026-12-02-dien-tich-suy-ra-toa-truc-design.md.
 
 import { readFileSync } from "node:fs";
+import { sourcesAllowed } from "./vocab.generated.mjs";
 
 export const RULE = Object.freeze({ truc: "dtsr-truc", toa: "dtsr-toa", phan_khu: "dtsr-phan-khu" });
 export const TAT_CA_RULE = Object.freeze(Object.values(RULE));
@@ -17,10 +18,32 @@ export const DANH_MUC_TOI_THIEU = 3;
 
 const SQL_DAI = readFileSync(new URL("../sql/430_dien_tich_suy_ra.sql", import.meta.url), "utf8");
 
+const cat = (tu, toi) => SQL_DAI.slice(SQL_DAI.indexOf(tu), SQL_DAI.indexOf(toi));
+/** Hai CTE đầu của 430: tin và nơi gắn của tin. Phần nặng của câu, vì nó tính trọn hai view offer_unit, offer_building. */
+const NEN_GAN = cat("WITH tin AS", "), muc AS (");
+const BANG_GAN = "pg_temp.dtsr_gan";
+const quaBangTam = (sql) => sql.replace(NEN_GAN, () => `WITH gan AS (SELECT * FROM ${BANG_GAN}`);
+
+/** PL22: dựng nơi gắn một lần cho cả hai câu của lượt ghi (thử ngược, tập dải). Kết quả từng dòng như khi mỗi câu tự dựng. Bảng tạm sống trong
+ *  một giao dịch riêng của phần tính nên tự mất khi xong hay khi lỗi; nơi gọi không được đang mở giao dịch (`ghiDai` cũng tự mở ở phần ghi). */
+async function voiGanTam(client, viec) {
+  await client.query("BEGIN");
+  try {
+    await client.query(`CREATE TEMP TABLE dtsr_gan ON COMMIT DROP AS ${NEN_GAN}) SELECT * FROM gan`);
+    await client.query(`ANALYZE ${BANG_GAN}`);
+    const r = await viec();
+    await client.query("COMMIT");
+    return r;
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw e;
+  }
+}
+
 /** Tập dải mong muốn: [{ offer_id, kind, post_ids, muc, nhom, pn, wc, n, p10, p90 }] (p10, p90 là chuỗi số 0,1 m²). `chan` = ô
  *  «kind:muc» không phát (tin lùi lên mức kế còn đủ mẫu). */
-export async function dungDai(client, { nMin = N_MIN, chan = [] } = {}) {
-  return (await client.query(SQL_DAI, [nMin, chan])).rows;
+export async function dungDai(client, { nMin = N_MIN, chan = [], ganTam = false } = {}) {
+  return (await client.query(ganTam ? quaBangTam(SQL_DAI) : SQL_DAI, [nMin, chan])).rows;
 }
 
 const MUC = ["truc", "toa", "phan_khu"];
@@ -138,17 +161,21 @@ export async function ghiDai(client, { write = false, runId = null, nMin = N_MIN
   // mặc định chỉ cho ca cụm dùng một lần (fixture nhỏ) — đường chạy thật không đặt.
   let bang = null;
   let oBiChan;
-  if (khongChan) oBiChan = [];
-  else if (chan) oBiChan = chan;
-  else {
-    bang = (await thuNguoc(client, { nMin })).bang;
-    const tr = truoc ?? (await docSoDai(client))?.detail?.chan ?? [];
-    oBiChan = phanChan(bang, { luat, truoc: tr, h, nguong, toiThieuMuc });
-  }
+  // Chỉ lượt ghi dùng bảng tạm: lượt chỉ đếm có thể chạy trong giao dịch chỉ đọc, nơi không tạo được bảng.
+  const tinhMong = async (ganTam) => {
+    if (khongChan) oBiChan = [];
+    else if (chan) oBiChan = chan;
+    else {
+      bang = (await thuNguoc(client, { nMin, ganTam })).bang;
+      const tr = truoc ?? (await docSoDai(client))?.detail?.chan ?? [];
+      oBiChan = phanChan(bang, { luat, truoc: tr, h, nguong, toiThieuMuc });
+    }
+    return dongPhatBieu(await dungDai(client, { nMin, chan: oBiChan.map((c) => (typeof c === "string" ? c : c.o)), ganTam }));
+  };
+  const mong = write ? await voiGanTam(client, () => tinhMong(true)) : await tinhMong(false);
   const tenLuat = khongChan ? "khong-chan" : chan ? "truyen-tay" : luat;
   const nho = bang ? oNho(bang, { toiThieuMuc }) : [];
   const chanRa = oBiChan.map((c) => (typeof c === "string" ? { o: c, trung: null, n: null } : c));
-  const mong = dongPhatBieu(await dungDai(client, { nMin, chan: oBiChan.map((c) => (typeof c === "string" ? c : c.o)) }));
   const { rows: song } = await client.query(
     `SELECT id, subject_key, value, value_low, rule_id FROM field_assertions
       WHERE retracted_at IS NULL AND field = 'living_area' AND rule_id = ANY ($1::text[])`, [TAT_CA_RULE]);
@@ -264,8 +291,8 @@ export async function kiemPhat(client, { nMin = N_MIN, nguong = NGUONG.trung, to
 }
 
 /** Thử ngược trên DB (chỉ đọc). Trả { bang, ma, duoi }. */
-export async function thuNguoc(client, { nMin = N_MIN, nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc } = {}) {
-  const bang = (await client.query(sqlThuNguoc(), [nMin])).rows;
+export async function thuNguoc(client, { nMin = N_MIN, nguong = NGUONG.trung, toiThieuMuc = NGUONG.toiThieuMuc, ganTam = false } = {}) {
+  const bang = (await client.query(ganTam ? quaBangTam(sqlThuNguoc()) : sqlThuNguoc(), [nMin])).rows;
   return { bang, ...phanNguong(bang, { nguong, toiThieuMuc }) };
 }
 
@@ -323,7 +350,7 @@ export const cauDemMan = ({ boDai = false } = {}) => `SELECT count(*) FILTER (WH
    AND o.property_type IS NOT NULL AND o.property_type <> 'unknown'
    AND o.price_vnd > 0 AND ${boDai ? "o.area_m2 > 0" : "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))"} AND o.area_id IS NOT NULL
    AND (o.price_vnd >= 500000 AND o.price_vnd < 500000000)
-   AND o.source <> ALL(ARRAY['S02', 'S08'])
+   AND o.source = ANY(ARRAY[${sourcesAllowed("listings", "portal").map((s) => `'${s}'`).join(", ")}]::text[])
    AND o.last_seen >= now() - interval '30 days'`;
 
 /** Số tin thuê S03 trên màn: `coSo` có m², `coDai` không m² mà có dải (0 khi `boDai`). */
