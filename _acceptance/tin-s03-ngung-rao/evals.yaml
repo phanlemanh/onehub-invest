@@ -127,8 +127,9 @@ evals:
     layer: backend-effect
     paths: ["db/migrations/192_*.sql", "pipeline/trang-thai-chao.mjs", "_acceptance/tin-s03-ngung-rao/rang/khong-mat.mjs"]
     expected: >
-      Trên bản chép thật: số dòng tin, cột nghỉ, tên và số người bán trước bằng sau; lượt hai 0 phát biểu mới, 0 rút. Số tin ngừng rao lớn hơn 0, không thì đỏ «không
-      có gì để đo». Chiều đỏ: xoá một dòng giữa hai lần đếm thì đỏ.
+      Trên bản chép thật: số dòng tin, cột nghỉ, tên và số người bán trước bằng sau; lượt hai 0 phát biểu mới, 0 rút; mỗi lượt gọi đúng lệnh thật và dưới 300 giây. Số tin ngừng rao lớn hơn 0, không thì đỏ «không
+      có gì để đo». Chiều đỏ: xoá một dòng giữa hai lần đếm thì đỏ;
+      lệnh bản b77b045bf thì đỏ vì quá giờ ở câu đếm cuối.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E9
     criterion: AC-9

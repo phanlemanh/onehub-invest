@@ -65,6 +65,11 @@ const chup = async (ten) => {
       count(*) FILTER (WHERE o.last_seen >= (SELECT max(posted_at) FROM stg_zalo_posts) - interval '45 days')::int AS trong_45_ngay,
       count(*) FILTER (WHERE h.can_xac_minh)::int AS can_xac_minh
     FROM offer_price_rank h JOIN public.sale_offers o USING (offer_id) WHERE h.nhan IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`);
+  // Đúng bộ lọc của danh sách Căn giá tốt (app/src/lib/deals.ts tinNheSql): 45 ngày, dưới trung vị 5–50%, gồm tin giá tốt suy ra (chỉ máy thu).
+  v.tren_trang = await q(`WITH x AS (SELECT offer_id, kind, duoi_trung_vi_pct AS d, false AS suy_ra FROM offer_price_rank WHERE nhan IS NOT NULL
+      UNION ALL SELECT offer_id, kind, duoi_trung_vi_pct, true FROM offer_inferred_price_range WHERE nhan = 'gia-tot-suy-ra')
+    SELECT CASE WHEN o.source = 'S03' THEN 'S03' ELSE 'khac' END AS nguon, x.kind, x.suy_ra, count(*)::int AS tin FROM x JOIN public.sale_offers o USING (offer_id)
+     WHERE x.d BETWEEN 5 AND 50 AND o.last_seen >= (SELECT max(posted_at) FROM stg_zalo_posts) - interval '45 days' GROUP BY 1, 2, 3 ORDER BY 1, 2, 3`);
   v.cham = await q(`SELECT cap, kind, count(*) FILTER (WHERE hang_pct IS NOT NULL)::int AS co_hang, count(DISTINCT nut || kind || property_type || coalesce(pn_nhom::text, '')) FILTER (WHERE n >= 10)::int AS nhom_du_10 FROM offer_price_rank WHERE cap IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`);
   v.nhan_toa = await q(`SELECT kind, count(*)::int AS tin FROM offer_price_rank_toa WHERE nhan IS NOT NULL GROUP BY 1 ORDER BY 1`);
   v.dong_toa = (await q(`SELECT count(*)::int AS n FROM offer_price_rank_toa`))[0].n; // chặn xoá quá nửa của đồng bộ cloud (HT85)

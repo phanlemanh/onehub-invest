@@ -46,7 +46,7 @@ tin ngừng rao đều do luật 21 ngày.
 - AC-7: Given một tin ngừng rao, When mở nó ở Ops, Then lý do không chấm hạng ghi «Ngừng rao — quá 21 ngày không thấy đăng lại»;
   `CONTEXT.md` mục «Trạng thái chào» và «Ngừng rao» nói luật chỉ áp S03 và trừ ngày kênh đứt. (cross-layer)
 - AC-8: Given kho trước khi áp, When chạy bước trạng thái chào hai lần liền, Then không dòng tin nào mất, tên và số người bán không
-  đổi, lần hai không ghi thêm và không thu hồi phát biểu nào.
+  đổi, lần hai không ghi thêm và không thu hồi phát biểu nào; mỗi lần xong trong 5 phút, kể cả lần đầu ghi hơn một vạn phát biểu.
 - AC-9: Given số đã đổi ở máy thu, When lượt đẩy cloud chạy, Then không cần cột hay bảng mới trên Supabase, `offer_status` không rời
   máy, và không bảng nào mất quá nửa số dòng (mức khiến lượt đẩy tự dừng).
 - AC-10: Given bản chép DB máy thu, When diễn tập trọn chuỗi áp, Then số tin ngừng rao và số tin ở Căn giá tốt trước, sau bằng số đếm bằng

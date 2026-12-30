@@ -4,7 +4,8 @@ Ngày 30/12/2026. Hồ sơ `_acceptance/tin-s03-ngung-rao/`. Luật gốc: V6, `
 
 ## 1. Mục đích
 
-Người mở Căn giá tốt chỉ thấy căn S03 có khả năng còn rao. Trung vị giá của nhóm so sánh chỉ tính trên tin còn rao.
+Người mở Căn giá tốt chỉ thấy căn S03 có khả năng còn rao. Trung vị giá của nhóm so sánh thôi tính tin S03 ngừng rao;
+tin S06 cũ vẫn góp giá, vì S06 chưa có luật.
 
 ## 2. Hôm nay
 
@@ -34,7 +35,9 @@ Người mở Căn giá tốt chỉ thấy căn S03 có khả năng còn rao. Tr
 3. **Danh sách tin** Invest và API: ẩn tin có lý do `ngung-rao` ở bảng hạng và ngày thấy cuối quá 21 ngày. Vế thứ hai làm tin đăng lại hiện ngay, không chờ
    lượt trạng thái. DB không có bảng hạng thì không thêm điều kiện.
 4. **Chữ**: lý do «Ngừng rao — quá 21 ngày không thấy đăng lại» ở Ops; `CONTEXT.md` hai mục.
-5. **Bộ kiểm cũ**: ca «chưa áp 085» của V6 đòi DB chưa có luật. Áp xong, mọi bản chép đều có luật, nên ca ấy phải tự bỏ qua có ghi lý do.
+5. **Bước trạng thái chào**: câu đếm cuối của `trang-thai-chao.mjs` chạy quá 5 phút ngay sau lượt ghi đầu (đo 30/12 trên M5), nên bật luật
+   mà không sửa thì job mỗi giờ kẹt. Đổi câu đếm cho không phải ghép chuỗi trên mọi tin.
+6. **Bộ kiểm cũ**: ca «chưa áp 085» của V6 đòi DB chưa có luật. Áp xong, mọi bản chép đều có luật, nên ca ấy phải tự bỏ qua có ghi lý do.
 
 ## 5. Vì sao trừ kênh đứt theo cả nguồn
 
