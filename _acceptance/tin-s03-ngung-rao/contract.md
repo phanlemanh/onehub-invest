@@ -24,9 +24,10 @@ Số chạy thử trên bản chép kho lúc 11:33 ngày 29/12 (giờ VN), kênh
 
 - 23.374 tin S03 đang rao; 12.307 tin thành ngừng rao, còn 11.067. Không trừ kênh đứt thì có 12.707 tin im quá 21 ngày, trừ thì còn 12.394;
   87 tin trong số đó vẫn đang rao vì có bằng chứng mới hơn.
-- Danh sách tin Invest (chỉ hiện tin trong 30 ngày): 784 trên 3.500 tin S03 ẩn đi, không dự án nào hết tin. API tin rao không giới hạn ngày nên
-  ẩn tới 12.307 tin.
-- {{TRANG}}
+- Danh sách tin Invest, phần S03: thuê 3.073 → 2.387, bán 3.045 → 2.380. «Chỉ căn giá tốt» trên Invest, phần S03: thuê 539 → 418, bán 542 → 366.
+- Căn giá tốt ở Ops, phần S03: thuê 1.764 → 968, bán 703 → 370.
+- API tin rao không giới hạn ngày: 23.374 → 11.067 tin S03. Số tin theo toà ở API tra căn: 7.137 → 2.962 tin, 153 → 138 toà.
+- Cả 12.307 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
 - Lùi: 23.374 tin về đang rao, 0 tin ngừng rao.
 - 153 tin từng im quá 21 ngày rồi đăng lại.
 

@@ -60,7 +60,13 @@ Bản chép kho lúc 11:33 ngày 29/12 (giờ VN), DB dùng một lần ở M5, 
 | Dòng khoảng giá suy ra (chỉ máy thu) | 12.138 | 4.699 |
 | Dòng bảng hạng (có trên cloud) | 265.993 | 265.993 |
 | Nhóm dự án đủ 10 tin (thuê / bán) | 539 / 390 | 536 / 384 |
-| Tin S03 trong 30 ngày, đủ điều kiện lên danh sách Invest | 3.500 | 2.716 |
+| Invest, danh sách tin S03 (thuê / bán) | 3.073 / 3.045 | 2.387 / 2.380 |
+| Invest, «Chỉ căn giá tốt», S03 (thuê / bán) | 539 / 542 | 418 / 366 |
+| Invest, «Chỉ căn giá tốt», nguồn khác (thuê / bán) | 841 / 375 | 835 / 366 |
+| Ops, Căn giá tốt, S03 (thuê / bán) | 1.764 / 703 | 968 / 370 |
+| API tin rao, S03 | 23.374 | 11.067 |
+| API tra căn, số tin theo toà cộng lại | 7.137 | 2.962 |
+| API tra căn, số toà còn ít nhất một tin | 153 | 138 |
 
 - Kênh đứt: 5 quãng từ 6 giờ trở lên, cộng 120,7 giờ, ngắn nhất 16,5 giờ; mốc 12 giờ ra đúng 5 quãng ấy; mốc 3 giờ ra 7 quãng.
 - Ngày im sau khi trừ kênh đứt: tới 7 ngày 4.790 tin, 8–14 ngày 3.263, 15–21 ngày 2.927, 22–30 ngày 2.863, 31–45 ngày 4.642, trên 45 ngày 4.889.
@@ -69,9 +75,10 @@ Bản chép kho lúc 11:33 ngày 29/12 (giờ VN), DB dùng một lần ở M5, 
 - 153 tin từng im quá 21 ngày rồi đăng lại; ở mốc 30 ngày là 52 tin.
 - Nhóm hổng riêng: 14 trên 89 nhóm có lần hổng quá 7 ngày, trong đó một nhóm đông. 14 tin nằm ở nhóm im quá 21 ngày, chưa bị coi là ngừng rao.
 - 996 người bán có số trên tin S03; 282 người hết tin S03 đang rao. Ô «Tin đang rao» ở hồ sơ người bán không đổi, vì ô ấy cộng mọi tin chưa nghỉ.
-- 12 dự án có tin S03, 9 dự án còn tin S03 đang rao; không dự án nào hết tin trên Invest.
+- 12 dự án có tin S03, 9 dự án còn tin S03 đang rao; trong 473 dự án có tin đủ diện tích trên Invest, không dự án nào hết tin.
 - Lượt ghi đầu 15 giây, lượt lùi 15 giây. Câu đếm cuối của bước trạng thái chạy quá 60 giây khi bảng phát biểu chưa có thống kê mới, còn 0,3 giây sau `ANALYZE`.
-- {{TRANG}}
+- Phiên audit đo kho thật sáng 30/12, chưa trừ kênh đứt: 23.705 tin, 13.097 tin im quá 21 ngày, 720 tin bán ở Căn giá tốt; cùng cỡ với số trên.
+- Cả 12.307 tin ngừng rao có ngày thấy cuối bằng ngày bài mới nhất của chính nó.
 
 ## 7. Đường đi của một tin đăng lại
 
