@@ -188,8 +188,8 @@ thẳng, giám sát nhận bản sao. Vòng chấm đỏ thì không gửi thẻ
 > **Mục 4. Lời 3, đẩy lượt đầu.** Em khuyên: cho, áp ban ngày `___`.
 > - Chạm gì: đưa lên cloud tên của `___` người bán và `___` số điện thoại, tổng cộng `___` dòng, `___` MB (cloud còn trống `___` GB). Tên và số chỉ hiện trong Cổng Ops. Mỗi tin
 >   trên cloud có thêm mã tin gốc. Sau lượt đầu, em đọc cloud đúng một lần để đếm hai phía có khớp không.
-> - Người có thể mang số chưa đúng: `___` số điện thoại S06 nay có từ hai tài khoản trở lên cùng dùng, nhưng danh bạ còn gắn số ấy cho riêng tài khoản đã gộp từ trước. Lên cloud
->   thì trang Người hiện y như ở máy thu. Tách ở máy thu thì lượt đồng bộ sau tự sửa cloud. (Bỏ dòng này nếu lúc gửi còn 0.)
+> - Điều chưa đúng đã biết: `___` số điện thoại S06 nay có từ hai tài khoản trở lên cùng dùng, nhưng mỗi số chỉ hiện ở một trong các tài khoản ấy. Tin không bị trộn. Cloud hiện y
+>   như máy thu; tách ở máy thu thì lượt đồng bộ sau tự sửa cloud. Việc tách để ở hàng riêng, NG9 số điện thoại chuyển thành dùng chung, sau NG5. (Bỏ dòng này nếu lúc gửi còn 0.)
 > - Không lên cloud: mã tài khoản nguồn của người bán S03, ngày sinh, giới tính.
 > - Lùi: tắt công tắc là dừng gửi, nhưng dòng đã lên vẫn ở cloud. **Xoá các dòng ấy cần thêm lời của anh.**
 > - Có thể phải tắt dù NG5 không lỗi: lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi. Mức dừng là 1.200 giây; 3 trong 212 lượt gần đây đã vượt khi chưa có NG5, cộng NG5

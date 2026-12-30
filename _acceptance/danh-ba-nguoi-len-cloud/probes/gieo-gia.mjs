@@ -32,6 +32,14 @@ for (const [i, nguon, ten, soTin] of NGUOI) {
 const BIA = `Zibatu ${randomBytes(4).toString("hex")}`;
 await c.query("INSERT INTO source_registry (code, real_name, label_vi) VALUES ('S07', $1, 'Nguồn giả') ON CONFLICT (code) DO UPDATE SET real_name = excluded.real_name", [BIA]);
 await c.query("INSERT INTO registry_aliases (object_key, kind, value, source, retired_at) VALUES ($1, 'ten', $2, 'S05', now())", [K(3), `Người ${BIA}`]);
+// Một số S06 đã gộp vào người 1 rồi người 2 cũng dùng (NG0 AC-3): dem-nguoi.mjs phải đếm đúng một ca, chup-e10.sh so nguyên dòng.
+const CHUNG = "+84900000005";
+await c.query("INSERT INTO parties (party_key, source, status, merged_into) VALUES ($1, 'S06', 'merged', $2)", [K(5), K(1)]);
+await c.query("INSERT INTO registry_aliases (object_key, kind, value, source) VALUES ($1, 'sdt', $2, 'S06')", [K(5), CHUNG]);
+await c.query("INSERT INTO registry_events (object_key, kind, related_keys, reason, changed_by) VALUES ($1, 'gop', ARRAY[$2], 'sdt-mot-mot S06', 'ng5-gia')", [K(5), K(1)]);
+for (const [offer, tk] of [["ng5-gia-1", "90000001"], ["ng5-gia-7", "90000002"]])
+  await c.query(`UPDATE sale_offer_records SET seller_ref = $2, seller_phone = $3, field_provenance = '{"seller_phone":{"rule_id":"s06-so-tren-tin"}}'::jsonb WHERE offer_id = $1`, [offer, `ct:${tk}`, CHUNG]);
+await c.query("INSERT INTO review_queue (item_type, item_id, title, evidence) VALUES ('data_quality', 'nguoi:S06:ng5gia', 'Gộp Người? (giả)', $1)", [JSON.stringify({ source: "S06", thanh_vien: [`sdt:${CHUNG}`, "tk:90000001", "tk:90000002"] })]);
 await buocTongHopNguoi(c, { runId: "ng5-gia", log: () => {} });
 console.log(`gieo-gia: ${NGUOI.length} người, ${so} tin (dữ liệu giả)`);
 await c.end();

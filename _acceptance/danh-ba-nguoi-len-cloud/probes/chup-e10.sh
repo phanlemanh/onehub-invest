@@ -35,7 +35,13 @@ if [ "$1" = gia ]; then
   node $P/gieo-gia.mjs || exit 1
   node pipeline/scripts/do-danh-ba-nguoi-cloud.mjs --kho || { echo "ĐỎ  E7 --kho trên dữ liệu giả"; r=1; }
 fi
-node $P/dem-nguoi.mjs || r=1
+DEM=$(node $P/dem-nguoi.mjs) || r=1
+printf '%s\n' "$DEM"
+if [ "$1" = gia ]; then
+  # Đối chứng: ca số dùng chung đã cấy phải ra đúng dòng này.
+  MONG='2 tài khoản, 2 tin sống mang số ấy, 1 tin của người đích; người theo số còn 0 tin riêng; gộp bởi luật một–một; thẻ duyệt: pending'
+  case "$DEM" in *"đang gộp: 1"*"$MONG"*) echo "đạt  đếm đúng ca số dùng chung đã cấy" ;; *) echo "ĐỎ  không đếm đúng ca số dùng chung đã cấy"; r=1 ;; esac
+fi
 CONG=3467
 lsof -nP -iTCP:$CONG -sTCP:LISTEN >/dev/null 2>&1 && { echo "chup-e10: cổng $CONG đang bận" >&2; exit 2; }
 # Dọn: chỉ tiến trình và tệp của lượt này. Tệp tài khoản thử có sẵn thì cất đi rồi trả lại, không dùng và không xoá.
