@@ -68,6 +68,8 @@ const chup = async (ten) => {
     FROM offer_price_rank h JOIN public.sale_offers o USING (offer_id) WHERE h.nhan IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`);
   v.cham = await q(`SELECT cap, kind, count(*) FILTER (WHERE hang_pct IS NOT NULL)::int AS co_hang, count(DISTINCT nut || kind || property_type || coalesce(pn_nhom::text, '')) FILTER (WHERE n >= 10)::int AS nhom_du_10 FROM offer_price_rank WHERE cap IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`);
   v.nhan_toa = await q(`SELECT kind, count(*)::int AS tin FROM offer_price_rank_toa WHERE nhan IS NOT NULL GROUP BY 1 ORDER BY 1`);
+  v.dong_toa = (await q(`SELECT count(*)::int AS n FROM offer_price_rank_toa`))[0].n; // chặn xoá quá nửa của đồng bộ cloud (HT85)
+  v.dong_hang = (await q(`SELECT count(*)::int AS n FROM offer_price_rank`))[0].n;
   v.dai_m2 = (await q(`SELECT count(*)::int AS n FROM project_area_band`))[0].n;
   v.khoang_suy_ra = (await q(`SELECT count(*)::int AS n FROM offer_inferred_price_range`))[0].n;
   v.toa = (await q(`SELECT count(*)::int AS toa, coalesce(sum(active_listing_count), 0)::int AS tin FROM registry_building_listing_counts`))[0];
@@ -88,9 +90,20 @@ in1("luot_1", await luot());
 in1("luot_2", await luot());
 in1("trang_thai_sau", await q(`SELECT source, offer_status, count(*)::int AS n FROM sale_offer_records WHERE retired_at IS NULL GROUP BY 1, 2 ORDER BY 1, 2`));
 
-// Mô phỏng «bỏ tin ngừng rao khỏi mọi câu chấm»: view tạm cùng tên che view thật trong phiên này.
-await c.query("CREATE TEMP VIEW sale_offers AS SELECT * FROM public.sale_offers WHERE NOT (source = 'S03' AND offer_status = 'withdrawn')");
-await xepHangGia(c, { runId: "gt22-sau", log: lang });
+// Mô phỏng đúng chỗ sẽ sửa: tin ngừng rao nhận ly_do 'ngung-rao' trong 422, 424 nên không bỏ phiếu, không có hạng; 425 bỏ nó. 421 giữ
+// nguyên vì diện tích là của căn, không phụ thuộc còn rao hay không.
+await c.query("CREATE TABLE gt22_ngung AS SELECT offer_id FROM sale_offers WHERE source = 'S03' AND offer_status = 'withdrawn'");
+await c.query("ALTER TABLE gt22_ngung ADD PRIMARY KEY (offer_id)");
+await c.query("ANALYZE gt22_ngung");
+const thay = (tep, cu, moi) => {
+  const s = readFileSync(path.join(GOC, "pipeline/sql", tep), "utf8");
+  if (s.split(cu).length !== 2) throw new Error(`${tep}: không thấy đúng một chỗ «${cu}»`);
+  return s.replace(cu, moi);
+};
+const CU = "WHEN t.property_type IS NULL OR t.property_type = 'unknown' THEN 'chua-ro-loai'";
+const MOI = `WHEN t.offer_id IN (SELECT offer_id FROM gt22_ngung) THEN 'ngung-rao'\n           ${CU}`;
+await xepHangGia(c, { runId: "gt22-sau", log: lang, sql: thay("422_price_rank_du_an.sql", CU, MOI), sql424: thay("424_offer-price-rank-toa.sql", CU, MOI),
+  sql425: thay("425_khoang_gia_suy_ra.sql", "NOT IN ('chua-ro-loai', 'thieu-phuong')", "NOT IN ('chua-ro-loai', 'thieu-phuong', 'ngung-rao')") });
 await chup("sau");
 in1("nhan_doi", await q(`SELECT CASE WHEN o.source = 'S03' THEN 'S03' ELSE 'khac' END AS nguon, o.kind,
     count(*) FILTER (WHERE t.nhan IS NOT NULL AND o.offer_status = 'withdrawn')::int AS mat_vi_ngung_rao,
@@ -100,7 +113,7 @@ in1("nhan_doi", await q(`SELECT CASE WHEN o.source = 'S03' THEN 'S03' ELSE 'khac
 in1("hien_tren_invest", (await q(`WITH m AS (SELECT max(posted_at) AS t FROM stg_zalo_posts)
   SELECT count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days')::int AS s03_trong_30_ngay,
          count(*) FILTER (WHERE o.last_seen >= m.t - interval '30 days' AND o.offer_status = 'withdrawn')::int AS trong_do_ngung_rao
-    FROM public.sale_offers o, m WHERE o.source = 'S03'`))[0]);
+    FROM public.sale_offers o, m WHERE o.source = 'S03' AND o.property_type IS NOT NULL AND o.property_type <> 'unknown' AND o.price_vnd > 0 AND o.area_m2 > 0 AND o.area_id IS NOT NULL`))[0]);
 in1("moi_gioi", (await q(`WITH t AS (SELECT seller_phone_hash AS h, bool_or(offer_status = 'withdrawn') AS co, bool_or(offer_status = 'active') AS con FROM public.sale_offers WHERE source = 'S03' AND seller_phone_hash IS NOT NULL GROUP BY 1)
   SELECT count(*)::int AS nguoi_co_so, count(*) FILTER (WHERE co AND NOT con)::int AS het_tin_dang_chao FROM t`))[0]);
 in1("du_an", (await q(`SELECT count(DISTINCT p.project_node_id) FILTER (WHERE true)::int AS du_an_co_tin_s03, count(DISTINCT p.project_node_id) FILTER (WHERE o.offer_status <> 'withdrawn')::int AS con_tin_dang_rao
