@@ -1,0 +1,22 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+slug: ca-goi-model-khong-cho-ten-mien
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: node _acceptance/ca-goi-model-khong-cho-ten-mien/rang/do.mjs E1
+    paths: ["agent/tests/goi-model.test.ts", "agent/src/runtime/goi-model.ts", "_acceptance/ca-goi-model-khong-cho-ten-mien/rang/**"]
+    expected: "Chép agent/ ra thư mục tạm, nạp trước may-chu-ten-im.mjs: mọi tên phải hỏi máy chủ tên miền thì không bao giờ có trả lời, tên khác đi qua getaddrinfo thật. Mọi ca của tệp đạt (ít nhất 9), 0 đỏ, 0 bỏ qua, ca này dưới 3.000 ms. Chiều đỏ: bản sao trả lại http://khong-co.invalid/ thì đúng một ca đỏ, sau ít nhất 4.900 ms, đầu ra có TimeoutError và «giữ khong-co.invalid». Rồi hỏi getaddrinfo thật của máy bằng 20 tên ngẫu nhiên nhãn 64 ký tự: mọi lỗi có syscall getaddrinfo, lâu nhất dưới 3.000 ms. Trên macOS đọc nhật ký mDNSResponder theo số tiến trình: 3 tên thường phải ra ít nhất một câu hỏi (đối chứng, không thấy thì thoát 2), 20 tên nhãn 64 ra 0. Cuối in «ĐẠT AC-1». Không DB, không nhà cung cấp."
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/ca-goi-model-khong-cho-ten-mien/rang/do.mjs E2
+    paths: ["agent/tests/goi-model.test.ts", "agent/src/runtime/goi-model.ts", "_acceptance/ca-goi-model-khong-cho-ten-mien/rang/**"]
+    expected: "Bản lành: mọi ca đạt (ít nhất 9), 0 đỏ, 0 bỏ qua. Bản sao gỡ getaddrinfo khỏi laChuaNoi: đúng một ca đỏ, ở dòng «assert.equal(laChuaNoi(khongTen), true);». Bản sao gỡ connect: đúng một ca đỏ, ở dòng hỏi cổng đóng 127.0.0.1. Không thấy đúng một chỗ để phá thì thoát 2. Cuối in «ĐẠT AC-2»."
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: node _acceptance/ca-goi-model-khong-cho-ten-mien/rang/do.mjs E3
+    paths: ["agent/tests/goi-model.test.ts", "agent/src/runtime/goi-model.ts", "_acceptance/ca-goi-model-khong-cho-ten-mien/rang/**"]
+    expected: "So hai commit cố định gốc và chốt của rang/moc.json, đọc cả tệp ca ở chốt; thiếu commit thì thoát 2. Ngoài hồ sơ, docs/superpowers, lo-trinh.json và hai trang máy vẽ, tệp đổi duy nhất là agent/tests/goi-model.test.ts; chỉ một dòng cũ bị thay, là dòng gọi khong-co.invalid; ca còn «ms = 5000» và đủ bảy câu hỏi laChuaNoi; không dòng mới nào chạm hạn hay bỏ qua ca. Khi đứng ở nhánh của hàng: từ chốt tới HEAD, commit riêng của nhánh không chạm agent/, không tính phần đến từ main. Chiều đỏ trên kho tạm: một commit sau chốt sửa agent/src/runtime/goi-model.ts thì bị gọi tên. Cuối in «ĐẠT AC-3»."

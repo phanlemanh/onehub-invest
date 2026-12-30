@@ -38,6 +38,7 @@ const TEN_KIEM: Record<string, string> = {
   "eval-classify": "Độ đúng cách đọc", // pipeline/eval-classify.mjs (PL9)
   "gcq1-quy-uoc": "Quy ước nhóm: kết quả đo", // pipeline/scripts/do-quy-uoc-nhom.mjs (GCQ1)
   "scorecard:chuan-dau-ra": "Chuẩn đầu ra của nguồn", // scripts/chuan-dau-ra/moi-dem.mjs (C2)
+  "scorecard:so-thu-cu": "Số thu theo ngày, phần dựng lại", // scripts/so-thu-cu.mjs (BT34) — vẽ ở khối riêng, bảng chung loại
   // pipeline/do-the-duyet.mjs (HD11) — độ đủ dữ liệu của thẻ ghép căn chờ duyệt
   "the-duyet:roi-kho": "Thẻ ghép căn: bên đã rời kho",
   "the-duyet:anh-ops": "Thẻ ghép căn: bên không có ảnh cho vai Vận hành",
