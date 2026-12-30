@@ -376,7 +376,8 @@
         "NB7",
         "NB3",
         "NB12",
-        "DO1b"
+        "DO1b",
+        "DO5"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Thước: tỉ lệ giá trị do máy quyết trên trang Chất lượng (15/12: 0); cận dưới Wilson của độ đúng theo ô; phút người trên 100 nhãn. Không nâng nấc nào ở lượt cắt này. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): NB2, NB5, NB6, NB7, NB3, NB12, DO1b từ hàng chưa có mốc. Chờ điều kiện: BT25 (đã có lời về model trọng tài, ROADMAP §3 mục 82; còn chờ NB7). Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e."
     },
@@ -3916,6 +3917,36 @@
         "app/tests"
       ],
       "ghi_chu": "Bên đọc đã có sẵn status và ten_soat ở app/src/lib/ops/quality-mot-can-nha.ts; theo mẫu khối «Làm giàu» cùng trang (lam-giau-bang.tsx). Không đổi pipeline. Căn cứ: _acceptance/do-mot-can-nha/review-findings.md, decisions.jsonl."
+    },
+    {
+      "ma": "DO5",
+      "slug": "noi-can-vao-thang-bac",
+      "hang": "T3",
+      "vai": "Người vận hành",
+      "tieu_chi": 9,
+      "dung_tren": [],
+      "phu": [
+        "DO5"
+      ],
+      "dot": "mo-hinh-pipeline-0711",
+      "nhom": "do-luong",
+      "cau_giao": "Người vận hành mở báo cáo mỗi sáng và thấy số căn đạt chuẩn đếm đúng theo khung 08/11: tin S03 đã gắn đúng căn được tính vào thang bậc, mỗi loại nhà so với bậc đích của chính nó, S06 chỉ làm thước so",
+      "bat_khi": "Trên DB máy thu sau một lượt đêm: dòng «Đơn vị ở B3 trở lên» của báo cáo ngày từ 0 lên khoảng 38 căn hộ và khớp phép đếm viết riêng cùng ngày; dòng đạt bậc đích in riêng S03 theo từng loại nhà, 0 dòng S06; gỡ gắn một tin thì căn rời thang ở lượt sau; để hàm nối trả rỗng như cũ thì ca kiểm đỏ",
+      "vi_sao": "Đo 08:33 30/12: 78 tin S03 đã gắn vào 66 căn nhưng thang bậc đếm 0 căn, vì offer_unit_key() của migration 087 trả rỗng từ 09/11. Câu mục tiêu NS1 còn theo bản 07/11 (mọi căn hộ lên B5); FRAMING §3.4 viết lại 08/11 đặt bậc đích riêng từng loại.",
+      "vung": [
+        "db/migrations/194_noi_can_vao_thang_bac.sql",
+        "db/migrations/lui/lui-194.sql",
+        "scripts/lib/bao-cao-ngay.mjs",
+        "scripts/bao-cao-ngay.mjs",
+        "scripts/bao-cao-ngay/muc-tieu.json",
+        "scripts/bao-cao-ngay.test.mjs",
+        "pipeline/scripts/thang-bac.itest.mjs",
+        "pipeline/scripts/do-hang-ngay.test.mjs",
+        "pipeline/tests/noi-can-thang-bac.itest.mjs",
+        "agent/tests/ghi-tam.test.ts",
+        "app/scripts/bac-dem-sql.ts"
+      ],
+      "ghi_chu": "Nối theo tập, không gọi view cho từng tin (ghi chú ở 105: cách ấy quá 130 giây, mà bước này chạy mỗi 15 phút). Không điền thêm trường nào cho căn: 31 trên 78 tin thiếu m² vẫn không được tính, báo cáo nói rõ. Hạn có số đúng 09/01."
     },
     {
       "ma": "PL34",

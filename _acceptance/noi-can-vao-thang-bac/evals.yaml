@@ -1,0 +1,87 @@
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+schema_version: 1
+feature_slug: noi-can-vao-thang-bac
+# Mọi phép đo cần Postgres chỉ chạy trên M5 qua db/db-thu.sh, DB của riêng lượt. rang/ viết ở bước làm.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh ca
+    chay_rieng: true
+    paths: [db/migrations/194_*, pipeline/tests/noi-can-thang-bac.itest.mjs, pipeline/tests/offer-unit-gom-fixture.mjs, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0 trên cụm trống dựng từ migration. Tin gắn căn bằng phát biểu thật, không thay hàm hay view nào. Bảng kết quả viết trước cho tám ô cộng hai tin cùng căn và tin thiếu diện tích; số ca đã kiểm in ra và bằng số viết trước. Rút phát biểu của một tin: căn một tin rời, căn hai tin ở lại. Chiều đỏ cùng dữ liệu: áp tệp lùi (hàm nối trả rỗng như cũ) → thông điệp «0 căn trong thang»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh mot-don-vi
+    chay_rieng: true
+    paths: [db/migrations/194_*, pipeline/tests/noi-can-thang-bac.itest.mjs, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Trên cụm trống và trên bản chép DB máy thu: tập tin sống S03, S05, S06 bằng đúng tập offer_ids trải ra của data_level_units(), 0 tin vắng, 0 tin lặp; in số tin đã so. Có ít nhất một tin gắn căn mang loại nhà ghi tạm (cấy vào DB của lượt khi dữ liệu thật không có) và nó là đơn vị tin. Chiều đỏ: bản thử để phía tin tự hỏi offer_unit thay vì bám danh sách của căn → thông điệp «tin biến mất» nêu đúng tin ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh khop
+    chay_rieng: true
+    paths: [db/migrations/194_*, pipeline/sql/610_data_level.sql, pipeline/bac-du-lieu.mjs, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Bản chép DB máy thu: trước áp ảnh chụp có 0 đơn vị căn; sau áp 194 và chụp lại, số căn theo (bậc, loại nhà) bằng phép đếm riêng, đọc thẳng field_assertions, buildings, stacks, units, sale_offer_records và tính trường lõi bằng JS. In hai bảng và ngày của bản chép. Phép đếm riêng ra 0 căn → thoát 2, không coi là khớp. Chiều đỏ: bỏ một căn khỏi một bên → nêu đúng căn lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh ngay-ap
+    chay_rieng: true
+    paths: [db/migrations/194_*, pipeline/do-hang-ngay.mjs, pipeline/lib/do-hang-ngay.mjs, pipeline/bac-du-lieu.mjs, scripts/lib/bao-cao-ngay.mjs, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Bản chép DB máy thu: chụp và đo ngày N trước áp, áp 194, chụp và đo ngày N+1. Số dòng rời của tin bằng số tin nằm trong căn, số dòng mới của căn bằng số căn, mọi dòng ấy mang lý do gan-can. oBacGiam của hai ảnh: số ô nghi tụt bằng số ô khi không áp. Chạy lại ngày N+1: 0 dòng thêm. Chiều đỏ: trong ảnh N+1 hạ 3% tin của ô đông nhất từ B2 xuống B1 → ô nghi tụt tăng, thước gọi tên ô (không dùng ô căn: dưới 50 đơn vị thì phép báo tụt bỏ qua)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh bao-cao
+    chay_rieng: true
+    paths: [scripts/bao-cao-ngay.mjs, scripts/lib/bao-cao-ngay.mjs, scripts/bao-cao-ngay/muc-tieu.json, scripts/bao-cao-ngay.test.mjs, db/migrations/194_*, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Chạy lệnh báo cáo thật trên DB của lượt ở năm thời điểm: chưa áp 194 (có chữ «chưa nối», không lỗi), ngày áp (có câu ngày nối), ngày thứ tám (không còn câu ấy), sau khi lùi («chưa nối», không câu ngày nối), áp lại (ngày là ngày áp lại). Đọc chữ báo cáo in ra: B3 trở lên bằng số căn của ảnh, số tin gắn căn bằng SQL đếm offer_unit, dòng chưa được tính nêu số tin và trường thiếu. Dòng đạt bậc đích: chữ giống từng chữ bản main, và trên cùng DB giá trị bằng giá trị mã main tính, thử thêm một căn B5 và một nhà B3 cấy vào ảnh để giá trị khác 0. Chiều đỏ: bản chỉ đọc ops_audit → sai ở ca lùi; hạ điều kiện căn hộ xuống B3 → giá trị đạt bậc đích lệch; trả nguồn của số tin gắn căn về property_offers → lệch, thông điệp nêu dòng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh nhanh
+    chay_rieng: true
+    paths: [db/migrations/194_*, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Bản chép DB máy thu đã ANALYZE: ba lần đọc trọn data_level_units(), lần chậm nhất không quá 2000 ms; in từng lần, số đơn vị, tải máy, và số trước khi áp. Chiều đỏ cùng lượt: bản thử hỏi offer_unit theo từng tin bị cắt ở 2 giây; bản thử ấy xong trong 2 giây → thoát 1 «thước không phân biệt»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh vong-doi
+    chay_rieng: true
+    paths: [db/migrations/194_*, db/migrations/lui/lui-194.sql, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Trên bản chép DB máy thu và trên cụm trống: chụp pg_get_functiondef hai hàm, áp 194, đoạn của 129 và đoạn hai mốc giá còn nguyên chữ, áp lần hai định nghĩa không đổi và không thêm dòng ops_audit; lùi thì định nghĩa bằng từng chữ bản chụp. Hai ca dừng: thân thiếu đoạn cần thay, thân có đoạn ấy hai lần → lỗi có tên, định nghĩa không đổi. git diff so với merge-base: dưới db/migrations chỉ có 194 và lui-194. Chiều đỏ: bản thử chép thân 087 → «mất điều kiện ghi tạm của 129»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh thuoc-cu
+    chay_rieng: true
+    long_running: 90
+    paths: [db/migrations/194_*, pipeline/scripts/thang-bac.itest.mjs, pipeline/scripts/bac-du-lieu.itest.mjs, pipeline/scripts/do-hang-ngay.test.mjs, pipeline/scripts/do-hang-ngay-doi-thang.itest.mjs, pipeline/scripts/trang-thai-roundtrip.mjs, pipeline/tests/offer-project*.itest.mjs, pipeline/tests/bac-b1-khu-cap-phuong.itest.mjs, pipeline/scripts/s03-len-cong.itest.mjs, pipeline/scripts/offer-project-that.mjs, agent/tests/ghi-tam.test.ts, app/tests/do-hang-ngay-quality.test.tsx, app/scripts/bac-dem-sql.ts, app/scripts/bac-roundtrip.ts, app/tests/offer-project-app.itest.tsx, app/tests/data-level-sql.itest.tsx, app/tests/thang-bac-db.itest.tsx, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Chạy đúng 15 lệnh kiểm cũ viết trước (design doc §5.3) trên DB của lượt, in «15/15 lệnh»; mỗi lệnh một dòng tên, số ca đạt, số ca bỏ qua; 0 đỏ, số ca bỏ qua không tăng so với main. So với merge-base, câu assert của ba bộ giả việc gắn căn không đổi. Bộ kiểm bậc căn in dấu 194 của thân hàm đang đo. Tìm lại trong kho mọi tệp gọi hai hàm và offer_unit_key: tệp ngoài danh sách viết trước → đỏ, nêu tên tệp. Chiều đỏ: chạy bộ thang bậc khi không nạp lại 194 → «đang đo thân cũ»; bỏ một dòng khỏi danh sách → nêu đúng tệp ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh ho-so-ap
+    chay_rieng: true
+    paths: [_acceptance/noi-can-vao-thang-bac/ap.md, _acceptance/noi-can-vao-thang-bac/rang/**, db/migrations/194_*, db/migrations/lui/lui-194.sql]
+    expected: "exit 0. ap.md có đủ năm mục viết trước và số chạy thử có ngày giờ; lệnh trong ap.md trỏ tệp có thật. Lệnh kiểm sau chạy trên DB của lượt đã áp, đọc hai số trong một giao dịch chụp cố định: bằng nhau, thoát 0; gắn thêm một tin sau lần chụp ảnh bậc cũ thì vẫn bằng nhau. Chiều đỏ: hàm bậc bỏ sót một căn → thoát 1, nêu hai số và căn lệch; DB chưa áp → thoát 1 «chưa nối»; bỏ mục sao lưu khỏi bản sao ap.md → gọi tên mục thiếu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,0 +1,117 @@
+{
+ "feature_plain": "Báo cáo mỗi sáng sẽ đếm đúng số căn đạt chuẩn: 78 tin S03 đã gắn đúng căn được tính, thay vì ghi 0 như từ ngày 09/11.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ tính một căn vào thang bậc khi có ít nhất một tin đủ thông tin gắn đúng căn ấy; gỡ gắn tin thì căn rời thang ở lượt sau."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ giữ mỗi tin ở đúng một chỗ: hoặc trong một căn, hoặc là tin riêng, không mất và không đếm hai lần."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ có số căn khớp với một phép đếm viết riêng trên dữ liệu thật."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ ghi lượt nối đầu tiên là «gắn căn», không báo nhầm thành tụt bậc."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ nói rõ trong báo cáo ngày nào nối phép đếm, bao nhiêu tin gắn căn chưa được tính và thiếu gì; chưa nối hay đã lùi thì ghi «chưa nối»."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ tính xong bậc của mọi căn và tin trong tối đa 2 giây."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ nguyên các điều kiện đã duyệt trước đây, và lùi được về đúng như cũ."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ mười lăm lệnh kiểm cũ đạt với cùng yêu cầu."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có đủ hồ sơ để áp lên máy thu; lệnh kiểm sau báo đỏ khi số căn lệch phép đếm riêng."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Chưa đổi câu mục tiêu «đạt bậc đích»: chờ câu 4 của thẻ ngày mốc."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không gắn thêm tin nào, không điền diện tích cho 31 tin đang thiếu."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa gắn được nhà phố và đất theo số nhà; việc ấy cần danh bạ nhà thấp tầng (DA12 nhà thấp tầng vào danh bạ)."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Chưa tách số căn theo dự án hay toà trên trang Chất lượng của Ops."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đưa số này lên cloud hay cổng Invest."
+  }
+ ],
+ "scope_plain": "Việc này chỉ nối phép đếm, chưa làm dữ liệu tốt lên.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bảng đầy đủ nằm trong bản thiết kế; số lấy từ dữ liệu máy thu 08:33 ngày 30/12, chỗ chưa có số ghi «chưa đo»."
+  },
+  {
+   "i": 1,
+   "p": "Mỗi dòng dưới là một chiều đã soát, kèm tiêu chí canh nó."
+  },
+  {
+   "i": 2,
+   "p": "Tin gắn tới căn, trục, toà, bị xung đột hay chưa gắn: đủ mọi trạng thái mà bộ gắn trả ra (AC-1 nối đúng căn, AC-2 mỗi tin một chỗ)."
+  },
+  {
+   "i": 3,
+   "p": "Tin đủ thông tin, thiếu thông tin, hoặc loại nhà mới do máy ghi tạm (AC-1, AC-2, AC-7 giữ điều kiện cũ)."
+  },
+  {
+   "i": 4,
+   "p": "Căn có một tin và căn có nhiều tin (AC-1)."
+  },
+  {
+   "i": 5,
+   "p": "Trước khi áp, lượt đầu, lượt lại, lúc gỡ gắn và lúc lùi (AC-1, AC-4, AC-5, AC-7, AC-9)."
+  },
+  {
+   "i": 6,
+   "p": "Mọi chỗ đang đọc thang bậc: ảnh chụp mỗi ngày, dòng chuyển bậc, báo cáo và các phép đo cũ (AC-3, AC-4, AC-5, AC-8)."
+  }
+ ],
+ "decisions_plain": [],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Số 38 căn chưa trừ các tin có loại nhà do máy ghi tạm. Chưa đo; thẻ chỉ trình khi đã có số này."
+  },
+  {
+   "i": 1,
+   "p": "Lệnh kiểm sau khi áp chưa biết báo đỏ khi số lệch. Đã thêm."
+  },
+  {
+   "i": 2,
+   "p": "Chưa nói báo cáo ghi gì khi phải lùi. Đã thêm: ghi «chưa nối»."
+  },
+  {
+   "i": 3,
+   "p": "Các phép đo cũ bị chạm chưa có danh sách. Đã liệt kê mười lăm lệnh; còn hai phép đo cũ phải soát trước khi duyệt kế hoạch."
+  },
+  {
+   "i": 4,
+   "p": "Hồ sơ chỉ báo một số đổi trong khi có ba chỗ đổi. Đã liệt kê đủ và thêm một câu hỏi."
+  }
+ ]
+}
