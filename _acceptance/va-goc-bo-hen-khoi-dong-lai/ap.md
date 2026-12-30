@@ -65,31 +65,31 @@ P=-; for i in $(seq 1 24); do P=$(launchctl list | awk '/ai.openclaw.gateway$/ {
 T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
 ```
 
-## 2. Số chạy thử (bản vá cuối, tệp vá sha256 `70e2b6468e7a50ba7f043e0308c9471cd28a7a031920d988049069898db7387e`, commit `05e51d257770a3ee4275992158012e53c67fc9eb`)
+## 2. Số chạy thử (bản vá cuối, tệp vá sha256 `82e95a777363e36f423f1b90baa2ea551f5fd3d1c2e3880a3d8227b0086cebe3`, commit `<ZV điền sha40 commit bản vá>`)
 
-Sáu chế độ trên đúng tệp vá cuối, tệp ra ghi 15:57–15:59 ngày 30/12, mọi chế độ thoát 0
-(chạy lại sau hai lần máy tự khởi động 14:15 và 15:15). Bốn chỗ mã đổi so với 475a142ad:
-lỗi không mã mà không có kết nối sống thì bỏ phiên rồi trả unknown; câu «Đăng nhập thất
-bại» chỉ là bằng chứng bước đăng nhập khi chưa vào bước hỏi; phiên vừa đăng nhập bị từ
-chối thì bỏ phiên như bản đang chạy; loại kho hỏng ở bước đăng nhập in «kho-loi», phiên
-bị thay lúc đang đăng nhập in «phien-doi». Test đơn vị 28 ca, LL đã phá từng chỗ a, b, c
-và nhãn kho-loi của d — mỗi chỗ đúng một ca đỏ:
+Sáu chế độ trên đúng tệp vá cuối, tệp ra ghi `<ZV điền giờ đầu–giờ cuối>` ngày 30/12, mọi chế
+độ thoát 0. Chỗ mã đổi so với commit `05e51d257`, đều trong hàm hỏi phiên: kết luận «mất phiên»
+từ kho trống hay từ lần đăng nhập bị từ chối nay đòi bản ghi phiên lưu trong kho còn nguyên như
+lúc đi hỏi (trước đây chỉ so bộ nhớ); ghi phiên vào kho hỏng thì in «kho-loi»; phiên bị
+bỏ giữa lúc đang đăng nhập thì in «phien-doi»; một lượt hỏi không tự đăng nhập quá một lần, kể cả
+khi phiên vừa đăng nhập bị lượt khác bỏ ngay. Test đơn vị 34 ca, LL đã phá từng điều kiện, chỗ
+nào cũng có ca đỏ:
 
 - `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
-- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «bốn tình huống chồng nhau đạt:
-  7 phép thử», «bảng mốc × việc xen vào đạt: 226 ô, ô nào cũng đỏ được», hai bản phá
+- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «bảy tình huống chồng nhau đạt:
+  15 phép thử», «bảng mốc × việc xen vào đạt: 226 ô, ô nào cũng đỏ được», hai bản phá
   đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
 - `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
   bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
 - `chay.sh cho-khac` — thoát 0, «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ
-  test có sẵn của plugin trên bản đã vá: 244 đạt, 0 đỏ, 0 tệp không nạp được.
+  test có sẵn của plugin trên bản đã vá: 250 đạt, 0 đỏ, 0 tệp không nạp được.
 - `chay.sh khoa-gui` — thoát 0, «VHZ3-AC-5 đạt: 7 lớp».
 - `chay.sh dien-tap` — thoát 0, «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
-- Test đơn vị `zalo-js.session-query.test.ts` — 28/28 (mỗi hàng bảng quyết định một ca).
+- Test đơn vị `zalo-js.session-query.test.ts` — 34/34 (mỗi hàng bảng quyết định một ca).
 - Ghi kho lúc khoẻ: «ghi kho phiên 0 lần (trước vòng 0)» — bằng bản trước vòng.
-- Bộ test có sẵn của plugin (shard zalo): 244/244 trên bản vá, nền trước vá 216/216.
+- Bộ test có sẵn của plugin (shard zalo): 250/250 trên bản vá, nền trước vá 216/216.
 
 ## 3. Sao lưu trước
 
