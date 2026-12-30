@@ -188,6 +188,8 @@ thẳng, giám sát nhận bản sao. Vòng chấm đỏ thì không gửi thẻ
 > **Mục 4. Lời 3, đẩy lượt đầu.** Em khuyên: cho, áp ban ngày `___`.
 > - Chạm gì: đưa lên cloud tên của `___` người bán và `___` số điện thoại, tổng cộng `___` dòng, `___` MB (cloud còn trống `___` GB). Tên và số chỉ hiện trong Cổng Ops. Mỗi tin
 >   trên cloud có thêm mã tin gốc. Sau lượt đầu, em đọc cloud đúng một lần để đếm hai phía có khớp không.
+> - Người có thể mang số chưa đúng: `___` số điện thoại S06 nay có từ hai tài khoản trở lên cùng dùng, nhưng danh bạ còn gắn số ấy cho riêng tài khoản đã gộp từ trước. Lên cloud
+>   thì trang Người hiện y như ở máy thu. Tách ở máy thu thì lượt đồng bộ sau tự sửa cloud. (Bỏ dòng này nếu lúc gửi còn 0.)
 > - Không lên cloud: mã tài khoản nguồn của người bán S03, ngày sinh, giới tính.
 > - Lùi: tắt công tắc là dừng gửi, nhưng dòng đã lên vẫn ở cloud. **Xoá các dòng ấy cần thêm lời của anh.**
 > - Có thể phải tắt dù NG5 không lỗi: lượt chép trọn mỗi đêm dài thêm khoảng hai phút rưỡi. Mức dừng là 1.200 giây; 3 trong 212 lượt gần đây đã vượt khi chưa có NG5, cộng NG5
@@ -210,5 +212,6 @@ NG5 lời 3, thêm cột mã tin gốc, đẩy lượt đầu, đọc cloud mộ
 | Tên nguồn trong mã tin gốc = 0 | soát lại trên cùng bản chép | cùng lượt trên |
 | Chỗ trống Supabase | đọc trang Usage | ngày trình |
 | Hết canh HT85 | giám sát | 15:00 ngày 30/12 |
+| Số S06 dùng chung mà người theo số còn gộp (soát 30/12 08:05: 2) | `dem-nguoi.mjs` in, cùng lượt chụp | cùng lượt `--kho` |
 | Tệp áp ở `main` | PR tài liệu của nhánh này | trước buổi áp |
 | Kết quả vòng chấm, câu so màn mới với ảnh đã ký | vòng S4 delta trên M5 | sau khi HT107 vào `main` và có bản chép DB |

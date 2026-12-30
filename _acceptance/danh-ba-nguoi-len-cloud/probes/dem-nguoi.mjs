@@ -32,6 +32,28 @@ try {
   const { rows: [m] } = await c.query(`SELECT to_char((SELECT max(created_at) FROM parties) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS nguoi,
     to_char((SELECT max(last_seen) FROM sale_offer_records) AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM HH24:MI') AS tin`);
   console.log(`dem-nguoi: mốc dữ liệu (giờ VN): người mới nhất ${m.nguoi}, tin thấy gần nhất ${m.tin}`);
+  // Số S06 đã gộp một–một rồi về sau có tài khoản thứ hai: NG0 AC-3 giữ người đã gộp và ra thẻ duyệt, không tự tách. Đếm để ghi lên thẻ xin lời.
+  // Số dùng chung tính đúng như probes/dem-doc-lap.sql của NG0. Chỉ in số đếm, không in số điện thoại, tên hay mã tài khoản.
+  const { rows: chung } = await c.query(`
+    WITH tin6 AS (
+      SELECT o.offer_id, substring(o.seller_ref FROM '^ct:([0-9]+)$') AS tk, btrim(o.seller_phone) AS so FROM sale_offer_records o
+       WHERE o.source = 'S06' AND o.retired_at IS NULL AND o.originating_system_key IS NOT NULL AND o.seller_ref ~ '^ct:[0-9]+$'
+         AND o.field_provenance->'seller_phone'->>'rule_id' = 's06-so-tren-tin' AND nullif(btrim(o.seller_phone), '') IS NOT NULL),
+    dung AS (SELECT so, count(DISTINCT tk)::int AS n_tk, count(DISTINCT offer_id)::int AS n_tin FROM tin6 GROUP BY so HAVING count(DISTINCT tk) >= 2)
+    SELECT d.n_tk, d.n_tin, p.merged_into IS NOT NULL AS co_dich,
+      (SELECT count(DISTINCT t.offer_id)::int FROM tin6 t JOIN registry_aliases b ON b.source = 'S06' AND b.kind = 'tai_khoan_nguon'
+         AND b.value = t.tk AND b.retired_at IS NULL WHERE t.so = d.so AND b.object_key = p.merged_into) AS tin_cua_dich,
+      (SELECT count(*)::int FROM party_roles r WHERE r.party_key = p.party_key AND r.retracted_at IS NULL) AS vai_nguoi_so,
+      (SELECT CASE WHEN e.reason LIKE 'the-duyet:%' THEN 'thẻ người duyệt' WHEN e.reason LIKE 'sdt-mot-mot %' THEN 'luật một–một' ELSE 'khác' END
+         FROM registry_events e WHERE e.object_key = p.party_key AND e.kind = 'gop' ORDER BY e.id DESC LIMIT 1) AS ly_do,
+      (SELECT string_agg(q.status, ',' ORDER BY q.id) FROM review_queue q WHERE q.item_id LIKE 'nguoi:S06:%'
+         AND q.evidence->'thanh_vien' ? ('sdt:' || d.so)) AS the
+    FROM dung d JOIN registry_aliases a ON a.source = 'S06' AND a.kind = 'sdt' AND a.value = d.so AND a.retired_at IS NULL
+      JOIN parties p ON p.party_key = a.object_key AND p.status = 'merged' ORDER BY d.n_tk, d.n_tin`);
+  console.log(`dem-nguoi: số S06 dùng chung mà người theo số đang gộp: ${chung.length}`);
+  for (const x of chung) {
+    console.log(`dem-nguoi:   ${x.n_tk} tài khoản, ${x.n_tin} tin sống mang số ấy, ${x.tin_cua_dich} tin của người đích; người theo số còn ${x.vai_nguoi_so} tin riêng; gộp bởi ${x.ly_do ?? "không rõ"}; thẻ duyệt: ${x.the ?? "không có"}`);
+  }
 } finally {
   await c.query("ROLLBACK").catch(() => {});
   await c.end();
