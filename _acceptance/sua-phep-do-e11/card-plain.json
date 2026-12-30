@@ -1,28 +1,77 @@
 {
- "feature_plain": "Sửa một phép kiểm mà anh đã ký ở C2 ghi chỉ số thu thập mỗi đêm. Từ khi C2 ghi số thật (11:09 ngày 29/12), phép kiểm ấy sẽ báo hỏng dù sản phẩm chạy đúng, và nó không bắt được khi một bước đo cũ ngừng chạy. Chỉ sửa phép kiểm; không đổi gì anh thấy trên màn hay trên máy thu.",
+ "feature_plain": "Sửa một phép kiểm mà anh đã ký ở C2 ghi chỉ số thu thập mỗi đêm. Phép kiểm ấy báo hỏng nhầm từ khi C2 ghi số thật (11:09 ngày 29/12), và bỏ lọt ca một bước đo cũ ngừng chạy. Bản sửa đã đạt cả bốn tiêu chí trên máy M5 chiều 30/12. Không đổi gì anh thấy trên màn hay trên máy thu. Việc còn lại sau thẻ này: máy lấy bản main mới nhất rồi chấm lại cả việc này lẫn C2 trên Mac mini. Lượt ấy có chỗ đỏ thì máy báo lại anh và không gộp.",
  "will_do": [
-  {"id": "AC-1", "p": "Sẽ làm phép kiểm báo đúng khi kho đã có số thật của nhiều ngày, và cả khi chưa có số nào."},
-  {"id": "AC-2", "p": "Sẽ làm phép kiểm báo hỏng, kèm đúng tên bước, khi một trong hai bước đo cũ (đo làm giàu, đếm lượt thu) ngừng chạy."}
+  {
+   "id": "AC-1",
+   "p": "Sẽ làm phép kiểm báo đúng khi kho đã có số thật của nhiều ngày, và cả khi chưa có số nào."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ làm phép kiểm báo hỏng, kèm đúng tên bước, khi một trong hai bước đo cũ (đo làm giàu, đếm lượt thu) ngừng chạy."
+  }
  ],
  "wont_do": [
-  {"id": "AC-3", "p": "Sẽ KHÔNG để ba ca thử của C2 gãy khi hai dòng «đã biết» của S02 và S09 hết hạn 05/01/2027. Nguồn mất số vẫn luôn đỏ ở báo cáo sáng."},
-  {"id": "AC-4", "p": "Sẽ KHÔNG đổi chữ nào trong mười tiêu chí và mười bốn phép kiểm anh đã ký ở C2, cũng không đụng mã sản phẩm. Chỉ đóng bốn mục giới hạn mà việc này sửa xong."},
-  {"id": "OOS-1", "p": "KHÔNG sửa ba giới hạn còn lại anh đã chấp nhận ở C2 (Ngoài-1, Ngoài-3, Ngoài-4)."},
-  {"id": "OOS-2", "p": "KHÔNG gỡ hay gia hạn hai dòng «đã biết» của S02 và S09. Cũng không xử lý S01 đang thiếu căn (994 trên mức 1.000)."},
-  {"id": "OOS-3", "p": "KHÔNG đổi bản cũ dùng để so. Sau này ai cố ý đổi số của hai bước đo cũ thì phép kiểm sẽ báo hỏng, và việc ấy phải tự xử lý."}
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG để ba ca thử của C2 gãy khi hai dòng «đã biết» của S02 và S09 hết hạn 05/01/2027. Nguồn mất số vẫn luôn đỏ ở báo cáo sáng."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG đổi chữ nào trong mười tiêu chí và mười bốn phép kiểm anh đã ký ở C2, cũng không đụng mã sản phẩm. Chỉ đóng bốn mục giới hạn mà việc này sửa xong."
+  },
+  {
+   "id": "OOS-1",
+   "p": "KHÔNG sửa ba giới hạn còn lại anh đã chấp nhận ở C2 (Ngoài-1, Ngoài-3, Ngoài-4)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "KHÔNG gỡ hay gia hạn hai dòng «đã biết» của S02 và S09. Cũng không xử lý S01 đang thiếu căn (994 trên mức 1.000)."
+  },
+  {
+   "id": "OOS-3",
+   "p": "KHÔNG đổi bản cũ dùng để so. Sau này ai cố ý đổi số của hai bước đo cũ thì phép kiểm sẽ báo hỏng, và việc ấy phải tự xử lý."
+  }
  ],
- "scope_plain": "Ba điều để ngoài việc này:",
+ "scope_plain": "Ba điều để ngoài việc này, đúng như anh đã duyệt ở Cổng Phạm vi.",
  "coverage_plain": [
-  {"i": 0, "p": "Kho đã có số của C2 hay chưa (AC-1): chưa có, và có của bốn ngày."},
-  {"i": 1, "p": "Bản đem chạy (AC-2): bản hiện tại, bản mất bước đếm lượt thu, bản mất bước đo làm giàu, bản cũ."},
-  {"i": 2, "p": "Hai dòng «đã biết» (AC-3): còn cả hai, còn một, hết cả hai, còn mà quá hạn."},
-  {"i": 3, "p": "Tệp bị sửa (AC-4): trong danh sách cho phép, ngoài danh sách, và nhánh của việc khác sau khi gộp."}
+  {
+   "i": 0,
+   "p": "Kho đã có số của C2 hay chưa (AC-1): chưa có, và có của bốn ngày."
+  },
+  {
+   "i": 1,
+   "p": "Bản đem chạy (AC-2): bản hiện tại, bản mất bước đếm lượt thu, bản mất bước đo làm giàu, bản cũ."
+  },
+  {
+   "i": 2,
+   "p": "Hai dòng «đã biết» (AC-3): còn cả hai, còn một, hết cả hai, còn mà quá hạn."
+  },
+  {
+   "i": 3,
+   "p": "Tệp bị sửa (AC-4): trong danh sách cho phép, ngoài danh sách, và nhánh của việc khác sau khi gộp."
+  }
  ],
  "gap_probe_plain": [
-  {"i": 0, "p": "Bản nháp xoá hết số của C2 trước khi đo, nên không bao giờ đo đúng tình trạng thật. Đã sửa: chỉ xoá số của ngày đang đo, trên bản chép."},
-  {"i": 1, "p": "Máy tự chọn cách sửa mà không nêu lối khác và giá phải trả. Đã sửa: nêu đủ, và cách sửa nằm trong câu Hỏi-1."},
-  {"i": 2, "p": "Sau khi gộp, việc khác sửa gần đó sẽ bị báo hỏng oan. Đã sửa, có ca thử riêng."},
-  {"i": 3, "p": "Phép thử về hai dòng «đã biết» sẽ gãy khi hai dòng bị gỡ. Đã sửa: lấy mẫu từ một bản cố định."},
-  {"i": 4, "p": "Lượt đo vắt qua nửa đêm sẽ báo hỏng oan. Đã sửa: máy nói không đo được và chạy lại."}
- ]
+  {
+   "i": 0,
+   "p": "Bản nháp xoá hết số của C2 trước khi đo, nên không bao giờ đo đúng tình trạng thật. Đã sửa: chỉ xoá số của ngày đang đo, trên bản chép."
+  },
+  {
+   "i": 1,
+   "p": "Máy tự chọn cách sửa mà không nêu lối khác và giá phải trả. Đã sửa: nêu đủ, và cách sửa nằm trong câu Hỏi-1."
+  },
+  {
+   "i": 2,
+   "p": "Sau khi gộp, việc khác sửa gần đó sẽ bị báo hỏng oan. Đã sửa, có ca thử riêng."
+  },
+  {
+   "i": 3,
+   "p": "Phép thử về hai dòng «đã biết» sẽ gãy khi hai dòng bị gỡ. Đã sửa: lấy mẫu từ một bản cố định."
+  },
+  {
+   "i": 4,
+   "p": "Lượt đo vắt qua nửa đêm sẽ báo hỏng oan. Đã sửa: máy nói không đo được và chạy lại."
+  }
+ ],
+ "analyst_plain": "Ba phép kiểm không đo được trên bản cũ, vì tệp kiểm chỉ có từ việc này. Mỗi phép đã tự chạy bản đang ký hoặc bản cố ý làm hỏng để chứng nó biết báo đỏ."
 }
