@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -208,4 +208,59 @@ test("VH4 danh sách scope cho phép khớp đúng các cửa kiemTokenMay trong
   const cua = new Set([...out.matchAll(/"([^"]+)"/g)].map((m) => m[1]));
   assert.ok(cua.size > 0, "không đọc được cửa kiemTokenMay nào");
   assert.deepEqual([...SCOPE_CHO_PHEP].sort(), [...cua].sort());
+});
+
+// ---- NB6 danh-tinh-rieng-tro-ly-gan-nhan: phạm vi labels:submit có bốn luật riêng ----
+/** Một lượt cấp với cloud.env đủ cấu hình giả, exec và fetch giả ghi lại lời gọi. */
+async function capNhan(chayFn, argv, { url = "postgres://thu:thu@127.0.0.1:1/khong", pghost } = {}) {
+  const h = homeTam("SUPABASE_MGMT_TOKEN=t-thu\n");
+  const g = execGia([{ name: "nb6-thu" }]);
+  const out = ghiLai(), err = ghiLai();
+  let mang = 0;
+  const cu = process.env.PGHOST;
+  if (pghost) process.env.PGHOST = pghost;
+  try {
+    const ma = await chayFn({ argv: ["--name", "nb6-thu", ...argv], home: h, env: { DATABASE_URL: url }, exec: g.exec, fetchImpl: async () => { mang++; throw new Error("goi-mang"); }, out, err });
+    return { ma, goi: g.cau.length + mang, out: out.s, err: err.s, tep: readdirSync(path.join(h, ".oneinvest")), env: readFileSync(tepEnv(h), "utf8") };
+  } finally {
+    if (cu === undefined) delete process.env.PGHOST;
+    else process.env.PGHOST = cu;
+    rmSync(h, { recursive: true, force: true });
+  }
+}
+/** Lối bị từ chối → chữ phải có trong lời báo. */
+const TU_CHOI_NHAN = [
+  ["kèm --qua-mgmt", ["--scope", "labels:submit", "--qua-mgmt"], {}, /không cấp lên cloud/],
+  ["kèm --ghi-cloud-env", ["--scope", "labels:submit", "--ghi-cloud-env"], {}, /không cấp lên cloud/],
+  ["DB ở máy khác", ["--scope", "labels:submit"], { url: "postgres://thu:thu@may-khac.invalid:5432/khong" }, /DB ở chính máy này/],
+  ["localhost mà ?host= trỏ máy khác", ["--scope", "labels:submit"], { url: "postgres://thu:thu@localhost:1/khong?host=may-khac.invalid" }, /DB ở chính máy này/],
+  ["URL không nêu host, PGHOST trỏ máy khác", ["--scope", "labels:submit"], { url: "postgres:///khong", pghost: "may-khac.invalid" }, /DB ở chính máy này/],
+  ["đứng trước phạm vi khác", ["--scope", "labels:submit,ops:pull"], {}, /đứng một mình/],
+  ["đứng sau phạm vi khác", ["--scope", "ops:pull,labels:submit"], {}, /đứng một mình/],
+];
+
+test("NB6-AC-5 labels:submit bị từ chối ở đường cloud, DB máy khác, hay gộp phạm vi: không gọi gì, không ghi tệp nào", async () => {
+  const { chay } = await import(pathToFileURL(TEP).href);
+  for (const [ten, argv, them, mau] of TU_CHOI_NHAN) {
+    const k = await capNhan(chay, argv, them);
+    assert.equal(k.ma, 2, `${ten}: ${k.err}`);
+    assert.match(k.err, /labels:submit/, ten);
+    assert.match(k.err, mau, ten);
+    assert.deepEqual([k.goi, k.out, k.tep, k.env], [0, "", ["cloud.env"], "SUPABASE_MGMT_TOKEN=t-thu\n"], ten);
+  }
+  // Đối chứng: cùng môi trường, cùng hai cờ, ops:pull vẫn cấp được như trước.
+  const cu = await capNhan(chay, ["--scope", "ops:pull", "--qua-mgmt", "--ghi-cloud-env"]);
+  assert.deepEqual([cu.ma, cu.goi], [0, 1], cu.err);
+  assert.match(cu.env, /^OPS_MACHINE_TOKEN=om_[0-9a-f]{64}$/m);
+});
+
+test("NB6-AC-5 DB không nhận thì không để lại tệp khoá nào, kể cả tệp tạm", async () => {
+  const { chay } = await import(pathToFileURL(TEP).href);
+  const h = homeTam("A=1\n");
+  try {
+    await assert.rejects(chay({ argv: ["--name", "nb6-thu", "--scope", "labels:submit"], home: h, env: { DATABASE_URL: "postgres://thu:thu@127.0.0.1:1/khong" }, out: ghiLai(), err: ghiLai() }), /ECONNREFUSED/);
+    assert.deepEqual(readdirSync(path.join(h, ".oneinvest")), ["cloud.env"]);
+  } finally {
+    rmSync(h, { recursive: true, force: true });
+  }
 });
