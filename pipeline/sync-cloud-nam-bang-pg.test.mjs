@@ -28,17 +28,18 @@ test("HT109/0 chạy trong cụm dùng một lần, không có khoá cloud trong
 });
 
 /** Hai phía giả cho phép so, không DB, không mạng. Mỗi bảng có dòng "a" mang giá trị nêu ở may, so, cloud (null = không có dòng) và dòng "z" không đổi.
- *  soLuot: lượt đã ghi dòng "a" vào sổ · giua: số lượt xong kể từ lần đo trước (null = cloud không còn dòng của lượt trước) ·
- *  boQua: lượt khô bỏ qua bảng · lechCot: cloud thừa một cột · rong: bảng trống ở cả ba nơi · matLai: đọc lại dòng khác nhau thì cloud không trả gì. */
-function doGia({ luot, may = {}, so = {}, soLuot = "L0", giua = 1, cloud = so, boQua, lechCot, rong, matLai }, nho = null) {
+ *  soLuot, soLuotZ: lượt đã ghi dòng "a", dòng "z" vào sổ · dangGiu: có lượt đang giữ khoá đồng bộ · tuDien: từ điển che lúc đo, lượt nào cũng dùng "T" · giua: số lượt xong kể từ lần đo trước (null = cloud không còn dòng của lượt trước) ·
+ *  boQua: lượt khô bỏ qua bảng · lechCot: cloud thừa một cột · rong: bảng trống ở cả ba nơi · xoaBam: băm trong sổ của bảng bị xoá trống · matLai: đọc lại dòng khác nhau thì cloud không trả gì. */
+function doGia({ luot, may = {}, so = {}, soLuot = "L0", soLuotZ = "L0", giua = 1, dangGiu, tuDien = "T", cloud = so, boQua, lechCot, rong, matLai, xoaBam }, nho = null) {
   const dong = (b, v, k = "a") => JSON.stringify({ [KHOA[b]]: k, v });
   const cua = (o, b) => (b === rong ? [] : [...(o[b] === null ? [] : [dong(b, o[b] ?? 0)]), dong(b, 9, "z")]);
   const tra = (rows) => ({ rows });
   const local = { query: async (sql) => {
     if (sql === "SHOW TimeZone") return tra([{ TimeZone: "UTC" }]);
     if (/default_transaction_read_only/.test(sql)) return tra([{ v: "on" }]);
-    if (/FROM cloud_sync_ledger_meta/.test(sql)) return tra([{ k: "luot_nhan", v: luot }]);
-    if (/FROM cloud_sync_ledger /.test(sql)) return tra(NAM_BANG.flatMap((b) => cua(so, b).map((j) => { const x = khoaVaBam(j, [KHOA[b]]); return { tbl: b, pk: x.pk, h: x.h, run_id: soLuot }; })));
+    if (/'tu_dien'/.test(sql)) return tra([{ v: "T" }]);
+    if (/FROM cloud_sync_ledger_meta/.test(sql)) return tra([{ k: "luot_nhan", v: luot }, ...(dangGiu && /pg_locks/.test(sql) ? [{ k: "dang_giu_khoa", v: "1" }] : [])]);
+    if (/FROM cloud_sync_ledger /.test(sql)) return tra(NAM_BANG.flatMap((b) => cua(so, b).map((j) => { const x = khoaVaBam(j, [KHOA[b]]); return { tbl: b, pk: x.pk, h: b === xoaBam ? "" : x.h, run_id: JSON.parse(j)[KHOA[b]] === "z" ? soLuotZ : soLuot }; })));
     return tra(cua(may, NAM_BANG.find((b) => sql.includes(` FROM "${b}"`))).map((j) => ({ j })));
   } };
   const sc = { DAU_CLOUD_SQL: "SELECT dau", syncOnce: async (o) => {
@@ -47,7 +48,7 @@ function doGia({ luot, may = {}, so = {}, soLuot = "L0", giua = 1, cloud = so, b
       data.set(b, (await o.local.query(`SELECT row_to_json(x)::text AS j FROM (SELECT * FROM "${b}") x`)).rows.map((x) => x.j));
       columns[b] = [KHOA[b], "v"];
     }
-    return { columns, data };
+    return { columns, data, tuDien };
   } };
   const exec = async (sql) => {
     if (/transaction_read_only/.test(sql)) return [{ v: "on" }];
@@ -69,7 +70,7 @@ test("HT109/ma-thoat: 0 khớp có mốc so · 1 lệch, có mốc hay không ·
   };
   assert.deepEqual([xem({}), xem({ khac: 0 }), xem({ soi: true }), xem({ soi: true, khac: 0 }), xem({ lech: ["x"] }), xem({ lech: ["x"], soi: true }), xem({ chen: true })].map((x) => x[0]), [4, 4, 0, 0, 1, 1, 3]);
   assert.match(xem({})[1], /^CHƯA KẾT LUẬN ĐƯỢC: .*1 dòng đang khác sổ/);
-  assert.match(xem({ soi: true })[1], /^khớp: .*1 dòng vừa đổi, lần đo kế soi tiếp$/);
+  assert.match(xem({ soi: true })[1], /^khớp: .*1 dòng đang khác sổ, lần đo kế soi tiếp$/);
   assert.match(xem({ chen: true })[1], /^KHÔNG KẾT LUẬN: có lượt đồng bộ/);
 
   // Các lối từng ra, hay có thể ra «khớp» giả: qua chính phép so, hai phía giả. Mỗi ca: lần đo 1 ở lượt L1, lần đo 2 ở lượt L2.
@@ -114,6 +115,29 @@ test("HT109/ma-thoat: 0 khớp có mốc so · 1 lệch, có mốc hay không ·
   }
   [a, b] = await hai({ may: { [P]: 1 } }, { may: { [P]: 1 }, giua: 5 });
   assert.deepEqual([b.bang[P].sot, noi(b)[0]], [1, 1], "dòng có trong sổ mà nhiều lượt không ghi lại thì vẫn là bỏ sót");
+  // Lượt chép trọn ở giữa ghi lại mọi dòng sổ: dòng khác sổ ở lần đo trước hết dấu vết, dù lượt tăng dần trước đó bỏ sót nó.
+  for (const [ten, l2] of [["đã vá", { may: { [P]: 1 }, so: { [P]: 1 } }], ["đã vá rồi đổi tiếp", { may: { [P]: 2 }, so: { [P]: 1 } }]]) {
+    [a, b] = await hai({ may: { [P]: 1 } }, { ...l2, soLuot: "L1t", soLuotZ: "L1t", giua: 3 });
+    assert.deepEqual([b.lech, b.bang[P].chepLai, b.bang[T].chepLai, noi(b)[0]], [[], 1, 0, 4], `${ten}: ${noi(b)[1]}`);
+    assert.match(noi(b)[1], /^CHƯA KẾT LUẬN ĐƯỢC: .*lượt chép trọn .*registry_projects 1 dòng/);
+  }
+  [a, b] = await hai({}, { soLuot: "L1t", soLuotZ: "L1t", giua: 3 });
+  assert.equal(noi(b)[0], 0, "lần đo trước không có dòng nào khác sổ thì chép trọn ở giữa không che gì");
+  [a, b] = await hai({ may: { [P]: 1 } }, { may: { [P]: 1 }, so: { [P]: 1 }, soLuot: "L2" });
+  assert.deepEqual([b.bang[P].chepLai, noi(b)[0]], [0, 0], "lượt tăng dần gửi dòng ấy thì không phải chép trọn");
+  assert.doesNotMatch(noi(b)[1], /không dòng nào bị bỏ sót/, "chỉ nói được về dòng khác sổ ở lần đo trước");
+  // Có lượt đang giữ khoá đồng bộ, hay từ điển che đã đổi sau lượt: không kết luận, không nhớ.
+  for (const l2 of [{ dangGiu: true, may: { [P]: 1 } }, { tuDien: "T2", cloud: { [P]: 5 } }]) {
+    [a, b] = await hai({}, l2);
+    assert.deepEqual([b.lech, b.nho, noi(b)[0]], [[], undefined, 3], noi(b)[1]);
+    assert.match(noi(b)[1], /^KHÔNG KẾT LUẬN: /);
+  }
+  assert.match(noi(b)[1], /từ điển che/);
+  // Có dòng trong sổ mà dòng nào cũng khác sổ (lượt chép trọn bỏ qua bảng thì xoá băm của cả bảng): chưa kết luận, không phải lệch.
+  const caHai = doGia.bind(null, { luot: "L2", may: { [P]: 1 }, xoaBam: P });
+  b = await caHai((await doGia({ luot: "L1" })).nho);
+  assert.deepEqual([b.lech, b.bang[P].daSo, noi(b)[0]], [[], 0, 4], noi(b)[1]);
+  assert.match(noi(b)[1], /^CHƯA KẾT LUẬN ĐƯỢC: .*registry_projects/);
   // Đọc ra trống không phải là bằng nhau.
   [a, b] = await hai({}, { rong: P });
   assert.deepEqual([b.lech, noi(b)[0]], [[`${P}: không dòng nào so được (0 dòng trong sổ), không kết luận được`], 1]);
@@ -126,12 +150,12 @@ test("HT109/ma-thoat: 0 khớp có mốc so · 1 lệch, có mốc hay không ·
   try {
     const tep = path.join(goc, "khac-so.json");
     const h = "0".repeat(32);
-    for (const hong of ["", "{", "null", "{}", JSON.stringify({ luot: "L1" }), JSON.stringify({ khuon: 3, luot: "L1", doi: { [P]: [[h, h]] } }), JSON.stringify({ luot: "L1", doi: { [P]: [[h, h, h]] } }), JSON.stringify({ khuon: 3, luot: "L1", doi: { [P]: null } })]) {
+    for (const hong of ["", "{", "null", "{}", JSON.stringify({ luot: "L1" }), JSON.stringify({ khuon: 3, luot: "L1", doi: { [P]: [[h, h]] } }), JSON.stringify({ luot: "L1", doi: { [P]: [[h, h, h]] } }), JSON.stringify({ khuon: 3, luot: "L1", doi: { [P]: null }, ma: {} }), JSON.stringify({ khuon: 3, luot: "L1", doi: { [P]: [[h, h, h]] }, ma: {} })]) {
       writeFileSync(tep, hong);
       assert.equal(docNho(tep), null, hong);
     }
     assert.throws(() => docNho(goc), /EISDIR/, "đọc lỗi thì ném, lệnh thoát 2, không coi như không có gì khác sổ");
-    writeFileSync(tep, JSON.stringify({ khuon: 3, luot: "L1", doi: {} }));
+    writeFileSync(tep, JSON.stringify({ khuon: 3, luot: "L1", doi: {}, ma: {} }));
     assert.notEqual(docNho(tep), null, "đối chứng: đúng khuôn thì đọc được");
     assert.equal(noi(await doGia({ luot: "L2" }, docNho(tep)))[0], 4, "phần nhớ thiếu bảng thì không kết luận");
   } finally {
@@ -399,7 +423,7 @@ t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thi�
   assert.deepEqual([r.lech, r.bang.registry_projects.doiSau, r.bang.registry_projects.daSo], [[], 1, 5]);
   const noi = [];
   assert.equal(inKetQua(r, (s) => noi.push(s)), 0);
-  assert.match(noi.at(-1), /^khớp: .*1 dòng vừa đổi, lần đo kế soi tiếp$/);
+  assert.match(noi.at(-1), /^khớp: .*1 dòng đang khác sổ, lần đo kế soi tiếp$/);
   cap.ghiMgmt.length = 0;
   await cap.admin.query("UPDATE registry_buildings SET building_name = 'sửa tay' WHERE building_key = 'bld_thu_1'");
   await cap.admin.query("DELETE FROM offer_area_band WHERE offer_id = 'o2'");
@@ -416,6 +440,17 @@ t("HT109/lenh-so: lệnh so chỉ đọc nêu đúng dòng sửa tay, dòng thi�
   assert.equal(inKetQua(r, (s) => im.push(s)), 3);
   assert.match(im.join("\n"), /^KHÔNG KẾT LUẬN/);
   assert.doesNotMatch(im.join("\n"), /khớp/);
+  await cap.lc.query("DELETE FROM cloud_sync_ledger_meta WHERE k = 'dang_chay'");
+  // Lượt chép trọn đang đọc chưa để dấu nào ngoài khoá tư vấn; từ điển che đổi sau lượt thì bản che ở hai phía khác nhau.
+  const giu = await moLocal(cap);
+  await giu.query(`SELECT pg_advisory_lock(${SC.KHOA_CLOUD_MAY_THU})`);
+  r = await soHai(cap);
+  assert.deepEqual([inKetQua(r, () => {}), r.nho], [3, undefined], "có lượt giữ khoá đồng bộ");
+  await giu.query(`SELECT pg_advisory_unlock(${SC.KHOA_CLOUD_MAY_THU})`);
+  assert.equal((await soHai(cap)).chen, false, "đối chứng: nhả khoá thì so được");
+  r = await soHai(cap, undefined, { sourceEntries: [...TU_DIEN, { ...TU_DIEN[0], realName: "Nguongia Moi" }] });
+  assert.deepEqual([inKetQua(r, (s) => im.push(s)), r.lech], [3, []], "từ điển che đã đổi");
+  assert.match(im.at(-1), /từ điển che/);
   // Kết nối ghi được ở một phía thì từ chối chạy.
   await assert.rejects(soNamBang({ sc: SC, local: await moLocal(cap), exec: cap.exec, sourceEntries: TU_DIEN }), /không ở chế độ chỉ đọc \(máy thu off, cloud on\)/);
   await assert.rejects(soNamBang({ sc: SC, local: await chiDoc(cap), exec: (s) => cap.exec(s.replace("BEGIN READ ONLY; ", "")), sourceEntries: TU_DIEN }), /không ở chế độ chỉ đọc \(máy thu on, cloud off\)/);
@@ -498,6 +533,15 @@ t("HT109/bo-sot: lượt tăng dần thấy dòng đổi, thêm, bớt mà khôn
   await luot(cap, "tang-dan");
   r = await soHai(cap, undefined, { nho: r.nho });
   assert.deepEqual([r.lech, inKetQua(r, () => {})], [[], 0], "gửi đủ rồi thì hết ngờ");
+  // Bị bỏ sót, rồi lượt chép trọn vá: hai phía bằng nhau, nhưng không được nói là không bỏ sót.
+  await doiDong(cap, 1, 11);
+  const truocTron = await soHai(cap);
+  await luotSot(cap, mod, NAM_BANG);
+  await cap.lc.query("INSERT INTO cloud_sync_ledger_meta (k, v) VALUES ('ep_tron', 'thử') ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v");
+  await luot(cap, "tron");
+  assert.deepEqual(await soThang(cap), [], "tiền đề: lượt chép trọn đã vá");
+  r = await soHai(cap, undefined, { nho: truocTron.nho });
+  assert.deepEqual([r.lech, Object.fromEntries(NAM_BANG.map((b) => [b, r.bang[b].chepLai])), inKetQua(r, () => {})], [[], moi(1), 4]);
   // Từng bảng một: chỉ bảng ấy bị gọi tên.
   let lan = 2;
   for (const b of NAM_BANG) {
@@ -592,12 +636,12 @@ t("HT109/tep-nho: tệp nhớ quyền 600, chỉ có mã lượt, tên bảng v�
     assert.deepEqual(docNho(tep), nho);
     const chu = readFileSync(tep, "utf8");
     for (const b of NAM_BANG) assert.deepEqual([nho.doi[b].length, nho.doi[b][0].length], [1, 3]);
-    assert.equal(chu.replace(nho.luot, "").replace(/"[0-9a-f]{32}"/g, "").replace(new RegExp(NAM_BANG.join("|"), "g"), "").replace(/[{}[\]:,"]/g, ""), "khuon3luotdoi", "còn chữ nào khác ngoài tên bảng và băm");
-    for (const hong of ["{", "{}", JSON.stringify({ khuon: 3, luot: "x", doi: { registry_projects: [["1001", "giá trị", "x"]] } }), JSON.stringify({ khuon: 3, luot: "x", doi: { bang_la: [] } })]) {
+    assert.equal(chu.replace(nho.luot, "").replace(/"[0-9a-f]{32}"/g, "").replace(new RegExp(NAM_BANG.join("|"), "g"), "").replace(/[{}[\]:,"]/g, ""), "khuon3luotdoima", "còn chữ nào khác ngoài tên bảng và băm");
+    for (const hong of ["{", "{}", JSON.stringify({ khuon: 3, luot: "x", doi: { registry_projects: [["1001", "giá trị", "x"]] }, ma: { registry_projects: [] } }), JSON.stringify({ khuon: 3, luot: "x", doi: { bang_la: [] }, ma: { bang_la: [] } })]) {
       writeFileSync(tep, hong);
       assert.equal(docNho(tep), null, hong);
     }
-    assert.throws(() => ghiNho(tep, { khuon: 3, luot: "x", doi: { registry_projects: [["1001", "giá trị", "x"]] } }), /sai khuôn/);
+    assert.throws(() => ghiNho(tep, { khuon: 3, luot: "x", doi: { registry_projects: [["1001", "giá trị", "x"]] }, ma: { registry_projects: [] } }), /sai khuôn/);
   } finally {
     rmSync(goc, { recursive: true, force: true });
   }

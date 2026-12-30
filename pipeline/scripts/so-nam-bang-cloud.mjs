@@ -6,16 +6,18 @@
 //   · dòng máy thu còn đúng băm trong sổ (chưa đổi từ lượt ấy) thì nội dung trên cloud phải bằng nó. Khác nghĩa là có cột đổi mà không được gửi,
 //     và phép so nêu bảng.cột;
 //   · dòng máy thu đã khác sổ thì hoặc đổi sau lượt, hoặc bị lượt ấy bỏ sót. Một lần đo không phân biệt được, nên chỉ đếm và nhớ băm của nó (tệp ở
-//     ngoài kho: số khuôn, mã lượt, tên bảng, băm khoá, băm dòng, băm sổ). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên (cùng nội dung, cùng mã lượt
+//     ngoài kho: số khuôn, mã lượt, tên bảng, băm khoá, băm dòng, băm sổ, băm mã lượt). Lần đo ở lượt sau mà dòng ấy vẫn y nguyên, sổ cũng y nguyên (cùng nội dung, cùng mã lượt
 //     đã ghi), thì lượt giữa hai lần đo đã bỏ sót nó: lệch. Dòng vắng sổ không mang mã lượt: chỉ một lượt ở giữa thì mới chắc là bỏ sót, nhiều lượt thì
 //     có thể nó đã được gửi, xoá, rồi thêm lại, nên chưa kết luận.
 //     Chưa có lần đo ở lượt trước để đối chiếu (lần đầu, mất tệp, đo hai lần cùng một lượt, hay lần trước có bảng không so được) thì không kết luận.
 //     Sổ y nguyên mà dòng đã đổi tiếp thì cũng có thể là bỏ sót: chưa kết luận, không nói khớp.
+//     Lượt chép trọn (mỗi đêm một lần, và sau lượt hỏng) ghi lại cả sổ nên xoá dấu vết: có nó ở giữa thì không biết các lượt tăng dần trước nó có bỏ sót
+//     dòng khác sổ ở lần đo trước hay không, cũng chưa kết luận. Muốn soi bỏ sót thì đo hai lần trong cùng khoảng giữa hai lượt chép trọn.
 //     Báo oan được trong hai ca. Một: dòng đổi, đổi về, rồi đổi lại đúng giá trị cũ giữa hai lần đo mà không lượt nào bắt được. Hai: giữa hai lần đo chỉ có
 //     lượt đẩy riêng tin S03 (PL22, nấc «day»), lượt ấy đổi mã lượt trong sổ mà không gửi năm bảng; hàng HT123 sửa ca này. Gặp «bỏ sót» thì đối chiếu tay dòng
 //     ấy trước khi kết luận.
-// Chỉ in tên bảng, tên cột, số đếm; không in giá trị. Thoát 0 khớp · 1 lệch · 2 gõ sai hay lỗi · 3 có lượt đồng bộ chen vào,
-// đo lại · 4 chưa kết luận: có bảng chưa có lần đo ở lượt trước, hay có dòng chưa loại được là bị bỏ sót; đo lại sau lượt kế.
+// Chỉ in tên bảng, tên cột, số đếm; không in giá trị. Thoát 0 khớp · 1 lệch · 2 gõ sai hay lỗi · 3 có lượt đồng bộ chen vào, hay từ điển che đổi sau lượt:
+// đo lại · 4 chưa kết luận: có bảng chưa có lần đo ở lượt trước, có dòng chưa loại được là bị bỏ sót, hay cả bảng khác sổ; đo lại sau lượt kế.
 import { createHash } from "node:crypto";
 import { chmodSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -48,8 +50,9 @@ export function cotKhac(a, b) {
 /**
  * @param {{ sc: object, local: object, exec: Function, sourceEntries?: any[], boCot?: object }} o
  *   sc: mô-đun sync-cloud · local: kết nối máy thu mở bằng sc.localTypes · exec(sql): một câu gửi cloud, trả dòng của câu cuối
- *   nho: { khuon, luot, doi: { [bảng]: [[băm khoá, băm dòng, băm sổ]] } } của lần đo trước, để nhận ra dòng bị bỏ sót; băm sổ gồm cả mã lượt đã ghi dòng ấy
- * @returns {{ luot, chen: boolean, bang: { [ten]: { cloud, daSo, doiSau, sot, ngo, gui, cot: { [cột]: số dòng }, thieu, thua, boQua? } }, lech: string[], soi: boolean, chuaMoc: string[], nho }}
+ *   nho: { khuon, luot, doi: { [bảng]: [[băm khoá, băm dòng, băm sổ]] }, ma: { [bảng]: [băm mã lượt] } } của lần đo trước, để nhận ra dòng bị bỏ sót; băm sổ gồm cả
+ *   mã lượt đã ghi dòng ấy; ma là các mã lượt có trong sổ khi ấy, để nhận ra lượt chép trọn ở giữa
+ * @returns {{ luot, chen: boolean, tuDien?: boolean, bang: { [ten]: { cloud, daSo, doiSau, sot, ngo, chepLai, gui, cot: { [cột]: số dòng }, thieu, thua, boQua? } }, lech: string[], soi: boolean, chuaMoc: string[], nho }}
  */
 export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GIO_CHUNG, nho = null }) {
   const { rows: [{ TimeZone: tz }] } = await local.query("SHOW TimeZone");
@@ -59,7 +62,10 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
   const tren = (await cloud("SELECT current_setting('transaction_read_only') AS v"))[0]?.v;
   if (may !== "on" || tren !== "on") throw new Error(`kết nối không ở chế độ chỉ đọc (máy thu ${may}, cloud ${tren ?? "không đọc được"}), từ chối chạy`);
   const maCloud = async () => (await cloud(sc.DAU_CLOUD_SQL))[0]?.run_id ?? null;
-  const maSo = async () => (await local.query("SELECT k, v FROM cloud_sync_ledger_meta WHERE k IN ('luot_nhan', 'dang_chay', 'thu_lai', 'hong')")).rows;
+  // Lượt chép trọn khi công tắc là «trọn», và lượt đẩy riêng, không để dấu trong sổ lúc đang đọc máy thu; nhưng lượt nào cũng giữ khoá tư vấn từ đầu.
+  const maSo = async () => (await local.query(`SELECT k, v FROM cloud_sync_ledger_meta WHERE k IN ('luot_nhan', 'dang_chay', 'thu_lai', 'hong')
+    UNION ALL SELECT 'dang_giu_khoa', '1' WHERE EXISTS (SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND granted AND objsubid = 1
+      AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) AND (classid::bigint << 32) | objid::bigint = ${sc.KHOA_CLOUD_MAY_THU}::bigint)`)).rows;
   const nhan = (rows) => rows.find((r) => r.k === "luot_nhan")?.v ?? null;
   const truoc = await maSo();
   const luot = nhan(truoc);
@@ -91,6 +97,9 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
   });
   const kho = await sc.syncOnce({ local: moc, exec: sc.execKho, log: () => {}, kho: true, kieu: "tron", so: { trangThai: "rong", bang: new Map() }, fill: [...NAM_BANG], env: {}, ...(sourceEntries ? { sourceEntries } : {}) });
 
+  // Bản che trên cloud dùng từ điển lúc lượt chạy; từ điển đã đổi thì so ra khác mà không lượt nào sai. Lượt kế tự chép trọn.
+  if ((await local.query("SELECT v FROM cloud_sync_ledger_meta WHERE k = 'tu_dien'")).rows[0]?.v !== kho.tuDien) return { ...chen, tuDien: true };
+
   const cotCloud = new Map(NAM_BANG.map((b) => [b, []]));
   for (const r of await cloud(`SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = 'public' AND table_name IN (${NAM_BANG.map(lit).join(", ")})`)) cotCloud.get(r.t).push(r.c);
 
@@ -98,6 +107,7 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
   const lech = [];
   // Mốc tính riêng từng bảng: bảng không so được ở lần đo nào thì lần ấy không để lại mốc cho nó, không ghi thành «0 dòng khác sổ».
   const doi = {};
+  const ma = {};
   const coMoc = (b) => !!nho && nho.luot !== luot && Array.isArray(nho.doi[b]);
   const chuaMoc = NAM_BANG.filter((b) => !coMoc(b));
   for (const b of NAM_BANG) {
@@ -142,6 +152,10 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
     const vang = new Set(khacSo.filter((pk) => !s.has(pk)).map(md5));
     const cu = new Map(coMoc(b) ? nho.doi[b].map(([k, h, so]) => [k, { h, so }]) : []);
     const yNguyen = doi[b].filter(([k, , so]) => cu.get(k)?.so === so); // sổ không cho thấy lượt nào ở giữa đã gửi dòng ấy
+    // Không dòng sổ nào còn mã lượt có ở lần đo trước: cả bảng đã được chép trọn lại.
+    const lay = [...new Set([...s.values()].map((x) => md5(x.l)))];
+    ma[b] = lay;
+    const chepLai = cu.size && !nho.ma[b].some((x) => lay.includes(x)) ? cu.size : 0;
     const sot = yNguyen.filter(([k, h]) => cu.get(k).h === h && (motLuot || !vang.has(k))).length;
     const ngo = yNguyen.length - sot; // dòng đổi tiếp, hay dòng vắng sổ qua nhiều lượt: không chắc
     const cot = {};
@@ -153,22 +167,23 @@ export async function soNamBang({ sc, local, exec, sourceEntries, boCot = COT_GI
         for (const c of cotKhac(dong.get(khoaCua(j).pk), j)) cot[c] = (cot[c] ?? 0) + 1;
       }
     }
-    bang[b] = { cloud: tren.size, daSo, doiSau: khacSo.length, sot, ngo, gui: gui[b], cot, thieu, thua };
+    bang[b] = { cloud: tren.size, daSo, doiSau: khacSo.length, sot, ngo, chepLai, gui: gui[b], cot, thieu, thua };
     for (const [c, n] of Object.entries(cot)) lech.push(`${b}.${c}: ${n} dòng khác nội dung`);
     if (docLai < nghi.length) lech.push(`${b}: ${nghi.length - docLai} dòng khác nội dung nhưng đọc lại không thấy`);
     if (sot) lech.push(`${b}: lượt đồng bộ bỏ sót ${sot} dòng đã đổi từ trước lần đo trước`);
     if (thieu) lech.push(`${b}: cloud thiếu ${thieu} dòng của sổ`);
     if (thua) lech.push(`${b}: cloud thừa ${thua} dòng ngoài sổ`);
-    if (!daSo) lech.push(`${b}: không dòng nào so được (${s.size} dòng trong sổ), không kết luận được`);
+    if (!s.size) lech.push(`${b}: không dòng nào so được (${s.size} dòng trong sổ), không kết luận được`);
   }
   const sau = await maSo();
   if (nhan(sau) !== luot || sau.length !== 1 || (await maCloud()) !== luot) return { ...chen, bang };
-  return { luot, chen: false, bang, lech, soi: !chuaMoc.length, chuaMoc, nho: { khuon: KHUON_NHO, luot, doi } };
+  return { luot, chen: false, bang, lech, soi: !chuaMoc.length, chuaMoc, nho: { khuon: KHUON_NHO, luot, doi, ma } };
 }
 
 /** Đổi cách tính băm trong tệp nhớ thì tăng số này: tệp của bản cũ bị coi như không có, không bị so nhầm. */
 const KHUON_NHO = 3;
-const laNho = (o) => o?.khuon === KHUON_NHO && typeof o.luot === "string" && !!o.doi && Object.entries(o.doi).every(([b, x]) => NAM_BANG.includes(b) && Array.isArray(x) && x.every((d) => Array.isArray(d) && d.length === 3 && d.every((h) => /^[0-9a-f]{32}$/.test(h))));
+const laNho = (o) => o?.khuon === KHUON_NHO && typeof o.luot === "string" && !!o.doi && Object.entries(o.doi).every(([b, x]) => NAM_BANG.includes(b) && Array.isArray(x) && x.every((d) => Array.isArray(d) && d.length === 3 && d.every((h) => /^[0-9a-f]{32}$/.test(h))))
+  && !!o.ma && Object.keys(o.ma).sort().join() === Object.keys(o.doi).sort().join() && Object.values(o.ma).every((x) => Array.isArray(x) && x.every((h) => /^[0-9a-f]{32}$/.test(h)));
 /** Phần nhớ của lần đo trước; vắng hay hỏng → null (lần đo ấy không kết luận). */
 export function docNho(tep) {
   try {
@@ -191,7 +206,7 @@ export function ghiNho(tep, nho) {
 /** In kết quả, trả mã thoát. */
 export function inKetQua(r, out = console.log) {
   if (r.chen) {
-    out("KHÔNG KẾT LUẬN: có lượt đồng bộ đang chạy, vừa hỏng, hay chen vào lúc đo. Đo lại sau khi lượt xong.");
+    out(r.tuDien ? "KHÔNG KẾT LUẬN: từ điển che đã đổi sau lượt gần nhất. Đo lại sau lượt kế." : "KHÔNG KẾT LUẬN: có lượt đồng bộ đang chạy, vừa hỏng, hay chen vào lúc đo. Đo lại sau khi lượt xong.");
     return 3;
   }
   out(`lượt ${r.luot}`);
@@ -202,15 +217,18 @@ export function inKetQua(r, out = console.log) {
   for (const l of r.lech) out(`LỆCH ${l}`);
   const cho = Object.values(r.bang).reduce((n, x) => n + (x.doiSau ?? 0), 0);
   if (r.lech.length) return 1;
-  const ngo = Object.entries(r.bang).filter(([, x]) => x.ngo).map(([b, x]) => `${b} ${x.ngo} dòng`);
-  if (!r.soi || ngo.length) {
+  const co = (f) => Object.entries(r.bang).filter(([, x]) => f(x)).map(([b, x]) => `${b} ${f(x)} dòng`).join(", ");
+  const [ngo, chepLai, caBang] = [co((x) => x.ngo), co((x) => x.chepLai), co((x) => (x.daSo === 0 ? x.doiSau : 0))];
+  if (!r.soi || ngo || chepLai || caBang) {
     const vi = [];
     if (!r.soi) vi.push(`chưa có lần đo ở lượt trước để soi dòng bị bỏ sót${r.chuaMoc?.length ? ` (${r.chuaMoc.join(", ")})` : ""}`);
-    if (ngo.length) vi.push(`có thể bị bỏ sót: ${ngo.join(", ")} khác sổ từ lần đo trước, và sổ không cho biết các lượt ở giữa có gửi chúng hay không`);
-    out(`CHƯA KẾT LUẬN ĐƯỢC: ${vi.join("; ")}; ${cho} dòng đang khác sổ, đo lại sau lượt kế${ngo.length ? ", vẫn thế thì đối chiếu tay" : ""}. Mọi dòng so được thì bằng nhau.`);
+    if (ngo) vi.push(`có thể bị bỏ sót: ${ngo} khác sổ từ lần đo trước, và sổ không cho biết các lượt ở giữa có gửi chúng hay không`);
+    if (chepLai) vi.push(`có lượt chép trọn ở giữa đã ghi lại sổ của ${chepLai} khác sổ ở lần đo trước, nên không biết lượt tăng dần nào trước nó có bỏ sót chúng không`);
+    if (caBang) vi.push(`không dòng nào so được: ${caBang} đều khác sổ`);
+    out(`CHƯA KẾT LUẬN ĐƯỢC: ${vi.join("; ")}; ${cho} dòng đang khác sổ, đo lại sau lượt kế${ngo ? ", vẫn thế thì đối chiếu tay" : ""}.${caBang ? "" : " Mọi dòng so được thì bằng nhau."}`);
     return 4;
   }
-  out(`khớp: năm bảng, từng dòng, mọi cột; không dòng nào bị bỏ sót từ lần đo trước${cho ? `; ${cho} dòng vừa đổi, lần đo kế soi tiếp` : ""}`);
+  out(`khớp: năm bảng, từng dòng so được, mọi cột; không dòng nào khác sổ ở lần đo trước còn bị bỏ sót${cho ? `; ${cho} dòng đang khác sổ, lần đo kế soi tiếp` : ""}`);
   return 0;
 }
 
