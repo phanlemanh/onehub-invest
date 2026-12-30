@@ -40,6 +40,13 @@ Nó in `MAIN=`, `BAM=`, `TAM=`, `BAK=`. **Tệp này KHÔNG khởi động lại
 cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/cai.sh '<băm sha256 của tệp vá, ghi trong lời giao>'
 ```
 
+`cai.sh` in câu «HỎNG SAU BƯỚC 1.5» nghĩa là nó ĐÃ BẮT ĐẦU thay dist — dist trên máy
+CÓ THỂ ĐÃ ĐỔI. Gặp câu ấy thì **KHÔNG khởi động lại gateway**, chạy lùi ngay rồi báo LL:
+
+```bash
+bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
+```
+
 So với runbook `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: bỏ bước thử bộ chiếu, vì bản vá không đụng phần media và mã album.
 
 ## 1b. Khởi động lại gateway — khối RIÊNG
@@ -50,37 +57,39 @@ So với runbook `docs/ops/runbook-openclaw-hook.md` mục «Mã album»: bỏ b
 BAT=$(date -Iseconds); launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
 ```
 
-Rồi lập tệp mốc cho lệnh phán lùi, trong cùng cửa sổ (đặt lại `MAS3_TR_MOC`, `MAS3_CFG_SHA` của lượt hai trước):
+Rồi lập tệp mốc cho lệnh phán lùi, trong cùng cửa sổ (đặt lại `MAS3_TR_MOC`, `MAS3_CFG_SHA` của lượt hai trước). Lệnh đầu chờ PID hiện,
+tối đa 2 phút; quá 2 phút thì để rỗng (runbook, dòng `pidSauBat`):
 
 ```bash
-P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); [ "$P" = - ] && P=''; T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
+P=-; for i in $(seq 1 24); do P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); case "$P" in ''|-) P=''; sleep 5;; *) break;; esac; done; echo "PID: ${P:-chưa có sau 2 phút}"
+T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
 ```
 
-## 2. Số chạy thử (bản vá mới, patch tại commit `cf2d36e92929ec95fc1b1719dc60b6b3232f9c0a`)
+## 2. Số chạy thử (bản vá cuối, tệp vá sha256 `70e2b6468e7a50ba7f043e0308c9471cd28a7a031920d988049069898db7387e`, commit `05e51d257770a3ee4275992158012e53c67fc9eb`)
 
-Sáu chế độ trên đúng bản vá cuối, tệp ra ghi 06:54–07:01 ngày 30/12, mọi chế độ thoát 0,
-chạy hai lượt ra giống hệt nhau. Lượt chấm 1 REJECT vì đầu lượt hỏi thứ hai kết luận «mất
-phiên» trong lúc một lượt hỏi khác còn đang đăng nhập lại. Bản này chờ khoá đăng nhập đang
-chạy; hai ca đo mới «… bị từ chối đúng lúc lượt khác còn đang đăng nhập lại» đỏ trên bản
-177c3f14c và đạt trên bản này:
+Sáu chế độ trên đúng tệp vá cuối, tệp ra ghi 15:57–15:59 ngày 30/12, mọi chế độ thoát 0
+(chạy lại sau hai lần máy tự khởi động 14:15 và 15:15). Bốn chỗ mã đổi so với 475a142ad:
+lỗi không mã mà không có kết nối sống thì bỏ phiên rồi trả unknown; câu «Đăng nhập thất
+bại» chỉ là bằng chứng bước đăng nhập khi chưa vào bước hỏi; phiên vừa đăng nhập bị từ
+chối thì bỏ phiên như bản đang chạy; loại kho hỏng ở bước đăng nhập in «kho-loi», phiên
+bị thay lúc đang đăng nhập in «phien-doi». Test đơn vị 28 ca, LL đã phá từng chỗ a, b, c
+và nhãn kho-loi của d — mỗi chỗ đúng một ca đỏ:
 
 - `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
 - `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «bốn tình huống chồng nhau đạt:
-  7 phép thử», hai bản phá đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
+  7 phép thử», «bảng mốc × việc xen vào đạt: 226 ô, ô nào cũng đỏ được», hai bản phá
+  đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
 - `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
   bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
 - `chay.sh cho-khac` — thoát 0, «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ
-  test có sẵn của plugin trên bản đã vá: 235 đạt, 0 đỏ, 0 tệp không nạp được.
+  test có sẵn của plugin trên bản đã vá: 244 đạt, 0 đỏ, 0 tệp không nạp được.
 - `chay.sh khoa-gui` — thoát 0, «VHZ3-AC-5 đạt: 7 lớp».
 - `chay.sh dien-tap` — thoát 0, «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
-- Test đơn vị `zalo-js.session-query.test.ts` — 19/19 (mỗi hàng bảng quyết định một ca;
-  ca mới «lượt A bị từ chối đúng lúc lượt khác còn đang đăng nhập lại → chờ khóa, dùng
-  phiên mới»; ca O và ca D để phép gọi không bao giờ trả lời, đồng hồ giả qua 12 giây,
-  câu quá giờ do withTimeout của mã sinh ra).
+- Test đơn vị `zalo-js.session-query.test.ts` — 28/28 (mỗi hàng bảng quyết định một ca).
 - Ghi kho lúc khoẻ: «ghi kho phiên 0 lần (trước vòng 0)» — bằng bản trước vòng.
-- Bộ test có sẵn của plugin (shard zalo): 235/235 trên bản vá, nền trước vá 216/216.
+- Bộ test có sẵn của plugin (shard zalo): 244/244 trên bản vá, nền trước vá 216/216.
 
 ## 3. Sao lưu trước
 
@@ -96,14 +105,39 @@ bản sao lưu có thật TRƯỚC khi đụng gì (thiếu thì dừng, chưa �
 `config validate`. KHÔNG khởi động lại gateway trong tệp này.
 
 ```bash
-cd ~/dev/onehub-invest
-bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
-# rồi khởi động lại gateway đúng một lần, CHỈ khi lệnh phán lùi ra «lui-bat-lai» và Mạnh cho lời riêng lúc làm.
+cd ~/dev/onehub-invest && bash _acceptance/va-goc-bo-hen-khoi-dong-lai/lui.sh '<BAK mà cai.sh đã in ra>'
 ```
+
+Rồi khởi động lại gateway đúng một lần, CHỈ khi lệnh phán lùi ra «lui-bat-lai» và Mạnh cho lời riêng lúc làm.
 
 Lùi xong `diff -r` với bản sao lưu phải rỗng (đối chiếu thêm bằng `so-dist.mjs`, thoát 0).
 
-## 5. Lệnh kiểm sau (năm điều đã dùng hai lần ngày 29/12)
+Sau khi lùi và khởi động lại: **lập TỆP MỐC MỚI** cho lệnh phán lùi (`batLuc`,
+`pidSauBat` của lần bật mới; `transcript`, `cfgSha` giữ nguyên — đặt lại `MAS3_TR_MOC`,
+`MAS3_CFG_SHA` của mục 0 trước) rồi **canh lại 30 phút bằng tệp mốc mới**. Dùng mốc cũ
+thì `phai-lui.mjs` so với thời điểm trước cài và phán «lui-bat-lai» mãi:
+
+> Chỉ chạy khi Mạnh cho lời riêng ngay lúc làm, đúng một lần:
+
+```bash
+BAT=$(date -Iseconds); launchctl kickstart -k "gui/$(id -u)/ai.openclaw.gateway"
+P=-; for i in $(seq 1 24); do P=$(launchctl list | awk '/ai.openclaw.gateway$/ {print $1}'); case "$P" in ''|-) P=''; sleep 5;; *) break;; esac; done; echo "PID: ${P:-chưa có sau 2 phút}"
+T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;require("fs").writeFileSync(e.HOME+"/.config/onehub/vhz3/moc.json",JSON.stringify({transcript:JSON.parse(e.T),cfgSha:e.S,batLuc:e.B,pidSauBat:e.P}))'
+```
+
+Canh lại 30 phút đầu bằng tệp mốc mới:
+
+```bash
+node collector/openclaw/tests/ma-album/phai-lui.mjs ~/.config/onehub/vhz3/moc.json
+```
+
+### Cài lại khi máy đã có VHZ3
+
+`cai.sh` chỉ nhận bản đang chạy là bản CHỈ có mã album, nên cài bản mới đè lên bản VHZ3 cũ sẽ dừng. Làm mục 0
+trước; lượt hai thoát 0 thì chạy `lui.sh` với bản sao lưu của lần cài trước, rồi `cai.sh` ngay sau. Giữa hai lệnh KHÔNG khởi động lại
+gateway: chỉ khởi động lại một lần, sau khi cài xong (mục 1b).
+
+## 5. Lệnh kiểm sau (sáu điều; năm điều đầu đã dùng hai lần ngày 29/12, điều 6 — agent 0 lượt — là bắt buộc)
 
 1. `openclaw gateway call health --json` — kênh zalouser `linked=true`, `running=true`,
    `lifecycle=ready`, không `lastError`.
@@ -133,6 +167,9 @@ so với 10 lần của 35 ngày trước.
   chặn. Chạy `lui.sh` (mục 4), rồi xin lời riêng của Mạnh để khởi động lại một lần.
 - `chua-ro`: canh tiếp.
 
+Sau một lần lùi và bật lại, lập tệp mốc mới như mục «Cách lùi — `lui.sh`» ghi rồi canh
+lại 30 phút bằng tệp mới; dùng mốc cũ sẽ phán sai mãi.
+
 Kênh vẫn `running=false` sau 15 phút, hay nhịp 15 phút không ra `accs=1/1`, mà lệnh trả `chua-ro` thì báo LL; không tự lùi.
 
 ## Khung giờ cài đề xuất
@@ -150,5 +187,4 @@ canh, ngoài 14:00–14:45.
 
 Lời thường trực «kênh S03 đứt mà phiên còn thì mở riêng kênh» của Mạnh (29/12,
 `~/.config/onehub/s03-mo-lai/quy-tac-mo-lai.md`) chỉ hết hiệu lực **sau khi** kênh đã
-lên bằng bản mới và cả năm điều kiểm ở mục 5 đều đạt. Nếu phải lùi theo mục «Điều kiện
-phải lùi» thì lời ấy **còn nguyên**, quay lại dùng như trước khi cài.
+lên bằng bản mới và cả sáu điều kiểm ở mục 5 đều đạt (điều 6 — agent 0 lượt — là bắt buộc). Nếu phải lùi theo mục «Khi có sự cố sau cài: làm theo lệnh phán lùi, không tự quyết» thì lời ấy **còn nguyên**, quay lại dùng như trước khi cài.
