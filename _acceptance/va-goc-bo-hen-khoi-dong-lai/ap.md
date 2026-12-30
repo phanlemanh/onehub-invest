@@ -78,8 +78,8 @@ và nhãn kho-loi của d — mỗi chỗ đúng một ca đỏ:
 - `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
-- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «bốn tình huống chồng nhau đạt:
-  7 phép thử», «bảng mốc × việc xen vào đạt: 226 ô, ô nào cũng đỏ được», hai bản phá
+- `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «bảy tình huống chồng nhau đạt:
+  15 phép thử», «bảng mốc × việc xen vào đạt: 226 ô, ô nào cũng đỏ được», hai bản phá
   đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
 - `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
   bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
