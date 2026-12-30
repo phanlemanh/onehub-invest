@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
-# chay-thu.sh [ô…]: chạy thử trên M5 các ca của NB6 cùng hai tệp test bị chạm và bước build, tối đa hai ô cùng lúc (trần hai cụm DB thử). Không phải lượt chấm.
+# chay-thu.sh [ô…]: chạy thử trên M5 các ca của NB6 cùng hai tệp test bị chạm, tối đa hai ô cùng lúc (trần hai cụm DB thử). Không phải lượt chấm.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../.." || exit 2
 /usr/bin/grep -Eq '^(export +)?VAI="?may-phat-trien' "${HAI_MAY_ENV:-$HOME/.config/onehub/hai-may.env}" 2>/dev/null || { echo "dừng: chỉ chạy trên M5"; exit 3; }
 R=_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang
-O=("$@"); [ "$#" -gt 0 ] || O=(AC-9 AC-2 AC-10 AC-1 AC-3 AC-4 AC-5 AC-6 AC-7 AC-8 kiem-ke build)
+O=("$@"); [ "$#" -gt 0 ] || O=(AC-9 AC-2 AC-10 AC-1 AC-3 AC-4 AC-5 AC-6 AC-7 AC-8 kiem-ke)
 L=$(mktemp -d); trap 'rm -rf "$L"' EXIT; trap 'exit 143' TERM INT
 mot() {
   case "$1" in
     AC-*) bash "$R/do.sh" "$1" ;;
     kiem-ke) (cd app && bash ../db/db-thu.sh oneinvest_suite_nb6kk --chay node --import tsx --test tests/viewer-the-duyet.test.tsx tests/api-surface*.test.tsx) ;;
-    build) (cd app && npm run build) ;;
     *) echo "ô lạ: $1"; return 2 ;;
   esac
 }

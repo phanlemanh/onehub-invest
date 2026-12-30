@@ -286,7 +286,7 @@ test("NB6-AC-3 cửa nộp chỉ nhận khoá trợ lý: mọi lối xưng danh 
   const khoa = await capKhoa("nb6-ba"), keo = await capKhoa("nb6-ba-keo", { scope: "ops:pull" }), chet = await capKhoa("nb6-ba-chet", { scope: "ops:dead-man" })
   const v = await loMoi("nb6-ba-lo"), CHUNG = "nb6-mat-khau-chung-cua-may"
   const BANG: [string, Record<string, string>, number][] = [
-    ["không header", {}, 401], ["phiên viewer", { cookie: vai.viewer.cookie }, 401], ["phiên ops", { cookie: vai.ops.cookie }, 401], ["phiên admin", { cookie: vai.admin.cookie }, 401], ["phiên owner", { cookie: vai.owner.cookie }, 401],
+    ["không header", {}, 401], ["phiên ops", { cookie: vai.ops.cookie }, 401], ["phiên admin", { cookie: vai.admin.cookie }, 401], ["phiên owner", { cookie: vai.owner.cookie }, 401], ["phiên viewer", { cookie: vai.viewer.cookie }, 401],
     ["mật khẩu chung", xungDanh(CHUNG), 403], ["khoá ops:pull", xungDanh(keo), 403], ["khoá ops:dead-man", xungDanh(chet), 403], ["khoá lạ", xungDanh(`om_${"0".repeat(64)}`), 401],
     ["hai khoảng trắng", { authorization: `Bearer  ${khoa}` }, 401], ["bearer chữ thường", { authorization: `bearer ${khoa}` }, 401],
   ]
@@ -305,7 +305,7 @@ test("NB6-AC-3 cửa nộp chỉ nhận khoá trợ lý: mọi lối xưng danh 
     assert.equal((await nop(that, v, { ...xungDanh(khoa), cookie: vai.ops.cookie })).ma, 200)
     assert.deepEqual(await soKt(c, v.batch_id), [dongSo("nb6-ba", v)], "kèm phiên người thì vẫn ghi là máy")
     const quaPhien = await cuaNop({}, [['import { kiemTokenMay } from "@/lib/token-may"', 'import { kiemQuyen } from "@/lib/ops-access"'], [`await kiemTokenMay(req, "${PHAM_VI}")`, `await kiemQuyen(req, "label.write").then((q) => (q.ok ? { ok: true as const, ten: q.actor } : q))`]])
-    await assert.rejects(kiem(quaPhien), /ca phiên ops/, "chiều đỏ không đỏ: cửa nộp nhận phiên người")
+    await assert.rejects(kiem(quaPhien), /ca phiên ops\n\n200 !== 401/, "chiều đỏ không đỏ: cửa nộp nhận phiên người")
   } finally {
     delete process.env.OPS_API_TOKEN
   }
