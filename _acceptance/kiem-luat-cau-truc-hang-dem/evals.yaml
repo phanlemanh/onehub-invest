@@ -10,7 +10,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/that.sh LC3-AC-1
     paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/do-luat-danh-ba.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/dem/**, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Trên bản chép DB máy thu: tám số của lệnh --thu bằng tám số của dem-so.sql, lệch 0; in bảng ba cột (mốc 02/12, câu đếm, lệnh). dem-so.sql có commit trước mã và không gọi mã. Chiều đỏ: đổi L4 sang v_toa_l4 thì phép so đỏ và gọi tên L4; bản chép quá 7 ngày thì probe dừng, không báo đạt."
+    expected: "Trên bản chép DB máy thu: tám số của lệnh --thu bằng tám số của dem-so.sql, lệch 0; in bảng bốn cột (mốc 02/12, số 30/12, câu đếm, lệnh). dem-so.sql có commit trước mã và không gọi mã. Chiều đỏ: đổi L4 sang v_toa_l4 thì phép so đỏ và gọi tên L4; bản chép quá 7 ngày thì probe dừng, không báo đạt."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -19,7 +19,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-2
     paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/do-luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Danh bạ sạch viết trước: tám kiểm đều 0 với ít nhất một vật được xét ở mỗi kiểm. Mười một ca cấy (L1, L2, L3 gốc, L3 phân khu, L4, L5, L6, L7 ba kiểu, L8; ca L7 sai loại cấy bằng cách đổi loại nút sau khi tin đã trỏ vào): mỗi ca đúng một kiểm tăng đúng một và nêu tên vật, bảy kiểm kia y nguyên. Ca thứ mười hai: tin trỏ nút loại toà, đúng L1 và L7 cùng tăng. Tám bản mã bỏ điều kiện của một luật: ca của luật ấy đỏ ở cả tám."
+    expected: "Danh bạ sạch viết trước: tám kiểm đều 0 với ít nhất một vật được xét ở mỗi kiểm. Mười một ca cấy (L1, L2, L3 gốc, L3 phân khu, L4, L5, L6, L7 ba kiểu, L8; ca L7 sai loại cấy bằng cách đổi loại nút từ phân khu sang dự án sau khi tin đã trỏ vào): mỗi ca đúng một kiểm tăng đúng một và nêu tên vật, bảy kiểm kia y nguyên. Hai ca chồng: tin trỏ nút loại toà thì đúng L1 và L7 cùng tăng; gốc «X_CT» cạnh gốc «X» thì đúng L2 và L3 cùng tăng. Tám bản mã bỏ điều kiện của một luật: ca của luật ấy đỏ ở cả tám."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -35,7 +35,7 @@ evals:
     executor: test
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/thuan.sh LC3-AC-4
     paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.test.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Hàm thuần trên chuỗi đêm viết trước: đêm đầu 5 khoá → còn vi phạm cũ; 5 khoá cũ → còn vi phạm cũ; thêm một → không đạt, 1 mới, vẫn không đạt đêm sau; hết khoá ấy → còn vi phạm cũ; bớt một thêm một, tổng 5 → không đạt; khoá hết rồi quay lại → không đạt; với L7, L8 vắng sáu đêm rồi quay lại → vẫn cũ, vắng bảy đêm → mới; L8 có khoá ở đêm đầu → không đạt; 0 khoá → đạt; đêm giữa không đo được → tập cũ y nguyên; đổi số bản → lập lại. Bộ ca thứ hai cho lối kia của Hỏi-1. Bản mã so tổng số thay vì so tập thì ca bớt một thêm một đỏ."
+    expected: "Hàm thuần trên chuỗi đêm viết trước: đêm đầu 5 khoá → còn vi phạm cũ; 5 khoá cũ → còn vi phạm cũ; thêm một → không đạt, 1 mới, vẫn không đạt đêm sau; hết khoá ấy → còn vi phạm cũ; bớt một thêm một, tổng 5 → không đạt; khoá hết rồi quay lại → không đạt; với L7, khoá cũ vắng sáu đêm rồi quay lại → vẫn cũ, vắng bảy đêm → mới; khoá mới của L7 vắng một đêm → theo các khoá còn lại, quay lại → không đạt; L8 có khoá ở đêm đầu → không đạt; L7 trỏ nút nghỉ ở đêm đầu → không đạt; 0 khoá → đạt; đêm giữa không đo được → tập cũ y nguyên; đổi số bản → lập lại. Lối kia của Hỏi-1, cùng chuỗi đêm: L1, L4 tới L8 còn khoá → không đạt; L2, L3 chỉ khoá cũ → còn vi phạm cũ, có khoá mới → không đạt. Bản mã so tổng số thay vì so tập thì ca bớt một thêm một đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -53,7 +53,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-6
     paths: [pipeline/do-luat-danh-ba.mjs, pipeline/lib/luat-danh-ba.mjs, pipeline/do-lam-giau.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Chín ca: thiếu bảng S16, bảng S16 rỗng, height_type trống hết, cây rỗng, không còn phát biểu nào, một câu lỗi, một câu quá giờ, hai câu quá giờ, cả tám quá giờ: luật ấy ra không đo được kèm lý do bằng chữ viết sẵn, luật đã đếm xong vẫn có số, luôn đủ tám dòng. do-lam-giau --write thật với bước đo bị ép treo rồi bị ép lỗi: mã thoát như khi không có bước này, một dòng JOB WARN, không còn tiến trình con; lượt thứ tư trong ngày không chạy. Bản mã trả 0 khi thiếu bảng thì ca đỏ."
+    expected: "Mười một ca: thiếu bảng S16, bảng S16 rỗng, height_type trống hết, lần thu mới trống height_type mà lần cũ có, bảng phân khu của S09 và S16 rỗng (L6), cây rỗng, không còn phát biểu nào, một câu lỗi, một câu quá giờ, hai câu quá giờ, cả tám quá giờ: luật ấy ra không đo được kèm lý do bằng chữ viết sẵn, luật đã đếm xong vẫn có số, luôn đủ tám dòng. do-lam-giau --write thật với bước đo bị ép treo rồi bị ép lỗi: mã thoát như khi không có bước này, một dòng JOB WARN, không còn tiến trình con; lượt thứ tư trong ngày không chạy. Bản mã trả 0 khi thiếu bảng thì ca đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7
@@ -104,7 +104,7 @@ evals:
     executor: script
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/ap.sh
     paths: [_acceptance/kiem-luat-cau-truc-hang-dem/ap.md, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "ap.md có đủ năm mục: lệnh áp, số chạy thử (tám số của E1, kèm sha và ngày của bản chép), sao lưu trước, cách lùi, lệnh kiểm sau; tám số ấy trùng kết quả E1 của cùng lượt. Bỏ một mục hay sửa một số thì probe đỏ và gọi tên mục."
+    expected: "ap.md có đủ năm mục: lệnh áp, số chạy thử (tám số của E1, kèm sha và ngày của bản chép), sao lưu trước, cách lùi, lệnh kiểm sau, kèm bảng chỗ tăng so với số ngày 30/12; tám số ấy trùng kết quả E1 của cùng lượt. Bỏ một mục hay sửa một số thì probe đỏ và gọi tên mục."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E10b
     criterion: AC-10
@@ -112,5 +112,5 @@ evals:
     status: not-run
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/may-thu.sh
     paths: [_acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Không chạy trước khi ký: chỉ đo được sau khi gộp, trên máy thu, khi giữ khoá. Tám dòng của ngày, số bằng dem-so.sql chạy ngay sau."
+    expected: "Không chạy trước khi ký: chỉ đo được sau khi gộp, trên máy thu, khi giữ khoá. Tám dòng của ngày, không dòng nào skip, số bằng dem-so.sql chạy ngay sau."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

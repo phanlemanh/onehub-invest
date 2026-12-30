@@ -3,7 +3,7 @@
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ ra đúng số: tám số trên màn bằng số của một câu đếm viết riêng, chạy trên bản chép dữ liệu thật; chỗ nào khác số ngày 02/12 thì nói vì sao."
+   "p": "Sẽ ra đúng số: tám số trên màn bằng số của một câu đếm viết riêng, chạy trên bản chép dữ liệu thật. Câu đếm ấy đã chạy thử lúc 14:41 ngày 30/12."
   },
   {
    "id": "AC-2",
@@ -31,7 +31,7 @@
   },
   {
    "id": "AC-10",
-   "p": "Sẽ có hướng dẫn áp, bản sao lưu và cách lùi trước khi ký, rồi kiểm lại số ngay sau lượt đo đầu trên máy thu."
+   "p": "Sẽ có hướng dẫn áp, bản sao lưu và cách lùi trước khi ký, liệt chỗ nào tăng so với số ngày 30/12, rồi kiểm lại ngay sau lượt đo đầu."
   }
  ],
  "wont_do": [
@@ -83,7 +83,7 @@
   },
   {
    "i": 1,
-   "p": "Mỗi luật xét cả chỗ sai thật, chỗ trông giống sai, và trường hợp không đo được."
+   "p": "Số thật lúc 13:27 ngày 30/12: nút loại toà 3 · dự án lồng tên 26 cặp · tên mang loại hình 4 · khu thấp tầng ghi thành một toà 41 (18.054 căn) · phân khu trùng tên 5 cặp · toà treo thẳng 19 · tin trỏ sai chỗ 5 (707 tin sai loại, 8 tin lệch dự án) · dự án chưa duyệt nhận tin 0. Mỗi luật xét cả chỗ sai thật, chỗ trông giống sai, và khi không đo được."
   },
   {
    "i": 2,
@@ -113,7 +113,7 @@
   },
   {
    "i": 4,
-   "p": "Tin hết hạn rồi đăng lại có thể làm đỏ giả. Đã sửa: phải vắng bảy đêm mới coi là hết."
+   "p": "Tin hết hạn rồi đăng lại có thể làm đỏ giả. Đã sửa: chỗ sai cũ phải vắng bảy đêm mới coi là hết."
   },
   {
    "i": 5,
@@ -141,7 +141,7 @@
   },
   {
    "i": 11,
-   "p": "Hai dự án trùng tên hay khác tỉnh chưa rõ có tính không. Đang tính cả; xem danh sách thật rồi chốt."
+   "p": "Hai dự án trùng tên hay khác tỉnh chưa rõ có tính không. Đã chốt: tính cả, hiện có 26 cặp."
   },
   {
    "i": 12,

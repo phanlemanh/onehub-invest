@@ -29,3 +29,17 @@ Người soát chỉ đọc hồ sơ, bảng luật, migration và mã; không c
 | P1 | thiết kế §4, đêm đầu | Sai sinh sau 02/12 thành «cũ». | L8 có vi phạm ở đêm đầu mà hiện vàng. | AC-4, E4 | fixed: L8 và phần nút nghỉ bắt đầu rỗng; hồ sơ áp liệt chỗ tăng so với 02/12 |
 | P1 | dem-so.sql, L4 | Chọn dòng mới nhất không ổn định; dòng trống che dòng có khai. | Hai lượt ra hai tập toà, sinh vi phạm mới giả. | E1 | fixed: chỉ lấy dòng có khai, thêm khoá xếp |
 | P2 | AC-5, khoá, L4 | Ghi sai nhịp chạy; chưa nói băm gì; L4 chỉ đọc S16. | Đổi tên nút thành vi phạm mới. | E4, Out of scope | fixed: sửa nhịp, băm id, khai L4 chỉ đọc S16 |
+
+## Soát lại phần sửa
+
+Tác tử ngữ cảnh sạch thứ hai, 30/12 chiều, chỉ đọc. Mười lăm mục trên: 9 đã sửa đúng, 6 sửa thiếu (2, 5, 7, 8, 12, 13), 0 sửa sai. Thêm năm lỗi P1, đều đã sửa:
+
+| Lỗi | Xử lý |
+|---|---|
+| AC-4 cho lối kia của Hỏi-1 bắt cả L2, L3 đỏ, trái câu hỏi nói năm kiểm | AC-4 và E4 liệt từng luật theo đúng chữ bảng luật |
+| Luật bảy đêm không có chỗ lưu, và hai câu cho hai màu khác nhau | Lưu số đêm vắng; màu chỉ xét khoá có mặt đêm nay; chỉ áp cho khoá cũ của L7 |
+| Lần thu S16 mới bỏ khai thì L4 đứng mãi ở số cũ | Dự án mà lần thu mới nhất không dòng nào khai thì «không đo được»; thêm ca vào E6 |
+| Câu «danh bạ đã đổi, 25 lên 41» chưa có căn cứ | Đã đo: câu ấy sai. 0 trong 41 toà tạo sau 02/12, view cũ hôm nay vẫn ra 25; khác vì cách đếm |
+| L2 chưa có định nghĩa đủ để hai người ra cùng một số | Ghi cách chuẩn hoá ở thiết kế §3; cặp trùng y hệt tính cả tên một từ |
+
+Các lỗi P2 về câu đếm đã sửa trước khi chạy. Phần sửa của lượt này chưa có người thứ ba đọc; câu đếm thì đã chạy, 0 lỗi.

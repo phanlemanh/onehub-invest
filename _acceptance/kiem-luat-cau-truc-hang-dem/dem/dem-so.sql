@@ -1,13 +1,13 @@
 -- dem-so.sql — LC3 tám kiểm luật danh bạ: câu đếm độc lập, viết trước mã. Dùng để đếm lại mốc 02/12 và để so ở AC-1.
--- Chỉ đọc: phiên READ ONLY, trần 120 giây mỗi câu. CHƯA CHẠY LẦN NÀO: viết từ mã ngày 30/12 (main b77b045bf), đã có một lượt người khác đọc lại.
--- Chạy: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=0 -f _acceptance/kiem-luat-cau-truc-hang-dem/dem/dem-so.sql
+-- Chỉ đọc: phiên READ ONLY, trần 55 giây mỗi câu. Đã chạy trên M5 ngày 30/12, kết quả ở dem/ket-qua-3012.md.
+-- Chạy trên bản chép ở M5 qua khe phụ: bash _acceptance/kiem-luat-cau-truc-hang-dem/dem/dem-m5.sh <chep_luc>
 -- Tin tính ở L7, L8 là tin còn trong view sale_offers (retired_at trống); không lọc offer_status, như lần đo 02/12.
--- Mỗi luật ra ĐÚNG MỘT dòng: luat · so (số so ở AC-1) · da_xet (số vật đã xét; 0 nghĩa là không đo được) · phu · danh_sach.
+-- Mỗi luật ra ĐÚNG MỘT dòng: luat · so (số so ở AC-1) · da_xet (số vật đã xét; 0 nghĩa là không đo được) · phu, danh_sach khi có.
 -- Tên dự án, phân khu là thông tin công khai (ROADMAP §3 mục 38). Không câu nào in mã tin, mã dự án của nguồn hay SĐT.
 \timing on
 \pset expanded on
 SET default_transaction_read_only = on;
-SET statement_timeout = '120s';
+SET statement_timeout = '55s';
 
 \echo '== nền: cỡ cây (02/12: 660 dự án gốc, 0 có cha, 82 phân khu, 3 building)'
 SELECT string_agg(concat_ws(' ', node_type, tier, CASE WHEN nghi THEN 'nghỉ' END, CASE WHEN co_cha THEN 'có cha' END) || ': ' || n, E'\n' ORDER BY node_type, tier) AS cay
@@ -26,7 +26,7 @@ WITH g AS (
 ), vp AS (
   SELECT a.name AS dai, b.name AS ngan, a.k = b.k AS trung
     FROM g a JOIN g b ON a.id <> b.id AND position(b.k IN a.k) > 0
-   WHERE (a.k <> b.k OR a.id < b.id) AND array_length(string_to_array(btrim(b.k), ' '), 1) >= 2
+   WHERE (a.k <> b.k OR a.id < b.id) AND (a.k = b.k OR array_length(string_to_array(btrim(b.k), ' '), 1) >= 2)
 )
 SELECT 'L2' AS luat, count(*) AS so, (SELECT count(*) FROM g) AS da_xet, 'trùng y hệt: ' || count(*) FILTER (WHERE trung) AS phu,
        string_agg(ngan || ' ⊂ ' || dai, E'\n' ORDER BY ngan, dai) AS danh_sach FROM vp;
@@ -34,19 +34,19 @@ SELECT 'L2' AS luat, count(*) AS so, (SELECT count(*) FROM g) AS da_xet, 'trùng
 \echo '== L3 gốc hay phân khu có HẬU TỐ loại hình (02/12: 4 gốc). «Cần xét» (3 gốc) và phân khu ghi loại hàng (7, DA83) chỉ hiện kèm, không tính'
 WITH n AS (
   SELECT name, node_type,
-         name ~ '[_ ](CT|TT)[0-9]*$' OR name ~* '[_ ](thấp tầng|cao tầng|shophouse|low.?rise|high.?rise)$' AS hau_to,
+         name ~ '[_ ](CT|TT)[0-9]*\s*$' OR name ~* '[_ (](thấp tầng|cao tầng|shophouse|low.?rise|high.?rise)[)]?\s*$' AS hau_to,
          name ~* '(thấp tầng|cao tầng|shophouse|low.?rise|high.?rise)' AS co_chu,
          name ~* '^\s*(TMDV[0-9]*|Parking zone|Nhà để xe|Technopark)\s*$' AS loai_hang
     FROM asset_nodes WHERE node_type IN ('project', 'subzone') AND NOT COALESCE((meta ->> 'nghi')::boolean, false)
 )
 SELECT 'L3' AS luat, count(*) FILTER (WHERE hau_to) AS so, count(*) AS da_xet,
-       concat_ws(' · ', 'gốc: ' || count(*) FILTER (WHERE hau_to AND node_type = 'project'), 'cần xét: ' || count(*) FILTER (WHERE co_chu AND NOT hau_to),
+       concat_ws(' · ', 'gốc: ' || count(*) FILTER (WHERE hau_to AND node_type = 'project'), 'gốc cần xét: ' || count(*) FILTER (WHERE co_chu AND NOT hau_to AND node_type = 'project'), 'phân khu cần xét: ' || count(*) FILTER (WHERE co_chu AND NOT hau_to AND node_type = 'subzone'),
                  'phân khu ghi loại hàng: ' || count(*) FILTER (WHERE loai_hang AND node_type = 'subzone')) AS phu,
        string_agg(CASE WHEN hau_to THEN 'tính: ' WHEN co_chu THEN 'cần xét: ' ELSE 'loại hàng: ' END || name, E'\n' ORDER BY hau_to DESC, co_chu DESC, name)
          FILTER (WHERE hau_to OR co_chu OR (loai_hang AND node_type = 'subzone')) AS danh_sach
   FROM n;
 
-\echo '== L4 toà có căn mà S16 khai thấp tầng, theo dòng mới nhất CÓ khai của từng mã căn (02/12: 25 toà, 15.187 căn; 23/12: 41 toà)'
+\echo '== L4 toà có căn mà S16 khai thấp tầng, theo dòng mới nhất CÓ khai của từng mã căn (02/12 theo cách đếm cũ: 25 toà, 15.187 căn)'
 WITH moi AS (
   SELECT DISTINCT ON (x.du_an, upper(btrim(x.ma_can)))
          x.du_an || '/' || upper(btrim(x.ma_can)) AS k, upper(btrim(x.height_type)) AS cao
@@ -60,13 +60,29 @@ WITH moi AS (
     LEFT JOIN moi m ON m.k = a.value
    WHERE u.status = 'active'
 ), toa AS (
-  SELECT building_key, count(*) FILTER (WHERE cao = 'LOW_RISE') AS thap, count(*) FILTER (WHERE cao = 'HIGH_RISE') AS cao, count(*) FILTER (WHERE cao IS NULL) AS chua
-    FROM can GROUP BY 1
+  SELECT c.building_key, max(d.name) AS vung, bool_or(b.created_at >= '2026-12-03 00:00+07') AS sau_0212, bool_or(l.building_key IS NOT NULL) AS co_view, count(*) FILTER (WHERE cao = 'LOW_RISE') AS thap, count(*) FILTER (WHERE cao = 'HIGH_RISE') AS cao, count(*) FILTER (WHERE cao IS NULL) AS chua
+    FROM can c JOIN buildings b ON b.building_key = c.building_key AND b.status = 'active'
+    LEFT JOIN v_toa_nut_vung v ON v.building_key = c.building_key LEFT JOIN asset_nodes d ON d.id = v.region_node_id
+    LEFT JOIN v_toa_l4 l ON l.building_key = c.building_key
+   GROUP BY 1
 )
 SELECT 'L4' AS luat, count(*) FILTER (WHERE thap > 0) AS so, coalesce(sum(thap + cao), 0) AS da_xet,
        concat_ws(' · ', 'căn thấp tầng: ' || sum(thap), 'toà lẫn cao và thấp: ' || count(*) FILTER (WHERE thap > 0 AND cao > 0),
-                 'toà có căn chưa khai, chưa thấy thấp tầng: ' || count(*) FILTER (WHERE thap = 0 AND chua > 0), 'căn chưa khai: ' || sum(chua)) AS phu
+                 'toà có căn chưa khai, chưa thấy thấp tầng: ' || count(*) FILTER (WHERE thap = 0 AND chua > 0), 'căn chưa khai: ' || sum(chua),
+                 'toà đúc sau 02/12: ' || count(*) FILTER (WHERE thap > 0 AND sau_0212), 'có trong v_toa_l4: ' || count(*) FILTER (WHERE thap > 0 AND co_view),
+                 'v_toa_l4 có mà S16 không khai thấp tầng: ' || count(*) FILTER (WHERE thap = 0 AND co_view)) AS phu,
+       string_agg(coalesce(vung, '(không vùng)') || ': ' || thap || ' căn', '; ' ORDER BY thap DESC) FILTER (WHERE thap > 0) AS danh_sach
   FROM toa;
+
+\echo '== L4 kèm: lần thu mới nhất của từng dự án S16 còn khai cao hay thấp tầng không'
+WITH moi AS (
+  SELECT DISTINCT ON (x.du_an) x.du_an, x.snapshot_id, s.collected_at FROM (SELECT DISTINCT du_an, snapshot_id FROM stg_s16_can_chi_tiet) x
+    JOIN airbnb_snapshots s ON s.snapshot_id = x.snapshot_id ORDER BY x.du_an, s.collected_at DESC NULLS LAST, s.snapshot_id DESC
+), t AS (
+  SELECT m.du_an, max(m.collected_at) AS luc, count(*) AS dong, count(*) FILTER (WHERE upper(btrim(x.height_type)) IN ('LOW_RISE', 'HIGH_RISE')) AS khai
+    FROM moi m JOIN stg_s16_can_chi_tiet x ON x.du_an = m.du_an AND x.snapshot_id = m.snapshot_id GROUP BY 1
+)
+SELECT count(*) AS du_an, min(luc) AS thu_cu_nhat, max(luc) AS thu_moi_nhat, sum(dong) AS dong, sum(khai) AS co_khai, count(*) FILTER (WHERE khai = 0) AS du_an_khong_khai FROM t;
 
 \echo '== L4 kèm: view sẵn có v_toa_l4 (không thấy khu shophouse); toà cỡ dãy S09 và số có căn (02/12: 64 toà, 0 có căn); các giá trị nguồn khai'
 SELECT (SELECT count(*) FROM v_toa_l4) AS v_toa_l4,
@@ -123,7 +139,7 @@ pb AS MATERIALIZED (
    WHERE o.source IN ('S03', 'S05')
 ), op AS MATERIALIZED (SELECT offer_id, project_node_id FROM offer_project WHERE status = 'mot_du_an' AND source IN ('S03', 'S05')),
 xet AS (
-  SELECT pb.offer_id, pb.field || ':' || pb.value AS nut, pb.value || '|' || op.project_node_id AS cap,
+  SELECT pb.offer_id, coalesce(n.name, '(không có nút)') AS ten, pb.field || ':' || pb.value AS nut, pb.value || '|' || op.project_node_id AS cap,
          (n.id IS NULL OR (pb.field = 'project_node_id' AND n.node_type <> 'project') OR (pb.field = 'subzone_node_id' AND n.node_type <> 'subzone')) AS sai_loai,
          COALESCE((n.meta ->> 'nghi')::boolean, false) AS nghi,
          (pb.field = 'subzone_node_id' AND op.project_node_id IS NOT NULL AND d.root IS DISTINCT FROM op.project_node_id) AS lech
@@ -132,7 +148,8 @@ xet AS (
 SELECT 'L7' AS luat, count(DISTINCT nut) FILTER (WHERE sai_loai OR nghi) + count(DISTINCT cap) FILTER (WHERE lech AND NOT sai_loai AND NOT nghi) AS so, count(DISTINCT offer_id) AS da_xet,
        concat_ws(' · ', 'nút sai loại: ' || count(DISTINCT nut) FILTER (WHERE sai_loai), 'tin: ' || count(DISTINCT offer_id) FILTER (WHERE sai_loai),
                  'nút nghỉ: ' || count(DISTINCT nut) FILTER (WHERE nghi), 'tin: ' || count(DISTINCT offer_id) FILTER (WHERE nghi),
-                 'cặp lệch dự án: ' || count(DISTINCT cap) FILTER (WHERE lech AND NOT sai_loai AND NOT nghi), 'tin: ' || count(DISTINCT offer_id) FILTER (WHERE lech AND NOT sai_loai AND NOT nghi)) AS phu
+                 'cặp lệch dự án: ' || count(DISTINCT cap) FILTER (WHERE lech AND NOT sai_loai AND NOT nghi), 'tin: ' || count(DISTINCT offer_id) FILTER (WHERE lech AND NOT sai_loai AND NOT nghi)) AS phu,
+       string_agg(DISTINCT ten || CASE WHEN sai_loai THEN ' (sai loại)' WHEN nghi THEN ' (đã nghỉ)' ELSE ' (khác dự án của tin)' END, '; ') FILTER (WHERE sai_loai OR nghi OR lech) AS danh_sach
   FROM xet;
 
 \echo '== L8 so = số nút dự án ứng viên đang nhận tin mà không có thẻ luật còn hiệu lực (02/12: 0 tin; 170 nút ứng viên)'
@@ -144,6 +161,7 @@ WITH t AS (
 SELECT 'L8' AS luat, count(*) FILTER (WHERE catalog_tier = 'mot_loi_khai' AND NOT co_the) AS so, coalesce(sum(tin), 0) AS da_xet,
        concat_ws(' · ', 'tin: ' || coalesce(sum(tin) FILTER (WHERE catalog_tier = 'mot_loi_khai' AND NOT co_the), 0),
                  'nút ứng viên đã qua thẻ có tin: ' || count(*) FILTER (WHERE catalog_tier = 'mot_loi_khai' AND co_the),
-                 'mọi nút ứng viên: ' || (SELECT count(*) FROM asset_nodes WHERE node_type = 'project' AND catalog_tier = 'mot_loi_khai')) AS phu,
+                 'mọi nút ứng viên: ' || (SELECT count(*) FROM asset_nodes WHERE node_type = 'project' AND catalog_tier = 'mot_loi_khai'),
+                 'trong đó chưa qua thẻ: ' || (SELECT count(*) FROM asset_nodes n WHERE n.node_type = 'project' AND n.catalog_tier = 'mot_loi_khai' AND NOT EXISTS (SELECT 1 FROM project_links l JOIN project_link_rules r ON r.id = l.rule_id AND r.dao_at IS NULL WHERE l.asset_node_id = n.id AND l.status = 'noi'))) AS phu,
        string_agg(name, '; ' ORDER BY name) FILTER (WHERE catalog_tier = 'mot_loi_khai' AND NOT co_the) AS danh_sach
   FROM t;
