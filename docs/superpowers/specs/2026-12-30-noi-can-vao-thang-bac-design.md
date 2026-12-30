@@ -107,6 +107,7 @@ Tìm trong kho 30/12 mọi tệp gọi `unit_data_level`, `data_level_units` hay
 | Chỗ | Vì sao |
 |---|---|
 | `pipeline/scripts/thang-bac.itest.mjs`, `pipeline/scripts/do-hang-ngay.test.mjs`, `agent/tests/ghi-tam.test.ts` | Giả việc gắn căn bằng cách thay thân `offer_unit_key()`. Sau 194 cách ấy không còn tác dụng. Đổi sang thay view `offer_unit` trong giao dịch bị huỷ; điều phải đạt giữ nguyên. Đầu bài mới nêu hai tệp đầu |
+| `_acceptance/doi-gia-cung-can/probes/gt6-db.mjs`, chiều đỏ «b5» | Cùng cách giả. Sau 194 căn dựng không lên B5, phép đo E9 của hồ sơ ấy đỏ sai thông điệp. Sửa cách giả như trên. Tệp nằm trong thư mục hồ sơ đã ký nên PR của DO5 buộc hồ sơ ấy phải ghim lại. Lối khác: để nguyên tệp, sửa ở một hàng riêng; khi đó E9 của hồ sơ ấy đỏ từ lúc DO5 gộp. Giám sát chọn |
 | `thang-bac.itest.mjs` nạp lại nguyên 087 trong giao dịch | Nạp lại xong là đo thân cũ mà vẫn xanh. Phải nạp thêm 105, 129, 194 và kiểm thân đang đo có dấu 194 |
 | `app/scripts/bac-dem-sql.ts` | Phép đếm độc lập giả định «chưa có căn nào». Phải tự đếm cả căn |
 
@@ -126,11 +127,14 @@ Tìm trong kho 30/12 mọi tệp gọi `unit_data_level`, `data_level_units` hay
 | `ghi-tam-do-sau-co-han` | E8 | ca E8 của `ghi-tam.test.ts` | Có. Bản chép tay thân hàm trong `probes/` là vật của lượt cũ, không chạy |
 | `bac-b1-chi-khu-cap-phuong` | E1–E5, E9 | `probes/db.sh` | Có |
 | `bac-b1-chi-khu-cap-phuong` | E6 | `probes/may-thu.mjs` | Không: chỉ chạy trên DB máy thu |
-| `doi-gia-cung-can` | phần bậc căn của `probes/gt6-db.mjs` | chép thân hàm, thay `offer_unit_key` | Soát ở bước lập kế hoạch, trước Cổng 1.5; chưa biết còn chạy đúng không |
-| `gia-tot-khong-lap-can` | `probes/viec.mjs` | đọc tên hàm | Như trên |
+| `doi-gia-cung-can` | E9 | `probes/hai-luot.sh`, gọi `gt6-db.mjs kiem-lich-su --pha b5` | Chỉ phần «b5», sau khi sửa cách giả (§5.2). Trọn E9 khai 120 phút, chạy khi ghim lại hồ sơ ấy |
+| `gia-tot-khong-lap-can` | `probes/viec.mjs` | đếm bậc trước và sau trên cùng DB rồi so | Không: chỉ so hai lần đếm, 194 không đổi kết quả so. Soát bằng đọc 30/12 |
 
 Mười bốn lệnh chạy lại: `tb_db`, `tb_app_db`, `do1_dd`, trọn `do-hang-ngay.test.mjs`, `bac_level`, `bac_db`, `bac_roundtrip`, `dv7_db`, `dv7_lui`, `dv7_app`,
-`tg_db`, `tg_roundtrip`, `s03_len_cong_db`, ca E8 của `ghi-tam.test.ts`; cộng `probes/db.sh` của `bac-b1-chi-khu-cap-phuong` là mười lăm.
+`tg_db`, `tg_roundtrip`, `s03_len_cong_db`, ca E8 của `ghi-tam.test.ts`; cộng `probes/db.sh` của `bac-b1-chi-khu-cap-phuong` và phần «b5» của `doi-gia-cung-can` là mười sáu.
+
+Phần «b5» cần DB đã áp 176 và đã bật gộp tin đổi giá; bản chép máy thu có sẵn cả hai từ 26/12. Chưa chạy thử riêng phần này.
+Lượt ghim gần nhất của hồ sơ `doi-gia-cung-can` (24/12) mất 198,5 phút.
 
 ## 6. Phần chờ câu 4 của thẻ ngày mốc
 

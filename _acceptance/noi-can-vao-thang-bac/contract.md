@@ -44,7 +44,7 @@ lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
 - AC-7: Given thân hai hàm đang chạy, kể cả thân đã vá bởi 129, When áp 194, Then điều kiện loại nhà ghi tạm của 129 và điều kiện hai mốc giá còn
   nguyên từng chữ; áp lần hai không đổi gì; tệp lùi đưa hai hàm về đúng từng chữ trước khi áp. When đoạn cần thay vắng hoặc có hơn một lần,
   Then 194 dừng và không đổi gì. Không migration cũ nào đổi.
-- AC-8: Given mười lăm lệnh kiểm cũ của các hồ sơ đã ký ở design doc §5.3, When chạy trên nhánh này, Then đều đạt với điều phải đạt giữ nguyên,
+- AC-8: Given mười sáu lệnh kiểm cũ của các hồ sơ đã ký ở design doc §5.3, When chạy trên nhánh này, Then đều đạt với điều phải đạt giữ nguyên,
   mọi chỗ gọi hai hàm trong kho đều có tên trong danh sách ở §5, và bộ nào kiểm bậc căn thì đo thân hàm có dấu 194, không đo thân cũ vừa nạp lại.
 - AC-9: Given hồ sơ áp, Then có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; lệnh kiểm sau đọc
   số căn và phép đếm riêng của AC-3 ở cùng một thời điểm dữ liệu, in cạnh nhau, và đỏ khi hai số lệch.
