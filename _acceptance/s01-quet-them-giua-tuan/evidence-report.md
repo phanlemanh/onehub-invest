@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: b18f4c9ca5472d4444637a76e3b0339a204697fc
+verified_commit: e4f956628a7c84f3649f24023da922c1cf4772db
 human_signoff: Mạnh 2026-12-30
 ---
 
@@ -157,3 +157,7 @@ none — không eval nào chạy nhiều lần cho kết quả lẫn lộn.
 Round 1: E1–E6 đạt; lệnh suite `agent` đỏ một ca (`agent/tests/goi-model.test.ts`, dòng 78), không gắn eval nào. Verdict REJECT. Sổ quyết định (d-20261229T163809Z-16) ghi nguyên nhân là máy chấm chờ máy chủ tên miền đúng bằng hạn 5 giây của ca, thư mục `agent` trùng `main`, và chạy lại riêng ca ấy đạt 5/5; không sửa ca đó.
 
 Round 2: chấm trên `b18f4c9ca`, sau khi siết bốn chỗ đo theo lượt chấm 1 (d-20261229T163809Z-17 và -18). E1–E6 và chín lệnh suite đều đạt, gồm cả lệnh `agent`. Verdict PASS.
+
+### Re-pin lần 1 — 2026-12-30, do lấy main (PL22) và sửa chiều đỏ E8 của ZC36 theo lời Mạnh 30/12
+run_id: repin-20261230T000429Z-86098
+sha: e4f956628a7c84f3649f24023da922c1cf4772db · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · giữ theo phần đổi từ b18f4c9 (paths không giao phần đổi, không chạy lại): E1←minted-s01-quet-them-giua-tuan-E1-r2, E2←minted-s01-quet-them-giua-tuan-E2-r2, E3←minted-s01-quet-them-giua-tuan-E3-r2, E4←minted-s01-quet-them-giua-tuan-E4-r2, E6←minted-s01-quet-them-giua-tuan-E6-r2 · chạy lại theo phần đổi: E5 (vùng bị chạm: pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs)
