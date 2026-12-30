@@ -1,5 +1,5 @@
 {
- "feature_plain": "S06 gặp một tin bị lỗi ở phía nguồn thì chỉ bỏ đúng tin ấy và thu tiếp; mục nào thu dở thì lượt báo hỏng để cảnh báo kêu. Tin thuê Hà Nội trở lại đủ từ lượt đầu sau khi gộp.",
+ "feature_plain": "S06 gặp một tin bị lỗi ở phía nguồn thì chỉ bỏ đúng tin ấy và thu tiếp; mục nào thu dở thì lượt báo hỏng để cảnh báo kêu. Gấp vì mỗi lượt đang thiếu khoảng 7.000 tin thuê Hà Nội. Sau khi gộp, hai số phải về: căn hộ thuê từ 300 lên khoảng 3.900 tin, nhà đất thuê từ 600 lên khoảng 7.400 tin mỗi lượt.",
  "scope_plain": "Vẫn chưa làm: luật ngừng rao sau 21 ngày chưa biết mục nào thu dở (hàng ZC44), và bộ thu đuôi S06 chưa có cách bỏ tin hỏng này.",
  "will_do": [
   {
