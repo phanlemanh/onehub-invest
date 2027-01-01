@@ -1,5 +1,5 @@
 {
- "feature_plain": "Mỗi khi dữ liệu dự án, toà nhà và nơi gắn của tin đổi trên máy thu, ta biết chắc bản trên cloud cũng đổi theo, và có một lệnh để kiểm điều đó trên dữ liệu thật.",
+ "feature_plain": "Đã thử sửa từng cột của năm bảng danh bạ: sửa cột nào thì đồng bộ gửi đúng dòng ấy lên cloud. Kèm một lệnh chỉ đọc để so từng dòng năm bảng giữa cloud và máy thu.",
  "will_do": [
   {
    "id": "AC-1",
@@ -104,5 +104,6 @@
    "p": "Cách chứng «không đụng vào dữ liệu dùng chung» còn yếu. Đã đổi sang đếm số lần kết nối."
   }
  ],
- "decisions_plain": []
+ "decisions_plain": [],
+ "scope_plain": "Sau khi bạn duyệt phạm vi, phép đo của ba tiêu chí được siết thêm (AC-1 mọi cột, AC-3 thêm xoá, AC-4 lệnh so), và theo dõi thêm hai thư viện. Chữ của sáu tiêu chí giữ nguyên. Trong chín mục ngoài hợp đồng ở trên, Ngoài-4, 5, 7, 8, 9 là lời của lượt chấm trước và đã sửa; Ngoài-6 sửa một phần."
 }
