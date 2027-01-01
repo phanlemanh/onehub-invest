@@ -1,0 +1,83 @@
+{
+ "feature_plain": "Lượt thu số người bán S06 gặp trang lỗi, hay lấy được số mà không vào kho, thì hiện «hỏng» thay vì «xong»; số đã lấy được lượt sau đưa bù vào kho.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ báo hỏng khi cả lượt, từ ba tin trở lên, chỉ gặp trang lỗi; và đếm riêng bốn loại: trang mất, lỗi máy chủ, trang rỗng, không có nút."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ báo hỏng khi ba tin liền nhau, hay quá nửa số tin của lượt, gặp một trong bốn loại ấy. Tin mà nguồn ghi đã gỡ hay đã bán không tính."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ báo hỏng khi số không vào được kho; lượt sau đưa bù đủ mà không mở lại trang nào của nguồn."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên lượt lành, lượt bị nguồn chặn, tin đã gỡ và dấu dừng ngày."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ giữ nguyên 25 tin mỗi lượt, mức dừng khi gặp xác minh người, nhịp nghỉ, địa chỉ và tài khoản."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Không tìm cách vượt hay né xác minh người."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không dừng lượt sớm khi gặp ba tin liền hỏng; ngày nguồn hỏng thì mở tối đa 75 trang vô ích."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không báo tới điện thoại ở vòng này."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không thu lại các tin hỏng trong cùng ngày; lượt sau tự thử lại."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét trang tin trả gì và số có vào kho không. Số đếm lấy từ các lượt S06 thật tới 26/12."
+  },
+  {
+   "i": 12,
+   "p": "Sau vòng này, lịch S06, sổ lượt chạy, trang lượt chạy trên Ops và bước gắn số vào tin cùng đọc kết quả mới."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hai lời hứa mâu thuẫn ở lượt chỉ có một hay hai tin; đã nói rõ lượt ấy không báo hỏng."
+  },
+  {
+   "i": 1,
+   "p": "Tin người bán đã gỡ có thể bị tính là trang lỗi; đã tách riêng và thêm ca thử."
+  },
+  {
+   "i": 2,
+   "p": "Chưa nói tới ca bấm nút không ra số và ca không tải được trang; hai ca ấy đã báo hỏng từ trước, nay ghi rõ."
+  },
+  {
+   "i": 3,
+   "p": "Chỉ thử một lượt không vào được kho; đã thêm ca hỏng hai lượt liền."
+  },
+  {
+   "i": 4,
+   "p": "Việc chạy tiếp hay dừng khi nguồn hỏng do máy tự chọn; đã đưa thành câu hỏi cho anh."
+  },
+  {
+   "i": 5,
+   "p": "Chưa thử chữ «hỏng» trong sổ thật; đã cho kết quả đi qua sổ thật."
+  },
+  {
+   "i": 6,
+   "p": "Chưa chắc bài kiểm cũ còn nguyên; đã chạy đúng bản cũ trên mã mới."
+  }
+ ]
+}
