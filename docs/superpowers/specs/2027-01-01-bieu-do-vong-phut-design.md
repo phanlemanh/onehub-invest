@@ -8,7 +8,7 @@ Bản mẫu bấm được: `discovery/ban-mau.html` cùng hồ sơ.
 - Số vòng phút chỉ in ra ở lệnh TT1 (`scripts/thuoc-dang-den-invest.mjs`), của một thời điểm. Mạnh 30/12: «Xếp việc biểu đồ vòng phút theo ngày trên Ops».
 - Đích đã chốt: một nửa số tin trong 10 phút, 90% trong 30 phút, tính tới lúc tin đủ ảnh. Số tới lúc đủ ảnh chưa đo được: lệnh đo nằm ở nhánh của hàng AC7,
   chưa vào main.
-- Đo trên bản chép DB ở M5 (chép 30/12 13:18, chỉ đọc): 28 ngày của S03 mất 52 giây, bảy ngày của S03 và S06 mất 34 giây.
+- Đo trên bản chép DB ở M5 (chép 30/12 13:18, chỉ đọc): 28 ngày của S03 mất 52 giây sáng 01/01 lúc máy thiếu bộ nhớ và 60 giây tối 01/01 lúc máy đủ bộ nhớ, bảy ngày của S03 và S06 mất 34 giây.
 
 ## Số của một ngày đổi theo lúc đo
 
@@ -79,7 +79,7 @@ có một chỗ. Lệnh chỉ thay câu gộp cuối để thêm mốc cắt. TT
 - `--dung-lai <số ngày>`: chạy tay một lần khi áp, tối đa 28 ngày, chỉ điền ngày chưa có dòng hay chưa chốt, `dung_lai: true`. 28 ngày là bề rộng đo được trong một phút, và
   cổng chỉ giữ tin thấy trong 30 ngày nên lùi nữa số sẽ thấp dần.
 - `--thu`: in dòng sẽ ghi, không ghi.
-- Trần 90 giây cho câu đo, 120 giây cho cả lệnh. Câu 28 ngày mất 52 giây trên M5; số ấy đo lúc máy thiếu bộ nhớ hay không chưa rõ nên đo lại trước khi chốt trần. Quá trần hay lỗi thì không ghi, không xoá dòng nào và in một dòng `JOB WARN [vong-phut]`.
+- Trần 90 giây cho câu đo, 120 giây cho cả lệnh. Câu 28 ngày mất 52 và 60 giây ở hai lần đo trên M5; máy thu chưa đo. Khi chạy thử `--thu` trên máy thu mà câu quá 60 giây thì chia thành hai câu 14 ngày, không nới trần. Quá trần hay lỗi thì không ghi, không xoá dòng nào và in một dòng `JOB WARN [vong-phut]`.
 
 Chỗ cắm: cuối `pipeline/do-lam-giau.mjs`, ngay sau bước C2, thành một tiến trình riêng. Lỗi hay quá trần ở đây không đụng số của C2 và không đổi mã thoát của lượt. Không sửa
 `cloud-sync.sh` hay `cloud-sync-do.sh`. Không thêm lịch launchd.
