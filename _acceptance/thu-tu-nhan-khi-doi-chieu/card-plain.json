@@ -11,11 +11,15 @@
   },
   {
    "id": "AC-3",
-   "p": "Sẽ chứng bằng ca kiểm đã ký, không sửa chữ nào: bản cũ đỏ, bản mới xanh."
+   "p": "Sẽ chứng bằng ca kiểm đã ký, không sửa chữ nào: ép máy đổi cách đọc chín lượt, bản cũ có lượt đỏ, bản mới xanh cả chín."
   },
   {
    "id": "AC-4",
-   "p": "Sẽ giữ nguyên mọi chữ và số trên màn gắn nhãn."
+   "p": "Sẽ giữ nguyên mọi chữ, số trên màn gắn nhãn và mọi số đo hằng đêm."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ trả các thẻ mẫu soát hằng ngày và thẻ soát căn luôn theo thứ tự mã thẻ."
   }
  ],
  "wont_do": [
@@ -29,13 +33,17 @@
   },
   {
    "id": "OOS-3",
-   "p": "Sẽ KHÔNG sửa bốn câu đọc khác cũng không ghi thứ tự, vì nơi dùng chúng không phụ thuộc thứ tự; chỉ ghi lại."
+   "p": "Sẽ KHÔNG sửa các câu đọc nhãn khác cũng không ghi thứ tự: mã tự xếp lại, hoặc ca kiểm không đọc tới; chỉ liệt ra."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG phải ghim lại hồ sơ nào: đã thử trên bản sao, lưới trước-gộp không chặn hồ sơ nào đã gộp. Chín hồ sơ đã ký có trỏ tới tệp đo hằng ngày: bac-b1-chi-khu-cap-phuong, che-ten-nguon-khong-lay-tu-dau, chi-so-muc-gan, do-hieu-qua-hang-ngay, do-lam-giau, do-mot-can-nha, do1-giu-dau-doi-thang, thang-bac-moi-b0-b5, xuat-xu-nhan-lop-cho."
   }
  ],
  "coverage_plain": [
   {
    "i": 0,
-   "p": "Việc chỉ có hai câu đọc nên không quét riêng; đã đọc hết các câu cùng kiểu trong kho."
+   "p": "Không quét riêng: đã liệt mọi câu đọc nhãn trong đúng 16 tệp mà ca kiểm đã ký đọc tới."
   }
  ],
  "gap_probe_plain": [
@@ -57,7 +65,7 @@
   },
   {
    "i": 4,
-   "p": "Hồ sơ nói đã đọc hết mà mới đọc một thư mục. Đã đọc nốt phần còn lại và ghi bốn câu không sửa."
+   "p": "Hồ sơ nói đã đọc hết mà chưa. Lượt đo trên M5 bắt được một câu còn sót, nay đã đưa vào phạm vi."
   }
  ]
 }
