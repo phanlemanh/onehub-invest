@@ -1,5 +1,5 @@
 {
- "feature_plain": "Kênh S03 đứt vì lỗi mạng thì tự nối lại, không nằm chết chờ người. Sáng 29/12 lỗi này xảy ra thật: mạng hỏng rồi lành, phiên còn sống, kênh vẫn chết. Việc này KHÔNG cứu được ca 27/12, vì phiên bị máy chủ đẩy ra thì chỉ có quét QR.",
+ "feature_plain": "Kênh S03 đứt vì lỗi mạng thì tự nối lại trong khoảng 15 phút sau khi hết lỗi, không nằm chết chờ người như sáng 29/12. Việc này KHÔNG cứu được ca 27/12: phiên bị máy chủ đẩy ra thì vẫn phải quét QR. Ký ở đây chỉ nhận bản vá vào kho. Cài vào gateway thật và khởi động lại gateway là hai lời riêng của anh, ngay lúc làm. ĐIỀU CẦN BIẾT TRƯỚC KHI XÉT E7: hồ sơ áp từng ghi sai giờ đo. Tôi đã sửa sau vòng chấm, và số đo lại sáng 02/01 trùng số cũ. Ba giám khảo máy xét bản trước khi sửa, không chấm lại, nên anh tự xét bản mới (ap.md, mục 2). Hai lỗi ở khối «Trong hợp đồng» chính là chỗ này.",
  "will_do": [
   {
    "id": "AC-1",
@@ -91,5 +91,12 @@
    "i": 8,
    "p": "Dòng nhật ký mới có thể làm bộ canh báo nhầm. Đã cấm mọi chữ bộ canh đang dò."
   }
- ]
+ ],
+ "decisions": [
+  {
+   "id": "E7",
+   "q": "Hồ sơ áp có đủ lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau không?"
+  }
+ ],
+ "scope_plain": "RỦI RO CHƯA CHỨNG ĐƯỢC. Bộ thử có 221 tình huống và cả 221 đều đạt. Ở 60 tình huống phiên đã chết, chưa ai thử cố ý làm hỏng bản vá để chứng rằng bộ thử sẽ kêu khi kênh báo nhầm là còn đăng nhập. Hệ quả nếu cài vào gateway thật mà có lỗi ẩn đúng chỗ ấy: kênh nói còn đăng nhập trong khi phiên đã chết, nên không ai được nhắc quét QR ngay. Ban ngày cảnh báo vẫn kêu sau 30 phút không có bài mới; ban đêm có thể tới sáng mới biết, và bài trong lúc ấy bị lỡ. Lỗi loại này không mở đường gửi tin: bảy lớp khoá gửi tin nhóm đã đo riêng. Thêm 40 tình huống quét QR chưa kiểm đủ dấu vết, trong đó 3 tình huống diễn ra khác tên gọi. HAI CHỖ VẪN NHƯ BẢN ĐANG CHẠY. Máy chủ trả lời kiểu «bận» ở bước hỏi tài khoản thì kênh vẫn coi là mất phiên và dừng. Gateway ghi phiên cũ đè lên phiên vừa quét thì phải quét lại. CHỈ THẬT SỰ CHẠY LÚC CÀI. Hai lệnh làm mới sổ plugin và kiểm cấu hình mới chạy trên bản giả."
 }
