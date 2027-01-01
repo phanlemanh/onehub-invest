@@ -68,7 +68,7 @@ AC-8 đọc từ mã của kit và đã dựng lại bằng danh sách hàng th�
 ## Notes
 
 - Known limits — chọn ở Cổng Bằng chứng 2027-01-01:
-  - Điều kiện 5 (AC-7): lúc chấm, lệnh kiểm trước khoảng ngừng in thừa một dòng tổng nên làm đúng chữ thì không bao giờ đạt. Dòng lệnh được sửa sau chữ ký; không phép đo nào chạy riêng lệnh này.
+  - Điều kiện 5 (AC-7): lúc chấm, lệnh kiểm trước khoảng ngừng in thừa một dòng tổng nên làm đúng chữ thì không bao giờ đạt. Dòng lệnh đã sửa ngay sau chữ ký và chạy thử đạt; không phép đo nào chạy riêng lệnh này.
   - Ngoài-1: Giao diện đổi sau này thì kết quả của phép đo E5 vẫn được coi là còn mới, dù có thể không còn đúng.
   - Ngoài-2: Trang thẻ Cổng Phạm vi cũ trong lịch sử hồ sơ còn nói việc nâng phải chờ ZC43, ZC40, AC7; điều kiện đó đã bỏ.
   - Ngoài-4: Phép đo E8 chỉ soát tài liệu có câu «đã dừng hẳn», không đo việc chờ bộ phát lịch cũ tắt.

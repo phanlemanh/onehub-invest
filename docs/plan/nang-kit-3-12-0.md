@@ -67,7 +67,7 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
 5. **Không hồ sơ nào của nhánh đang mở thành bằng chứng cũ.** Đạt khi lệnh in ít nhất một dòng, và mọi dòng đều kết bằng `không cũ`:
 
    ```bash
-   cd ~/dev/onehub-invest/.claude/worktrees/ht128-nang-kit-3-12-0 && node _acceptance/nang-kit-3-12-0/rang/do-ho-so-cu.cjs HEAD $(gh pr list --limit 200 --state open --json headRefName -q '.[].headRefName' | grep -v '^chore/nang-kit-3-12-0$' | sed 's#^#origin/#') | grep 'có ghim'
+   cd ~/dev/onehub-invest/.claude/worktrees/ht128-nang-kit-3-12-0 && node _acceptance/nang-kit-3-12-0/rang/do-ho-so-cu.cjs HEAD $(gh pr list --limit 200 --state open --json headRefName -q '.[].headRefName' | grep -v '^chore/nang-kit-3-12-0$' | sed 's#^#origin/#') | grep ', có ghim)'
    ```
 
 6. **Kho kit có đủ hai thẻ v3.12.0 và v3.10.0.** Công cụ cài theo thẻ, không theo đầu nhánh, nên kho kit có ra bản mới hơn cũng không sao. Đạt khi in
