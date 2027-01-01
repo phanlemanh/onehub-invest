@@ -3,11 +3,15 @@
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ tính mỗi ngày trên các tin đã lên trước khi hết ngày hôm sau, và giữ nguyên số ấy về sau; tin lên muộn hơn đếm riêng (Hỏi-1)."
+   "p": "Sẽ tính đường của mỗi ngày trên các tin đã lên trước khi hết ngày hôm sau, và giữ nguyên số ấy về sau (Hỏi-1)."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ hiện sẵn số và phần trăm tin lên muộn của từng ngày; «đạt» tính trên mọi tin, nên ngày 13/12 (46 trên 107 tin lên muộn) đọc ra là chưa đạt."
   },
   {
    "id": "AC-2",
-   "p": "Sẽ vẽ hai ô, một nửa số tin và 90% số tin, mỗi điểm đúng số đã lưu, có vạch đích 10 và 30 phút (Hỏi-2)."
+   "p": "Sẽ vẽ hai ô, một nửa số tin và 90% số tin, tên khối ghi rõ «tới lúc hiện chữ», mỗi điểm đúng số đã lưu, có vạch đích 10 và 30 phút."
   },
   {
    "id": "AC-4",
@@ -23,7 +27,7 @@
   },
   {
    "id": "AC-7",
-   "p": "Sẽ ghi «chưa đo» ở phần đủ ảnh tới khi có số, và nói rõ đích tính tới lúc đủ ảnh."
+   "p": "Sẽ ghi «chưa đo» ở phần đủ ảnh tới khi có số; số chữ hiện dưới vạch đích chỉ ghi «chữ kịp, chưa tính ảnh», không ghi là đạt."
   },
   {
    "id": "AC-8",
@@ -41,7 +45,7 @@
  "wont_do": [
   {
    "id": "AC-3",
-   "p": "Sẽ KHÔNG vẽ ngày thiếu số thành 0: ngày ấy để trống; ngày S03 đứt, thiếu bài hay có nhiều tin lên muộn đều có dấu riêng."
+   "p": "Sẽ KHÔNG vẽ ngày thiếu số thành 0: ngày ấy để trống; ngày S03 đứt hay thiếu bài có dấu riêng."
   },
   {
    "id": "OOS-1",
@@ -63,7 +67,7 @@
  "coverage_plain": [
   {
    "i": 0,
-   "p": "Đủ tám tình huống của một ngày: AC-1, AC-3, AC-5. Ngày S03 đứt và ngày không tin nào lên kịp chưa xảy ra trong 28 ngày đo được nên thử bằng dữ liệu giả."
+   "p": "Đủ chín tình huống của một ngày: AC-1, AC-3, AC-5, AC-11. Ngày S03 đứt, ngày không tin nào lên kịp và ngày nằm dưới đích chưa xảy ra trong 28 ngày đo được nên thử bằng dữ liệu giả."
   },
   {
    "i": 1,
@@ -109,7 +113,7 @@
   },
   {
    "i": 4,
-   "p": "Mức 10% không nói tính trên số nào: nay có công thức, và ngày cũ với ngày mới đếm như nhau."
+   "p": "Mức 10% không nói tính trên số nào: nay có công thức, và số tin muộn của từng ngày hiện sẵn."
   }
  ]
 }

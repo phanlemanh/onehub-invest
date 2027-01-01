@@ -28,18 +28,18 @@ Source input: hàng BT37 của `docs/plan/lo-trinh.json`; ba lời Mạnh nêu t
 ## Criteria
 
 - AC-1: Given tin S03 cổng hiện được, đăng ngày D giờ VN, When lệnh đo tính ngày ấy, Then số phút một nửa và 90% tính trên các tin hiện trước 00:00 ngày D+2, theo đúng định
-  nghĩa «đăng» và «hiện» của thước TT1; tin lên sau hạn, còn chờ, chưa hiện được đếm riêng và cộng lại đúng tổng tin của ngày; từ lúc ngày ấy chốt, tin lên muộn thêm
+  nghĩa «đăng» và «hiện» của thước TT1; tin lên muộn, còn chờ, chưa hiện được đếm riêng và cộng lại đúng tổng tin của ngày; từ lúc ngày ấy chốt, tin lên muộn thêm
   hay tin bị gỡ đều không làm hai số phút đổi (Hỏi-1).
 - AC-2: Given các dòng đã lưu, When mở trang Dòng chảy dữ liệu, Then khối có hai ô, một nửa và 90%, mỗi điểm đúng số của dòng ngày ấy và đứng đúng ngày đăng; đích 10 và 30
-  phút kẻ đúng chỗ; trục ghi rõ là trục nén (Hỏi-2).
+  phút kẻ đúng chỗ; trục ghi rõ là trục nén; tên khối có chữ «tới lúc hiện chữ».
 - AC-3: Given một ngày không có số trọn, When hình dựng, Then ngày chưa đo hay không tin nào lên kịp để hở, không vẽ thành 0 và đường không nối qua; ngày chưa hết hạn vẽ nét đứt kèm
-  «tạm tính»; ngày có (lên sau hạn + còn chờ) từ 10% của (lên kịp + lên sau hạn + còn chờ) mang vòng rỗng; ngày S03 đứt hay thiếu bài có dải xám và chữ.
+  «tạm tính»; ngày S03 đứt hay thiếu bài có dải xám và chữ.
 - AC-4: Given chuỗi đồng bộ 15 phút và lệnh dựng lại đã chạy, When chuỗi chạy cả ngày, Then bước đo ghi đúng một lượt, mỗi ngày đăng một dòng, chạy lại không nhân dòng; bước đo đứng nhiều ngày thì
   lượt kế tiếp bù đủ ngày thiếu và chốt mọi dòng tạm tính đã quá hạn; chưa dựng lại lần nào thì không ghi gì; quá trần hay hỏng thì
   không mất dòng cũ nào, số của C2 vẫn ghi và mã thoát của chuỗi không đổi.
 - AC-5: Given máy thu chưa có dòng nào, When chạy lệnh dựng lại, Then tối đa 28 ngày cũ có dòng, mang dấu «dựng lại»; ngày đã chốt giữ nguyên; chế độ thử không ghi gì.
 - AC-6: Given công tắc đường nhanh đổi trong một ngày, When hình dựng, Then ngày ấy có vạch đứng kèm tên công tắc và chiều đổi; ngày không đổi thì không có vạch.
-- AC-7: Given dòng chưa có phần đủ ảnh, When hình dựng, Then đường và số đủ ảnh ghi «chưa đo», không vẽ gì, và hình nói rõ đích tính tới lúc đủ ảnh nên số chữ hiện dưới đích chưa phải là đạt; Given dòng có phần ấy, Then đường thứ hai hiện đúng số, 90%
+- AC-7: Given dòng chưa có phần đủ ảnh, When hình dựng, Then đường và số đủ ảnh ghi «chưa đo», không vẽ gì, hình nói rõ đích tính tới lúc đủ ảnh, và không chữ «đạt» nào đi với số chữ hiện; Given dòng có phần ấy, Then đường thứ hai hiện đúng số, 90%
   chưa tới thì ghi «chưa tới»; cả hai ca đều có câu «Đủ ảnh tính trên API; cổng Invest chưa có ô ảnh».
 - AC-8: Given chưa có dòng nào, bước đo đứng, đọc hỏng hay một dòng hỏng, When mở trang ở máy thu hay máy chủ, Then khối nói đúng tình trạng, lỗi có «Thử lại», phần còn lại của trang vẫn
   dựng; dòng lưu và HTML không có mã tin, chữ bài, tên nhóm hay tên nguồn; bảng «Kiểm chất lượng» không thêm dòng.
@@ -47,13 +47,15 @@ Source input: hàng BT37 của `docs/plan/lo-trinh.json`; ba lời Mạnh nêu t
   từng ngày; trình đọc màn hình có bảng số.
 - AC-10: Given số liệu thật của máy thu, When chạy lệnh dựng lại rồi mở trang, Then ít nhất 14 ngày có điểm chữ hiện và mỗi điểm trùng dòng đã lưu. Trước Cổng Bằng chứng đo trên bản chép DB máy thu;
   sau khi áp đo lại trên máy thu, và hôm sau số ngày có dòng tăng đúng một.
+- AC-11: Given một ngày đã chốt có tin lên muộn, When nhìn hình mà không rê chuột, Then số và tỉ lệ tin muộn của từng ngày hiện sẵn dưới hai ô; kết luận của ngày tính trên mọi tin cổng hiện được, tin muộn hay
+  còn chờ là không đạt, nên điểm nằm dưới vạch đích vẫn mang dấu chưa đạt khi tin muộn kéo tỉ lệ xuống; ngày 13/12/2026 (61 tin lên kịp, 46 tin muộn) đọc ra chưa đạt.
 
 ## Coverage
 
 Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 
-- Trục một ngày, 8 giá trị: đã chốt · tạm tính · nhiều tin lên sau hạn · không tin nào lên kịp · thiếu bài · đứt · chưa đo · dựng lại → AC-1, AC-3, AC-5. Trên bản chép 30/12 có 28 ngày: 12 ngày nhiều
-  tin lên sau hạn, 1 ngày thiếu bài, 0 ngày đứt hay không có tin lên kịp, nên hai ca sau dựng bằng dữ liệu giả.
+- Trục một ngày, 9 giá trị: đã chốt · tạm tính · nhiều tin lên muộn · dưới đích mà chưa đạt · không tin nào lên kịp · thiếu bài · đứt · chưa đo · dựng lại → AC-1, AC-3, AC-5, AC-11. Trên bản chép 30/12 có 28 ngày: 15 ngày muộn
+  từ 10%, 1 ngày thiếu bài; chưa có ngày đứt, ngày không tin lên kịp hay ngày nằm dưới đích, nên ba ca ấy dựng bằng dữ liệu giả.
 - Trục đường: chữ hiện · đủ ảnh chưa đo · đủ ảnh có số · 90% chưa tới → AC-2, AC-7.
 - Trục lượt đo: đúng giờ · chạy lại · quá trần · hỏng giữa lúc ghi · đứng 3 ngày · đứng 10 ngày · chưa dựng lại lần nào → AC-4, AC-8.
 - Trục chỗ đọc: Ops máy thu · Ops máy chủ · bảng «Kiểm chất lượng» → AC-8, AC-10.
@@ -66,6 +68,7 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 - Thước: số ngày có điểm chữ hiện, từ 0 lên ít nhất 14 · số từ: E10 trên bản chép, `chay.sh sau-ap` trên máy thu · bảo đảm bởi: AC-5, AC-10.
 - Thước: mỗi điểm trùng dòng đã lưu · số từ: E2 trên dữ liệu giả, E10 trên số thật · bảo đảm bởi: AC-2, AC-10.
 - Thước: hôm sau tự có thêm một điểm · số từ: E4 với đồng hồ giả, `chay.sh sau-ap` chạy lại hôm sau · bảo đảm bởi: AC-4, AC-10.
+- Thước: điểm đẹp không che tin chậm · số từ: E11, ca ngày 13/12 · bảo đảm bởi: AC-11.
 - Thước: ngày không có số để trống · số từ: E3 · bảo đảm bởi: AC-3.
 - Thước: Mạnh nhìn bản mẫu ở Cổng Phạm vi · số từ: `design-pass.md` và chữ duyệt.
 
@@ -78,11 +81,11 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 
 ## Notes
 
-- Áp có hai lượt ghi, hồ sơ áp nêu cả hai trước Cổng Bằng chứng: lệnh dựng lại ghi tối đa 28 dòng một lần; từ lúc ấy bước hằng ngày ghi khoảng 7 dòng mỗi ngày. Gộp mã vào main chưa ghi gì vì bước
+- Áp có hai lượt ghi, hồ sơ áp nêu cả hai trước Cổng Bằng chứng: lệnh dựng lại ghi tối đa 28 dòng một lần; từ lúc ấy bước hằng ngày thay tối đa 28 dòng mỗi ngày. Gộp mã vào main chưa ghi gì vì bước
   hằng ngày đứng yên khi chưa có dòng nào. Lùi: xoá dòng của tên kiểm này thì bước hằng ngày cũng dừng.
 - Dòng lên cloud theo đường gửi sẵn có của bảng. Lùi ở máy thu không xoá dòng đã lên cloud; xoá ở đó cần lời riêng của Mạnh.
 - Known limits đã biết trước: cổng chỉ giữ tin thấy trong 30 ngày, nên ngày dựng lại càng cũ càng thiếu tin đã gỡ; giờ «hiện» lấy từ nhật ký lượt đồng bộ, mất nhật ký của ngày nào thì ngày ấy
-  không đo được; số của TT1 in ra sẽ khác hình ở ngày có tin lên muộn, vì TT1 không cắt hạn.
+  không đo được; số của TT1 in ra sẽ khác hình ở ngày có tin lên muộn, vì TT1 không cắt hạn; tin cổng chưa hiện được vì thiếu trường không vào tỉ lệ «đạt» cho tới khi nó hiện, lúc ấy tính là muộn.
 - Bước hằng ngày cắm ở `pipeline/do-lam-giau.mjs`. Hồ sơ đã ký khai tệp này hay `components/ops/data-flow/**`, `lib/dq-checks.ts` trong `paths` sẽ cũ theo; danh sách thật chốt bằng
   lưới trước gộp ở bước kế hoạch.
 - Thuật ngữ «Vòng phút», «chữ hiện», «đủ ảnh» thêm vào `CONTEXT.md` cùng commit với nhãn trên trang.

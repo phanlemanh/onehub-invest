@@ -12,7 +12,7 @@ ds_skill: onehub-ui
 states: [so-that, truc-cat, co-anh-so-gia, trong, hong]
 breakpoints: [mobile-375, desktop-1280]
 themes: [light, dark]
-patched: 7
+patched: 9
 deferred: 1
 ---
 # design-pass — bieu-do-vong-phut
@@ -21,6 +21,8 @@ Bản mẫu là một tệp tĩnh dùng token màu của app, không phải tran
 (chép 30/12 13:18, chỉ đọc), tin đăng 02–29/12, cắt ở hết ngày kế tiếp. Tình huống «Khi có đủ ảnh» là số giả, ghi ngay trên hình.
 
 ## Hướng
+
+Giám sát phán 01/01: lấy A, máy quyết, Mạnh lật được. Nút B vẫn còn trên bản mẫu.
 
 | Tên | Trục | Động cơ | Đánh đổi |
 |---|---|---|---|
@@ -56,6 +58,9 @@ Bản mẫu là một tệp tĩnh dùng token màu của app, không phải tran
 - Ngày 28/12 thiếu bài nhìn như ngày thường: thêm dải xám và chữ.
 - Câu tả trục nói sai tỉ lệ giữa các vạch: viết lại.
 - Mặc định bảy ngày không thấy diễn biến: đã có 28 ngày số thật nên mở ở 30 ngày.
+
+- Điểm đẹp che tin chậm: thêm dải số và tỉ lệ tin muộn của từng ngày, hiện sẵn.
+- Điểm dưới vạch đích mà ngày chưa đạt: vẽ dấu ✕ đỏ; bỏ vòng rỗng.
 
 ### Nhóm 2 — đòi-đổi-DS/component (chờ Gate 1)
 

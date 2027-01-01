@@ -1,6 +1,6 @@
 schema_version: 1
 feature_slug: bieu-do-vong-phut
-# Lệnh riêng của hồ sơ ở rang/. E1–E8: dữ liệu giả hay DB dùng một lần của riêng lượt, chấm ở khe M5. E9 người chấm nhìn. E10 đọc bản chép DB máy thu ở M5, không ghi vào đó. Bước sau-ap buộc Mac mini, dưới khoá s4, thuộc hồ sơ áp.
+# Lệnh riêng của hồ sơ ở rang/. E1–E8, E11: dữ liệu giả hay DB dùng một lần của riêng lượt, chấm ở khe M5. E9 người chấm nhìn. E10 đọc bản chép DB máy thu ở M5, không ghi vào đó. Bước sau-ap buộc Mac mini, dưới khoá s4, thuộc hồ sơ áp.
 evals:
   - id: E1
     criterion: AC-1
@@ -8,7 +8,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E1
     paths: ["scripts/vong-phut/**", "scripts/thuoc-dang-den-invest.mjs", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "exit 0, dòng cuối «E1 đạt». DB giả của riêng lượt, 40 tin trên bốn ngày, giờ đăng và giờ hiện viết trước: số phút một nửa, 90%, số lên kịp, lên sau hạn, còn chờ, cổng chưa hiện bằng bảng tính tay. Ca biên: hiện 23:59:59 của ngày D+1 thì kịp, 00:00:00 ngày D+2 thì sau hạn; đăng 23:59 giờ VN thuộc ngày D. Với mọi ngày, bốn nhóm cộng lại bằng tổng tin đếm thẳng từ bảng; hiện 23:59:59 ngày D+7 là sau hạn, 00:00:00 ngày D+8 là chưa hiện được. Cùng DB, bỏ mốc cắt bằng cờ chỉ dành cho phép thử thì n, một nửa, 90% bằng đúng kết quả TT1 in, lệch 0. Ngày đã chốt: thêm 30 tin lên muộn rồi đo lại, hai số phút không đổi, số sau hạn tăng 30; gỡ 20 tin lên kịp rồi đo lại, n và hai số phút vẫn không đổi. Bài thô 15 ngày, ngày xét ở 0, 49%, 50% trung vị: bai và thieu_bai do lệnh tính bằng bảng tính tay. Chiều đỏ: bản sao bỏ mốc cắt, bản sao cắt theo giờ UTC, bản sao tính lại ngày đã chốt, bản sao gồm cả ngày đang xét vào trung vị đều phải đỏ, nêu ngày và số."
+    expected: "exit 0, dòng cuối «E1 đạt». DB giả của riêng lượt, 40 tin trên bốn ngày, giờ đăng và giờ hiện viết trước: số phút một nửa, 90%, số lên kịp, lên muộn, còn chờ, cổng chưa hiện, số kịp trong 10 và 30 phút bằng bảng tính tay. Ca biên: hiện 23:59:59 của ngày D+1 thì kịp, 00:00:00 ngày D+2 thì muộn; đăng 23:59 giờ VN thuộc ngày D. Với mọi ngày, bốn nhóm cộng lại bằng tổng tin đếm thẳng từ bảng; tin thiếu trường rồi hiện được ở ngày D+10 chuyển từ chưa hiện được sang muộn. Cùng DB, bỏ mốc cắt bằng cờ chỉ dành cho phép thử thì n, một nửa, 90% bằng đúng kết quả TT1 in, lệch 0. Ngày đã chốt: thêm 30 tin lên muộn rồi đo lại, hai số phút không đổi, số muộn tăng 30; gỡ 10 tin muộn, số muộn không giảm; gỡ 20 tin lên kịp rồi đo lại, n và hai số phút vẫn không đổi. Bài thô 15 ngày, ngày xét ở 0, 49%, 50% trung vị: bai và thieu_bai do lệnh tính bằng bảng tính tay. Chiều đỏ: bản sao bỏ mốc cắt, bản sao cắt theo giờ UTC, bản sao tính lại ngày đã chốt, bản sao gồm cả ngày đang xét vào trung vị đều phải đỏ, nêu ngày và số."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -16,7 +16,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E2
     paths: ["app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/src/components/ops/data-flow/data-flow-view.tsx", "app/src/components/ops/data-flow/data-flow-content.tsx", "app/tests/vong-phut-theo-ngay.test.tsx", "app/tests/fixtures/vong-phut-*", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "exit 0, dòng cuối «E2 đạt». 30 dòng giả, mỗi số một giá trị riêng từ 4 tới 20.000 phút; dựng trang rồi đọc ngược vị trí điểm theo trục nén ra đúng số và đúng ngày, in «lệch 0», bảng số cho trình đọc màn hình cũng bằng dòng; đường đích đứng ở đúng 10 và 30; có chữ nói trục nén; khối đứng ngay trên «Số mốc S03 theo ngày». Chiều đỏ: bản sao lệch một ngày, bản sao vẽ trục đều mà nhãn trục nén, bản sao đổi chỗ hai đích đều phải đỏ."
+    expected: "exit 0, dòng cuối «E2 đạt». 30 dòng giả, mỗi số một giá trị riêng từ 4 tới 20.000 phút; dựng trang rồi đọc ngược vị trí điểm theo trục nén ra đúng số và đúng ngày, in «lệch 0», bảng số cho trình đọc màn hình cũng bằng dòng; đường đích đứng ở đúng 10 và 30; có chữ nói trục nén; tên khối có «tới lúc hiện chữ»; khối đứng ngay trên «Số mốc S03 theo ngày». Chiều đỏ: bản sao lệch một ngày, bản sao vẽ trục đều mà nhãn trục nén, bản sao đổi chỗ hai đích đều phải đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
     criterion: AC-3
@@ -24,7 +24,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E3
     paths: ["app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/tests/vong-phut-theo-ngay.test.tsx", "app/tests/fixtures/vong-phut-*", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "exit 0, dòng cuối «E3 đạt». Bảng viết trước tám trạng thái của một ngày; mỗi ô so dấu ở hình, chữ ở nhãn ngày và ở bảng số. Ngày chưa đo và ngày 0 tin lên kịp: không điểm, đường thành hai đoạn. Bộ ba lên kịp, sau hạn, còn chờ: 90, 10, 0 có vòng; 100, 10, 0 không; 90, 5, 5 có vòng. Ngày tạm tính: nét đứt và chữ «tạm tính». bai 0: «đứt»; thieu_bai đúng: «thiếu bài»; sai: không dấu. Khuôn dòng của dữ liệu giả lấy từ dòng do lệnh đo in ra ở E5, khác khoá nào là đỏ. Chiều đỏ: bản sao đổi null thành 0 phải đỏ và gọi tên ô."
+    expected: "exit 0, dòng cuối «E3 đạt». Bảng viết trước chín trạng thái của một ngày; mỗi ô so dấu ở hình, chữ ở nhãn ngày và ở bảng số. Ngày chưa đo và ngày 0 tin lên kịp: không điểm, đường thành hai đoạn. Ngày tạm tính: nét đứt và chữ «tạm tính». bai 0: «đứt»; thieu_bai đúng: «thiếu bài»; sai: không dấu. Khuôn dòng của dữ liệu giả lấy từ dòng do lệnh đo in ra ở E5, khác khoá nào là đỏ. Chiều đỏ: bản sao đổi null thành 0 phải đỏ và gọi tên ô."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4
@@ -56,7 +56,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E7
     paths: ["app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/tests/vong-phut-theo-ngay.test.tsx", "app/tests/fixtures/vong-phut-*", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "exit 0, dòng cuối «E7 đạt». Dòng có anh null: chữ «chưa đo» ở cả hai ô, 0 điểm và 0 đường xanh; chú giải vạch đích có «tính tới lúc đủ ảnh», và số chữ hiện 8 phút không mang chữ nào nói đã đạt đích. Dòng giả có anh: điểm đường xanh bằng số trong dòng, lệch 0; p90 vô cực ghi «chưa tới», đường không nối qua; lẫn ngày có và không có thì chỉ ngày có mới có điểm. Câu về API có mặt ở cả hai ca. Chiều đỏ: bản sao dùng số chữ hiện thay cho số ảnh trống, bản sao bỏ câu về đích đều phải đỏ."
+    expected: "exit 0, dòng cuối «E7 đạt». Dòng có anh null: chữ «chưa đo» ở cả hai ô, 0 điểm và 0 đường xanh; chú giải vạch đích có «tính tới lúc đủ ảnh», và số chữ hiện 8 phút với 0 tin muộn ghi «chữ kịp 10 phút, chưa tính ảnh», chữ «đạt đích» không xuất hiện trừ trong «chưa đạt đích». Dòng giả có anh: điểm đường xanh bằng số trong dòng, lệch 0; p90 vô cực ghi «chưa tới», đường không nối qua; lẫn ngày có và không có thì chỉ ngày có mới có điểm. Câu về API có mặt ở cả hai ca. Chiều đỏ: bản sao dùng số chữ hiện thay cho số ảnh trống, bản sao bỏ câu về đích đều phải đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E8
     criterion: AC-8
@@ -72,7 +72,7 @@ evals:
     layer: ui-observed
     steps: ["Dựng bản chạy: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E9 <thư mục ra> <tệp dừng>; bốn khổ chụp sẵn ở thư mục ra, địa chỉ ở url.txt", "Bấm lần lượt 14, 30, 60 ngày", "Đưa tiêu điểm vào hình, bấm phím mũi tên trái ba lần", "Tạo tệp dừng"]
     paths: ["app/src/components/ops/data-flow/vong-phut*.tsx", "app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/data-flow-view.tsx", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "Bản chạy trên DB dùng một lần với dữ liệu giả đủ tám trạng thái, chụp 375 và 1280 px, sáng và tối. Người chấm nhìn: hai ô đọc được, chữ không đè nhau, không cuộn ngang, vòng rỗng, nét đứt, dải xám và vạch công tắc phân biệt được khi bỏ màu. Bấm 14, 30, 60 ngày đổi hình tại chỗ; phím mũi tên đổi nhãn ngày; có vòng tiêu điểm."
+    expected: "Bản chạy trên DB dùng một lần với dữ liệu giả đủ chín trạng thái, chụp 375 và 1280 px, sáng và tối. Người chấm nhìn: hai ô đọc được, chữ không đè nhau, không cuộn ngang, dấu ✕, nét đứt, dải xám, ô tin muộn tô đậm và vạch công tắc phân biệt được khi bỏ màu. Bấm 14, 30, 60 ngày đổi hình tại chỗ; phím mũi tên đổi nhãn ngày; có vòng tiêu điểm."
     evidence_required: [run_id, screenshots, verifier, verified_at]
   - id: E10
     criterion: AC-10
@@ -81,4 +81,12 @@ evals:
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E10
     paths: ["scripts/vong-phut/**", "app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/src/components/ops/data-flow/data-flow-view.tsx", "_acceptance/bieu-do-vong-phut/rang/**"]
     expected: "exit 0, dòng cuối «E10 đạt». Chạy ở M5 trước Cổng Bằng chứng. Lệnh dựng lại với --thu chạy chỉ đọc trên bản chép DB máy thu, in giờ chép; các dòng nó in được nạp vào DB dùng một lần rồi mở trang thật: ít nhất 14 ngày có điểm, mọi điểm bằng dòng, in «lệch 0»; hai số phút khớp bảng đo 30/12 ở các ngày đã chốt nếu cùng bản chép. Chiều đỏ: DB không có dòng nào phải in «0 ngày» và thoát 1; cấy một số lệch vào HTML thì phép so phải đỏ. Sau khi áp, chay.sh sau-ap dùng cùng phép so trên Ops máy thu dưới khoá s4; đó là bước kiểm của hồ sơ áp, không phải bằng chứng trước cổng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E11
+    criterion: AC-11
+    executor: test
+    chay_rieng: true
+    cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E11
+    paths: ["scripts/vong-phut/**", "app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/tests/vong-phut-theo-ngay.test.tsx", "app/tests/vong-phut-theo-ngay-db.test.tsx", "app/tests/fixtures/vong-phut-*", "_acceptance/bieu-do-vong-phut/rang/**"]
+    expected: "exit 0, dòng cuối «E11 đạt». Ca 1, đúng số ngày 13/12/2026: 61 tin lên kịp (một nửa 35 phút, 90% 48 phút), 46 tin muộn; HTML dựng ra, không rê chuột, có «46» và «43%» ở ô ngày 13/12 của dải tin muộn, và cả hai kết luận của ngày ấy trong bảng số là «chưa đạt». Ca 2, cùng 61 và 46 nhưng mọi tin lên kịp trong 8 phút nên cả hai đường nằm dưới đích: một nửa là 61 trên 107, ghi «chữ kịp 10 phút, chưa tính ảnh»; 90% là 57%, vẫn «chưa đạt» và điểm mang dấu ✕. Ca 3, 100 tin kịp trong 8 phút, 0 muộn: không dấu ✕. Ca 4, ngày của ca 3 có thêm 20 tin muộn ở lượt đo sau: 90% lật sang chưa đạt, số phút không đổi. Ca 5, đúng ngưỡng: 90 trên 100 kịp là đủ, 89 là chưa; muộn 10 trên 100 tô đậm, 9 thì không. Ca 6, ngày chưa chốt: không kết luận. Dòng của ca 1 và ca 4 do lệnh đo thật sinh từ DB dùng một lần. Chiều đỏ: bản sao tính đạt chỉ trên tin lên kịp, bản sao chỉ hiện số muộn khi rê chuột đều phải đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
