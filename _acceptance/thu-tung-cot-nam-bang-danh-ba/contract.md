@@ -88,5 +88,6 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
 - Ngoài-9 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Nếu sau này danh sách giá trị dùng để thử bị thu hẹp, bài thử có thể bỏ qua một kiểu thay đổi của một cột mà vẫn báo đạt. — `pipeline/sync-cloud-nam-bang-pg.test.mjs`
 - Đối chiếu sau lượt chấm 3 (01/01): Ngoài-4 tới Ngoài-9 là mục mang nguyên chữ từ lượt 1 và 2, lượt 3 không chấm lại. Năm mục đã sửa trong mã trước lượt 3, câu của chúng ở trên không còn đúng với
   bản này: Ngoài-4 (70927cdfc), Ngoài-5, 7, 8, 9 (1f640c054). Ngoài-6 sửa một phần: `paths` đã thêm hai thư viện, còn các thư viện che tên mà `sync-cloud.mjs` dùng thì chưa theo dõi.
+- Ngoài-1 đã xử sau lượt chấm 3 (01/01): hàng HT123 có trong lộ trình, hạn 15/01, và hàng PL22 ghi điều kiện chỉ hỏi bật nấc `day` khi HT123 đã vào `main`. Ca báo oan còn tới khi HT123 xong.
 - Soát độc lập trước lượt chấm 3 (chỉ đọc mã): còn ca thứ ba chưa kể ở đầu tệp lệnh so, báo «bỏ sót» mà không phải lỗi của lượt. Lượt đồng bộ cố ý bỏ qua `registry_projects` (sổ dự án trống, chưa làm tươi, hay có tên
   trùng mã nguồn) thì dòng đổi từ trước bị gọi là «bỏ sót»; dữ liệu trên cloud đúng là còn cũ. Đo đúng lúc bảng ấy đang bị bỏ qua thì ra LỆCH «không so được», thoát 1.
