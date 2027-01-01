@@ -12065,6 +12065,28 @@
         "_acceptance/dem-tin-theo-toa-nhanh-lai/**"
       ],
       "ghi_chu": "Chỉ máy thu, không DDL cloud. HT106 chờ hàng này để chấm E11."
+    },
+    {
+      "ma": "HT128",
+      "slug": "nang-kit-3-12-0",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT128"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [],
+      "cau_giao": "Kho và hai máy chạy kit Delivery Loop 3.12.0 thay 3.10.0, nâng thẳng trong một khoảng ngừng của đợt MSD, lùi được về 3.10.0",
+      "bat_khi": "Tệp chép CI trùng byte thẻ v3.12.0; nâng được từ máy đã lẫn 3.11.0 và lùi dọn sạch cả hai bản; bộ phát lịch sống sau khi khởi lại theo đúng lệnh trong tài liệu",
+      "vi_sao": "Thay HT79 nâng kit 3.11.0: kho kit đã phát hành 3.12.0 trước khi nâng máy thật. Lời Mạnh 01/01/2027: «Đồng ý nâng thẳng kit 3.12.0, hỏng thì lùi 3.10.0».",
+      "vung": [
+        ".claude/settings.json",
+        "scripts/check-lo-trinh.sh",
+        "scripts/design-floor/**",
+        "scripts/don-hex-tho.test.mjs"
+      ]
     }
   ],
   "chan_troi": [
