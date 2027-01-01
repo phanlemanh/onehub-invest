@@ -186,7 +186,7 @@ Soi nhánh `fix/khoa-tin-rieng-tai-khoan-s03` tại `edc2fda16`. Chung đúng m�
 - VHZ6 sửa bước kiểm cấu hình và ba chỗ ghi (thêm, gỡ tài khoản, bật tắt nhóm). VH6 sửa phần đăng nhập QR (từ dòng 354) và thêm một trường ở `zaloAdminPaths`. Không hàm nào cả hai cùng sửa.
 - VHZ6 không chạm `login/route.ts`, `components/ops/sources/**`, runbook §6.
 - Cả hai dùng chung bốn bộ kiểm đã ký của `zalo-admin.ts`, không bên nào sửa chúng. Hàng gộp sau phải chấm trên `main` đã có hàng gộp trước, vì phép đo của nó khai đúng tệp này.
-- Giám sát phán 02/01: VHZ6 gộp trước, VH6 gộp sau. VH6 viết mã ngay khi Mạnh duyệt kế hoạch, chỉ vào lượt chấm khi nhánh đã có VHZ6. Nếu VH6 đã sẵn sàng chấm mà VHZ6 chưa được ký sau hai ngày thì nhắn giám sát xếp lại.
+- Giám sát phán 02/01 (thay phán trước cùng ngày): hàng nào sẵn sàng chấm trước thì vào trước. Hàng vào sau lấy `main` một lần rồi chấm.
 
 ## Giao và lùi
 
