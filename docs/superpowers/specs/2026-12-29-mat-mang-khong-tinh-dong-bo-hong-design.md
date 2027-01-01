@@ -107,4 +107,4 @@ Sửa: `pipeline/sync-cloud.mjs` (`mgmtExec`, `hongDeLaiCo`, `leakGate`, `piiCol
 
 Không đổi: câu SQL tráo, hạn và cách chờ ở bước tráo (HT113), cách chọn kiểu lượt, sổ băm, luật hai lượt liền, trần 45 giây, các câu của cổng soát, lịch.
 
-Viết mã sau PL22, NB2, HT107 và lượt đẩy đầu của NG5. Không làm song song với HT113.
+Viết mã sau PL22, NB2, HT107. Không chờ lượt đẩy đầu của NG5, và không gộp cùng ngày với lượt ấy. Không làm song song với HT113.

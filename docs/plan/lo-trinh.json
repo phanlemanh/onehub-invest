@@ -12406,7 +12406,7 @@
         "pipeline/tests/cum-cloud.mjs",
         "_acceptance/mat-mang-khong-tinh-dong-bo-hong/**"
       ],
-      "ghi_chu": "Đổi hai câu đã ký của HT85 (AC-4, AC-9) nên cần lời Mạnh ở Cổng Phạm vi; thẻ gửi sau 15:00 ngày 30/12 khi HT85 hết canh. Viết mã sau PL22, NB2, HT107 và lượt đẩy đầu của NG5; không song song với HT113. Hàng nền, miễn số trên màn. 11 tiêu chí vì giám sát thêm mức báo mạng chập chờn; tách riêng thì cảnh báo yếu đi giữa hai hàng."
+      "ghi_chu": "Đổi hai câu đã ký của HT85 (AC-4, AC-9) nên cần lời Mạnh ở Cổng Phạm vi; thẻ gửi sau 15:00 ngày 30/12 khi HT85 hết canh. Viết mã sau PL22, NB2, HT107. Không chờ lượt đẩy đầu của NG5, và không gộp cùng ngày với lượt ấy; không song song với HT113. Hàng nền, miễn số trên màn. 11 tiêu chí vì giám sát thêm mức báo mạng chập chờn; tách riêng thì cảnh báo yếu đi giữa hai hàng."
     }
   ],
   "chan_troi": [

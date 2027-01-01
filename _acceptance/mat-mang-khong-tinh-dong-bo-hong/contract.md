@@ -80,6 +80,6 @@ Hàng nền, miễn số trên màn.
 - Cái giá của AC-6: dữ liệu đã lên cloud mà chưa soát lại được tới lượt kế, khoảng 20 phút. Hôm nay cũng vậy; điều đổi là lượt kế không chép trọn nữa. Các câu soát trước khi gửi không đổi.
 - Cloud trả 5xx hay 429 trước khi gửi thì vẫn đếm và vẫn chép trọn: hai lượt như thế trong một ngày vẫn giữ thước đỏ tới 24 giờ.
 - Hồ sơ PL22 không có câu nào về cờ sau cổng soát, nên không phải đổi lời đã ký của PL22; ca `PL22-AC-6/soat-sau-ghi` cấy lỗi không rõ loại nên vẫn xanh nguyên văn.
-- Viết mã sau PL22, NB2, HT107 và lượt đẩy đầu của NG5; không làm song song với HT113 vì cùng sửa một tệp.
+- Viết mã sau PL22, NB2, HT107. Không chờ lượt đẩy đầu của NG5, và không gộp cùng ngày với lượt ấy; không làm song song với HT113 vì cùng sửa một tệp.
 - Mọi ca chạm cơ sở dữ liệu chạy trên M5; không ca nào gọi cloud thật.
 - Đường nền 29/12 trên M5 (commit c8a3f6632): bộ kiểm, công cụ, lưới trước gộp xanh. Phần đỏ là ba tệp của bộ công cụ chép trong kho ở bản 3.11.0 trong khi máy chạy bản 3.10.0, có từ 22/12, hết khi HT79 nâng kit xong. Không liên quan hàng này. Sáu trong chín bộ kiểm tự bỏ qua vì nhánh mới chỉ đổi tài liệu; hai nửa `pipeline` đã chạy: 2.702 ca đạt, 0 đỏ, 23 bỏ qua.
