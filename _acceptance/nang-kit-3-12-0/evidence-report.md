@@ -1,21 +1,21 @@
 ---
 schema_version: 2
 feature_slug: nang-kit-3-12-0
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 72e7f7d33e8a4c4c8c02bd53e6b56146f63f9393
-human_signoff:
+human_signoff: Mạnh 2027-01-01
 ---
 
 # Evidence Report: nang-kit-3-12-0
 
 lệnh eval chạy với môi trường của phiên chấm — kho chưa khai feature_loop.eval_blank_env
 
-còn 1 mục trong hợp đồng chưa định đoạt — người quyết ở Cổng Bằng chứng
+Lượt chấm để lại 1 mục trong hợp đồng (AC-7, điều kiện 5 trước khoảng ngừng); Mạnh chọn ghi giới hạn đã biết ở Cổng Bằng chứng ngày 01/01/2027, máy sửa dòng lệnh sau chữ ký rồi chạy lại E8 (sổ quyết định).
 
 Các eval chạy bằng máy đều đạt. E7 là mục phán đoán của hồ sơ T3 nên chờ người chốt. Rà soát chéo còn một lỗi trong hợp đồng (AC-7, điều kiện 5 trước khoảng ngừng), cần đọc trước khi ký.
 
@@ -117,7 +117,7 @@ Các eval chạy bằng máy đều đạt. E7 là mục phán đoán của hồ
   rationale: Hội đồng đề xuất PASS (3/3), nhưng hồ sơ T3 nên người phải tự chốt. Rà soát chéo còn nêu câu «đạt khi» của điều kiện 5 trước khoảng ngừng không đạt được theo đúng chữ, điều mà cả ba phiếu không nhắc tới.
   required_evidence:
     - Đầu ra của lệnh ở điều kiện 5 trong `docs/plan/nang-kit-3-12-0.md` mà mọi dòng đều kết bằng `không cũ`. Hiện lệnh lọc `grep 'có ghim'` bắt cả dòng tổng `MAIN: …` của `rang/do-ho-so-cu.cjs` (dòng 22), dòng này không kết bằng `không cũ`.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2027-01-01 — Đạt
 
 Phiếu của hội đồng:
 

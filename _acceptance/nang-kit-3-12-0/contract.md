@@ -5,7 +5,7 @@ slug: nang-kit-3-12-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2027-01-01
 design_doc: docs/superpowers/specs/2027-01-01-nang-kit-3-12-0-design.md
@@ -64,3 +64,13 @@ AC-8 đọc từ mã của kit và đã dựng lại bằng danh sách hàng th�
 - Công cụ mới thử với tám phiên Claude mở cùng lúc ở bản HT79; Mac mini có nhiều hơn.
 - Lùi và nâng đều cần mạng để tải thẻ từ GitHub; mất mạng thì dừng khi chưa đổi gì. Chợ kit dùng chung, nên lùi thì các kho khác trên máy cũng thấy 3.10.0.
 - Lệnh lùi không tự giữ được máy ở 3.10.0 khi còn worktree ghim bản khác hay kho không ghim bản; lùi hẳn theo phần B của tài liệu.
+
+## Notes
+
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-01:
+  - Điều kiện 5 (AC-7): lúc chấm, lệnh kiểm trước khoảng ngừng in thừa một dòng tổng nên làm đúng chữ thì không bao giờ đạt. Dòng lệnh được sửa sau chữ ký; không phép đo nào chạy riêng lệnh này.
+  - Ngoài-1: Giao diện đổi sau này thì kết quả của phép đo E5 vẫn được coi là còn mới, dù có thể không còn đúng.
+  - Ngoài-2: Trang thẻ Cổng Phạm vi cũ trong lịch sử hồ sơ còn nói việc nâng phải chờ ZC43, ZC40, AC7; điều kiện đó đã bỏ.
+  - Ngoài-4: Phép đo E8 chỉ soát tài liệu có câu «đã dừng hẳn», không đo việc chờ bộ phát lịch cũ tắt.
+  - Ngoài-5: Phép đối chứng của E5 gộp chung ba tệp test, trong đó một tệp cho cùng kết quả ở cả hai bản kit.
+  - Ngoài-6: Ở chiều nâng, phép đo E6 không nhận ra khi bản ghi cài đặt của kho khác bị mất; chiều lùi thì có.
