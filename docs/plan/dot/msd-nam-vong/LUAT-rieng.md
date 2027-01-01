@@ -23,11 +23,22 @@ tục các hạng mục trong lộ trình cũ»; căn cứ bản chốt mục đ
 
 | # | Thước | Hiện tại | Đích | Hàng |
 |---|---|---|---|---|
-| 1 | Lượt chạy job tra được bằng truy vấn (số 1 của ADR-0020) | 0% | 100% lượt của mọi job, 7 ngày | ZC29 → BT5 → BT6 |
+| 1 | Lượt chạy tra được bằng truy vấn (số 1 của ADR-0020) | 0% | 100% lượt của 18 lịch có sổ, bảy ngày liền; sáu lịch được miễn, tên ở dưới | ZC29 → BT5 → BT6 → ZC36, ZC37, BT31 |
 | 2 | Số nguồn có lượt chạy 7 ngày trên trang Thu thập của Ops | 0 | mọi nguồn đang thu | BT6b |
 | 3 | Số nguồn báo sai trạng thái «tươi»; số nguồn kho chưa có thẻ «đủ» | chưa đếm | 0; 0 | FR1, NK2, HT11, HT7, VH3 |
 | 4 | Đồng bộ cloud hỏng N lượt liền thì check-freshness đỏ và có issue | không | có, tự đóng khi xanh | HT27, VH18, VH5 |
 | 5 | Số mã căn S03 cùng người mà nhiều tin | 47 (audit 09–10/11) | 0, hoặc mỗi ca còn lại có lý do | GT6 (đo sau khi bật công tắc) |
+| 6 | Số cặp dòng S03 trên Căn giá tốt có bằng chứng cùng căn mà không có lý do để tách (thước khép MS4) | 126 dòng lặp (30/12: thuê 109, bán 17) | 0 cặp | GT21 |
+
+**Sửa thước 1, thêm thước 6, 01/01** (Mạnh gõ ở phiên giám sát 09:08:31 giờ VN, nhận cả năm câu của thẻ ngày mốc; nguyên văn ở ROADMAP §3
+mục 86).
+- **Thước 1 (câu 5):** tổng 24 lịch. 18 lịch có sổ lượt chạy, tính cả phần ZC36, ZC37, BT31. Sáu lịch được miễn: nhịp S03 (`s03-nhip`) · canh S03
+  (`s03-canh`) · dịch vụ nhận bài (`collector-api`) · gửi cảnh báo (`canh-bao-day`) · tự bật cơ sở dữ liệu (`colima-tu-len`) · áp lệnh từ Ops
+  (`ops-apply`). Chúng chạy mỗi 1 tới 15 phút, chạy suốt, hoặc chỉ chạy khi cơ sở dữ liệu tắt; máy vẫn theo dõi cả sáu qua launchd.
+- **Thước 6 (câu 3):** khép khi còn 0 cặp dòng S03 trên Căn giá tốt có bằng chứng cùng căn mà không có lý do để tách. Thế nào là bằng chứng, thế
+  nào là lý do để tách: ghi chú mốc MS4 trong `docs/plan/lo-trinh.json`. Cặp có bằng chứng mà có lý do thì giữ hai dòng, in riêng cạnh số
+  (30/12: thuê 15, bán 23). Kèm đọc tay để chắc máy không gom nhầm hai căn khác nhau. Ô «Gom cụm» và câu đếm dòng lặp ngày 30/11 thôi là
+  thước khép mốc.
 
 Ngoài đợt, chưa có hàng: chặng «lên cloud» 22–45′ của MSD2; MSD4 mới có BT9, MSD6 chưa có BT11. Hàng làn thu cho MSD1 (BT3, BT21, BT13) đi
 qua điều phối liên làn.
