@@ -5,7 +5,7 @@ slug: s06-trang-hong-khong-mat-ca-muc
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-31
 design_doc: docs/superpowers/specs/2026-12-30-s06-trang-hong-khong-mat-ca-muc-design.md
@@ -81,3 +81,13 @@ JOB STEP; không có bước thu nên không thấy mã 4), và phần chạy b�
 - Có hiệu lực: launchd chạy tệp ở checkout chính, nên từ lượt kế sau khi gộp và kéo `main`. Không migration, không ghi DB, không đổi launchd.
 - Lùi: hoàn lại commit gộp trên `main` rồi kéo.
 - Làn: phiên ZT chưa mở, giám sát giao phiên LL tự sửa hai tệp của làn ZCode; đã báo ZV không chạm trong lúc này.
+- Ngoài-1 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Khi lượt thu đêm bị dở, người trực tra bảng hướng dẫn vận hành không thấy trường hợp này và có thể đi tìm lỗi cơ sở dữ liệu không có thật. — `scripts/chotot-daily.sh`
+- Ngoài-2 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Nếu nguồn trả về danh sách trống đúng lúc đang đọc lại đoạn có tin hỏng, một số tin lành có thể bị thiếu trong lượt đó mà mục vẫn được báo là đủ. — `pipeline/lib/quet-muc-s06.mjs`
+- Ngoài-3 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Người dùng hiện không thấy khác gì; rủi ro là một lần sửa sau làm bộ thu gọi nguồn dồn dập mà phép kiểm không phát hiện, dễ bị nguồn chặn. — `pipeline/scripts/quet-muc-s06.test.mjs`
+- Ngoài-4 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Người dùng hiện không thấy khác gì; rủi ro là một lần sửa sau làm sai nội dung tin ở các trang sau mà phép kiểm vẫn báo đạt. — `pipeline/scripts/s06-thu-do-ca-luot.test.mjs`
+- Ngoài-5 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Người dùng hiện không thấy khác gì; rủi ro là một lần sửa sau khiến bộ thu tiếp tục gọi khi nguồn đã từ chối truy cập mà phép kiểm không phát hiện. — `pipeline/scripts/quet-muc-s06.test.mjs`
+- Vòng chấm 1 dừng không kết luận: tác tử chấm tự ngắt bộ kiểm dài ở phút 35, trước trần 180 phút của kho; không lệnh nào đỏ. Soát vòng ấy nêu một lỗi mức
+  thấp trong hợp đồng (AC-5): bị chặn khi đang chia nhỏ trang 1 thì phần chạy bóng không nhận ra bản thu dở. Đã sửa trước vòng 2: dòng dừng lượt nêu số tin đã
+  nhận, bộ đối chiếu đọc số ấy; nhật ký cũ không có số thì đọc như trước.
+- Điều kiện gộp (giám sát chốt 2027-01-01): gộp SAU lần đọc cuối của phần chạy bóng S06, 16:00 ngày 03/01/2027, để không đổi mã đối chiếu giữa kỳ đọc. Trước
+  khi gộp phải ghim lại hồ sơ `hang-viec-chay-bong-s06`, vì vòng này đổi một tệp trong `pipeline/hang-viec/`.
