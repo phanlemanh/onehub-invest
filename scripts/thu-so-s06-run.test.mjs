@@ -5,7 +5,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync, symlinkSync, statSync, utimesSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, chmodSync, copyFileSync, symlinkSync, statSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -31,6 +31,7 @@ after(() => {
 // SHIM node: wrapper chỉ gọi node đúng một lần (chạy bộ thu) — ghi đối số và ba biến truyền sang,
 // rồi đáp theo kịch bản SHIM_*. Không in giá trị nào khác.
 const SHIM = (logGoi) => `#!/bin/bash
+case "$*" in *quyen-thu.mjs*) exec "${process.execPath}" "$@" ;; esac
 echo "$*" >> "${logGoi}.argv"
 echo "base=\${S06_WEB_BASE:-<trong>}|nguong=\${S06_NGUONG_CAPTCHA:-<trong>}|wrapper=\${S06_TU_WRAPPER:-<trong>}" >> "${logGoi}.env"
 echo "viec can thu: shim"
@@ -95,6 +96,12 @@ function moiTruong(doi = [], { gnuStat = false, envThem = {}, treScript = "" } =
   writeFileSync(wrapper, ma, { mode: 0o755 });
   const logGoi = join(home, "goi");
   writeFileSync(join(bin, "node"), SHIM(logGoi), { mode: 0o755 });
+  // BT12 nấc 2 (claudedp-2912-11): cổng quyền gọi collector/contract/quyen-thu.mjs —
+  // chép người đọc vào cây và cho node giả cho nó chạy thật; tệp quyền tạm bật S06 mặc định.
+  mkdirSync(join(root, "collector", "contract"), { recursive: true });
+  copyFileSync(fileURLToPath(new URL("../collector/contract/quyen-thu.mjs", import.meta.url)), join(root, "collector", "contract", "quyen-thu.mjs"));
+  const tepQuyen = join(home, "quyen.json");
+  writeFileSync(tepQuyen, JSON.stringify({ schemaVersion: 1, phat_luc: new Date().toISOString(), nguon: { S06: { chay: true, ly_do: "", don_vi: [] } } }));
   if (gnuStat && process.platform === "darwin") writeFileSync(join(bin, "stat"), STAT_GNU, { mode: 0o755 }); // Linux đã có GNU thật
   const goc = join(root, "state", "thu-so-s06");
   const khoa = join(goc, "khoa-luot");
@@ -120,6 +127,7 @@ function moiTruong(doi = [], { gnuStat = false, envThem = {}, treScript = "" } =
     THU_SO_S06_NGAY: NGAY,
     THU_SO_S06_TRUC_TIEN: "1",
     LOG_GOI: logGoi,
+    QUYEN_THU_TEP: tepQuyen,
     ...envThem,
   };
   const doc = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");

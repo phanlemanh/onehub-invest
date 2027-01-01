@@ -10,7 +10,7 @@ import { createServer } from "node:http";
 import { registerHooks } from "node:module";
 import assert from "node:assert/strict";
 import { spawnSync, execSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync, symlinkSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, statSync, symlinkSync, readdirSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,12 +19,21 @@ import { gzipSync } from "node:zlib";
 import { findSourceNames, sourceRegistrySeeds } from "./lib/tier-a-source-names.mjs";
 
 const WRAPPER_S09 = fileURLToPath(new URL("./s09-danh-ba-run.sh", import.meta.url));
+// BT12 nấc 2 (claudedp-2912-11): tệp quyền tạm cho NGƯỜI ĐỌC THẬT qua node-shim —
+// bật S09/S10 mặc định cho mọi ca cũ; ca riêng (nguồn dừng/vắng/quá hạn) đè QUYEN_THU_TEP bằng env của chính nó.
+const TEP_QUYEN = join(tmpdir(), `bt12-nac2-quyen-${process.pid}.json`);
+writeFileSync(TEP_QUYEN, JSON.stringify({ schemaVersion: 1, phat_luc: new Date().toISOString(), nguon: {
+  S09: { chay: true, ly_do: "", don_vi: [] }, S10: { chay: true, ly_do: "", don_vi: [] },
+} }));
+process.env.QUYEN_THU_TEP = TEP_QUYEN;
 const WRAPPER_S10 = fileURLToPath(new URL("./s10-bang-hang-run.sh", import.meta.url));
 const BASH = "/bin/bash";
 const b16 = (tep) => execSync(`/usr/bin/shasum -a 256 '${tep}' | cut -c1-16`, { encoding: "utf8" }).trim();
 
 // Mọi lệnh node giả đều để phép kiểm bản rỗng chạy thật; phép ấy đọc bản thu nên bản giả phải đúng khuôn bộ thu ghi.
 const KIEM_THAT = `case "$*" in *kiem-ban-kho.mjs*) exec "${process.execPath}" "$@" ;; esac`;
+// BT12 nấc 2: người đọc quyền chạy THẬT qua node giả, trước dòng ghi lời gọi (lời cổng không đếm là lời gọi nguồn)
+const QUYEN_THAT = `case "$*" in *quyen-thu.mjs*) exec "${process.execPath}" "$@" ;; esac`;
 const TEP_KIEM = fileURLToPath(new URL("../pipeline/kiem-ban-kho.mjs", import.meta.url));
 const o = (s) => `<td> ${s} </td>`;
 /** Một hàng bảng 177: 29 ô, mã căn và tham số mã ở ô đầu. */
@@ -40,10 +49,13 @@ function dungMoiTruong(nguon, envDong) {
   const kho = join(goc, "kho", "vn");
   mkdirSync(kho, { recursive: true });
   mkdirSync(join(goc, "mark"), { recursive: true });
-  writeFileSync(join(goc, "du-an.tsv"), "du_an\n"); // S09_QUY_CAN_DU_AN phải là tệp thật (kiểm -f)
+  writeFileSync(join(goc, "du-an.tsv"), "du_an\n");
+  mkdirSync(join(goc, "collector", "contract"), { recursive: true });
+  copyFileSync(fileURLToPath(new URL("../collector/contract/quyen-thu.mjs", import.meta.url)), join(goc, "collector/contract/quyen-thu.mjs")); // S09_QUY_CAN_DU_AN phải là tệp thật (kiểm -f)
   // shim node: argv[1] là CLI (thu) hoặc NAP_SCRIPT (nạp) — đáp theo biến SHIM_*
   writeFileSync(join(goc, "node-shim"), `#!/bin/bash
 argv="$*"
+${QUYEN_THAT}
 ${KIEM_THAT}
 echo "$argv" >> "${goc}/loi-goi.argv"
 case "$argv" in
@@ -198,7 +210,7 @@ test("S09 bản rỗng: 400, 404, chữ không phải JSON, 5xx, trả lời kh�
       const ke = await ghi.finalize(coverage);
       assert.deepEqual([ke.counts, lan], [{ items: 2, failed: hong }, 2], `${ten}: bộ thu ghi bản`);
       // Lệnh thu giả chỉ chuyển bản đã chốt vào kho rồi thoát 0, như bộ thu thật.
-      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\n${KIEM_THAT}\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
+      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\n${QUYEN_THAT}\n${KIEM_THAT}\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
       const r = chay(WRAPPER_S09, { S09_NODE: join(mt.goc, "node-that"), S09_CLI: "cli-gia", S09_KHO_SNAP: mt.kho, S09_NAP_SCRIPT: "bo-nap-gia", S09_ENV_TEP: mt.tepEnv,
         S09_MARK_DIR: join(mt.goc, "mark"), S09_LOG: join(mt.goc, "wrapper.log") });
       const coCan = than === can;
@@ -261,8 +273,11 @@ function dungS10() {
   const kho = join(goc, "kho", "vn");
   mkdirSync(kho, { recursive: true });
   mkdirSync(join(goc, "mark"), { recursive: true });
+  mkdirSync(join(goc, "collector", "contract"), { recursive: true });
+  copyFileSync(fileURLToPath(new URL("../collector/contract/quyen-thu.mjs", import.meta.url)), join(goc, "collector/contract/quyen-thu.mjs"));
   writeFileSync(join(goc, "node-shim"), `#!/bin/bash
 argv="$*"
+${QUYEN_THAT}
 ${KIEM_THAT}
 echo "$argv" >> "${goc}/loi-goi.argv"
 case "$argv" in
@@ -346,7 +361,7 @@ await import("file://${mt.goc}/trong.mjs");
       const ghi = new SnapshotWriter(join(mt.goc, "kho-thu"), "vn", s10BangHang.id, { schemaVersion: s10BangHang.schemaVersion });
       await ghi.write(items);
       assert.deepEqual((await ghi.finalize(coverage)).counts, { items: item, failed: hong }, `${ten}: bộ thu ghi bản`);
-      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\n${KIEM_THAT}\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
+      writeFileSync(join(mt.goc, "node-that"), `#!/bin/bash\n${QUYEN_THAT}\n${KIEM_THAT}\ncase "$*" in *collect*) cp -R "${join(mt.goc, "kho-thu", "vn")}/." "${mt.kho}/" ;; *) echo "$*" >> "${join(mt.goc, "nap")}" ;; esac\n`, { mode: 0o755 });
       const r = chay(WRAPPER_S10, { S10_NODE: join(mt.goc, "node-that"), S10_CLI: "cli-gia", S10_KHO_SNAP: mt.kho, S10_NAP_SCRIPT: "bo-nap-gia", S10_ENV_TEP: mt.tepEnv,
         S10_HASH_DB: mt.bam, S10_MARK_DIR: join(mt.goc, "mark"), S10_LOG: join(mt.goc, "wrapper.log") });
       const coHang = tra.includes(HANG);
@@ -384,8 +399,9 @@ test("vắng thư viện in giờ: S09, S10 vẫn đủ bước, cùng mã thoá
       if (ten === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
       // Cây giả có phép kiểm bản rỗng mà không có scripts/lib/job-step.sh.
       const boc = join(mt.goc, "scripts/wrapper-ko-lib.sh");
-      for (const d of ["scripts", "pipeline"]) mkdirSync(join(mt.goc, d));
+      for (const d of ["scripts", "pipeline", join("collector", "contract")]) mkdirSync(join(mt.goc, d), { recursive: true });
       symlinkSync(TEP_KIEM, join(mt.goc, "pipeline/kiem-ban-kho.mjs"));
+      copyFileSync(fileURLToPath(new URL("../collector/contract/quyen-thu.mjs", import.meta.url)), join(mt.goc, "collector/contract/quyen-thu.mjs"));
       writeFileSync(boc, readFileSync(wrapper, "utf8"));
       const r = chay(boc, {
         [`${ten}_NODE`]: join(mt.goc, "node-shim"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
@@ -419,11 +435,11 @@ test("bước nạp nhận DATABASE_URL: lịch không đặt thì dùng DB máy
     const mt = ten === "S09" ? dungMoiTruong("s09-db", ENV_S09) : dungS10();
     if (ten === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
     const ghi = join(mt.goc, "db-nap");
-    writeFileSync(join(mt.goc, "node-db"), `#!/bin/bash\ncase "$*" in *collect*) ;; *kiem-ban-kho*) ;; *) echo "\${DATABASE_URL:-}" >> "${ghi}" ;; esac\nexec "${join(mt.goc, "node-shim")}" "$@"\n`, { mode: 0o755 });
+    writeFileSync(join(mt.goc, "node-db"), `#!/bin/bash\ncase "$*" in *collect*) ;; *kiem-ban-kho*) ;; *quyen-thu*) ;; *) echo "\${DATABASE_URL:-}" >> "${ghi}" ;; esac\nexec "${join(mt.goc, "node-shim")}" "$@"\n`, { mode: 0o755 });
     const env = {
       [`${ten}_NODE`]: join(mt.goc, "node-db"), [`${ten}_CLI`]: "cli-gia", [`${ten}_KHO_SNAP`]: mt.kho, [`${ten}_NAP_SCRIPT`]: "bo-nap-gia",
       [`${ten}_ENV_TEP`]: mt.tepEnv, [`${ten}_MARK_DIR`]: join(mt.goc, "mark"), [`${ten}_LOG`]: join(mt.goc, "wrapper.log"),
-      PATH: process.env.PATH, HOME: mt.goc, ...(ten === "S10" && { S10_HASH_DB: mt.bam }),
+      PATH: process.env.PATH, HOME: mt.goc, QUYEN_THU_TEP: TEP_QUYEN, ...(ten === "S10" && { S10_HASH_DB: mt.bam }),
     };
     for (const [i, them] of [{}, { DATABASE_URL: "postgres://x/oneinvest_suite_gia" }].entries()) {
       const r = spawnSync(BASH, [wrapper], { env: { ...env, SHIM_TEN_BAN_MOI: `${ten === "S09" ? TEN_MOI_S09 : TEN_MOI_S10}${i}`, ...them }, encoding: "utf8" });
@@ -445,3 +461,113 @@ test("ba tệp bọc không mang tên nguồn nào mà kho biết (S01–S06), �
     for (const d of ds) assert.ok(soat(`${chu}\n# ghi chú ${d.realName}`).length > 0, `${w}: chiều đỏ, cấy tên ${d.code} phải bị bắt`);
   }
 });
+
+// ---- BT12 nấc 2 (claudedp-2912-11): cổng quyền ở đầu lượt S09, S10 ----
+// Người đọc THẬT qua node-shim; tệp quyền tạm qua QUYEN_THU_TEP. Chiều đỏ của phép
+// đo: bỏ dòng gọi người đọc khỏi bản chép thì ca «nguồn tạm dừng» đỏ (lượt vẫn thu).
+
+function tepQuyenZk(thu, nguon, { chay = true, lyDo = "", phatLuc } = {}) {
+  const tep = join(thu, "quyen.json");
+  writeFileSync(tep, JSON.stringify({ schemaVersion: 1, phat_luc: phatLuc instanceof Date ? phatLuc.toISOString() : (phatLuc ?? new Date().toISOString()), nguon: { [nguon]: { chay, ly_do: lyDo, don_vi: [] } } }));
+  return tep;
+}
+
+function dongBoQuaQuyen(r, nguon, lyDo) {
+  const cacDong = (r.stdout ?? "").split("\n").filter((d) => d.includes(nguon) && d.includes(lyDo) && d.includes("bỏ qua lượt thu"));
+  assert.equal(cacDong.length, 1, `đúng một dòng bỏ qua lượt kèm lý do — thấy ${cacDong.length}: ${JSON.stringify(cacDong)}`);
+}
+
+for (const [nguon, wrapper, envCua, tenBan] of [
+  ["S09", WRAPPER_S09, "S09", TEN_MOI_S09],
+  ["S10", WRAPPER_S10, "S10", TEN_MOI_S10],
+]) {
+
+  test(`BT12 cổng ${nguon} ca 1: được thu → bộ thu gọi đúng một lần, thoát 0`, () => {
+    const mt = nguon === "S09" ? dungMoiTruong("s09-q1", ENV_S09) : dungS10();
+    if (nguon === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+    const env = {
+      [`${envCua}_NODE`]: join(mt.goc, "node-shim"), [`${envCua}_CLI`]: "cli-gia", [`${envCua}_KHO_SNAP`]: mt.kho,
+      [`${envCua}_NAP_SCRIPT`]: "bo-nap-gia", [`${envCua}_ENV_TEP`]: mt.tepEnv, [`${envCua}_MARK_DIR`]: join(mt.goc, "mark"),
+      [`${envCua}_LOG`]: join(mt.goc, "wrapper.log"), ...(nguon === "S09" ? { SHIM_TEN_BAN_MOI: tenBan } : { S10_HASH_DB: mt.bam }),
+    };
+    const r = chay(wrapper, env);
+    assert.equal(r.thoat, 0, `thoát 0 (được ${r.thoat}): ${r.stderr}`);
+    const soThu = mt.doc().split("\n").filter((d) => d.includes("collect --city")).length;
+    assert.equal(soThu, 1, `bộ thu gọi đúng một lần (thấy ${soThu}): ${mt.doc()}`);
+    rmSync(mt.goc, { recursive: true, force: true });
+  });
+
+  test(`BT12 cổng ${nguon} ca 2: nguồn tạm dừng → 0 lời gọi, thoát 0, một dòng mã nguồn + lý do, không dấu dừng, không ghim`, () => {
+    const mt = nguon === "S09" ? dungMoiTruong("s09-q2", ENV_S09) : dungS10();
+    if (nguon === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+    const tep = tepQuyenZk(mt.goc, nguon, { chay: false, lyDo: "nguon-paused" });
+    const env = {
+      [`${envCua}_NODE`]: join(mt.goc, "node-shim"), [`${envCua}_CLI`]: "cli-gia", [`${envCua}_KHO_SNAP`]: mt.kho,
+      [`${envCua}_NAP_SCRIPT`]: "bo-nap-gia", [`${envCua}_ENV_TEP`]: mt.tepEnv, [`${envCua}_MARK_DIR`]: join(mt.goc, "mark"),
+      [`${envCua}_LOG`]: join(mt.goc, "wrapper.log"), ...(nguon === "S10" && { S10_HASH_DB: mt.bam }),
+      QUYEN_THU_TEP: tep,
+    };
+    const r = chay(wrapper, env);
+    assert.equal(r.thoat, 0, `bỏ lượt thoát 0 (được ${r.thoat}): ${r.stderr}`);
+    assert.equal(mt.doc(), "", `0 lời gọi nguồn — có: ${mt.doc()}`);
+    dongBoQuaQuyen(r, nguon, "nguon-paused");
+    assert.ok(!existsSync(join(mt.goc, "mark", `${nguon.toLowerCase()}-dung-ngay-` + execSync("date +%F", { encoding: "utf8" }).trim())) || readdirSync(join(mt.goc, "mark")).length === 0, "không ghi dấu dừng ngày mới");
+    assert.ok(!r.stderr.includes("JOB "), `không in dòng ghim: ${r.stderr}`);
+    rmSync(mt.goc, { recursive: true, force: true });
+  });
+
+  test(`BT12 cổng ${nguon} ca 3: tệp quyền vắng → 0 lời gọi, thoát 1, một dòng lý do, không dấu dừng, không ghim`, () => {
+    const mt = nguon === "S09" ? dungMoiTruong("s09-q3", ENV_S09) : dungS10();
+    if (nguon === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+    const env = {
+      [`${envCua}_NODE`]: join(mt.goc, "node-shim"), [`${envCua}_CLI`]: "cli-gia", [`${envCua}_KHO_SNAP`]: mt.kho,
+      [`${envCua}_NAP_SCRIPT`]: "bo-nap-gia", [`${envCua}_ENV_TEP`]: mt.tepEnv, [`${envCua}_MARK_DIR`]: join(mt.goc, "mark"),
+      [`${envCua}_LOG`]: join(mt.goc, "wrapper.log"), ...(nguon === "S10" && { S10_HASH_DB: mt.bam }),
+      QUYEN_THU_TEP: join(mt.goc, "khong-ton-tai.json"),
+    };
+    const r = chay(wrapper, env);
+    assert.equal(r.thoat, 1, `thoát 1 fail-closed (được ${r.thoat}): ${r.stderr}`);
+    assert.equal(mt.doc(), "", `0 lời gọi nguồn — có: ${mt.doc()}`);
+    const dongLoi = ((r.stdout ?? "") + (r.stderr ?? "")).split("\n").filter((d) => d.includes(`quyen-thu ${nguon} lỗi`) && d.includes("quyen-vang"));
+    assert.equal(dongLoi.length, 1, `một dòng lý do — thấy ${dongLoi.length}`);
+    assert.ok(readdirSync(join(mt.goc, "mark")).length === 0, "không ghi dấu dừng ngày mới");
+    assert.ok(!r.stderr.includes("JOB "), `không in dòng ghim: ${r.stderr}`);
+    rmSync(mt.goc, { recursive: true, force: true });
+  });
+
+  test(`BT12 cổng ${nguon} ca 4: tệp quyền quá 24 giờ → như tệp vắng, thoát 1`, () => {
+    const mt = nguon === "S09" ? dungMoiTruong("s09-q4", ENV_S09) : dungS10();
+    if (nguon === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+    const tep = tepQuyenZk(mt.goc, nguon, { phatLuc: new Date(Date.now() - 25 * 3600 * 1000) });
+    const env = {
+      [`${envCua}_NODE`]: join(mt.goc, "node-shim"), [`${envCua}_CLI`]: "cli-gia", [`${envCua}_KHO_SNAP`]: mt.kho,
+      [`${envCua}_NAP_SCRIPT`]: "bo-nap-gia", [`${envCua}_ENV_TEP`]: mt.tepEnv, [`${envCua}_MARK_DIR`]: join(mt.goc, "mark"),
+      [`${envCua}_LOG`]: join(mt.goc, "wrapper.log"), ...(nguon === "S10" && { S10_HASH_DB: mt.bam }),
+      QUYEN_THU_TEP: tep,
+    };
+    const r = chay(wrapper, env);
+    assert.equal(r.thoat, 1, `thoát 1 (được ${r.thoat}): ${r.stderr}`);
+    assert.equal(mt.doc(), "", "0 lời gọi nguồn");
+    const dongLoi = ((r.stdout ?? "") + (r.stderr ?? "")).split("\n").filter((d) => d.includes(`quyen-thu ${nguon} lỗi`) && d.includes("quyen-qua-han"));
+    assert.equal(dongLoi.length, 1, `một dòng lý do — thấy ${dongLoi.length}`);
+    assert.ok(readdirSync(join(mt.goc, "mark")).length === 0, "không ghi dấu dừng ngày mới");
+    rmSync(mt.goc, { recursive: true, force: true });
+  });
+
+  test(`BT12 cổng ${nguon} ca chung: có dấu dừng ngày mà tệp quyền vắng → vẫn thoát 0 như nay`, () => {
+    const mt = nguon === "S09" ? dungMoiTruong("s09-q5", ENV_S09) : dungS10();
+    if (nguon === "S09") writeFileSync(mt.tepEnv, ENV_S09.replaceAll("${MT_DU_AN}", join(mt.goc, "du-an.tsv")));
+    const ngay = execSync("date +%F", { encoding: "utf8" }).trim();
+    writeFileSync(join(mt.goc, "mark", `${nguon.toLowerCase()}-dung-ngay-${ngay}`), ngay);
+    const env = {
+      [`${envCua}_NODE`]: join(mt.goc, "node-shim"), [`${envCua}_CLI`]: "cli-gia", [`${envCua}_KHO_SNAP`]: mt.kho,
+      [`${envCua}_NAP_SCRIPT`]: "bo-nap-gia", [`${envCua}_ENV_TEP`]: mt.tepEnv, [`${envCua}_MARK_DIR`]: join(mt.goc, "mark"),
+      [`${envCua}_LOG`]: join(mt.goc, "wrapper.log"), ...(nguon === "S10" && { S10_HASH_DB: mt.bam }),
+      QUYEN_THU_TEP: join(mt.goc, "khong-ton-tai.json"),
+    };
+    const r = chay(wrapper, env);
+    assert.equal(r.thoat, 0, `dấu dừng thắng cổng — thoát 0 (được ${r.thoat}): ${r.stderr}`);
+    assert.equal(mt.doc(), "", "không gọi nguồn");
+    rmSync(mt.goc, { recursive: true, force: true });
+  });
+}

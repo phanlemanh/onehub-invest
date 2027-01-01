@@ -11,6 +11,8 @@
 # Env tầng A vẫn ở ~/.config/onehub/<nguon>.env (600) ngoài kho — không nằm trong tệp này.
 # Triển khai: tệp bọc ở ~/.config/onehub thành hai dòng gọi tệp trong kho (GIAO riêng,
 # plist không đổi).
+# BT12 nấc 2 (claudedp-2912-11): cổng quyền qua tệp quyền của đường ống — thoát 0 được thu,
+# 1 không đọc được quyền (fail-closed), 3 nguồn tạm dừng (bỏ lượt).
 # Bỏ rào «lượt trước còn chạy» của bản cũ: mẫu pgrep mở đầu bằng «--» nên pgrep luôn báo sai tham số, rào chưa bao giờ chặn lượt nào.
 # Hai lượt chồng nhau do khoá của chính bộ thu chặn: lượt sau thoát 1.
 set -u
@@ -34,6 +36,12 @@ if [ -f "$MARK" ]; then
   say "dừng theo ngày $RUN_DATE — thoát 45/46 trước đó; không gọi nguồn"
   exit 0
 fi
+
+# BT12 nấc 2: cổng quyền — hỏi tệp quyền của đường ống trước khi gọi nguồn (mã S0x).
+QT_RC=0
+QT_KQ="$("$NODE" "$ROOT"/collector/contract/quyen-thu.mjs S09)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S09"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S09 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 f="${S09_ENV_TEP:-$HOME/.config/onehub/s09.env}"
 if [ ! -f "$f" ]; then

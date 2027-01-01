@@ -29,6 +29,8 @@
 #       tổng hạn chờ của bộ thu (25 s + 20 s + 10 s); test soi hai con số này với nhau. Không có
 #       chờ không đáy: treo là giữ khoá, là mọi lượt sau bị bỏ im lặng.
 #
+# BT12 nấc 2 (claudedp-2912-11): cổng quyền ở mục (3b) — thoát 0 thêm nghĩa «nguồn tạm dừng,
+# bỏ lượt», thoát 1 thêm nghĩa «không đọc được quyền (fail-closed)».
 # Mã thoát: của bộ thu truyền nguyên (2 = bị chặn nguồn hoặc đạt ngưỡng) · 0 bỏ lượt ·
 # 1 rào/thiếu · 3 lượt trước nghi treo · 5 không ghi được dấu dừng ngày · 64 tham số sai.
 # KHÔNG tự cài launchd: plist nằm ngoài kho, đổi là bước triển khai có GIAO riêng.
@@ -141,6 +143,14 @@ if [ -f "$MARK" ]; then
   say "dừng theo ngày $NGAY — có dấu dừng ngày; dấu luôn thắng tham số, không mở trình duyệt"
   exit 0
 fi
+
+# ─── (3b) cổng quyền (BT12 nấc 2, claudedp-2912-11) — hỏi tệp quyền của đường ống ───
+# thoát 0 được thu · 1 không đọc được quyền (fail-closed) · 3 nguồn tạm dừng (bỏ lượt,
+# không dấu dừng ngày); khoá lượt mục (2) tự nhả qua bẫy EXIT.
+QT_RC=0
+QT_KQ="$(node "$ROOT"/collector/contract/quyen-thu.mjs S06)" || QT_RC=$?
+if [ "$QT_RC" -eq 3 ]; then echo "$QT_KQ — bỏ qua lượt thu S06"; exit 0; fi
+if [ "$QT_RC" -ne 0 ]; then echo "❌ quyen-thu S06 lỗi — dừng (fail-closed): $QT_KQ"; exit 1; fi
 
 # ─── (4) rào cấu hình — trước khi mở trình duyệt ───
 if [ ! -f "$TEP_ENV" ] || [ -L "$TEP_ENV" ]; then
