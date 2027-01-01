@@ -5,7 +5,7 @@ slug: tran-gio-bo-test-pipeline-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: approved
+status: implemented
 veto_state: mo
 veto_opened_at: 2027-01-01T22:43:41Z
 approved_by:
