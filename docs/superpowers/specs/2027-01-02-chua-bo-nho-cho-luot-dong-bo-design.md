@@ -16,6 +16,7 @@ Ngày 02/01/2027. Hồ sơ: `_acceptance/chua-bo-nho-cho-luot-dong-bo/`. Chưa c
 | Trần mặc định của Node 24.21.0 ở Mac mini | 4.288 MB, gồm 4.096 MB vùng dữ liệu sống lâu và 192 MB vùng mới | `v8.getHeapStatistics()` ngày 02/01 |
 | Đặt `--max-old-space-size=8192` | trần thành 8.384 MB | như trên |
 | Chép trọn ở Mac mini, RSS cao nhất | 5.178 MB (lượt 03:14); ít nhất 5.121 MB (lượt 03:45, phép đo dừng giữa lượt) | tệp đo của giám sát `ram-sync-0201.tsv`, mỗi 5 giây |
+| Tăng dần ở Mac mini, RSS cao nhất | 2.677 MB, một lượt (04:28 ngày 02/01, 77 giây) | lấy mẫu `ps` mỗi 5 giây |
 | Chép trọn ở M5, dữ liệu còn sống sau dọn rác lớn | 3.262 MB, trung bình năm lượt | hồ sơ AC7 `ap.md`, 01–02/01, main `2b1218f64` |
 | Chép trọn ở M5, RSS cao nhất | 4.644 MB (4.279 tới 5.142) | như trên |
 | Tăng dần ở M5, RSS cao nhất | 2.472 tới 2.632 MB, bốn lượt | hồ sơ HT85 `ap.md`, 25/12 |
@@ -26,7 +27,7 @@ Ngày 02/01/2027. Hồ sơ: `_acceptance/chua-bo-nho-cho-luot-dong-bo/`. Chưa c
 | Số lần tràn bộ nhớ từ trước tới nay | 0 trong nhật ký hiện có | tìm `heap out of memory`, `mã 134` trong `cloud-sync.log` |
 | Một tiến trình từng vượt trần 4 GB | sập ở 4.092 MB, khi chạy hai lượt đẩy trong một tiến trình | thiết kế HT107, ca `overlap` |
 
-**Đính chính lời giao.** Lượt 03:45 không phải lượt thường. Nhật ký ghi cả hai lượt là `kiểu lượt: tron (đối soát ngày 2027-01-02)`: lượt 03:14 hỏng vì đứt mạng ở bước gửi sau 775 giây, nên lượt 03:45 phải chép trọn lại. Vậy mức 5 GB chưa thấy ở lượt tăng dần; HT85 đo lượt ấy ở M5 khoảng 2,5 GB.
+**Đính chính lời giao.** Lượt 03:45 không phải lượt thường. Nhật ký ghi cả hai lượt là `kiểu lượt: tron (đối soát ngày 2027-01-02)`: lượt 03:14 hỏng vì đứt mạng ở bước gửi sau 775 giây, nên lượt 03:45 phải chép trọn lại. Vậy mức 5 GB là của lượt chép trọn. Lượt tăng dần đo được ở Mac mini lên 2.677 MB, gần số HT85 đo ở M5 (khoảng 2,5 GB).
 
 **RSS không trả lời được câu «sắp tràn chưa».** RSS gồm cả vùng ngoài heap và rác chưa dọn. Trong mô hình, RSS của lượt chép trọn đứng quanh 570 MB dù trần đổi từ 480 lên 1.400 MB. Muốn biết còn bao nhiêu chỗ phải đọc heap.
 
