@@ -38,9 +38,15 @@ Mạnh duyệt phạm vi 30/12. Hạng T3: kế hoạch này chờ Mạnh duyệ
 4. Tệp test chạm DB tên `*-pg.test.mjs` không nằm trong `npm test`, nên không cần sửa `pipeline/test-nua.json`.
 5. Lỗi mạng ở pha gửi giữ nguyên chữ như hôm nay; câu «chưa gửi gì» chỉ có ở hai pha trước khi gửi.
 
-## Cần quyết trước khi viết mã
+## Một điều kiện đổi, chờ Mạnh ở Cổng 1.5
 
-Hợp đồng ghi «viết mã sau PL22, NB2, HT107 và lượt đẩy đầu của NG5». Ba hàng đầu đã vào main. **Lượt đẩy đầu của NG5 danh bạ người lên cloud chưa chạy:** lượt đồng bộ 21:22 ngày 01/01 vẫn in «công tắc đang tắt», và bật nó cần lời riêng của Mạnh. Đề nghị: viết mã và chấm ngay, không chờ; nhưng không gộp HT115 trong cùng ngày với lượt đẩy đầu ấy, để nếu cổng soát đỏ thì biết là do hàng nào. Giữ câu cũ thì HT115 chờ tới khi có lời về NG5.
+Hợp đồng Mạnh duyệt 30/12 có một câu về thứ tự. Giám sát đồng ý đề nghị đổi ngày 01/01; chỉ có hiệu lực khi Mạnh nhận.
+
+| Câu cũ | Câu mới |
+|---|---|
+| Viết mã sau PL22, NB2, HT107 **và lượt đẩy đầu của NG5**; không làm song song với HT113 vì cùng sửa một tệp. | Viết mã sau PL22, NB2, HT107. **Không chờ lượt đẩy đầu của NG5, và không gộp cùng ngày với lượt ấy**; không làm song song với HT113 vì cùng sửa một tệp. |
+
+Vì sao đổi: PL22, NB2, HT107 đã vào main, còn NG5 danh bạ người lên cloud chưa đẩy lần nào. Lượt đồng bộ 21:22 ngày 01/01 vẫn in «công tắc đang tắt», và bật nó cần lời riêng của Mạnh. Tách ngày gộp để nếu cổng soát đỏ thì biết ngay do hàng nào. Mạnh giữ câu cũ thì HT115 chờ. Mạnh nhận thì sửa câu ấy trong hợp đồng và một dòng sổ quyết định ở commit đầu tiên, trước mọi mã. Không tiêu chí nào đổi.
 
 HT113 đồng bộ cloud không chờ vô hạn còn ở bước phạm vi, chưa có mã, nên không chồng tệp. HT113 viết mã sau khi HT115 gộp.
 
@@ -155,7 +161,7 @@ const motLanSoat = async (exec, cat) => {
 **Tệp:** tạo `probes/pham-vi.mjs`, `probes/tai-lieu.mjs`, `ap.md`; sửa `docs/ops/runtime-map.md` (ba dòng mới người trực sẽ gặp: «chưa gửi gì», «chưa soát được», «đợt»), `docs/ROADMAP.md` §2.
 
 - [ ] **Bước 1:** `pham-vi.mjs` chỉ đọc chữ qua `git show`, không nạp `sync-cloud.mjs`; mười bản cấy đỏ có tên; cây tạm lấy thêm một commit main thì vẫn xanh.
-- [ ] **Bước 2:** `ap.md` đủ năm mục. Lệnh áp là gộp vào main, có hiệu lực ở lượt kế của máy thu. Sao lưu: không dữ liệu nào đổi, ghi mã lượt và cờ trong sổ trước khi gộp. Lùi: hoàn lại commit gộp; sổ và cloud không cần sửa. Kiểm sau: ba lượt đầu, xem kiểu lượt, mã thoát, dòng thước. `tai-lieu.mjs` đỏ khi xoá từng mục.
+- [ ] **Bước 2:** `ap.md` đủ năm mục. Lệnh áp là gộp vào main rồi giám sát kéo main về checkout chính **ngay sau khi một lượt đồng bộ vừa xong**; lịch đồng bộ vẫn chạy bình thường, không dừng; mã mới có hiệu lực ở lượt kế. Trước khi kéo, xác nhận nhật ký có dòng kết của lượt vừa xong và chưa có lượt mới mở; đẩy riêng tin S03 đang chạy thì chờ nó xong. Không kéo cùng ngày với lượt đẩy đầu của NG5. Sao lưu: không dữ liệu nào đổi, ghi mã lượt và cờ trong sổ trước khi gộp. Lùi: hoàn lại commit gộp; sổ và cloud không cần sửa. Kiểm sau: ba lượt đầu, xem kiểu lượt, mã thoát, dòng thước. `tai-lieu.mjs` đỏ khi xoá từng mục.
 - [ ] **Bước 3:** hai probe xanh trên Mac mini; `product-map.mjs --check` khớp. Commit.
 
 ### Việc 6: đọc soát, PR nháp, chấm
@@ -167,6 +173,6 @@ const motLanSoat = async (exec, cat) => {
 
 ## Điểm khó đảo và đường lùi
 
-- Gộp vào main là có hiệu lực ngay ở lượt đồng bộ kế. Lùi bằng một commit hoàn lại; không dữ liệu nào phải sửa.
+- Kéo main về máy thu là có hiệu lực ở lượt đồng bộ kế. Lùi bằng một commit hoàn lại; không dữ liệu nào phải sửa.
 - Rủi ro lớn nhất là bỏ cờ nhầm: cloud lệch mà lượt kế không biết. Ba lớp vẫn giữ: so mã lượt, so số dòng từng bảng, lượt chép trọn 03:00 mỗi ngày.
 - Lượt chấm đỏ thì sửa trong nhánh, chấm lại; trần ba vòng của kit.
