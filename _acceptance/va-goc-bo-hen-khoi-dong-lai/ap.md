@@ -68,27 +68,37 @@ T="$MAS3_TR_MOC" S="$MAS3_CFG_SHA" B="$BAT" P="$P" node -e 'const e=process.env;
 
 ## 2. Số chạy thử (bản vá cuối, tệp vá sha256 `9a5d84b36933f6f446ab0328a76b703e9efe9e5f369ffb7fea960bae7367ea9c`, commit `4907d347c4edc2027d740536e88a1d1fedc0736f`)
 
-Sáu chế độ trên đúng tệp vá cuối, tệp ra ghi 17:35–17:38 ngày 30/12, mọi chế
-độ thoát 0. Chỗ mã đổi so với commit `05e51d257`, đều trong hàm hỏi phiên: «mất phiên» chỉ
+Sáu chế độ chạy lại từ 01:28:40 tới 01:32:03 ngày 02/01/2027, mọi chế độ thoát 0. Mã và bộ đo y
+hệt sha đã chấm ở vòng 4 (`4328c50396e2bf7e3ade8d74512bc9c0781cfe94`), tệp vá đúng băm trên.
+
+**Sửa sau vòng chấm 4:** bản trước của mục này ghi các số dưới đây vào lượt đo 17:35–17:38 ngày
+30/12. Ghi sai: lượt ấy đo bảng 246 ô, bảng 221 ô chỉ có từ 04:36 ngày 31/12. Giám khảo của E7
+đã xét bản ghi sai ấy; bản này chưa được chấm lại.
+
+Chỗ mã đổi so với commit `05e51d257`, đều trong hàm hỏi phiên: «mất phiên» chỉ
 khi kho trống, hoặc khi bản ghi đang ở kho đúng là bản ghi mà lần đăng nhập vừa bị từ chối đã
 dùng. Còn một ca chưa xử, có sẵn ở bản đang chạy: gateway ghi phiên cũ đè lên phiên vừa quét
 (dòng sổ 38); dấu hiệu là Ops còn báo mất phiên sau khi quét, cách xử là quét lại. Ghi phiên vào kho hỏng thì in
 «kho-loi», phiên bị thay giữa lúc đăng nhập thì in «phien-doi»; một lượt hỏi tự đăng nhập nhiều
-nhất một lần. Test đơn vị 37 ca, LL đã phá mười điều kiện, chỗ nào cũng có ca đỏ:
+nhất một lần. Test đơn vị 37 ca; ngày 30/12 LL đã phá mười điều kiện, chỗ nào cũng có ca đỏ:
 
 - `chay.sh tu-noi-lai` — thoát 0, «VHZ3-AC-1 đạt: 33 ca», hai ca thật 29/12 «7 dạng»,
   «hỏng giữa chừng đạt: 12 ca», bản phá «lỗi tạm mà kết luận mất phiên» đỏ đúng 1/1 ca,
   «kênh khoẻ 60 phút: ghi kho phiên 0 lần (trước vòng 0)».
 - `chay.sh mat-phien` — thoát 0, «VHZ3-AC-2 đạt: 7 ca», «chín tình huống chồng nhau đạt:
   18 phép thử», «bảng mốc × việc xen vào đạt: 221 ô, ô nào việc xen vào cũng xảy ra thật, ô nào cũng đỏ được», hai bản phá
-  đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng.
+  đỏ đúng câu; số lần đăng nhập từng ca bằng bản trước vòng. Câu máy in ấy nói quá ở hai chỗ,
+  soát vòng 4 nêu: 60 ô «phiên đã chết» đều đạt nhưng chưa có bản phá nào chứng rằng ô sẽ đỏ khi
+  kênh báo nhầm là còn đăng nhập; 40 ô «quét QR xong» không kiểm dấu vết, 3 ô trong đó diễn ra
+  khác tên gọi.
 - `chay.sh nhat-ky` — thoát 0, «VHZ3-AC-3 đạt», «mười dạng đạt», chiều đỏ 10/10 + hai
   bản phá đỏ đúng câu (lệnh trạng thái trên bản gateway đang dùng là phần LL chấm).
 - `chay.sh cho-khac` — thoát 0, «VHZ3-AC-4 đạt: 20 ca», hai bản phá đỏ đúng câu; bộ
   test có sẵn của plugin trên bản đã vá: 253 đạt, 0 đỏ, 0 tệp không nạp được.
 - `chay.sh khoa-gui` — thoát 0, «VHZ3-AC-5 đạt: 7 lớp».
-- `chay.sh dien-tap` — thoát 0, «VHZ3-AC-6 đạt», chiều đỏ đúng câu, lùi xong `diff -r` rỗng.
-- Test đơn vị `zalo-js.session-query.test.ts` — 37/37 (mỗi hàng bảng quyết định một ca).
+- `chay.sh dien-tap` — thoát 0, «VHZ3-AC-6 đạt», chiều đỏ đúng câu, «cài được, lùi về đúng bản đầu»,
+  «gateway thật không đổi: cùng PID».
+- Test đơn vị `zalo-js.session-query.test.ts` — 37 ca, nằm trong 253 ca trên (mỗi hàng bảng quyết định một ca).
 - Ghi kho lúc khoẻ: «ghi kho phiên 0 lần (trước vòng 0)» — bằng bản trước vòng.
 - Bộ test có sẵn của plugin (shard zalo): 253/253 trên bản vá, nền trước vá 216/216.
 
