@@ -1,0 +1,115 @@
+{
+ "feature_plain": "Anh mở trang Dòng chảy dữ liệu trên Ops và thấy mỗi ngày tin S03 mất bao lâu để chữ hiện trên cổng, cạnh đích 10 và 30 phút; hình đã có sẵn chỗ cho số phút đủ ảnh.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ tính mỗi ngày trên các tin đã lên trước khi hết ngày hôm sau, và giữ nguyên số ấy về sau; tin lên muộn hơn đếm riêng (Hỏi-1)."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ vẽ hai ô, một nửa số tin và 90% số tin, mỗi điểm đúng số đã lưu, có vạch đích 10 và 30 phút (Hỏi-2)."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ tự đo thêm mỗi ngày; lỡ mấy ngày thì lần sau tự bù; đo hỏng thì số cũ còn nguyên."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ dựng lại tối đa 28 ngày đã qua, để hôm đầu đã có đường mà nhìn."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ kẻ vạch ở ngày bật hay tắt đường nhanh, để so trước và sau."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ ghi «chưa đo» ở phần đủ ảnh tới khi có số, và nói rõ đích tính tới lúc đủ ảnh."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ nói rõ khi chưa có số, khi không đọc được, và khi phép đo đã đứng từ ngày nào; Ops trên máy thu và máy chủ hiện cùng hình."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ đọc được trên máy tính và điện thoại, nền sáng và nền tối; chọn xem 14, 30 hay 60 ngày."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ có ít nhất 14 ngày có điểm trên số thật, và hôm sau có thêm một ngày."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG vẽ ngày thiếu số thành 0: ngày ấy để trống; ngày S03 đứt, thiếu bài hay có nhiều tin lên muộn đều có dấu riêng."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG có số phút đủ ảnh ở vòng này, vì phép đo ảnh chưa xong; khi xong sẽ nối vào đúng hình này theo ba luật anh đã duyệt."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG bật đường nhanh, đổi lịch nạp hay bật ảnh công khai; mỗi việc vẫn chờ lời riêng của anh."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG vẽ nguồn S06, giờ làm giàu, hay tách phút theo từng chặng."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG đổi cách tính của lệnh đo cũ, không gửi cảnh báo từ hình này, không thêm lịch chạy mới."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ tám tình huống của một ngày: AC-1, AC-3, AC-5. Ngày S03 đứt và ngày không tin nào lên kịp chưa xảy ra trong 28 ngày đo được nên thử bằng dữ liệu giả."
+  },
+  {
+   "i": 1,
+   "p": "Bốn tình huống của hai đường, kể cả khi đủ ảnh chưa đo: AC-2, AC-7."
+  },
+  {
+   "i": 2,
+   "p": "Bảy tình huống của lượt đo: chạy lại, quá giờ, hỏng giữa chừng, đứng 3 ngày, đứng 10 ngày, chưa bật: AC-4, AC-8."
+  },
+  {
+   "i": 3,
+   "p": "Ba chỗ đọc số: Ops trên máy thu, Ops trên máy chủ, bảng Kiểm chất lượng: AC-8, AC-10."
+  },
+  {
+   "i": 4,
+   "p": "Các chỗ khác đọc cùng bảng số không bị thêm dòng lạ: AC-8."
+  },
+  {
+   "i": 5,
+   "p": "Giả định: ngày có chưa tới một nửa số bài thường gọi là «thiếu bài». Mới có một ngày mẫu là 28/12."
+  },
+  {
+   "i": 6,
+   "p": "Cách để hở ngày thiếu số và ghi sự kiện trên trục thời gian theo thói quen của công cụ theo dõi Grafana."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Số chữ hiện nằm cạnh đích của đủ ảnh nên dễ tưởng đã đạt: nay hình ghi rõ đích tính tới lúc đủ ảnh."
+  },
+  {
+   "i": 1,
+   "p": "Gộp mã vào là DB máy thu tự có dòng mới, trước khi có lời áp: nay phép đo đứng yên tới khi chạy lệnh dựng lại, và số thật được thử trên bản chép trước."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo đứng lâu thì ngày cuối giữ mãi số đẹp giả: nay lần đo sau tự bù và chốt lại."
+  },
+  {
+   "i": 3,
+   "p": "Ngày thiếu bài và vạch bật đường nhanh chỉ thử bằng dữ liệu viết tay: nay thử bằng chính lệnh thật."
+  },
+  {
+   "i": 4,
+   "p": "Mức 10% không nói tính trên số nào: nay có công thức, và ngày cũ với ngày mới đếm như nhau."
+  }
+ ]
+}

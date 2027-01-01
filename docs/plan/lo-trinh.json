@@ -334,7 +334,8 @@
         "HT87",
         "HT68",
         "HT74",
-        "ZC29"
+        "ZC29",
+        "BT37"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Đích 10 phút tính tới lúc tin hiện, làm giàu báo riêng (Mạnh 24/12 «Lúc tin hiện», ROADMAP §3 mục 83). Thước đề nghị: p50 ≤ 10′, p90 ≤ 30′, đo bằng BT22. Số gần nhất: chặng nạp của làn thu p50 19′, p90 32′ (05/12); thành tin p50 1,6–3,0′; lên cloud 1–2′; bước model đọc ở lượt đêm, 1–3 ngày. Vòng học chặn phần làm giàu, không chặn đích lúc tin hiện: tin chỉ đầy ở ô máy đã được tự áp. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): TT2, PL22 dời từ MSV2-sau (PL22 xếp ngay sau HT85, không gộp vào BT7, BT8 vì hai hàng ấy là của S06); PL31b từ hàng chưa có mốc (sổ tiền model, cần trước khi TT2 chạy 24/7). Việc đang dở ở mốc khác mà vòng này cần: PB40 (MSA-sau), AC5 (MS5c-sau). Chờ điều kiện: BT15. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận ZC29 (dòng JOB STEP ghi giờ đồng hồ, đo khúc «tệp snapshot → bảng nạp» của S03; Mạnh «mang sang MSD»); ghim đỏ vì test chập chờn BT1-AC-1 × nhip-song-db, sửa test trước. 20/12: thêm HT68 (test nhịp sống không ghi tệp tạm vào cây kho) đứng trước ZC29, vì ghim lại ZC29 đỏ do ca chập chờn này."
     },
@@ -11346,6 +11347,32 @@
         "scripts/chuan-dau-ra-moi-dem.test.mjs"
       ],
       "ghi_chu": "Tên ngắn: sửa phép đo E11. Hàng nền (phép đo), miễn số trên màn; không chạm mã sản phẩm, không migration. Đổi phép đo của hồ sơ đã ký nên cần lời của Mạnh ở cổng của hàng này; chữ kỳ vọng của E11 giữ nguyên. Chấm trên M5; ghim lại hồ sơ C2 cần khoá máy thu, ước khoảng 90 phút, vì sửa tệp đo và tệp test kéo theo E12 đọc máy thu."
+    },
+    {
+      "ma": "BT37",
+      "slug": "bieu-do-vong-phut",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "l09-tuc-thoi",
+      "phu": [
+        "BT37"
+      ],
+      "hang": "T2",
+      "vai": "Người vận hành",
+      "tieu_chi": 10,
+      "dung_tren": [
+        "BT34",
+        "PL22"
+      ],
+      "cau_giao": "Người vận hành mở Ops và thấy mỗi ngày tin S03 mất bao nhiêu phút để chữ hiện và để đủ ảnh, so với đích 10 và 30 phút, để tự biết số đang tốt lên hay xấu đi",
+      "bat_khi": "Trên Ops máy thu: số ngày có điểm chữ hiện từ 0 lên ít nhất 14; mỗi điểm trùng dòng đã lưu của ngày ấy; hôm sau tự có thêm một điểm; ngày không có số để trống, không vẽ thành 0; Mạnh nhìn bản mẫu ở Cổng Phạm vi",
+      "vi_sao": "Mạnh 30/12/2026: «Tính giờ tới lúc tin đủ ảnh» (06:59), «Xếp việc biểu đồ vòng phút theo ngày trên Ops» (07:05), «Duyệt ba luật tính giờ đủ ảnh» (07:16). Số vòng phút hiện chỉ in ra ở một lệnh, của một thời điểm, nên không thấy diễn biến trước và sau khi bật đường nhanh.",
+      "vung": [
+        "app/src/app/ops/data-flow/**",
+        "app/src/components/ops/data-flow/**",
+        "app/src/lib/vong-phut-theo-ngay.ts",
+        "scripts/vong-phut/**"
+      ],
+      "ghi_chu": "Tên ngắn: biểu đồ vòng phút. Đường chữ làm trước, không chờ AC7; số của đường đủ ảnh nối sau khi AC7 vào main và ảnh tự lên. Không bật đường nhanh, không đổi lịch nạp, không migration."
     },
     {
       "ma": "HT94",
