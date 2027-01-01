@@ -5,7 +5,9 @@ slug: thu-tu-nhan-khi-doi-chieu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: draft
+status: approved
+veto_state: mo
+veto_opened_at: 2027-01-01T22:41:00Z
 approved_by:
 approved_at:
 design_doc: docs/superpowers/specs/2027-01-01-thu-tu-nhan-khi-doi-chieu-design.md

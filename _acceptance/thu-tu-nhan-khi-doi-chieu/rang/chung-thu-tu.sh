@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# NB16-AC-3 (E3): chạy trọn tệp ca ĐÃ KÝ của NB2 khi Postgres bị ép đổi cách đọc giữa hai lần so. Ba cách ép, mỗi cách ba lượt.
+#   bản bỏ bốn ORDER BY: đỏ ít nhất một trong chín lượt, đúng ca NB2-AC-2, chỉ khác thứ tự dòng
+#   bản đang có:         xanh cả chín lượt, từ 13 ca trở lên, không ca nào bị bỏ qua
+# Mọi sửa đổi nằm ở một bản chép của cây trong .acceptance-runs/, cây thật không bị đụng. DB là cụm dùng một lần của db-thu.sh --chay-trong;
+# tệp ca chèn lệnh ép tự dừng khi DB không phải DB lượt. Chạy trên M5 (luật đợt), khoảng 15 phút.
+set -uo pipefail
+GOC="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$GOC" || exit 2
+CA=app/tests/xuat-xu-nhan.test.tsx
+BAN="$GOC/.acceptance-runs/thu-tu-nhan-khi-doi-chieu/chung-$$"
+trap 'rm -rf "$BAN"' EXIT
+trap 'exit 130' INT; trap 'exit 143' TERM
+do_() { echo "ĐỎ: $*"; exit 1; }
+
+NHANH=$(git merge-base HEAD origin/main 2>/dev/null) || do_ "không tìm được điểm rẽ nhánh với origin/main"
+NAY=$(git hash-object "$CA"); GOCCA=$(git rev-parse "$NHANH:$CA")
+echo "tệp ca đã ký $CA · nay $NAY · ở điểm rẽ nhánh ${NHANH:0:9} $GOCCA"
+[ "$NAY" = "$GOCCA" ] || do_ "NB16-AC-3 tệp ca đã ký bị sửa"
+
+mkdir -p "$BAN"
+git ls-files -z -- app agent pipeline db scripts data-api collector tools lib CONTEXT.md package.json | tar --null -T - -cf - | tar -xf - -C "$BAN" || do_ "không chép được cây"
+for m in app agent pipeline data-api; do [ -d "$m/node_modules" ] && ln -s "$(cd "$m/node_modules" && pwd -P)" "$BAN/$m/node_modules"; done
+
+# Tệp ca có chèn lệnh ép. Mỗi mốc phải có đúng một chỗ, không thì dừng.
+node - "$BAN/$CA" "$BAN/app/tests/nb16-chung-tam.test.tsx" <<'JS' || do_ "không chèn được lệnh ép"
+const fs = require("node:fs"), [tu, den] = process.argv.slice(2);
+let s = fs.readFileSync(tu, "utf8");
+const thay = (moc, moi) => { if (s.split(moc).length !== 2) throw new Error(`mốc không có đúng một chỗ: ${moc.slice(0, 80)}`); s = s.replace(moc, () => moi); };
+thay("  const { doc, cacLo, soTep } = await dungChoDoc()\n  assert.equal(soTep, 16)\n", `  const EP = process.env.NB16_EP ?? ""
+  assert.match(String((await c.query("SELECT current_database() AS d")).rows[0].d), /^oneinvest_(dbv|suite)_/, "NB16-AC-3: không phải DB lượt, không ép")
+  for (const b of ["eval_labels", "eval_label_items"]) await c.query("ALTER TABLE " + b + " SET (autovacuum_enabled = false)")
+  const keHoach = async (luc: string) => {
+    const { rows: [m] } = await c.query("SELECT min(item_id)::int AS i, min(labeler_id) AS u FROM eval_labels")
+    const { rows } = await c.query("EXPLAIN (COSTS OFF) SELECT field, value, not_stated, basis FROM eval_labels WHERE item_id = " + m.i + " AND labeler_id = '" + m.u + "'")
+    console.log("KE-HOACH " + luc + " · " + rows.map((r) => r["QUERY PLAN"].trim().replace(/usr_\\w+/g, "u")).join(" / "))
+  }
+  const { doc, cacLo, soTep } = await dungChoDoc()
+  assert.equal(soTep, 16)
+  if (EP === "thong-ke") await c.query("ANALYZE eval_labels")
+`);
+thay('const truoc = await doc(), soNhan = await dem("eval_labels")\n', `const truoc = await doc(), soNhan = await dem("eval_labels")
+  await keHoach("trước")
+  if (EP === "thong-ke") await c.query("ANALYZE")
+  if (EP === "tat-chi-muc") for (const k of ["indexscan", "bitmapscan", "indexonlyscan"]) await c.query("SET enable_" + k + " = off")
+  if (EP === "tat-quet-bang") await c.query("SET enable_seqscan = off")
+  await keHoach("sau")
+`);
+const so = "  for (const [tep, x] of Object.entries(truoc)) assert.equal(sau[tep], x, `${tep}: đầu ra đổi khi lô còn chờ`)\n";
+thay(so, `  for (const [tep, x] of Object.entries(truoc)) if (sau[tep] !== x) {
+    const xep = (v: string) => v.replace(/,/g, "").split("\\n").map((l) => l.trim()).sort().join("\\n")
+    console.log("LECH " + tep + " · " + (xep(x) === xep(sau[tep]) ? "chỉ khác thứ tự dòng" : "KHÁC NỘI DUNG"))
+  }
+` + so);
+fs.writeFileSync(den, s);
+JS
+
+bo_thu_tu() {
+  node - "$BAN" <<'JS'
+const fs = require("node:fs"), goc = process.argv[2];
+for (const [tep, co, khong] of [
+  ["app/src/lib/labels-luot-hai.ts", "basis FROM eval_labels WHERE item_id = $1 AND labeler_id = $2 ORDER BY id`", "basis FROM eval_labels WHERE item_id = $1 AND labeler_id = $2`"],
+  ["app/src/lib/labels-queries.ts", "FROM eval_label_agreement WHERE lat = $1 ORDER BY field`", "FROM eval_label_agreement WHERE lat = $1`"],
+  ["pipeline/do-hang-ngay.mjs", "AND i.stratum <= $3\n      ORDER BY i.item_id`", "AND i.stratum <= $3`"],
+  ["pipeline/do-mot-can-nha.mjs", "GROUP BY i.item_id, i.stratum, i.draft\n      ORDER BY i.item_id`", "GROUP BY i.item_id, i.stratum, i.draft`"],
+]) {
+  const f = `${goc}/${tep}`, s = fs.readFileSync(f, "utf8");
+  if (s.split(co).length !== 2) { console.error(`${tep}: câu đọc chưa có ORDER BY`); process.exit(1); }
+  fs.writeFileSync(f, s.replace(co, () => khong));
+}
+JS
+}
+
+DO=0 SAI=0
+luot() { # <bản> <cách ép> <lượt>
+  local ra="$BAN/ra-$1-$2-$3.txt" do_ca xanh so bo
+  ( cd "$BAN/app" && NB16_EP="$2" bash ../db/db-thu.sh oneinvest_suite_nb16x --chay-trong env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=tap tests/nb16-chung-tam.test.tsx ) >"$ra" 2>&1
+  do_ca=$(/usr/bin/grep -E '^not ok' "$ra" | sed -E 's/^not ok [0-9]+ - //'); so=$(/usr/bin/grep -E '^# tests ' "$ra" | tail -1 | tr -dc 0-9); bo=$(/usr/bin/grep -E '^# skipped ' "$ra" | tail -1 | tr -dc 0-9)
+  xanh=$([ -z "$do_ca" ] && [ -n "$so" ] && echo xanh || echo đỏ)
+  echo "--- $1 · $2 · lượt $3 · $xanh · ${so:-0} ca · bỏ qua ${bo:-?}"
+  /usr/bin/grep -oE '(KE-HOACH|LECH) .*' "$ra" | cut -c1-200
+  if [ "${so:-0}" -lt 13 ] || [ "${bo:-1}" != 0 ] || ! /usr/bin/grep -qE '^(not )?ok [0-9]+ - NB2-AC-2 lô chờ' "$ra"; then echo "lượt hỏng, 40 dòng cuối:"; tail -40 "$ra" | cut -c1-300; SAI=$((SAI + 1)); return; fi
+  [ "$xanh" = xanh ] && return
+  echo "ca đỏ: $do_ca"; DO=$((DO + 1))
+  # Đỏ hợp lệ của bản bỏ thứ tự: đúng một ca NB2-AC-2, có dòng LECH, và mọi dòng LECH chỉ khác thứ tự.
+  if [ "$(echo "$do_ca" | wc -l | tr -d ' ')" != 1 ] || ! echo "$do_ca" | /usr/bin/grep -q '^NB2-AC-2 lô chờ' || ! /usr/bin/grep -q 'LECH ' "$ra" || /usr/bin/grep -q 'LECH .*KHÁC NỘI DUNG' "$ra"; then
+    echo "đỏ vì lý do khác thứ tự dòng, 40 dòng cuối:"; tail -40 "$ra" | cut -c1-300; SAI=$((SAI + 1)); fi
+}
+chin_luot() { DO=0; for e in thong-ke tat-chi-muc tat-quet-bang; do for n in 1 2 3; do luot "$1" "$e" "$n"; done; done; }
+
+chin_luot dang-co; DO_CO=$DO
+bo_thu_tu || do_ "không dựng được bản bỏ thứ tự"
+chin_luot bo-thu-tu; DO_BO=$DO
+echo "TỔNG KẾT: bản đang có đỏ $DO_CO trên 9 · bản bỏ thứ tự đỏ $DO_BO trên 9 · lượt hỏng $SAI"
+[ "$SAI" = 0 ] || do_ "NB16-AC-3 có $SAI lượt hỏng hoặc đỏ vì lý do khác"
+[ "$DO_CO" = 0 ] || do_ "NB16-AC-3 bản đang có vẫn đỏ khi đổi cách đọc"
+[ "$DO_BO" -ge 1 ] || do_ "NB16-AC-3 lệnh ép không còn đổi cách đọc"
+echo "ĐẠT NB16-AC-3"
