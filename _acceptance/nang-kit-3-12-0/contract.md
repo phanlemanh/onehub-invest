@@ -5,7 +5,7 @@ slug: nang-kit-3-12-0
 owner: phanlemanh@gmail.com
 risk_tier: T3      # .claude/settings.json nằm trong risk_tiers.t3_paths
 surfaces: [cli, docs]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2027-01-01
 design_doc: docs/superpowers/specs/2027-01-01-nang-kit-3-12-0-design.md
