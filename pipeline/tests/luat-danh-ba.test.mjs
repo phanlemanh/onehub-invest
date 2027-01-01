@@ -1,27 +1,9 @@
 // luat-danh-ba.test.mjs — LC3: phần thuần của tám kiểm luật danh bạ (đếm trên cây, xét cũ mới). Không DB, không mạng.
 //   node --test pipeline/tests/luat-danh-ba.test.mjs
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
 import * as GOC from "../lib/luat-danh-ba.mjs";
-
-const TEP = fileURLToPath(new URL("../lib/luat-danh-ba.mjs", import.meta.url));
-/** Bản sao mã với các chữ bị thay, để thấy ca đỏ khi luật bị bỏ. */
-async function dotBien(thay) {
-  let s = readFileSync(TEP, "utf8");
-  for (const [cu, moi] of thay) {
-    assert.equal(s.split(cu).length, 2, `mỏ neo «${cu.slice(0, 50)}» phải có đúng một lần`);
-    s = s.replace(cu, () => moi);
-  }
-  const d = mkdtempSync(path.join(tmpdir(), "lc3-"));
-  try {
-    writeFileSync(path.join(d, "m.mjs"), s);
-    return await import(pathToFileURL(path.join(d, "m.mjs")).href);
-  } finally { rmSync(d, { recursive: true, force: true }); }
-}
+import { dotBien } from "./luat-danh-ba-dot-bien.mjs";
 
 // ---------------------------------------------------------------- chuỗi đêm (AC-4)
 const K = (chu, rong = false) => [...chu].map((k) => ({ k, ten: k, ...(rong ? { rong } : {}) }));

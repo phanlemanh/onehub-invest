@@ -145,3 +145,196 @@ export function demCay(nut) {
     L5: { khoa: [...l5.values()].sort(theoTen), daXet: xetL5, phu: {} },
   };
 }
+
+// ---------------------------------------------------------------- bốn luật đọc bảng: L4, L6, L7, L8
+
+/** Câu nào cũng mở đầu bằng tên luật, để nhật ký DB và ca thử biết câu của ai. */
+const SQL = {
+  cay: `/* luat-danh-ba:cay */ SELECT id::text AS id, node_type, name, parent_id::text AS parent_id, aliases, COALESCE((meta ->> 'nghi')::boolean, false) AS nghi
+    FROM asset_nodes`,
+  // Lần thu mới nhất của từng dự án S16 còn dòng nào khai cao hay thấp tầng không. Không còn thì lời khai cũ không được đứng thay.
+  khaiCon: `/* luat-danh-ba:L4 */ WITH lan AS (
+      SELECT c.du_an, c.snapshot_id, bool_or(upper(btrim(c.height_type)) IN ('LOW_RISE', 'HIGH_RISE')) AS co_khai
+        FROM stg_s16_can_chi_tiet c GROUP BY 1, 2
+    ), xep AS (
+      SELECT l.du_an, l.co_khai, row_number() OVER (PARTITION BY l.du_an ORDER BY s.collected_at DESC NULLS LAST, s.snapshot_id DESC) AS thu
+        FROM lan l JOIN airbnb_snapshots s ON s.snapshot_id = l.snapshot_id
+    )
+    SELECT count(*)::int AS du_an, count(*) FILTER (WHERE co_khai IS NOT TRUE)::int AS khong_khai FROM xep WHERE thu = 1`,
+  // Căn theo lời khai mới nhất CÓ khai của từng mã căn, gom theo toà.
+  toaThapTang: `/* luat-danh-ba:L4 */ WITH khai AS (
+      SELECT c.du_an || '/' || upper(btrim(c.ma_can)) AS ma,
+             (array_agg(upper(btrim(c.height_type)) ORDER BY s.collected_at DESC NULLS LAST, s.snapshot_id DESC, c.dong, c.toa))[1] AS cao
+        FROM stg_s16_can_chi_tiet c JOIN airbnb_snapshots s ON s.snapshot_id = c.snapshot_id
+       WHERE upper(btrim(c.height_type)) IN ('LOW_RISE', 'HIGH_RISE')
+       GROUP BY 1
+    )
+    SELECT b.building_key AS toa, count(DISTINCT u.unit_key) FILTER (WHERE k.cao = 'LOW_RISE')::int AS thap,
+           count(DISTINCT u.unit_key) FILTER (WHERE k.cao = 'HIGH_RISE')::int AS cao, count(DISTINCT u.unit_key) FILTER (WHERE k.cao IS NULL)::int AS chua
+      FROM buildings b
+      JOIN units u ON u.building_key = b.building_key AND u.status = 'active'
+      JOIN registry_aliases a ON a.object_key = u.unit_key AND a.kind = 'ma_nguon' AND a.source = 'S16' AND a.retired_at IS NULL
+      LEFT JOIN khai k ON k.ma = a.value
+     WHERE b.status = 'active'
+     GROUP BY 1`,
+  // Toà cỡ dãy mà S09 xếp vào khu thấp tầng và chưa có căn: hiện kèm, không tính.
+  dayS09: `/* luat-danh-ba:L4 */ SELECT count(DISTINCT b.building_key)::int AS n
+      FROM v_s09_phan_khu p
+      JOIN v_s09_toa t ON t.project_id = p.project_id AND t.sector_id = p.sector_id
+      JOIN registry_aliases a ON a.kind = 'ma_nguon' AND a.source = 'S09' AND a.retired_at IS NULL AND a.value = t.project_id || '/' || t.block_id
+      JOIN buildings b ON b.building_key = a.object_key AND b.status = 'active'
+     WHERE upper(p.sector_type) = 'LOW_RISE' AND NOT EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active')`,
+  tenToa: (luat) => `/* luat-danh-ba:${luat} */ SELECT b.building_key AS toa, n.name AS vung,
+           (SELECT a.value FROM registry_aliases a WHERE a.object_key = b.building_key AND a.kind = 'ten' AND a.retired_at IS NULL
+             ORDER BY array_position(ARRAY['S09', 'S08', 'S16', 'S03'], a.source), a.first_seen, a.id LIMIT 1) AS ten
+      FROM buildings b LEFT JOIN v_toa_nut_vung v ON v.building_key = b.building_key LEFT JOIN asset_nodes n ON n.id = v.region_node_id
+     WHERE b.building_key = ANY ($1::text[])`,
+  // View phân khu hiệu lực lùi về cột gốc khi bảng của một nguồn rỗng, nên phải biết cả hai bảng còn dòng.
+  coPhanKhu: `/* luat-danh-ba:L6 */ SELECT EXISTS (SELECT 1 FROM v_s09_phan_khu) AS s09, EXISTS (SELECT 1 FROM stg_s16_khu) AS s16`,
+  toaHieuLuc: `/* luat-danh-ba:L6 */ SELECT b.building_key AS toa, v.region_node_id::text AS nut,
+           EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active') AS co_can
+      FROM buildings b JOIN v_toa_nut_vung v ON v.building_key = b.building_key WHERE b.status = 'active'`,
+  // Mỗi lời khai dự án, phân khu còn sống của tin còn sống, kèm dự án duy nhất của tin (trống khi tin xung đột dự án).
+  troNut: `/* luat-danh-ba:L7 */ WITH bai AS (
+      SELECT DISTINCT o.offer_id, o.source || ':' || p.post_id AS khoa FROM sale_offers o CROSS JOIN LATERAL unnest(o.post_ids) AS p(post_id)
+       WHERE o.source IN ('S03', 'S05')
+    ), du AS MATERIALIZED (SELECT offer_id, project_node_id FROM offer_project WHERE status = 'mot_du_an' AND source IN ('S03', 'S05'))
+    SELECT DISTINCT bai.offer_id AS tin, f.field AS truong, f.value AS nut, du.project_node_id::text AS du_an
+      FROM bai JOIN field_assertions f ON f.subject_key = bai.khoa AND f.retracted_at IS NULL AND f.field IN ('project_node_id', 'subzone_node_id')
+      LEFT JOIN du ON du.offer_id = bai.offer_id`,
+  ungVien: `/* luat-danh-ba:L8 */ WITH co AS (SELECT project_node_id AS id, count(*)::int AS tin FROM offer_project WHERE status = 'mot_du_an' GROUP BY 1)
+    SELECT n.id::text AS id, n.name AS ten, n.catalog_tier = 'mot_loi_khai' AS ung_vien, COALESCE(co.tin, 0) AS tin,
+           EXISTS (SELECT 1 FROM project_links l JOIN project_link_rules r ON r.id = l.rule_id AND r.dao_at IS NULL
+                    WHERE l.asset_node_id = n.id AND l.status = 'noi') AS co_the
+      FROM asset_nodes n LEFT JOIN co ON co.id = n.id WHERE n.node_type = 'project'`,
+};
+
+const tong = (ds, lay) => ds.reduce((s, x) => s + lay(x), 0);
+const gopTenToa = (r) => (r.ten && r.vung && r.ten !== r.vung ? `${r.ten} (${r.vung})` : r.ten ?? r.vung ?? "toà chưa có tên");
+/** Lỗi biết trước của một luật: dừng đúng luật ấy, kèm một câu của LY_DO. */
+class KhongDoDuoc extends Error {}
+
+async function khoaToa(hoi, luat, toa) {
+  const ten = new Map((toa.length ? await hoi(SQL.tenToa(luat), [toa]) : []).map((r) => [r.toa, gopTenToa(r)]));
+  return toa.map((t) => ({ k: `toa:${t}`, ten: ten.get(t) ?? "toà chưa có tên" }));
+}
+
+const DEM = {
+  async L4(hoi) {
+    const [lan] = await hoi(SQL.khaiCon);
+    if (!lan.du_an) throw new KhongDoDuoc(LY_DO.khongVat);
+    if (lan.khong_khai) throw new KhongDoDuoc(LY_DO.khongKhai);
+    const toa = await hoi(SQL.toaThapTang);
+    const vp = toa.filter((t) => t.thap > 0).sort((a, b) => b.thap - a.thap || (a.toa < b.toa ? -1 : 1));
+    const [day] = await hoi(SQL.dayS09);
+    return {
+      khoa: await khoaToa(hoi, "L4", vp.map((t) => t.toa)), daXet: tong(toa, (t) => t.thap + t.cao),
+      phu: { can: tong(vp, (t) => t.thap), chua_khai: tong(toa, (t) => t.chua), day_s09: day.n },
+    };
+  },
+  async L6(hoi, cay) {
+    const nut = await cay();
+    const [co] = await hoi(SQL.coPhanKhu);
+    if (!co.s09 || !co.s16) throw new KhongDoDuoc(LY_DO.rongPhanKhu);
+    const coCon = new Set(nut.filter((n) => n.node_type !== "project" && !n.nghi && n.parent_id !== null).map((n) => n.parent_id));
+    const duAn = new Set(nut.filter((n) => n.node_type === "project" && coCon.has(n.id)).map((n) => n.id));
+    const toa = await hoi(SQL.toaHieuLuc);
+    const vp = toa.filter((t) => duAn.has(t.nut));
+    return { khoa: (await khoaToa(hoi, "L6", vp.map((t) => t.toa))).sort(theoTen), daXet: toa.length, phu: { co_can: vp.filter((t) => t.co_can).length } };
+  },
+  async L7(hoi, cay) {
+    const theoId = new Map((await cay()).map((n) => [n.id, n]));
+    const duAnCua = timDuAn(theoId);
+    const kieu = { sai_loai: [new Map(), new Set()], nghi: [new Map(), new Set()], lech: [new Map(), new Set()] };
+    const them = (k, khoa, ten, tin, rong) => { kieu[k][0].set(khoa, { k: khoa, ten, ...(rong ? { rong } : {}) }); kieu[k][1].add(tin); };
+    const tin = new Set();
+    for (const r of await hoi(SQL.troNut)) {
+      tin.add(r.tin);
+      const n = theoId.get(r.nut);
+      // Một lời khai chỉ vào một kiểu: sai loại, rồi nút nghỉ, rồi mới tới lệch dự án.
+      if (n?.node_type !== (r.truong === "project_node_id" ? "project" : "subzone")) them("sai_loai", `loai:${r.truong}:${r.nut}`, `${n?.name ?? "nút không còn"} (sai loại)`, r.tin);
+      else if (n.nghi) them("nghi", `nghi:${r.truong}:${r.nut}`, `${n.name} (đã nghỉ)`, r.tin, true);
+      else if (r.truong === "subzone_node_id" && r.du_an !== null && duAnCua(r.nut) !== r.du_an)
+        them("lech", `lech:${r.nut}|${r.du_an}`, `${n.name} (tin của ${theoId.get(r.du_an)?.name ?? "dự án khác"})`, r.tin);
+    }
+    return {
+      khoa: Object.values(kieu).flatMap(([m]) => [...m.values()].sort(theoTen)), daXet: tin.size,
+      phu: Object.fromEntries(Object.entries(kieu).flatMap(([k, [m, t]]) => [[k, m.size], [`tin_${k}`, t.size]])),
+    };
+  },
+  async L8(hoi) {
+    const du = await hoi(SQL.ungVien);
+    const chua = du.filter((d) => d.ung_vien && !d.co_the);
+    const vp = chua.filter((d) => d.tin > 0);
+    return { khoa: vp.map((d) => ({ k: `nut:${d.id}`, ten: d.ten })).sort(theoTen), daXet: tong(du, (d) => d.tin), phu: { tin: tong(vp, (d) => d.tin), chua_duyet: chua.length } };
+  },
+};
+
+/** Lỗi của một câu → câu viết sẵn. */
+const lyDoCua = (e) => e instanceof KhongDoDuoc ? e.message : e.code === "42P01" ? LY_DO.thieuBang : e.code === "57014" || e.code === "55P03" ? LY_DO.hetGio : LY_DO.cauHong;
+
+/**
+ * Đếm tám luật trong một giao dịch chỉ đọc, mỗi luật một điểm lưu: câu của luật này hỏng thì luật sau vẫn đếm. `hetLuc`: mốc đồng hồ máy phải xong.
+ * Trả [{ ma, ban, khoa, daXet, phu, lyDo }] theo thứ tự LUAT; `khoa` null là không đo được. Đứt kết nối giữa chừng thì ném, không trả số.
+ */
+export async function demLuat(client, { hetLuc, tranCauMs = 60e3 }) {
+  const hoi = async (sql, tham) => {
+    const con = Math.min(tranCauMs, hetLuc - Date.now());
+    if (con < 1) throw new KhongDoDuoc(LY_DO.hetGio);
+    await client.query(`SET LOCAL statement_timeout = ${Math.ceil(con)}`);
+    return (await client.query(sql, tham)).rows;
+  };
+  // Cây đọc một lần cho sáu luật. Đọc hỏng thì giữ luôn lỗi ấy: không bắt mỗi luật chờ lại cùng một khoá.
+  let nut = null;
+  const cay = () => (nut ??= hoi(SQL.cay));
+  const ra = [];
+  await client.query("BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY");
+  try {
+    for (const { ma, ban } of LUAT) {
+      await client.query("SAVEPOINT luat");
+      try {
+        const r = DEM[ma] ? await DEM[ma](hoi, cay) : demCay(await cay())[ma];
+        ra.push(r.daXet > 0 ? { ma, ban, ...r, lyDo: null } : { ma, ban, khoa: null, daXet: 0, phu: {}, lyDo: LY_DO.khongVat });
+      } catch (e) {
+        ra.push({ ma, ban, khoa: null, daXet: 0, phu: {}, lyDo: lyDoCua(e) });
+      }
+      await client.query("ROLLBACK TO SAVEPOINT luat");
+    }
+  } finally { await client.query("ROLLBACK").catch(() => {}); }
+  return ra;
+}
+
+// ---------------------------------------------------------------- dòng của dq_check_results
+
+export const TEN_KIEM = (ma) => `luat-danh-ba:${ma}`;
+export const DOI_TUONG = "danh-ba";
+const SO_VI_DU = 5;
+
+/** Mọi dòng đã lưu còn đọc được: [{ id, ma, ngay, detail }]. Dòng hỏng JSON hay thiếu ngày thì bỏ, ngày ấy coi như không có số. */
+export async function docDong(client) {
+  const { rows } = await client.query("SELECT id, check_name, detail FROM dq_check_results WHERE entity = $1 AND check_name = ANY ($2::text[]) ORDER BY id",
+    [DOI_TUONG, LUAT.map((l) => TEN_KIEM(l.ma))]);
+  return rows.flatMap((r) => {
+    try {
+      const detail = JSON.parse(r.detail);
+      return /^\d{4}-\d\d-\d\d$/.test(detail?.ngay) ? [{ id: r.id, ma: r.check_name.split(":")[1], ngay: detail.ngay, detail }] : [];
+    } catch { return []; }
+  });
+}
+
+/** Tám dòng của ngày `ngay`. `cu`: kết quả của docDong; mỗi luật so với ngày đo gần nhất TRƯỚC `ngay`, nên đo lại trong ngày không so với chính nó. */
+export function dungDong(dem, cu, ngay) {
+  return dem.map(({ ma, ban, khoa, daXet, phu, lyDo }) => {
+    const truoc = cu.filter((d) => d.ma === ma && d.ngay < ngay).reduce((a, b) => (a && a.ngay > b.ngay ? a : b), null)?.detail ?? null;
+    const x = xetDem({ ma, ban, khoa, truoc });
+    const moi = new Set(x.moi);
+    return {
+      check_name: TEN_KIEM(ma), entity: DOI_TUONG, status: x.status,
+      detail: {
+        ngay, ban: x.ban, so: khoa?.length ?? null, da_xet: daXet, phu, moi: khoa ? x.moi.length : null, da_biet: x.daBiet, vang: x.vang, lap_lai: x.lapLai,
+        vi_du: khoa ? [...x.moi, ...khoa.filter((k) => !moi.has(k))].slice(0, SO_VI_DU).map((k) => ({ ten: k.ten, moi: moi.has(k) })) : [],
+        ly_do: lyDo,
+      },
+    };
+  });
+}
