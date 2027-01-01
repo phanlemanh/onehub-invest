@@ -90,5 +90,8 @@ Source input: hàng TV19 của `docs/plan/lo-trinh.json`; lời giao của giám
 - Hỏi-1 (người): phần quản trị của máy thu còn nằm trong bản dựng cloud, không trang nào nạp; để vậy hay mở việc tách hẳn? Khuyên để vậy.
 - Phép đo tự động lấy tên từ migration đã commit nên chạy được ở CI, và in số mã được phủ trên tổng số mã. Sổ đầy đủ chỉ có ở DB máy thu, dùng ở AC-7 và AC-8.
 - Đường nền chưa chạy: xin khe M5 khi thẻ được duyệt.
+- Cổng Đáng của hàng gom vào cùng lần trình này: khuyên build, ngưỡng như đề xuất trong `opportunity.md`.
 - Không migration, không ghi DB, không đổi gì trên Supabase. Màn cloud đổi ở lần Vercel dựng bản mới sau khi gộp.
 - Vùng của hàng trong sổ đợt cần thêm `app/src/app/ops/quality/page.tsx`, `app/src/components/ops/ma-nguon-hang.ts` và ba script đọc id cột cũ; đã khai 01/01.
+- Known limits:
+  - AC-7 và AC-8 đo bằng trình duyệt nên lượt ghim lại sau này không tự chứng lại hai tiêu chí ấy. Muốn biết chắc sau khi ba trang đổi thì phải chạy lại E7 và E9.

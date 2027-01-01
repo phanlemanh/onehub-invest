@@ -5,6 +5,7 @@ evals:
   - id: E1
     criterion: AC-1
     executor: test
+    chay_rieng: true
     cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-1 " tests/ops-ma-nguon-dom.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -14,6 +15,7 @@ evals:
   - id: E2
     criterion: AC-2
     executor: test
+    chay_rieng: true
     cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-2 " tests/ops-ma-nguon-dom.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -24,6 +26,7 @@ evals:
   - id: E3
     criterion: AC-3
     executor: test
+    chay_rieng: true
     cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-3 " tests/ops-ma-nguon-dom.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -33,6 +36,7 @@ evals:
   - id: E4
     criterion: AC-4
     executor: test
+    chay_rieng: true
     cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-4 " tests/ops-ma-nguon-dom.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -42,6 +46,7 @@ evals:
   - id: E5
     criterion: AC-5
     executor: test
+    chay_rieng: true
     cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-5 " tests/ops-ma-nguon-dom.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -51,6 +56,7 @@ evals:
   - id: E6
     criterion: AC-6
     executor: test
+    chay_rieng: true
     cmd: env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node _acceptance/ops-cloud-nhan-nguon-bang-ma/rang/so-chu.mjs
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -60,6 +66,7 @@ evals:
   - id: E6b
     criterion: AC-6
     executor: test
+    chay_rieng: true
     cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-6 " tests/ops-ma-nguon-dom.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
@@ -86,6 +93,7 @@ evals:
   - id: E8
     criterion: AC-6
     executor: test
+    chay_rieng: true
     cmd: bash db/db-thu.sh oneinvest_suite_tv19 --chay node _acceptance/ops-cloud-nhan-nguon-bang-ma/rang/bo-kiem-cu.mjs tests/collections-khong-so-s02.test.tsx tests/hieu-chuan.test.tsx tests/luong-7-ngay-dung-so.test.tsx tests/ty-le-listing-gop.test.tsx tests/ops-nhan-ma-nguon.test.tsx tests/ops-nhan-ma-nguon-cloud.test.tsx tests/ops-collections-api-cloud.test.tsx tests/tu-ngu-collections.test.tsx tests/kev2-thu-thap.test.tsx
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     expected: >
