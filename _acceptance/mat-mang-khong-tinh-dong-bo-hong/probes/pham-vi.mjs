@@ -22,6 +22,11 @@ const DUOC_SUA = [SC, CF, "pipeline/sync-cloud-khong-toi-pg.test.mjs", "pipeline
 const MAY_SINH = new Set(["LO-TRINH.html", "PRODUCT-MAP.md"]);
 const HAM_SOAT = ["leakGate", "anonReadable", "piiColumnLeaks", "dongNguoiLeaks", "demGop", "bangCo"];
 const HAM_NGUYEN = [[SC, "buildSwapSql"], [SC, "buildDeltaSwapSql"], [SC, "daLuiChac"], [SB, "chonKieu"]];
+/** Trọn hàm phải như mốc sau khi trả chỗ ghi vi phạm về cách viết cũ. anonReadable đổi khung trả về nên chỉ so câu SQL. */
+const HAM_SOAT_TRON = HAM_SOAT.filter((t) => t !== "anonReadable");
+const GHI_VI_PHAM = [["thay(exec, leaks, ", "leaks.push("]];
+/** Nội dung của cổng soát nằm ngoài các hàm. */
+const DANH_SACH = ["TIER_A_TABLES", "COT_JSON_NGUOI", "DONG_CAM_CLOUD", "CLOUD_ALLOW"];
 /** Dòng duy nhất dungLuot được thêm: phần đọc dòng hỏng. */
 const DONG_DOC_HONG = "      if (RE_KHONG_TOI.test(l)) mo.khongToi = true;\n";
 
@@ -36,6 +41,13 @@ export function layHam(chu, ten) {
   if (!d) return null;
   const het = chu.indexOf("\n}\n", d.index);
   return het < 0 ? null : chu.slice(d.index, het + 3);
+}
+/** Trọn một hằng khai ở đầu dòng, tới dấu «;» cuối dòng đầu tiên không thụt vào. */
+export function layHang(chu, ten) {
+  const d = chu.match(new RegExp(`^(?:export )?const ${ten} = `, "m"));
+  if (!d) return null;
+  const het = chu.slice(d.index).match(/^(?:(?:export )?const .*|[}\])].*);$/m);
+  return het ? chu.slice(d.index, d.index + het.index + het[0].length) : null;
 }
 /** Mọi chuỗi của một đoạn mã, theo thứ tự; chuỗi mẫu lấy trọn cả phần ${…}. Bỏ chú thích và biểu thức chính quy. */
 export function chuoi(ma) {
@@ -98,6 +110,14 @@ function soat(cwd, moc, dau, soNguon = []) {
     if (!a?.length || !b) { loi.push(`không đọc được câu soát của ${ten}`); continue; }
     if (a.length !== b.length || a.some((s, i) => s !== b[i])) loi.push(`câu soát trong ${ten} đổi: ${a.length} câu ở mốc, ${b.length} câu nay`);
   }
+  for (const ten of HAM_SOAT_TRON) {
+    const [a, b] = [sc0, sc1].map((x) => layHam(x, ten));
+    if (!a || !b || a !== GHI_VI_PHAM.reduce((x, [cu, moi]) => x.replaceAll(cu, moi), b)) loi.push(`hàm soát ${ten} đổi ngoài chỗ ghi vi phạm`);
+  }
+  for (const ten of DANH_SACH) {
+    const [a, b] = [sc0, sc1].map((x) => layHang(x, ten));
+    if (!a || a !== b) loi.push(`danh sách ${ten} đổi`);
+  }
   if (!/^export const LEAK_GATE_TRAN_S = 45;$/m.test(sc1)) loi.push("hằng số LEAK_GATE_TRAN_S khác 45");
   if (!/^export const CLOUD_SYNC_MAC_DINH = Object\.freeze\(\{ nguong: 2, /m.test(cf1)) loi.push("hằng số ngưỡng hai lượt liền khác 2");
   for (const t of HT85) { const [a, b] = c(t); if (a !== b) loi.push(`hồ sơ HT85 đổi: ${path.basename(t)}`); }
@@ -155,6 +175,9 @@ try {
     ["hằng số LEAK_GATE_TRAN_S khác 45", thay(SC, "LEAK_GATE_TRAN_S = 45;", "LEAK_GATE_TRAN_S = 90;")],
     ["hằng số ngưỡng hai lượt liền khác 2", thay(CF, "nguong: 2,", "nguong: 3,")],
     ["câu soát trong leakGate đổi", thay(SC, / {2}const acl = await exec\(`[^`]*`\);\n/.exec(doc(kho, DAU, SC))[0], "  const acl = [{ n: 0 }];\n")],
+    ["hàm soát leakGate đổi ngoài chỗ ghi vi phạm", thay(SC, /"offer_unit",? ?/.exec(layHam(doc(kho, DAU, SC), "leakGate"))[0], "")],
+    ["hàm soát leakGate đổi ngoài chỗ ghi vi phạm", thay(SC, "if (airdna[0].n > 0)", "if (airdna[0].n > 1)")],
+    ["danh sách TIER_A_TABLES đổi", thay(SC, 'TIER_A_TABLES = ["user_events", ', "TIER_A_TABLES = [")],
     ["hồ sơ HT85 đổi: contract.md", thay(HT85[0], "\n## Criteria", "\ncấy\n\n## Criteria")],
     ["tên nguồn ở dòng thêm: docs/ops/runtime-map.md", ["docs/ops/runtime-map.md", `${doc(kho, DAU, "docs/ops/runtime-map.md")}cấy Nguonthu Gia\n`], GIA],
     ["tệp ngoài danh sách: app/cay.txt", ["app/cay.txt", "cấy\n"]],

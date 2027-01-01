@@ -142,14 +142,14 @@ const VP = {
   dongMay: [async (c) => {
     await c.query("INSERT INTO public.parties (party_key, source) VALUES ($1, 'S06') ON CONFLICT DO NOTHING", [PTY]);
     await c.query(`INSERT INTO public.party_contacts (party_key, kind, value, evidence_tier, method, rule_id)
-      VALUES ($1, 'chat_profile', 'ht115-gia', 'observed', 'source_field', 'so_tren_tin')`, [PTY]);
+      VALUES ($1, 'chat_profile', 'ht115-gia', 'observed', 'source_field', 's03_ho_so_theo_tai_khoan')`, [PTY]);
   }, (c) => c.query("DELETE FROM public.party_contacts WHERE party_key = $1", [PTY]), /dòng chỉ ở máy thu có trên cloud: party_contacts \(liên hệ không phải SĐT\) = 1/],
 };
 
 // ================================================================ AC-3: cờ trước khi gửi
 const CHU_KHONG_TOI = (pha, kieu) => new RegExp(`^SYNC FAIL \\[${pha}\\] \\S+: fetch failed — không tới được cloud \\(${MA_KHONG_TOI[kieu]}\\), chưa gửi gì$`, "m");
 /** Một lượt không tới được cloud ở `pha`. */
-const dutO = (cap, pha, kieu = "tu-choi", o = {}) => voiMang(kieu, (mang) => hong({ ...cap, exec: (s, x) => (CAU[pha](s) ? mang(s, x) : cap.exec(s, x)) }, o, CHU_KHONG_TOI(pha, kieu)));
+const dutO = (cap, pha, kieu = "tu-choi", o = {}, chu = CHU_KHONG_TOI(pha, kieu)) => voiMang(kieu, (mang) => hong({ ...cap, exec: (s, x) => (CAU[pha](s) ? mang(s, x) : cap.exec(s, x)) }, o, chu));
 /** Không tới được cloud ngay câu đầu tiên của lượt. */
 const dutNgay = (cap, o = {}) => voiMang("tu-choi", (mang) => hong({ ...cap, exec: mang }, o, CHU_KHONG_TOI("catalog", "tu-choi")));
 
@@ -297,7 +297,7 @@ t("HT115-AC-3/chieu-do: bỏ cờ cho cả pha danh mục, xoá cờ cũ, luôn 
 async function kiemThuocThat(mod) {
   const cap = await capSan();
   const o = mod ? { mod } : {};
-  const rs = [await dutO(cap, "catalog", "tu-choi", o), await xong(cap, {}, "tang-dan"), await dutO(cap, "gate", "cat-giua", o), await chay(cap)];
+  const rs = [await dutO(cap, "catalog", "tu-choi", o), await xong(cap, {}, "tang-dan"), await dutO(cap, "gate", "cat-giua", o, mod ? /^SYNC FAIL \[gate\] /m : undefined), await chay(cap)];
   const a = thuoc(rs);
   assert.deepEqual([a.status, a.dotDut], ["on", { soLuot: 2, soDot: 2 }], `hai đợt: ${a.dong}`);
   assert.match(a.dong, /2 lượt không tới được cloud trước khi gửi trong 24 giờ, 2 đợt$/);
@@ -315,7 +315,7 @@ t("HT115-AC-1/qua-han: cùng chuỗi mà lỗi là 57014 thì đỏ", async () =
 });
 t("HT115-AC-1/chieu-do: bản sao không in «chưa gửi gì» ở pha soát trước khi gửi thì bị bắt", async () => {
   const mod = await dotBien([[`throw loiTruocGui("gate", e);`, `throw new PhaseError("gate", e.message);`]]);
-  await assert.rejects(kiemThuocThat(mod));
+  await assert.rejects(kiemThuocThat(mod), /hai đợt: /);
 });
 
 // ================================================================ AC-4: cổng soát thử lại
@@ -446,6 +446,8 @@ async function kiemViPham(ten, cap, r, vp, { lan, khi = "sau tráo", kieu = "tan
   assert.equal(r.code, 1, `${ten}: vi phạm bị che, lượt ra mã 0`);
   const dong = r.log.match(/^SYNC FAIL .*$/gm);
   assert.equal(dong.length, 1);
+  // Câu dựng vi phạm chạy trong bước tráo: nó hỏng thì là lỗi của ca, không được đội lốt «mất tên».
+  assert.doesNotMatch(dong[0], /^SYNC FAIL \[swap\]/, `${ten}: dựng vi phạm hỏng — «${dong[0].slice(0, 200)}»`);
   assert.match(dong[0], new RegExp(`^SYNC FAIL \\[gate\\] \\S+: LEAK GATE FAIL \\(${khi}\\): `), `${ten}: mất tên vi phạm — «${dong[0].slice(0, 160)}»`);
   assert.match(dong[0], VP[vp][2], `${ten}: mất tên vi phạm — «${dong[0].slice(0, 200)}»`);
   assert.doesNotMatch(r.log, /không tới được cloud|chưa gửi gì|chưa soát được/, ten);
