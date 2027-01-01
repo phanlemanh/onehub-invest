@@ -6,7 +6,9 @@ owner: phanlemanh@gmail.com
 lo_trinh_ma: HT130
 risk_tier: T3      # scripts/cloud-sync.sh nằm trong t3_paths
 surfaces: [cli]
-status: draft
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2027-01-02-chua-bo-nho-cho-luot-dong-bo-design.md
 ---
 
