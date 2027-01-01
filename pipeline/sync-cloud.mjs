@@ -1096,6 +1096,8 @@ END $chk$;`);
 
 /** HT10 AC-6: trần riêng của leak gate sau COMMIT (giây). */
 export const LEAK_GATE_TRAN_S = 45;
+/** HT115: cổng soát không được trả lời thì chờ ngần này giây rồi soát lại; số phần tử là số lần thử lại. */
+export const SOAT_LAI_CHO_S = [2, 4];
 
 /** HT10: khoá của bảng mà cloud không khai khoá chính (ở máy thu là view; bảng cloud của chúng giữ cột này làm khoá). Tên cloud. */
 export const KHOA_VIEW = Object.freeze({ sale_offers: ["offer_id"], listings: ["id"], sellers: ["phone_hash"], party_aliases: ["id"] });
@@ -1593,6 +1595,19 @@ async function demGop(exec, muc) {
   return hoiGop(exec, muc.map((m) => ({ k: m.k, sql: cau(m) })), async (k) => (await exec(cau(theo.get(k))))[0].n);
 }
 
+/** HT115: `exec` mang theo sổ vi phạm của một lần soát. Câu sau hỏng thì hàm soát ném lỗi và mất kết quả trả về; sổ này còn giữ tên đã thấy. Đi kèm
+ *  `exec` vì mọi hàm soát con đã nhận nó; gọi bằng `exec` trần thì các hàm soát chạy như cũ. */
+function kemViPham(exec) {
+  const canh = (sql, opts) => exec(sql, opts);
+  canh.viPham = [];
+  return canh;
+}
+/** Hàm soát ghi vi phạm của chính nó; kết quả của hàm soát con thì gộp bằng `leaks.push`, để mỗi tên có đúng một lần ở cả hai danh sách. */
+function thay(exec, leaks, ...v) {
+  leaks.push(...v);
+  exec.viPham?.push(...v);
+}
+
 /** Leak gate — tầng A / thô phải vắng hoặc 0 dòng ở cloud; seller_ref chỉ dạng S0x;
  * anon/authenticated không vào được sync_stage; cột bảng người bán ⊆ CLOUD_ALLOW, bảng tầng A rỗng (NT2).
  * Trả danh sách vi phạm (rỗng = PASS). */
@@ -1611,18 +1626,18 @@ export async function leakGate(exec) {
   // Bảng VẮNG MẶT ở cloud = sạch tuyệt đối — hỏi có mặt trước (tránh 42P01), rồi đếm; mỗi bước một lời gọi (NG5 AC-11).
   const coMat = await bangCo(exec, checks, { tran: true });
   const dem = await demGop(exec, checks.filter((t) => coMat.has(t)).map((t) => ({ k: t, t })));
-  for (const [t, n] of dem) if (Number(n) > 0) leaks.push(`${t}=${n}`);
+  for (const [t, n] of dem) if (Number(n) > 0) thay(exec, leaks, `${t}=${n}`);
   const airdna = await exec(
     `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema='public' AND table_name LIKE '${MAU_BANG_HIEU_CHUAN}'`,
   );
-  if (airdna[0].n > 0) leaks.push(`còn ${airdna[0].n} bảng ${MAU_BANG_HIEU_CHUAN} ở cloud`);
+  if (airdna[0].n > 0) thay(exec, leaks, `còn ${airdna[0].n} bảng ${MAU_BANG_HIEU_CHUAN} ở cloud`);
   const ref = await exec(
     `SELECT count(*)::int AS n FROM public.sale_offers WHERE seller_ref IS NOT NULL AND seller_ref !~ ${lit(SELLER_REF_RE)}`,
   );
-  if (ref[0].n > 0) leaks.push(`sale_offers.seller_ref chưa chuẩn hoá S0x: ${ref[0].n} dòng`);
+  if (ref[0].n > 0) thay(exec, leaks, `sale_offers.seller_ref chưa chuẩn hoá S0x: ${ref[0].n} dòng`);
   const acl = await exec(`SELECT count(*)::int AS n FROM pg_roles r
     WHERE r.rolname IN ('anon','authenticated') AND has_schema_privilege(r.rolname, 'sync_stage', 'USAGE')`);
-  if (acl[0].n > 0) leaks.push("anon/authenticated có USAGE trên sync_stage");
+  if (acl[0].n > 0) thay(exec, leaks, "anon/authenticated có USAGE trên sync_stage");
   leaks.push(...(await anonReadable(exec)));
   leaks.push(...(await piiColumnLeaks(exec)));
   return leaks;
@@ -1654,7 +1669,7 @@ async function dongNguoiLeaks(exec, coMat) {
   const leaks = [];
   const luat = Object.entries(DONG_CAM_CLOUD).filter(([t]) => coMat.has(t))
     .flatMap(([t, ds]) => ds.map(([dk, ten]) => ({ k: `${t} (${ten})`, t, dk })));
-  for (const [k, n] of await demGop(exec, luat)) if (Number(n) > 0) leaks.push(`dòng chỉ ở máy thu có trên cloud: ${k} = ${n}`);
+  for (const [k, n] of await demGop(exec, luat)) if (Number(n) > 0) thay(exec, leaks, `dòng chỉ ở máy thu có trên cloud: ${k} = ${n}`);
   const json = Object.entries(COT_JSON_NGUOI).filter(([t]) => coMat.has(t));
   if (json.length) {
     // Lọc dòng bằng regex trên chữ json trước (rẻ), rồi bóc khoá ở mọi tầng của đúng các dòng ấy.
@@ -1662,7 +1677,7 @@ async function dongNguoiLeaks(exec, coMat) {
         SELECT (regexp_matches(${q(cot)}::text, '"([^"]*)"\\s*:', 'g'))[1] AS k FROM public.${q(t)}
          WHERE ${q(cot)}::text ~* ${lit(`"[^"]*${MAU_COT_CAM}[^"]*"\\s*:`)}) x
       WHERE k ~* ${lit(MAU_COT_CAM)} GROUP BY k`).join(" UNION ALL "));
-    for (const { t, k, n } of khoa) if (COT_JSON_NGUOI[t] && MAU_COT_CAM_RE.test(k)) leaks.push(`khoá json cấm lên cloud (luật 6): ${t}.${COT_JSON_NGUOI[t]}.${k} = ${n} dòng`);
+    for (const { t, k, n } of khoa) if (COT_JSON_NGUOI[t] && MAU_COT_CAM_RE.test(k)) thay(exec, leaks, `khoá json cấm lên cloud (luật 6): ${t}.${COT_JSON_NGUOI[t]}.${k} = ${n} dòng`);
   }
   return leaks;
 }
@@ -1679,23 +1694,28 @@ export async function piiColumnLeaks(exec) {
     ORDER BY table_name, ordinal_position`);
   for (const { t, c } of cols) {
     const goc = tables.find((x) => RENAME(x) === t);
-    if (goc && !CLOUD_ALLOW[goc].includes(c)) leaks.push(`cột ngoài danh sách cho phép: ${t}.${c}`);
+    if (goc && !CLOUD_ALLOW[goc].includes(c)) thay(exec, leaks, `cột ngoài danh sách cho phép: ${t}.${c}`);
   }
-  leaks.push(...cotCam(cols));
+  thay(exec, leaks, ...cotCam(cols));
   const coMat = await bangCo(exec, [...Object.keys(DONG_CAM_CLOUD), ...Object.keys(COT_JSON_NGUOI), ...TIER_A_TABLES]);
   leaks.push(...(await dongNguoiLeaks(exec, coMat)));
   const tangA = await demGop(exec, TIER_A_TABLES.filter((t) => coMat.has(t)).map((t) => ({ k: t, t })));
-  for (const [t, n] of tangA) if (Number(n) > 0) leaks.push(`bảng tầng A có dòng: ${t}=${n}`);
+  for (const [t, n] of tangA) if (Number(n) > 0) thay(exec, leaks, `bảng tầng A có dòng: ${t}=${n}`);
   return leaks;
 }
 
 /** Chốt cột PII + bảng tầng A trước khi gửi (NT2) — vi phạm hay lỗi truy vấn đều dừng lượt ở pha gate, trước khi tráo. */
-async function gatePii(exec) {
+const gatePii = (exec) => soatTruocGui(exec, piiColumnLeaks);
+
+/** HT115: đã thấy vi phạm rồi câu sau mới hỏng thì vẫn là vi phạm, không phải «không tới được cloud». */
+async function soatTruocGui(exec, soat) {
+  const canh = kemViPham(exec);
   let found;
   try {
-    found = await piiColumnLeaks(exec);
+    found = await soat(canh);
   } catch (e) {
-    throw loiTruocGui("gate", e);
+    found = canh.viPham;
+    if (!found.length) throw loiTruocGui("gate", e);
   }
   if (found.length) throw new PhaseError("gate", `LEAK GATE FAIL (trước khi gửi): ${found.join(", ")}`);
 }
@@ -1710,8 +1730,12 @@ const REL_KIND = { r: "bảng", p: "bảng phân vùng", v: "view", m: "material
  * cửa PostgREST mở cho ai cầm anon key. Trả danh sách vi phạm (rỗng = sạch); mỗi dòng nói role, quan hệ,
  * đường cấp và lệnh gỡ. Cloud không có role anon → vi phạm (không kiểm được thì không cho qua). */
 export async function anonReadable(exec) {
+  const leaks = [];
   const [role] = await exec(`SELECT count(*)::int AS n FROM pg_roles WHERE rolname = 'anon'`);
-  if (!role || role.n === 0) return ["cloud không có role anon — không kiểm được quyền đọc công khai"];
+  if (!role || role.n === 0) {
+    thay(exec, leaks, "cloud không có role anon — không kiểm được quyền đọc công khai");
+    return leaks;
+  }
   // has_*_privilege tính cả PUBLIC và quyền thừa kế qua role thành viên; aclexplode chỉ để gọi tên đường cấp.
   const rows = await exec(`WITH rel AS (
       SELECT c.oid, c.relname, c.relkind::text AS kind, c.relacl
@@ -1740,7 +1764,7 @@ export async function anonReadable(exec) {
     FROM rel CROSS JOIN ro
     WHERE has_table_privilege(ro.oid, rel.oid, 'SELECT') OR has_any_column_privilege(ro.oid, rel.oid, 'SELECT')
     ORDER BY rel.relname, ro.rolname`);
-  return rows.map((r) => {
+  thay(exec, leaks, ...rows.map((r) => {
     const t = `public.${q(r.rel)}`;
     let duong, go;
     if (r.bang === "thang") [duong, go] = ["cấp thẳng", `REVOKE SELECT ON ${t} FROM ${q(r.role)}`];
@@ -1751,19 +1775,12 @@ export async function anonReadable(exec) {
       [duong, go] = [`cấp cột ${r.cot}`, `REVOKE SELECT (${q(r.cot)}) ON ${t} FROM ${cho}`];
     } else [duong, go] = ["không rõ đường cấp", "kiểm tay quyền và chủ sở hữu của quan hệ"];
     return `${r.role} đọc được public.${r.rel} (${REL_KIND[r.kind] ?? r.kind}, ${duong}; gỡ: ${go})`;
-  });
+  }));
+  return leaks;
 }
 
 /** Chốt quyền đọc công khai trước khi gửi — vi phạm hay lỗi truy vấn đều dừng lượt ở pha gate. */
-async function gateAnon(exec) {
-  let found;
-  try {
-    found = await anonReadable(exec);
-  } catch (e) {
-    throw loiTruocGui("gate", e);
-  }
-  if (found.length) throw new PhaseError("gate", `LEAK GATE FAIL (trước khi gửi): ${found.join(", ")}`);
-}
+const gateAnon = (exec) => soatTruocGui(exec, anonReadable);
 
 /** Một lượt đồng bộ. `local`: pg.Client tới DB local (dựng với `types: localTypes`).
  * `exec(sql, opts)` → mảng dòng của câu cuối. Ném PhaseError (`err.phase`) khi gãy.
@@ -1779,8 +1796,8 @@ export async function syncOnce(vao = {}) {
     if (vao.rieng) {
       if (e instanceof Nhuong) return { nhuong: e.message, gui: 0, rut: 0, hoan: e.hoan, guiTin: [], rutTin: [] };
       // Đường riêng hỏng trước khi cloud ghi thì sổ còn đúng, không cờ nào; không rõ đã ghi chưa thì lượt sau so mã lượt là biết. Chỉ khi soát sau
-      // khi ghi mà đỏ mới để cờ, như lượt thường. Dấu «đang chạy» là của lượt thường, không đụng.
-      if (khoa.daTrao && e.phase === "gate") await ghiHong(vao.local, "gate").catch(() => {});
+      // khi ghi mà đỏ mới để cờ, như lượt thường (HT115: cổng soát không được trả lời kịp thì không). Dấu «đang chạy» là của lượt thường, không đụng.
+      if (khoa.daTrao && e.phase === "gate" && !e.chuaSoat) await ghiHong(vao.local, "gate").catch(() => {});
       throw e;
     }
     const { local, kho = false, ghiSoBat = !kho, log = console.log } = vao;
@@ -1926,6 +1943,7 @@ async function nhinTruocRieng({ local, now, env, tran, sourceEntries }) {
 function hongDeLaiCo(e) {
   if (e.phase === "swap") return e.daLui === true;
   if (e.khongToi) return false;
+  if (e.chuaSoat) return false; // cloud và sổ đã khớp, chưa thấy vi phạm; lượt nào cũng soát lại toàn cloud
   return !["env", "stage", "shrink", "khoa"].includes(e.phase);
 }
 
@@ -2459,20 +2477,51 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
   }
   lap("so-ghi");
 
-  // 6. leak gate — trần riêng 45 s (HT10 AC-6)
+  // 6. leak gate — trần riêng 45 s (HT10 AC-6), một hẹn giờ cho mọi lần thử và giờ chờ giữa các lần (HT115)
+  let hen;
+  const henCat = () => {
+    const p = new Promise((_, rej) => {
+      hen = setTimeout(() => rej(Object.assign(new Error(`leak gate quá ${LEAK_GATE_TRAN_S} s`), { hetGio: true })), LEAK_GATE_TRAN_S * 1000);
+    });
+    p.catch(() => {}); // hết giờ đúng lúc không ai đợi thì không được làm sập tiến trình
+    return p;
+  };
+  const cat = henCat();
+  const motLanSoat = async (exec, cat) => {
+    let leaks;
+    leaks = await Promise.race([leakGate(exec), cat]);
+    return leaks;
+  };
+  /** HT115 AC-4..6: cloud không trả lời hay lỗi máy chủ thì soát lại TRỌN bộ câu; đã thấy vi phạm thì dừng ngay, lỗi nào đi kèm cũng không che được.
+   *  Hết lượt thử, hết giờ, hay bị DB cắt vì quá hạn: «chưa soát được», lượt vẫn hỏng. Lỗi khác: hỏng ngay như cũ. */
+  const soatCoThuLai = async () => {
+    const choSoat = moc.choSoat ?? ((s) => new Promise((r) => setTimeout(r, s * 1000)));
+    const chuaSoat = (lyDo) => Object.assign(new PhaseError("gate", `đã ghi, chưa soát được: ${lyDo}`), { chuaSoat: true });
+    for (let k = 0; ; k++) {
+      const canh = kemViPham(exec);
+      let loi;
+      try {
+        return await motLanSoat(canh, cat);
+      } catch (e) {
+        loi = e;
+      }
+      if (canh.viPham.length) return [...canh.viPham];
+      const thuDuoc = loi.khongToi ?? loi.loiMayChu;
+      if (!thuDuoc && !loi.hetGio && loi.code !== "57014") throw new PhaseError("gate", loi.message);
+      const lyDo = loi.khongToi ? `fetch failed — không tới được cloud (${loi.khongToi})` : loi.message;
+      const cho = thuDuoc ? SOAT_LAI_CHO_S[k] : undefined;
+      if (cho === undefined) throw chuaSoat(lyDo);
+      warn(`cổng soát lần ${k + 1}/${SOAT_LAI_CHO_S.length + 1} không được trả lời (${thuDuoc}), thử lại sau ${cho} s`);
+      await Promise.race([choSoat(cho), cat]).catch((e) => {
+        throw chuaSoat(`${lyDo}; ${e.message}`);
+      });
+    }
+  };
   let leaks;
   try {
-    let hen;
-    const cat = new Promise((_, rej) => {
-      hen = setTimeout(() => rej(new Error(`leak gate quá ${LEAK_GATE_TRAN_S} s`)), LEAK_GATE_TRAN_S * 1000);
-    });
-    try {
-      leaks = await Promise.race([leakGate(exec), cat]);
-    } finally {
-      clearTimeout(hen);
-    }
-  } catch (e) {
-    throw new PhaseError("gate", e.message);
+    leaks = await soatCoThuLai();
+  } finally {
+    clearTimeout(hen);
   }
   lap("gate");
   if (leaks.length) throw new PhaseError("gate", `LEAK GATE FAIL (sau tráo): ${leaks.join(", ")}`);
