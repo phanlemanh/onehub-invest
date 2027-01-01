@@ -5,9 +5,9 @@ slug: chap-thuan-lo-bo-sung-tin
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [ui, api, cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-chap-thuan-lo-bo-sung-tin-design.md
 ---
 
