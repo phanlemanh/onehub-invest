@@ -1,0 +1,127 @@
+{
+ "feature_plain": "Tên miền thật của nguồn S06 không còn nằm trong mã của bộ thu tin mới 5 phút một nhịp; bộ thu lấy địa chỉ từ một tệp trên máy thu.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ thu tin mới y như hôm nay khi tệp địa chỉ đúng: cùng số lời gọi, cùng thứ tự, cùng tin."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ dừng và báo rõ lý do khi tệp địa chỉ vắng hay sai, không gọi nguồn lần nào."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG còn tên miền nguồn trong mã, lịch chạy và ca thử của bộ thu này; ai thêm lại thì phép quét báo đúng tệp."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG in hay ghi địa chỉ nguồn vào nhật ký, kể cả khi mất mạng hay tệp địa chỉ sai."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Bộ quét S06 hằng ngày vẫn còn 2 chỗ ghi cùng tên miền; hai việc khác đang sửa tệp ấy nên để thành việc riêng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Một tài liệu khảo sát, hai tệp ca thử của trang web và vài bằng chứng cũ vẫn còn tên miền của nguồn."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Lịch sử kho mã và tên nguồn nằm trong tên tệp, tên bảng không đổi."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Nhịp thu, vùng, số lời gọi tối đa, địa chỉ đang dùng và tài khoản giữ nguyên."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đã xét theo hai chiều: địa chỉ lấy từ đâu, và bộ thu làm gì tiếp."
+  },
+  {
+   "i": 1,
+   "p": "Mỗi dòng dưới là một tình huống và tiêu chí canh nó."
+  },
+  {
+   "i": 2,
+   "p": "Tệp đúng, thu một nhịp: AC-1 (thu y như cũ)."
+  },
+  {
+   "i": 3,
+   "p": "Có cả tệp lẫn địa chỉ đặt tay khi chạy: AC-1 (thu y như cũ), địa chỉ đặt tay thắng."
+  },
+  {
+   "i": 4,
+   "p": "Chỉ có địa chỉ đặt tay, dùng cho ca thử: AC-1 (thu y như cũ)."
+  },
+  {
+   "i": 5,
+   "p": "Chín kiểu tệp sai: AC-2 (dừng và báo lý do)."
+  },
+  {
+   "i": 6,
+   "p": "Xem báo cáo khi chưa có tệp: AC-2 (dừng và báo lý do), lệnh này vẫn chạy được."
+  },
+  {
+   "i": 7,
+   "p": "Ca thử cũ chạy khi không có tệp: AC-1 (thu y như cũ)."
+  },
+  {
+   "i": 8,
+   "p": "Mất mạng hay nguồn từ chối: AC-4 (không lộ địa chỉ)."
+  },
+  {
+   "i": 9,
+   "p": "Địa chỉ đúng kiểu nhưng trỏ sai máy chủ: không xét, vì lúc đưa lên đã so với địa chỉ đang chạy."
+  },
+  {
+   "i": 10,
+   "p": "Lịch chạy, cảnh báo máy thu và bước nạp đọc kết quả của bộ thu;"
+  },
+  {
+   "i": 11,
+   "p": "cả ba nhận đúng thứ như hôm nay."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Việc BT12 quyền thu thêm một ca thử sẽ đỏ khi việc này gộp sau. Đã chốt thứ tự kiểm và đề nghị BT12 thêm một dòng trước khi chấm."
+  },
+  {
+   "i": 1,
+   "p": "Ca thử có thể dừng vì thiếu quyền thu chứ không vì địa chỉ. Đã thêm tệp quyền giả và viết ca trên nền của BT12."
+  },
+  {
+   "i": 2,
+   "p": "Lời báo lỗi mạng có thể in cả địa chỉ nguồn vào nhật ký. Đã thêm bước che và ca thử."
+  },
+  {
+   "i": 3,
+   "p": "Bộ thu báo lành cả khi không lấy được tin. Bước kiểm sau khi đưa lên nay đòi không có lỗi và có tin mới."
+  },
+  {
+   "i": 4,
+   "p": "Câu «không lộ địa chỉ» từng phủ cả nội dung tin gốc, sai sự thật. Đã nói rõ tin gốc giữ nguyên văn."
+  },
+  {
+   "i": 5,
+   "p": "Lệnh chạy ca thử cũ phụ thuộc môi trường máy và hứa điều không đo. Đã sửa lệnh, bỏ lời hứa."
+  },
+  {
+   "i": 6,
+   "p": "Luật quyền của tệp địa chỉ nói hai kiểu. Đã chốt chỉ chủ máy đọc được, thêm ca."
+  },
+  {
+   "i": 7,
+   "p": "Phép quét tên miền khai thiếu tệp. Đã khai đủ và ghi luật nhận."
+  },
+  {
+   "i": 8,
+   "p": "Câu «cảnh báo kêu» thiếu con số. Đã ghi: sau 6 nhịp hỏng, khoảng 30 phút."
+  }
+ ]
+}

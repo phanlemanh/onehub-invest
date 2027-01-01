@@ -1,0 +1,47 @@
+schema_version: 1
+slug: thu-duoi-s06-dia-chi-nguon-tu-cau-hinh
+# Không phép đo nào gọi nguồn hay chạm DB: bộ thu thật chạy thành tiến trình con, HOME là thư mục tạm, máy chủ giả ở 127.0.0.1, `pg` là bản giả,
+# tệp quyền thu là tệp giả hợp lệ vừa phát (khuôn của BT12). Viết ca trên nền đã có BT12.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node --test --test-name-pattern="^địa chỉ từ" pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs
+    paths: [pipeline/collect-s06-duoi.mjs, pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs]
+    expected: "exit 0, có 3 ca khớp tên: từ tệp, từ biến môi trường, có cả hai. Ca «từ tệp» thay bộ gọi mạng bằng bản giả ghi lại địa chỉ: phần trước dấu ? bằng đúng giá trị trong tệp, chuỗi tham số và thứ tự trang bằng đúng chữ ghi sẵn lấy từ bản trước vòng, bản thu đủ số tin, thoát 0. Có cả hai thì mọi lời gọi tới địa chỉ của biến. CHIỀU ĐỎ: ba bản phá AC-1 của E5."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node --test --test-name-pattern="^(tệp cấu hình|xem báo cáo)" pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs
+    paths: [pipeline/collect-s06-duoi.mjs, pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs]
+    expected: "exit 0, có 10 ca khớp tên: vắng, rỗng, hai dòng, sai tên khoá, http, https mà cổng không hợp lệ, liên kết mềm, quyền 644, quyền 640, và xem báo cáo khi không có tệp. Chín ca đầu: thoát 1, 0 lời gọi, 0 lần mở DB, không có thư mục bản thu, tệp mốc đặt sẵn giữ nguyên từng byte, lời báo có đường dẫn tệp và đúng lý do của ca. Ca cuối thoát 0. Đối chứng: cùng dựng ấy với tệp đúng khuôn thì có lời gọi và thoát 0. CHIỀU ĐỎ: tám bản phá AC-2 của E5, mỗi bản gỡ một điều kiện."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node --test --test-name-pattern="^quét địa chỉ" pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs
+    paths: [pipeline/collect-s06-duoi.mjs, pipeline/lib/thu-duoi-moc.mjs, scripts/thu-duoi-s06*, pipeline/cron/com.oneinvest.thu-duoi-s06.plist, pipeline/scripts/thu-duoi-*, pipeline/scripts/collect-s06-duoi.test.mjs, pipeline/tests/hop-dong-thu-ghi-s06-duoi-tin.test.mjs]
+    expected: "exit 0, có 2 ca khớp tên. Ca một: danh sách tệp lấy bằng git ls-files theo tên thu đuôi, không ít hơn 11 tệp và có đủ bốn tệp chạy thật; 0 địa chỉ hay tên máy chủ ngoài máy, trừ dòng khai khuôn của hãng trong tệp lịch và các tên dành riêng cho thử (đuôi .test, .invalid, .example). Ca hai: cấy một địa chỉ https ghép lúc chạy, rồi cấy tên máy chủ trần, vào bản chép của từng tệp chạy thật: phép quét báo đúng tệp ấy. Tên máy chủ trần là chuỗi có chấm kết thúc bằng một đuôi trong danh sách ghi ở ca (com, vn, net, org, io, dev, app); đối chứng: moc.json, process.env, job-step.sh không bị báo. CHIỀU ĐỎ: ca hai."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node --test --test-name-pattern="^không lộ địa chỉ" pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs
+    paths: [pipeline/collect-s06-duoi.mjs, pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs]
+    expected: "exit 0, có 6 ca khớp tên: lành, lỗi mạng mà lời lỗi mang tên máy chủ, 403, 404, 500, tệp sai khuôn chứa địa chỉ. Tên máy chủ cấy là chuỗi riêng của ca; chữ in ra, nhật ký, trạng thái, mốc, manifest và tệp tin đã giải nén đều không chứa nó. Đối chứng: phép tìm thấy chuỗi ấy trong tệp cấu hình. CHIỀU ĐỎ: hai bản phá AC-4 của E5."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/thu-duoi-s06-dia-chi-nguon-tu-cau-hinh/probes/ban-pha.mjs
+    paths: [pipeline/collect-s06-duoi.mjs, pipeline/scripts/thu-duoi-s06-dia-chi.test.mjs, _acceptance/thu-duoi-s06-dia-chi-nguon-tu-cau-hinh/probes/ban-pha.mjs]
+    expected: "exit 0, dòng cuối «BẢN PHÁ ĐẠT: 13/13». Bản không phá xanh mọi ca; mỗi bản phá đổi đúng một chỗ trong bản chép tạm và đúng ca nêu tên phải đỏ bằng lỗi so sánh, không phải lỗi cú pháp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-1
+    executor: test
+    cmd: env -u DATABASE_URL HOME=/var/empty node --test pipeline/scripts/collect-s06-duoi.test.mjs scripts/thu-duoi-s06.test.mjs scripts/thu-duoi-s06-in-gio.test.mjs
+    paths: [pipeline/collect-s06-duoi.mjs, scripts/thu-duoi-s06.sh, pipeline/scripts/collect-s06-duoi.test.mjs, scripts/thu-duoi-s06.test.mjs, scripts/thu-duoi-s06-in-gio.test.mjs]
+    expected: "exit 0 khi không có DB và không có tệp cấu hình. Ba tệp ấy không có ca nào gọi nguồn; chúng canh hàm dùng chung, lịch chạy và thứ tự kiểm quyền trước kiểm cấu hình. Ca cần DB tự bỏ qua có ghi lý do; phần ấy chạy ở bộ test pipeline."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
