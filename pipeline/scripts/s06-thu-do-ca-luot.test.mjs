@@ -11,7 +11,7 @@ import { gunzipSync } from "node:zlib";
 import { fileURLToPath } from "node:url";
 
 import { CHUOI } from "../hang-viec/chuoi.mjs";
-import { tachDoan } from "../hang-viec/doi-chieu.mjs";
+import { ganChan, tachDoan } from "../hang-viec/doi-chieu.mjs";
 import { docDot } from "../hang-viec/dot.mjs";
 import { quyetDot } from "../hang-viec/quyet.mjs";
 
@@ -122,6 +122,19 @@ test("429 giữa lúc chia nhỏ: dừng cả lượt mã 3, không gọi thêm,
   assert.match(out, /hanoi\/nhà đất thuê: page 3: HTTP 429/, "lời lỗi nêu trang của mục, không phải trang con");
   assert.equal(ban.hanoi.m.counts.failed, 1);
   assert.deepEqual([dot.snap[0].soMuc, doan.chan.xong], [2, 2], "chạy bóng thấy đúng hai mục đã xong, ở bản thu lẫn ở nhật ký");
+
+  // Ngay ở trang 1 của mục đầu: nửa đầu trang đã có 25 tin rồi mới bị chặn, nên có bản thu dở và chạy bóng phải nhận ra nó.
+  const dau = (q) => q.vung === "12000" && q.cg === "1000" && q.st === "s";
+  const t1 = await quet((q) => (dau(q) && q.o === 75 && q.limit === 25 ? [429, "{}"] : dau(q) && cham(q, 80) ? [404, THAN_404] : null));
+  assert.deepEqual([t1.ma, t1.ban.hanoi.tin.length], [3, 25], t1.out);
+  assert.match(t1.out, /^⛔ hanoi\/nhà đất bán: page 1: HTTP 429 · đã nhận 25 tin — DỪNG CẢ LƯỢT$/m);
+  assert.deepEqual([...ganChan([t1.dot], [t1.doan])], [t1.dot.key], "chạy bóng nhận ra bản thu dở của lượt bị chặn ở trang 1");
+
+  // Bị chặn trước khi có tin nào: không bản thu, dòng dừng không có số, chạy bóng không tìm bản dở.
+  const t0 = await quet(() => [429, "{}"]);
+  assert.deepEqual([t0.ma, t0.ban], [3, {}], t0.out);
+  assert.match(t0.out, /^⛔ hanoi\/nhà đất bán: page 1: HTTP 429 — DỪNG CẢ LƯỢT$/m);
+  assert.equal(t0.doan.chan.coTin, false);
 });
 
 test("nhiều tin hỏng một lượt: ba tin căn hộ ở ba trang khác nhau (72 lời gọi thêm) vẫn trọn, lượt thoát 0", async () => {

@@ -233,10 +233,12 @@ async function main() {
       } catch (e) {
         if (e.dungLuot) {
           // 1411-19: 403/429 — dừng CẢ LƯỢT, ghi phần đã có rồi thoát ngay.
-          console.error(`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`);
           const seenDung = new Set();
-          failed.push(`${region.city}/${feed.note}: ${e.message}`); // mục đang chạy là dở; không thêm notes: chạy bóng đếm notes là mục đã xong
           const uniqueDung = items.filter((i) => !seenDung.has(i.sourceId) && seenDung.add(i.sourceId));
+          // Số tin của bản thu dở: trang 1 chia nhỏ có thể đã có tin trước khi bị chặn, mà chạy bóng chỉ đọc nhật ký để biết có bản dở hay không.
+          if (uniqueDung.length > 0) e.message += ` · đã nhận ${uniqueDung.length} tin`;
+          console.error(`⛔ ${region.city}/${feed.note}: ${e.message} — DỪNG CẢ LƯỢT`);
+          failed.push(`${region.city}/${feed.note}: ${e.message}`); // mục đang chạy là dở; không thêm notes: chạy bóng đếm notes là mục đã xong
           if (uniqueDung.length > 0) await writeSnapshot(region.city, uniqueDung, { discovered: uniqueDung.length, failed: failed.length, notes, startedAt });
           process.exit(3);
         }
