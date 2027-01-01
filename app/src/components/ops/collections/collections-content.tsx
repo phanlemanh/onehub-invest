@@ -18,6 +18,7 @@ import { getCloudOpsView, withLockdownGates } from "@/lib/ops-cloud";
 import { getSourceRoles } from "@/lib/source-roles";
 import { pool } from "@/lib/db";
 import { docNguonKhoAnToan } from "@/lib/nguon-kho";
+import { docSoThuAnToan } from "@/lib/so-thu-theo-ngay";
 
 import { LuotChayVung } from "@/components/ops/collections/luot-chay-vung";
 import { CollectionsView, type CollectionsData } from "@/components/ops/collections/collections-view";
@@ -28,15 +29,15 @@ export async function docTrangThuThap(nowMs: number): Promise<CollectionsData> {
   // (luồng 7 ngày, ống S03, xoay vòng, nhóm S03, lockdown) không dựng trên cloud nên không truy vấn bảng thô.
   if (await freshnessLocalOnly()) {
     // NK2: khối «Nguồn kho» đọc dq_check_results đã đồng bộ — cùng câu với máy thu.
-    const [cloud, funnel, factsPushedAt, roles, nguonKho] = await Promise.all([getCloudOpsView(), readGateFunnel(), getFactsPushedAt(), getSourceRoles(), docNguonKhoAnToan(pool)]);
+    const [cloud, funnel, factsPushedAt, roles, nguonKho, soThu] = await Promise.all([getCloudOpsView(), readGateFunnel(), getFactsPushedAt(), getSourceRoles(), docNguonKhoAnToan(pool), docSoThuAnToan(pool, nowMs, "khac-s02")]);
     // Lưới job đọc khối job của bản tin; chưa có bản tin thì không đọc (nhánh dò launchd chỉ có nghĩa trên máy thu).
     // Cổng nhận tin cùng trạng thái với khối khoá an toàn (ON23).
     const jobs = cloud.state === "none" ? [] : withLockdownGates(await readSchedulerStatus(), cloud.lockdown);
     // «Luồng 7 ngày» (ON5): hai cột S03 từ khối luong7, listing tươi từ bảng đã đồng bộ; chưa có bản tin thì không dựng.
     const cloudDays = cloud.state === "none" ? [] : await getCloudFlowDays(cloud.luong7, { now: nowMs });
-    return { ...CLOUD_EMPTY, funnel, jobs, factsPushedAt, feedHealth: cloud.feeds ?? [], nowMs, cloud, cloudDays, roles, nguonKho };
+    return { ...CLOUD_EMPTY, funnel, jobs, factsPushedAt, feedHealth: cloud.feeds ?? [], nowMs, cloud, cloudDays, roles, nguonKho, soThu };
   }
-  const [days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, roles, nguonKho] = await Promise.all([
+  const [days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, roles, nguonKho, soThu] = await Promise.all([
     getFlowDays(7),
     readGateFunnel(),
     readSchedulerStatus(),
@@ -49,8 +50,9 @@ export async function docTrangThuThap(nowMs: number): Promise<CollectionsData> {
     getLockdownStatus(),
     getSourceRoles(),
     docNguonKhoAnToan(pool),
+    docSoThuAnToan(pool, nowMs, "khac-s02"),
   ]);
-  return { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles, nguonKho, luotChay: <LuotChayVung nowMs={nowMs} roles={roles} /> };
+  return { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles, nguonKho, soThu, luotChay: <LuotChayVung nowMs={nowMs} roles={roles} /> };
 }
 
 /**

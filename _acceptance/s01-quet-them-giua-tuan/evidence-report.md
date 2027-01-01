@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e4f956628a7c84f3649f24023da922c1cf4772db
+verified_commit: b7cf3eaad231ffee940093771b736a23d7ddbd00
 human_signoff: Mạnh 2026-12-30
 ---
 
@@ -161,3 +161,7 @@ Round 2: chấm trên `b18f4c9ca`, sau khi siết bốn chỗ đo theo lượt c
 ### Re-pin lần 1 — 2026-12-30, do lấy main (PL22) và sửa chiều đỏ E8 của ZC36 theo lời Mạnh 30/12
 run_id: repin-20261230T000429Z-86098
 sha: e4f956628a7c84f3649f24023da922c1cf4772db · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · giữ theo phần đổi từ b18f4c9 (paths không giao phần đổi, không chạy lại): E1←minted-s01-quet-them-giua-tuan-E1-r2, E2←minted-s01-quet-them-giua-tuan-E2-r2, E3←minted-s01-quet-them-giua-tuan-E3-r2, E4←minted-s01-quet-them-giua-tuan-E4-r2, E6←minted-s01-quet-them-giua-tuan-E6-r2 · chạy lại theo phần đổi: E5 (vùng bị chạm: pipeline/scripts/so-luot-chay-moi-job-thuan.test.mjs)
+
+### Re-pin lần 2 — 2026-12-30, do HT124 ca bộ hẹn S01 chờ tới khi hẹn giờ được đặt, Mạnh đồng ý 30/12
+run_id: repin-20261230T143116Z-31496
+sha: b7cf3eaad231ffee940093771b736a23d7ddbd00 · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · giữ theo phần đổi từ e4f9566 (paths không giao phần đổi, không chạy lại): E6←minted-s01-quet-them-giua-tuan-E6-r2 · chạy lại theo phần đổi: E1 (vùng bị chạm: scripts/s01-giua-tuan.test.mjs), E2 (vùng bị chạm: scripts/s01-giua-tuan.test.mjs), E3 (vùng bị chạm: scripts/s01-giua-tuan.test.mjs), E4 (vùng bị chạm: scripts/s01-giua-tuan.test.mjs), E5 (vùng bị chạm: scripts/s01-giua-tuan.test.mjs)

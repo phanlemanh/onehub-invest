@@ -1,0 +1,101 @@
+may-phu: chạy s4 sua-phep-do-e11 trên M5 tại 41471a2
+dung-worktree-cham: /Users/manhphan/dev/worktrees.noindex/may-phu-onehub-invest ← /Users/manhphan/dev/onehub-invest
+  giữ app/.env.local (đích đã có)
+may-phu: chạy ở M5:/Users/manhphan/dev/worktrees.noindex/may-phu-onehub-invest
+bộ nhớ trống lúc bắt đầu: 53%, chạy 4 lượt cùng lúc
+[dang-ky] bản chép có 14 dòng C2 thật, ngày mới nhất 2026-12-30: 7 dòng
+[dang-ky] 17s ĐẠT   điểm nghỉ: bản cũ chạy lại không đổi gì: 332 dòng
+[dang-ky] 17s ĐẠT   có dòng của cả hai bước
+[dang-ky] 21s ĐẠT   bản mới, bước mới xong và ghi: mã 0, muốn 0; 3.5 giây
+[dang-ky] 21s HỎNG  bước mới ghi đủ mỗi nguồn đang thu một dòng, không cảnh báo: 28 dòng, 7 nguồn
+[dang-ky] 24s ĐẠT   bản mới, lệnh chuẩn đầu ra hỏng: mã 0, muốn 0; 3.4 giây
+[dang-ky] 24s ĐẠT   bước mới hỏng in đúng một dòng cảnh báo
+[dang-ky] 28s ĐẠT   bước mới thoát 9: mã 0, muốn 0; 3.3 giây
+[dang-ky] 32s ĐẠT   tệp bước mới biến mất: mã 0, muốn 0; 3.2 giây
+[dang-ky] 32s ĐẠT   DO3 hỏng: mã thoát như bản cũ, bước mới vẫn chạy: mã 1 và 1
+[dang-ky] 46s ĐẠT   bảng bị giữ: bước mới thôi chờ, chuỗi chạy tiếp: mã 0, 13.6 giây
+[dang-ky] 46s ĐẠT   bảng bị giữ: không dòng nào của bước mới
+[dang-ky] 230s ĐẠT   bước mới treo hẳn: mã 0, muốn 0; 183.6 giây
+[dang-ky] 230s ĐẠT   bước mới treo hẳn: dừng ở 180 giây, in một dòng: 183.6 giây
+[dang-ky] CHƯA ĐẠT: 1 mục
+[dang-ky] 
+[dang-ky] ĐẠT   [bộ kiểm] bản đang ký hỏng ở đúng một mục: mã 1; bước mới ghi đủ mỗi nguồn đang thu một dòng, không cảnh báo
+[dang-ky] mã 0, 314 giây
+[mat-nk2] bản chép có 14 dòng C2 thật, ngày mới nhất 2026-12-30: 7 dòng
+[mat-nk2] ĐẠT   [bộ kiểm] 23:10 thì không bắt đầu: mã 2
+[mat-nk2] ĐẠT   [bộ kiểm] 22:50 thì bắt đầu: mã 1
+[mat-nk2] ĐẠT   [bộ kiểm] đổi ngày trước khi xoá: dừng, không đổi dòng nào: mã 2
+[mat-nk2] ĐẠT   [bộ kiểm] đổi ngày giữa lượt: dừng: mã 2, 2 mục trước khi dừng
+[mat-nk2] đo ngày 2026-12-30, tuần 2026-W53
+[mat-nk2] đã xoá 0 dòng của bước mới, ngày 2026-12-30
+[mat-nk2] 53s ĐẠT   điểm nghỉ: bản cũ chạy lại không đổi gì: 332 dòng
+[mat-nk2] 53s ĐẠT   có dòng của cả hai bước
+[mat-nk2] 97s HỎNG  ghi lại, bản hiện tại: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 0; sau khi xoá 0; mã 0; lệch điểm nghỉ ở kho-luot-thu
+[mat-nk2] CHƯA ĐẠT: 1 mục
+[mat-nk2] 
+[mat-nk2] ĐẠT   [bộ kiểm] chuỗi mất NK2 thì E11 hỏng ngay ở «bản hiện tại», nêu kho-luot-thu: mã 1
+[mat-nk2] ĐẠT   [bộ kiểm] lời gọi NK2 có hai chỗ để bỏ thì E11 đỏ: mã 1
+[mat-nk2] ĐẠT   [bộ kiểm] lời gọi NK2 có không chỗ nào để bỏ thì E11 đỏ: mã 1
+[mat-nk2] mã 0, 431 giây
+[co-dong] bản chép có 14 dòng C2 thật, ngày mới nhất 2026-12-30: 7 dòng
+[co-dong] đo ngày 2026-12-30, tuần 2026-W53
+[co-dong] đã xoá 7 dòng của bước mới, ngày 2026-12-30
+[co-dong] 62s ĐẠT   điểm nghỉ: bản cũ chạy lại không đổi gì: 332 dòng
+[co-dong] 62s ĐẠT   có dòng của cả hai bước
+[co-dong] 108s ĐẠT   ghi lại, bản hiện tại: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 12; sau khi xoá 0; mã 0
+[co-dong] 153s ĐẠT   ghi lại, bản bỏ NK2: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 0; sau khi xoá 0; mã 0
+[co-dong] 153s ĐẠT   ghi lại, bản bỏ DO3: do3-thay-doi 0, do3-kiem-nguoc 0, kho-luot-thu 12; sau khi xoá 0; mã 0
+[co-dong] 198s ĐẠT   ghi lại, bản cũ: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 12; sau khi xoá 0; mã 0
+[co-dong] 201s ĐẠT   bản mới, bước mới xong và ghi: mã 0, muốn 0; 3.4 giây
+[co-dong] 201s ĐẠT   bước mới ghi đủ mỗi nguồn đang thu một dòng, không cảnh báo: 7 dòng, 7 nguồn
+[co-dong] 205s ĐẠT   bản mới, lệnh chuẩn đầu ra hỏng: mã 0, muốn 0; 3.2 giây
+[co-dong] 205s ĐẠT   bước mới hỏng in đúng một dòng cảnh báo
+[co-dong] 209s ĐẠT   bước mới thoát 9: mã 0, muốn 0; 3.2 giây
+[co-dong] 213s ĐẠT   tệp bước mới biến mất: mã 0, muốn 0; 3.7 giây
+[co-dong] 213s ĐẠT   DO3 hỏng: mã thoát như bản cũ, bước mới vẫn chạy: mã 1 và 1
+[co-dong] 228s ĐẠT   bảng bị giữ: bước mới thôi chờ, chuỗi chạy tiếp: mã 0, 14.5 giây
+[co-dong] 228s ĐẠT   bảng bị giữ: không dòng nào của bước mới
+[co-dong] 413s ĐẠT   bước mới treo hẳn: mã 0, muốn 0; 184.9 giây
+[co-dong] 413s ĐẠT   bước mới treo hẳn: dừng ở 180 giây, in một dòng: 184.9 giây
+[co-dong] 413s ĐẠT   dòng của bước mới ở ngày khác không đổi: 21 dòng
+[co-dong] ĐẠT: mọi mục
+[co-dong] 
+[co-dong] ĐẠT   [bộ kiểm] tệp mới đạt mọi mục: mã 0, 18 mục
+[co-dong] ĐẠT   [bộ kiểm] số dòng đã xoá bằng số dòng của ngày đang đo: muốn 7
+[co-dong] ĐẠT   [bộ kiểm] bốn mục ghi lại đúng chiều (thay đổi, kiểm ngược, lượt thu, sau khi xoá): bản hiện tại 4,2,12,0 · bản bỏ NK2 4,2,0,0 · bản bỏ DO3 0,0,12,0 · bản cũ 4,2,12,0
+[co-dong] ĐẠT   [bộ kiểm] dòng của ba ngày trước trùng từng cột: 21 dòng
+[co-dong] mã 0, 496 giây
+[khong-dong] bản chép có 14 dòng C2 thật, ngày mới nhất 2026-12-30: 7 dòng
+[khong-dong] đo ngày 2026-12-30, tuần 2026-W53
+[khong-dong] đã xoá 0 dòng của bước mới, ngày 2026-12-30
+[khong-dong] 62s ĐẠT   điểm nghỉ: bản cũ chạy lại không đổi gì: 332 dòng
+[khong-dong] 62s ĐẠT   có dòng của cả hai bước
+[khong-dong] 109s ĐẠT   ghi lại, bản hiện tại: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 12; sau khi xoá 0; mã 0
+[khong-dong] 153s ĐẠT   ghi lại, bản bỏ NK2: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 0; sau khi xoá 0; mã 0
+[khong-dong] 154s ĐẠT   ghi lại, bản bỏ DO3: do3-thay-doi 0, do3-kiem-nguoc 0, kho-luot-thu 12; sau khi xoá 0; mã 0
+[khong-dong] 199s ĐẠT   ghi lại, bản cũ: do3-thay-doi 4, do3-kiem-nguoc 2, kho-luot-thu 12; sau khi xoá 0; mã 0
+[khong-dong] 203s ĐẠT   bản mới, bước mới xong và ghi: mã 0, muốn 0; 3.4 giây
+[khong-dong] 203s ĐẠT   bước mới ghi đủ mỗi nguồn đang thu một dòng, không cảnh báo: 7 dòng, 7 nguồn
+[khong-dong] 206s ĐẠT   bản mới, lệnh chuẩn đầu ra hỏng: mã 0, muốn 0; 3.3 giây
+[khong-dong] 206s ĐẠT   bước mới hỏng in đúng một dòng cảnh báo
+[khong-dong] 210s ĐẠT   bước mới thoát 9: mã 0, muốn 0; 3.1 giây
+[khong-dong] 214s ĐẠT   tệp bước mới biến mất: mã 0, muốn 0; 3.7 giây
+[khong-dong] 214s ĐẠT   DO3 hỏng: mã thoát như bản cũ, bước mới vẫn chạy: mã 1 và 1
+[khong-dong] 229s ĐẠT   bảng bị giữ: bước mới thôi chờ, chuỗi chạy tiếp: mã 0, 14.6 giây
+[khong-dong] 229s ĐẠT   bảng bị giữ: không dòng nào của bước mới
+[khong-dong] 415s ĐẠT   bước mới treo hẳn: mã 0, muốn 0; 185.0 giây
+[khong-dong] 415s ĐẠT   bước mới treo hẳn: dừng ở 180 giây, in một dòng: 185.0 giây
+[khong-dong] 415s ĐẠT   dòng của bước mới ở ngày khác không đổi: 0 dòng
+[khong-dong] ĐẠT: mọi mục
+[khong-dong] 
+[khong-dong] ĐẠT   [bộ kiểm] tệp mới đạt mọi mục: mã 0, 18 mục
+[khong-dong] ĐẠT   [bộ kiểm] số dòng đã xoá bằng số dòng của ngày đang đo: muốn 0
+[khong-dong] ĐẠT   [bộ kiểm] bốn mục ghi lại đúng chiều (thay đổi, kiểm ngược, lượt thu, sau khi xoá): bản hiện tại 4,2,12,0 · bản bỏ NK2 4,2,0,0 · bản bỏ DO3 0,0,12,0 · bản cũ 4,2,12,0
+[khong-dong] mã 0, 498 giây
+bộ nhớ trống thấp nhất trong lượt: 37%
+ĐẠT   hai lượt in cùng danh sách tên mục: 18 và 18 mục
+chuoi đạt
+dung-cay: {"ma":0,"dung":null,"lan":null}
+may-phu-xuat-xu: M5 phu
+
+__EXIT=0
