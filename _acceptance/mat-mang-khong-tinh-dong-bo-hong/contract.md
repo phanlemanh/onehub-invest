@@ -74,6 +74,7 @@ Hàng nền, miễn số trên màn.
 
 - Cái giá của AC-1 và AC-11: một hay hai đợt đứt ngắn, mỗi đợt một lượt, không làm thước đỏ; mạng chập chờn xen kẽ thì báo sau khoảng 80 phút thay vì 40. Mỗi lượt hỏng làm dữ liệu trên cloud trễ thêm khoảng 20 phút. Từ đợt thứ ba, cảnh báo còn đỏ tới gần 24 giờ dù mạng đã hồi.
 - Mức ba đợt không bắt mạng đứt đúng lúc đang gửi: HT85 đã ký không đếm loại ấy, và nhật ký có 15 lượt như thế, riêng 24/12 có ba, lúc tăng dần còn tắt. Hàng này không đổi chỗ đó.
+- Đứt lúc đang gửi thì lượt ấy vẫn hỏng và bỏ hết phần đã gửi, như lượt chép trọn 03:13 ngày 31/12 và 03:27 ngày 02/01; cả HT115 lẫn HT113 đều không thử lại ở chỗ này.
 - Hai cách đếm không cộng nhau: một lượt hỏng vì lý do khác và hai đợt đứt, xen lượt đạt, thì chưa đỏ.
 - Không thước nào sẵn có bắt được ca xen kẽ, nên phải có AC-11: thước «Đồng bộ cloud» chỉ xét lượt kết thúc gần nhất trong 60 phút, dù đạt hay hỏng; `facts-cu` (120 phút) và dead-man (90 phút) đo bước đẩy facts, không đo bước đồng bộ; thước đăng đến Invest không có lịch chạy.
 - Cái giá của AC-6: dữ liệu đã lên cloud mà chưa soát lại được tới lượt kế, khoảng 20 phút. Hôm nay cũng vậy; điều đổi là lượt kế không chép trọn nữa. Các câu soát trước khi gửi không đổi.
