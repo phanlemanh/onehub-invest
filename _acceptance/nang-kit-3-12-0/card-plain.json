@@ -1,5 +1,5 @@
 {
- "feature_plain": "Đưa kho và hai máy từ bộ công cụ nghiệm thu 3.10.0 thẳng lên 3.12.0, kèm các bước nâng và đường lùi về 3.10.0. Thay cho HT79 nâng kit 3.11.0. Duyệt ở đây chưa nâng máy nào: nâng làm trong một khoảng ngừng riêng, sau khi ký và gộp. So với HT79: năm tiêu chí đổi chữ, một tiêu chí mới, hai giữ nguyên. Công cụ, phép đo và tài liệu đã viết sẵn vì phần lớn lấy từ nhánh HT79; còn chưa duyệt kế hoạch và chưa chấm.",
+ "feature_plain": "HT128 nâng kit 3.12.0: đưa kho và hai máy từ bộ công cụ nghiệm thu 3.10.0 thẳng lên 3.12.0, kèm các bước nâng và đường lùi về 3.10.0. Ký ở đây chưa nâng máy nào: nâng làm sau khi gộp, vào giờ giám sát báo.",
  "will_do": [
   {
    "id": "AC-1",
@@ -104,5 +104,12 @@
    "p": "Hai phép đo chỉ có nghĩa trước khi gộp. Chấp nhận, ghi vào giới hạn."
   }
  ],
- "decisions_plain": []
+ "decisions_plain": [],
+ "decisions": [
+  {
+   "id": "E7",
+   "q": "Tài liệu các bước nâng và lùi có đủ để giám sát làm theo không?",
+   "why": "Ba phiếu chấm độc lập đều nói đủ và đúng thứ tự. Có một chỗ sai thật: lệnh kiểm của điều kiện 5 (không hồ sơ nào của nhánh đang mở thành bằng chứng cũ) in thừa một dòng tổng, nên đọc đúng chữ thì không bao giờ đạt. Đã thử bản sửa: lọc bằng «, có ghim)» thay cho «có ghim» thì chỉ còn dòng của các nhánh đang mở, cả ba đều «không cũ». Chọn Đạt thì chỗ này cần sửa trước khoảng ngừng; chọn Chưa đạt thì máy sửa rồi chấm lại."
+  }
+ ]
 }
