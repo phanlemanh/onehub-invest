@@ -14,6 +14,8 @@ const GOC = fileURLToPath(new URL("../../..", import.meta.url));
 const SLUG = "kiem-luat-cau-truc-hang-dem";
 const SQL = path.join(GOC, `_acceptance/${SLUG}/dem/dem-so.sql`);
 const DB = "oneinvest_may_thu", URL_DB = `postgres://oneinvest:oneinvest@localhost:5433/${DB}`;
+/** Mọi kết nối của phép đo này chỉ đọc, kể cả lệnh đo và bản mã chiều đỏ. */
+const CHI_DOC = "-c default_transaction_read_only=on";
 const MOC = { L1: "3", L2: "≥ 12", L3: "4", L4: "25 (cách đếm cũ)", L5: "5", L6: "17", L7: "3 nút, 7 tin", L8: "0" };
 const SO_3012 = { L1: 3, L2: 26, L3: 4, L4: 41, L5: 5, L6: 19, L7: 5, L8: 0 };
 const MA = LUAT.map((l) => l.ma).sort();
@@ -21,7 +23,7 @@ const dung = (ma, chu) => { console.error(`that: ${chu}`); process.exit(ma); };
 
 const vai = path.join(homedir(), ".config/onehub/hai-may.env");
 if (!existsSync(vai) || !/^VAI=.?may-phat-trien/m.test(readFileSync(vai, "utf8"))) dung(2, "chỉ chạy trên M5");
-const psql = (args, input) => execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "-e", "PGOPTIONS=-c default_transaction_read_only=on", "one-invest-db",
+const psql = (args, input) => execFileSync("docker", ["exec", "-i", "-e", "PGPASSWORD=oneinvest", "-e", `PGOPTIONS=${CHI_DOC}`, "one-invest-db",
   "psql", "-U", "oneinvest", "-h", "localhost", "-d", DB, "-X", ...args], { input, encoding: "utf8", maxBuffer: 1 << 26 });
 
 let chep;
@@ -35,7 +37,7 @@ if (!(Number(luc(`_acceptance/${SLUG}/dem/dem-so.sql`)) < Number(luc("pipeline/l
 
 const ra = psql(["-v", "ON_ERROR_STOP=1"], readFileSync(SQL, "utf8"));
 const docLap = Object.fromEntries([...ra.matchAll(/^luat\s*\|\s*(L\d)\s*\nso\s*\|\s*(\d+)\s*$/gm)].map((m) => [m[1], Number(m[2])]));
-const r = spawnSync(process.execPath, [path.join(GOC, "pipeline/do-luat-danh-ba.mjs"), "--thu"], { encoding: "utf8", env: { ...process.env, DATABASE_URL: URL_DB, LC3_NOW: undefined }, timeout: 180e3 });
+const r = spawnSync(process.execPath, [path.join(GOC, "pipeline/do-luat-danh-ba.mjs"), "--thu"], { encoding: "utf8", env: { ...process.env, DATABASE_URL: URL_DB, LC3_NOW: undefined, PGOPTIONS: CHI_DOC }, timeout: 180e3 });
 if (r.status !== 0) dung(1, `lệnh đo thoát ${r.status}: ${r.stderr.trim()}`);
 const dong = r.stdout.trim().split("\n").map((l) => JSON.parse(l));
 const lenh = Object.fromEntries(dong.map((d) => [d.check_name.split(":")[1], d.detail.so]));
@@ -46,7 +48,7 @@ for (const m of MA) console.log(`${m} | ${MOC[m]} | ${SO_3012[m]} | ${docLap[m] 
 for (const d of dong) console.log(`${d.check_name.split(":")[1]}: đã xét ${d.detail.da_xet} · kèm ${JSON.stringify(d.detail.phu)} · ví dụ ${d.detail.vi_du.map((v) => v.ten).join("; ")}`);
 
 const M = await dotBien([["count(DISTINCT u.unit_key) FILTER (WHERE k.cao = 'LOW_RISE')::int AS thap", "(EXISTS (SELECT 1 FROM v_toa_l4 l WHERE l.building_key = b.building_key))::int AS thap"]]);
-const c = new (createRequire(path.join(GOC, "pipeline/package.json"))("pg").Client)({ connectionString: URL_DB });
+const c = new (createRequire(path.join(GOC, "pipeline/package.json"))("pg").Client)({ connectionString: URL_DB, options: CHI_DOC });
 await c.connect();
 let doSo;
 try { doSo = Object.fromEntries((await M.demLuat(c, { hetLuc: Date.now() + 100e3 })).map((x) => [x.ma, x.khoa?.length ?? null])); } finally { await c.end(); }

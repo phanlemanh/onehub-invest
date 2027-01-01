@@ -413,6 +413,16 @@ test("LC3-AC-8/hai-noi: khối trên màn đọc DB chỉ có bảng kết quả
     assert.notDeepEqual(await loadLuatDanhBa(m, luc), mayThu);
   });
 }));
+test("LC3-AC-8/bang-chung: bảng «Kiểm chất lượng» không lặp tám dòng của khối, và vẫn hiện kiểm khác", () => ban(async (c, url) => {
+  const { dqLatestSql } = await import("../../app/src/lib/dq-checks.ts");
+  assert.equal(chay(url, vn("04", "06:30")).ma, 0);
+  await c.query("UPDATE dq_check_results SET checked_at = now()");
+  await c.query("INSERT INTO dq_check_results (check_name, entity, status, detail) VALUES ('kiem-khac', 'danh-ba', 'pass', '{}')");
+  const ten = async (cau) => (await c.query(cau)).rows.map((r) => r.check_name).sort();
+  assert.deepEqual(await ten(dqLatestSql()), ["kiem-khac"]);
+  // Chiều đỏ: bỏ điều kiện thì tám dòng lọt vào bảng.
+  assert.equal((await ten(thayChu(dqLatestSql(), [[" AND check_name NOT LIKE 'luat-danh-ba:%'", ""]]))).length, 9);
+}));
 test("LC3-AC-8/q1: chỉ số Q1 của báo cáo sáng tăng đúng bằng số kiểm không đạt", () => ban(async (c, url) => {
   await cayDu(c);
   chay(url, vn("03", "06:30"));

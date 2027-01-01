@@ -2,6 +2,7 @@
 // Dòng thử do chính hàm dựng dòng của lệnh đo ghi ra (`dungDong`), nên bên ghi đổi khuôn thì ca ở đây đỏ.
 import { test } from "node:test"
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { JSDOM } from "jsdom"
 import type { ReactNode } from "react"
 
@@ -213,6 +214,11 @@ test("LC3-AC-7/cau-doc: câu đọc chỉ chạm dq_check_results và chỉ tám
   assert.ok(kq.ok && kq.data.o.length === 8)
   assert.deepEqual(goi, [[LUAT_DANH_BA_SQL, [LUAT.map((l: { ma: string }) => `luat-danh-ba:${l.ma}`).sort()]]])
   assert.deepEqual([...LUAT_DANH_BA_SQL.matchAll(/\b(?:FROM|JOIN)\s+([a-z_]+)/g)].map((m) => m[1]).filter((b) => b !== "dq_check_results"), [])
+})
+test("LC3-AC-7/gan-trang: khối đứng trên trang Chất lượng, ngay trước bảng «Kiểm chất lượng», lỗi và lúc tải chỉ ở khối", () => {
+  const trang = readFileSync(new URL("../src/app/ops/quality/page.tsx", import.meta.url), "utf8")
+  assert.match(trang, /<RegionError what="luật cấu trúc danh bạ">\s*<Suspense fallback=\{<LuatDanhBaSkeleton \/>\}>\s*<LuatDanhBaKhoi nowMs=\{requestTime\(\)\} \/>\s*<\/Suspense>\s*<\/RegionError>\s*(?:\{\/\*[^}]*\*\/\}\s*)?<DqChecksTable /)
+  assert.match(trang, /<LuatDanhBa ketQua=\{await loadLuatDanhBa\(pool, nowMs\)\} \/>/)
 })
 test("LC3-AC-7/chieu-do: đổi một số trong dòng thì phép so số đỏ và gọi tên luật", async () => {
   const dong = HT.dong.map((r) => (r.check_name.endsWith(":L2") && r.ngay_ghi === CUOI ? { ...r, detail: r.detail!.replace('"so":26', '"so":27') } : r))
