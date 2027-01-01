@@ -1017,13 +1017,15 @@ test("DB thật: tập lượt quét đủ lấy giờ đăng = orig_list_time n
 // TIẾN TRÌNH THẬT (node collect-s06-duoi.mjs) với DATABASE_URL trỏ cổng chết: DB
 // chết không được che lỗi chỗ khác, phải thấy đúng chỗ hỏng.
 import { spawnSync } from "node:child_process";
+/** Địa chỉ nguồn chết cho tiến trình thật: cổng quyền hay DB có hở thì cũng không lời gọi nào tới nguồn thật. */
+const API_CHET = "http://127.0.0.1:1";
 
 test("2612-25 tiến trình thật: nguồn và vùng được thu + DB chết → mã LOI 1, dòng «danh sách việc», 0 bản thu", (t) => {
   const goc = mkdtempSync(join(tmpdir(), "s06-duoi-tt-"));
   t.after(() => rmSync(goc, { recursive: true, force: true }));
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "collect-s06-duoi.mjs"), "--vung", "hcmc", "--goc", goc, "--mot-lan", "--thoi-gian", "1", "--nhap", "1"], {
     encoding: "utf8", timeout: 30_000,
-    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", QUYEN_THU_TEP: TEP_QUYEN },
+    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", S06_DUOI_API: API_CHET, QUYEN_THU_TEP: TEP_QUYEN },
   });
   assert.equal(r.status, MA_THOAT.LOI, `nhịp hỏng DB giữ mã LOI 1 (được ${r.status})`);
   assert.match((r.stdout ?? "") + (r.stderr ?? ""), /danh sách việc/, "lỗi đúng chỗ hỏng — chayDoi nói «danh sách việc»");
@@ -1040,7 +1042,7 @@ test("2612-25 tiến trình thật: vùng tắt trong tệp quyền → mã cổ
   }));
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "collect-s06-duoi.mjs"), "--vung", "hcmc", "--goc", goc, "--mot-lan", "--thoi-gian", "1"], {
     encoding: "utf8", timeout: 30_000,
-    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", QUYEN_THU_TEP: tep },
+    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", S06_DUOI_API: API_CHET, QUYEN_THU_TEP: tep },
   });
   assert.equal(r.status, MA_THOAT.CONG_DONG, `mã cổng đóng (được ${r.status}); stderr ${(r.stderr ?? "").slice(0, 200)}`);
   assert.match(r.stderr ?? "", /nhom-paused/, "lý do đúng từ hoiQuyen(donVi)");
@@ -1052,7 +1054,7 @@ test("2612-25 tiến trình thật: tệp quyền vắng → mã 1, có quyen-va
   t.after(() => rmSync(goc, { recursive: true, force: true }));
   const r = spawnSync(process.execPath, [join(import.meta.dirname, "..", "collect-s06-duoi.mjs"), "--vung", "hcmc", "--goc", goc, "--mot-lan", "--thoi-gian", "1"], {
     encoding: "utf8", timeout: 30_000,
-    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", QUYEN_THU_TEP: join(goc, "khong-ton-tai.json") },
+    env: { PATH: process.env.PATH, HOME: tmpdir(), DATABASE_URL: "postgres://127.0.0.1:1/khong-noi", S06_DUOI_API: API_CHET, QUYEN_THU_TEP: join(goc, "khong-ton-tai.json") },
   });
   assert.equal(r.status, 1, `mã 1 (được ${r.status})`);
   assert.match(r.stderr ?? "", /quyen-thu lỗi — dừng \(fail-closed\): quyen-vang/);

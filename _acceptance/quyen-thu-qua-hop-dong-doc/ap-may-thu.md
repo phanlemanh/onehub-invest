@@ -1,6 +1,6 @@
 # Áp lên máy thu — quyen-thu-qua-hop-dong-doc (BT12)
 
-**Bản nháp, chưa đủ để áp:** mục 2 còn chờ số chạy thử. Chữ ký Cổng Bằng chứng chỉ phủ việc áp khi mục 2 đã có số.
+**Bản nháp:** mục 2 đã có số chạy thử 01/01/2027; lượt chấm chưa chạy.
 
 Không migration, không ghi DB, không lịch launchd mới, không khởi động lại gateway, không cloud. Phanh `ops-apply.dung` giữ nguyên. Sau khi áp,
 `ops-apply` mỗi phút phát thêm một tệp `~/.oneinvest/quyen-thu.json`; mười lối vào của khối thu đọc tệp ấy trước khi thu.
@@ -47,14 +47,17 @@ Giữa bước 4 và bước 5 tệp chạy đã hỏi quyền còn bản dựng
 
 ## 2. Số chạy thử
 
-CHƯA CÓ. Cần trước khi trình Cổng Bằng chứng, đo trên máy thu, chỉ đọc DB và ghi tệp ở thư mục tạm (`QUYEN_THU_TEP`):
+Đo 21:37 ngày 01/01/2027 trên máy thu từ nhánh đã lấy main `2b1218f64`, chỉ đọc DB, tệp quyền ghi ở thư mục tạm rồi xoá. Đo lại nếu sổ nguồn
+đổi trước khi áp.
 
 | Số | Giá trị |
 |---|---|
-| Số nguồn, số đơn vị trong tệp | chưa đo |
-| Nguồn được thu, nguồn không được thu | chưa đo |
-| Số nguồn có quyết định khác `vong-doi.mjs` | chưa đo, phải là 0 |
-| Thời gian một lần phát | chưa đo |
+| Số nguồn, số đơn vị trong tệp | 17 nguồn, 8 đơn vị (S05 2, S06 6) |
+| Nguồn được thu | 7: S01, S02, S03, S06, S08, S09, S10 |
+| Nguồn không được thu | 10: S04, S05, S07, S11 đến S17 |
+| Đơn vị được thu | S06 6 trên 6, S05 0 trên 2 |
+| Số nguồn có quyết định khác `vong-doi.mjs` | 0 trên 17 (tệp kiểm ở bước 3 thoát 0) |
+| Thời gian một lần phát | 0,07 đến 0,09 giây, ba lần |
 
 ## 3. Sao lưu trước
 

@@ -39,6 +39,8 @@ export function dungKhuon(khuon) {
   mkdirSync(bin);
   const lenh = {
     sleep: "exec /bin/sleep 0.05", pgrep: "exit 1", curl: "exit 7", launchctl: "exit 1",
+    // Lượt thử S01 chọn số trang theo thứ trong tuần (ZC42); ghim thứ Năm để phép đo không đổi theo ngày chạy.
+    date: `[ "\${1:-}" = "+%u" ] && { echo 4; exit 0; }\nexec /bin/date "$@"`,
     // Mở trình duyệt là một lời gọi; ghi sổ rồi dừng bộ thu số để nó khỏi đợi cổng CDP ba mươi giây.
     "trinh-duyet": `[ "\${1:-}" = "--version" ] || { printf '%s\\n' '{"nguon":"S06","trinh_duyet":true}' >> "$BT12_SO"; kill -TERM "$PPID"; }`,
   };

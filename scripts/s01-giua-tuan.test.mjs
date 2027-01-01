@@ -31,6 +31,8 @@ const docTepTruoc = () => readFileSync(TEP_TRUOC, "utf8");
 const NODE_SHIM = `#!/bin/bash
 step=""
 for a in "$@"; do case "$a" in *.mjs) step="$(basename "$a")"; step="\${step%.*}"; break;; esac; done
+# BT12: cổng quyền nay qua quyen-thu.mjs; nhãn giữ tên cũ để phần khẳng định không đổi.
+[ "$step" = quyen-thu ] && step=vong-doi
 echo "node:\${step:-?} \${*: -1}" >> "$CALLS"
 echo "{\\"code\\":\\"X\\",\\"run\\":\\"chay\\",\\"ly_do\\":\\"chay\\"}"
 exit "\${VONG_DOI_RC:-0}"
@@ -419,7 +421,7 @@ test("ZC42-AC-2 chiều đỏ: bản phá bỏ điều kiện ngày bắt đầu
 
 test("ZC42-AC-2 chiều đỏ: bản phá đặt sleep trước cổng nguồn → đỏ ở ca cổng đóng", () => {
   const goc = docTepBoc();
-  const x = goc.replace(/^VD_RC=0$/mu, "sleep $((RANDOM % 1800))\nVD_RC=0");
+  const x = goc.replace(/^(VD|QT)_RC=0$/mu, (dong) => `sleep $((RANDOM % 1800))\n${dong}`);
   assert.notEqual(x, goc, "phá phải đổi được chữ tệp bọc");
   const r = chay(cay({ noiDung: x, batDau: BAT_DAU }), { ...THU_TU_KE, vongDoi: 3 });
   assert.throws(() => kiemCong(r, "thứ Tư", 3), /thứ Tư: cổng trả 3/u);
