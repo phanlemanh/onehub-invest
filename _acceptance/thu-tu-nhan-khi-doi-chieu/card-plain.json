@@ -1,0 +1,63 @@
+{
+ "feature_plain": "Hết một kiểu đỏ giả: bộ kiểm của app thỉnh thoảng báo lỗi ở phần đối chiếu nhãn dù dữ liệu đúng.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ trả nhãn của một thẻ luôn theo đúng thứ tự đã lưu, dù máy đọc kho bằng cách nào."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ trả số đồng thuận luôn theo thứ tự tên trường."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ chứng bằng ca kiểm đã ký, không sửa chữ nào: bản cũ đỏ, bản mới xanh."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên mọi chữ và số trên màn gắn nhãn."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG sửa ca kiểm nào đã ký."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG đổi cấu trúc kho, dữ liệu nhãn hay chữ trên màn."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG sửa bốn câu đọc khác cũng không ghi thứ tự, vì nơi dùng chúng không phụ thuộc thứ tự; chỉ ghi lại."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Việc chỉ có hai câu đọc nên không quét riêng; đã đọc hết các câu cùng kiểu trong kho."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Phép so màn có thể xanh mà không đo gì. Nay phải thấy hai bên khác thứ tự rồi mới so."
+  },
+  {
+   "i": 1,
+   "p": "Cách ép máy đổi cách đọc chưa chắc chạy. Nay dùng hai cách đọc trên cùng một kết nối, và bản cũ phải đỏ ngay trong lượt."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo so với nhánh chính sẽ hỏng sau khi gộp. Đã đổi sang ghi dấu tệp lúc chấm."
+  },
+  {
+   "i": 3,
+   "p": "Lượt chứng có thể thỉnh thoảng đỏ vì kho thử tự cập nhật thống kê. Đã khoá việc ấy trong kho thử."
+  },
+  {
+   "i": 4,
+   "p": "Hồ sơ nói đã đọc hết mà mới đọc một thư mục. Đã đọc nốt phần còn lại và ghi bốn câu không sửa."
+  }
+ ]
+}

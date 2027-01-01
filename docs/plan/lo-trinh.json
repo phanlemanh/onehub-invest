@@ -12398,6 +12398,29 @@
         "_acceptance/bao-may-thu-chet-dung-hen/**"
       ],
       "ghi_chu": "Khoá gọi GitHub và khoá của bộ hẹn giờ do Mạnh tạo và cất; agent không cầm. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "NB16",
+      "slug": "thu-tu-nhan-khi-doi-chieu",
+      "dot": "nguoi-o-bien-2111",
+      "nhom": "nguoi-o-bien",
+      "phu": [
+        "NB16"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 4,
+      "dung_tren": [
+        "NB2"
+      ],
+      "cau_giao": "Hai câu đọc nhãn trả dòng theo một thứ tự cố định, nên đối chiếu nhãn không đỏ khi máy đổi cách đọc",
+      "bat_khi": "Ép đổi kế hoạch đọc giữa hai lần thì ca NB2-AC-2 xanh, bản trước khi sửa thì đỏ; chữ và số trên màn không đổi",
+      "vi_sao": "Bộ app thỉnh thoảng đỏ ở ca đã ký của NB2 dù dữ liệu đúng; N1 chứng được nguyên nhân 01/01/2027.",
+      "vung": [
+        "app/src/lib/labels-luot-hai.ts",
+        "app/src/lib/labels-queries.ts",
+        "app/tests/thu-tu-nhan.test.tsx"
+      ]
     }
   ],
   "chan_troi": [

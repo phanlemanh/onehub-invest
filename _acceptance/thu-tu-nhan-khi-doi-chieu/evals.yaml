@@ -1,0 +1,47 @@
+schema_version: 1
+feature_slug: thu-tu-nhan-khi-doi-chieu
+# Mọi lệnh chạm DB chạy trên M5, DB lượt dựng riêng. Test và rang/ viết ở S3.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    chay_rieng: true
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_nb16 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern="NB16-AC-1 " tests/thu-tu-nhan.test.tsx
+    paths: ["app/src/lib/labels-luot-hai.ts", "app/tests/thu-tu-nhan.test.tsx"]
+    expected: >
+      exit 0; một người có ≥ 12 nhãn trên một thẻ, dòng được ghi lại sao cho thứ tự nằm trên đĩa, thứ tự theo tên trường và thứ tự lưu khác nhau. Gọi doiChieu hai lần trên cùng một kết nối, một lần dùng chỉ mục,
+      một lần tắt chỉ mục để quét cả bảng: cả hai trả đúng thứ tự lưu. Trong cùng lượt chạy, bản chép bỏ đúng một ORDER BY phải cho hai dãy khác nhau và làm chính phép so ấy đỏ với
+      «NB16-AC-1 thứ tự nhãn đổi theo cách đọc»; không khác thì đỏ «NB16-AC-1 tiền đề: cách đọc không đổi».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    chay_rieng: true
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_nb16 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern="NB16-AC-2 " tests/thu-tu-nhan.test.tsx
+    paths: ["app/src/lib/labels-queries.ts", "app/tests/thu-tu-nhan.test.tsx"]
+    expected: >
+      exit 0; một lát có ≥ 5 trường đủ hai người gắn; dongThuan gọi hai lần trên cùng một kết nối, bật rồi tắt gộp bằng băm, trả cùng dãy, đúng thứ tự tên trường theo phép xếp của DB. Trong cùng
+      lượt chạy, bản chép bỏ đúng một ORDER BY phải cho một dãy khác và đỏ với «NB16-AC-2 thứ tự đồng thuận đổi theo cách đọc»; không khác thì đỏ «NB16-AC-2 tiền đề: cách đọc không đổi».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tu-nhan-khi-doi-chieu/rang/chung-thu-tu.sh
+    paths: ["app/src/lib/labels-luot-hai.ts", "app/src/lib/labels-queries.ts", "app/tests/xuat-xu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/**"]
+    expected: >
+      exit 0; kịch bản từ chối chạy khi DB không phải DB lượt; chép tệp ca của NB2, chỉ chèn lệnh ép vào bản chép; tắt thống kê tự động trên các bảng nhãn trong DB lượt ấy, in kế hoạch đọc trước và sau
+      mỗi lần ép. Ép cập nhật thống kê và ép tắt chỉ mục: bản bỏ ORDER BY đỏ ở cả hai lần ép, đúng ca NB2-AC-2 và chỉ khác thứ tự dòng; bản đang có xanh mọi ca,
+      số ca ≥ 13, có NB2-AC-2, không ca nào bị bỏ qua. Bản bỏ ORDER BY mà xanh thì kịch bản đỏ «NB16-AC-3 lệnh ép không còn đổi cách đọc». Kịch bản in mã băm tệp ca của NB2; lượt chấm ghi kèm mã băm ở điểm rẽ nhánh để
+      chứng không sửa chữ nào.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    chay_rieng: true
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_nb16 --chay-trong node --import tsx --test --test-concurrency=1 --test-name-pattern="NB16-AC-4 " tests/thu-tu-nhan.test.tsx
+    paths: ["app/src/lib/labels-luot-hai.ts", "app/src/lib/labels-queries.ts", "app/src/components/ops/labels/**", "app/tests/thu-tu-nhan.test.tsx"]
+    expected: >
+      exit 0; cùng dữ liệu, hàm đang có và bản chép bỏ ORDER BY bị ép trả dãy khác thứ tự (không khác thì đỏ «NB16-AC-4 tiền đề: hai dãy trùng thứ tự»), cùng tập dòng, cùng giá trị; HTML của bảng so và bảng đồng thuận dựng từ hai bên giống nhau từng ký tự, mỗi bảng ≥ 5 dòng có số.
+      Chiều đỏ: đổi một giá trị nhãn thì đỏ «NB16-AC-4 chữ trên màn lệch».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
