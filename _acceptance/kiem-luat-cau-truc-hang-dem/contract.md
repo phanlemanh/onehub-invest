@@ -5,9 +5,9 @@ slug: kiem-luat-cau-truc-hang-dem
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-kiem-luat-cau-truc-hang-dem-design.md
 lo_trinh_ma: LC3
 ---
