@@ -1,0 +1,288 @@
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T10:02:06.780Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T10:14:46.668Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 760 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T10:33:45.972Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T10:46:29.408Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 764 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T11:05:49.392Z
+SYNC FAIL [catalog] 2026-12-05T11:07:59.851Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 130 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T11:27:27.853Z
+SYNC FAIL [catalog] 2026-12-05T11:29:41.193Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 134 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T11:49:18.552Z
+SYNC FAIL [catalog] 2026-12-05T11:51:28.884Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 130 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T12:10:30.783Z
+SYNC FAIL [catalog] 2026-12-05T12:12:42.124Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 132 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T12:35:53.902Z
+SYNC FAIL [catalog] 2026-12-05T12:38:07.450Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 134 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T12:57:16.875Z
+SYNC FAIL [catalog] 2026-12-05T12:59:27.930Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 131 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T13:18:36.727Z
+SYNC FAIL [catalog] 2026-12-05T13:20:48.500Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 132 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T13:39:53.675Z
+SYNC FAIL [catalog] 2026-12-05T13:43:34.759Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 221 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T14:02:52.186Z
+SYNC FAIL [catalog] 2026-12-05T14:05:05.600Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 133 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T14:24:06.915Z
+SYNC FAIL [catalog] 2026-12-05T14:27:43.423Z: mgmt 400: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 217 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T14:50:11.874Z
+  kiểu lượt: tang-dan; trần 100 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 124 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T15:11:17.742Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 589 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T15:40:02.816Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 626 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T16:09:21.338Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 505 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T16:36:35.683Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T16:49:44.225Z: tổng thời gian tráo vượt 300 s
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 789 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T17:08:34.702Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T17:21:50.453Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 796 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T17:42:25.315Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T17:57:39.779Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 914 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-05T18:16:26.492Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T18:32:26.998Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 961 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T18:51:34.941Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T19:06:07.079Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 873 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T19:25:05.518Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T19:39:04.270Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 839 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T19:58:41.547Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T20:12:35.289Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 834 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T20:31:34.366Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [stage] 2026-12-05T20:39:02.951Z: mgmt 544: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 449 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T20:58:00.624Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T21:18:31.135Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 1231 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-05T21:37:18.080Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T21:53:13.015Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 955 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T22:11:59.553Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T22:23:56.012Z: mgmt 524: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 717 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T22:42:49.759Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T22:58:05.033Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 916 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T23:16:52.889Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-05T23:30:40.324Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 828 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-05T23:50:20.693Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T00:04:04.148Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 824 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T00:23:13.677Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T00:37:10.691Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 837 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T00:56:16.424Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T01:16:05.109Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 1193 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T01:37:05.816Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T01:51:47.209Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 882 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T02:13:46.456Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T02:29:31.125Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 945 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-06T02:48:38.117Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T03:02:28.392Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 830 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T03:21:41.931Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [swap] 2026-12-06T03:42:38.857Z: canceling statement due to statement timeout
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 1258 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T04:01:51.455Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [stage] 2026-12-06T04:13:15.063Z: mgmt 502: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 684 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T04:32:36.293Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+SYNC FAIL [stage] 2026-12-06T04:37:51.434Z: mgmt 524: …
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 315 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T04:56:55.152Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 579 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T05:26:01.387Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 577 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T05:55:14.413Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 542 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T06:24:30.651Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 558 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T06:52:53.628Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 508 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T07:21:01.925Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 626 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T07:51:21.329Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 605 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T08:21:20.335Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 560 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T08:50:29.615Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 512 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-06T09:18:48.112Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 554 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T09:47:44.932Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 583 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T10:17:18.160Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 572 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T10:46:29.323Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 507 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T11:14:30.968Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 503 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T11:41:57.629Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 497 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T12:09:43.430Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 494 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-06T12:37:17.120Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 499 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T13:04:56.364Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 539 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-06T13:34:10.189Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 542 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T14:03:07.089Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 542 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0
+sync bắt đầu 2026-12-06T14:32:34.124Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 550 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T15:01:40.741Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 528 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T15:30:16.839Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 548 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T15:58:58.194Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 510 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T16:26:32.650Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 582 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T16:55:22.143Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 542 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T17:26:50.031Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 511 nhanh 0
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0
+sync bắt đầu 2026-12-06T17:54:19.515Z
+  kiểu lượt: tron (CLOUD_SYNC_KIEU=(vắng)); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 501 nhanh 0
