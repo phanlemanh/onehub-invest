@@ -10,7 +10,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/that.sh LC3-AC-1
     paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/do-luat-danh-ba.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/dem/**, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Trên bản chép DB máy thu: tám số của lệnh --thu bằng tám số của dem-so.sql, lệch 0; in bảng bốn cột (mốc 02/12, số 30/12, câu đếm, lệnh). dem-so.sql có commit trước mã và không gọi mã. Chiều đỏ: đổi L4 sang v_toa_l4 thì phép so đỏ và gọi tên L4; bản chép quá 7 ngày thì probe dừng, không báo đạt."
+    expected: "Trên bản chép DB máy thu: tám số của lệnh --thu bằng tám số của dem-so.sql, lệch 0; in bảng bốn cột (mốc 02/12, số 30/12, câu đếm, lệnh). dem-so.sql có commit trước mã và không gọi mã. Chiều đỏ: đổi L4 sang v_toa_l4 thì phép so đỏ và gọi tên L4; bản chép quá 7 ngày thì probe dừng, không báo đạt. In số dự án có dự án cha và số tin gắn vào chúng; khác 0 thì đỏ, vì L7 chưa tính dự án con."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-2
@@ -28,7 +28,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-3
     paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
-    expected: "Mọi ô cột 4 của bảng phủ ca có ít nhất một ca: nút nghỉ ở L1, L5; tên một từ và chỉ chung vài chữ ở L2; chữ loại hình đứng giữa tên, cụm, phân khu tên TMDV ở L3 (hiện kèm, không tính); shophouse chân đế và căn chưa khai ở L4; trùng tên khác dự án ở L5; dự án không phân khu, toà đã gộp ở L6; phát biểu đã rút, tin đã gỡ, tin xung đột dự án ở L7; nút đã qua thẻ ở L8. Tám kiểm vẫn 0. Đối chứng: gỡ từng điều kiện loại thì ca tương ứng đỏ."
+    expected: "Mọi ô cột 4 của bảng phủ ca có ít nhất một ca: nút nghỉ ở L1, L5; tên một từ và chỉ chung vài chữ ở L2; chữ loại hình đứng giữa tên, cụm, phân khu tên TMDV ở L3 (hiện kèm, không tính); shophouse chân đế và căn chưa khai ở L4; trùng tên khác dự án ở L5; dự án không phân khu, toà đã gộp ở L6; phát biểu đã rút, tin đã gỡ, tin xung đột dự án, tin gắn đúng dự án con ở L7; nút đã qua thẻ ở L8. Tám kiểm vẫn 0. Đối chứng: gỡ từng điều kiện loại thì ca tương ứng đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4

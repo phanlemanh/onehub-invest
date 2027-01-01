@@ -164,6 +164,11 @@ test("LC3-AC-2/chieu-do: bỏ điều kiện của từng luật thì ca của l
 // ---------------------------------------------------------------- AC-3: giống vi phạm mà không phải
 
 const SONG = ["const song = nut.filter((n) => !n.nghi);", "const song = nut;"];
+/** Một dự án con của Vịnh Ngọc, có phân khu riêng. */
+async function duAnCon(c) {
+  const con = await nut(c, "project", "Lá Phong", { cha: PA });
+  return { con, pk: await nut(c, "subzone", "Hoa Sen", { cha: con }) };
+}
 /** ca → { cay, luat: luật dễ đếm nhầm, phu: số hiện kèm, bo: chỗ gỡ điều kiện loại để thấy ca đỏ }. */
 const GIONG = {
   "l1-nut-nghi": { luat: "L1", cay: (c) => nut(c, "building", "Tháp Thử", { cha: PA, nghi: true }), bo: SONG },
@@ -194,6 +199,8 @@ const GIONG = {
     await c.query(`UPDATE asset_nodes SET meta = '{"nghi": true}' WHERE id = $1`, [k]);
   }, bo: ["FROM sale_offers o CROSS", "FROM sale_offer_records o CROSS"] },
   "l7-xung-dot": { luat: "L7", cay: (c) => tin(c, "tin-thu-1", [{ du: PA, pk: PK }, { du: P_QUA_THE }]), bo: ["r.du_an !== null && ", ""] },
+  "l7-du-an-con": { luat: "L7", cay: async (c) => { const { con, pk } = await duAnCon(c); await tin(c, "tin-thu-1", [{ du: con, pk }]); },
+    bo: ['while (n && n.node_type !== "project" && sau++ < 16)', "while (n && n.parent_id !== null && sau++ < 16)"] },
   "l8-da-qua-the": { luat: "L8", cay: (c) => tin(c, "tin-thu-1", [{ du: P_QUA_THE }]), bo: ["d.ung_vien && !d.co_the", "d.ung_vien"] },
 };
 for (const [ca, { cay, luat, phu }] of Object.entries(GIONG)) {
@@ -204,6 +211,14 @@ for (const [ca, { cay, luat, phu }] of Object.entries(GIONG)) {
     if (phu) assert.deepEqual(r[luat].phu, phu);
   }));
 }
+// Giới hạn đã khai, không phải hành vi mong muốn: tin gắn dự án cha, phân khu thuộc dự án con thì đúng ra L7 không đếm. that.sh đỏ ngay khi danh bạ
+// thật có dự án con; lúc ấy sửa L7 theo cây dự án rồi đổi số mong ở ca này về 0.
+test("LC3-AC-3/gioi-han-du-an-con: tin gắn dự án cha, phân khu của dự án con: L7 đang đếm là lệch", () => ban(async (c) => {
+  const { pk } = await duAnCon(c);
+  await tin(c, "tin-thu-1", [{ du: PA, pk }]);
+  const r = await demLuat(c);
+  assert.deepEqual([so(r), r.L7.khoa.map((k) => k.ten)], [mongSo({ L7: 1 }), ["Hoa Sen (tin của Vịnh Ngọc)"]]);
+}));
 test("LC3-AC-3/chieu-do: gỡ từng điều kiện loại thì ca tương ứng bị đếm", async () => {
   for (const [ca, { cay, luat, bo }] of Object.entries(GIONG)) await ban(async (c) => {
     await cay(c);

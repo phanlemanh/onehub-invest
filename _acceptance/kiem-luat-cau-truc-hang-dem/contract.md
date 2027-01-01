@@ -68,4 +68,5 @@ Source input: docs/plan/lo-trinh.json, hàng LC3; docs/architecture/mo-hinh-danh
 - Bỏ điều kiện «0/660 dự án có cha» của lộ trình: ROADMAP §3 mục 81 (23/12) cho dự án đứng một mình, nên không có cha không còn là sai.
 - Viết mã sau khi BT34 vào main, vì cùng sửa trang Chất lượng.
 - Hình trên thẻ là phác tĩnh. Bản bấm được chưa có.
+- Trang Ops của máy chủ hiện tối đa năm tên toà thấp tầng làm ví dụ ở L4. Tên toà là thông tin dự án công khai (ROADMAP §3 mục 38).
 - Đường nền chưa chạy.

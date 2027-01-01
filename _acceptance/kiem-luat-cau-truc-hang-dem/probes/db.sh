@@ -6,7 +6,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 CA_2="sach l1 l2 l3-goc l3-phan-khu l4 l5 l6 l7-sai-loai l7-nghi l7-lech l8 chong-l1-l7 chong-l2-l3 chieu-do"
-CA_3="l1-nut-nghi l5-nut-nghi l5-khac-du-an l2-mot-tu l2-chung-chu l2-du-an-con l3-giua-ten l3-cum l3-loai-hang l4-chan-de l4-chua-khai l6-khong-phan-khu l6-da-gop l7-da-rut l7-tin-go l7-xung-dot l8-da-qua-the chieu-do"
+CA_3="l1-nut-nghi l5-nut-nghi l5-khac-du-an l2-mot-tu l2-chung-chu l2-du-an-con l3-giua-ten l3-cum l3-loai-hang l4-chan-de l4-chua-khai l6-khong-phan-khu l6-da-gop l7-da-rut l7-tin-go l7-xung-dot l7-du-an-con l8-da-qua-the gioi-han-du-an-con chieu-do"
 CA_5="mot-lan-mot-ngay ghi-lai hai-luot hom-sau thu ngay-viet-nam"
 CA_6="thieu-bang s16-rong khong-khai lan-moi-khong-khai phan-khu-rong phan-khu-rong-mot-nguon toa-rong-s09 toa-rong-s16 cay-rong khong-phat-bieu cau-loi mot-cau-qua-gio hai-cau-qua-gio ca-tam-qua-gio khoa-bang tap-cu-giu chieu-do chuoi ba-lan"
 CA_8="ten-nguon ma-sdt quet hai-noi bang-chung q1"
