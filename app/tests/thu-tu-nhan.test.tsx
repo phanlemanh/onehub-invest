@@ -71,6 +71,9 @@ const db = () => (dang ??= (async () => {
   hoPool = (await import("../src/lib/db")).pool as unknown as { end: () => Promise<void> }
   // Thống kê không tự đổi giữa hai lần đọc: cách đọc chỉ do công tắc của ca quyết.
   for (const b of ["eval_labels", "eval_label_items"]) await c.query(`ALTER TABLE ${b} SET (autovacuum_enabled = false)`)
+  // Hai chỉ mục này trả dòng trùng thứ tự trên đĩa (khoá bằng nhau thì xếp theo chỗ nằm). Postgres chọn nhằm chúng thì đọc qua chỉ mục và quét bảng ra
+  // cùng một dãy, chiều đỏ thành may rủi. Bỏ ở DB của lượt, đường chỉ mục còn lại là các chỉ mục duy nhất, luôn khác thứ tự trên đĩa.
+  for (const i of ["eval_labels_labeler_idx", "eval_label_items_stratum_idx"]) await c.query(`DROP INDEX ${i}`)
   await c.query("INSERT INTO source_registry (code, label_vi, real_name) VALUES ('S71', 'Nguồn thử', 'Zorvabai')")
   await c.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('nb16-snap', 'vn', 'nb16-thu', '{}')")
   return c
@@ -89,7 +92,7 @@ async function voiCach<T>(c: pg.Client, tat: string[], doc: () => Promise<T>): P
   for (const t of tat) await c.query(`SET enable_${t} = off`)
   try { return await doc() } finally { for (const t of tat) await c.query(`RESET enable_${t}`) }
 }
-const QUA_CHI_MUC = ["seqscan"], QUA_BANG = CHI_MUC, GOP_XEP = ["hashagg"], GOP_BAM = ["sort", ...CHI_MUC]
+const QUA_CHI_MUC = ["seqscan", "bitmapscan"], QUA_BANG = CHI_MUC, GOP_XEP = ["hashagg"], GOP_BAM = ["sort", ...CHI_MUC]
 
 /** Hai dãy khoá của một hàm đọc, mỗi dãy một cách đọc. */
 const haiDay = async <T,>(c: pg.Client, cach: [string[], string[]], doc: () => Promise<T[]>, khoa: (x: T) => string | number) =>
@@ -180,14 +183,7 @@ test("NB16-AC-1 bảng đối chiếu trả nhãn theo thứ tự đã lưu, dù
   assert.equal(luu.length, 12)
   assert.notDeepEqual(dia, luu, "dữ liệu thử: thứ tự trên đĩa phải khác thứ tự lưu")
   assert.notDeepEqual([...luu].sort(), luu, "dữ liệu thử: thứ tự tên trường phải khác thứ tự lưu")
-  // Chỉ mục theo người trả nhãn theo giờ gắn, trùng thứ tự trên đĩa. Người này có thêm nhãn ở hai mươi thẻ khác và bảng đã có thống kê thì Postgres
-  // chọn chỉ mục duy nhất (thẻ, người, trường), trả nhãn theo tên trường.
-  for (let i = 1; i <= 20; i++) {
-    await the(THE_SO + i, "nb16-nen", { stratum: "g1" })
-    await nhan(THE_SO + i, U1, MUOI_HAI, 600_001 + i * 20)
-  }
-  await c.query("ANALYZE eval_labels")
-  const day = (m: Hai) => haiDay(c, [[...QUA_CHI_MUC, "bitmapscan"], QUA_BANG], async () => (await m.doiChieu(U1, THE_SO, c))!.cuaToi, (r) => r.field)
+  const day = (m: Hai) => haiDay(c, [QUA_CHI_MUC, QUA_BANG], async () => (await m.doiChieu(U1, THE_SO, c))!.cuaToi, (r) => r.field)
   soThuTu(await day(await that<Hai>(HAI)), luu, LOI_1)
   phaiDo(await day(await boThuTu<Hai>(HAI)), luu, LOI_1, "NB16-AC-1 tiền đề: cách đọc không đổi")
 })

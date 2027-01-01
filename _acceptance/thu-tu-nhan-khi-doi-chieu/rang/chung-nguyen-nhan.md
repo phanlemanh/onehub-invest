@@ -27,3 +27,36 @@ Tắt quét cả bảng không ra đỏ vì ở dữ liệu thử Postgres vốn
 Quét mười một kiểu đọc trong cùng lượt 00:25: mã cũ lệch ở `labels-luot-hai.ts` và `labels-queries.ts`, chỉ khác thứ tự; sửa hai câu thì 0 tệp lệch. Lượt quét này không dựng lại được chỗ lệch ở `do-hang-ngay.mjs`.
 Bản thử 00:25 có thêm thứ tự ở năm câu; câu thứ năm (`pipeline/lib/do-lam-giau-db.mjs`) đã rút khỏi phạm vi vì phần trong của nó vốn đã xếp.
 Nhật ký: `~/.local/share/onehub/cham/nb16-chung-0101.log`, `nb16-gop-0201.log` trên Mac mini.
+
+# Lượt chứng bằng bản bốn câu đọc, 02/01/2027 06:32–06:37, M5, commit acf17673d
+Kịch bản `rang/chung-thu-tu.sh`, trọn tệp ca đã ký của NB2, mỗi cách ép ba lượt, 13 ca mỗi lượt, không ca nào bị bỏ qua.
+| Bản | Cập nhật thống kê | Tắt chỉ mục | Tắt quét cả bảng | Cộng |
+|---|---|---|---|---|
+| Có thứ tự (bản đang có) | xanh 3/3 | xanh 3/3 | xanh 3/3 | đỏ 0/9 |
+| Bỏ bốn thứ tự | đỏ 3/3 (`labels-queries.ts`) | đỏ 3/3 (`labels-luot-hai.ts`) | **đỏ 0/3** | đỏ 6/9 |
+**Cách không làm đỏ là tắt quét cả bảng:** kế hoạch đọc in ra trước và sau khi tắt giống hệt nhau, vì Postgres vốn đã đọc bằng chỉ mục. Ba lượt ấy chỉ
+nói bản đang có vẫn xanh, không chứng được gì ở chiều đỏ.
+
+## Chiều đỏ không được dựa vào may rủi
+- Cách tắt chỉ mục đỏ 3/3 ở lượt này nhưng chỉ 1/3 ở lượt 00:25. `eval_labels` có hai chỉ mục dùng được. Chỉ mục theo người trả nhãn trùng thứ tự trên
+  đĩa; Postgres chọn nó ở lần so đầu thì tắt chỉ mục đi cũng ra cùng dãy. Nhật ký 06:32 thấy đúng việc ấy ở hai trong ba lượt của bản đang có.
+- Cập nhật thống kê đỏ 3/3 ở cả hai lượt, nhưng ở hai tệp khác nhau, nên cũng tuỳ kế hoạch đọc.
+- Sửa: cách tắt chỉ mục khoá cả hai đầu. Lần so đầu bỏ chỉ mục theo người và tắt quét bảng, nên chỉ còn chỉ mục duy nhất, xếp theo tên trường. Lần sau
+  tắt mọi chỉ mục, nên chỉ còn quét bảng, xếp theo chỗ nằm. Kịch bản đòi bản bỏ thứ tự đỏ **đủ 3/3** ở cách này, chặt hơn mức «ít nhất một trên chín»
+  của tiêu chí. Hai cách kia vẫn chạy để chứng bản đang có xanh, và chỉ in số ở chiều đỏ.
+
+## Ba ca mới đỏ trên mã đã sửa ở lượt 06:32: lỗi của phép đo
+Cùng lượt ấy, mã cũ đỏ cả năm ca mới. Trên mã đã sửa: AC-2, AC-5 xanh; ba ca dưới đỏ.
+| Ca | Chữ báo lỗi | Chỗ sai trong phép đo | Đã sửa |
+|---|---|---|---|
+| AC-1 nhãn trả theo thứ tự đã lưu | đỏ ở bước thử bản bỏ thứ tự (dòng 185); hai phép so bản thật đứng trước đã qua. Chữ báo lỗi bị cắt khỏi nhật ký | Phép thử chiều đỏ đòi hai cách đọc ra hai dãy khác nhau, mà Postgres được chọn chỉ mục trùng thứ tự trên đĩa. Nguyên nhân này suy từ kế hoạch đọc của kịch bản chứng, lượt chạy lại sẽ xác nhận | Bỏ hai chỉ mục trùng thứ tự đĩa ở DB của lượt và tắt đọc gộp theo trang, nên hai cách đọc luôn khác nhau |
+| AC-4 chữ trên hai bảng | «chiều đỏ không đỏ: bảng so» | Đổi một giá trị nhãn thì phép so **đã đỏ** với «NB16-AC-4 chữ trên màn lệch». Node nối phần so lệch vào sau thông điệp, còn phép đo đòi thông điệp bằng nhau từng chữ | So phần đầu thông điệp |
+| AC-4 số đo đêm | «chiều đỏ không đỏ: số của DO1» | Như trên, thông điệp thật là «NB16-AC-4 số đo đêm lệch» kèm phần so lệch | So phần đầu thông điệp |
+
+**Không câu kiểm nào bị nới.** Phép so trên mã sản phẩm giữ nguyên từng chữ: dãy khoá bằng dãy mong đợi ở cả hai cách đọc, HTML bằng nhau từng ký tự, số
+đo bằng nhau trọn đối tượng. Chỉ đổi cách nhận thông điệp của phép thử chiều đỏ, và cách ép Postgres, theo chiều chặt hơn. Xem lại bằng
+`git diff acf17673d -- app/tests/thu-tu-nhan.test.tsx`.
+
+**Ca thứ hai của NB2 cũng chập chờn vì lỗi này.** «NB2-AC-3 chấp thuận qua route» so dãy đồng thuận trước và sau khi duyệt, nên đỏ cùng NB2-AC-2 ở ba lượt
+cập nhật thống kê. Kịch bản đầu xếp nhầm ba lượt ấy là hỏng; nay nhận ca này khi nó tự in ra là chỉ khác thứ tự dòng.
+Nhật ký: `~/.local/share/onehub/cham/nb16-s3-0201.log` trên Mac mini.
