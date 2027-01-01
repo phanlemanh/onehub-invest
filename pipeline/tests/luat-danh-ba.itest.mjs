@@ -395,6 +395,24 @@ test("LC3-AC-8/quet: dòng lưu không có mã tin, mã bài, mã dự án của
     assert.doesNotMatch(x.detail, /(?<!\d)(?:\+?84|0)\d{9}(?!\d)/, x.check_name);
   }
 }));
+test("LC3-AC-8/hai-noi: khối trên màn đọc DB chỉ có bảng kết quả kiểm ra cùng nội dung với DB máy thu thử", () => ban(async (c, url) => {
+  const { loadLuatDanhBa } = await import("../../app/src/lib/ops/quality-luat-danh-ba.ts");
+  await cayDu(c);
+  for (const ngay of ["03", "04"]) assert.equal(chay(url, vn(ngay, "06:30")).ma, 0);
+  const dong = (await c.query("SELECT * FROM dq_check_results ORDER BY id")).rows, luc = Date.parse("2027-01-04T03:00:00Z");
+  const mayThu = await loadLuatDanhBa(c, luc);
+  assert.deepEqual([mayThu.ok, mayThu.data.o.length, mayThu.data.ngayDo, mayThu.data.o[0].ngay.length], [true, 8, "2027-01-04", 2]);
+  await ban(async (m) => {
+    // Máy chủ: bỏ mọi bảng khác, chép nguyên các dòng như đường đồng bộ làm.
+    for (const { t } of (await m.query("SELECT quote_ident(tablename) AS t FROM pg_tables WHERE schemaname = 'public' AND tablename NOT IN ('dq_check_results', 'spatial_ref_sys')")).rows)
+      await m.query(`DROP TABLE IF EXISTS ${t} CASCADE`);
+    await m.query("INSERT INTO dq_check_results OVERRIDING SYSTEM VALUE SELECT * FROM jsonb_populate_recordset(NULL::dq_check_results, $1::jsonb)", [JSON.stringify(dong)]);
+    assert.deepEqual(await loadLuatDanhBa(m, luc), mayThu);
+    // Chiều đỏ: đổi một số ở phía máy chủ thì hai nơi khác nhau.
+    await m.query(`UPDATE dq_check_results SET detail = jsonb_set(detail::jsonb, '{so}', '77')::text WHERE check_name = 'luat-danh-ba:L2'`);
+    assert.notDeepEqual(await loadLuatDanhBa(m, luc), mayThu);
+  });
+}));
 test("LC3-AC-8/q1: chỉ số Q1 của báo cáo sáng tăng đúng bằng số kiểm không đạt", () => ban(async (c, url) => {
   await cayDu(c);
   chay(url, vn("03", "06:30"));
