@@ -20,7 +20,7 @@ datKhoaThu(); // khoá băm mã căn của lượt, đặt trước khi import c
 const { pool } = await import("../src/db/client.js");
 const { default: app } = await import("../src/app.js");
 const { taoListingsRoute } = await import("../src/routes/listings.js");
-const { SOURCE_HIDDEN } = await import("../src/contract/vocab.generated.js");
+const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
 const { xoaBoNhoProperty } = await import("../src/routes/properties.js");
 
 const DAY = path.dirname(fileURLToPath(import.meta.url));
@@ -115,7 +115,7 @@ async function voiBangCu<T>(viec: (goi: Goi) => Promise<T>): Promise<T> {
   writeFileSync(tepRoute, routeCu);
   try {
     const r = (await import(pathToFileURL(tepRoute).href)) as { taoListingsRoute: typeof taoListingsRoute };
-    const con = r.taoListingsRoute(SOURCE_HIDDEN);
+    const con = r.taoListingsRoute(SOURCE_RIGHTS);
     return await viec((d) => con.request(d.startsWith("?") ? `/${d}` : d));
   } finally {
     unlinkSync(tepBang);

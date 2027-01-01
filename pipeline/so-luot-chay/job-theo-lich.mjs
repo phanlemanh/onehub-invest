@@ -1,14 +1,19 @@
 // job-theo-lich.mjs — BT6 so-luot-chay-moi-job: mọi lịch của máy thu. Có sổ thì ở MUC (mục S06 của BT5 nằm ở job.mjs), chưa in giờ từng bước thì ở CHUA_IN.
 // Chữ mang tên nguồn thật chỉ ghi băm, dạng "sha256:<64 hex>": nhãn lịch, tên trong dòng ghim, tên bước. `ten` là tên in ra màn hình.
 // `steps` bằng dãy bước của tệp bọc, ca SLM-AC-7 đỏ khi lệch. `oldSteps`: chuỗi trước lần thêm bước gần nhất, chỉ tính cho lượt đứng trước lần
-// đầu bước mới xuất hiện. `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong.
+// đầu bước mới xuất hiện. Tệp bọc thêm bước thì cùng PR: chép `steps` đang có vào `oldSteps`, rồi mới sửa `steps` và dạng ngắn nào cũng chạy bước
+// ấy; quên thì lượt trọn chuỗi cũ hiện «dở» (BT35). `shortForms`: dãy ngắn hơn mà tệp bọc vẫn coi là xong. `dauKet`: chữ mở đầu của dòng tệp bọc in khi bỏ phần còn lại của
+// chuỗi; dạng ngắn trùng đoạn đầu của chuỗi dài hơn chỉ kết khi có dòng ấy đứng sau (BT33).
 import { JOBS } from "./job.mjs";
 
 const TAC_VU_S03 = "sha256:0cf291462b343e519e0576d0dcf4594628c345f8f096260423385d76562c8f07";
 const TRANSFORM_S03 = "sha256:67449d2022932d34eaee90884745827c9dd4d84a854e948b310882f7bc78d90a";
-const BUOC_S03 = ["truoc-lan-claude", TRANSFORM_S03, "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia"];
-const BUOC_S03_CU = BUOC_S03.filter((b) => b !== "phuong-tu-du-an");
+const BUOC_S03 = ["truoc-lan-claude", TRANSFORM_S03, "phuong-tu-du-an", "transform-media", "refresh-bait-gap", "xep-hang-gia", "day-rieng"];
+const BUOC_S03_CU = BUOC_S03.filter((b) => b !== "day-rieng");
 const BUOC_DEM = ["doc-gop-hang-ngay", "enrich-run"];
+// PL22: day-rieng có ở mọi lượt (công tắc `s03:lan-nhanh` chưa là day thì là lệnh rỗng). Công tắc bật thì lượt nhanh để ba bước ảnh, giá mồi, hạng
+// giá cho nhịp 15 phút.
+const S03_BAT = [...BUOC_S03.slice(0, 3), "day-rieng"];
 
 export const THEO_LICH = [
   {
@@ -17,10 +22,11 @@ export const THEO_LICH = [
       "trang-thai-chao", "bac-du-lieu", "do-danh-ba-sdt", "do-the-duyet", "mau-soat-cuon-chieu", "do-hang-ngay", "do-lam-giau"],
     // Dấu bước phụ còn mới: chỉ đẩy dữ liệu. Tác vụ đo riêng còn mới: bỏ bảy bước đo.
     shortForms: [["sync-cloud"], ["ha-bung-het-han", "sync-cloud", "refresh-data-flow", "push-ops-facts"]],
+    dauKet: "bước đo: ",
   },
   {
     schedule: "s03-nap-15phut", ten: "s03-nap-15phut", label: "com.oneinvest.s03-nap-15phut", job: TAC_VU_S03, source: "S03",
-    steps: BUOC_S03, oldSteps: BUOC_S03_CU,
+    steps: BUOC_S03, oldSteps: BUOC_S03_CU, shortForms: [S03_BAT],
   },
   {
     schedule: "s03-nap-dem", ten: "s03-nap-dem", label: "sha256:835624ebfae1c278846ec8df8433539db9e93bbe6bc942bc4b4a460575fd57d1", job: TAC_VU_S03, source: "S03",
@@ -57,9 +63,14 @@ export const THEO_LICH = [
     schedule: "thu-duoi-s06", ten: "thu-duoi-s06", label: "com.oneinvest.thu-duoi-s06", job: "thu-duoi-s06", source: "S06",
     steps: ["cat-moc", "doc-vung", "thu", "chon-nap", "nap", "transform"],
   },
+  { schedule: "thu-so-s06", ten: "thu-so-s06", label: "com.oneinvest.thu-so-s06", job: "thu-so-s06", source: "S06", steps: ["thu"] },
+  // S09, S10: thu xong mà không ra bản mới thì tệp bọc thoát 0 và không nạp. Không khai dãy ["thu"] là dạng ngắn: lượt bị giết lúc nạp cũng để
+  // lại đúng dãy ấy, và lượt không ra bản mới thì DB không có gì mới, nên cả hai hiện «dở».
+  { schedule: "s09-danh-ba", ten: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", job: "s09-danh-ba", source: "S09", steps: ["thu", "nap"] },
+  { schedule: "s10-bang-hang", ten: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", job: "s10-bang-hang", source: "S10", steps: ["thu", "nap"] },
 ];
 
-/** Mười hai mục của mười một lịch có sổ. */
+/** Mười lăm mục của mười bốn lịch có sổ. */
 export const MUC = [...JOBS, ...THEO_LICH];
 
 const NGOAI_KHO = "tệp bọc nằm ngoài kho, chưa in giờ từng bước";
@@ -70,9 +81,6 @@ const QUA_LAUNCHD = "theo dõi qua launchd";
 export const CHUA_IN = [
   { schedule: "s03-nhip", label: "sha256:4ec49f9c5bce601e280c0ab1866793a1d7318182236a9a688c5fea17784bd847", reason: `${QUA_LAUNCHD}, nổ 15 phút một lần`, lane: "ZCode" },
   { schedule: "s03-canh", label: "sha256:49c4f53d65e2c15d78d5b2734fe6d849b1664b0d15610b0b3b65d9e237ed4ca4", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "ZCode" },
-  { schedule: "thu-so-s06", label: "com.oneinvest.thu-so-s06", reason: NGOAI_KHO, lane: "ZCode" },
-  { schedule: "s09-danh-ba", label: "com.oneinvest.s09-danh-ba", reason: NGOAI_KHO, lane: "ZCode" },
-  { schedule: "s10-bang-hang", label: "com.oneinvest.s10-bang-hang", reason: NGOAI_KHO, lane: "ZCode" },
   { schedule: "collector-api", label: "com.oneinvest.collector-api", reason: `${QUA_LAUNCHD}, tiến trình thường trực, không có lượt`, lane: "ZCode", running: true },
   { schedule: "canh-bao-day", label: "com.oneinvest.canh-bao-day", reason: `${QUA_LAUNCHD}, nổ 5 phút một lần`, lane: "Claude" },
   { schedule: "colima-tu-len", label: "com.oneinvest.colima-tu-len", reason: `${QUA_LAUNCHD}, chạy lúc DB chưa lên`, lane: "Claude" },

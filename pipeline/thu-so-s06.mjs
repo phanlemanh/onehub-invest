@@ -426,8 +426,33 @@ export function chonTinChuaHetHan(row, state) {
   return row.list_id1 ?? null;
 }
 
+// BT4 lần 2 (claudedp-2512-9): hàm dựng bản ghi v5 — tách nguyên khối item của
+// xuLyKetQua, main và test bên thu dùng chung (mỗi neo giữ đúng một chỗ).
+// Giám sát 03/12: dòng source lề 10 nằm trong main() — hàm nhận nen từ người
+// gọi, không viết tên nguồn (lưới soát dòng `+ source:` của CI).
+export function dungItemSoNguoiBan(v, kq, nen) {
+  if (!nen || typeof nen.source !== "string" || !nen.source) {
+    throw new Error("dungItemSoNguoiBan: thiếu nen.source — bản ghi không được ghi thiếu nguồn");
+  }
+  return {
+    ...nen,
+    sourceId: `ct-${v.list_id}`,
+    kind: "ad",
+    fetchedAt: new Date().toISOString(),
+    payload: { list_id: v.list_id },
+    seller: {
+      accountRef: v.account_id ? `S06:${v.account_id}` : null,
+      displayName: null,
+      phone: kq.phone ?? null,
+      phoneStatus: kq.phone ? "available" : "error",
+      seenAt: new Date().toISOString(),
+    },
+  };
+}
+
 /** Ghi batch items v5 ra snapshot ngoài đường quét. */
 const daFlush = []; // dir bản v5 đã ghi trong lượt — nạp hết cuối lượt (0211-16)
+export { ghiSnapshot };
 async function ghiSnapshot(batch, cityCode) {
   const city = cityCode || "vn";
   const ts = new Date().toISOString().replace(/[:.]/g, "").slice(0, 17);
@@ -798,20 +823,9 @@ export async function main(cong = CONG_THAT) {
       // importer đường seller-only KHÔNG đụng captured_at/payload/cột khác.
       // Lỗi trang (het-han/khong-nut) là `error` theo hợp đồng, không phải hidden_by_source.
       if (kq.phone || kq.status === "het-han" || kq.status === "khong-nut" || kq.status === "trang-khac") {
-        batch.push({
+        batch.push(dungItemSoNguoiBan(v, kq, {
           source: "chotot-ads",
-          sourceId: `ct-${v.list_id}`,
-          kind: "ad",
-          fetchedAt: new Date().toISOString(),
-          payload: { list_id: v.list_id },
-          seller: {
-            accountRef: v.account_id ? `S06:${v.account_id}` : null,
-            displayName: null,
-            phone: kq.phone ?? null,
-            phoneStatus: kq.phone ? "available" : "error",
-            seenAt: new Date().toISOString(),
-          },
-        });
+        }));
         if (batch.length >= 500) {
           const sid = await ghiSnapshot(batch.splice(0, 500), v.city_code ?? "vn");
           console.log(`flush 500 → ${sid}`);

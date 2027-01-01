@@ -167,6 +167,8 @@ before(async () => {
   try {
     await admin.connect()
     await dungLuocDo(S, TABLES)
+    // HT95: sổ tên rỗng thì trang có chữ bài báo lỗi.
+    await admin.query(`INSERT INTO "${S}".source_registry (code, label_vi, real_name) VALUES ('S99', 'nguồn thử', 'Zorvanegia')`)
     await napThe(S)
     await napDongChay(S)
   } catch (e) {
@@ -543,6 +545,8 @@ const KIEM_KE: Record<string, { doc_noi_dung: boolean; che: Che }> = {
   "src/app/api/v1/ops/labels/route.ts": { doc_noi_dung: true, che: "xemNoiDungTin" },
   // Lượt hai (GC0): bảng so mang chữ bài và giá trị máy → chỉ vai đọc được nội dung tin.
   "src/app/api/v1/ops/labels/[itemId]/review/route.ts": { doc_noi_dung: true, che: "xemNoiDungTin" },
+  // NB2: chấp thuận, trả, rút một lô nhãn máy — trả mã thẻ và số dòng, không đọc nội dung tin.
+  "src/app/api/v1/ops/labels/batches/[batchId]/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   "src/app/api/v1/ops/source-groups/route.ts": { doc_noi_dung: false, che: "khong-doc" },
   // ON19 (so-nhom-tieu-de-mo-ta, 30/11): ghi tiêu đề, mô tả của đơn vị sổ — đọc collection_units, lịch sử và tên nguồn để chặn tầng A; không đọc nội dung tin.
   "src/app/api/v1/ops/source-groups/title/route.ts": { doc_noi_dung: false, che: "khong-doc" },
@@ -627,7 +631,7 @@ describe("VT-AC-8 kiểm kê route", () => {
   test("VT-AC-8 bảng kiểm kê khớp đĩa và hàm che", (t) => {
     const { khoa, tep } = doKiemKe(KIEM_KE)
     t.diagnostic(`kiểm kê: ${khoa} điểm vào, ${tep} tệp trong các bao đóng`)
-    assert.equal(khoa, 40) // +1: /api/v1/ops/dead-man (dead-man-ngoai-may, VH4, 09/12), token máy, không đọc nội dung tin; +1: route ghi tiêu đề /api/v1/ops/source-groups/title (so-nhom-tieu-de-mo-ta, 30/11), không đọc nội dung tin; +2: /ops/api-clients và route ghi /api/v1/ops/api-clients (ops-khach-api, 02/12), không đọc nội dung tin; +2: /ops/registry và /ops/registry/[nodeId] (trang-danh-ba-chi-doc, 17/11), không đọc nội dung tin; +2: /ops/group-cards và route ghi thẻ /api/v1/ops/group-cards (the-dia-chi-nhom-s03, 16/11), không đọc nội dung tin; +3: Sổ Lệnh /api/v1/ops/change-requests, …/[id]/decide, …/pull (so-lenh-bo-ap, 10/11), không đọc nội dung tin; +1: route lượt hai /api/v1/ops/labels/[itemId]/review (gan-nhan-theo-nhom-s03, 04/11), che xemNoiDungTin; +1: /ops/deals/[offerId] (can-gia-tot-biet-can, 03/11), che xemNoiDungTin; +2: /ops/people và /ops/people/[partyKey] (danh-ba-nguoi-tren-ops, 30/10) — bí danh người bán, che xemNoiDungTin; +1: /ops/ai-calls (PL29 so-cuoc-goi-ai, 29/10) — chỉ số, không đọc nội dung tin; +2: /ops/labels và route nhãn (PL7, 30/10) — đọc chữ gốc tin, chặn xemNoiDungTin
+    assert.equal(khoa, 41) // +1: route quyết lô nhãn máy /api/v1/ops/labels/batches/[batchId] (xuat-xu-nhan-lop-cho, NB2, 27/12), không đọc nội dung tin; +1: /api/v1/ops/dead-man (dead-man-ngoai-may, VH4, 09/12), token máy, không đọc nội dung tin; +1: route ghi tiêu đề /api/v1/ops/source-groups/title (so-nhom-tieu-de-mo-ta, 30/11), không đọc nội dung tin; +2: /ops/api-clients và route ghi /api/v1/ops/api-clients (ops-khach-api, 02/12), không đọc nội dung tin; +2: /ops/registry và /ops/registry/[nodeId] (trang-danh-ba-chi-doc, 17/11), không đọc nội dung tin; +2: /ops/group-cards và route ghi thẻ /api/v1/ops/group-cards (the-dia-chi-nhom-s03, 16/11), không đọc nội dung tin; +3: Sổ Lệnh /api/v1/ops/change-requests, …/[id]/decide, …/pull (so-lenh-bo-ap, 10/11), không đọc nội dung tin; +1: route lượt hai /api/v1/ops/labels/[itemId]/review (gan-nhan-theo-nhom-s03, 04/11), che xemNoiDungTin; +1: /ops/deals/[offerId] (can-gia-tot-biet-can, 03/11), che xemNoiDungTin; +2: /ops/people và /ops/people/[partyKey] (danh-ba-nguoi-tren-ops, 30/10) — bí danh người bán, che xemNoiDungTin; +1: /ops/ai-calls (PL29 so-cuoc-goi-ai, 29/10) — chỉ số, không đọc nội dung tin; +2: /ops/labels và route nhãn (PL7, 30/10) — đọc chữ gốc tin, chặn xemNoiDungTin
     // Đối chứng: một trang Ops mới đọc thẻ duyệt mà chưa khai → ca nêu tên route.
     const gia = { "src/app/ops/vt-gia/page.tsx": 'const q = "SELECT title FROM review_queue"\nexport default function P() { return q }\n' }
     assert.throws(() => doKiemKe(KIEM_KE, gia), /src\/app\/ops\/vt-gia\/page\.tsx/, "đối chứng route giả phải đỏ và nêu tên")

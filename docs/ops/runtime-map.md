@@ -390,7 +390,12 @@ Chuỗi tự khởi động khi máy khởi động lại:
 đăng nhập macOS → LaunchAgent com.oneinvest.colima-tu-len (RunAtLoad, chạy một lần) → gỡ tệp số tiến trình cũ khi colima không lên
 ```
 
-Nhãn `sh.brew.colima` là của máy thu từ khi dựng Mac mini; tài liệu và hồ sơ trước đó ghi `homebrew.mxcl.colima`.
+Tác vụ colima có hai nhãn, tuỳ bản Homebrew: `sh.brew.colima` (máy thu Mac mini hôm nay) và `homebrew.mxcl.colima` (máy cũ, còn ghi trong tài liệu và
+hồ sơ trước đó). Lệnh kiểm `live` nhận cả hai.
+
+**Sự cố 17/12.** Máy sập, khởi động lại lúc 10:51 rồi chờ người đăng nhập tới 12:34 (FileVault bật). Đăng nhập xong, tác vụ colima thoát 1 ngay, và launchd
+không thử lại vì plist của Homebrew chỉ cho chạy lại khi thoát 0. Nguyên nhân: Lima đọc nhầm số tiến trình cũ. Máy ảo được bật tay lúc 12:58, ngoài
+launchd, nên từ đó DB chạy mà launchd không giữ colima. Lỗi này sửa ở hàng HT73, bằng tác vụ gỡ dưới đây; đoạn chờ đăng nhập thì vẫn còn.
 
 **Tác vụ gỡ** (HT73, `scripts/colima-tu-len/chay.sh`). Sau lần máy tắt đột ngột, Lima có thể đọc số tiến trình cũ trong `ha.pid`, `vz.pid` thành «máy ảo đang chạy»
 khi số ấy nay thuộc chương trình khác, rồi colima lỗi và launchd không thử lại (17/12 DB chết thêm 25 phút, `docs/research/db-khong-tu-len-1712.md`). Tác vụ chuyển các
@@ -410,10 +415,22 @@ Cài, gỡ (không dừng DB; cần lời của Mạnh): `bash scripts/colima-tu
 Không dùng `colima stop --force` khi đang mắc lỗi này: nó gửi lệnh giết tới đúng số ghi trong tệp, tức là giết nhầm chương trình lạ. Trước khi chủ động khởi động lại hay tắt
 máy, dừng máy ảo êm bằng `colima stop` (Mạnh gõ, hoặc agent khi có lời của Mạnh) để các tệp số được dọn.
 
-- Kiểm (chỉ đọc, chạy lúc nào cũng được): `bash scripts/check-db-autostart.sh live` — policy của container
-  đang chạy, `RunAtLoad` của LaunchAgent colima, và LaunchAgent đang nạp. Thước còn `static`, `diff`,
-  `mutation`, `restart` (khởi động lại dockerd trong một Docker riêng tạm, không đụng DB thật),
-  `cleanup`, `live-selftest`.
+- Kiểm (chỉ đọc, chạy lúc nào cũng được): `bash scripts/check-db-autostart.sh live` — container đang chạy và policy của nó; tệp plist, `RunAtLoad` của
+  LaunchAgent colima; LaunchAgent đang nạp; và launchd đang giữ colima, tức tác vụ có PID và tiến trình ấy đã sống từ 60 giây.
+  - **Xanh** nghĩa là lúc chạy lệnh, launchd đang giữ colima và cấu hình còn đủ. **Không** bảo đảm lần khởi động sau DB sẽ tự lên: sáng 17/12, trước khi máy
+    sập, mọi dấu đều lành. Lệnh cũng không kiểm việc chờ đăng nhập, và không thấy nhãn bị tắt bằng `launchctl disable`.
+  - **Đỏ** thì mỗi mắt xích hỏng có một dòng `FAIL`. Dòng «launchd không giữ colima» kèm lần cuối tác vụ thoát ra sao: hoặc lần tự khởi động đã lỗi, hoặc tác vụ
+    bị dừng sau đó. Nó không có nghĩa là DB đang chết: DB có thể vẫn chạy nhờ máy ảo bật ngoài launchd, xem dòng `one-invest-db status=`.
+  - Dòng «mới chạy N giây»: chờ một phút rồi chạy lại. Lần nào cũng gặp dòng này thì launchd đang chạy lại tác vụ liên tục.
+  - Trước HT7 (12/2026) lệnh chỉ tìm nhãn cũ nên luôn đỏ trên Mac mini, vài hồ sơ gọi đó là «đỏ giả đã biết». Nay hết đúng: gặp đỏ thì đọc dòng `FAIL`, đừng bỏ qua.
+- **Đưa «launchd không giữ colima» về xanh.** Việc này làm DB gián đoạn, nên cần lời của Mạnh; agent chỉ báo dòng đỏ, không tự làm. Thứ tự bắt buộc:
+  1. Dừng máy ảo trước: `colima stop`, chờ xong hẳn (không `--force`).
+  2. Rồi cho launchd khởi động tác vụ: `launchctl kickstart gui/$(id -u)/<nhãn mà lệnh kiểm nêu>`.
+  3. Hơn một phút sau, chạy lại `live`.
+
+  Làm ngược thứ tự thì hỏng: máy ảo còn chạy, tác vụ thấy «already running» nên thoát 0, launchd chạy lại nó khoảng 10 giây một
+  lần, không dứt (đã gặp 23–24/11).
+- Thước còn `static`, `diff`, `mutation`, `restart` (khởi động lại dockerd trong một Docker riêng tạm, không đụng DB thật), `cleanup`, `live-selftest`.
 - Triển khai sau merge: KHÔNG cần tạo lại container ngay — container đang sống đã mang `unless-stopped`
   (đặt tay 23/10). Lần `docker compose up -d` kế tiếp (`scripts/setup.sh`, `scripts/migrate-export.sh` hay
   chạy tay) thấy cấu hình đổi và tự tạo lại container theo file mới, cùng policy; DB gián đoạn vài giây.
@@ -529,6 +546,21 @@ bash scripts/dau-van-tay-db.sh oneinvest units stacks field_assertions:bo=retrac
 - **Đo sau lần dựng đầu:** `node --test --test-concurrency=1 pipeline/scripts/danh-ba-vat-the-that.itest.mjs` — ca
   `DBM-AC-8` so số toà, trục, căn từng khu giữa máy thu và bản chép chỉ đọc; chạy lại `--db-that` phải ra `khoa_moi` 0.
 
+## Trần chung tiền model (2026-12-24, `_acceptance/tran-chung-tien-model/`, HT87, migration 183)
+
+Mọi lời gọi model trả tiền của kho đi qua một lớp trần: 20 USD mỗi ngày, 500 USD mỗi tháng, giờ Việt Nam (ROADMAP §3 mục 82).
+
+- **Số trần và nhóm việc:** `agent/config/tran-chung.json`. Đọc bài lần một dùng được trọn trần ngày; việc khác chừa cho nó 10 USD; đọc lần hai
+  dừng trước tiên.
+- **Sổ tiền:** bảng `ai_spend` trên DB máy thu, mỗi lần gửi một dòng: giữ mức cao nhất trước khi gửi, chốt bằng tiền thật sau khi có trả lời. Lời
+  hỏng mà không biết tiền thì giữ nguyên mức cao nhất. Chỉ máy thu, không lên cloud.
+- **Mã thoát khi dừng vì trần:** 3 ở đọc gộp, gom tin; 4 ở các lệnh khác, gồm chấm bóng. Mã 7 là không xét được trần (mất DB, thiếu migration 183, model
+  chưa có giá, hay không phải máy thu): không lời nào được gửi.
+- **Xem tiền:** `/ops/ai-calls`, hai số ở đầu trang. Cảnh báo ở 80% và khi có lời bị từ chối: `docs/ops/canh-bao-day.md`, mục «Tiền model».
+- **Đổi giá model:** sửa giá ở `agent/config/`, rồi `cd agent && node --import tsx scripts/dong-bo-gia.ts` (xem lệch), thêm `--ghi` để ghi bảng
+  `ai_model_prices`. Tới lúc ghi, lớp trần tính theo giá cao hơn và in `JOB WARN [tran-chung] gia-lech`.
+- **Chạy ở máy khác máy thu:** không gọi được nhà cung cấp thật. Lượt lấy mẫu ghi sổ vào DB riêng thì trỏ `AI_SPEND_DATABASE_URL` về DB máy thu.
+
 ## Job đêm báo lỗi thật (chốt 2026-10-23, `_acceptance/job-bao-loi-that/`, hàng AU3)
 
 Đêm 22→23/10 DB local sập ~8 giờ mà `launchctl` ghi mọi job «last exit 0». Từng bước xử lý (`pipeline/*.mjs`)
@@ -540,7 +572,8 @@ giữa chuỗi) thì launchd thấy 0.
 | `com.oneinvest.chotot` (`scripts/chotot-daily.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | đoạn transform chạy đủ các bước như cũ rồi mới thoát |
 | `com.oneinvest.apify-facebook` (`scripts/apify-facebook-daily.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | như trên |
 | `com.oneinvest.zalo-import` (`scripts/zalo-import-daily.sh`) | thoát ≠ 0 (mã của bước hỏng đầu) | `transform-zalo` + `refresh-bait-gap` bọc `job_run` (hồ sơ `transform-zalo-boc-job-run`); đoạn nạp làn ZCode giữ nguyên |
-| lượt nạp nhanh S03 (`scripts/zalo-import-daily.sh --luot-nhanh`, plist `com.oneinvest.s03-nap-15phut`, 15′ trong 7–22h) | thoát ≠ 0 (mã của bước hỏng đầu); bỏ 8 lượt liền vì khoá → thoát 75 | ba bước transform chờ khoá DB tối đa `S03_NHANH_LOCK_TIMEOUT` (10s) qua `PGOPTIONS`; đụng khoá → dòng `BỎ LƯỢT [zalo-import-daily] bước <bước>: đụng khoá` (giao dịch lùi trọn, lượt sau làm), sổ đếm `pipeline/logs/zalo-import-bo-luot.state`, lượt thứ 8 liền `JOB FAIL [zalo-import-daily] đụng khoá 8 lượt liền` (hồ sơ `s03-len-nhanh-nac-1`) |
+| lượt nạp nhanh S03 (`scripts/zalo-import-daily.sh --luot-nhanh`, plist `com.oneinvest.s03-nap-15phut`, 15′ trong 7–22h) | thoát ≠ 0 (mã của bước hỏng đầu); bỏ 8 lượt liền vì khoá → thoát 75 | ba bước transform chờ khoá DB tối đa `S03_NHANH_LOCK_TIMEOUT` (10s) qua `PGOPTIONS`; đụng khoá → dòng `BỎ LƯỢT [zalo-import-daily] bước <bước>: đụng khoá` (giao dịch lùi trọn, lượt sau làm), sổ đếm `pipeline/logs/zalo-import-bo-luot.state`, lượt thứ 8 liền `JOB FAIL [zalo-import-daily] đụng khoá 8 lượt liền` (hồ sơ `s03-len-nhanh-nac-1`). Khi công tắc `s03:lan-nhanh` bật (PL22): nhịp 5′ sau khi đổi lịch nên 8 lượt là khoảng 40 phút, chờ khoá DB 45s, ba bước ảnh, giá mồi, hạng giá sang nhịp 15 phút S03, thêm bước `day-rieng` |
+| nhịp 15 phút S03 (`scripts/s03-nhip-15.sh`; PL22, plist chưa cài, chờ lời riêng của Mạnh) | thoát ≠ 0 (mã của bước hỏng đầu); công tắc `s03:lan-nhanh` tắt thì thoát 0 không làm gì | ảnh → giá mồi → hạng giá, ba bước lượt nạp nhanh bỏ ra khi công tắc ở `nap` hay `day`; không giữ khoá của lượt nạp. Xem, bật, tắt: `node pipeline/lan-nhanh-s03.mjs xem\|bat\|tat`; cách lùi ở `_acceptance/duong-theo-tung-tin/ap.md` |
 | job đo mỗi giờ (`scripts/cloud-sync-do.sh`; plist chờ ZCode) | thoát ≠ 0 (mã của bước hỏng đầu) | bảy bước đo của cloud-sync (trang-thai-chao → do-lam-giau, cùng thứ tự); khoá `pipeline/logs/cloud-sync-do.lock`; dấu `pipeline/logs/cloud-sync-do.last` chỉ ghi khi chạy trọn. `cloud-sync.sh` thấy dấu dưới 2 giờ thì in `bước đo: job giờ chạy lúc …` và bỏ bảy bước; dấu vắng/cũ thì tự chạy chúng dưới cùng khoá (hồ sơ `s03-len-nhanh-nac-1`) |
 | `com.oneinvest.airdna-daily` (`scripts/airdna-daily.sh`) | thoát ≠ 0, dừng tại bước hỏng | `set -euo pipefail` từ trước |
 | `com.oneinvest.collector` (→ `pipeline/finalize-hanoi.sh`) | thoát ≠ 0, dừng tại bước hỏng | `set -euo pipefail` từ trước |
@@ -557,6 +590,16 @@ giữa chuỗi) thì launchd thấy 0.
   `⚠️ Đồng bộ cloud: hỏng — …` vào stderr và tin WEBHOOK. Đổi số lượt bằng `CLOUD_SYNC_HONG_N`, mức chờ bằng `CLOUD_SYNC_HONG_PHUT`,
   đổi tệp bằng `CLOUD_SYNC_LOG`; `check-freshness --chi-cloud-sync` chỉ chạy thước này, không nối DB (audit-all B2 gọi nó). Chưa có
   job nào chạy lệnh theo lịch: báo đẩy là hàng VH18.
+- **Đồng bộ tăng dần (HT85 `bat-lai-dong-bo-tang-dan`):** kiểu lượt do hai dòng trong `~/.oneinvest/cloud.env` quyết (`CLOUD_SYNC_KIEU`,
+  `CLOUD_SYNC_TRAN_GIAY`); chỉ đổi bằng `node scripts/cloud-sync-kieu.mjs bat|tat`, bật cần lời riêng của Mạnh (`_acceptance/bat-lai-dong-bo-tang-dan/ap.md`).
+  `… xem` in kiểu đặt, trần, sổ, bảng đang bị chặn, lượt gần nhất. Khi bật, lượt vẫn tự chép trọn khi: sau 03:00 mỗi ngày, đổi quá 200.000 dòng,
+  số dòng cloud hay mã lượt khác sổ, lượt trước hỏng ngoài pha gửi, ba lượt liền gửi hỏng, `… ep-tron`. Lý do nằm trong ngoặc ở dòng `kiểu lượt: tron (…)`.
+- **Khoá chung hai đường lên cloud (PL22):** lượt đồng bộ thường và lượt đẩy riêng tin S03 giữ chung khoá tư vấn `dong-bo-cloud` ở máy thu, từ trước lúc đọc tới sau khi
+  ghi sổ. Lượt thường chờ tối đa 180 giây rồi dừng, `SYNC FAIL [khoa]`, chưa gửi gì, tính là một lượt hỏng; lượt đẩy riêng không chờ mà nhường. Một lượt `[khoa]` lẻ
+  thì lượt kế tự lo. Hai lượt liền: xem lượt đồng bộ hay lượt `lan-nhanh-s03.mjs day` nào còn chạy (`ps`), tiến trình ấy hết là khoá tự nhả.
+- **Chặn xoá quá nửa (HT85), ở MỌI kiểu lượt:** máy thu mất quá nửa số khoá của một bảng so với sổ thì cả lượt dừng trước khi gửi, `SYNC FAIL [shrink]` kèm
+  một dòng `CHẶN XOÁ <bảng>` có sẵn lệnh mở; cloud giữ bản trước ở mọi bảng. Mất do lỗi thì sửa máy thu; mất đúng ý thì chạy lệnh `mo-chan` nhật ký in
+  (đúng bảng, đủ số khoá, có lý do; một lần, hạn 24 giờ, ghi `ops_audit`).
 - **Còn nuốt lỗi, đang chờ:**
   - Đoạn **nạp** của `chotot-daily.sh` (`import-chotot` không kiểm mã) và `apify-facebook-daily.sh`
     (`import-airbnb … || true`, state vẫn nhảy qua snapshot hỏng) — làn ZCode, yêu cầu `P3-1` của đợt

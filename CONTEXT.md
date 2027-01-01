@@ -369,6 +369,10 @@ _Avoid_: lọc deal, chỉ deal
 - Code: `OfferDeal.similar`, `similarCount` · `DEAL_GROUP` (`lib/offers-public.ts`) · `OFFER_SIMILAR_MAX = 10` · RESO: không có — chỉ số nội bộ
 _Avoid_: tin trùng, tin lặp (chưa chắc là cùng căn)
 
+**Tin cùng căn**: Các tin bán S03 mang nhãn giá tốt mà máy nhận là rao cùng một căn, kể cả của nhiều người rao: cùng dự án, loại hình, số phòng ngủ, giá lệch tới 5%, m² lệch tới 3%, chung mã căn hay mã hàng của môi giới hoặc chữ bài giống từ 80%, và không trái nhau về mã căn, toà, trục, tầng, phân khu, mã hàng hay hướng. Trên Căn giá tốt của cổng Ops nhóm ấy là một dòng, ghi «3 tin · 2 người rao», là tin thấy sau cùng; mục «Tin cùng căn» trong sheet liệt kê từng tin, kể cả các tin của một căn S06 đã nối nhà. Đây là suy luận của máy từ chữ bài, không phải Gắn căn và không nâng bậc dữ liệu. Khác «+N tin tương tự» (một người bán, có thể nhiều căn).
+- Code: `offer_price_rank.same_home_group` (mã tin nhỏ nhất của nhóm) · `pipeline/lib/nhom-cung-can.mjs` · `getTinCungCan` · RESO: không có — đặc trưng VN (`pipeline/mappings.yaml` mục `price_rank`)
+_Avoid_: tin trùng, tin lặp
+
 **Hạng giá**: Vị trí giá của một tin trong nhóm so sánh, tính sẵn ở pipeline cho mọi tin đang rao (bán và thuê): số căn của nhóm, trung vị, p20, phần trăm hạng (0 = rẻ nhất), phần trăm dưới trung vị, nhãn và lý do lùi cấp hay không chấm. Nhóm từ 10 căn có nhãn; 5–9 căn chỉ có số; dưới 5 không chấm.
 - Code: `offer_price_rank` (migration 104) · `pipeline/sql/420_price_rank.sql` · `xep-hang-gia.mjs` · `rank` (API) · RESO: không có — chỉ số nội bộ
 _Avoid_: điểm giá, xếp loại
@@ -385,6 +389,10 @@ _Avoid_: giá tốt (dành cho cấp dự án trở xuống)
 - Code: `dq_check_results` · `check_name` · `entity` · RESO: không có — chỉ số nội bộ
 - Nhãn kết quả: «Đạt» · «Cảnh báo» · «Không đạt» · «Bỏ qua»
 _Avoid_: DQ check, test dữ liệu
+
+**Chuẩn đầu ra của nguồn**: Kiểm chất lượng chạy một lần mỗi ngày từ 11:00 cho từng nguồn đang thu, gồm bốn ô: «đúng khuôn» (bản thu khớp hợp đồng dữ liệu), «tươi» (lần thu mới nhất trong hạn), «đủ» (số thu được so với mức), «nhịp và trần» (không thu quá trần). Mỗi ô có số đo, mức và kết luận «đạt», «lệch», «chưa khai chuẩn» hay «không đo được»; nguồn chỉ «Đạt» khi cả bốn ô đạt.
+- Code: `scorecard:chuan-dau-ra` (`dq_check_results.check_name`) · `scripts/chuan-dau-ra/` · RESO: không có — chỉ số nội bộ
+_Avoid_: scorecard, điểm nguồn, độ khoẻ nguồn
 
 **Có số tham chiếu**: Nhãn kết quả của kiểm độ phủ tham chiếu (`truthful-coverage`) khi thị trường có số tham chiếu tươi để đối chiếu. KHÔNG có nghĩa là độ phủ đạt — độ phủ thật đọc ở cột «Chi tiết». Khi thiếu số tham chiếu (hoặc số cũ) nhãn là «Thiếu số tham chiếu». Kiểm này không bao giờ mang «Đạt» xanh lá.
 - Code: `dqResult("truthful-coverage", "pass")` (`app/src/lib/dq-checks.ts`) · RESO: không có — chỉ số nội bộ
@@ -747,6 +755,10 @@ _Avoid_: kênh dữ liệu
 **Trạng thái mã nguồn**: Vòng đời một mã nguồn trong danh mục nguồn (CHECK `source_registry_status_chk`, migration 047) — `draft` «Chưa thu» · `active` «Đang dùng» · `paused` «Tạm dừng» · `completed` «Đã xong» · `retired` «Đã ngừng». «Chưa thu» là mã đã đăng ký trong danh mục nhưng chưa thu; nhãn hiện ở `/ops/sources`.
 - Code: `source_registry.status (sourceStatusLabel)` · RESO: —
 
+**Quyền dùng của nguồn**: Nguồn được hiện ở mặt nào, khai theo từng loại dữ liệu: tin rao, ảnh tin, thông tin dự án, giá và quỹ căn chủ đầu tư, chỉ số tổng hợp. Giá trị: «Cổng và API» · «Chỉ cổng» · «Chỉ API» · «Chỉ hiệu chuẩn» · «Chỉ nội bộ» · «Chưa khai» (mã có trong danh mục nguồn mà sổ chưa khai: không mặt công khai nào nhận). «—» là nguồn không có loại dữ liệu ấy. Hiện ở `/ops/sources`.
+- Code: `source_rights` (`pipeline/mappings.yaml`), `SOURCE_RIGHTS` · RESO: — (chính sách, không phải field dữ liệu)
+_Avoid_: phân quyền nguồn (lẫn với vai người dùng), nguồn ẩn
+
 **Snapshot**: Bản ghi thô collector thu được — bất biến, chỉ ghi mới (luật 1). Mọi diễn giải nằm ở pipeline.
 - Code: `snapshot (raw)` · RESO: —
 _Avoid_: bản chụp, dump
@@ -779,11 +791,18 @@ không thành tin rao một căn, không tính vào «Đọc được»).
 _Avoid_: pipeline (trùng «Pipeline đầu tư»), funnel, phễu Kev
 
 **Cuộc gọi AI**: Một lượt agent runtime gọi model AI (judge, enrich…) — sổ ghi việc, model, token vào/ra, độ trễ, thành
-công hay lỗi; chi phí = token × đơn giá của model (model chạy local giá 0, model chưa có giá thì «chưa có giá»). Trang
+công hay lỗi; chi phí (USD) = token × đơn giá của model, tính từng lời (model chạy local giá 0, model chưa có giá thì «chưa có giá»). Trang
 `/ops/ai-calls` (PL29) tổng hợp theo ngày × việc × model, 30 ngày.
 - Code: `ai_calls`, `ai_model_prices`, `AiCallGroup` (getAiCalls, readAiCalls) · RESO: —
 - Slug URL: `ai-calls`
 _Avoid_: log AI, LLM usage, chi phí model (chưa nói đơn vị)
+
+**Trần chi model**: Số USD tối đa mọi việc dùng model được tiêu trong một ngày và một tháng, giờ Việt Nam (20 và 500, Mạnh chốt
+23/12, HT87). Lời gọi nào làm tổng vượt trần thì không gửi. Trang **Cuộc gọi AI** hiện «Hôm nay … / 20 USD» và «Tháng này … / 500 USD»;
+số đã chi gồm cả phần đang giữ chỗ cho lời chưa trả lời.
+- Code: `ai_spend`, `tran-chung` (goiCoTran, docTranChung), `AiSpend` · RESO: —
+- Slug URL: —
+_Avoid_: hạn mức AI, ngân sách token, trần lượt (là trần riêng của một lượt chạy)
 
 **Gắn nhãn**: Việc người đọc chữ gốc của một tin rao trong một lát và ghi giá trị đúng cho 24 ô theo nhóm (ý định tin, loại
 tin, loại hình, dự án, toà, giá, diện tích, phòng, mô tả căn…). Từ 06/11 (Mạnh chốt) gắn theo cách «máy nháp, người feedback»:
@@ -807,7 +826,7 @@ _Avoid_: nhãn bạc, silver
 **Nấc tự chủ**: Mức máy được tự làm ở một loại việc gắn hay duyệt, từ nấc 0 (người làm hết) tới nấc 4 (máy tự áp, người chỉ
 xem cảnh báo); gắn với từng ô (loại việc × trường × phân khúc), lên nấc bằng chữ ký của Mạnh, tụt nấc máy tự làm rồi báo
 (ROADMAP §3 mục 61). Ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội không quá nấc 1.
-- Code: — (chưa có; hàng NB2) · RESO: —
+- Code: `eval_labels.autonomy_level` (nấc lúc lưu; nhãn trước NB2 để rỗng), ô đã ký nấc 2 ở `app/src/lib/autonomy-levels.ts` · RESO: —
 _Avoid_: N0–N4 (đã dùng cho bậc năng lực), mức tự động, autonomy level
 
 **Ca biên**: Ca phải lên người từng ca ở mọi nấc tự chủ: máy bỏ trống, hai lần đọc độc lập lệch nhau, giá trị chưa có tiền lệ,
@@ -822,7 +841,7 @@ _Avoid_: duyệt hàng loạt, bulk approve, duyệt hết
 
 **Lớp chờ**: Chỗ nhãn hay quyết định của máy nằm cho tới khi người chấp thuận lô; chưa có giờ người duyệt thì chưa là nhãn,
 không vào tập đóng băng.
-- Code: — (chưa có; hàng NB2) · RESO: —
+- Code: `eval_label_batches`, `eval_label_pending`, `eval_label_pending_reasons`; chỉ ở máy thu · RESO: —
 _Avoid_: staging nhãn, nhãn tạm
 
 **Thẻ cài lỗi**: Thẻ mang nháp sai có chủ ý, sinh bằng luật xác định, trộn 8–10% vào lát gắn nhãn hay lô duyệt; người duyệt biết
@@ -1084,6 +1103,14 @@ _Avoid_: nguồn tồn, inventory source
 **Co rút**: Cảnh báo đỏ trên thẻ nguồn kho khi lần thu gần nhất có ít dòng nạp hơn lần thu liền trước quá 5%.
 - Code: `co-rut` · RESO: —
 _Avoid_: shrink, tụt kho
+
+**Số thu theo ngày**: Khối trên trang Thu thập (S02 ở trang Chất lượng) vẽ mỗi nguồn đang thu hai hình: cột số thu mỗi ngày kèm trần, và đường số đo của chuẩn «đủ» kèm mức; dưới cột là dấu của bốn chuẩn từng ngày (BT34).
+- Code: `so-thu-theo-ngay`, `scorecard:chuan-dau-ra`, `scorecard:so-thu-cu` · RESO: —
+_Avoid_: scorecard, biểu đồ thu, luồng 60 ngày
+
+**Bốn chuẩn đầu ra**: Bốn câu hỏi xét một nguồn mỗi ngày: «đúng khuôn», «tươi», «đủ», «nhịp, trần»; mỗi chuẩn một kết luận «đạt», «lệch», «không đo được» hoặc «chưa khai chuẩn» (BT21, C2).
+- Code: `shape`, `freshness`, `completeness`, `pacing` · `dat`, `lech`, `khong-do-duoc`, `chua-khai` · RESO: —
+_Avoid_: điểm chất lượng nguồn, SLA
 
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —

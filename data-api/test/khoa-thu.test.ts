@@ -277,9 +277,9 @@ test("PB31-AC-5 bản không khai loại thì đóng", async () => {
     }
   };
   const { taoApp } = await import("../src/app.js");
-  const { SOURCE_HIDDEN } = await import("../src/contract/vocab.generated.js");
+  const { SOURCE_RIGHTS } = await import("../src/contract/vocab.generated.js");
   const { pool } = await import("../src/db/client.js");
-  const app = taoApp(SOURCE_HIDDEN);
+  const app = taoApp(SOURCE_RIGHTS);
   // Bản hỏng: authMode bỏ vế DATA_API_ENVIRONMENT — biến sai bị coi như «live» khi auth chạy.
   const { marketsRoute } = await import("../src/routes/markets.js");
   const appHong = new Hono();

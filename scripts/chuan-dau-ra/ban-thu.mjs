@@ -6,13 +6,11 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
-import { MOT_LUOT_MS } from "./xet.mjs";
+import { MOT_LUOT_MS, ngayVn } from "./xet.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const LENH_KIEM = path.join(REPO, "collector/contract/kiem.mjs");
 export const NGAY_MS = 24 * 3600e3;
-const GIO_VN = 7 * 3600e3;
-export const ngayVn = (ms) => new Date(ms + GIO_VN).toISOString().slice(0, 10);
 
 const RE_GIO = /^(\d{4})-?(\d\d)-?(\d\d)T(\d\d)-?(\d\d)-?(\d\d)/;
 /** Giờ trong tên thư mục bản thu, ms; không đọc được → null. */
@@ -68,15 +66,18 @@ function chiConLoiDai(b, truoc) {
 }
 
 const HAI_LICH = new Set(["S01", "S09"]);
+const laGiuaTuan = (at) => { const d = new Date(at + 7 * 3600e3); return d.getUTCDay() === 3 && d.getUTCHours() === 20; };
 /** Hai nguồn có hai lịch thu dùng chung một tên thư mục: S09 có quỹ căn hằng tuần và danh bạ căn, toà hằng tháng, phân biệt bằng loại của mục đầu;
  *  S01 có lượt tuần nhiều trang và lượt thử một trang hằng ngày (scripts/smoke-daily.sh), phân biệt bằng ghi chú số trang của bộ thu.
- *  Trả "tuan", "khac", hay null khi lượt không để lại gì để đọc (một trang mà 0 mục có thể là lượt tuần hỏng ngay trang đầu). */
+ *  Từ ZC42 tệp ấy quét đủ trang vào thứ Tư: bản nhiều trang bắt đầu 20:00–20:59 thứ Tư giờ VN là lượt giữa tuần, xét dấu hỏng riêng. Gộp vào
+ *  lượt tuần thì thứ Tư lành xoá dấu của Chủ nhật hỏng, và làm lượt Chủ nhật hỏng kế tiếp trông như chưa tới hạn (denHanTuan).
+ *  Trả "tuan", "giua-tuan", "khac", hay null khi lượt không để lại gì để đọc (một trang mà 0 mục có thể là lượt tuần hỏng ngay trang đầu). */
 function lichThu(b) {
   try {
     const m = JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"));
     if (b.code === "S01") {
       const trang = /^(\d+) trang /.exec((m.coverage?.notes ?? []).find((n) => /^\d+ trang /.test(n)) ?? "")?.[1];
-      return trang === undefined || (Number(trang) <= 1 && m.counts?.items === 0) ? null : Number(trang) > 1 ? "tuan" : "khac";
+      return trang === undefined || (Number(trang) <= 1 && m.counts?.items === 0) ? null : Number(trang) > 1 ? (laGiuaTuan(b.at) ? "giua-tuan" : "tuan") : "khac";
     }
     const t = JSON.parse(gunzipSync(readFileSync(path.join(b.dir, m.files.find((f) => /^items/.test(f.name)).name))));
     return (Array.isArray(t) ? t : t.items)[0].kind === "quy-can" ? "tuan" : "khac";
@@ -117,7 +118,7 @@ export function chonBanKiem(ds, { now, hanMs = 7 * NGAY_MS }) {
         if (l === "tuan") tuanDaBiet.push(b);
         return [b, l];
       }) : []);
-      for (const dong of [gan, ...["tuan", "khac"].map((l) => gan.filter((b) => lich.get(b) === l))]) {
+      for (const dong of [gan, ...["tuan", "giua-tuan", "khac"].map((l) => gan.filter((b) => lich.get(b) === l))]) {
         const lanh = dong.findLast(coMoTa);
         if (lanh) chon.add(lanh.dir);
         const cuoi = dong.findLast((b) => loi(b) !== undefined);
@@ -191,6 +192,19 @@ export function docNhip(ds, { now }) {
     truoc = b.at;
   }
   return { days };
+}
+
+/** Số thu của ngày VN trọn gần nhất: { day, runs, items, snapshots, unreadable }. Cùng cách đếm lượt và ngày với docNhip; khác ở chỗ bản không đọc
+ *  được số mục thì đếm vào `unreadable` chứ không thành 0 mục, và `items` null khi có bản mà không bản nào đọc được. */
+export function docSoThu(ds, { now }) {
+  const day = ngayVn(now - NGAY_MS);
+  const docDuoc = (b) => {
+    try { return Number.isInteger(JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8")).counts?.items); } catch { return false; }
+  };
+  const { days } = docNhip(ds, { now });
+  const d = days.find((x) => x.day === day);
+  const hong = docNhip(ds.filter((b) => now - b.at < 3 * NGAY_MS && !docDuoc(b)), { now }).days.find((x) => x.day === day).snapshots;
+  return { day, runs: d.runs, items: d.snapshots && d.snapshots === hong ? null : d.items, snapshots: d.snapshots, unreadable: hong };
 }
 
 const RE_DONG = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)) (.*)$/;

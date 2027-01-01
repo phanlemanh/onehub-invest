@@ -32,6 +32,7 @@ const TEN_PROFILE = PROFILE_DIR.replace(/\/+$/, "").split("/").pop() ?? PROFILE_
 const API = "https://api.airdna.co/api/explorer";
 export { API }; // test so URL gửi đi bằng hằng này — KHÔNG gõ tên miền trong test (AC-6, ZC23)
 const APP_ORIGIN = "https://app.airdna.co";
+export { APP_ORIGIN }; // BT4 lần 2: test dựng profile giả — khoá phiên từ hằng, không gõ tên miền
 /** Khoá localStorage `auth` của ứng dụng trong profile — nơi ứng dụng giữ phiên. */
 const KHOA_PHIEN = khoaLocalStorage(APP_ORIGIN, "auth");
 

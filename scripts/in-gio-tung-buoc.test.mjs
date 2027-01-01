@@ -66,6 +66,12 @@ const MKTEMP_SHIM = `#!/bin/bash
 if [ "\${1:-}" = "-t" ]; then exec /usr/bin/mktemp -p "\${TMPDIR:-/tmp}" "\$2.XXXXXX"; fi
 exec /usr/bin/mktemp "$@"
 `;
+// ZC42: đồng hồ giả — chỉ trả lời +%u và +%F (thứ Năm, ngày thường); còn lại chuyển cho date thật vì job_step cũng dùng.
+// Tệp bọc smoke nay chọn lượt theo ngày trong tuần; không ghim ngày thì ca smoke đỏ mọi thứ Tư từ ngày bắt đầu.
+const DATE_SHIM = `#!/bin/bash
+case "\${1:-}" in +%u) echo 4; exit 0 ;; +%F) echo 2027-01-07; exit 0 ;; esac
+exec /bin/date "$@"
+`;
 
 /** Dựng cây tạm: chép nguyên tệp (theo GOC) + thư viện job-step.sh (luôn từ kho) + tệp giả; trả gốc. */
 function cay(name, { copy = [], dirs = [], files = {} }) {
@@ -83,7 +89,7 @@ function cay(name, { copy = [], dirs = [], files = {} }) {
   }
   const bin = path.join(root, ".shim-bin");
   mkdirSync(bin);
-  for (const [ten, than] of [["node", NODE_SHIM], ["npm", NPM_SHIM], ["curl", CURL_SHIM], ["sleep", SLEEP_SHIM], ["pgrep", PGREP_SHIM], ["mktemp", MKTEMP_SHIM]]) {
+  for (const [ten, than] of [["node", NODE_SHIM], ["npm", NPM_SHIM], ["curl", CURL_SHIM], ["sleep", SLEEP_SHIM], ["pgrep", PGREP_SHIM], ["mktemp", MKTEMP_SHIM], ["date", DATE_SHIM]]) {
     writeFileSync(path.join(bin, ten), than, { mode: 0o755 });
     chmodSync(path.join(bin, ten), 0o755);
   }

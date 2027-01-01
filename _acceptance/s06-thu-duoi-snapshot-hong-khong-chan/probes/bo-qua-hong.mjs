@@ -2,8 +2,9 @@
 // bo-qua-hong.mjs — E1–E5, E7 của s06-thu-duoi-snapshot-hong-khong-chan (ZC26).
 //
 // Chạy wrapper THẬT scripts/thu-duoi-s06.sh với bộ nạp THẬT pipeline/import-chotot.mjs trên DB của riêng lượt (khuôn
-// chon-nap.mjs của ZC18). Chỉ thay bộ thu (stub, 0 lời gọi nguồn) và pgrep (không thấy lượt quét đủ). Snapshot lành dựng
-// từ snapshot THẬT của phép đo 24 giờ (writer thật); bản hỏng là bản thật bị làm hỏng theo đúng một lớp mỗi ca.
+// chon-nap.mjs của ZC18). Thay bộ thu (stub, 0 lời gọi nguồn), pgrep (không thấy lượt quét đủ) và bước chuyển đổi (bản giả ghi lời
+// gọi). Snapshot lành do hàm ghi THẬT của bộ thu tạo; bản hỏng là bản lành bị làm hỏng theo đúng một lớp mỗi ca.
+// HT99 (d-20261228T121914Z-10): lý do đổi dữ liệu mẫu và bước chuyển đổi như ở chon-nap.mjs.
 //
 // Mỗi ca (một lớp hỏng): vùng hanoi có bản LÀNH cũ hơn chưa nạp + bản HỎNG mới hơn.
 //   vòng 1: nạp đúng bản lành (không còn bị chặn) · thoát 1 · một dòng log gọi tên bản hỏng · bản hỏng có trong tệp đánh
@@ -14,19 +15,26 @@
 // Đột biến (tự kiểm của thước): bản chép wrapper bỏ bước kiểm → ca checksum phải đỏ «CHAN HANG DOI».
 //
 // Dùng: bash db/db-thu.sh oneinvest_suite_zc26 --chay-trong node <tệp này>
-// Đường phép đo: $S06_DUOI_DO (mặc định worktree ZT). Không ghi gì ngoài thư mục tạm và DB của lượt.
+// Bản thu thật: đặt $S06_DUOI_DO (vắng thì tự dựng). Không ghi gì ngoài thư mục tạm và DB của lượt.
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, chmodSync, statSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { tmpdir, homedir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { dungPhepDo } from "../../chin-phep-do-cu-do-san/probes/lib/du-lieu-mau.mjs";
+import { nhanDaKy, nhanThieu } from "../../chin-phep-do-cu-do-san/probes/lib/dong-kiem.mjs";
+import { loiTransform, TEP_TRANSFORM, vietTransformGia, xoaVet } from "../../chin-phep-do-cu-do-san/probes/lib/transform-gia.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const URL_DB = process.env.DATABASE_URL ?? "";
 const tenDb = URL_DB.split("/").pop()?.split("?")[0] ?? "";
 if (!/^oneinvest_suite_/.test(tenDb)) { console.log(`tu choi DB: «${tenDb || "(trống)"}» không mang tên oneinvest_suite_*`); process.exit(2); }
-const DO = process.env.S06_DUOI_DO ?? join(homedir(), "dev/onehub-wt/zt-thu-duoi-s06-do/state/phep-do-s06-24h");
+// Không đặt S06_DUOI_DO thì tự dựng dữ liệu mẫu bằng hàm ghi thật của bộ thu (HT99); đặt thì chạy trên bản thu thật của phép đo.
+const MAU = process.env.S06_DUOI_DO ? null : mkdtempSync(join(tmpdir(), "s06-mau-"));
+if (MAU) process.on("exit", () => rmSync(MAU, { recursive: true, force: true }));
+const DO = process.env.S06_DUOI_DO || await dungPhepDo(ROOT, MAU, 24);
+const NGUON_MAU = MAU ? "dữ liệu mẫu: tự dựng bằng ghiSnapshot" : "dữ liệu mẫu: bản thu thật của phép đo 24 giờ";
 const KHO = join(DO, "snapshots/hcmc");
 let tatCa;
 try {
@@ -35,7 +43,7 @@ try {
 } catch { console.log(`KHONG CO PHEP DO: ${KHO}`); process.exit(2); }
 const LOP = ["thieu-manifest", "manifest-hong", "source-khac", "schema-la", "finishedAt-hong", "checksum-sai", "thieu-tep-items"];
 if (tatCa.length < 2 * LOP.length + 7) { console.log(`KHONG CO PHEP DO: cần ≥ ${2 * LOP.length + 7} snapshot có tin`); process.exit(2); }
-console.log(`fixture tu writer that: ${tatCa.length} snapshot hcmc của phép đo 24 giờ (bộ thu đuôi ghi)`);
+console.log(`${NGUON_MAU} · ${tatCa.length} snapshot hcmc`);
 
 const pg = (await import(join(ROOT, "pipeline/node_modules/pg/lib/index.js"))).default;
 const db = new pg.Client({ connectionString: URL_DB });
@@ -48,21 +56,27 @@ function dungGoc({ wrapper, napGia = false } = {}) {
   mkdirSync(join(T, "home")); mkdirSync(join(T, "scripts")); mkdirSync(join(T, "pipeline"));
   writeFileSync(join(T, "scripts/thu-duoi-s06.sh"), wrapper ?? readFileSync(join(ROOT, "scripts/thu-duoi-s06.sh"), "utf8"));
   for (const m of readdirSync(join(ROOT, "pipeline"))) {
-    if (m === "collect-s06-duoi.mjs" || (napGia && m === "import-chotot.mjs")) continue;
+    if (m === "collect-s06-duoi.mjs" || m === TEP_TRANSFORM || (napGia && m === "import-chotot.mjs")) continue;
     symlinkSync(join(ROOT, "pipeline", m), join(T, "pipeline", m));
   }
   writeFileSync(join(T, "pipeline/collect-s06-duoi.mjs"), "process.exit(0);\n");
   if (napGia) writeFileSync(join(T, "pipeline/import-chotot.mjs"), 'console.error("nap gia: loi tam thoi"); process.exit(1);\n');
+  const vet = vietTransformGia(join(T, "pipeline"), join(T, "transform-gia.log"));
   const SHIM = join(T, "shim"); mkdirSync(SHIM);
   writeFileSync(join(SHIM, "pgrep"), "#!/bin/sh\nexit 1\n"); chmodSync(join(SHIM, "pgrep"), 0o755);
-  return { T, GOC: join(T, "state/thu-duoi-s06"), SHIM };
+  return { T, GOC: join(T, "state/thu-duoi-s06"), SHIM, vet };
 }
+const saiTransform = []; let vongCoNap = 0;
 function vong(g, nhan) {
+  xoaVet(g.vet);
   const env = { PATH: `${g.SHIM}:${dirname(process.execPath)}:/usr/bin:/bin`, HOME: join(g.T, "home"), DATABASE_URL: URL_DB,
     THU_DUOI_S06_GOC: g.GOC, THU_DUOI_S06_VUNG: "hanoi" };
   const r = spawnSync("bash", [join(g.T, "scripts/thu-duoi-s06.sh")], { encoding: "utf8", env });
   const out = (r.stdout ?? "") + (r.stderr ?? "");
   const nap = [...out.matchAll(/nạp snapshot đuôi (\S+)/g)].map((m) => m[1].split("/").pop());
+  if (nap.length) vongCoNap++;
+  const saiT = loiTransform(g.vet, r.stdout ?? "", nap.length);
+  if (saiT) saiTransform.push(`vòng ${nhan}: ${saiT}`);
   return { rc: r.status, nap, out };
 }
 const moQuyen = (p) => { for (const n of readdirSync(p, { withFileTypes: true })) { const c = join(p, n.name);
@@ -96,7 +110,8 @@ await q("DELETE FROM source_groups WHERE source_code='S06'");
 await q("INSERT INTO source_groups (source_code, group_key, name, status) VALUES ('S06','hanoi','hanoi','active')");
 
 let soDo = 0, probeHong = null;
-const ok = (dk, dong, dongDo) => { if (dk) console.log(dong); else { console.log(dongDo); soDo++; } };
+const daIn = [];
+const ok = (dk, dong, dongDo) => { if (dk) { daIn.push(dong); console.log(dong); } else { console.log(dongDo); soDo++; } };
 const goc = [];
 try {
   let k = 0;
@@ -179,6 +194,13 @@ try {
         `DOT BIEN SONG: wrapper bỏ kiểm vẫn nạp ${lanh.moi}`);
     }
   }
+  // --- bước chuyển đổi (từ 05/12): mỗi vòng có nạp gọi đúng một lần, sau bước nạp; và đủ mọi dòng kiểm của bản đã ký ---
+  ok(vongCoNap > 0 && saiTransform.length === 0, `buoc chuyen doi: ${vongCoNap} vong co nap, moi vong goi dung mot lan sau buoc nap`,
+    `CHUYEN DOI SAI: ${saiTransform.join(" · ") || "không vòng nào có nạp"}`);
+  const daKy = nhanDaKy(ROOT, "aaab1819e", "_acceptance/s06-thu-duoi-snapshot-hong-khong-chan/probes/bo-qua-hong.mjs");
+  const thieu = soDo === 0 ? nhanThieu(daKy, daIn, (n) => (n.startsWith("*: ") ? LOP.length : 1)) : [];
+  ok(daKy.length === 12 && LOP.length === 7 && thieu.length === 0, `du ${daKy.length} loai dong kiem cua ban da ky, moi lop hong du dong`,
+    `THIEU DONG KIEM: ${daKy.length} nhãn đã ký · thiếu ${thieu.join(" | ") || "0"}`);
 } catch (e) {
   probeHong = e?.stack ?? String(e);
 } finally {

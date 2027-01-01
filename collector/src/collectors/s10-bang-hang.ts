@@ -98,21 +98,24 @@ process.exit(0);
 `;
 }
 
-/** Đọc JSONL kết quả → items + trạng thái dừng. Dòng không JSON (html trang) bỏ qua. */
-export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean; soDuAnHong: number } {
+/** Đọc JSONL kết quả → items + trạng thái dừng. Dòng không JSON (html trang) bỏ qua.
+ *  ZC39: trả thêm `soDuAn` (dòng project_tree — kể cả khi bằng 0) và `daDuyet`
+ *  (số dem của dòng báo xong) để collect nhận ra dừng giữa chừng. */
+export function docKetQua(jsonlPath: string): { items: RawItem[]; dung?: string; xong: boolean; soDuAnHong: number; soDuAn?: number; daDuyet?: number } {
   const raw = readFileSync(jsonlPath, "utf8");
   const items: RawItem[] = [];
   let dung: string | undefined, xong = false, soDuAnHong = 0;
+  let soDuAn: number | undefined, daDuyet: number | undefined;
   for (const l of raw.split("\n")) {
     if (!l.trim()) continue;
     let x: any; try { x = JSON.parse(l); } catch { continue; }
-    if (x.project_tree) continue;
-    if (x.xong) { xong = true; continue; }
+    if (typeof x.project_tree === "number") { soDuAn = x.project_tree; continue; }
+    if (x.xong) { xong = true; daDuyet = Number(x.dem ?? 0); continue; }
     if (x.dung) { dung = String(x.dung); continue; }
     if (x.source && x.kind) { items.push(x as RawItem); continue; }
     if (x.id !== undefined && x.failed > 0) soDuAnHong++;
   }
-  return { items, dung, xong, soDuAnHong };
+  return { items, dung, xong, soDuAnHong, soDuAn, daDuyet };
 }
 
 /** Khoá một-bộ-một-lúc trong stateDir — mtime < 30 phút = đang chạy. */
@@ -150,7 +153,7 @@ export const s10BangHang: Collector = {
       const kq = spawnSync(EGO_CMD(), ["nodejs"], { input: script, timeout: TIMEOUT_MS(), encoding: "utf8", env: { ...process.env, S10_OUT_JSONL: outJsonl } });
       const ma = kq.status ?? 1;
       ctx.log(`bộ thu trong thoát ${ma}`);
-      const { items, dung, soDuAnHong } = docKetQua(outJsonl);
+      const { items, dung, xong, soDuAnHong, soDuAn, daDuyet } = docKetQua(outJsonl);
       const notes = [`ego exit ${ma}`, ...(dung ? [`dừng: ${dung}`] : [])];
       // 0312-23 mở lại: lượt dừng giữa chừng KHÔNG phải thành công — mọi nhánh ném
       // ĐÍNH items + coverage (soDuAnHong vào failed) để scheduler ghi phần đã thu.
@@ -167,6 +170,13 @@ export const s10BangHang: Collector = {
       if (ma === 5) nem({}, `CHAN-403/429: ${dung ?? ""}`);
       if (ma === 6) nem({}, `CAPTCHA: ${dung ?? ""}`);
       if (ma !== 0) nem({}, `LOI: bộ thu trong thoát ${ma} (${dung ?? ""})`);
+      // ZC39 (hồ sơ s10-bao-xong-khi-thu-do; phán zk-2612-11 bảng sáu dòng 27/12):
+      // thoát 0 mà chưa đi hết danh sách là dừng giữa chừng — `nem` đính items +
+      // coverage: phần đã thu vẫn vào bản thu, lịch không nạp, sổ ghi «hỏng».
+      // project_tree 0 = trang không liệt kê dự án nào — ô NGOÀI PHẠM VI (bước kiểm
+      // trước nạp của ZC37 đã từ chối bản rỗng): không ném kể cả không có báo xong.
+      if (!xong && (soDuAn === undefined || soDuAn > 0)) nem({}, `DO-DANG: dừng giữa chừng — chưa có dòng báo xong (số dự án ${soDuAn ?? "không rõ"}, số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`);
+      if (soDuAn !== undefined && !((daDuyet ?? 0) >= soDuAn)) nem({}, `DO-DANG: dừng giữa chừng — duyệt ${daDuyet ?? 0}/${soDuAn} dự án (số bảng đã thu ${items.length}, số dự án hỏng ${soDuAnHong})`); // phủ cả daDuyet không phải số (NaN so sánh luôn sai — không được lọt)
       // 0312-23 lần 3 điểm (4): nhánh thoát 0 cũng dùng coverage có failed = soDuAnHong —
       // lượt có dự án hỏng không được ghi failed 0 như lượt lành
       return { items, coverage };

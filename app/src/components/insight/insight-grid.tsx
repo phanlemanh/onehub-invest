@@ -60,6 +60,7 @@ export function InsightGrid<T extends RowData>({
   initialSort,
   pageSize = 10,
   footnote,
+  pinnedLeft,
 }: {
   title: string
   description?: string
@@ -70,6 +71,8 @@ export function InsightGrid<T extends RowData>({
   initialSort?: SortingState
   pageSize?: number
   footnote?: ReactNode
+  /** Mã các cột đứng yên bên trái khi bảng cuộn ngang; vắng thì không ghim cột nào. Cột ghim để đầu cột là chữ: DataGridColumnHeader sẽ mời đổi ghim. */
+  pinnedLeft?: string[]
 }) {
   const [sorting, setSorting] = useState<SortingState>(initialSort ?? [])
   const [pagination, setPagination] = useState<PaginationState>({
@@ -83,7 +86,7 @@ export function InsightGrid<T extends RowData>({
     columns,
     data,
     getRowId,
-    state: { sorting, pagination },
+    state: { sorting, pagination, ...(pinnedLeft ? { columnPinning: { start: pinnedLeft, end: [] } } : {}) },
     onSortingChange: setSorting,
     onPaginationChange: setPagination,
   })
@@ -100,7 +103,7 @@ export function InsightGrid<T extends RowData>({
         {badge}
       </FrameHeader>
       <FramePanel className="flex flex-col gap-3">
-        <DataGrid table={table} recordCount={data.length} i18n={DATA_GRID_VI}>
+        <DataGrid table={table} recordCount={data.length} i18n={DATA_GRID_VI} tableLayout={pinnedLeft ? { columnsPinnable: true } : undefined}>
           <div className="w-full space-y-2.5">
             <DataGridContainer>
               <DataGridScrollArea>

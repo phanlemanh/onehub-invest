@@ -112,19 +112,20 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   xuất enrich, thẻ `enrich:`/`pair:`, `property_offers`, ứng viên ghép đã quyết sang tin kế (`superseded_by`); 6 khoá ngoại
   tới hai bảng là RESTRICT. Khoá S03/S05 «dính» (`pipeline/lib/offer-key.mjs`): nhóm repost thừa kế `offer_id` của tin
   chung nhiều post nhất, nhóm mới băm `'<S0x>|<post neo>'`; `originating_system_key` (RESO) cho S03/S05/S06 và listing.
-- Gom tin S03 hai tầng (GT5, `_acceptance/khoa-gom-hai-tang`, chưa gộp main): bước 4 transform-zalo có công tắc `ops_audit`
+- Gom tin S03 hai tầng (GT5, `_acceptance/khoa-gom-hai-tang`; **bật trên máy thu 26/12**, GT17): bước 4 transform-zalo có công tắc `ops_audit`
   `gom-tin:hai-tang` (`pipeline/lib/gom-tin.mjs` `congTacGom`, dòng mới nhất thắng, mặc định tắt → `repostKey` nguyên văn). Bật →
   `lib/gom-tin-hai-tang.mjs` `gomHaiTang`: tầng một gom bài thành bản chữ, tầng hai gom bản chữ cùng người thành tin theo mã toà/căn
   (`lib/gom-tin-ma.mjs`), phân khu từ danh bạ (`lib/gom-tin-phan-khu.mjs`) và lối B cho bản chữ cùng thiếu đúng các trường
   (Mạnh «GT5 chọn B», 20/11); lượt bật ghi bảng đổi `pipeline/logs/gom-tin-doi-<ISO>.tsv` (post_id, offer_id cũ, offer_id mới).
-  Bật trên máy thu là việc riêng sau khi gộp (OOS-5).
-- Đổi giá cùng căn (GT6, `_acceptance/doi-gia-cung-can`, chưa gộp main): sau `gomHaiTang`, công tắc `ops_audit` `gom-tin:doi-gia`
+  Lệnh bật, tắt có kiểm điều kiện: `pipeline/cong-tac-gom-tin.mjs`. Áp 26/12: 18.404 → 22.925 tin S03 sống, 0 cặp tin chỉ khác giá, 175 tin có
+  đổi giá (`docs/ops/nhat-ky-ap/2026-12-26-gt17-bat-doi-gia-cung-can.md`).
+- Đổi giá cùng căn (GT6, `_acceptance/doi-gia-cung-can`; **bật trên máy thu 26/12**, GT17): sau `gomHaiTang`, công tắc `ops_audit` `gom-tin:doi-gia`
   (`congTacDoiGia`, chỉ có tác dụng khi hai tầng bật, mặc định tắt) gộp tin cùng người, cùng loại, cùng mã căn đầy đủ khi chỉ khác giá
   (`gomDoiGia`, `lib/gom-tin-ma.mjs` `lopMa`/`MA_DAY_DU`); mã dạng tên toà (lớp `toa-hoac-can`, S1.06) và toà + trục chỉ gộp khi
   mọi bài ghi cùng một tầng. Giá tin = giá bài mới nhất; diện tích = bài mới nhất có ghi (theo công tắc hai
   tầng); ba cột `original_list_price`, `previous_list_price`, `price_change_timestamp` và lịch sử giá theo bài (`history_transactional`
   khoá `originating_system_history_key` = post_id, `lib/lich-su-gia.mjs`), trigger 059 bỏ qua qua biến phiên `onehub.gia_tu_bai`
-  (migration 176, chỉ máy thu, không sync cloud). Bật trên máy thu là việc riêng sau khi gộp.
+  (migration 176, chỉ máy thu, không sync cloud).
 - Gộp trùng S03 vừa tay (`_acceptance/s03-gop-trung-dung`, 27/10): khoá gom repost (`repostKey`, transform-zalo bước 4)
   thiếu phường hoặc diện tích thì thêm người đăng (`sender_id` → SĐT → chữ bài chuẩn hoá) — DB local 349 → 586 tin S03,
   nhóm lớn nhất 177 → 115 bài, đối soát không cho nghỉ tin nào. «Luồng 7 ngày qua» đếm «S03 — bài nhận» bằng đúng tập
@@ -199,7 +200,7 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   ghi phát biểu `source_field` cấp `Unit` (diện tích, PN, WC, hướng, loại hình, giá chủ đầu tư) cho căn danh bạ khớp mã căn S16; view
   `v_unit_thuoc_tinh`, `v_s16_gia_cdt` (118 loại mã mơ hồ toà); trang `/ops/registry/<id>` hiện ô phủ «Căn có thuộc tính». **Đã áp
   lên máy thu 19/11 15:30–15:52Z**: nạp 95.798, 441.193 phát biểu, 84.822 căn có thuộc tính / 111.331 căn có bí danh S16, khớp số đối
-  chiếu (nhật ký ở `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`). Không job đêm nào nạp lại hay ghi lại: lần thu S16 sau phải chạy tay. Chỉ local, không lên cloud.
+  chiếu (nhật ký ở `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`). Không job đêm nào nạp lại hay ghi lại: lần thu S16 sau phải chạy tay. Chỉ local, không lên cloud (quyền: mục 84).
 - Quy ước thuộc tính căn của nguồn kho (DA77, `_acceptance/chuan-hoa-thuoc-tinh-can`, migration 181 giữ số bù khỏi bản chiếu lên cloud): `docs/architecture/quy-uoc-thuoc-tinh-can.md`
   cho nghĩa cột S16, S10, S08, S17 theo nhà cao hay thấp tầng, khoá mã căn, ngưỡng (≥ 30 căn so được, ≥ 90% khớp S16, lệch ≤ 0,5 m²) và bốn điều kiện
   mở lại thu S17. Lệnh `pipeline/scripts/thuoc-tinh-can-nguon-kho.mjs` đối chiếu, bù ô S16 trống bằng phát biểu `observed`, rút khi hết đúng; S16
@@ -383,6 +384,8 @@ thu (S0x, launchd tự động) → raw snapshots (DATA-CONTRACT)
   sau làm; bỏ 8 lượt liền → JOB FAIL, thoát 75. Bảy bước đo của cloud-sync có job riêng `scripts/cloud-sync-do.sh` (mỗi
   giờ, plist chờ ZCode); `cloud-sync.sh` tự bỏ chúng khi job giờ vừa chạy trọn dưới 2 giờ, ngược lại tự chạy dưới cùng
   khoá. Đo 10/11 trên DB thử: transform-zalo + media + bait-gap ≈ 76 s/lượt — LT2 chưa cần.
+- **Đường nhanh của tin S03 (PL22 `duong-theo-tung-tin`, 27/12, công tắc đang tắt)**: `pipeline/lan-nhanh-s03.mjs` `luot` (chỉ ghi phần đổi) → `day` (đẩy riêng ba bảng
+  tin, dải, nơi gắn lên cloud, cùng khoá và cùng bộ soát với lượt đồng bộ thường); ba bước ảnh, giá mồi, hạng giá sang `scripts/s03-nhip-15.sh`. Tắt thì lượt nạp như trước, chỉ thêm một bước rỗng `day-rieng`.
 - **Kho thuộc tính dự án (DA15 `kho-thuoc-tinh-du-an`, 05/12; migration 171 (bản đầu 162, làm lại trên nền 169 của TS1 ngày 08/12) **chưa áp DB thật**, chỉ máy thu)**: `field_assertions`
   nhận resource `Subdivision`, `Complex` với khoá `node:<id>` và 21 trường mới theo sổ `assertion_field` của `pipeline/mappings.yaml`
   (RESO DD 2.1 trước, extension khai đủ sáu điều kiện); hai view đọc thuộc tính theo quy tắc chọn giá trị, `v_project_attributes`
@@ -404,18 +407,18 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
 
 | Mã · vai trò | Trạng thái (`source_registry`) | Lịch thật | Ghi chú |
 |---|---|---|---|
-| S01 · Tự thu ngắn hạn | active | thu **tuần**: CN 19:30 (`collector`, có jitter); 20:00 hằng ngày chỉ là **smoke** (1 trang kiểm selector, `smoke`) — không phải discovery | |
+| S01 · Tự thu ngắn hạn | active | thu **tuần**: CN 19:30 (`collector`, có jitter); 20:00 hằng ngày là **smoke** (1 trang kiểm selector, `smoke`); riêng thứ Tư từ 06/01/2027 lượt ấy quét đủ 15 trang (ZC42) | |
 | S02 · Hiệu chuẩn | active | 19:05 hằng ngày (`airdna-daily`), xoay vòng **43 market** trong `airdna_markets` (transform tự thêm market mới) — không phải «34 tỉnh» | chỉ `/ops/quality` (luật 5) |
 | S03 · Cộng đồng | active | gateway nhận liên tục; nạp 00:00 (`zalo-import`); tín hiệu sống 15′; bộ canh 5′ | media CHỜ tin ảnh (dbg-media) |
 | S04 · Địa giới mở | completed | một lần, chạy tay | |
 | S05 · Mạng xã hội | paused | job vẫn chạy 00/06/12/18h (`apify-facebook`) — `paused` hôm nay chỉ tắt đo độ tươi, chưa script nào tuân (G1, TV2b) | Mạnh chốt 24/10: nhà cung cấp trả 402 hết credit từ ~21/10, chờ reset 7/11; 118 offers giữ |
 | S06 · Rao vặt công khai | active | 05:30 (`chotot`: collect → import → transform → refresh → resolve) | ruler 150 phường; phone reveal chưa làm |
 | S07 · Cổng rao | không có dòng | — | chưa có collector; tự build nếu cần |
-| S08 · Danh mục dự án | paused | — | chưa có collector, `stg_s08_inventory` 0 dòng; ≤ 1 lần/tuần, chỉ nội bộ (luật 5) |
+| S08 · Danh mục dự án | paused | — | chưa có collector, `stg_s08_inventory` 0 dòng; ≤ 1 lần/tuần; tin: chỉ nội bộ; thông tin dự án và giá chủ đầu tư: công khai (luật 5, mục 38, mục 84) |
 
 ### 2.4 Chạy đêm (launchd)
 Đo `launchctl list` 26/10 — 12 nhãn đang nạp.
-- **Theo giờ**: 19:05 S02 (`airdna-daily`) · CN 19:30 S01 tuần (`collector`) · 20:00 smoke S01 (`smoke`) · 00:00 nạp S03
+- **Theo giờ**: 19:05 S02 (`airdna-daily`) · CN 19:30 S01 tuần (`collector`) · 20:00 smoke S01 (`smoke`; thứ Tư từ 06/01/2027 quét 15 trang, ZC42) · 00:00 nạp S03
   (`zalo-import`) · 00/06/12/18h S05 (`apify-facebook`) · 05:30 S06 (`chotot`).
 - **Theo nhịp**: 15′ cloud-sync + ops-facts (`cloud-sync`) · 15′ tín hiệu sống S03 (`zalo-heartbeat`) · 5′ bộ canh
   (`zalo-watchdog`).
@@ -424,6 +427,9 @@ không thêm tên nguồn thật (ADR-0007 sửa đổi 26/10); nhãn job, tên 
   `/api/v1/ops/dead-man` và mở issue `canh-bao` ở kho riêng tư khi máy thu ngừng đẩy facts hay S03 đứt; tắt tới khi Mạnh bật
   `DEAD_MAN_BAT` (runtime-map mục dead-man).
 - **Không chạy dưới launchd**: sao lưu ngoài máy (V1, `scripts/sao-luu-ngoai-may.sh` — công cụ có, chưa nạp lịch); `com.oneinvest.kev.plist` có tệp nhưng không nạp (`kev-gate` thay).
+- **Sổ lượt chạy** (BT5, BT6, ZC36, BT33, ZC37): 15′ `so-luot-chay` nạp dòng từng bước của mười bốn lịch vào `job_step_runs`; view `job_runs` cho Ops xem
+  bảy ngày. Từ ZC37, lịch S09 và S10 thu xong thì tự nạp bản mới vào DB; bản rỗng thì không nạp, lượt ghi hỏng.
+  Lượt kết sớm ở dạng ngắn là «Xong» ngay ở lần nạp kế tiếp, kèm số bước đã chạy (186); bước mới chưa khai đứng đầu lượt nào thì tính vào lượt ấy.
 
 ### 2.5 Số liệu hôm nay
 > ⚠ 23/10: 1.020/1.102 tin S03 trong `sale_offers` sinh từ snapshot giả `zalo-mock` (chỉ 82 tin thật) — số P1,
@@ -498,6 +504,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    thật vẫn tầng A, ngoài `/ops/sources` chỉ mã `S0x` + vai trò. Tên tài khoản thu chưa chốt. Sửa đổi ADR-0007.
 15. **S08 như nguồn hiệu chuẩn** (24/10): chỉ đọc, ≤ 1 lần/tuần, chỉ nội bộ, không tái xuất lên cổng công khai
    (AGENTS.md cạnh luật 5). **Thay bởi mục 38 (08/11)** cho thông tin dự án: còn giữ ≤ 1 lần/tuần, chỉ đọc, `stg_*` không sync nguyên bảng.
+   Quyền từng loại dữ liệu của S08: mục 84.
 16. **Ops trên cloud đọc số tổng hợp do máy local tính sẵn** (24/10, «Chọn A», ADR-0014): `push-ops-facts.mjs` đẩy
    độ tươi/SLO, job, lockdown, bản ghi 24h, số thẻ chờ (chỉ tổng hợp + mã `S0x`, qua bộ soát tầng A), mỗi khối có mốc
    đo; trang cloud chỉ đọc bảng đó, facts cũ > 45′ báo «máy local không đẩy số». Loại sync bản gọt và tunnel.
@@ -539,7 +546,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    nút vật thể listing gắn vào, ở mức sâu nhất biết được; UPI neo toà hoặc thửa, đúc một lần. Kế thừa hai chiều theo năm
    luật (chỉ trường thuộc vật thể, không đè, không tự nuôi, mâu thuẫn ra thẻ, rút dây chuyền). Nhà phố/đất: một vật thể tạm
    mỗi tin, gộp theo bằng chứng — toạ độ S06 chỉ là tín hiệu phụ. S08: vật thể chỉ-S08 ở local, giá trị chỉ-S08 không lên
-   Invest (**thay bởi mục 38**, 08/11: thông tin dự án S08 lên cloud và Invest). Hàng code thay PL11, PL24 và thêm hàng Người — giám sát cắt vào lộ trình.
+   Invest (**thay bởi mục 38 và mục 84**, 08/11: thông tin dự án S08 lên cloud và Invest). Hàng code thay PL11, PL24 và thêm hàng Người — giám sát cắt vào lộ trình.
 23. **Quỹ hàng là sản phẩm SaaS riêng** (29/10, Mạnh chốt «Chốt app riêng» và «Chốt, viết ADR»; **ADR-0017**): ứng dụng
    quản lý hàng cho sàn môi giới, phía cung của Platform, **không phải cổng thứ ba** của Invest — `app/` không có route nào
    của nó; kho riêng tư `onehub-quy-hang`, cơ sở dữ liệu riêng. Nguyên tắc SaaS: cơ chế ở kiến trúc, mỗi kết nối là một
@@ -570,7 +577,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
    Housing Dictionary của Beike. Tra căn khi giao dịch và xác nhận nằm ở Quỹ hàng, đội mình đi cùng đường như một công ty;
    trang Ops để kiểm độ phủ và vận hành. Máy thu kéo sự kiện lớp danh mục về, thành phát biểu qua cửa kiểm; Invest không mở
    cửa vào (ADR-0017 §6 sửa). Vật thể ra khỏi máy thu khi có tin hoặc có xác nhận; thứ chỉ từ S08 ở lại, kể cả tên toà
-   (ADR-0016 §9 sửa; vế «chỉ từ S08 ở lại» **thay bởi mục 38**, 08/11). Lát đầu Ocean Park 1 và Grand Park cao tầng, mở thêm bằng cấu hình. Không trả theo lượt; hai công ty độc
+   (ADR-0016 §9 sửa; vế «chỉ từ S08 ở lại» **thay bởi mục 38 và mục 84**, 08/11). Lát đầu Ocean Park 1 và Grand Park cao tầng, mở thêm bằng cấu hình. Không trả theo lượt; hai công ty độc
    lập cùng giá trị thì lên lớp sự thật. Hàng: DB1, DN1–DN4; mục chờ DN5–DN7.
 29. **S01 thu theo ID có trong danh sách S02** (03/11, Mạnh chốt «Cho dùng ID S02», sửa luật 5 và ADR-0009): tìm kiếm S01 chạm
     trần 15 trang nên chỉ phủ khoảng 2,3% số căn hoạt động ở 3 thành phố. Mở thẳng trang chi tiết theo ID; số S02 không lên cổng, doanh thu
@@ -578,7 +585,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 30. **Gắn tin S03 vào căn làm đầu tiên sau 05/11, diện tích đi theo** (04/11, Mạnh chốt «Gộp, làm đầu tiên»): chuỗi `GC0`, `GCQ1`, `GCQ2`, `GC1`, `DN1`, `DB1`,
     `PL13`, `PL20`, `GC2`, `GC3` (mốc `GCM1`), bắt đầu từ Ocean Park. Đo 04/11: 0/3.708 tin S03 gắn căn; chỉ 45/2.175 tin thiếu m² có trục.
     Diện tích tin ghi thành phát biểu, tin khác nhận dải kèm nhãn «suy ra», không vào `area_m2`, giá/m², thước giá. S08 chỉ đối chiếu nội
-    bộ, luật 5 và ADR-0016 §9 không đổi (vế này **thay bởi mục 38**, 08/11: giá trị S08 là thông tin dự án công khai; diện tích suy ra vẫn theo luật «suy ra» ở trên). Ba câu còn mở chốt ở Cổng Phạm vi của `GC3`: `docs/plan/pham-vi-gan-can-s03-0411.md`.
+    bộ, luật 5 và ADR-0016 §9 không đổi (vế này **thay bởi mục 38 và mục 84**, 08/11: giá trị S08 là thông tin dự án công khai; diện tích suy ra vẫn theo luật «suy ra» ở trên). Ba câu còn mở chốt ở Cổng Phạm vi của `GC3`: `docs/plan/pham-vi-gan-can-s03-0411.md`.
     Mạnh và đội kiểm tay theo từng nhóm trước, thống kê trường hợp rồi mới làm bộ đọc: đo 04/11 chưa có nhãn người nào.
     **Sửa Q4/H5** (Mạnh chốt «Cho ghi suy ra»): mỗi nhóm có quy ước chuẩn hoá; quy ước đã qua người và đạt eval theo nhóm được tự ghi giá trị kèm nhãn
     «suy ra» và căn cứ, chữ bài nói khác thì chữ bài thắng; người duyệt một lần cho mỗi phiên bản. Ngữ cảnh chưa qua eval vẫn không tự quyết. Hàng `GCQ1`, `GCQ2`.
@@ -883,7 +890,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       đã có — danh mục, tin rao và mã căn lấy bằng đăng nhập — vào đường ống. Mã căn S16 là nguồn tin cậy cao nhất khi dựng cây
       toà → căn ở các dự án của chủ đầu tư đó, xếp trên S08 và trên mã suy từ tin S03. **Chưa có lời**: thu định kỳ bằng phiên đăng
       nhập; hiện mã căn lấy bằng đăng nhập lên cổng Invest hay API công khai; hiện tin rao S16 lên cổng — mặc định **chỉ nội bộ** tới
-      khi Mạnh nói khác. Trường nguồn và tên thư mục bản thu mang tên thật nên chỉ ở máy thu; mọi thứ rời máy đổi về `S16`. Phiên
+      khi Mạnh nói khác (**thay bởi mục 84**, 25/12: thông tin dự án S16 ra cổng và API; tin rao, giá, quỹ căn S16 vẫn chỉ nội bộ). Trường nguồn và tên thư mục bản thu mang tên thật nên chỉ ở máy thu; mọi thứ rời máy đổi về `S16`. Phiên
       đăng nhập, định danh tài khoản thu vẫn là tầng A (luật 6). Hàng DA33: bộ nạp `import-s16*` vào bảng stg là làn thu (ZCode viết,
       Claude duyệt hợp đồng); Claude viết migration 103 và phần từ stg vào danh bạ.
     - **Nguyên tắc thu chung** (14/11, Mạnh ở phiên liên làn): «nơi nào dùng API để thu được thì để làn thu thu nhanh và thu hết,
@@ -986,7 +993,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
         ký (lệch → thẻ); hành vi mới là hàng nối tiếp dựng trên dữ liệu DA33, tính phân khu hiệu lực ở view `v_toa_nut_vung`
         (cột gốc của toà giữ nguyên vì rào chỉ-thêm 082).
       - **Q-C phân khu từ danh sách khu S16.** S16 đúc nút phân khu từ danh sách khu chủ đầu tư công bố, qua thẻ luật (mục 38:
-        phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud.
+        phân khu là thông tin dự án công khai). Mã căn lấy bằng đăng nhập vẫn không lên cloud (quyền: mục 84).
     - **«Trong hệ VGP»** (Mạnh gõ ở phiên P4, theo nhật ký giám sát 01:32Z): khi đếm bài lạc dự án trong nhóm S03 (TG2 AC-10),
       bài Masteri Centre Point và Lumière Boulevard tính trong hệ Grand Park. **Chỉ là cách chấm**, không gộp nút danh bạ; bài
       có chữ nêu rõ hai dự án này mà khớp nút riêng vẫn giữ dự án của chữ.
@@ -1807,6 +1814,10 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       - model ngoài ba model đã duyệt để đọc tin (luật 6, mục 33).
     - **Thi hành:** HT87 trần chung tiền model. Lúc ghi mục này, trần trong mã còn đặt theo từng việc, từng lượt; chưa có chỗ nào cộng
       chung theo ngày và tháng, nên trần chung chưa tự chặn được cho tới khi HT87 chạy.
+    - **As-built (24/12, HT87, chờ Cổng Bằng chứng, chưa áp lên máy thu):** mọi lời gọi model trả tiền đi qua một lớp trần và ghi sổ `ai_spend`
+      (migration 183); số trần ở `agent/config/tran-chung.json`. Đơn vị ghi sổ là USD, theo hợp đồng Mạnh duyệt 23/12, nên PL31b giá model
+      Gateway nằm chung hồ sơ. Đo trên bản chép DB máy thu: tháng 12 có 97.712 lời, 126,63 USD, ngày cao nhất 10,84 USD, phát lại qua luật trần
+      thì không lời nào bị từ chối. Cách vận hành: `docs/ops/runtime-map.md`, mục «Trần chung tiền model».
 
 83. **Đích 10 phút của vòng phút tính tới lúc tin hiện; PL22 xếp ngay sau HT85** (24/12). Việc: chưa có mã · tên ngắn «gói lộ
     trình 25/12». Sửa vế «tin đã làm giàu» trong đích 10 phút của mục 78 và của `docs/plan/muc-tieu-tu-dong-hoa-1512.md`.
@@ -1820,6 +1831,48 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Hai lời này KHÔNG phủ:** mở lại TT2 đọc gộp S03 liên tục (vẫn xếp lại) · phạm vi và kế hoạch của PL22 (hạng T3, còn Cổng Phạm vi và
       Cổng 1.5) · bật thật đồng bộ tăng dần · đổi hẹn đồng bộ 15 phút xuống 2 phút · đổi nhịp nạp trên máy thu · mức p90 ≤ 30 phút (vẫn
       là số đề nghị) · tin chỉ có ảnh (giữ ở máy thu, không hiện trên cổng).
+    - **Chốt thêm 25/12 khi duyệt phạm vi PL22 tin P1 đi thẳng tới Invest** (hồ sơ `duong-theo-tung-tin`): mức p90 ≤ 30 phút là thước của S03; nhịp nạp S03 5 phút một lần, cả ngày
+      đêm. Đổi lịch thật trên máy thu và đẩy riêng lên cloud vẫn cần lời riêng của Mạnh, kèm số đo sau khi gộp.
+
+84. **Quyền dùng của từng nguồn khai ở một sổ, theo từng loại dữ liệu** (25/12). Việc: BT11 quyền dùng của nguồn một chỗ, hồ sơ
+    `quyen-dung-cua-nguon-mot-cho`. Sổ: khối `source_rights` của `pipeline/mappings.yaml`.
+    - **Lời Mạnh:** 25/12, hai lần, gõ ở phiên của hàng. Lúc 17:02 (giờ Việt Nam), lệnh duyệt Cổng Phạm vi kèm chữ «duyệt», nhận cả bốn khuyến nghị dưới.
+      Lúc 17:26, Cổng 1.5: «BT11 kế hoạch: duyệt; bộ quét: chặn; đoạn luật 5: duyệt».
+    - **Bốn câu đã hỏi và khuyến nghị được nhận:**
+      - S16: thông tin dự án ra cổng ở mức tên toà, ra API ở mức tra từng căn, theo ba lần Mạnh ký sau mục 48; tin rao, giá và quỹ căn S16
+        chỉ nội bộ.
+      - S10: thông tin dự án, giá và quỹ căn chỉ nội bộ tới khi có lời. Mục 38 không kể tên S10.
+      - Nguồn chưa có lời nào: giữ đúng cái đang chạy. S04 (thông tin dự án) và tin rao S05 công khai; ảnh S05, tin rao S07, thông tin dự án
+        S12, S13, S14, S15, S17 chỉ nội bộ.
+      - S08: theo lời 08/11 (mục 38): thông tin dự án, giá chủ đầu tư, trạng thái quỹ căn công khai; tin rao S08 không bao giờ hiện.
+    - **Không phải câu hỏi, có trong bảng quyền Mạnh duyệt cùng lúc:** ảnh tin S01 ra cổng (trang thuê ngắn hạn, đang chạy), không ra API.
+    - **Thi hành:** nguồn hay loại dữ liệu chưa khai thì bị chặn. Đổi quyền là sửa sổ và cần lời riêng của Mạnh. CI chặn gộp khi mã ghi cứng
+      quyền theo mã nguồn ngoài sổ.
+    - **Chưa phủ:** đường lên cloud và view danh bạ chưa đọc sổ (BT11b); tới lúc ấy, tắt quyền thông tin dự án hay giá chủ đầu tư thì CI đỏ
+      và nêu đường phải sửa, chứ dữ liệu chưa tự ngừng ra.
+
+86. **Ngày khép bảy mốc, việc trong từng mốc và ba câu đo** (01/01/2027). Việc: HT129 ngày mốc và việc vào mốc. Sửa vế «không gắn ngày» của sáu
+    mốc MSD (mục 78) và hạn 10/12 của MS4 (mục 72).
+    - **Lời Mạnh:** 01/01 lúc 09:08:31 giờ Việt Nam (02:08:31Z), gõ ở phiên giám sát, nguyên văn: «Thẻ ngày mốc 30/12: theo khuyến nghị cả năm
+      câu, ngày theo bảng 01/01: MS4 11/01, MSD6 14/01, MSD1 24/01, MSD2 25/01, MSD3 28/01, MSD5 28/01, MSD4 30/01».
+    - **Câu 1, ngày khép:** MS4 một căn một dòng 11/01 · MSD6 quyền dùng của nguồn 14/01 · MSD1 vòng thu 24/01 · MSD2 vòng phút 25/01 · MSD3 vòng
+      đêm 28/01 · MSD5 vòng canh 28/01 · MSD4 vòng học 30/01. Ngày trên thẻ 30/12 đã bị bảng này thay. Căn cứ: lượt tính lại sáng 01/01, mức 8 trên
+      10, giả định bốn việc chạy song song. Phiên audit so nhịp mỗi sáng và báo khi hụt.
+    - **Câu 2, chín việc ra khỏi mốc, làm sau** (mốc mới MSD0-sau, chưa có hạn): VH8 RAM và swap máy thu trên Ops · DO1b mẫu soát theo khu trọng
+      tâm · HD18 tên đường ghi thêm ngõ · DV8 dọn khu không làm dừng lượt nạp · TVN1 đúng danh sách nhóm đang thu · CG21 soát tên nguồn bằng bộ
+      chung · HT38 so cột với lược đồ thật · HT42 chuỗi kết nối giả hết tài khoản · NG7 giao người phụ trách môi giới (vẫn tạm dừng).
+    - **Câu 2, mười việc vào mốc:** MS4: GT21 gom tin thuê cùng căn, HT118 ô Gom cụm đếm đúng S03 · MSD1: ZC43 S06 một trang hỏng không mất cả
+      mục · MSD2: AC7 ảnh cho tin mới, BT37 biểu đồ vòng phút · MSD3: GT22 tin S03 ngừng rao, BT23 rút tin ở lượt đêm · MSD5: HT111 cảnh báo
+      tới điện thoại, HT114 báo máy thu chết đúng hẹn, HT121 báo khi một mục thu tụt hẳn.
+    - **Câu 3, thước khép MS4:** còn 0 cặp dòng S03 trên Căn giá tốt có bằng chứng cùng căn mà không có lý do để tách. Sáng 30/12 còn 126 dòng lặp
+      (thuê 109, bán 17). Định nghĩa bằng chứng và lý do ở ghi chú mốc MS4.
+    - **Câu 4, căn đạt chuẩn:** đếm theo khung 08/11 (mỗi loại nhà một đích riêng), chỉ tính S03, S06 làm thước so, nối 78 tin đã gắn đúng căn vào
+      phép đếm. Làm trong DO5 nối căn vào thang bậc; có số đúng rồi mới trình đích mới.
+    - **Câu 5, thước 1 của đợt:** 100% lượt của 18 lịch có sổ, bảy ngày liền. Sáu lịch được miễn, có tên: nhịp S03, canh S03, dịch vụ nhận bài, gửi
+      cảnh báo, tự bật cơ sở dữ liệu, áp lệnh từ Ops. Chữ đầy đủ: `docs/plan/dot/msd-nam-vong/LUAT-rieng.md`.
+    - **MSB danh bạ môi giới khép**, ngày khép 19/12 (ngày hàng cuối giao): đo lại 30/12, 7.368 trên 7.983 môi giới S06 có SĐT của chính mình.
+    - **Lời này KHÔNG phủ:** phạm vi GT21, phạm vi và việc áp luật 21 ngày của GT22, luật rút tin của BT23 (mỗi việc một thẻ riêng) · gửi cảnh báo
+      thử và khoá của HT111, HT114 · ghi cloud, lịch launchd mới, xoá dữ liệu.
 
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
@@ -1850,6 +1903,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 > kho chạy kit Delivery Loop 3.10.0 (HT65, PR #803). Sáu mốc có ngày đã đủ hàng và đóng: MS5a (07/12), MSV2 (05/12), MSV1
 > (11/12), MSA (08/12), MS5c (16/12), MS5b (19/12); MS3 đã khép 06/12. MS4 và MSB chưa đóng vì thước chưa đổi trên màn. GT6
 > sang MSD3, ZC29 sang MSD2, NG5 và NG7 sang MSD6; đợt kế là MSD.
+>
+> **Từ 01/01 (mục 86):** bảy mốc có ngày khép: MS4 11/01, MSD6 14/01, MSD1 24/01, MSD2 25/01, MSD3 28/01, MSD5 28/01, MSD4 30/01. Mười việc vào
+> mốc, chín việc sang MSD0-sau. MSB khép (19/12).
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
@@ -1889,6 +1945,7 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | M5 | pgvector — chỉ khi đo thấy cần | ⬜ kháng cự |
 | HITL | /ops/review Review Queue (12 entity_match seeded) | ✅ c6eea64 |
 | MH1 | agent làn Claude sang Haiku 5.5 cloud (bỏ Qwen/MTPLX), model theo `agent/config/model-agent.json`, Anthropic thẳng rồi Gateway, trần tiền mỗi lượt; đo thật 130 lời: JSON 96 %, giải thích 100 %, kết luận đổi 0, 0,049 USD | 🔶 chờ chấm S4 (`_acceptance/model-may-sang-haiku/`) |
+| HT87 | trần chung tiền model 20 USD/ngày, 500 USD/tháng cho mọi việc, kèm PL31b giá model Gateway bằng USD: sổ `ai_spend` (183), hai số tiền ở `/ops/ai-calls`, cảnh báo 80% và khi chạm trần | 🔶 chờ chấm S4 (`_acceptance/tran-chung-tien-model/`) |
 | M-3 | enrich qua đề xuất: `enrichment_proposals` (033) + luật xác định + thẻ `agent_output` /ops/review; E1 trái LLM → thẻ đối chiếu chọn một bên | ✅ PR #14 (`_acceptance/enrich-qua-de-xuat/`) |
 | M-3b | hậu kỳ enrich: đề xuất sống qua nạp lại (039 + `writeOffers`, khoá ngoại RESTRICT) · hoàn tác có audit (036 + `enrich-revert`) · E1 không suy land từ tên nhóm | 🔶 chờ Cổng Bằng chứng (`_acceptance/enrich-hau-ky/`); sau merge: áp 036 → 039 lên DB local TRƯỚC lượt nạp đêm kế, rồi hoàn tác 639/644 (Hỏi-2) |
 | R-PL | Review kiến trúc phân loại + enrich (`docs/architecture/classification-enrich-review.md`, khung `docs/product/FRAMING.md`): sổ 20 lỗi (L01–L20), kiến trúc đích, việc theo làn; khung RESO ở ADR-0013 | 🔶 FRAMING đã duyệt; chờ Mạnh quyết Q2–Q12 (Q1 Kev thành nhãn đã chốt) |
@@ -1922,7 +1979,9 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | DA1 | Danh bạ vật thể dựng toà ở cả 34 tỉnh: bảng ISO trong migration 088, ISO suy từ khu vực, chủ đầu tư `source_field` — `_acceptance/danh-ba-vat-the-toan-quoc` (T3, 088) | 🔶 Mạnh duyệt Cổng Phạm vi và kế hoạch 10/11, đang làm; sau gộp: áp 088 lên máy thu là lời riêng của Mạnh (`pg_dump` trước) |
 | PL20 | Ghép tin S03 vào toà hoặc vùng của Danh bạ (Ocean Park 1, Grand Park): phát biểu `universal_property_id`/`subzone_node_id` trên từng bài theo bốn `rule_id` `ghep-toa-*`, view `offer_building` (một tin một nơi gắn hoặc xung đột), bước gắn cuối mỗi lượt nạp S03 trong giao dịch riêng — `_acceptance/ghep-tin-vao-danh-muc` (T3, 117) | 🔶 vòng S3→S4; bản chép 19/11: 3.448/6.757 = 51,03% tin căn hộ S03 hai khu, xung đột 0,44%, khớp phép đếm độc lập lệch 0,09%; sau gộp: áp 113 → 118 (DA40) → 117 + lượt gắn đầu theo `ho-so-ap.md`; đo lại sau DA46; không lên cloud |
 | DA40 | Thuộc tính căn S16 (diện tích, PN, WC, hướng, loại hình, giá chủ đầu tư) trên Danh bạ Ops máy thu — `_acceptance/thuoc-tinh-can-s16` (T2, 113 + 118) | ✅ gộp PR #491; áp lên máy thu 19/11 15:30–15:52Z, số thật khớp số đối chiếu (+2 căn grand-park, lời Mạnh 02:39Z), nhật ký `docs/ops/nhat-ky-ap/2026-11-19-da40-thuoc-tinh-can-s16.md`; việc theo sau: DA48 rút thuộc tính khi căn thành mơ hồ toà |
-| GT5 | Gom tin S03 hai tầng sau công tắc `gom-tin:hai-tang` (mặc định tắt): bản chữ → tin theo mã toà/căn, phân khu, người đăng — `_acceptance/khoa-gom-hai-tang` (T3) | 🔶 S3 xong 04/12, chờ chấm S4 trên M5 |
+| GT5 | Gom tin S03 hai tầng sau công tắc `gom-tin:hai-tang` (mặc định tắt): bản chữ → tin theo mã toà/căn, phân khu, người đăng — `_acceptance/khoa-gom-hai-tang` (T3) | ✅ bật trên máy thu 26/12 cùng GT17 |
+| GT17 | Bật đổi giá cùng căn: áp 176, bật gom hai tầng rồi đổi giá trên máy thu — `_acceptance/bat-doi-gia-cung-can` (T3, 176) | ✅ áp 26/12 22:08–22:29, kiểm XANH; nhật ký `docs/ops/nhat-ky-ap/2026-12-26-gt17-bat-doi-gia-cung-can.md` |
+| GT19 | Căn giá tốt không lặp căn: các tin bán S03 đang rao cùng một căn thành một dòng ở `/ops/deals`, kèm mục «Tin cùng căn» — `_acceptance/gia-tot-khong-lap-can` (T3, 189) | ✅ gộp PR #899, áp máy thu 27/12 20:56–20:57: 701 tin thành 532 dòng; cột trên cloud thêm 27/12 21:58 theo lời riêng của Mạnh; nhật ký `docs/ops/nhat-ky-ap/2026-12-27-gt19-can-gia-tot-khong-lap-can.md` |
 | G-3 | Kev-V media gate + VLM collage + LLM judge (≡ A2) | ⬜ |
 | R2-R4 | asset_nodes mở rộng (subzone/building; geo-polygon; dedup căn) | ⬜ |
 
@@ -1983,7 +2042,10 @@ Theo dõi: giám sát đợt báo một dòng mỗi ngày (hiện tại so với
 | V30 | HT69 chặn tin ảnh lên cloud: tin S03 đọc từ bài chỉ có ảnh giữ cả dòng con lẫn ảnh ở máy thu — `media_public`, `offer_area_band` có bộ lọc, bộ dựng ảnh công khai và thước «tin có ảnh» bỏ qua tin này theo cùng một luật; hai phép soát trong `npm test` bắt bảng con mới quên lọc. Bản chép 20/12: 199 trong 7.823 dòng ảnh rời cloud ở lượt đồng bộ đầu sau gộp. 193 tệp cũ trên thùng: lệnh `pipeline/scripts/don-anh-tin-anh.mjs` (thùng thật chỉ trên DB máy thu; chỉ trả lời «không thấy tệp» đúng khuôn Storage mới tính là đã mất), chờ lời riêng của Mạnh. Phép quét lược đồ chạy thật trên CI (DB thử riêng của job `pipeline`) — `_acceptance/chan-tin-anh-len-cloud` (T3) | 🔄 vòng 2: sửa sau Cổng Bằng chứng |
 | V31 | HT11 thẻ S08 có số thật: migration 179 sửa dữ liệu hai dòng `source_registry` — S08 khai hai bảng nạp `stg_s08_inventory`, `stg_s08_project`, bỏ `reason` cũ, `note` mới; S07 `paused` kèm lý do và điều kiện thu lại (giữ nguyên khi đã có lần bật lại qua Ops hay có bản thu từ 05/12). Thẻ S08 trên `/ops/collections` hết cảnh báo «chưa khai bảng nạp» và hiện số; thẻ S07 «Tạm dừng», vẫn còn lần thu cuối. Không đổi cột, bộ đo, giao diện, sync-cloud — `_acceptance/so-nguon-s11-s08-dung-trang-thai` | 🔄 chưa gộp, chưa áp |
 | V32 | HT86 thước TT1 theo kịp chữ giữ chỗ: `pipeline/sql/460_thuoc-do-tre.sql` đếm cả tin S03 thiếu m² hiện nhờ dải diện tích (GC3), mốc «đủ trường» của tin ấy là muộn hơn giữa dữ kiện đầu tiên và dải đầu tiên (Mạnh duyệt 23/12); tập tin thước bằng đúng tập cổng. Ca DB của thước tự dựng DB riêng ở lượt chấm và CI GitHub, nơi khác thì từng ca bỏ qua có tên; ca canh `scripts/thuoc-dang-den-invest-noi-chay.test.mjs` đỏ khi một tệp `scripts/*.test.mjs` tự thoát mà không khai. Không đổi luật tin nào lên Invest — `_acceptance/thuoc-tt1-theo-chu-giu-cho` | 🔄 chưa gộp |
-| V33 | BT21 lệnh kiểm chuẩn đầu ra từng nguồn: lệnh chỉ đọc `scripts/chuan-dau-ra/chuan-dau-ra.mjs` in cho mỗi nguồn đang thu bốn ô (đúng khuôn theo bộ kiểm BT3, tươi theo sổ nguồn, đủ theo `pipeline/sql/470_chuan_dau_ra.sql`, nhịp và trần theo bản thu trên đĩa); mức Mạnh duyệt 24/12 nằm ở `scripts/chuan-dau-ra/muc-chuan.json`, đổi mức là một PR sửa tệp ấy, cần lời Mạnh. Ô thiếu mức hiện «chưa khai chuẩn», không bao giờ «đạt». Dòng cuối «được phán n/tổng · đạt cả bốn chuẩn m/tổng»; thước MSD1 đọc số thứ hai. Không migration, chưa gắn vào lịch chạy — `_acceptance/chuan-dau-ra-cua-nguon` | 🔄 chờ Cổng Bằng chứng |
+| V33 | BT21 lệnh kiểm chuẩn đầu ra từng nguồn: lệnh chỉ đọc `scripts/chuan-dau-ra/chuan-dau-ra.mjs` in cho mỗi nguồn đang thu bốn ô (đúng khuôn theo bộ kiểm BT3, tươi theo sổ nguồn, đủ theo `pipeline/sql/470_chuan_dau_ra.sql`, nhịp và trần theo bản thu trên đĩa); mức Mạnh duyệt 24/12 nằm ở `scripts/chuan-dau-ra/muc-chuan.json`, đổi mức là một PR sửa tệp ấy, cần lời Mạnh. Ô thiếu mức hiện «chưa khai chuẩn», không bao giờ «đạt». Dòng cuối «được phán n/tổng · đạt cả bốn chuẩn m/tổng»; thước MSD1 đọc số thứ hai. Không migration; bước đo mỗi ngày là C2 (V34) — `_acceptance/chuan-dau-ra-cua-nguon` | 🔄 chờ Cổng Bằng chứng |
+| V34 | C2 ghi chỉ số thu thập mỗi đêm: `scripts/chuan-dau-ra/moi-dem.mjs` chạy lệnh BT21 một lần mỗi ngày từ 11:00 giờ VN, trong job đo `pipeline/do-lam-giau.mjs` của chuỗi 15 phút, ghi mỗi nguồn đang thu một dòng `dq_check_results` `scorecard:chuan-dau-ra` (bốn ô kèm số đo, mức, số thu hôm trước); hỏng thì thử lại tối đa ba lần, không đổi mã thoát của chuỗi. Báo cáo sáng đếm nguồn chưa đạt và nguồn không có số; hiện ở bảng «Kiểm chất lượng» của `/ops/quality`; `scripts/chuan-dau-ra/chuoi-dat.mjs` đếm số ngày đạt liền, thước của MSD1. Không migration, không plist mới, không đụng `cloud-sync.sh` — `_acceptance/chuan-dau-ra-moi-dem` | 🔄 chờ Cổng Bằng chứng |
+| V36 | PL22 tin P1 đi thẳng tới Invest: lượt nạp S03 chỉ ghi tin đổi, rồi đẩy riêng tin đổi lên cloud không chờ lượt đồng bộ thường; đích p50 ≤ 10, p90 ≤ 30 phút từ lúc bài vào máy (Mạnh chốt 25/12). Công tắc `s03:lan-nhanh` ba nấc, gộp xong vẫn tắt; bật nạp nhanh kèm lịch 5 phút và bật đẩy cloud là hai lời riêng của Mạnh. Lượt 00:00 vẫn ghi toàn bộ và đếm tin khác. Thước `scripts/thuoc-dang-den-invest.mjs` đọc cả hai đường, đếm tin kẹt quá 30 phút, in làm giàu riêng — `_acceptance/duong-theo-tung-tin` (T3) | ✅ vào main 30/12 (PR 908); công tắc `tat`, chưa bật nấc nào |
+| V37 | BT34 biểu đồ số thu theo ngày: khối «Số thu theo ngày» ở `/ops/collections` (S02 ở `/ops/quality`) vẽ mỗi nguồn đang thu số thu từng ngày 14, 30, 60 ngày, mức phải có và dấu bốn chuẩn của ngày; đọc dòng C2 (V34) trong `dq_check_results`. Lệnh `scripts/so-thu-cu.mjs` ghi một lần số thu cũ tối đa 60 ngày, mỗi nguồn một dòng, tên kiểm `scorecard:so-thu-cu`. Không migration, không lịch mới. BT38 hai chữ trang số thu sửa hai lỗi chữ còn lại: mức chưa duyệt nói «đang chờ duyệt» ở mọi chỗ in mức, `completeness.limit` có nhãn — `_acceptance/bieu-do-chuan-dau-ra-theo-ngay` | ✅ gộp 30/12 (PR 914); 17:08 cùng ngày ghi 7 dòng số cũ trên máy thu: 7 trên 7 nguồn có hình, 28 → 406 điểm, lệch 0. Dấu bốn chuẩn và hình mức chỉ có từ 29/12 |
 
 ### Track 6 — Chuẩn UI/UX ReUI
 | # | Việc | Trạng thái |

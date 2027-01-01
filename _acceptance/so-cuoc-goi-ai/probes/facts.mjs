@@ -7,7 +7,7 @@ import { spawnSync } from "node:child_process"
 import { readFileSync, rmSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { ROOT, SERVER, dbRong, mau, moi, pg, xoaDb, MIGRATION } from "./_db.mjs"
+import { ROOT, SERVER, dbRong, mau, mauDay, moi, pg, them183, xoaDb, MIGRATION } from "./_db.mjs"
 import { tongHopDong } from "../../../pipeline/lib/ai-calls.mjs"
 
 console.log(`root ${ROOT} sha ${spawnSync("git", ["-C", ROOT, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim()}`)
@@ -36,7 +36,8 @@ function dung(env) {
     cwd: path.join(ROOT, "app"), encoding: "utf8", env: { ...process.env, VERCEL: "1", DATABASE_URL: `${SERVER}/${DB_RONG}`, ...env }, timeout: 120_000,
   })
   if (r.status !== 0) throw new Error(`dựng trang lỗi: ${(r.stderr || r.stdout).split("\n").slice(-4).join(" | ")}`)
-  return JSON.parse(r.stdout.trim().split("\n").pop())
+  const dong = r.stdout.trim().split("\n").pop()
+  return { ...JSON.parse(dong), byte: Buffer.byteLength(dong) }
 }
 
 // 1. DB thử đầy đủ cho bên ghi.
@@ -50,8 +51,9 @@ await thu.connect()
 const rong = await dbRong(DB_RONG)
 try {
   await thu.query(MIGRATION)
+  await them183(thu)
   await thu.query("delete from ai_calls where viec like 'sca-mau-%'")
-  const calls = mau()
+  const calls = [...mau(), ...mauDay(500)]
   await moi(thu, calls)
   const k = spawnSync(process.execPath, [path.join(ROOT, "pipeline/push-ops-facts.mjs"), "--kho", "--ra", RA], {
     cwd: path.join(ROOT, "pipeline"), encoding: "utf8", env: { ...process.env, DATABASE_URL: `${SERVER}/${DB_THU}` }, timeout: 300_000,
@@ -81,6 +83,8 @@ try {
   const mauTrang = t.nhom.filter((n) => n.viec.startsWith("sca-mau-"))
   if (t.state !== "fresh" || JSON.stringify(mauTrang) !== JSON.stringify(ky)) loi(`LECH SO MAY CHU: state ${t.state}`)
   else console.log("ok may chu co so: bang khop ham tong hop")
+  if (t.byte > 65536) console.log(`ok dau ra trang ${t.byte} byte, vuot 65536`)
+  else loi(`CA KHONG DO: dau ra trang ${t.byte} byte, chua vuot 65536`)
   const cu = new Date(Date.now() - 2 * 3600e3).toISOString()
   await day({ ...tuoi, blocks: { ...tuoi.blocks, aiCalls: { ...block, measured_at: cu } } })
   const s = dung()
