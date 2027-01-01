@@ -179,6 +179,15 @@ Kế hoạch màn (ReUI): bề mặt vận hành · trang cài đặt kết nố
 - [ ] **Step 2:** `design-floor-s3.mjs`; bốn bộ quét kèm `CI=true` chạy song song; soát tên nguồn, email, chuỗi kết nối từng commit.
 - [ ] **Step 3:** `status: implemented`, báo giám sát một tin kèm sha40, chờ gọi khe rồi chấm bằng kit 3.12.0.
 
+## Chồng tệp với VHZ6 khoá tin riêng mọi tài khoản S03
+
+Soi nhánh `fix/khoa-tin-rieng-tai-khoan-s03` tại `edc2fda16`. Chung đúng một tệp mã: `app/src/lib/zalo-admin.ts`.
+
+- VHZ6 sửa bước kiểm cấu hình và ba chỗ ghi (thêm, gỡ tài khoản, bật tắt nhóm). VH6 sửa phần đăng nhập QR (từ dòng 354) và thêm một trường ở `zaloAdminPaths`. Không hàm nào cả hai cùng sửa.
+- VHZ6 không chạm `login/route.ts`, `components/ops/sources/**`, runbook §6.
+- Cả hai dùng chung bốn bộ kiểm đã ký của `zalo-admin.ts`, không bên nào sửa chúng. Hàng gộp sau phải chấm trên `main` đã có hàng gộp trước, vì phép đo của nó khai đúng tệp này.
+- Đề nghị: VHZ6 vào trước. Giám sát quyết thứ tự; VH6 viết mã được ngay sau khi Mạnh duyệt, lấy `main` trước lượt chấm.
+
 ## Giao và lùi
 
 Gộp là chạy sau khi máy thu kéo `main` và dựng lại app. Không áp DB, không đổi cấu hình. Lùi bằng hoàn lại commit gộp. Hai điều chỉ thấy khi quét QR thật ghi vào Known limits, kiểm bù ở lần quét kế tiếp.
