@@ -12,8 +12,8 @@ flowchart TD
   GD --> DB["Đã bác từ khám phá<br/>3 việc"]
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
-  GB --> DG["Đã giao<br/>378 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>235 việc"] --> GG{"Cổng Giá trị"}
+  GB --> DG["Đã giao<br/>379 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>236 việc"] --> GG{"Cổng Giá trị"}
   GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
 ```
 
@@ -199,6 +199,7 @@ flowchart TD
 - Người vận hành mở khối «Một Căn Nhà» trên /ops/quality và thấy nhãn «Lệch tự soát» kèm tên phép soát ở đúng chỉ số có số tự kiểm lệch nhau, ở cả tab Tổng lẫn các tab khu vực; chỉ số khớp thì không có nhãn (`mot-can-nha-bao-so-lech`)
 - Hai tệp chạy thật trong đường ống còn gọi thẳng nhà cung cấp model (nháp nhãn PL35, bench trích xuất) chuyển sang một cửa của agent — model theo cấu hình, trần tiền của lượt, mỗi lời gọi một dòng ai_calls (`mot-cua-goi-model`)
 - Kho và hai máy chạy kit Delivery Loop 3.11.0 thay 3.10.0, nâng trong một khoảng ngừng cấp lượt chấm giữa đợt MSD, lùi được về 3.10.0 (`nang-kit-3-11-0`)
+- Kho và hai máy chạy kit Delivery Loop 3.12.0 thay 3.10.0, nâng thẳng trong một khoảng ngừng của đợt MSD, lùi được về 3.10.0 (`nang-kit-3-12-0`)
 - Kho chạy trên sáu gói Delivery Loop 3.10.0 thay acceptance-gate-kit 2.37.0: .claude/settings.json khai chợ delivery-loop và tắt đích danh sáu gói chợ cũ, lớp chép CI trùng byte gói 3.10.0, mọi lệnh kiểm trong _acceptance/config.yaml và script trỏ bố cục mới, kèm bảng hồ sơ đã ký dùng đường kit cũ (ghim lại khi lưới trước-gộp gọi tên) (`nang-kit-delivery-loop-3-9-0`)
 - Nạp lại mọi nguồn không xoá hàng: khoá tin bền, retired_at thay DELETE, mọi khoá ngoại tới sale_offers và listings là RESTRICT (`nap-lai-khong-xoa`)
 - Dự án, phân khu, toà và mã căn S16 vào danh bạ không sinh toà, căn trùng, và mã căn S16 là neo tin cậy cao nhất khi dựng cây toà → căn (`nap-s16-vao-danh-ba`)
@@ -334,6 +335,7 @@ flowchart TD
 - Danh bạ và API thôi nói nhà thấp tầng và gian hàng tầng trệt có một phòng ngủ khi nguồn chỉ ghi số giữ chỗ (`bo-phong-ngu-giu-cho`)
 - ca E4b đối chiếu tin rao nạp danh sách che qua hàm chung có cờ khớp nguyên cụm — main thôi đỏ sau khi áp che-ten (`ca-doi-chieu-tin-rao-nap-co-khop-cum`)
 - Ca dữ liệu thật của danh bạ vật thể xanh lại sau DA42, và ba mục ngoài hợp đồng của DA72 (DA73) (`ca-du-lieu-that-danh-ba-vat-the`)
+- Ca kiểm lời gọi model nhận ra lỗi tên miền không có mà không phải chờ máy chủ tên miền của máy chạy (`ca-goi-model-khong-cho-ten-mien`) — đã giao — máy thông, bằng chứng xanh-sạch
 - Ca thử chia trần của lượt nạp S03 chỉ đếm và dọn tiến trình của chính nó, nên hai lượt chấm chạy cùng lúc không làm đỏ nhau (`ca-thu-chia-tran-khong-giet-phien-khac`)
 - Ca thử W5 và W8 của script thu số S06 chỉ gửi TERM khi bộ thu giả và script đều đã gắn bẫy tín hiệu, nên CI không đỏ vì máy chạy chậm (`ca-thu-s06-khong-truot-thoi-diem`) — đã giao — máy thông, bằng chứng xanh-sạch
 - Script đo ba vai của Căn giá tốt bỏ qua dòng sổ nguồn không có tên, không gãy giữa chừng và không báo «lộ tên nguồn» giả trên mọi trang (`can-gia-tot-ba-vai-ten-nguon-trong`)
