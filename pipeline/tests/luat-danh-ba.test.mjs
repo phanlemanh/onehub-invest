@@ -64,6 +64,15 @@ test("LC3-AC-4/doi-ban: đổi số bản thì lập lại tập cũ và ghi rõ
   assert.deepEqual(dem(GOC, "L8", [K("a"), { khoa: K("a"), ban: 2 }]), [["fail", 1], ["fail", 1]]);
   assert.deepEqual(dem(GOC, "L1", [K("a"), { khoa: null, ban: 2 }, { khoa: K("ab"), ban: 2 }, { khoa: K("abc"), ban: 2 }]), [CU, BO, CU, ["fail", 1]]);
 });
+test("LC3-AC-4/mat-moc: luật từng có dòng mà không dòng nào đọc được thì mốc lập lại và nói ra; chưa từng có dòng thì là đêm đầu", () => {
+  const dem1 = [{ ma: "L1", ban: 1, khoa: K("ab"), daXet: 9, phu: {}, lyDo: null }];
+  const lapLai = (cu, ngay = "2027-01-04") => { const d = GOC.dungDong(dem1, cu, ngay)[0]; return [d.status, d.detail.moi, d.detail.lap_lai]; };
+  const hong = { id: 1, ma: "L1", ngay: null, detail: null }, tot = { id: 2, ma: "L1", ngay: "2027-01-03", detail: { ban: 1, da_biet: [GOC.bamKhoa("a")], vang: {} } };
+  assert.deepEqual(lapLai([]), ["warn", 0, false]);
+  assert.deepEqual(lapLai([hong]), ["warn", 0, true]);
+  assert.deepEqual(lapLai([{ ...hong, ma: "L2" }]), ["warn", 0, false]);
+  assert.deepEqual(lapLai([hong, tot]), ["fail", 1, false], "còn một dòng đọc được thì vẫn so với nó");
+});
 test("LC3-AC-4/theo-chu: lối kia của Hỏi-1: sáu luật còn khoá là không đạt; L2, L3 chỉ không đạt khi có khoá mới", () => {
   for (const ma of ["L1", "L4", "L5", "L6", "L7", "L8"])
     assert.deepEqual(dem(GOC, ma, [K("ab"), K("ab"), []], { theoChu: true }).map((x) => x[0]), ["fail", "fail", "pass"], ma);

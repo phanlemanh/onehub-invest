@@ -276,11 +276,14 @@ const chuanDauRaAnToan = () => buocRieng("chuan-dau-ra", "../scripts/chuan-dau-r
 
 /** LC3 (kiem-luat-cau-truc-hang-dem): đếm tám luật cấu trúc danh bạ, một lần mỗi ngày. Cùng cách chạy với C2: tự biết hôm nay đo chưa, không đổi mã thoát. */
 const TRAN_LUAT_DANH_BA_MS = 120e3;
-const luatDanhBaAnToan = () => buocRieng("luat-danh-ba", "./do-luat-danh-ba.mjs", TRAN_LUAT_DANH_BA_MS);
+/** Lệnh ấy thoát 3 khi đã tự báo; mã khác 0 còn lại (không nạp được mô-đun, sai tham số) thì chưa ai báo. */
+const luatDanhBaAnToan = () => buocRieng("luat-danh-ba", "./do-luat-danh-ba.mjs", TRAN_LUAT_DANH_BA_MS, [0, 3]);
 
-function buocRieng(ten, tep, tranMs) {
+/** `maYen`: các mã thoát không cần báo thêm; bỏ trống thì mã thoát nào cũng yên, lệnh tự báo lấy. */
+function buocRieng(ten, tep, tranMs, maYen = null) {
   const r = spawnSync(process.execPath, [fileURLToPath(new URL(tep, import.meta.url))], { stdio: "inherit", timeout: tranMs, killSignal: "SIGKILL" });
   if (r.error || r.signal) console.error(`JOB WARN [${ten}] bước đo bị dừng (${r.error?.code ?? r.signal})`);
+  else if (maYen && !maYen.includes(r.status)) console.error(`JOB WARN [${ten}] bước đo không chạy được (mã ${r.status})`);
 }
 async function main() {
   const ghi = process.argv.slice(2).includes("--write");

@@ -102,7 +102,7 @@ màu chỉ xét khoá có mặt đêm nay:
 - `pipeline/do-lam-giau.mjs` gọi lệnh này sau bước C2, như tiến trình con, trần 120 giây, hỏng thì một dòng `JOB WARN`, không đổi mã thoát. Lượt đầu sau
   06:00 giờ Việt Nam thì đo, lượt sau trong ngày bỏ qua. Bước này nằm trong job đo mỗi giờ (`cloud-sync-do.sh`), hoặc lượt 15 phút khi job giờ đứng quá hai giờ, nên số
   có lúc khoảng 06:00–07:15 và lên máy chủ ở lượt đồng bộ kế. Tối đa ba lần thử mỗi ngày, cách một giờ, như C2. Nhờ vậy không sửa `scripts/cloud-sync.sh`.
-- Đọc trong một giao dịch chỉ đọc. Chạy câu nhẹ trước: L1, L5, L3, L2, L6, L4, L7, L8. Ngân sách chung 100 giây: mỗi câu được tối đa 60 giây và không quá phần còn lại; hết ngân sách thì luật chưa đếm là «không đo được»,
+- Đọc trong một giao dịch chỉ đọc. Chạy câu nhẹ trước: L1, L5, L3, L2, L6, L4, L7, L8. Ngân sách chung 90 giây: mỗi câu được tối đa 60 giây và không quá phần còn lại; hết ngân sách thì luật chưa đếm là «không đo được»,
   luật đã đếm vẫn ghi. Ngày đã có đủ tám dòng thì không tự đo lại, kể cả khi có dòng «không đo được». Ghi trong giao dịch riêng: xoá tám dòng của ngày ấy rồi chèn.
 - Dòng: `check_name = 'luat-danh-ba:L1'…'L8'`, `entity = 'danh-ba'`, `status` là `pass`, `warn`, `fail` hay `skip`.
   `detail`: `ngay`, `ban`, `so`, `da_xet`, `phu` (số căn hay số tin), `moi`, `da_biet`, `vang` (số đêm vắng của khoá L7), `vi_du` (tối đa năm tên dự án, phân khu, toà), `ly_do` khi không đo được.

@@ -50,7 +50,7 @@ export function LuatO({ o }: { o: OLuat }) {
         <span className="text-muted-foreground text-xs tabular-nums">
           {o.so === null ? `Vì: ${o.lyDo}` : [o.so ? `${fmtInt(o.moi)} mới, ${fmtInt(o.cu)} cũ` : "Không có vi phạm", ...o.phu].join(" · ")}
         </span>
-        {o.lapLai ? <span className="text-muted-foreground text-xs">Lượt này đổi cách đếm: vi phạm đang có được tính lại là cũ.</span> : null}
+        {o.lapLai ? <span className="text-muted-foreground text-xs">Mốc cũ, mới lập lại ở lượt này: vi phạm đang có tính là cũ{o.moi ? ", trừ loại luôn tính là mới" : ""}.</span> : null}
       </div>
       <Duong o={o} />
       {o.viDu.length ? (

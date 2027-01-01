@@ -4,7 +4,7 @@
 // Mọi tên dự án, phân khu, mã là chữ bịa.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -20,6 +20,9 @@ if (!process.env.DB_THU_CONTAINER || !/\/oneinvest_suite_[a-z0-9_]+$/.test(KHUON
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const TAM = mkdtempSync(path.join(tmpdir(), "lc3-itest-"));
 const MA = GOC.LUAT.map((l) => l.ma);
+/** Tệp của pipeline/ và pipeline/logs/ trong kho, kèm giờ sửa: lệnh thử phải chỉ ghi vào cây chép. */
+const tepKho = () => ["pipeline", "pipeline/logs"].flatMap((d) => existsSync(path.join(REPO, d)) ? readdirSync(path.join(REPO, d)).map((x) => `${d}/${x} ${lstatSync(path.join(REPO, d, x)).mtimeMs}`) : []);
+const TEP_TRUOC = tepKho();
 
 // ---------------------------------------------------------------- danh bạ sạch
 
@@ -30,8 +33,8 @@ let dem_ = 100;
 const nutMoi = () => 920000 + ++dem_;
 
 async function nut(c, loai, ten, { id = nutMoi(), cha = null, biDanh = [], nghi = false, bac = "xac_minh" } = {}) {
-  await c.query(`INSERT INTO asset_nodes (id, node_type, name, slug, parent_id, aliases, meta, catalog_tier) OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, 'lc3-' || $1, $4, $5, $6, $7)`,
-    [id, loai, ten, cha, biDanh, nghi ? { nghi: true } : {}, bac]);
+  await c.query(`INSERT INTO asset_nodes (id, node_type, name, slug, parent_id, aliases, meta, catalog_tier) OVERRIDING SYSTEM VALUE VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [id, loai, ten, `lc3-${id}`, cha, biDanh, nghi ? { nghi: true } : {}, bac]);
   return id;
 }
 async function toa(c, k, vung, { ten = "Toà thử", trangThai = "active", gop = null } = {}) {
@@ -58,6 +61,8 @@ async function tin(c, ma, bai) {
 }
 
 async function caySach(c) {
+  // Migration 032 cấy sẵn ba nút loại toà, tức ba vi phạm L1.
+  await c.query("DELETE FROM asset_nodes WHERE node_type = 'building'");
   await nut(c, "project", "Vịnh Ngọc", { id: PA });
   await nut(c, "subzone", "Bình Minh", { id: PK, cha: PA });
   await nut(c, "subzone", "Hoa Sữa", { id: PK2, cha: PA });
@@ -67,8 +72,9 @@ async function caySach(c) {
   await c.query(`INSERT INTO project_links (source, source_project_id, asset_node_id, status, can_cu, rule_id) VALUES ('S06', 'gia-1', $1, 'noi', 'thu', $2)`, [P_QUA_THE, the]);
   await banThu(c, "lc3-thu-1", "2027-01-01T01:00:00Z");
   await c.query(`INSERT INTO stg_s16_khu (snapshot_id, du_an, khu_id, khu_ten) VALUES ('lc3-thu-1', 'gia-mau', 'k1', 'Khu thử')`);
+  await c.query(`INSERT INTO stg_s16_toa (snapshot_id, du_an, khu_id, toa_id) VALUES ('lc3-thu-1', 'gia-mau', 'k1', 't1')`);
   await c.query(`INSERT INTO stg_s09_item (snapshot_id, source_id, kind, payload) VALUES ('lc3-thu-1', 'gia-9', 'du-an', $1)`,
-    [{ chiTiet: { meta: { code: "200" }, data: { id: "gia-9", insight_by_sector: [{ sector_id: "sec-1", sector_name: "Khu chín", type: "HIGH_RISE" }], insight_by_block: [] } } }]);
+    [{ chiTiet: { meta: { code: "200" }, data: { id: "gia-9", insight_by_sector: [{ sector_id: "sec-1", sector_name: "Khu chín", type: "HIGH_RISE" }], insight_by_block: [{ id: "toa-chin", block_code: "T9", sector_uuid: "sec-1" }] } } }]);
   await toa(c, TOA, PK, { ten: "Toà Sạch" });
   await can(c, TOA, "A-101", "HIGH_RISE");
   await tin(c, "tin-sach-1", [{ du: PA, pk: PK }]);
@@ -122,8 +128,8 @@ const CAY = {
   "l6": { cay: (c) => toa(c, V_KHAC, PA, { ten: "Toà Treo" }), tang: { L6: 1 }, ten: "Toà Treo (Vịnh Ngọc)", phu: { co_can: 0 }, bo: ["toa.filter((t) => duAn.has(t.nut))", "toa.filter(() => false)"] },
   // Nút đổi loại sau khi tin đã trỏ vào: bảng phát biểu không cho ghi lời khai sai loại, nên đường thật tới vi phạm là đổi nút.
   "l7-sai-loai": { cay: (c) => c.query("UPDATE asset_nodes SET node_type = 'project' WHERE id = $1", [PK2]), tang: { L7: 1 }, ten: "Hoa Sữa (sai loại)",
-    phu: { sai_loai: 1, tin_sai_loai: 1, nghi: 0, tin_nghi: 0, lech: 0, tin_lech: 0 }, bo: ["if (n?.node_type !== ", "if (false && n?.node_type !== "] },
-  "l7-nghi": { cay: (c) => c.query(`UPDATE asset_nodes SET meta = meta || '{"nghi": true}' WHERE id = $1`, [PK2]), tang: { L7: 1 }, ten: "Hoa Sữa (đã nghỉ)", rong: true },
+    phu: { sai_loai: 1, tin_sai_loai: 1, nghi: 0, tin_nghi: 0, lech: 0, tin_lech: 0 } },
+  "l7-nghi": { cay: (c) => c.query(`UPDATE asset_nodes SET meta = meta || '{"nghi": true}' WHERE id = $1`, [PK2]), tang: { L7: 1 }, ten: "Hoa Sữa (đã nghỉ)", rong: true, bo: ["else if (n.nghi) ", "else if (false) "] },
   "l7-lech": { cay: (c) => tin(c, "tin-thu-1", [{ du: P_QUA_THE, pk: PK }]), tang: { L7: 1 }, ten: "Bình Minh (tin của Bến Lá)" },
   "l8": { cay: (c) => tin(c, "tin-thu-1", [{ du: P_UNG_VIEN }]), tang: { L8: 1 }, ten: "Đồi Thông", phu: { tin: 1, chua_duyet: 1 }, bo: ["chua.filter((d) => d.tin > 0)", "chua.filter(() => false)"] },
   // Hai ca chồng khai trước trong hợp đồng.
@@ -298,6 +304,8 @@ const HONG = {
   "lan-moi-khong-khai": { lam: async (c) => { await banThu(c, "lc3-thu-2", "2027-01-03T01:00:00Z"); await khai(c, "A-101", null, { ban: "lc3-thu-2" }); }, mong: { L4: L.khongKhai } },
   "phan-khu-rong": { lam: (c) => xoaHet(c, "stg_s16_khu", "stg_s09_item"), mong: { L6: L.rongPhanKhu } },
   "phan-khu-rong-mot-nguon": { lam: (c) => xoaHet(c, "stg_s09_item"), mong: { L6: L.rongPhanKhu } },
+  "toa-rong-s09": { lam: (c) => c.query("UPDATE stg_s09_item SET payload = jsonb_set(payload, '{chiTiet,data,insight_by_block}', '[]')"), mong: { L6: L.rongPhanKhu } },
+  "toa-rong-s16": { lam: (c) => xoaHet(c, "stg_s16_toa"), mong: { L6: L.rongPhanKhu } },
   "cay-rong": { lam: (c) => xoaHet(c, "sale_offer_records", "units", "buildings", "project_links", "asset_nodes"), mong: Object.fromEntries(MA.map((m) => [m, L.khongVat])) },
   "khong-phat-bieu": { lam: (c) => c.query("UPDATE field_assertions SET retracted_at = clock_timestamp(), retract_reason = 'thu' WHERE retracted_at IS NULL"), mong: { L7: L.khongVat, L8: L.khongVat } },
   "cau-loi": { thay: { L6: "SELECT 1/0" }, mong: { L6: L.cauHong } },
@@ -357,6 +365,8 @@ test("LC3-AC-6/chuoi: bước đo treo hay hỏng thì mã thoát của chuỗi 
   assert.throws(() => process.kill(pid, 0), { code: "ESRCH" });
   const loi = chuoi(url, vn("04", "06:01"), cayChep(EP_LOI));
   assert.deepEqual([loi.ma, canhBao(loi), (await cua(c)).length], [nen.ma, 1, 0], loi.err);
+  const khongNap = chuoi(url, vn("04", "06:01"), cayChep({ "do-luat-danh-ba.mjs": `import "./khong-co-tep-nay.mjs";` }));
+  assert.deepEqual([khongNap.ma, canhBao(khongNap)], [nen.ma, 1], khongNap.err);
   const tot = chuoi(url, vn("04", "06:01"), cayChep());
   assert.deepEqual([tot.ma, canhBao(tot), (await cua(c)).length], [nen.ma, 0, 8], tot.err);
   const khongGhi = chay(url, vn("05", "06:01"), { tep: "do-lam-giau.mjs" });
@@ -364,9 +374,9 @@ test("LC3-AC-6/chuoi: bước đo treo hay hỏng thì mã thoát của chuỗi 
 }));
 test("LC3-AC-6/ba-lan: hỏng thì cách một giờ mới thử lại, tối đa ba lần một ngày, chỉ lần đầu cảnh báo, hôm sau lại thử", () => ban(async (c, url) => {
   const t = cayChep(EP_LOI), ra = ["06:01", "06:16", "07:02", "08:03", "09:04"].map((g) => chay(url, vn("04", g), { t }));
-  assert.deepEqual(ra.map((r) => [r.ma, canhBao(r)]), [[1, 1], [0, 0], [1, 0], [1, 0], [0, 0]]);
+  assert.deepEqual(ra.map((r) => [r.ma, canhBao(r)]), [[3, 1], [0, 0], [3, 0], [3, 0], [0, 0]]);
   assert.match(ra[4].out, /đã hỏng 3 lần/);
-  assert.deepEqual([chay(url, vn("05", "06:01"), { t }).ma, (await cua(c)).length], [1, 0]);
+  assert.deepEqual([chay(url, vn("05", "06:01"), { t }).ma, (await cua(c)).length], [3, 0]);
 }));
 
 // ---------------------------------------------------------------- AC-8: dòng lưu sạch
@@ -375,14 +385,22 @@ test("LC3-AC-8/ten-nguon: tên phân khu mang tên nguồn thật, hay sổ ngu�
   await c.query("INSERT INTO source_registry (code, real_name, label_vi) VALUES ('S98', 'nguonbiathu', 'Nguồn bịa')");
   await nut(c, "building", "Tháp nguonbiathu", { cha: PA });
   const r = chay(url, vn("04", "06:01"));
-  assert.deepEqual([r.ma, (await tatCa(c)).length], [1, 0]);
+  assert.deepEqual([r.ma, (await tatCa(c)).length], [3, 0]);
   assert.match(r.err, /còn tên nguồn thật/);
   assert.ok(!`${r.out}${r.err}`.includes("nguonbiathu"), "câu báo không nhắc lại tên");
   const thu = chay(url, vn("04", "06:01"), { args: ["--thu"] });
   assert.ok(thu.ma === 1 && !thu.out.includes("nguonbiathu"), "--thu cũng không in");
   await xoaHet(c, "source_registry");
-  assert.deepEqual([chay(url, vn("04", "06:01")).ma, (await tatCa(c)).length], [1, 0]);
+  assert.deepEqual([chay(url, vn("04", "06:01")).ma, (await tatCa(c)).length], [3, 0]);
 }));
+test("LC3-AC-8/ma-sdt: tên vật mang dãy số giống SĐT, mã bài hay khoá danh bạ thì không ghi dòng nào, câu báo không nhắc lại", async () => {
+  for (const ten of ["Tháp 0900000000", "Tháp +84900000000", "Tháp S03:bai-thu", `Tháp ${V_KHAC}`]) await ban(async (c, url) => {
+    await nut(c, "building", ten, { cha: PA });
+    const r = chay(url, vn("04", "06:01"));
+    assert.deepEqual([r.ma, canhBao(r), (await tatCa(c)).length], [3, 1, 0], ten);
+    assert.ok(!`${r.out}${r.err}`.includes(ten));
+  });
+});
 /** Mọi vi phạm cấy được cùng lúc, để dòng lưu có đủ ví dụ. */
 async function cayDu(c) { for (const ca of ["l1", "l2", "l3-goc", "l4", "l5", "l7-sai-loai"]) await CAY[ca].cay(c); await toa(c, khoa("bld", 53), PA, { ten: "Toà Treo" }); await tin(c, "tin-thu-8", [{ du: P_UNG_VIEN }]); }
 test("LC3-AC-8/quet: dòng lưu không có mã tin, mã bài, mã dự án của nguồn hay dãy số giống SĐT", () => ban(async (c, url) => {
@@ -465,4 +483,4 @@ test("LC3-AC-9/chieu-do: cấy một câu UPDATE vào bản sao lệnh thì phé
   const t = cayChep({ "do-luat-danh-ba.mjs": [["await c.query(\"SELECT pg_advisory_xact_lock(", "await c.query(\"UPDATE asset_nodes SET name = name || ' '\");\n    await c.query(\"SELECT pg_advisory_xact_lock("]] });
   assert.deepEqual(await ghiRoiSo(t), ["asset_nodes", "dq_check_results"]);
 });
-test("LC3-AC-9/don: cây chép không để lại tệp nào trong kho", () => assert.ok(!existsSync(path.join(REPO, "pipeline/con.pid"))));
+test("LC3-AC-9/don: cây chép không để lại tệp nào trong kho", () => assert.deepEqual(tepKho(), TEP_TRUOC));

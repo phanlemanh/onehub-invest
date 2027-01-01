@@ -6,10 +6,10 @@
 //   node pipeline/do-luat-danh-ba.mjs --ghi-lai  đếm ngay và thay tám dòng của hôm nay
 //
 // Đếm trong một giao dịch chỉ đọc; ghi trong giao dịch riêng: xoá tám dòng của ngày ấy rồi chèn. Luật không đếm được vẫn có dòng, kèm lý do. Không ghi được
-// dòng nào (DB hỏng, sổ nguồn rỗng, dòng còn tên nguồn thật) thì thử lại sau ít nhất một giờ, tối đa ba lần một ngày, lần đầu in một dòng «JOB WARN [luat-danh-ba]».
+// dòng nào (DB hỏng, sổ nguồn rỗng, dòng còn tên nguồn thật, mã nguồn hay số điện thoại) thì thử lại sau ít nhất một giờ, tối đa ba lần một ngày, lần đầu in một dòng «JOB WARN [luat-danh-ba]».
 // Lần thử đếm ở pipeline/logs/luat-danh-ba.json, ghi TRƯỚC khi đo nên lần bị giết vẫn được đếm; không ghi được tệp thì không đo.
 // LC3_NOW (đồng hồ giả) chỉ dành cho phép thử, chỉ nhận khi DB là DB thử.
-// Thoát 0 đã ghi hay chưa tới lượt · 1 hỏng · 2 tham số sai. Cách đếm: pipeline/lib/luat-danh-ba.mjs. Hồ sơ: _acceptance/kiem-luat-cau-truc-hang-dem/.
+// Thoát 0 đã ghi hay chưa tới lượt · 1 hỏng · 2 tham số sai · 3 lượt hằng ngày hỏng và đã tự báo (bên gọi không báo lần nữa). Cách đếm: pipeline/lib/luat-danh-ba.mjs. Hồ sơ: _acceptance/kiem-luat-cau-truc-hang-dem/.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -22,9 +22,10 @@ import { docSourceNameEntries } from "./lib/source-name-entries.mjs";
 
 const TEP_LAN = path.join(path.dirname(fileURLToPath(import.meta.url)), "logs/luat-danh-ba.json");
 const GIO_MOC = "06:00";
+const MA_DA_BAO = 3;
 const TRAN_LAN = 3, CACH_MS = 60 * 60e3;
-/** Bên gọi dừng lệnh này sau 120 giây: đếm tối đa 100 giây kể từ lúc mở lệnh, phần còn lại để ghi. */
-const HET_LUC_DEM = Date.now() + 100e3;
+/** Bên gọi dừng lệnh này sau 120 giây: đếm tối đa 90 giây kể từ lúc mở lệnh, phần còn lại để ghi, mỗi câu ghi tối đa 5 giây. */
+const HET_LUC_DEM = Date.now() + 90e3;
 const URL_DB = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest@localhost:5433/oneinvest";
 const LA_DB_THU = lyDoTuChoi(URL_DB) === null;
 
@@ -55,7 +56,9 @@ async function voiDb(viec) {
   try { return await viec(c); } catch (e) { throw e.code ? new Error(`lỗi DB${ma(e)}`) : e; } finally { await c.end().catch(() => {}); }
 }
 
-/** Tám dòng của ngày, đã soát tên nguồn. Sổ nguồn rỗng thì không soát được: dừng. */
+/** Khoá tin, khoá danh bạ hay dãy số giống SĐT: tên vật không được mang thứ nào. */
+const RE_MA_HAY_SO = /(?<![\p{L}\d])(?:S\d\d:|(?:bld|unt)_[0-9a-z]{6})|(?<!\d)(?:\+?84|0)\d{9}(?!\d)/iu;
+/** Tám dòng của ngày, đã soát tên nguồn, mã và SĐT. Sổ nguồn rỗng thì không soát được: dừng. */
 async function dongCuaNgay(c, dem, ngay) {
   const ten = await docSourceNameEntries(c);
   if (!ten.length) throw new Error("sổ nguồn không có tên nào để soát");
@@ -63,6 +66,7 @@ async function dongCuaNgay(c, dem, ngay) {
   const dong = dungDong(dem, cu, ngay);
   const cam = ten.map((e) => ({ nhan: "TEN NGUON", chuoi: e.realName, wholeOnly: e.wholeOnly }));
   try { for (const d of dong) chanLo(d.detail, cam); } catch { throw new Error("dòng sắp ghi còn tên nguồn thật"); }
+  if (dong.some((d) => d.detail.vi_du.some((v) => RE_MA_HAY_SO.test(v.ten)))) throw new Error("dòng sắp ghi còn mã của nguồn hay dãy số giống số điện thoại");
   return { dong, cuaNgay: cu.filter((d) => d.ngay === ngay) };
 }
 const du = (dong) => new Set(dong.map((d) => d.ma)).size === LUAT.length;
@@ -73,6 +77,7 @@ const doVaGhi = (now, chiKhiThieu) => voiDb(async (c) => {
   const dem = await demLuat(c, { hetLuc: HET_LUC_DEM });
   await c.query("BEGIN");
   try {
+    await c.query("SET LOCAL lock_timeout = '5s'; SET LOCAL statement_timeout = '5s'");
     await c.query("SELECT pg_advisory_xact_lock(hashtext('luat-danh-ba'))");
     const { dong, cuaNgay } = await dongCuaNgay(c, dem, ngay);
     if (chiKhiThieu && du(cuaNgay)) { await c.query("ROLLBACK"); return null; }
@@ -114,13 +119,13 @@ async function hangNgay(now) {
   } catch { /* chưa biết hôm nay đo chưa: đi tiếp, lần đo dưới đây gặp cùng lỗi và được đếm */ }
 
   const nay = { ngay, lan: lan.lan + 1, luc: new Date(now).toISOString(), bao: lan.bao };
-  try { ghiLan(nay); } catch (e) { return noi(`không ghi được tệp đếm lần thử${ma(e)}, không đo`); }
+  try { ghiLan(nay); } catch (e) { process.exitCode = MA_DA_BAO; return console.error(`JOB WARN [luat-danh-ba] không ghi được tệp đếm lần thử${ma(e)}, không đo`); }
   try {
     const dong = await doVaGhi(now, true);
     try { ghiLan({ ...nay, lan: 0 }); } catch { /* đủ dòng rồi: lượt sau tự bỏ qua */ }
     noi(dong ? tomTat(dong) : `ngày ${ngay} vừa có lượt khác ghi đủ dòng, bỏ qua`);
   } catch (e) {
-    process.exitCode = 1;
+    process.exitCode = MA_DA_BAO;
     if (nay.bao) return noi(`lần ${nay.lan}/${TRAN_LAN} hỏng: ${e.message}`);
     console.error(`JOB WARN [luat-danh-ba] ${e.message}; thử lại sau một giờ, tối đa ${TRAN_LAN} lần một ngày`);
     try { ghiLan({ ...nay, bao: true }); } catch { /* lần ghi trước đã đếm lượt này */ }

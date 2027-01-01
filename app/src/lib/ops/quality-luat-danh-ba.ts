@@ -21,7 +21,7 @@ export type OLuat = {
   phu: string[]
   viDu: { ten: string; moi: boolean }[]
   lyDo: string | null
-  /** Đêm này đổi cách đếm: mọi vi phạm đang có lại được tính là cũ. */
+  /** Lượt này lập lại mốc cũ, mới (đổi cách đếm, hay không đọc được dòng trước): vi phạm đang có tính là cũ, trừ loại luôn tính là mới. */
   lapLai: boolean
   /** Ngày liên tiếp tới ngày đo mới nhất; ngày không đo là null để đường hở. */
   ngay: NgayLuat[]

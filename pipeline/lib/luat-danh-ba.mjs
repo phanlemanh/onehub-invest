@@ -13,7 +13,7 @@ export const LY_DO = Object.freeze({
   thieuBang: "thiếu bảng",
   khongVat: "không có vật nào để xét",
   khongKhai: "lần thu mới nhất của nguồn không khai cao hay thấp tầng",
-  rongPhanKhu: "bảng phân khu của nguồn đang rỗng",
+  rongPhanKhu: "danh sách phân khu hay toà của nguồn đang rỗng",
   cauHong: "câu đếm hỏng",
   hetGio: "hết giờ",
 });
@@ -189,8 +189,9 @@ const SQL = {
              ORDER BY array_position(ARRAY['S09', 'S08', 'S16', 'S03'], a.source), a.first_seen, a.id LIMIT 1) AS ten
       FROM buildings b LEFT JOIN v_toa_nut_vung v ON v.building_key = b.building_key LEFT JOIN asset_nodes n ON n.id = v.region_node_id
      WHERE b.building_key = ANY ($1::text[])`,
-  // View phân khu hiệu lực lùi về cột gốc khi bảng của một nguồn rỗng, nên phải biết cả hai bảng còn dòng.
-  coPhanKhu: `/* luat-danh-ba:L6 */ SELECT EXISTS (SELECT 1 FROM v_s09_phan_khu) AS s09, EXISTS (SELECT 1 FROM stg_s16_khu) AS s16`,
+  // View phân khu hiệu lực nối mỗi nguồn qua cả danh sách phân khu lẫn danh sách toà, rỗng một bên là lùi về cột gốc: phải biết cả bốn còn dòng.
+  coPhanKhu: `/* luat-danh-ba:L6 */ SELECT EXISTS (SELECT 1 FROM v_s09_phan_khu) AND EXISTS (SELECT 1 FROM v_s09_toa)
+           AND EXISTS (SELECT 1 FROM stg_s16_khu) AND EXISTS (SELECT 1 FROM stg_s16_toa) AS du`,
   toaHieuLuc: `/* luat-danh-ba:L6 */ SELECT b.building_key AS toa, v.region_node_id::text AS nut,
            EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active') AS co_can
       FROM buildings b JOIN v_toa_nut_vung v ON v.building_key = b.building_key WHERE b.status = 'active'`,
@@ -235,7 +236,7 @@ const DEM = {
   async L6(hoi, cay) {
     const nut = await cay();
     const [co] = await hoi(SQL.coPhanKhu);
-    if (!co.s09 || !co.s16) throw new KhongDoDuoc(LY_DO.rongPhanKhu);
+    if (!co.du) throw new KhongDoDuoc(LY_DO.rongPhanKhu);
     const coCon = new Set(nut.filter((n) => n.node_type !== "project" && !n.nghi && n.parent_id !== null).map((n) => n.parent_id));
     const duAn = new Set(nut.filter((n) => n.node_type === "project" && coCon.has(n.id)).map((n) => n.id));
     const toa = await hoi(SQL.toaHieuLuc);
@@ -310,28 +311,32 @@ export const TEN_KIEM = (ma) => `luat-danh-ba:${ma}`;
 export const DOI_TUONG = "danh-ba";
 const SO_VI_DU = 5;
 
-/** Mọi dòng đã lưu còn đọc được: [{ id, ma, ngay, detail }]. Dòng hỏng JSON hay thiếu ngày thì bỏ, ngày ấy coi như không có số. */
+/** Mọi dòng đã lưu: [{ id, ma, ngay, detail }]. Dòng hỏng JSON hay thiếu ngày có `ngay` và `detail` null: không có số, nhưng cho biết luật đã từng được đo. */
 export async function docDong(client) {
   const { rows } = await client.query("SELECT id, check_name, detail FROM dq_check_results WHERE entity = $1 AND check_name = ANY ($2::text[]) ORDER BY id",
     [DOI_TUONG, LUAT.map((l) => TEN_KIEM(l.ma))]);
-  return rows.flatMap((r) => {
+  return rows.map((r) => {
+    const ma = r.check_name.split(":")[1];
     try {
       const detail = JSON.parse(r.detail);
-      return /^\d{4}-\d\d-\d\d$/.test(detail?.ngay) ? [{ id: r.id, ma: r.check_name.split(":")[1], ngay: detail.ngay, detail }] : [];
-    } catch { return []; }
+      if (/^\d{4}-\d\d-\d\d$/.test(detail?.ngay)) return { id: r.id, ma, ngay: detail.ngay, detail };
+    } catch { /* dòng hỏng: trả như dưới */ }
+    return { id: r.id, ma, ngay: null, detail: null };
   });
 }
 
 /** Tám dòng của ngày `ngay`. `cu`: kết quả của docDong; mỗi luật so với ngày đo gần nhất TRƯỚC `ngay`, nên đo lại trong ngày không so với chính nó. */
 export function dungDong(dem, cu, ngay) {
   return dem.map(({ ma, ban, khoa, daXet, phu, lyDo }) => {
-    const truoc = cu.filter((d) => d.ma === ma && d.ngay < ngay).reduce((a, b) => (a && a.ngay > b.ngay ? a : b), null)?.detail ?? null;
+    const truoc = cu.filter((d) => d.ma === ma && d.ngay !== null && d.ngay < ngay).reduce((a, b) => (a && a.ngay > b.ngay ? a : b), null)?.detail ?? null;
     const x = xetDem({ ma, ban, khoa, truoc });
     const moi = new Set(x.moi);
+    // Luật đã từng được đo mà không còn dòng nào đọc được: mốc vừa lập lại, phải nói ra, không để giống đêm đầu.
+    const matMoc = khoa !== null && truoc === null && cu.some((d) => d.ma === ma && d.ngay === null);
     return {
       check_name: TEN_KIEM(ma), entity: DOI_TUONG, status: x.status,
       detail: {
-        ngay, ban: x.ban, so: khoa?.length ?? null, da_xet: daXet, phu, moi: khoa ? x.moi.length : null, da_biet: x.daBiet, vang: x.vang, lap_lai: x.lapLai,
+        ngay, ban: x.ban, so: khoa?.length ?? null, da_xet: daXet, phu, moi: khoa ? x.moi.length : null, da_biet: x.daBiet, vang: x.vang, lap_lai: x.lapLai || matMoc,
         vi_du: khoa ? [...x.moi, ...khoa.filter((k) => !moi.has(k))].slice(0, SO_VI_DU).map((k) => ({ ten: k.ten, moi: moi.has(k) })) : [],
         ly_do: lyDo,
       },

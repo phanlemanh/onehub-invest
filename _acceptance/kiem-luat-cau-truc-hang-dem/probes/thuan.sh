@@ -4,7 +4,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 case "${1:-}" in
-  LC3-AC-4) CA="dem-dau them-mot doi-cho quay-lai bay-dem moi-l7-vang bat-dau-rong khong-khoa khong-do-duoc doi-ban theo-chu bam chieu-do" ;;
+  LC3-AC-4) CA="dem-dau them-mot doi-cho quay-lai bay-dem moi-l7-vang bat-dau-rong khong-khoa khong-do-duoc doi-ban mat-moc theo-chu bam chieu-do" ;;
   *) echo "thuan.sh: cần LC3-AC-4"; exit 2 ;;
 esac
 RA="$(mktemp "${TMPDIR:-/tmp}/lc3-thuan.XXXXXX")"

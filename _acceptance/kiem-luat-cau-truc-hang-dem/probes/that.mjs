@@ -51,7 +51,7 @@ const M = await dotBien([["count(DISTINCT u.unit_key) FILTER (WHERE k.cao = 'LOW
 const c = new (createRequire(path.join(GOC, "pipeline/package.json"))("pg").Client)({ connectionString: URL_DB, options: CHI_DOC });
 await c.connect();
 let doSo;
-try { doSo = Object.fromEntries((await M.demLuat(c, { hetLuc: Date.now() + 100e3 })).map((x) => [x.ma, x.khoa?.length ?? null])); } finally { await c.end(); }
+try { doSo = Object.fromEntries((await M.demLuat(c, { hetLuc: Date.now() + 90e3 })).map((x) => [x.ma, x.khoa?.length ?? null])); } finally { await c.end(); }
 console.log(`chiều đỏ, L4 theo v_toa_l4: L4 = ${doSo.L4}, lệch ở ${lech(doSo).join(", ") || "không luật nào"}`);
 
 mkdirSync(path.join(GOC, `.acceptance-runs/${SLUG}`), { recursive: true });
