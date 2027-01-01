@@ -58,7 +58,7 @@ evals:
     executor: ui-check
     layer: ui-observed
     steps:
-      - "Ảnh do probe chụp trên M5 với app của đúng cây đang chấm, dữ liệu bịa trên cụm dùng một lần, tài khoản thử; sha trong ban-chay.json bằng HEAD."
+      - "Ảnh do bash _acceptance/gom-tin-thue-cung-can/probes/man.sh chup .acceptance-runs/gom-tin-thue-cung-can/anh chụp trên M5 với app của đúng cây đang chấm, dữ liệu bịa trên cụm dùng một lần, tài khoản thử. Không tự dựng máy chủ hay DB. Đọc .acceptance-runs/gom-tin-thue-cung-can/anh/ban-chay.json: sha bằng git rev-parse HEAD, cay_sach và dat là true, mã băm từng ảnh khớp shasum -a 256; lệch thì eval KHÔNG đạt."
       - "Mở /ops/deals mục Thuê ở 1440 và 375: đúng một dòng ghi «3 tin · 2 người rao», chữ không bị cắt."
       - "Bấm dòng ấy: sheet có mục «Tin cùng căn» ba dòng, câu «Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.» đọc được ở nền sáng và tối."
     paths: ["app/src/components/ops/deals-grid.tsx", "app/src/components/ops/deal-sheet.tsx", "app/src/components/ops/deal-cung-can.tsx"]
