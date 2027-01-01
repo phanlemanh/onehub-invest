@@ -5,7 +5,7 @@ slug: thu-tung-cot-nam-bang-danh-ba
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ci]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2026-12-28
 design_doc: docs/superpowers/specs/2026-12-27-thu-tung-cot-nam-bang-danh-ba-design.md
@@ -77,3 +77,16 @@ Source input: lời giao của giám sát 27/12; hàng HT109 ở `docs/plan/lo-t
   không thấy lượt đang đọc khi công tắc là chép trọn (nay hỏi khoá đồng bộ, thoát 3); mọi dòng của một bảng khác sổ thì báo lệch (nay thoát 4). Phép đo E4, E9 siết thêm các ca này; chữ của sáu tiêu chí không đổi.
 - Giới hạn: lệnh so chỉ soi được dòng bị bỏ sót khi đo hai lần trong cùng khoảng giữa hai lượt chép trọn. Lượt chép trọn chạy mỗi đêm và sau lượt hỏng, nên đo mỗi ngày một lần thì thường ra «chưa kết luận».
 - Dưới mục tiêu 8 tiêu chí của kit: một kết quả, không gộp được với hàng nào cùng nhóm.
+- Ngoài-1 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Việc sửa một ca báo «bỏ sót» oan chưa có trên lộ trình, nên người bật đường đẩy riêng tin S03 có thể không biết phải sửa trước. Khi đó người trực có thể nhận cảnh báo sai và tắt nhầm đồng bộ tăng dần. — `pipeline/scripts/so-nam-bang-cloud.mjs`
+- Ngoài-2 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Hiện lệnh so vẫn bỏ qua đúng tệp nhớ cũ hay hỏng, nhưng nếu sau này ai gỡ mất phần kiểm đó thì bài thử không báo. Khi ấy người trực có thể đọc một kết luận dựa trên tệp nhớ không hợp lệ. — `pipeline/sync-cloud-nam-bang-pg.test.mjs`
+- Ngoài-3 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Hiện lệnh so vẫn chỉ đọc dữ liệu trên cloud, nhưng bài thử không soi một câu đọc chạy từ lần đo thứ hai trở đi. Nếu sau này câu đó mất chốt chỉ đọc thì không có gì báo. — `pipeline/sync-cloud-nam-bang-pg.test.mjs`
+- Ngoài-4 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Phần mô tả về thứ lệnh so ghi nhớ trên máy thu còn thiếu một mục mới. Người đọc tài liệu sẽ hiểu chưa đủ, còn việc so dữ liệu vẫn chạy như cũ. — `pipeline/scripts/so-nam-bang-cloud.mjs`
+- Ngoài-5 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Khi đường đẩy riêng tin S03 được bật, người trực có thể thấy lời báo «bỏ sót» dù không có gì bị sót. Ghi chú họ đọc khi vận hành chỉ nói tới một ca báo oan khác nên dễ tin báo động giả. — `pipeline/scripts/so-nam-bang-cloud.mjs`
+- Ngoài-6 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Sau này nếu một phần dùng chung của việc so và đồng bộ bị sửa, hồ sơ này vẫn được coi là còn mới, nên người duyệt có thể không biết cần thử lại năm bảng danh bạ. — `_acceptance/thu-tung-cot-nam-bang-danh-ba/evals.yaml`
+- Ngoài-7 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Một dòng đã bị đồng bộ bỏ sót mà sau đó lại đổi tiếp trên máy thu thì phép so vẫn báo không sót gì. Số liệu hay đổi như giá hoặc số căn còn lại có thể cũ trên trang mà người trực không được báo. — `pipeline/scripts/so-nam-bang-cloud.mjs`
+- Ngoài-8 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Bài thử cho tình huống tin gốc đổi chưa chứng minh tin ấy thật sự được gửi lại, nên nếu sau này nơi gắn bị mất trong tình huống đó thì có thể không được phát hiện. — `pipeline/sync-cloud-nam-bang-pg.test.mjs`
+- Ngoài-9 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Nếu sau này danh sách giá trị dùng để thử bị thu hẹp, bài thử có thể bỏ qua một kiểu thay đổi của một cột mà vẫn báo đạt. — `pipeline/sync-cloud-nam-bang-pg.test.mjs`
+- Đối chiếu sau lượt chấm 3 (01/01): Ngoài-4 tới Ngoài-9 là mục mang nguyên chữ từ lượt 1 và 2, lượt 3 không chấm lại. Năm mục đã sửa trong mã trước lượt 3, câu của chúng ở trên không còn đúng với
+  bản này: Ngoài-4 (70927cdfc), Ngoài-5, 7, 8, 9 (1f640c054). Ngoài-6 sửa một phần: `paths` đã thêm hai thư viện, còn các thư viện che tên mà `sync-cloud.mjs` dùng thì chưa theo dõi.
+- Soát độc lập trước lượt chấm 3 (chỉ đọc mã): còn ca thứ ba chưa kể ở đầu tệp lệnh so, báo «bỏ sót» mà không phải lỗi của lượt. Lượt đồng bộ cố ý bỏ qua `registry_projects` (sổ dự án trống, chưa làm tươi, hay có tên
+  trùng mã nguồn) thì dòng đổi từ trước bị gọi là «bỏ sót»; dữ liệu trên cloud đúng là còn cũ. Đo đúng lúc bảng ấy đang bị bỏ qua thì ra LỆCH «không so được», thoát 1.

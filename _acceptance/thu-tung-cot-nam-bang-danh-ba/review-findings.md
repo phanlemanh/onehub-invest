@@ -1,15 +1,35 @@
-# Review findings: thu-tung-cot-nam-bang-danh-ba (round 2)
+# Review findings: thu-tung-cot-nam-bang-danh-ba (round 3)
 
 ## Trong hợp đồng
 
-- **Báo «bỏ sót» oan (LỆCH, thoát 1) khi dòng đổi, đổi về rồi đổi lại, dù mọi lượt đồng bộ ở giữa đều gửi đúng; lệnh so không dùng run_id của dòng sổ** — `pipeline/scripts/so-nam-bang-cloud.mjs:136` · medium · AC: AC-4
-  `sot` (dòng 138) chỉ so băm của cặp [băm máy thu, băm sổ] với lần đo trước. Chú thích dòng 135 nói «dòng đổi đi rồi đổi lại thì sổ đã khác, không bị nhận nhầm là bỏ sót». Điều đó sai khi giữa hai lần đo có từ hai lượt đồng bộ, vì sổ cũng có thể quay về giá trị cũ.  Kịch bản, không lượt nào bỏ sót: 1. Lần đo 1 ở lượt L1: sổ = A, máy thu = B, nhớ cặp (B, A). 2. L2 gửi B, sổ = B. 3. Máy thu về A, L3 gửi A, sổ = A. 4. Máy thu lại thành B. 5. Lần đo 2 ở L3 thấy đúng cặp (B, A), in «LỆCH <bảng>: lượt đồng bộ bỏ sót 1 dòng đã đổi từ trước lần đo trước», thoát 1.  Đã chạy `soNamBang` và `inKetQua` thật với hai phía giả `doGia` của bộ thử, đưa đúng trạng thái cuối ấy (L1 rồi L3, may=1, so=0): ra `lech` có dòng «bỏ sót», mã 1.  Vì sao là lỗi: - AC-4 ghi «Dòng đổi thật giữa hai lần đo, kể cả đổi hai lần hay đổi lại, không bị nói là bỏ sót». - Đầu tệp (dòng 12-14) và mục Out of scope của hợp đồng chỉ nhận ca oan «mà không lượt nào bắt được». Ca này các lượt đều bắt được và đều gửi, nên không nằm trong giới hạn đã khai. - Dễ gặp ở cột dao động như `inventory_available`, `sales_status` hay dải diện tích, khi hai lần đo cách nhau nhiều lượt.  `ngo` (dòng 139) mắc cùng lỗi: sổ về giá trị cũ sau khi đã được ghi thì lệnh vẫn nói «lượt ở giữa không ghi gì cho chúng», thoát 4 oan.  Ca HT109/khong-bao-oan không bắt được vì chỉ chạy một lượt giữa hai lần đo, nên sổ chưa kịp quay về giá trị cũ.  Hướng sửa: `ghiSo` ghi `run_id` mới cho mỗi dòng nó gửi, và câu đọc sổ ở dòng 70 đã chạm cột này nhưng chỉ dùng để đếm `gui`. Đưa `run_id` của dòng sổ vào phần nhớ (băm dòng và băm sổ) thì phân biệt được «sổ không được ghi lại» với «sổ được ghi lại về giá trị cũ». Thêm ca thử có hai lượt ở giữa.
+Không có mục nào.
 
 ## Ngoài hợp đồng — người quyết ở Gate 2
 
 Các lỗi dưới đây nằm ngoài phạm vi đã duyệt ở Cổng Phạm vi và CHƯA qua bác bỏ đối kháng — người quyết, máy không sửa và không chấm thứ máy không được sửa.
 
-- **Đầu tệp lệnh so và hợp đồng tả thiếu trường mới «băm sổ» của tệp nhớ**
+- **Giới hạn báo «bỏ sót» oan được giao cho hàng HT123, nhưng HT123 không có trong docs/plan/lo-trinh.json**
+  Người dùng thấy gì: Việc sửa một ca báo «bỏ sót» oan chưa có trên lộ trình, nên người bật đường đẩy riêng tin S03 có thể không biết phải sửa trước. Khi đó người trực có thể nhận cảnh báo sai và tắt nhầm đồng bộ tăng dần.
+  Căn cứ: Đường đẩy riêng ấy chưa bật nên hiện chưa ai gặp, không mất hay lộ dữ liệu, và thêm một dòng vào lộ trình trước khi bật thì rất rẻ.
+  file: `pipeline/scripts/so-nam-bang-cloud.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 4 - Assertion âm-tính không ghim lý do: các ca «tệp nhớ của bản cũ, thiếu trường» vẫn xanh khi gỡ chốt số khuôn hoặc chốt ba băm**
+  Người dùng thấy gì: Hiện lệnh so vẫn bỏ qua đúng tệp nhớ cũ hay hỏng, nhưng nếu sau này ai gỡ mất phần kiểm đó thì bài thử không báo. Khi ấy người trực có thể đọc một kết luận dựa trên tệp nhớ không hợp lệ.
+  Căn cứ: Chưa có lỗi đang chạy và không mất hay lộ dữ liệu; đây là lỗ của phép thử, ghi lại để siết khi có dịp sửa lệnh so.
+  file: `pipeline/sync-cloud-nam-bang-pg.test.mjs`
+  severity: medium
+  Đề xuất: known-limits
+
+- **Hình dạng 5 - Tuyên quét LỚP nhưng thiếu phần tử: «mọi câu gửi cloud đều chỉ đọc» không chạm câu đọc sync_stage.swaps**
+  Người dùng thấy gì: Hiện lệnh so vẫn chỉ đọc dữ liệu trên cloud, nhưng bài thử không soi một câu đọc chạy từ lần đo thứ hai trở đi. Nếu sau này câu đó mất chốt chỉ đọc thì không có gì báo.
+  Căn cứ: Người dùng chưa gặp hậu quả nào, câu bị bỏ sót khỏi phép thử chỉ là câu đọc, và bổ sung phép thử sau này rẻ.
+  file: `pipeline/sync-cloud-nam-bang-pg.test.mjs`
+  severity: low
+  Đề xuất: known-limits
+
+- **Đầu tệp lệnh so và hợp đồng tả thiếu trường mới «băm sổ» của tệp nhớ (r2 · tệp đã đổi)**
   Người dùng thấy gì: Phần mô tả về thứ lệnh so ghi nhớ trên máy thu còn thiếu một mục mới. Người đọc tài liệu sẽ hiểu chưa đủ, còn việc so dữ liệu vẫn chạy như cũ.
   Căn cứ: Chỉ là tài liệu chưa cập nhật, mục được thêm cũng là dạng mã hoá một chiều nên không lộ dữ liệu, sửa sau rất rẻ.
   file: `pipeline/scripts/so-nam-bang-cloud.mjs`
