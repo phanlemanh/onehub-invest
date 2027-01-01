@@ -1,0 +1,148 @@
+{
+ "feature_plain": "Mỗi nhãn trong kho ghi rõ người hay máy lưu, model nào, nấc nào, ai duyệt lúc nào. Nhãn máy nộp phải chờ người chấp thuận mới thành nhãn.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ ghi «người lưu» khi có người bấm Lưu ở trang Gắn nhãn, kèm nháp nào đang hiện lúc ấy. Thẻ không có nháp ghi nấc 0, thẻ có nháp ghi nấc 1."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ cho người đăng nhập Ops chấp thuận cả lô một lần. Thẻ nào đã có người gắn trong lúc chờ thì giữ nhãn của người."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ghi xuất xứ từng dòng trong tập nhãn dùng để chấm model, và để nhãn đang chờ ở ngoài tập ấy. Tập cũ vẫn đọc được."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ in thêm số riêng cho từng loại xuất xứ ở số đo độ đúng của cách đọc và số đo giữ nháp. Số chung không đổi."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ ghi xuất xứ cho nhãn cũ theo sổ: 564 thẻ máy lưu, 134 thẻ người lưu, 52 thẻ «không rõ». Sổ không có giờ duyệt thì để trống. Giá trị nhãn cũ không đổi."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ có lệnh lùi đưa kho nhãn về như trước. Các bảng nhãn không lên cloud."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG tính nhãn đang chờ vào bất kỳ số nào. Lô bị từ chối cả lô khi thiếu thông tin, có một thẻ sai, hay có ô anh chưa ký lên nấc 2."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG đụng nhãn khác khi rút một lô đã chấp thuận. Lô bị trả không bao giờ thành nhãn."
+  },
+  {
+   "id": "AC-5",
+   "p": "Chặn ngay ở kho dữ liệu nhãn mới do máy lưu mà không có người duyệt. Lệnh quên khai người lưu thì ra «không rõ», không ra «người»."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa có màn duyệt lô: đó là NB7 bảng lô và thẻ cài lỗi. Tới lúc ấy chưa có lô thật nào."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Chưa có danh tính riêng cho trợ lý: đó là NB6. Tới lúc ấy, trợ lý dùng phiên của anh để lưu hay chấp thuận thì kho vẫn ghi là anh."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không làm phần thẻ duyệt tin (NB5) và bảng việc của agent (BT10)."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không chấp thuận một phần lô, không nâng nấc cho ô nào. Danh sách ô nấc 2 để trống tới khi anh ký."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không đưa nhãn lên cloud, không đổi quy ước gắn nhãn, không gắn thêm nhãn."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Bốn số đo khác giữ như hôm nay, chưa tách theo xuất xứ: khớp hai người, gắn đúng theo mức, làm giàu, báo cáo ngày."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ bốn loại người lưu có trong kho và trong sổ: gắn không nháp, lưu sau nháp, máy lưu có người duyệt, không rõ."
+  },
+  {
+   "i": 1,
+   "p": "Đủ bốn trạng thái của một lô: chờ, chấp thuận, trả, rút."
+  },
+  {
+   "i": 2,
+   "p": "Đủ bốn đường ghi vào bảng nhãn, lập từ việc quét mã cả kho ngày 26/12."
+  },
+  {
+   "i": 3,
+   "p": "Đã liệt đủ 23 tệp đọc nhãn: 16 tệp được chạy lại khi có lô chờ để chắc số không đổi, bảy tệp còn lại chỉ soát chữ."
+  },
+  {
+   "i": 4,
+   "p": "Đủ các ca va nhau: người gắn trong lúc chờ, người duyệt đã gắn thẻ ấy, hai người duyệt cùng lúc, một thẻ ở hai lô, nộp lại, nháp đổi khi thẻ đang mở."
+  },
+  {
+   "i": 5,
+   "p": "Đủ ba thời điểm: nhãn cũ, nhãn mới, sau khi lùi."
+  },
+  {
+   "i": 6,
+   "p": "Bảng ca kèm số nằm ở tài liệu thiết kế, mục 3. Hai ô còn chờ đếm trên M5."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Thẻ người lưu sau nháp có thể bị xếp nhầm là gắn không nháp. Đã thêm ô nguồn nháp và phép so từng thẻ."
+  },
+  {
+   "i": 1,
+   "p": "Lô có thể vào kho với nấc anh chưa ký. Đã đổi: chỉ nhận ô có trong danh sách anh đã ký, danh sách ấy đang trống."
+  },
+  {
+   "i": 2,
+   "p": "Bản trước định ghi giờ duyệt ước cho 459 thẻ. Đã bỏ: sổ không có giờ thì để trống."
+  },
+  {
+   "i": 3,
+   "p": "Rút lô là xoá nhãn khỏi bảng mà bản trước không nói ra. Nay là câu Hỏi-1 cho anh."
+  },
+  {
+   "i": 4,
+   "p": "Lý do của hai lựa chọn viết chưa đủ để loại lối khác. Đã viết lại."
+  },
+  {
+   "i": 5,
+   "p": "Chưa nói nhãn cũ có mang mã lô không, nên lệnh lùi có thể bị chặn. Đã chốt để trống và đo lùi ngay sau khi ghi."
+  },
+  {
+   "i": 6,
+   "p": "Chưa nói nhãn máy đứng tên ai. Đã chốt: người chấp thuận; thẻ người ấy đã gắn thì giữ nguyên."
+  },
+  {
+   "i": 7,
+   "p": "Rút lô có thể xoá nhãn anh vừa sửa. Trang Gắn nhãn hôm nay đã chặn lưu đè; thêm phép đo cho ca này."
+  },
+  {
+   "i": 8,
+   "p": "Nháp có thể đổi trong lúc anh đang mở thẻ. Đã đổi: khi ấy không ghi, thẻ được tải lại."
+  },
+  {
+   "i": 9,
+   "p": "Chưa liệt đủ chỗ đọc nhãn. Đã liệt 23 tệp, 16 tệp chạy thật."
+  },
+  {
+   "i": 10,
+   "p": "Trợ lý dùng phiên của anh cũng tự chấp thuận được. Đã ghi rõ là giới hạn, chờ NB6."
+  },
+  {
+   "i": 11,
+   "p": "Chưa đo quyền của việc trả và rút lô. Đã thêm đủ bốn ca bị từ chối."
+  }
+ ],
+ "scope_plain": "Phần để lại cho hàng sau, giữ như đã duyệt ở Cổng Phạm vi:"
+}

@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 392fdb9ca8138ba3d99496185bb818deea41d4d9
+verified_commit: 96bd671a00b53265b3dbda09d5eada2d7021770a
 human_signoff: Mạnh 2026-10-29
 ---
 
@@ -227,3 +227,7 @@ Round 2: sau commit 6e6e6688 (trần chờ cho sổ cuộc gọi AI, AC-4) chạ
 ### Re-pin lần 1 — 2026-10-29, do gộp origin/main sau lượt chấm, rồi chữ ký
 run_id: repin-20261029T143406Z-21999
 sha: 392fdb9ca8138ba3d99496185bb818deea41d4d9 · suites: 6 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E6
+
+### Re-pin lần 2 — 2026-12-28, do HT97: phép đo theo sổ tiền mới của HT87 (migration 183)
+run_id: repin-20261228T014837Z-50845
+sha: 96bd671a00b53265b3dbda09d5eada2d7021770a · suites: 9 lệnh exit 0 · evals: 12/12 eval máy đạt kỳ vọng · ngoài làn máy: E6 · diff chạm vật đo ngoài làn máy: E6 — chưa chứng lại, đi vòng S4 delta

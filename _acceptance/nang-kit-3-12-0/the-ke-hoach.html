@@ -1,0 +1,63 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HT128 nâng kit 3.12.0 — thẻ kế hoạch</title><style>
+body{margin:0;padding:24px;background:#faf9f6;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;color:#1f1f1d;line-height:1.5}
+.card{max-width:680px;margin:0 auto;background:#fff;border:1px solid #e6e4de;border-radius:14px;padding:18px 20px}
+h1{font-size:18px;margin:0}.sub{font-size:13px;color:#6c6a64;margin:2px 0 0}
+h2{font-size:14px;margin:22px 0 8px}
+p{font-size:14px;margin:0 0 8px}
+.flow{list-style:none;margin:0;padding:0}
+.flow li{position:relative;padding:0 0 14px 40px;font-size:14px}
+.flow li:before{content:attr(data-n);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:#f1efe8;color:#444441;font-weight:600;font-size:13px;text-align:center;line-height:26px}
+.flow li:after{content:"";position:absolute;left:12.5px;top:28px;bottom:2px;width:1px;background:#d9d6cc}
+.flow li:last-child:after{display:none}
+.flow li.anh:before{background:#FAEEDA;color:#633806}
+.flow b{display:block}.flow span{color:#56544d;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:12px;color:#6c6a64;padding:6px 8px;border-bottom:1px solid #e6e4de}
+td{padding:8px;vertical-align:top;border-bottom:1px solid #efede7;overflow-wrap:anywhere}
+td:nth-child(2),td:nth-child(3){color:#56544d}
+ul{margin:0;padding-left:18px;font-size:14px}li{margin-bottom:5px}
+pre{background:#f4f2ec;border-radius:9px;padding:11px 13px;font-size:14px;margin:8px 0 0;white-space:pre-wrap}
+.hoi{background:#FAEEDA;border-radius:10px;padding:12px 14px;margin-top:22px}.hoi p:last-of-type{margin:0}
+@media(max-width:560px){body{padding:12px}table,tbody,tr,td{display:block}thead{display:none}tr{border-bottom:1px solid #e6e4de;padding:6px 0}td{border:0;padding:3px 0}td:before{content:attr(data-c);display:block;font-size:11px;color:#6c6a64}}
+</style></head><body><div class="card">
+<h1>HT128 nâng kit 3.12.0</h1>
+<p class="sub">Cổng 1.5, duyệt kế hoạch · 01/01/2027 · phạm vi đã duyệt sáng nay</p>
+
+<h2>Đang ở đâu</h2>
+<p>Công cụ nâng và tài liệu đã viết xong. Bảy phép đo máy chạy thử đều xanh. Chưa chấm chính thức, chưa nâng máy nào.</p>
+
+<h2>Các bước còn lại</h2>
+<ol class="flow">
+<li data-n="1"><b>Lấy bản mới nhất của kho, mở PR nháp</b><span>Khoảng 15 phút. CI chạy song song với bước 2.</span></li>
+<li data-n="2"><b>Chấm trên Mac mini</b><span>Ước một tới hai giờ, chạy được ban ngày, không chờ M5.</span></li>
+<li data-n="3" class="anh"><b>Anh ký bằng chứng</b><span>Em gửi thẻ ngay khi chấm xong.</span></li>
+<li data-n="4" class="anh"><b>Ngừng đợt, anh bấm gộp PR, giám sát nâng M5 rồi Mac mini</b><span>Khoảng 15 phút. M5 không đạt thì chưa nâng Mac mini.</span></li>
+<li data-n="5"><b>Thử một lượt, đạt thì nối lại đợt</b><span>Khoảng 15 phút. Hỏng vì kit thì lùi cả hai máy về 3.10.0.</span></li>
+</ol>
+
+<h2>Sau khi làm xong</h2>
+<table><thead><tr><th>Người dùng thấy gì khác</th><th>Đụng đâu</th><th>Phục vụ tiêu chí</th></tr></thead><tbody>
+<tr><td data-c="Người dùng thấy gì khác">Mọi phiên mở ở kho này dùng kit 3.12.0</td><td data-c="Đụng đâu"><code>.claude/settings.json</code></td><td data-c="Phục vụ tiêu chí">AC-1 (chỉ đổi số bản)</td></tr>
+<tr><td data-c="Người dùng thấy gì khác">Kết quả kiểm trước khi gộp PR giữ nguyên</td><td data-c="Đụng đâu">34 tệp chép từ kit, không đổi tệp nào</td><td data-c="Phục vụ tiêu chí">AC-2, AC-3, AC-4 (lưới trước gộp)</td></tr>
+<tr><td data-c="Người dùng thấy gì khác">Bộ kiểm của kho tìm đúng kit mới</td><td data-c="Đụng đâu">ba tệp trong <code>scripts/</code></td><td data-c="Phục vụ tiêu chí">AC-5 (không còn số cũ)</td></tr>
+<tr><td data-c="Người dùng thấy gì khác">Giám sát nâng hay lùi mỗi máy bằng một lệnh</td><td data-c="Đụng đâu"><code>may/kit-may.py</code></td><td data-c="Phục vụ tiêu chí">AC-6 (nâng và lùi)</td></tr>
+<tr><td data-c="Người dùng thấy gì khác">Đợt chạy tiếp được sau khi đổi kit, việc chờ gộp còn nguyên</td><td data-c="Đụng đâu"><code>docs/plan/nang-kit-3-12-0.md</code></td><td data-c="Phục vụ tiêu chí">AC-7, AC-8 (các bước, khởi lại đợt)</td></tr>
+</tbody></table>
+
+<h2>Đổi so với thẻ sáng nay</h2>
+<ul>
+<li>Không chờ ZC43 S06 trang hỏng, ZC40 S06 thu số hỏng và AC7 ảnh cho tin mới nữa, theo lời anh «Nâng kit xong mới nối lại đợt».</li>
+<li>Không bước nào phải chờ M5 khởi động lại. M5 chưa khởi động lại thì thử trên Mac mini, đợt nối lại chỉ với Mac mini; M5 nhận việc sau khi khởi động lại và thử đạt.</li>
+<li>Lúc 11:45 M5 đang khoá, từ chối kết nối từ Mac mini. Cần anh nhập mật khẩu ở máy trước bước 4, vì nâng phải vào được M5.</li>
+</ul>
+
+<h2>Rủi ro</h2>
+<ul>
+<li>Lúc chấm, Mac mini chậm hơn cho lượt nạp tin S03. Lượt nạp bị trễ thì dừng chấm, chạy lại từ 22:00.</li>
+<li>Đã diễn nâng và lùi bằng lệnh thật trong thư mục tạm trên Mac mini. Chưa diễn trên M5.</li>
+<li>Từ lúc gộp PR tới lúc nâng xong hai máy, ba bộ kiểm của kho báo thiếu kit 3.12.0. Hai việc này làm liền nhau.</li>
+</ul>
+
+<div class="hoi"><p><b>Anh duyệt kế hoạch này chứ?</b></p><p>Khuyến nghị duyệt: chấm ngay được hôm nay, và chưa máy nào bị đổi trước khi anh ký bằng chứng.</p>
+<pre>duyệt kế hoạch HT128</pre></div>
+</div></body></html>

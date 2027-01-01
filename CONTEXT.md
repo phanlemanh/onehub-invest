@@ -826,7 +826,7 @@ _Avoid_: nhãn bạc, silver
 **Nấc tự chủ**: Mức máy được tự làm ở một loại việc gắn hay duyệt, từ nấc 0 (người làm hết) tới nấc 4 (máy tự áp, người chỉ
 xem cảnh báo); gắn với từng ô (loại việc × trường × phân khúc), lên nấc bằng chữ ký của Mạnh, tụt nấc máy tự làm rồi báo
 (ROADMAP §3 mục 61). Ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội không quá nấc 1.
-- Code: — (chưa có; hàng NB2) · RESO: —
+- Code: `eval_labels.autonomy_level` (nấc lúc lưu; nhãn trước NB2 để rỗng), ô đã ký nấc 2 ở `app/src/lib/autonomy-levels.ts` · RESO: —
 _Avoid_: N0–N4 (đã dùng cho bậc năng lực), mức tự động, autonomy level
 
 **Ca biên**: Ca phải lên người từng ca ở mọi nấc tự chủ: máy bỏ trống, hai lần đọc độc lập lệch nhau, giá trị chưa có tiền lệ,
@@ -841,7 +841,7 @@ _Avoid_: duyệt hàng loạt, bulk approve, duyệt hết
 
 **Lớp chờ**: Chỗ nhãn hay quyết định của máy nằm cho tới khi người chấp thuận lô; chưa có giờ người duyệt thì chưa là nhãn,
 không vào tập đóng băng.
-- Code: — (chưa có; hàng NB2) · RESO: —
+- Code: `eval_label_batches`, `eval_label_pending`, `eval_label_pending_reasons`; chỉ ở máy thu · RESO: —
 _Avoid_: staging nhãn, nhãn tạm
 
 **Thẻ cài lỗi**: Thẻ mang nháp sai có chủ ý, sinh bằng luật xác định, trộn 8–10% vào lát gắn nhãn hay lô duyệt; người duyệt biết
@@ -1103,6 +1103,14 @@ _Avoid_: nguồn tồn, inventory source
 **Co rút**: Cảnh báo đỏ trên thẻ nguồn kho khi lần thu gần nhất có ít dòng nạp hơn lần thu liền trước quá 5%.
 - Code: `co-rut` · RESO: —
 _Avoid_: shrink, tụt kho
+
+**Số thu theo ngày**: Khối trên trang Thu thập (S02 ở trang Chất lượng) vẽ mỗi nguồn đang thu hai hình: cột số thu mỗi ngày kèm trần, và đường số đo của chuẩn «đủ» kèm mức; dưới cột là dấu của bốn chuẩn từng ngày (BT34).
+- Code: `so-thu-theo-ngay`, `scorecard:chuan-dau-ra`, `scorecard:so-thu-cu` · RESO: —
+_Avoid_: scorecard, biểu đồ thu, luồng 60 ngày
+
+**Bốn chuẩn đầu ra**: Bốn câu hỏi xét một nguồn mỗi ngày: «đúng khuôn», «tươi», «đủ», «nhịp, trần»; mỗi chuẩn một kết luận «đạt», «lệch», «không đo được» hoặc «chưa khai chuẩn» (BT21, C2).
+- Code: `shape`, `freshness`, `completeness`, `pacing` · `dat`, `lech`, `khong-do-duoc`, `chua-khai` · RESO: —
+_Avoid_: điểm chất lượng nguồn, SLA
 
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —
