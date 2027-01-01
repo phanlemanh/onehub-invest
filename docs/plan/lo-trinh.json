@@ -424,6 +424,7 @@
         "BT11b",
         "TV19",
         "ZC24",
+        "HT130",
         "NG5"
       ],
       "ghi_chu": "Mạnh chốt 15/12 «Lấy năm vòng» (ROADMAP §3 mục 78; bản mục tiêu docs/plan/muc-tieu-tu-dong-hoa-1512.md). Không gắn ngày: dự báo ngày của kho lệch 3–17 ngày, ngày đặt khi ba mốc lõi khép. Mốc nền, không phải một vòng: điều kiện để vòng phút tự đưa tin ra API mà không ai soát tay từng đường. Thước: số chỗ khai quyền dùng về 1. Gom 17/12 (Mạnh «Làm PR lộ trình», mục 79): TV19, ZC24, CG21, HT38, HT42 từ hàng chưa có mốc. Bối cảnh đợt (19/12, trang tri thức gom khung năm vòng và hàng của sáu mốc): onehub-invest-tri-thuc:wiki/dot/msd-nam-vong.md#3ab548d119488879ed5a6f80d9306218c8f84b3e. 20/12: nhận NG5 (danh bạ Người lên cloud, đã qua Cổng 1.5; ghi cloud cần lời riêng của Mạnh) và NG7 (quy trình mời môi giới, đang tạm dừng) từ MSB. Hai hàng mang theo của đợt MSD, không tính vào thước của mốc nền này; NG5 gần MSD6 vì là một đường dữ liệu lên cloud. 01/01: ngày 14/01 theo lời Mạnh: «Thẻ ngày mốc 30/12: theo khuyến nghị cả năm câu, ngày theo bảng 01/01: MS4 11/01, MSD6 14/01, MSD1 24/01, MSD2 25/01, MSD3 28/01, MSD5 28/01, MSD4 30/01» (gõ ở phiên giám sát 09:08:31 giờ VN 01/01, tức 02:08:31Z). Căn cứ: lượt tính lại sáng 01/01, mức 8 trên 10, giả định bốn việc chạy song song.",
@@ -12298,7 +12299,7 @@
         "pipeline/tests/cum-cloud.mjs",
         "_acceptance/dong-bo-thu-lai-loi-goi-bi-dut/**"
       ],
-      "ghi_chu": "Tên ngắn: đồng bộ thử lại lời gọi bị đứt. Kiểm trước khi viết mã: gửi lại một gói mà cloud đã nhận có sinh dòng trùng không. Xếp sau HT115 và HT113 vì cùng sửa sync-cloud.mjs; xong trước lượt đẩy đầu của NG5 nếu kịp. Chưa soạn phạm vi. Hàng nền, miễn số trên màn."
+      "ghi_chu": "Tên ngắn: đồng bộ thử lại lời gọi bị đứt. Kiểm trước khi viết mã: gửi lại một gói mà cloud đã nhận có sinh dòng trùng không. Xếp sau HT115 và HT113 vì cùng sửa sync-cloud.mjs (khai ở dung_tren khi hai hàng ấy vào main); xong trước lượt đẩy đầu của NG5 nếu kịp. Chưa soạn phạm vi. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "HT129",
