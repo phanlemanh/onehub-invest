@@ -35,11 +35,15 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
 
 ## Trước khoảng ngừng — đủ cả sáu mới ngừng cấp lượt
 
-1. **M5 đã khởi động lại và DB của nó đã lên.** M5 chạy liền từ 23/11, bộ nhớ đầy nên chưa chấm được; nâng kit không cần việc này, nhưng lượt thử ở
-   bước 8 cần, và chưa thử thì chưa nối lại đợt. Người ngồi ở M5 khởi động lại. Đạt khi lệnh in ngày từ `2027-01-01` trở đi, rồi dòng `one-invest-db Up …`:
+1. **Các dãy khác đã dừng, và Mac mini vào được M5.** Nâng không cần M5 khởi động lại, nhưng cần vào được nó: M5 vừa khởi động lại mà chưa ai nhập mật khẩu
+   mở ổ đĩa ở máy thì `ssh` bị từ chối. Đạt khi lệnh đầu không in gì, lệnh hai in `vào được M5`:
 
    ```bash
-   ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; date -r $(sysctl -n kern.boottime | sed "s/.*sec = \([0-9]*\),.*/\1/") +%F; docker ps --format "{{.Names}} {{.Status}}" | grep "^one-invest-db "'
+   find ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/xin ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/khoa -name '*.json'
+   ```
+
+   ```bash
+   ssh -o BatchMode=yes m5 'echo "vào được M5"'
    ```
 
 2. **Đợt còn từ ba hàng trở lên.** Lệnh in các hàng chưa ký trên `main`; đạt khi in từ ba dòng. Còn một hai dòng thì thôi, nâng sau khi đóng đợt:
@@ -230,7 +234,13 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
    grep -nE '3\.1[01]\.0' ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/LUAT.md || echo 'LUAT.md sạch'
    ```
 
-8. **Thử một dãy, một lượt trên M5**, trước khi cấp lại cho mọi dãy. Pha `dang-chay` tự cấp mọi đơn nằm trong `xin/`, nên làm đúng thứ tự:
+8. **Thử một dãy, một lượt trên M5**, trước khi cấp lại cho mọi dãy. Pha `dang-chay` tự cấp mọi đơn nằm trong `xin/`, nên làm đúng thứ tự.
+   **M5 chưa khởi động lại hay DB của nó chưa lên** (lệnh dưới in ngày trước `2027-01-01`, hoặc không in dòng `one-invest-db Up …`) thì thử trên Mac mini: làm đúng bảy bước, đổi theo các dòng mở bằng «Trên Mac mini»:
+
+   ```bash
+   ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; date -r $(sysctl -n kern.boottime | sed "s/.*sec = \([0-9]*\),.*/\1/") +%F; docker ps --format "{{.Names}} {{.Status}}" | grep "^one-invest-db "'
+   ```
+
    1. Dặn các dãy khác rút đơn: mỗi dãy chạy `node ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/loi/dieu-phoi.mjs rut s4` ở worktree của mình (thay `s4` bằng
       loại đơn đang xếp). Đạt khi lệnh sau không in gì:
 
@@ -251,8 +261,15 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
       echo ten-ho-so > ~/.oneinvest/ht128-slug.txt; node ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/loi/dieu-phoi.mjs xin s4 --uoc-phut 100 --slug "$(cat ~/.oneinvest/ht128-slug.txt)"
       ```
 
+      Trên Mac mini: chạy thêm lệnh sau ngay khi đơn vừa xếp, để lõi không cấp khe M5 (thay `ten-day` bằng tên dãy thử). Đạt khi in `dat khong_phu`:
+
+      ```bash
+      node ~/.local/share/onehub/gs/dat-khong-phu.mjs ten-day 1
+      ```
+
    4. Mở pha, chờ lõi cấp khe cho dãy thử (nhịp 5 giây), rồi đóng lại ngay. Lượt đã cấp vẫn chạy tiếp. Đạt khi `ls` in một khe `phu…`
-      và lệnh cuối in `tam-dung · tự gộp false`. Lệnh in `khoa/s4` tức là lõi cấp máy chính: dãy thử chạy `node ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/loi/dieu-phoi.mjs nha s4 --ma 1`, xếp lại đơn ở bước 3 rồi làm lại bước này:
+      và lệnh cuối in `tam-dung · tự gộp false`. Lệnh in `khoa/s4` tức là lõi cấp máy chính: dãy thử chạy `node ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/loi/dieu-phoi.mjs nha s4 --ma 1`, xếp lại đơn ở bước 3 rồi làm lại bước này.
+      Trên Mac mini: đạt khi `ls` in `khoa/s4/chu.json`, không nhả:
 
       ```bash
       cd ~/dev/onehub-invest && node .acceptance-runs/dieu-phoi-msd-nam-vong/loi/dieu-phoi.mjs pha dang-chay --phien local_657d8128-751a-4e81-94ea-4d628c7134b3 --ly-do "HT128 thử một dãy"
@@ -274,7 +291,8 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
       ```
 
    6. Xem lượt có chạy ở M5 bằng gói 3.12.0 không. Đạt khi lệnh đầu in sự kiện `may-phu-xong` có `"ma":0`, lệnh hai in `3.12.0`, và lệnh ba,
-      gõ ở worktree của dãy thử, in `không VIOLATION mới`. Lệnh đầu không in gì tức là lượt đã quay về Mac mini, chưa chứng được M5: xem nhật ký lượt, chưa mở pha:
+      gõ ở worktree của dãy thử, in `không VIOLATION mới`. Lệnh đầu không in gì tức là lượt đã quay về Mac mini, chưa chứng được M5: xem nhật ký lượt, chưa mở pha.
+      Trên Mac mini: bỏ lệnh đầu, vì bước 5 đã in `mã 0`; lệnh hai bỏ phần `ssh … m5`, gõ thẳng `ls … | tail -1`; lệnh ba giữ nguyên:
 
       ```bash
       tail -n +$(($(cat ~/.oneinvest/ht128-dong.txt) + 1)) ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/su-kien.jsonl | grep '"may-phu-xong"' | grep "\"slug\":\"$(cat ~/.oneinvest/ht128-slug.txt)\"" | tail -1
@@ -288,8 +306,8 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
       bash scripts/pre-merge-check.sh . --base origin/main > ~/.oneinvest/ht128-luoi-sau.txt 2>&1; test -s ~/.oneinvest/ht128-luoi-sau.txt && grep -qE '^(OK|NOTE|VIOLATION) ' ~/.oneinvest/ht128-luoi-sau.txt && { grep '^VIOLATION' ~/.oneinvest/ht128-luoi-sau.txt | grep -vxFf ~/.oneinvest/ht128-luoi-truoc.txt || echo 'không VIOLATION mới'; } || echo 'LƯỚI KHÔNG CHẠY'
       ```
 
-   7. Đạt cả thì mở pha và **bật lại tự gộp** cho mọi dãy, rồi dặn các dãy đã rút đơn xếp lại đơn của mình. Đạt khi lệnh in
-      `dang-chay · tự gộp true`:
+   7. Đạt cả thì mở pha và **bật lại tự gộp** cho mọi dãy, rồi dặn các dãy đã rút đơn xếp lại đơn của mình. Trên Mac mini: M5 đã nâng nhưng chưa được thử, nên giám sát
+      đặt cờ `khong_phu` như bước 3 cho mọi đơn, tới khi M5 khởi động lại và một lượt ở đó qua bước 3 đến 6. Đạt khi lệnh in `dang-chay · tự gộp true`:
 
       ```bash
       cd ~/dev/onehub-invest && node .acceptance-runs/dieu-phoi-msd-nam-vong/loi/dieu-phoi.mjs pha dang-chay --tu-merge co --phien local_657d8128-751a-4e81-94ea-4d628c7134b3 --ly-do "HT128 đã nâng xong 3.12.0" && jq -r '"\(.pha) · tự gộp \(.auto_merge)"' ~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/dieu-khien.json
