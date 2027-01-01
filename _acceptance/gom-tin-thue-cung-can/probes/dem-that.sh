@@ -10,8 +10,8 @@ if [ -n "${GT21_BAI_DOC:-}" ]; then
   node $P19/kiem-nhom.mjs --ghi-luot && node $P19/doc-tay.mjs --xuat "$GT21_BAI_DOC/gt19" || dung "không xuất được bài đọc tay của GT19"
   dat "không xuất được bài đọc tay" node $P/doc-tay.mjs --xuat "$GT21_BAI_DOC" "$X/goc.json"
 fi
-t ban-pha "$X/bo-anh" bo-anh || dung "không dựng được bản bỏ dấu ảnh"
-xep bo-anh "$X/bo-anh/xep-hang-gia.mjs"
+t ban-pha "$X/bo-anh/pipeline" bo-anh || dung "không dựng được bản bỏ dấu ảnh"
+xep bo-anh "$X/bo-anh/pipeline/xep-hang-gia.mjs"
 do_ghim "hàm gom bỏ dấu ảnh" "ĐỎ: ([2-9][0-9]|[1-9][0-9]{2,}) dòng lặp thuê" lap
 xep lai
 t cay-trai "$X/cay.txt" "cho thuê S9.0812" "cho thuê S9.1015" || dung "không cấy được cặp trái mã"

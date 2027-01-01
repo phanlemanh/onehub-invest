@@ -15,12 +15,13 @@ dat "dòng cảnh báo không nói tin thuê" grep -q 'CẢNH BÁO nhóm tin thu
 dat "gom thuê hỏng làm đổi nhóm bán" t so-loai sale "$X/hai.json" "$X/nem.json"
 dat "gom thuê hỏng mà tin thuê còn mã nhóm" t loai-trong rent_lt
 dat "gom thuê hỏng làm đổi hạng" v so-hang "$X/hai.json" "$X/nem.json"
-t ban-pha "$X/mot-luu" mot-diem-luu || dung "không dựng được bản một điểm lưu"
-t xep-nem-thue "$X/mot-luu/xep-hang-gia.mjs" > "$X/luu.log" 2>&1 || dung "bản một điểm lưu không chạy"
+t ban-pha "$X/mot-luu/pipeline" mot-diem-luu || dung "không dựng được bản một điểm lưu"
+t xep-nem-thue "$X/mot-luu/pipeline/xep-hang-gia.mjs" > "$X/luu.log" 2>&1 || dung "bản một điểm lưu không chạy"
+[ "$(grep -c "CẢNH BÁO" "$X/luu.log")" = 1 ] && grep -q "CẢNH BÁO nhóm tin thuê hỏng" "$X/luu.log" || { grep "CẢNH BÁO" "$X/luu.log"; dung "bản một điểm lưu hỏng ở chỗ khác"; }
 v chup "$X/luu.json"
 do_ghim "gom bán và thuê chung một điểm lưu" "tin sale đổi mã nhóm" t so-loai sale "$X/hai.json" "$X/luu.json"
 t bo-cot-anh || dung "không bỏ được cột ảnh"
-xep thieu-anh; grep -E "nhóm cùng căn|nhóm tin thuê" "$X/thieu-anh.log"
+CHO_CANH_BAO=1 xep thieu-anh; grep -E "nhóm cùng căn|nhóm tin thuê" "$X/thieu-anh.log"
 dat "thiếu cột ảnh mà không đúng một dòng cảnh báo" test "$(grep -c 'CẢNH BÁO không đọc được ảnh' "$X/thieu-anh.log")" = 1
 dat "thiếu cột ảnh mà không còn nhóm thuê nào" grep -qE 'nhóm tin thuê: [1-9]' "$X/thieu-anh.log"
 v doi-mot-hang "$X/doi.txt" || dung "không đổi được một hạng"

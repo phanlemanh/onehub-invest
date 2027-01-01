@@ -187,7 +187,7 @@ test("GT21-AC-5 DB chưa có cột ảnh: nhóm theo mã vẫn ghi, chỉ mất 
   const dong = [];
   await xepHangGia(c, { log: (s) => dong.push(s) });
   assert.deepEqual([nhomKhacNull(await nhom(c)), nhomKhacNull(await nhom(c, "rent_lt"))], [NHOM_BAN, { "thue-0": "thue-0", "thue-1": "thue-0" }]);
-  assert.deepEqual(dong.filter((s) => /CẢNH BÁO/.test(s)).map((s) => s.slice(0, 82)), ["xep-hang-gia: CẢNH BÁO không đọc được ảnh tin S03, gom không có dấu ảnh: bảng bài S"]);
+  assert.deepEqual(dong.filter((s) => /CẢNH BÁO/.test(s)), ["xep-hang-gia: CẢNH BÁO không đọc được ảnh tin S03, gom không có dấu ảnh: bảng bài S03 chưa có cột media_files"]);
 });
 
 test("GT21-AC-5 chiều đỏ: bản sao gom bán và thuê chung một điểm lưu thì gom thuê hỏng làm nhóm bán trống", async () => {

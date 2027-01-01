@@ -21,6 +21,7 @@ const thueNem = async (k, loaiTin, anh) => {
 const VIEC = {
   /** Cây pipeline với một chỗ của tệp luật hay bước xếp hạng bị đổi; node_modules nối về cây thật. */
   "ban-pha": (ra, kieu) => {
+    cpSync("db/migrations", path.join(path.dirname(ra), "db/migrations"), { recursive: true }); // bộ đọc nạp vài tệp SQL theo đường tương đối
     cpSync("pipeline", ra, { recursive: true, filter: (x) => !/node_modules|\/logs$|\/state$/.test(x) });
     symlinkSync(path.resolve("pipeline/node_modules"), path.join(ra, "node_modules"));
     const luat = path.join(ra, "lib/nhom-cung-can.mjs"), buoc = path.join(ra, "xep-hang-gia.mjs");

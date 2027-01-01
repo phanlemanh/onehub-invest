@@ -108,8 +108,10 @@ async function xuat(ra, tepGoc) {
     }) });
   }
   const ghi = (ten, s) => { const p = path.join(ra, ten); writeFileSync(p, s, { mode: 0o600 }); chmodSync(p, 0o600); };
-  const tin = (r) => `${r.kind === "sale" ? `bán ${(r.gia / 1e9).toFixed(3)} tỷ` : `thuê ${(r.gia / 1e6).toFixed(1)} triệu/tháng`} · ${r.m2 ?? "?"} m² · ${r.pn ?? "?"} phòng ngủ · ${tepAnh.get(r.offer_id).length} ảnh\n${[...new Set(r.bai ?? [])].map((b) => `«${(b ?? "").trim()}»`).join("\n--- bài khác của cùng tin ---\n")}`;
-  for (const i of ["1", "2"]) ghi(`bai-${i}.txt`, xao(nhom, `nguoi-${i}`).map((n) => n.cap.map(({ ma, x, y, nChung }) => `===== ${ma} =====${nChung ? ` (ảnh chung: ${nChung})` : ""}\n[Tin A] ${tin(x)}\n\n[Tin B] ${tin(y)}\n`).join("\n")).join("\n"));
+  const tin = (r) => `${r.kind === "sale" ? `bán ${(r.gia / 1e9).toFixed(3)} tỷ` : `thuê ${(r.gia / 1e6).toFixed(1)} triệu/tháng`} · ${r.m2 ?? "?"} m² · ${r.pn ?? "?"} phòng ngủ · ${tepAnh.get(r.offer_id).length} ảnh\n${chuGon(r.bai ?? [])}`;
+  /** Bài đăng lại chỉ in những dòng chưa có ở bài trước của cùng tin: không mất dòng nào, không bắt đọc lại. */
+  const chuGon = (bai) => { const co = new Set(); return bai.map((b) => (b ?? "").split("\n").map((d) => d.trim()).filter((d) => d && !co.has(d) && co.add(d)).join("\n")).filter(Boolean).map((b, i) => `${i ? "--- bài đăng lại, chỉ các dòng mới ---\n" : ""}«${b}»`).join("\n"); };
+  for (const i of ["1", "2"]) ghi(`bai-${i}.txt`, xao(nhom, `nguoi-${i}`).map((n) => n.cap.map(({ ma, x, y, nChung }, k, moi) => `===== ${ma} =====${nChung ? ` (ảnh chung: ${nChung})` : ""}\n[Tin A] ${k && moi[k - 1].x === x ? "y nguyên Tin A của cặp ngay trên" : tin(x)}\n\n[Tin B] ${tin(y)}\n`).join("\n")).join("\n"));
   ghi("anh.json", JSON.stringify(anh));
   ghi("khung.json", JSON.stringify({ xep: rows[0].xep.slice(0, 16), nhom: nhom.length, tin: rows.length, luot: JSON.parse(readFileSync(TEP_LUOT, "utf8")), dong }));
   console.log(`  xuất ${nhom.length} nhóm, ${rows.length} tin, ${dong.length} cặp cần đọc; ${new Set(dong.filter((d) => d.loai_tin === "bán" && d.nhom_moi === "có").map((d) => d.ma_nhom)).size} nhóm bán có tin mới; ${dong.filter((d) => d.chung_anh === "có").length} cặp có ảnh chung`);
