@@ -1,0 +1,81 @@
+schema_version: 1
+feature_slug: ops-cloud-nhan-nguon-bang-ma
+# E1–E6 không chạm DB: pool là hàm trả dòng giả, DATABASE_URL trỏ chỗ không có máy chủ. Test viết ở S3. E7, E8 chỉ chạy trên M5.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-1 " tests/ops-ma-nguon-dom.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; ba trang × ba trạng thái bản tin (mới, cũ, chưa có) ở chế độ cloud: 9 bản HTML, 0 chỗ mang tên. Tiền đề đỏ riêng: trang dựng lỗi, trang thiếu tiêu đề, hay ca «mới»
+      mà bảng bảy ngày, bảng nhóm, hai bảng có cột S02 không có hàng nào thì đỏ «TV19-AC-1 tiền đề». Chiều đỏ: trả một id cột cũ thì đỏ «TV19-AC-1 còn tên: <mã> · <trang> · html».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-2 " tests/ops-ma-nguon-dom.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; cùng 9 ca, dựng bằng đúng bộ tuần tự hoá Next dùng ở production: 0 chỗ mang tên. Tiền đề: luồng có tên trường `s01Seen`, `s02Active` và tên thành phần
+      `S03GroupsTable`, `S02MarketsTable`, chứng là đã đo hàng thật sự gửi đi. Chiều đỏ: rải cả hàng cũ vào hàng mới thì đỏ «TV19-AC-2 còn tên: <mã> · <trang> · du-lieu».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-3 " tests/ops-ma-nguon-dom.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; máy thu, sổ nguồn giả một mục tên bịa: Thu thập và Chất lượng 0 chỗ mang tên ở hai lớp; trang Nguồn có tên bịa ấy trong bảng sổ và câu mô tả máy thu đúng bằng câu
+      hôm nay. Chiều đỏ: bỏ cột tên khỏi bảng sổ thì đỏ «TV19-AC-3 trang Nguồn máy thu mất tên thật».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-4 " tests/ops-ma-nguon-dom.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; quét mọi tệp có "use client" dưới components/ops/collections, components/ops/quality và hai tệp bảng: ≥ 27 tệp, 0 chỗ mang tên ngoài chú thích và dòng import; khoá
+      SERIES và cấu hình biểu đồ bảy ngày 0 chỗ. Chiều đỏ: thêm một tệp client tạm mang tên vào vùng thì đỏ «TV19-AC-4 còn tên: <mã> · <tệp>:<dòng>».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-5 " tests/ops-ma-nguon-dom.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; năm bản phá dựng bằng cách thay chuỗi lúc nạp mã: câu mô tả, id cột, khoá biểu đồ, tên trường, tên thành phần. Mỗi bản làm đúng phép đo của lớp ấy báo ≥ 1 chỗ, nêu đúng mã và
+      trang; chuỗi báo lỗi có 0 chỗ mang tên. Bản phá mà thay không trúng chuỗi nào thì đỏ «TV19-AC-5 bản phá không đổi gì».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: cd app && env DATABASE_URL=postgres://127.0.0.1:1/khong CI=true node --import tsx --test --test-concurrency=1 --test-name-pattern="TV19-AC-6 " tests/ops-ma-nguon-dom.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; chữ nhìn thấy của ba trang ở cloud và máy thu, cùng dữ liệu giả và giờ cố định, bằng bản chụp từ mã 1150e1a86; khác đúng một câu ở trang Nguồn cloud. Thứ tự cột, số ô và
+      kết quả sắp xếp của bốn bảng như bản chụp; khoá JSON `flow` của API nội bộ không đổi. Chiều đỏ: đổi chỗ hai trường trong hàm đổi khoá thì đỏ «TV19-AC-6 chữ trên màn lệch».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    target: "/ops/sources, /ops/collections, /ops/quality"
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    steps:
+      - Trên M5, tạo DB lượt chép từ bản DB máy thu; đọc sổ nguồn đầy đủ của DB ấy vào bộ nhớ phép đo; đẩy bản tin thật bằng push-ops-facts; bỏ bảng tầng A khỏi DB lượt cho giống cloud.
+      - Chạy app bản production với VERCEL=1, đăng nhập bằng tài khoản thử của DB lượt, mở ba trang, chờ hết khung tải.
+      - Với mỗi trang, quét toàn bộ mã trang trong trình duyệt, kể cả phần script; chụp màn.
+      - Chạy app ở chế độ máy thu trên DB lượt còn đủ bảng, mở /ops/collections, bấm lần lượt hai tab biểu đồ, quét sau mỗi lần bấm.
+    expected: >
+      Cả năm lượt quét 0 chỗ mang tên trong sổ đầy đủ; mỗi trang có tiêu đề và ≥ 1 hàng ở bảng mang cột nguồn; câu mô tả trang Nguồn là câu mới. Nhật ký chỉ có mã và số đếm.
+      Ảnh chụp không có email đăng nhập. Cùng phép quét chạy trên bản trước khi sửa phải ra số khác 0 ở cả ba trang.
+    evidence_required: [run_id, verifier, verified_at, screenshots, observations]
+  - id: E8
+    criterion: AC-6
+    executor: test
+    cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_tv19 --chay node --import tsx --test --test-concurrency=1 tests/collections-khong-so-s02.test.tsx tests/hieu-chuan.test.tsx tests/luong-7-ngay-dung-so.test.tsx tests/ty-le-listing-gop.test.tsx tests/ops-nhan-ma-nguon.test.tsx tests/ops-nhan-ma-nguon-cloud.test.tsx tests/ops-collections-api-cloud.test.tsx tests/tu-ngu-collections.test.tsx tests/kev2-thu-thap.test.tsx
+    paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs"]
+    expected: >
+      exit 0; các bộ kiểm cũ của hai trang xanh sau khi đổi id cột trong kỳ vọng. Chỉ kỳ vọng về id cột, tên trường, tên thành phần được đổi; không ca nào bị bỏ hay thêm skip, số ca bằng số ca trên main.
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
