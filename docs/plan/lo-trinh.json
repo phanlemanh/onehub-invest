@@ -430,9 +430,9 @@
       "ngay": "2027-01-14"
     },
     {
-      "ma": "MSD-sau",
+      "ma": "MSD0-sau",
       "ten": "Phần sau của sáu mốc MSD: các hàng không đẩy thước của mốc nào, cắt khỏi lõi ngày 30/12, chưa có hạn",
-      "ten_ngan": "MSD-sau — phần sau của năm vòng",
+      "ten_ngan": "MSD0-sau — phần sau của năm vòng",
       "loai": "phat-hanh",
       "dot": "nen-ba-tang-1512",
       "hang": [
@@ -12259,7 +12259,7 @@
       "vai": "nen",
       "dung_tren": [],
       "cau_giao": "Lộ trình ghi ngày khép của bảy mốc và việc trong từng mốc theo lời Mạnh ngày 01/01",
-      "bat_khi": "Bảy mốc MS4, MSD1–MSD6 có ngày đúng bảng 01/01; mười hàng nằm trong mốc, chín hàng nằm ở MSD-sau; lệnh soát lộ trình xanh",
+      "bat_khi": "Bảy mốc MS4, MSD1–MSD6 có ngày đúng bảng 01/01; mười hàng nằm trong mốc, chín hàng nằm ở MSD0-sau; lệnh soát lộ trình xanh",
       "vi_sao": "Sáu mốc của đợt chưa có ngày nào nên không biết trễ hay kịp. Mạnh duyệt cả năm câu của thẻ ngày mốc 01/01.",
       "vung": [
         "docs/plan/**",

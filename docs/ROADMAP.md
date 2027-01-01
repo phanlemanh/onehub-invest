@@ -1858,7 +1858,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Câu 1, ngày khép:** MS4 một căn một dòng 11/01 · MSD6 quyền dùng của nguồn 14/01 · MSD1 vòng thu 24/01 · MSD2 vòng phút 25/01 · MSD3 vòng
       đêm 28/01 · MSD5 vòng canh 28/01 · MSD4 vòng học 30/01. Ngày trên thẻ 30/12 đã bị bảng này thay. Căn cứ: lượt tính lại sáng 01/01, mức 8 trên
       10, giả định bốn việc chạy song song. Phiên audit so nhịp mỗi sáng và báo khi hụt.
-    - **Câu 2, chín việc ra khỏi mốc, làm sau** (mốc mới MSD-sau, chưa có hạn): VH8 RAM và swap máy thu trên Ops · DO1b mẫu soát theo khu trọng
+    - **Câu 2, chín việc ra khỏi mốc, làm sau** (mốc mới MSD0-sau, chưa có hạn): VH8 RAM và swap máy thu trên Ops · DO1b mẫu soát theo khu trọng
       tâm · HD18 tên đường ghi thêm ngõ · DV8 dọn khu không làm dừng lượt nạp · TVN1 đúng danh sách nhóm đang thu · CG21 soát tên nguồn bằng bộ
       chung · HT38 so cột với lược đồ thật · HT42 chuỗi kết nối giả hết tài khoản · NG7 giao người phụ trách môi giới (vẫn tạm dừng).
     - **Câu 2, mười việc vào mốc:** MS4: GT21 gom tin thuê cùng căn, HT118 ô Gom cụm đếm đúng S03 · MSD1: ZC43 S06 một trang hỏng không mất cả
@@ -1905,7 +1905,7 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 > sang MSD3, ZC29 sang MSD2, NG5 và NG7 sang MSD6; đợt kế là MSD.
 >
 > **Từ 01/01 (mục 86):** bảy mốc có ngày khép: MS4 11/01, MSD6 14/01, MSD1 24/01, MSD2 25/01, MSD3 28/01, MSD5 28/01, MSD4 30/01. Mười việc vào
-> mốc, chín việc sang MSD-sau. MSB khép (19/12).
+> mốc, chín việc sang MSD0-sau. MSB khép (19/12).
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
