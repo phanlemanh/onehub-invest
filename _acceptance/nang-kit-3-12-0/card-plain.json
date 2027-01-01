@@ -1,0 +1,115 @@
+{
+ "feature_plain": "HT128 nâng kit 3.12.0: đưa kho và hai máy từ bộ công cụ nghiệm thu 3.10.0 thẳng lên 3.12.0, kèm các bước nâng và đường lùi về 3.10.0. Ký ở đây chưa nâng máy nào: nâng làm sau khi gộp, vào giờ giám sát báo.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "ĐỔI SỐ · Sẽ ghim kho vào bản 3.12.0 (HT79: 3.11.0). Quyền, hook và danh sách gói giữ nguyên."
+  },
+  {
+   "id": "AC-2",
+   "p": "ĐỔI SỐ · Sẽ chứng rằng 34 tệp kho chép từ kit trùng từng byte với bản 3.12.0. Đã trùng sẵn, không tệp nào phải chép lại."
+  },
+  {
+   "id": "AC-3",
+   "p": "GIỮ NGUYÊN TỪ HT79 · Lưới kiểm trước khi gộp sẽ cho cùng kết quả như bản 3.10.0."
+  },
+  {
+   "id": "AC-6",
+   "p": "ĐỔI CÁCH LÀM · Công cụ sẽ nâng đúng 3.12.0 kể cả khi máy đã lẫn 3.11.0 như Mac mini lúc này. Khi lùi, nó dọn cả 3.11.0 lẫn 3.12.0. Lệnh cài của Claude hay tự kéo về bản cũ; công cụ tự làm lại. Mất mạng giữa chừng thì chạy lại được."
+  },
+  {
+   "id": "AC-7",
+   "p": "THÊM BƯỚC · Tài liệu từng bước cho giám sát sẽ có thêm tắt tự gộp trước khi ngừng đợt và bật lại khi mở, ở cả lúc nâng lẫn lúc lùi."
+  },
+  {
+   "id": "AC-8",
+   "p": "MỚI · Làm đúng các lệnh trong tài liệu thì bộ phát lịch của đợt sẽ sống sau khi khởi lại. Đã thử bằng mã thật của kit trong một đợt giả; bỏ bước tắt tự gộp là nó chết ngay."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-4",
+   "p": "GIỮ NGUYÊN TỪ HT79 · Sẽ KHÔNG chạm cấu hình nghiệm thu, CI hay hồ sơ của việc khác."
+  },
+  {
+   "id": "AC-5",
+   "p": "ĐỔI SỐ · Sẽ KHÔNG để script nào của kho còn trỏ bản cũ. Trước chỉ bắt 3.10.0, nay bắt cả 3.11.0."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa cài hay nâng gì trên Mac mini và M5. Việc đó làm khi các dãy đã dừng, vào giờ do giám sát báo."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không tự sửa lỗi của kit làm bộ phát lịch chết khi khởi lại. Lỗi còn ở 3.12.0; ở đây có đường tránh, nội dung báo kho kit đã soạn sẵn, chưa gửi."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không bật thêm tính năng mới nào của kit."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không sửa hồ sơ HT79 và HT65. Chúng hứa số bản cũ nên chấm lại sẽ đỏ."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Một dòng chú thích trong tệp CI vẫn ghi 3.10.0; không ảnh hưởng kết quả."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Bốn chỗ kiểm vốn đỏ từ trước vẫn đỏ như cũ."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bản nâng chạm tám chỗ, mỗi chỗ một tiêu chí. Danh sách tệp lấy từ chính kit; hình máy lấy từ lệnh xem chạy thật trên Mac mini sáng 01/01."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Công cụ có thể cài nhầm mã chưa phát hành mà vẫn báo đạt. Đã sửa: nay so đúng commit của bản phát hành."
+  },
+  {
+   "i": 1,
+   "p": "Bước sao lưu hay gộp mà hỏng thì người làm không có lối mở lại đợt. Đã thêm một lối thoát chung."
+  },
+  {
+   "i": 2,
+   "p": "Lùi xong, tệp luật của đợt vẫn chỉ sang bản mới. Đã thêm lệnh soát ở cả hai chiều."
+  },
+  {
+   "i": 3,
+   "p": "Chưa từng cài bằng lệnh thật. Đã diễn nâng và lùi ngày 01/01 trong thư mục tạm; lộ ra lệnh cài tự kéo về bản cũ, công cụ đã sửa để tự làm lại."
+  },
+  {
+   "i": 4,
+   "p": "Hai mục chờ gộp trùng tên thì không biết giữ cái nào. Đã ghi: giữ bản mới."
+  },
+  {
+   "i": 5,
+   "p": "Lúc thử một dãy, bước đóng lại đợt dễ bị bỏ quên. Đã thành lệnh riêng và được đo."
+  },
+  {
+   "i": 6,
+   "p": "Một câu hỏi chấm đòi quá tay, và một công cụ dò chưa có phép đo riêng. Đã sửa câu hỏi; phần còn lại ghi vào giới hạn."
+  },
+  {
+   "i": 7,
+   "p": "Lời Mạnh ngày 01/01 chốt bản nâng và bản lùi, không chốt thời điểm. Đã ghi rõ thời điểm do giám sát báo, kèm giá."
+  },
+  {
+   "i": 8,
+   "p": "Hai phép đo chỉ có nghĩa trước khi gộp. Chấp nhận, ghi vào giới hạn."
+  }
+ ],
+ "decisions_plain": [],
+ "decisions": [
+  {
+   "id": "E7",
+   "q": "Tài liệu các bước nâng và lùi có đủ để giám sát làm theo không?",
+   "why": "Ba phiếu chấm độc lập đều nói đủ và đúng thứ tự. Có một chỗ sai thật: lệnh kiểm của điều kiện 5 (không hồ sơ nào của nhánh đang mở thành bằng chứng cũ) in thừa một dòng tổng, nên đọc đúng chữ thì không bao giờ đạt. Đã thử bản sửa: lọc bằng «, có ghim)» thay cho «có ghim» thì chỉ còn dòng của các nhánh đang mở, cả ba đều «không cũ». Chọn Đạt thì chỗ này cần sửa trước khoảng ngừng; chọn Chưa đạt thì máy sửa rồi chấm lại."
+  }
+ ]
+}
