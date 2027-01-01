@@ -345,7 +345,7 @@ price_rank:
       rationale: "nhóm tin của nhiều người rao cùng một căn. DD chỉ có định danh bất động sản (UniversalPropertyId, UniversalPropertySubId, UniversalParcelId), đòi biết đúng căn; không có field nối các tin trùng căn. Đặc trưng VN: không có MLS độc quyền, nhiều môi giới đăng cùng một căn mà không ghi số căn"
       migration: "189_ma_nhom_cung_can.sql"
       check: "không phải enum; giá trị là offer_id nhỏ nhất của nhóm, NULL khi tin đứng một mình"
-      dq: "_acceptance/gia-tot-khong-lap-can/probes/dem-that.sh (đếm độc lập mọi cặp trong nhóm), pipeline/scripts/xep-hang-nhom-cung-can.test.mjs"
+      dq: "_acceptance/gom-tin-thue-cung-can/probes/dem-that.sh, _acceptance/gia-tot-khong-lap-can/probes/dem-that.sh (đếm độc lập mọi cặp trong nhóm), pipeline/scripts/xep-hang-nhom-cung-can.test.mjs"
 
 # --------------------------------------------------------------------------
 # LỚP THUÊ NGẮN HẠN — bảng `listings` (view sống của listing_records, migration 044). PB2: data-api trả tin

@@ -65,7 +65,7 @@ export async function docTruong(c, { moiTin = false } = {}) {
       (SELECT p.project_node_id::text FROM offer_project p WHERE p.offer_id = h.offer_id) AS du_an, u.building_key, u.stack_key,
       (SELECT array_agg(z.text) FROM (SELECT DISTINCT ON (post_id) text FROM stg_zalo_posts WHERE post_id = ANY(o.post_ids) ORDER BY post_id, captured_at DESC) z) AS bai
     FROM offer_price_rank h JOIN sale_offers o USING (offer_id) LEFT JOIN offer_unit u ON u.offer_id = h.offer_id
-   WHERE ${moiTin ? "h.nhan IS NOT NULL AND o.source = 'S03' AND o.kind = 'sale'" : "h.same_home_group IS NOT NULL"} ORDER BY h.offer_id`);
+   WHERE ${moiTin ? "h.nhan IS NOT NULL AND o.source = 'S03' AND o.kind = 'sale'" : "h.same_home_group IS NOT NULL AND h.kind = 'sale'"} ORDER BY h.offer_id`);
   return rows.map((r) => {
     const bai = (r.bai ?? []).filter(Boolean), pr = bai.map((b) => docBaiS03(b).pr), chu = bai.map((b) => gatSo(b));
     return { id: r.offer_id, nhom: r.same_home_group, gia: r.gia, m2: r.m2, pn: r.bedrooms, loai: r.property_type, duAn: r.du_an, phuong: r.area_id, toa: r.building_key, truc: r.stack_key,

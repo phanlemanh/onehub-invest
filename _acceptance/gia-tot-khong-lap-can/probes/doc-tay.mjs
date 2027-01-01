@@ -85,7 +85,7 @@ async function xuat(ra) {
   const T = new Map((await docTinCungCan(c)).map((t) => [t.offerId, t]));
   const { rows } = await c.query(`SELECT h.offer_id, h.same_home_group AS g, o.price_vnd::float8 AS gia, o.area_m2::float8 AS m2, o.bedrooms AS pn, (o.last_seen)::text AS thay, h.computed_at::text AS xep,
       (SELECT array_agg(z.text ORDER BY z.posted_at) FROM (SELECT DISTINCT ON (post_id) text, posted_at FROM stg_zalo_posts WHERE post_id = ANY(o.post_ids) ORDER BY post_id, captured_at DESC) z) AS bai
-    FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL ORDER BY o.last_seen DESC, h.offer_id`);
+    FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL AND h.kind = 'sale' ORDER BY o.last_seen DESC, h.offer_id`);
   await c.end();
   const soTu = (id) => Math.min(...T.get(id).chu.map((x) => x.split(" ").length));
   const dong = [], nhom = [];
