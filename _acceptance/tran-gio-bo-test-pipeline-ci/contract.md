@@ -5,7 +5,7 @@ slug: tran-gio-bo-test-pipeline-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2027-01-01T22:43:41Z
 approved_by:
@@ -49,3 +49,5 @@ Bỏ quét không gian tiêu chí: hàng đổi đúng một số trong một t�
 - Mười hồ sơ đã ký hay máy thông trên `main` có `paths` chạm tệp này sẽ thành cũ tới đợt ghim lại ở mốc; chúng không chặn PR nào.
 - Mốc so khi HT83 và HT120 vào `main`, phút ở lượt chậm 01:05 30/12 và lượt nhanh 07:18 30/12: `khoang-gia-suy-ra` 6,1 và 3,9; `gia-tot-du-an` 4,1 và 2,6; `gia-tot-toa` 3,3 và 2,1;
   `hang-gia` 3,2 và 2,1; `do-lech-s03-s06` 2,6 và 1,7. HT83 gần như không rút ngắn job này: ca nặng của `test-posts` không chạy trên CI, tệp KDM nằm ở job `scripts`.
+- Ngoài-1 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Nếu sau lần đo còn ai sửa thêm cấu hình chạy kiểm tự động trong cùng yêu cầu gộp, hai phép kiểm vẫn báo đạt dựa trên bản cũ. Người duyệt có thể tưởng bản sắp gộp đã được chứng minh trong khi chưa. — `_acceptance/tran-gio-bo-test-pipeline-ci/probes/ci-that.mjs`
+- Ngoài-2 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Một ca tự thử của phép kiểm ghi là đã thử đổi giới hạn giờ của phần trợ lý, nhưng thực ra đổi của phần ứng dụng. Bằng chứng vì thế nói đã thử một tình huống mà thật ra chưa thử. — `_acceptance/tran-gio-bo-test-pipeline-ci/probes/mot-so.mjs`
