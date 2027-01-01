@@ -20,7 +20,7 @@ evals:
     criterion: AC-3
     executor: script
     cmd: node _acceptance/nang-kit-3-12-0/rang/do.mjs E3
-    long_running: 10
+    long_running: 20
     paths: [scripts/pre-merge-check.sh, scripts/*.cjs, lib/*.cjs, _acceptance/config.yaml, _acceptance/nang-kit-3-12-0/rang/do.mjs]
     expected: "exit 0; dòng 'ok   lưới 3.10.0 và lưới của nhánh cùng mã a/a, n/n dòng, lệch 0' với n > 500 (hai lưới chạy trọn kho trên cùng cây, cùng --base 619e2029c). Dòng 'hai lưới chạy hai lớp chép khác nhau' in băm hai bên. Chiều đỏ: sửa một dòng thì phép so nêu '[SUA]'; bản chép bỏ lib/khoa-mac-dinh.cjs in NOTE nêu 'thiếu lib/khoa-mac-dinh.cjs'."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

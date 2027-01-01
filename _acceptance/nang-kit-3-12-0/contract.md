@@ -44,7 +44,7 @@ AC-8 đọc từ mã của kit và đã dựng lại bằng danh sách hàng th�
 
 ## Out of scope
 
-- Chạy các lệnh cài, nâng, sao lưu trên M5 và Mac mini: làm trong khoảng ngừng, sau khi ZC43, ZC40 và AC7 vào `main`.
+- Chạy các lệnh cài, nâng, sao lưu trên M5 và Mac mini: làm trong khoảng ngừng do giám sát báo. Mạnh 01/01/2027: «Nâng kit xong mới nối lại đợt», nên không chờ ZC43, ZC40, AC7.
 - Sửa lỗi vòng nạp của bộ phát lịch: là mã của kit, báo về kho kit. Ở đây chỉ có đường tránh (AC-8).
 - Bật thêm khoá cấu hình (`suite_paths`, `suites_from_ci`, `model_carry_cmd`, `suc_khoe.dot_dung_phut`): giữ mặc định của kit.
 - Sửa hồ sơ HT79 và HT65: các eval của chúng hứa số 3.11.0 và 3.10.0 nên sẽ đỏ; khai thay thế khi có PR chạm chúng.

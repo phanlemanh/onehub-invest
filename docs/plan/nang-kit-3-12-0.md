@@ -1,7 +1,8 @@
 # HT128 nâng kit 3.12.0 — các bước trong khoảng ngừng và cách lùi
 
 Đợt `msd-nam-vong`. Soạn 01/01/2027, thay cho `docs/plan/nang-kit-3-11-0.md` (HT79 nâng kit 3.11.0, không dùng nữa). Lời Mạnh 01/01/2027: «Đồng ý
-nâng thẳng kit 3.12.0, hỏng thì lùi 3.10.0», trả lời câu hỏi nêu cả hai máy. Lúc ngừng do giám sát báo.
+nâng thẳng kit 3.12.0, hỏng thì lùi 3.10.0», trả lời câu hỏi nêu cả hai máy. Cùng ngày, 11:08 giờ VN: «Nâng kit xong mới nối lại đợt», nên không chờ
+ZC43, ZC40, AC7 nữa: các dãy dừng việc khác tới khi nâng xong. Lúc ngừng do giám sát báo.
 
 ## Đo trước (01/01/2027, nhánh `chore/nang-kit-3-12-0` trên `main` 56cde441e)
 
@@ -34,10 +35,11 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
 
 ## Trước khoảng ngừng — đủ cả sáu mới ngừng cấp lượt
 
-1. **ZC43, ZC40 và AC7 đã vào `main`.** Đạt khi cả ba dòng in `signed-off` hay `machine-cleared`:
+1. **M5 đã khởi động lại và DB của nó đã lên.** M5 chạy liền từ 23/11, bộ nhớ đầy nên chưa chấm được; nâng kit không cần việc này, nhưng lượt thử ở
+   bước 8 cần, và chưa thử thì chưa nối lại đợt. Người ngồi ở M5 khởi động lại. Đạt khi lệnh in ngày từ `2027-01-01` trở đi, rồi dòng `one-invest-db Up …`:
 
    ```bash
-   cd ~/dev/onehub-invest && git fetch -q origin && for s in s06-trang-hong-khong-mat-ca-muc s06-thu-so-hong-phai-bao anh-cho-tin-moi; do echo "$s $(git show origin/main:_acceptance/$s/contract.md 2>/dev/null | sed -n 's/^status: *//p' | head -1)"; done
+   ssh -o BatchMode=yes m5 'export PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"; date -r $(sysctl -n kern.boottime | sed "s/.*sec = \([0-9]*\),.*/\1/") +%F; docker ps --format "{{.Names}} {{.Status}}" | grep "^one-invest-db "'
    ```
 
 2. **Đợt còn từ ba hàng trở lên.** Lệnh in các hàng chưa ký trên `main`; đạt khi in từ ba dòng. Còn một hai dòng thì thôi, nâng sau khi đóng đợt:
@@ -143,7 +145,8 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
    ssh -o BatchMode=yes m5 'git -C ~/.claude/plugins/marketplaces/delivery-loop ls-remote --exit-code origin refs/tags/v3.10.0 refs/tags/v3.12.0'
    ```
 
-4. **Gộp PR HT128** đúng commit vừa kiểm ở điều kiện 4, rồi kéo `main` về checkout chính:
+4. **Gộp PR HT128** đúng commit vừa kiểm ở điều kiện 4, rồi kéo `main` về checkout chính. Giám sát đã báo Mạnh là Mạnh bấm gộp PR này: chờ Mạnh bấm trên
+   GitHub thì bỏ qua lệnh đầu, hoặc chạy lệnh đầu khi Mạnh bảo giám sát gộp hộ:
 
    ```bash
    cd ~/dev/onehub-invest/.claude/worktrees/ht128-nang-kit-3-12-0 && gh pr merge chore/nang-kit-3-12-0 --merge --match-head-commit $(git rev-parse HEAD)
