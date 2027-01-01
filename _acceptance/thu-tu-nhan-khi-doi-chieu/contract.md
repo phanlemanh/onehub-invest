@@ -45,4 +45,5 @@ Source input: lời giao của giám sát 01/01/2027, mở phạm vi theo kết 
 
 ## Notes
 
+- Đường nền: xanh trên M5 ngày 02/01/2027, ở commit c9dd605ab, trước khi viết mã, mất 23 phút. Ba trong chín bộ kiểm đã chạy (hai bộ `pipeline` và bộ thời gian thật); sáu bộ kia, gồm `app` và `agent`, được bỏ qua vì nhánh chưa đổi tệp nào trong vùng của chúng.
 - Không ghi DB máy thu, không đổi gì trên cloud. Gộp xong thì app dựng bản mới, lượt đo đêm kế tiếp tự chạy mã mới.
