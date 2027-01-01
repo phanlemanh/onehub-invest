@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 380f6f3417ec2cee98f63ab47f3294ab17fae2ad
+verified_commit: f1340c87eab7369d36e7ae1264f6d083970e6eec
 human_signoff: Mạnh 2026-12-29
 ---
 
@@ -168,3 +168,7 @@ Không có eval nào chạy nhiều lần hay có kết quả dao động.
 Round 1: E1 tới E6 đạt; REJECT vì lỗi mức cao trong hợp đồng ở AC-3 (DB đứt kết nối giữa lượt làm bộ thu sập, số đã thu không được nạp bù). Trả về bước triển khai.
 
 Round 2: E1 tới E6 đạt; soát mã không có mục trong hợp đồng; 3 mục ngoài hợp đồng chờ người quyết. PASS.
+
+### Re-pin lần 1 — 2027-01-01, do lấy main 2b1218f64, lượt thử kit 3.12.0
+run_id: repin-20270101T125807Z-91791
+sha: f1340c87eab7369d36e7ae1264f6d083970e6eec · suites: 9 lệnh exit 0 · evals: 6/6 eval máy đạt kỳ vọng · giữ theo phần đổi từ 380f6f3 (paths không giao phần đổi, không chạy lại): E2←minted-s06-thu-so-hong-phai-bao-E2-r2, E3←minted-s06-thu-so-hong-phai-bao-E3-r2, E4←minted-s06-thu-so-hong-phai-bao-E4-r2, E5←minted-s06-thu-so-hong-phai-bao-E5-r2, E6←minted-s06-thu-so-hong-phai-bao-E6-r2 · chạy lại theo phần đổi: E1 (vùng bị chạm: pipeline/so-luot-chay/job-theo-lich.mjs)
