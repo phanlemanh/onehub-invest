@@ -5,7 +5,11 @@ slug: tran-gio-bo-test-pipeline-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: approved
+veto_state: mo
+veto_opened_at: 2027-01-01T22:43:41Z
+approved_by:
+approved_at:
 ---
 
 # Acceptance Contract: tran-gio-bo-test-pipeline-ci
@@ -14,6 +18,7 @@ status: draft
 
 Hàng HT119 (giám sát giao 30/12). Job `pipeline` của `.github/workflows/ci-test.yml` bị GitHub cắt ở 30 phút. Từ 19:57 ngày 28/12 tới 07:50 ngày 30/12 có 37 lượt: 34 xanh,
 3 bị cắt, cả ba mang dòng «exceeded the maximum execution time of 30m0s». Lượt cắt sáng 30/12 (PR 913) còn 136 trong 2.435 ca, thêm khoảng 2 phút là xong, chưa ca nào đỏ.
+Ngày 01/01 và rạng sáng 02/01 job này bị cắt thêm hai lần ở 30 phút: lượt 53080188475 trên `main` và lượt 53180435652 của một PR.
 
 Cùng bộ test ấy, máy nhanh chạy 18,8 phút, máy chậm 26,6 phút. Cả job xanh mất 19,8 tới 29,9 phút, giữa 23,7; 12 trong 34 lượt trên 27 phút.
 
@@ -37,7 +42,7 @@ Bỏ quét không gian tiêu chí: hàng đổi đúng một số trong một t�
 
 ## Notes
 
-- 45 là số bị cắt (30) nhân 1,5, theo luật đặt trần của hồ sơ `tran-ca-test-theo-so-do`.
+- 45 là số bị cắt (30) nhân 1,5, theo luật đặt trần của hồ sơ `tran-ca-test-theo-so-do`. Luật ấy viết cho trần của ca test; ở đây dùng cho trần của job.
 - Ca treo thật trong job này sẽ bị báo muộn thêm 15 phút.
 - CI xanh dưới 30 phút chưa chứng được trần mới có hiệu lực; lượt đầu tiên dài hơn 30 phút mới chứng.
 - PR chạm `.github/workflows/` nên Mạnh tự bấm gộp. Có hiệu lực từ lượt CI kế của mỗi nhánh đã có `main` mới; không có bước áp trên máy thu.

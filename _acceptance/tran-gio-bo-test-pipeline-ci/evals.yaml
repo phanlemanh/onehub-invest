@@ -6,8 +6,8 @@ evals:
     criterion: AC-1
     executor: script
     cmd: node _acceptance/tran-gio-bo-test-pipeline-ci/probes/mot-so.mjs
-    paths: [.github/workflows/ci-test.yml, _acceptance/tran-gio-bo-test-pipeline-ci/probes/**]
-    expected: "Đọc tệp workflow: job pipeline có timeout-minutes 45 và dòng ấy có chú thích mang số đo, ngày; năm job kia giữ 30, 20, 30, 25, 30 theo thứ tự app, collector, agent, data-api, scripts. So bản trước và sau commit đổi (ghim trong moc.json): đúng một dòng của ci-test.yml khác nhau, scripts/ci-bo-qua.json và mọi tệp test không đổi. Chiều đỏ trên bản sao, mỗi bản đỏ đúng câu: để nguyên 30; đổi nhầm job app; bỏ một bước của job pipeline; thiếu chú thích."
+    paths: [.github/workflows/ci-test.yml, scripts/ci-bo-qua.json, _acceptance/tran-gio-bo-test-pipeline-ci/probes/**]
+    expected: "Đọc tệp workflow trên cây: job pipeline có timeout-minutes 45 và dòng ấy có chú thích mang số đo, ngày. So hai đầu nhánh ghim trong moc.json (gốc chung với main, commit mã cuối của nhánh): ngoài hồ sơ này, docs/plan/lo-trinh.json, LO-TRINH.html và PRODUCT-MAP.md thì đúng một tệp đổi là ci-test.yml, và tệp ấy khác đúng một dòng; trần của năm job app, collector, agent, data-api, scripts ở hai đầu bằng nhau. Năm trần ấy không kiểm trên cây, vì hàng sau có quyền đổi. Chiều đỏ trên bản sao, mỗi bản đỏ đúng câu: để nguyên 30; đổi nhầm job app; bỏ một bước của job pipeline; thiếu chú thích; một commit sau thêm một ca vào scripts/ci-bo-qua.json; một commit sau sửa một tệp test. Chiều xanh: trên cây đổi job agent sang 40 thì phép đo vẫn xanh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
     criterion: AC-1
@@ -21,5 +21,5 @@ evals:
     executor: script
     cmd: node _acceptance/tran-gio-bo-test-pipeline-ci/probes/ci-that.mjs
     paths: [.github/workflows/ci-test.yml, _acceptance/tran-gio-bo-test-pipeline-ci/probes/**]
-    expected: "Đọc GitHub bằng gh, chỉ đọc: lượt ci-test mới nhất đã xong của một commit mang đúng bản ci-test.yml đang có trên cây (so băm tệp) có đủ sáu job success; in mã lượt, commit, số phút job pipeline. Chưa có lượt nào như vậy, còn job chưa xong, bị cắt hay đỏ thì phép đo đỏ và nêu tên job. Chiều đỏ: đưa vào kết quả thật của lượt 52525722430 (job pipeline bị cắt ở 30 phút) thì đỏ, gọi tên pipeline."
+    expected: "Đọc GitHub bằng gh, chỉ đọc, chỉ xét PR có số ghim trong moc.json. Danh sách tệp của PR, ngoài bốn chỗ hồ sơ nêu ở E1, đúng một tệp ci-test.yml. Lượt ci-test mới nhất của PR mà commit mang đúng băm ci-test.yml ghim trong moc.json đã xong và đủ sáu job success; in mã lượt, commit, số phút job pipeline. Lượt của PR khác không được xét. Chiều đỏ chạy trên kết quả thật của GitHub lưu thành tệp trong probes, mỗi bản đỏ đúng câu: lượt 52525722430 có job pipeline bị cắt ở 30 phút thì gọi tên pipeline; một lượt xanh đủ sáu job của commit còn mang trần 30 thì nói chưa có lượt nào mang đúng bản tệp; một lượt chụp lúc job pipeline còn chạy thì nói job nào chưa xong. Chiều xanh: thêm một lượt đỏ mới hơn của PR khác có cùng băm thì vẫn xanh."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
