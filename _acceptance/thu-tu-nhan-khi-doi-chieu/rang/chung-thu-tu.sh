@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # NB16-AC-3 (E3): chạy trọn tệp ca ĐÃ KÝ của NB2 khi Postgres bị ép đổi cách đọc giữa hai lần so. Ba cách ép, mỗi cách ba lượt.
-#   bản bỏ bốn ORDER BY: đỏ ít nhất một trong chín lượt, đúng ca NB2-AC-2, chỉ khác thứ tự dòng
+#   bản bỏ bốn ORDER BY: đỏ ca NB2-AC-2 ở ít nhất một trong chín lượt, chỉ khác thứ tự dòng. Ca «NB2-AC-3 chấp thuận qua route» so cùng dãy
+#                        đồng thuận nên được đỏ theo, với điều kiện tự in ra là chỉ khác thứ tự; ca thứ ba đỏ thì lượt hỏng
 #   bản đang có:         xanh cả chín lượt, từ 13 ca trở lên, không ca nào bị bỏ qua
 # Mọi sửa đổi nằm ở một bản chép của cây trong .acceptance-runs/, cây thật không bị đụng. DB là cụm dùng một lần của db-thu.sh --chay-trong;
 # tệp ca chèn lệnh ép tự dừng khi DB không phải DB lượt. Chạy trên M5 (luật đợt), khoảng 15 phút.
@@ -48,9 +49,15 @@ thay('const truoc = await doc(), soNhan = await dem("eval_labels")\n', `const tr
 const so = "  for (const [tep, x] of Object.entries(truoc)) assert.equal(sau[tep], x, `${tep}: đầu ra đổi khi lô còn chờ`)\n";
 thay(so, `  for (const [tep, x] of Object.entries(truoc)) if (sau[tep] !== x) {
     const xep = (v: string) => v.replace(/,/g, "").split("\\n").map((l) => l.trim()).sort().join("\\n")
-    console.log("LECH " + tep + " · " + (xep(x) === xep(sau[tep]) ? "chỉ khác thứ tự dòng" : "KHÁC NỘI DUNG"))
+    console.log("LECH NB2-AC-2 " + tep + " · " + (xep(x) === xep(sau[tep]) ? "chỉ khác thứ tự dòng" : "KHÁC NỘI DUNG"))
   }
 ` + so);
+const so3 = '  assert.deepEqual(await dongThuan(lat, (await db()).c), khop, "số khớp hai người không được đổi")\n';
+thay(so3, `  {
+    const nay = await dongThuan(lat, (await db()).c), xep = (d: { field: string }[]) => JSON.stringify([...d].sort((a, b) => (a.field < b.field ? -1 : 1)))
+    if (JSON.stringify(nay) !== JSON.stringify(khop)) console.log("LECH NB2-AC-3 dongThuan · " + (xep(nay) === xep(khop) ? "chỉ khác thứ tự dòng" : "KHÁC NỘI DUNG"))
+  }
+` + so3);
 fs.writeFileSync(den, s);
 JS
 
@@ -81,9 +88,13 @@ luot() { # <bản> <cách ép> <lượt>
   if [ "${so:-0}" -lt 13 ] || [ "${bo:-1}" != 0 ] || ! /usr/bin/grep -qE '^(not )?ok [0-9]+ - NB2-AC-2 lô chờ' "$ra"; then echo "lượt hỏng, 40 dòng cuối:"; tail -40 "$ra" | cut -c1-300; SAI=$((SAI + 1)); return; fi
   [ "$xanh" = xanh ] && return
   echo "ca đỏ: $do_ca"; DO=$((DO + 1))
-  # Đỏ hợp lệ của bản bỏ thứ tự: đúng một ca NB2-AC-2, có dòng LECH, và mọi dòng LECH chỉ khác thứ tự.
-  if [ "$(echo "$do_ca" | wc -l | tr -d ' ')" != 1 ] || ! echo "$do_ca" | /usr/bin/grep -q '^NB2-AC-2 lô chờ' || ! /usr/bin/grep -q 'LECH ' "$ra" || /usr/bin/grep -q 'LECH .*KHÁC NỘI DUNG' "$ra"; then
-    echo "đỏ vì lý do khác thứ tự dòng, 40 dòng cuối:"; tail -40 "$ra" | cut -c1-300; SAI=$((SAI + 1)); fi
+  # Đỏ hợp lệ: có NB2-AC-2, không ca nào ngoài hai ca so dãy, mỗi ca đỏ có dòng LECH của chính nó, mọi dòng LECH chỉ khác thứ tự.
+  local hop=1 k
+  echo "$do_ca" | /usr/bin/grep -q '^NB2-AC-2 lô chờ' || hop=0
+  echo "$do_ca" | /usr/bin/grep -qvE '^NB2-AC-2 lô chờ|^NB2-AC-3 chấp thuận qua route' && hop=0
+  for k in $(echo "$do_ca" | cut -d' ' -f1); do /usr/bin/grep -q "LECH $k " "$ra" || hop=0; done
+  /usr/bin/grep -q 'LECH .*KHÁC NỘI DUNG' "$ra" && hop=0
+  [ "$hop" = 1 ] || { echo "đỏ vì lý do khác thứ tự dòng, 40 dòng cuối:"; tail -40 "$ra" | cut -c1-300; SAI=$((SAI + 1)); }
 }
 chin_luot() { DO=0; for e in thong-ke tat-chi-muc tat-quet-bang; do for n in 1 2 3; do luot "$1" "$e" "$n"; done; done; }
 

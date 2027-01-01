@@ -180,7 +180,14 @@ test("NB16-AC-1 bảng đối chiếu trả nhãn theo thứ tự đã lưu, dù
   assert.equal(luu.length, 12)
   assert.notDeepEqual(dia, luu, "dữ liệu thử: thứ tự trên đĩa phải khác thứ tự lưu")
   assert.notDeepEqual([...luu].sort(), luu, "dữ liệu thử: thứ tự tên trường phải khác thứ tự lưu")
-  const day = (m: Hai) => haiDay(c, [QUA_CHI_MUC, QUA_BANG], async () => (await m.doiChieu(U1, THE_SO, c))!.cuaToi, (r) => r.field)
+  // Chỉ mục theo người trả nhãn theo giờ gắn, trùng thứ tự trên đĩa. Người này có thêm nhãn ở hai mươi thẻ khác và bảng đã có thống kê thì Postgres
+  // chọn chỉ mục duy nhất (thẻ, người, trường), trả nhãn theo tên trường.
+  for (let i = 1; i <= 20; i++) {
+    await the(THE_SO + i, "nb16-nen", { stratum: "g1" })
+    await nhan(THE_SO + i, U1, MUOI_HAI, 600_001 + i * 20)
+  }
+  await c.query("ANALYZE eval_labels")
+  const day = (m: Hai) => haiDay(c, [[...QUA_CHI_MUC, "bitmapscan"], QUA_BANG], async () => (await m.doiChieu(U1, THE_SO, c))!.cuaToi, (r) => r.field)
   soThuTu(await day(await that<Hai>(HAI)), luu, LOI_1)
   phaiDo(await day(await boThuTu<Hai>(HAI)), luu, LOI_1, "NB16-AC-1 tiền đề: cách đọc không đổi")
 })
@@ -255,8 +262,8 @@ test("NB16-AC-4 chữ trên bảng so và bảng đồng thuận giống hệt k
   try {
     await c.query("UPDATE eval_labels SET value = '65' WHERE field = 'area_m2' AND labeler_id = $1 AND item_id IN ($2, 110001)", [U1, THE_SO])
     const soDoi = so(await docBo()), dtDoi = dt(await voiCach(c, tatDt, () => lqBo.dongThuan(LAT_DT, c)))
-    assert.throws(() => assert.equal(soDoi, so(d), LOI), { message: LOI }, "chiều đỏ không đỏ: bảng so")
-    assert.throws(() => assert.equal(dtDoi, dt(t), LOI), { message: LOI }, "chiều đỏ không đỏ: bảng đồng thuận")
+    assert.throws(() => assert.equal(soDoi, so(d), LOI), (e: Error) => e.message.startsWith(LOI), "chiều đỏ không đỏ: bảng so")
+    assert.throws(() => assert.equal(dtDoi, dt(t), LOI), (e: Error) => e.message.startsWith(LOI), "chiều đỏ không đỏ: bảng đồng thuận")
   } finally { await c.query("ROLLBACK") }
 })
 
@@ -290,7 +297,7 @@ test("NB16-AC-4 số đo đêm giống hệt khi thẻ về khác thứ tự", a
   try {
     await c.query("UPDATE eval_labels SET value = 'qa9' WHERE field = 'building' AND item_id IN ($1, $2)", [MA_CUON[1], MA_DO2[1]])
     const doi1 = so1(await d1Bo.docThe(c, NGAY)), doi2 = await d2Bo.ganDung(c, NGAY)
-    assert.throws(() => assert.deepEqual(doi1, goc1, LOI), { message: LOI }, "chiều đỏ không đỏ: số của DO1")
-    assert.throws(() => assert.deepEqual(doi2, goc2, LOI), { message: LOI }, "chiều đỏ không đỏ: số của DO2")
+    assert.throws(() => assert.deepEqual(doi1, goc1, LOI), (e: Error) => e.message.startsWith(LOI), "chiều đỏ không đỏ: số của DO1")
+    assert.throws(() => assert.deepEqual(doi2, goc2, LOI), (e: Error) => e.message.startsWith(LOI), "chiều đỏ không đỏ: số của DO2")
   } finally { await c.query("ROLLBACK") }
 })

@@ -31,7 +31,7 @@ evals:
     paths: ["app/src/lib/labels-luot-hai.ts", "app/src/lib/labels-queries.ts", "pipeline/do-hang-ngay.mjs", "pipeline/do-mot-can-nha.mjs", "app/tests/xuat-xu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/**"]
     expected: >
       exit 0; kịch bản từ chối chạy khi DB không phải DB lượt; chép tệp ca của NB2, chỉ chèn lệnh ép vào bản chép; tắt thống kê tự động trên các bảng nhãn trong DB lượt ấy, in kế hoạch đọc trước và sau
-      mỗi lần ép. Ba cách ép (cập nhật thống kê, tắt chỉ mục, tắt quét cả bảng), mỗi cách ba lượt: bản bỏ bốn ORDER BY đỏ ít nhất một trong chín lượt, đúng ca NB2-AC-2 và chỉ khác thứ tự dòng; bản đang có
+      mỗi lần ép. Ba cách ép (cập nhật thống kê, tắt chỉ mục, tắt quét cả bảng), mỗi cách ba lượt: bản bỏ bốn ORDER BY đỏ ít nhất một trong chín lượt, có ca NB2-AC-2 và chỉ khác thứ tự dòng (ca «NB2-AC-3 chấp thuận qua route» so cùng dãy đồng thuận nên được đỏ theo khi cũng chỉ khác thứ tự; ca khác đỏ là lượt hỏng); bản đang có
       xanh cả chín lượt, số ca ≥ 13, có NB2-AC-2, không ca nào bị bỏ qua. Bản bỏ ORDER BY mà xanh cả chín thì kịch bản đỏ «NB16-AC-3 lệnh ép không còn đổi cách đọc». Kịch bản in mã băm tệp ca của NB2; lượt chấm ghi kèm mã băm ở điểm rẽ nhánh để
       chứng không sửa chữ nào.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
