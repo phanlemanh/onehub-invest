@@ -1,6 +1,6 @@
 {
- "feature_plain": "S06 gặp một tin bị lỗi ở phía nguồn thì chỉ bỏ đúng tin ấy và thu tiếp; mục nào thu dở thì lượt báo hỏng để cảnh báo kêu. Gấp vì mỗi lượt đang thiếu khoảng 7.000 tin thuê Hà Nội. Sau khi gộp, hai số phải về: căn hộ thuê từ 300 lên khoảng 3.900 tin, nhà đất thuê từ 600 lên khoảng 7.400 tin mỗi lượt.",
- "scope_plain": "Vẫn chưa làm: luật ngừng rao sau 21 ngày chưa biết mục nào thu dở (hàng ZC44), và bộ thu đuôi S06 chưa có cách bỏ tin hỏng này.",
+ "feature_plain": "S06 gặp một tin bị lỗi ở phía nguồn thì chỉ bỏ đúng tin ấy và thu tiếp; mục nào thu dở thì lượt báo hỏng để cảnh báo kêu. Lượt 14:00 ngày 01/01 chỉ thu được 200 tin nhà đất thuê và 0 tin căn hộ thuê ở Hà Nội. Sau khi gộp, hai số phải về khoảng 7.400 và 3.900 tin mỗi lượt. Chỉ gộp sau 16:00 ngày 03/01, khi đợt đo chạy bóng S06 đọc số lần cuối; ký trước giờ ấy được.",
+ "scope_plain": "Vẫn chưa làm: luật ngừng rao sau 21 ngày chưa biết mục nào thu dở (hàng ZC44), và bộ thu đuôi S06 chưa có cách bỏ tin hỏng này. Ba điều nên biết trước khi ký. Một: lượt chấm đầu dừng giữa chừng vì máy chấm tự ngắt một bộ kiểm dài, không có phép đo nào đỏ; lượt hai chạy trọn và đạt. Hai: giữa hai lượt đã sửa một lỗi nhỏ, khi bị nguồn chặn ngay ở trang đầu thì đợt đo chạy bóng không nhận ra phần đã thu. Ba: chưa thử trên nguồn thật rằng đọc nhỏ dần sẽ tới đúng tin hỏng; lượt thật đầu tiên sau khi gộp sẽ cho biết.",
  "will_do": [
   {
    "id": "AC-1",
