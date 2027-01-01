@@ -1,0 +1,132 @@
+{
+  "feature_plain": "Lượt đồng bộ dữ liệu lên cloud được dùng tới khoảng 8 GB bộ nhớ thay vì khoảng 4 GB, mỗi lượt tự in đã dùng bao nhiêu, và cảnh báo mở trước khi hết chỗ; nhờ vậy còn chỗ để bật danh bạ Người và ảnh cho tin mới.",
+  "scope_plain": "Hôm nay chưa lần nào hết bộ nhớ. Bật danh bạ Người thì gần hết chỗ, theo ước tính. Các việc dưới đây không làm ở hàng này.",
+  "will_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ cho riêng bước đồng bộ lên cloud dùng tới khoảng 8 GB; mọi bước khác giữ như cũ. Đổi được mức này mà không sửa mã; gõ nhầm số thì tự về 8 GB."
+    },
+    {
+      "id": "AC-2",
+      "p": "Sẽ in một dòng ở cuối mỗi lượt: đã dùng bao nhiêu bộ nhớ, bằng mấy phần trăm mức cho phép. Dòng này không chứa dữ liệu hay khoá."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ gửi lên cloud đúng dữ liệu như trước, không khác một ký tự. Phép đo bộ nhớ hỏng thì lượt đồng bộ vẫn chạy."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ mở cảnh báo ngay khi một lượt dùng từ 70% mức cho phép, hoặc khi lượt tự dừng đột ngột. Hai lượt chép toàn bộ liền nhau mà không đo được thì cũng báo."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ chạy thử trên máy M5 với bản chép dữ liệu thật và danh bạ Người bật: cả ba kiểu lượt phải xong, dùng dưới 70% mức cho phép, hai phía bằng nhau từng dòng."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ giữ nguyên phần mã gửi dữ liệu, lịch chạy và các cảnh báo đang có. Một phép đo đã ký của DO2 đo một căn nhà sẽ đỏ tạm trên nhánh và xanh lại sau khi gộp."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ có hướng dẫn áp và cách lùi. Gộp là có hiệu lực ngay ở lượt đồng bộ kế của máy thu. Trước khi bật danh bạ Người hay ảnh cho tin mới, một lượt chép toàn bộ thật phải xong dưới 60% mức cho phép."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-4",
+      "p": "Sẽ KHÔNG chấp nhận số đo lệch quá xa số thật: thấp hơn tối đa 20%, cao hơn tối đa 25%."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không sửa cách gửi để lượt đồng bộ dùng ít bộ nhớ đi: để hàng sau, mở chậm nhất khi số đo vượt 60%."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không đổi sang đọc và so dữ liệu theo từng phần nhỏ: phải đổi thứ tự soát dữ liệu riêng tư trước khi gửi."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không đụng đường đẩy nhanh tin S03 và các bước khác trong cùng lịch."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không bật danh bạ Người hay ảnh cho tin mới: mỗi việc cần lời riêng của Mạnh."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không xử giới hạn 25 phút của lượt chép toàn bộ. Lượt đêm 02/01 mất khoảng 23 phút, chưa biết vì sao chậm."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Không giảm bộ nhớ mà cơ sở dữ liệu trên máy thu đang dùng."
+    }
+  ],
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Kiểu lượt: chép toàn bộ, chỉ gửi phần đổi, và đổi giữa chừng. Đường đẩy nhanh tin S03 nằm ngoài."
+    },
+    {
+      "i": 1,
+      "p": "Kết cục: xong, hỏng có báo lỗi, tự dừng vì hết bộ nhớ. Bị ngắt từ ngoài thì nằm ngoài."
+    },
+    {
+      "i": 2,
+      "p": "Lượng dữ liệu: hôm nay, thêm danh bạ Người, thêm ảnh cho tin mới. Số dòng danh bạ Người đo từ 21/12, chưa đo lại."
+    },
+    {
+      "i": 3,
+      "p": "Bảy nơi đang đọc cùng nhật ký đồng bộ đều được kiểm là không bị dòng mới làm sai."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Hai tiêu chí chọi nhau: thêm cảnh báo mới buộc phải sửa hai chỗ mà hồ sơ đang cấm sửa. Đã nêu đúng hai chỗ được sửa."
+    },
+    {
+      "i": 1,
+      "p": "Mức báo 80% có thể mở sau khi đã hết bộ nhớ, vì số đo có thể thấp hơn thật. Đã hạ xuống 70%."
+    },
+    {
+      "i": 2,
+      "p": "Nhịp tăng dữ liệu lấy thiếu đoạn nhanh nhất. Đã lấy lại, và ghi rõ chưa biết danh bạ Người tăng nhanh cỡ nào."
+    },
+    {
+      "i": 3,
+      "p": "Phép đo mất thì cảnh báo im mãi. Đã thêm: hai lượt chép toàn bộ liền không đo được thì báo."
+    },
+    {
+      "i": 4,
+      "p": "Lượt tự dừng không chắc do hết bộ nhớ. Cảnh báo chỉ nói hết bộ nhớ khi nhật ký có chữ ấy."
+    },
+    {
+      "i": 5,
+      "p": "Phép thử cố ý cho hết bộ nhớ viết sai cách nên không bao giờ hết. Đã sửa."
+    },
+    {
+      "i": 6,
+      "p": "Bảng hàng chồng nhau thiếu hai tệp và thiếu chuyện phải chấm lại. Đã bổ sung."
+    },
+    {
+      "i": 7,
+      "p": "Sót hai phép đo đã ký có đọc lệnh đồng bộ. Đã đổi cách đặt mức để một cái không hỏng, và ghi rõ cái còn lại đỏ tạm."
+    },
+    {
+      "i": 8,
+      "p": "Chưa có mức tối đa, gõ nhầm số lớn thì cảnh báo không bao giờ mở. Đã thêm mức tối đa."
+    },
+    {
+      "i": 9,
+      "p": "Hai con số phần trăm tính bằng hai cách nên so sánh bị phóng đại. Đã tính lại cùng một cách."
+    },
+    {
+      "i": 10,
+      "p": "Lượt chép toàn bộ đêm 02/01 gần hết giới hạn thời gian. Đã thành điều kiện phải xem trước khi bật danh bạ Người."
+    },
+    {
+      "i": 11,
+      "p": "Vài phép thử có thể báo đỏ nhầm vì giờ chạy hay thứ tự đọc. Đã cố định."
+    }
+  ]
+}

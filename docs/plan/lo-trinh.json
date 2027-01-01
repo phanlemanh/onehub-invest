@@ -12248,6 +12248,59 @@
       "ghi_chu": "Viết mã sau khi HT85 và ZC37 vào main, không sửa pipeline/sync-cloud.mjs. SLT-DC-7 không tính vào 23: đã có người sửa, đi cùng ZC37. Hàng nền, miễn số trên màn. Giám sát cấp mã 27/12."
     },
     {
+      "ma": "HT130",
+      "slug": "chua-bo-nho-cho-luot-dong-bo",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT130"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "tieu_chi": 8,
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Lượt đồng bộ cloud có trần bộ nhớ riêng 8 GB, in số bộ nhớ đã dùng ở mỗi lượt và báo trước khi chạm trần",
+      "bat_khi": "Trên M5 với bản chép dữ liệu máy thu và danh bạ Người bật: ba kiểu lượt đều xong, dùng dưới 70% trần, gói gửi không đổi một byte; lượt dùng từ 70% thì cảnh báo mở ngay lượt ấy",
+      "vi_sao": "Đo ở M5: lượt chép trọn giữ khoảng 3,3 GB dữ liệu sống trên 4,1 GB Node cho phép. Mô hình cho thấy thêm danh bạ Người (NG5) thì cần khoảng 4,0 GB. Chưa lần nào tràn. Tràn thì lượt kế phải chép trọn nên dễ tràn tiếp, cloud đứng ở dữ liệu cũ. Giám sát cấp mã 02/01.",
+      "vung": [
+        "scripts/cloud-sync.sh",
+        "scripts/lib/do-bo-nho.cjs",
+        "scripts/do-bo-nho.test.mjs",
+        "scripts/lib/canh-bao/**",
+        "scripts/canh-bao-job.test.mjs",
+        "docs/ops/runtime-map.md",
+        "docs/ops/canh-bao-day.md",
+        "_acceptance/chua-bo-nho-cho-luot-dong-bo/**"
+      ],
+      "ghi_chu": "Tên ngắn: chừa bộ nhớ cho lượt đồng bộ. Gộp và có số một lượt chép trọn ở máy thu dưới 60% trần trước khi bật NG5 và AC7. Không sửa pipeline/sync-cloud.mjs. Chồng tệp cảnh báo với AC7: hàng gộp sau lấy main. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT131",
+      "slug": "dong-bo-thu-lai-loi-goi-bi-dut",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT131"
+      ],
+      "hang": "T3",
+      "vai": "nen",
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Lượt đồng bộ cloud đứt kết nối ở một lời gọi lúc đang gửi thì gửi lại đúng gói ấy thay vì hỏng cả lượt, và không sinh dòng trùng",
+      "bat_khi": "Trên DB thử: cắt kết nối trước và sau khi cloud nhận gói, lượt vẫn xong và hai phía bằng nhau từng dòng; đứt kéo dài thì lượt vẫn hỏng trong trần thời gian",
+      "vi_sao": "Nhật ký từ 23/10 tới 02/01 có 17 lượt hỏng vì đứt kết nối ở bước gửi, gồm lượt chép trọn đêm 31/12 và 02/01. Mã hiện chỉ thử lại khi cloud trả 429, 502, 503, 504; đứt kết nối thì bỏ hết phần đã gửi và lượt kế làm lại từ đầu. Giám sát cấp mã 02/01.",
+      "vung": [
+        "pipeline/sync-cloud.mjs",
+        "pipeline/sync-cloud*.test.mjs",
+        "pipeline/tests/cum-cloud.mjs",
+        "_acceptance/dong-bo-thu-lai-loi-goi-bi-dut/**"
+      ],
+      "ghi_chu": "Tên ngắn: đồng bộ thử lại lời gọi bị đứt. Kiểm trước khi viết mã: gửi lại một gói mà cloud đã nhận có sinh dòng trùng không. Xếp sau HT115 và HT113 vì cùng sửa sync-cloud.mjs; xong trước lượt đẩy đầu của NG5 nếu kịp. Chưa soạn phạm vi. Hàng nền, miễn số trên màn."
+    },
+    {
       "ma": "HT129",
       "slug": "ngay-moc-0101",
       "dot": "nen-ba-tang-1512",

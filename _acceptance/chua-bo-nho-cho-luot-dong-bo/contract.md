@@ -3,6 +3,7 @@ schema_version: 1
 feature: "Lượt đồng bộ cloud có đủ bộ nhớ khi bật danh bạ Người và ảnh cho tin mới, mỗi lượt tự in số bộ nhớ đã dùng, và cảnh báo mở trước khi hết chỗ"
 slug: chua-bo-nho-cho-luot-dong-bo
 owner: phanlemanh@gmail.com
+lo_trinh_ma: HT130
 risk_tier: T3      # scripts/cloud-sync.sh nằm trong t3_paths
 surfaces: [cli]
 status: draft
@@ -19,7 +20,7 @@ Bật danh bạ Người (NG5) thêm khoảng 565 nghìn dòng. Mô hình cho th
 
 Hàng này đặt trần 8 GB cho riêng bước đồng bộ, in số bộ nhớ của mỗi lượt, và cảnh báo khi lượt dùng từ 70% trần. Không đổi dữ liệu nào gửi đi. Phải gộp và có số thật ở Mac mini trước lượt đẩy đầu của NG5 và trước khi bật AC7 «ảnh cho tin mới».
 
-Source input: lời giao của giám sát 02/01/2027, mã HT130. Hàng chưa có trong `docs/plan/lo-trinh.json` lúc soạn.
+Source input: lời giao của giám sát 02/01/2027, hàng HT130 trong `docs/plan/lo-trinh.json`.
 
 ## Criteria
 
