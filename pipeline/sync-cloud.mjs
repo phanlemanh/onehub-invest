@@ -1503,29 +1503,44 @@ class PhaseError extends Error {
     this.swap = swap;
   }
 }
+/** HT115: lỗi ở pha trước khi gửi (catalog, gate). Không tới được cloud thì dòng hỏng nói mã lý do và «chưa gửi gì» — thước «Đồng bộ cloud»
+ *  (scripts/check-freshness.mjs) đọc đúng cụm cuối ấy; chữ gốc của lý do có thể mang địa chỉ nên không in. Lỗi khác giữ nguyên chữ. */
+function loiTruocGui(pha, e) {
+  if (!e.khongToi) return new PhaseError(pha, e.message);
+  return Object.assign(new PhaseError(pha, `fetch failed — không tới được cloud (${e.khongToi}), chưa gửi gì`), { khongToi: e.khongToi });
+}
 
 /** HT47 AC-6: trạng thái bước tráo của lượt cuối (đường, giây, chậm, kết cục) — push-ops-facts chở lên ops_heartbeat. */
 export const SWAP_STATE_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), "logs/cloud-sync-swap.json");
 
 /** exec(sql) qua Management API. Thử lại 429/502/503/504 có lùi; `{ retry: false }` cho
- * lời gọi không lặp được (tráo — đã COMMIT mà lặp lại sẽ báo lỗi giả). */
+ * lời gọi không lặp được (tráo — đã COMMIT mà lặp lại sẽ báo lỗi giả).
+ * HT115: chỗ duy nhất phân loại lỗi, bên sau đọc dấu chứ không đoán từ chữ. `khongToi: <mã>` = không nhận trọn câu trả lời; `loiMayChu: <số>` =
+ * 429 hay 5xx mà thân không mang mã lỗi của DB. Lỗi khác, kể cả thân trả lời không phải JSON, không mang dấu. */
 export function mgmtExec(token, { fetchImpl = fetch, retries = 4, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), url = MGMT } = {}) {
   return async (query, { retry = true } = {}) => {
     for (let attempt = 0; ; attempt++) {
-      const res = await fetchImpl(url, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
-        body: JSON.stringify({ query }),
-      });
-      if (res.ok) return res.json();
-      const body = (await res.text()).slice(0, 300);
+      let res, body;
+      try {
+        res = await fetchImpl(url, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+          body: JSON.stringify({ query }),
+        });
+        if (res.ok) return await res.json();
+        body = (await res.text()).slice(0, 300);
+      } catch (e) {
+        if (e instanceof SyntaxError) throw e; // cloud đã trả lời, thân không phải JSON
+        const ma = e.cause?.code;
+        throw Object.assign(e, { khongToi: typeof ma === "string" && /^[A-Z][A-Z0-9_]+$/.test(ma) ? ma : "không rõ" });
+      }
       if (retry && [429, 502, 503, 504].includes(res.status) && attempt < retries) {
         await sleep(1000 * 2 ** attempt);
         continue;
       }
       // Cổng trả lỗi của Postgres kèm SQLSTATE trong chữ: gắn vào `code` để bên gọi phân biệt được «đã lùi», «quá hạn» với đứt kết nối (HT85 AC-6).
       const ma = body.match(/\bERROR:\s+([0-9A-Z]{5}):/)?.[1];
-      throw Object.assign(new Error(`mgmt ${res.status}: ${body}`), ma ? { code: ma } : {});
+      throw Object.assign(new Error(`mgmt ${res.status}: ${body}`), ma ? { code: ma } : res.status === 429 || res.status >= 500 ? { loiMayChu: res.status } : {});
     }
   };
 }
@@ -1680,7 +1695,7 @@ async function gatePii(exec) {
   try {
     found = await piiColumnLeaks(exec);
   } catch (e) {
-    throw new PhaseError("gate", e.message);
+    throw loiTruocGui("gate", e);
   }
   if (found.length) throw new PhaseError("gate", `LEAK GATE FAIL (trước khi gửi): ${found.join(", ")}`);
 }
@@ -1745,7 +1760,7 @@ async function gateAnon(exec) {
   try {
     found = await anonReadable(exec);
   } catch (e) {
-    throw new PhaseError("gate", e.message);
+    throw loiTruocGui("gate", e);
   }
   if (found.length) throw new PhaseError("gate", `LEAK GATE FAIL (trước khi gửi): ${found.join(", ")}`);
 }
@@ -1757,7 +1772,7 @@ async function gateAnon(exec) {
  * `batNguoi` (NG5 AC-10): vắng → đọc công tắc ops_audit của máy thu (mặc định tắt); true → coi như bật, CHỈ cho lượt khô đo trước lúc bật.
  * `che: false` chỉ cho lối thử (đối chứng «bỏ bước che» của AC-2/AC-3) — đường chạy thật không bao giờ đặt. */
 export async function syncOnce(vao = {}) {
-  const khoa = { giu: false, daTrao: false };
+  const khoa = { giu: false, daTrao: false, dau: false };
   try {
     return await chayLuot({ ...(vao.rieng ? { tranGiay: TRAN_RIENG_S } : {}), ...vao, khoa });
   } catch (e) {
@@ -1773,7 +1788,8 @@ export async function syncOnce(vao = {}) {
       // Ghi dấu mà hỏng (máy thu vừa mất kết nối) thì chỉ cảnh báo: lỗi gốc mới là thứ phải báo.
       const dau = async () => {
         if (hongDeLaiCo(e)) await ghiHong(local, e.phase ?? "la");
-        await boDauChay(local);
+        // HT115: lượt này không tới được cloud trước khi ghi dấu của mình thì dấu còn đó là của một lượt đã chết: để lại cho lượt kế thấy.
+        if (!e.khongToi || khoa.dau) await boDauChay(local);
       };
       await dau().catch((x) => log(`  WARN không ghi được cờ hỏng của lượt: ${x.message}`));
     }
@@ -1903,11 +1919,13 @@ async function nhinTruocRieng({ local, now, env, tran, sourceEntries }) {
   }
 }
 
-/** PL22: `khoa` (không lấy được khoá chung) cũng không để cờ: lượt chưa đọc, chưa gửi gì.
+/** HT115: không tới được cloud trước khi gửi (`khongToi`) cũng không để cờ: cloud và sổ vẫn khớp như trước lượt. Cờ của lượt trước còn nguyên.
+ *  PL22: `khoa` (không lấy được khoá chung) cũng không để cờ: lượt chưa đọc, chưa gửi gì.
  *  HT85 AC-4: lượt hỏng nào để lại cờ «hỏng ở pha …» cho lượt kế chép trọn. Không để: `env` (chưa làm gì), `stage` (cloud chưa bị đụng, lượt kế
  *  thử lại tăng dần, đếm bằng thu_lai), `shrink` (chặn xoá, chờ người), và hoán đổi không rõ đã ghi hay chưa (lượt kế so mã lượt với cloud). */
 function hongDeLaiCo(e) {
   if (e.phase === "swap") return e.daLui === true;
+  if (e.khongToi) return false;
   return !["env", "stage", "shrink", "khoa"].includes(e.phase);
 }
 
@@ -2046,7 +2064,9 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
     }
     // HT85 AC-4: bị giết hay hết bộ nhớ trước lúc gửi thì không `catch` nào chạy; dấu này còn lại nói điều đó cho lượt kế. Ghi sau khi có khoá, để lượt
     // còn đang chờ không đụng dấu của lượt đang giữ khoá.
-    if (datTangDan && ghiSoBat) await danhDauChay(local, runId).catch((e) => warn(`không ghi được dấu đang chạy: ${e.message}`));
+    if (datTangDan && ghiSoBat) {
+      await danhDauChay(local, runId).then(() => (khoa.dau = true), (e) => warn(`không ghi được dấu đang chạy: ${e.message}`));
+    }
     await boVangMayThu();
     const kieu = await exec(kieuBangSql(cloudNames));
     const chan = dichKhongPhaiBang(kieu);
@@ -2096,7 +2116,7 @@ async function chayLuot({ local, exec, log = console.log, runId = newRunId(), sw
     await exec(`DELETE FROM sync_stage.rows WHERE staged_at < now() - interval '${STALE_STAGE_HOURS} hours'`);
   } catch (e) {
     if (e.phase === "khoa") throw e;
-    throw new PhaseError("catalog", e.message);
+    throw loiTruocGui("catalog", e);
   }
   // HT85 AC-4: mã lượt cloud đang giữ, chỉ hỏi khi tăng dần đang bật. Không đọc được thì null → lượt trọn, không phải lỗi.
   let dauCloud;

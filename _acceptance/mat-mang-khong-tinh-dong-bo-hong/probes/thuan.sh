@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # thuan.sh — HT115: chạy các ca không cần DB của một tiêu chí; không gọi cloud, không đọc nhật ký máy thu.
-#   bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/thuan.sh HT115-AC-1      (1, 2, 11)
+#   bash _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/thuan.sh HT115-AC-1      (1, 2, 8, 11)
 # Thoát 0 mọi ca đạt · 1 có ca đỏ, thiếu ca hay ca bị bỏ qua · 2 gõ sai.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
@@ -11,7 +11,8 @@ case "${1:-}" in
   HT115-AC-2)  TEP=scripts/cloud-sync-hong.test.mjs; CA="muoi-mot-ca chieu-do" ;;
   HT115-AC-11) TEP=scripts/cloud-sync-hong.test.mjs
                CA="ngay-xen-ke hai-dot ba-dot mot-dot-14 qua-24-gio xen-loi-khac loi-gui dang-tat khong-cat qua-mep khac-cong-hai-dot dong-do nhat-ky-that chieu-do" ;;
-  *) echo "thuan.sh: cần HT115-AC-1, HT115-AC-2 hay HT115-AC-11"; exit 2 ;;
+  HT115-AC-8)  TEP=pipeline/sync-cloud.test.mjs; CA="tu-choi het-gio chung-chi cat-giua ten-mien khong-ma than-html dau-loi bon-bo-doc chieu-do" ;;
+  *) echo "thuan.sh: cần HT115-AC-1, 2, 8 hay 11"; exit 2 ;;
 esac
 RA="$(mktemp "${TMPDIR:-/tmp}/ht115-thuan.XXXXXX")"
 trap 'rm -f "$RA"' EXIT

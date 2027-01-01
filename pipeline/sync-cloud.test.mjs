@@ -758,3 +758,99 @@ test("HT69-AC-2 nằm trong npm test: package.json gọi tệp này", () => {
   const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8"));
   assert.ok(pkg.scripts.test.includes("'sync-cloud.test.mjs'"), "npm test của pipeline không chạy sync-cloud.test.mjs");
 });
+
+// ---------------------------------------------------------------- HT115 AC-8: dòng hỏng nói vì sao không tới được cloud
+const KHOA_THU = "khoa-thu-ht115-khong-that";
+const { mayChuGia, MA_KHONG_TOI } = await import("./tests/cum-cloud.mjs");
+/** Một lượt runMain mà mọi lời gọi cloud đi qua mgmtExec thật tới `url`. Máy thu không được đụng tới: cloud hỏng ở câu đầu. */
+async function luotTrucTiep({ url, fetchImpl }, mod = SC_HT10) {
+  const out = [];
+  const local = { query: async () => { throw new Error("máy thu không được hỏi trước câu đầu của cloud"); } };
+  const exec = mod.mgmtExec(KHOA_THU, { url, fetchImpl, sleep: async () => {} });
+  const ma = await mod.runMain({ local, exec, sourceEntries: [], env: {}, out: (x) => out.push(x), err: (x) => out.push(x), ghiSoBat: false });
+  return { ma, chu: out.join("\n"), dong: out.filter((x) => x.startsWith("SYNC FAIL")) };
+}
+function kiemDongHong(ten, r, ma) {
+  assert.equal(r.ma, 1, ten);
+  assert.equal(r.dong.length, 1, ten);
+  assert.match(r.dong[0], new RegExp(`^SYNC FAIL \\[catalog\\] \\S+: fetch failed — không tới được cloud \\(${ma}\\), chưa gửi gì$`), `HT115 ${ten}: dòng hỏng «${r.dong[0]}»`);
+}
+function kiemKin(ten, chu) {
+  assert.doesNotMatch(chu, /\b\d{1,3}(?:\.\d{1,3}){3}\b/, `HT115 ${ten}: lộ địa chỉ IP`);
+  assert.doesNotMatch(chu, /\.invalid|localhost|https?:\/\//, `HT115 ${ten}: lộ tên máy chủ`);
+  assert.ok(!chu.includes(KHOA_THU), `HT115 ${ten}: lộ khoá`);
+}
+const TEN_MIEN = { url: "https://ht115-khong-co.invalid/", fetchImpl: fetch };
+
+for (const [kieu, ma] of Object.entries(MA_KHONG_TOI)) {
+  test(`HT115-AC-8/${kieu}: dòng hỏng có mã ${ma} và «chưa gửi gì», không lộ địa chỉ hay khoá`, async () => {
+    const may = await mayChuGia(kieu);
+    try {
+      const r = await luotTrucTiep(may);
+      kiemDongHong(kieu, r, ma);
+      kiemKin(kieu, r.chu);
+    } finally {
+      await may.dong();
+    }
+  });
+}
+test("HT115-AC-8/ten-mien: tên miền không có thật ra ENOTFOUND, không in tên miền", async () => {
+  const r = await luotTrucTiep(TEN_MIEN);
+  kiemDongHong("ten-mien", r, "(?:ENOTFOUND|EAI_AGAIN)");
+  kiemKin("ten-mien", r.chu);
+});
+test("HT115-AC-8/khong-ma: lỗi không có mã, hay mã lạ khuôn, in «không rõ», không in chữ gốc của lý do", async () => {
+  for (const cause of [undefined, new Error("rơi ở 10.0.0.9"), { code: "connect 10.0.0.9" }, { code: 7 }]) {
+    const r = await luotTrucTiep({ url: "x", fetchImpl: async () => { throw Object.assign(new TypeError("fetch failed"), { cause }); } });
+    kiemDongHong("khong-ma", r, "không rõ");
+    kiemKin("khong-ma", r.chu);
+  }
+});
+test("HT115-AC-8/than-html: cloud trả 200 mà thân là trang lỗi thì không phải «không tới được cloud»", async () => {
+  const fetchImpl = async () => new Response("<!DOCTYPE html><html></html>", { status: 200 });
+  const r = await luotTrucTiep({ url: "x", fetchImpl });
+  assert.equal(r.ma, 1);
+  assert.match(r.dong[0], /^SYNC FAIL \[catalog\] /);
+  assert.doesNotMatch(r.chu, /chưa gửi gì|không tới được cloud/);
+});
+test("HT115-AC-8/dau-loi: lỗi máy chủ mang loiMayChu, lỗi có mã của DB thì không; chữ lỗi của mgmtExec giữ nguyên", async () => {
+  const loi = async (status, than) => {
+    const e = await SC_HT10.mgmtExec("t", { fetchImpl: async () => new Response(than, { status }), retries: 0, sleep: async () => {} })("X").then(() => null, (x) => x);
+    return [e.message, e.loiMayChu, e.khongToi, e.code];
+  };
+  const DB = '{"message":"Failed to run sql query: ERROR:  42501: permission denied"}';
+  assert.deepEqual(await loi(500, "hong"), ["mgmt 500: hong", 500, undefined, undefined]);
+  assert.deepEqual(await loi(544, "hong"), ["mgmt 544: hong", 544, undefined, undefined]);
+  assert.deepEqual(await loi(429, "hong"), ["mgmt 429: hong", 429, undefined, undefined]);
+  assert.deepEqual(await loi(500, DB), [`mgmt 500: ${DB}`, undefined, undefined, "42501"]);
+  assert.deepEqual(await loi(401, "hong"), ["mgmt 401: hong", undefined, undefined, undefined]);
+  const may = await mayChuGia("tu-choi");
+  const e = await SC_HT10.mgmtExec("t", may)("X").then(() => null, (x) => x);
+  assert.deepEqual([e.message, e.khongToi, e.loiMayChu], ["fetch failed", "ECONNREFUSED", undefined], "lỗi mạng ở pha gửi giữ chữ cũ");
+});
+test("HT115-AC-8/bon-bo-doc: lệnh đo nhịp, thước 24 giờ, kho cảnh báo, đuôi nhật ký đọc dòng mới như dòng cũ", async () => {
+  const { docLoi, tomTat } = await import("../scripts/do-nhip-cloud-sync.mjs");
+  const { dungLuot } = await import("../scripts/check-freshness.mjs");
+  const { catLuot, docChanXoa, xetChu } = await import("../scripts/lib/canh-bao/nhat-ky-luot.mjs");
+  const { lastMeaningfulLine } = await import("./lib/last-log-line.mjs");
+  const cu = readFileSync(new URL("../scripts/fixtures/dong-bo-tang-dan/cloud-sync-2912.txt", import.meta.url), "utf8");
+  const may = await mayChuGia("tu-choi");
+  const duoi = (await luotTrucTiep(may)).dong[0].replace(/^SYNC FAIL \[catalog\] \S+: /, "");
+  const moi = cu.replace(/^(SYNC FAIL \[catalog\] \S+: )fetch failed$/gm, (_, d) => d + duoi);
+  assert.equal(moi.split(duoi).length - 1, 14, "tiền đề: 14 dòng đổi chữ");
+  const den = new Date("2026-12-29T13:25:00Z");
+  const doc = (chu) => {
+    const { luot } = catLuot("cloud-sync", chu, false);
+    return { loi: docLoi(chu), nhip: tomTat(chu, { den }), luot: dungLuot(chu), cat: luot.replaceAll(duoi, "fetch failed"), xet: xetChu(luot, { ma: 1, biDung: false, tron: true }), chan: docChanXoa(chu) };
+  };
+  assert.deepEqual(doc(moi), doc(cu));
+  const dut = (chu) => chu.slice(0, chu.indexOf("\n", chu.lastIndexOf("SYNC FAIL [catalog]")) + 1);
+  assert.deepEqual(doc(dut(moi)), doc(dut(cu)));
+  assert.equal(lastMeaningfulLine(dut(moi)).replace(duoi, "fetch failed"), lastMeaningfulLine(dut(cu)));
+});
+test("HT115-AC-8/chieu-do: bản sao in nguyên chữ lý do thì phép quét địa chỉ đỏ", async () => {
+  const mod = await banSaoMoDun(new URL("./sync-cloud.mjs", import.meta.url), "không tới được cloud (${e.khongToi}), chưa gửi gì`)", "không tới được cloud (${e.cause?.message}), chưa gửi gì`)");
+  const may = await mayChuGia("tu-choi");
+  const r = await luotTrucTiep(may, mod);
+  assert.throws(() => kiemKin("chieu-do", r.chu), /lộ địa chỉ IP/);
+});
