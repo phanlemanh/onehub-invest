@@ -28,9 +28,10 @@
 
 ## Quyết định mới ở bước này
 
-1. **Chờ Mạnh ở Cổng 1.5, vì làm rõ lời AC-2, AC-5, AC-6: vòng soát hụt thẻ cài thì không tính là đã soát.** Ba hệ quả:
+1. **Chờ Mạnh ở Cổng 1.5, vì làm rõ lời AC-2, AC-5, AC-6: vòng soát hụt thẻ cài thì không tính là đã soát.** Bốn hệ quả:
+   - Dòng bị đánh Sai ở vòng một không bao giờ được ghi cùng lô, dù vòng hai đạt và dù lô lớn hay nhỏ; nó về duyệt từng thẻ.
    - Dòng của vòng một không bao giờ ghi bậc người. Lô còn từ 75 dòng mới thì vòng hai đạt là đủ căn cứ cho cả lô, dòng vòng một ghi bậc model như dòng ngoài mẫu.
-   - Còn dưới 75 dòng mới (lô 76–149) thì vòng hai soát hết phần còn lại, đạt thì chỉ ghi dòng vừa soát ở vòng hai. 25 dòng sạch chưa chứng được 90%.
+   - Còn dưới 75 dòng mới (lô 76–149) thì vòng hai soát hết phần còn lại, đạt thì chỉ ghi dòng vừa soát ở vòng hai. 25 dòng sạch chưa chứng được 90%. Lô 100 có nhiều nhất 25 dòng cho vòng hai; dòng đã làm nguồn thẻ cài ở vòng một bị bỏ khỏi số ấy.
    - Dòng đã lên màn mà không được ghi thì về duyệt từng thẻ, không vào lô mới khi phiên bản đọc chưa đổi (lý do `da-soat-khong-ghi`). Thiếu rào này thì mở lại màn là có lô mới gồm đúng các dòng vừa soát hụt.
    Mạnh gật thì sửa lời AC-2, AC-5, AC-6 và E5 trước khi viết mã; không gật thì theo lối anh chọn.
 2. **Tệp số đo của lô số WC** nằm ở `app/src/lib/ops/bathrooms-measurement.json`, không ở hồ sơ như thiết kế mục 8: app nạp tĩnh, không dò đường dẫn lúc chạy. Giao kèm là `null`, tức lô số WC đóng.
@@ -162,7 +163,7 @@ Thứ tự: 1 → 2 → 4 → 5 → 6 → 8. Task 3 và 7 độc lập, làm son
 | `POST batches/[id]/approve` | kết quả của hàm SQL; `verdict` khác `pass` thì `409` |
 | `POST batches/[id]/withdraw` `{ kind, note }` | kết quả của hàm SQL |
 
-- [ ] **Step 1: Viết ca đỏ** `NB5-AC-2` tới `-5`, `-7`, `-10` theo E2, E3, E4, E5, E7, E10, gọi route thật với phiên thật (khuôn `app/tests/xuat-xu-nhan.test.tsx`). AC-2 ở đây: ô đóng thì POST từ chối; rút do sai thì ô đóng thật; trong lô cộng ngoài lô bằng số đề xuất chờ của cả năm ô; hai phiên bản đọc không đếm trùng. Thêm ca hai tab ở Review Focus, và ca lô 100 theo Quyết định 1: chỉ dòng soát ở vòng hai được ghi, phần còn lại `queued` mang `da-soat-khong-ghi`, mở màn lại không thấy lô mới nào chứa chúng. Ca lô 200: dòng vòng một ghi bậc model.
+- [ ] **Step 1: Viết ca đỏ** `NB5-AC-2` tới `-5`, `-7`, `-10` theo E2, E3, E4, E5, E7, E10, gọi route thật với phiên thật (khuôn `app/tests/xuat-xu-nhan.test.tsx`). AC-2 ở đây: ô đóng thì POST từ chối; rút do sai thì ô đóng thật; trong lô cộng ngoài lô bằng số đề xuất chờ của cả năm ô; hai phiên bản đọc không đếm trùng. Thêm ca hai tab ở Review Focus, và ca lô 100 theo Quyết định 1: chỉ dòng soát ở vòng hai được ghi, phần còn lại `queued` mang `da-soat-khong-ghi`, mở màn lại không thấy lô mới nào chứa chúng. Ca lô 200: dòng vòng một ghi bậc model, riêng hai dòng bị đánh Sai ở vòng một còn `queued` mang `tung-bi-danh-sai` dù vòng hai đạt; cùng ca ấy ở lô 100.
 - [ ] **Step 2: Chạy, thấy đỏ.**
 - [ ] **Step 3: Viết `review-batches.ts` và route.** Rút mẫu bằng `crypto.randomInt`, ghi mọi dòng cùng giao dịch mở lô, rồi mới trả lời. Nguồn thẻ cài, theo thứ tự: đề xuất đủ điều kiện ngoài mẫu; rồi `enrichment_shadow_reads` có `outcome = 'khop'` của ô ấy mà đề xuất không ở trong lô, kể cả dòng NB9 đã chuyển `skipped` (ca thử chạy NB9 trước khi mở lô). Nguồn không chung `post_ids` với dòng nào của mẫu hay với nguồn khác, và không dùng lại ở vòng hai. Vòng hai: bỏ 7 nguồn của vòng một khỏi phần còn lại; thiếu nguồn ngoài thì trích từ phần còn lại, dòng bị trích về duyệt từng thẻ. Không đủ nguồn ở vòng một thì không tạo lô; ở vòng hai thì lô bị trả. Mỗi thao tác một dòng `ops_audit` `review.batch.<open|recheck|close|approve|return|withdraw>` cùng giao dịch, đủ khoá ở AC-7. `revert_enrichment` tự ghi thêm một dòng `enrich:revert`, nên E7 đếm theo `action`.
 - [ ] **Step 4: Chạy, thấy xanh**, cùng mọi chiều đỏ của năm phép đo.
