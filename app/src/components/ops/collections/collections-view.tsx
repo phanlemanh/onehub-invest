@@ -11,6 +11,7 @@ import { NguonVaLenh } from "@/components/ops/collections/nguon-va-lenh"
 import { JobsGrid } from "@/components/ops/collections/jobs-grid"
 import { LockdownGrid } from "@/components/ops/collections/lockdown-grid"
 import { RotationPanel, ZaloPipePanel } from "@/components/ops/collections/pipe-panels"
+import { SoThuTheoNgay } from "@/components/ops/collections/so-thu-theo-ngay"
 import { SyncActivity } from "@/components/ops/collections/sync-activity"
 import { CloudFlowTable, FlowTable, ZaloGroupsTable } from "@/components/ops/collections-tables"
 import { PageHeader } from "@/components/page/page-header"
@@ -31,6 +32,7 @@ import { isCalibrationOnly } from "@/lib/source-rights"
 import type { Vai } from "@/lib/auth"
 import type { CloudOpsView } from "@/lib/ops-cloud"
 import type { NguonKhoKetQua } from "@/lib/nguon-kho"
+import type { SoThuKetQua } from "@/lib/so-thu-theo-ngay"
 import type { SourceRoles } from "@/lib/source-labels"
 
 export type CollectionsData = {
@@ -58,6 +60,8 @@ export type CollectionsData = {
   actor?: string
   /** NK2: khối «Nguồn kho» (dòng `kho-luot-thu`); vắng → khối không dựng (ca thử cũ). */
   nguonKho?: NguonKhoKetQua
+  /** BT34: khối «Số thu theo ngày», không có S02 (loại ở câu SQL); vắng → khối không dựng (ca thử cũ). */
+  soThu?: SoThuKetQua
   /** BT6b: vùng «Lượt chạy 7 ngày», chỉ ở máy thu; tự tải trong Suspense riêng nên không giữ chân phần còn lại của trang. */
   luotChay?: ReactNode
 }
@@ -76,7 +80,7 @@ function hideCalibrationCounts(feeds: SourceFeedHealth[]): SourceFeedHealth[] {
  */
 export function CollectionsView(props: CollectionsData) {
   if (props.cloud) return <CloudCollections {...props} cloud={props.cloud} />
-  const { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles = {}, vai = "viewer", actor = "", nguonKho, luotChay } = props
+  const { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles = {}, vai = "viewer", actor = "", nguonKho, soThu, luotChay } = props
   const factsAgeMin = factsPushedAt ? Math.round((nowMs - new Date(factsPushedAt).getTime()) / 60_000) : null
   const lastPostHours = zaloHealth.lastPostAt ? Math.round((nowMs - new Date(zaloHealth.lastPostAt).getTime()) / 3_600_000) : null
   const issues = issuesOf({ feeds: feedHealth, layers: lockdown.layers, agentTurnsToday: lockdown.agentTurnsToday, zalo: zaloHealth, groups: zaloGroups, factsAgeMin, nowMs, roles })
@@ -92,6 +96,7 @@ export function CollectionsView(props: CollectionsData) {
         description={DESCRIPTION}
       />
       <CollectionsTiles feeds={hideCalibrationCounts(feedHealth)} funnel={funnel} layers={lockdown.layers} agentTurnsToday={lockdown.agentTurnsToday} roles={roles} />
+      {soThu ? <SoThuTheoNgay ketQua={soThu} roles={roles} ghiChuS02 /> : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <SyncActivity days={days} roles={roles} className="min-w-0 lg:col-span-2" />
         <AttentionList issues={issues} roles={roles} className="min-w-0" />
@@ -125,7 +130,7 @@ const NEEDS_FACTS_REGIONS = ["Cần chú ý", "Luồng 7 ngày", "tác vụ"]
  * `lockdown`, ON23; chưa có khối thì 8 lớp «Chỉ kiểm ở máy thu»), bảng luồng 7 ngày (khối `luong7`, ON5), bảng nhóm S03
  * (khối `s03`, ON4) và lưới job (luồng và job chỉ khi đã có bản tin, nhóm S03 chỉ khi có khối). Mọi vùng đo trực tiếp trên máy thu gộp về một Alert, để không vùng nào hiện «ổn», số 0
  * hay màu đạt khi máy chủ không đo được nó. */
-function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles = {}, cloud, cloudDays = [], factsPushedAt, vai = "viewer", actor = "", nguonKho }: CollectionsData & { cloud: CloudOpsView }) {
+function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles = {}, cloud, cloudDays = [], factsPushedAt, vai = "viewer", actor = "", nguonKho, soThu }: CollectionsData & { cloud: CloudOpsView }) {
   const slo = feedSloSummary(feedHealth)
   const stale = cloud.state === "stale"
   const lockdown = cloud.lockdown
@@ -164,6 +169,7 @@ function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles =
           s03Shown: s03 !== null,
         }}
       />
+      {soThu ? <SoThuTheoNgay ketQua={soThu} roles={roles} ghiChuS02 /> : null}
       {cloud.state === "none" ? null : (
         <div id="can-chu-y" className="scroll-mt-4">
           <AttentionList issues={viec.issues} chuaDo={viec.chuaDo} roles={roles} />
