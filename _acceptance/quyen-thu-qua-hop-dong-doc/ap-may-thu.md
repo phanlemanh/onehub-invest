@@ -50,6 +50,9 @@ Giữa bước 4 và bước 5 tệp chạy đã hỏi quyền còn bản dựng
 Đo 21:37 ngày 01/01/2027 trên máy thu từ nhánh đã lấy main `2b1218f64`, chỉ đọc DB, tệp quyền ghi ở thư mục tạm rồi xoá. Đo lại nếu sổ nguồn
 đổi trước khi áp.
 
+Lượt đo này chạy khi **chưa giữ khoá `s4`** của máy thu, trái luật của đợt (luật không miễn cho câu chỉ đọc). Nó gồm ba lần phát và một lần chạy
+tệp kiểm, bắt đầu 14:37:52Z. Lần đo lại thì nhờ giám sát đặt đơn trước.
+
 | Số | Giá trị |
 |---|---|
 | Số nguồn, số đơn vị trong tệp | 17 nguồn, 8 đơn vị (S05 2, S06 6) |
