@@ -46,7 +46,7 @@ evals:
     cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh bao-cao
     chay_rieng: true
     paths: [scripts/bao-cao-ngay.mjs, scripts/lib/bao-cao-ngay.mjs, scripts/bao-cao-ngay/muc-tieu.json, scripts/bao-cao-ngay.test.mjs, db/migrations/194_*, _acceptance/noi-can-vao-thang-bac/rang/**]
-    expected: "exit 0. Chạy lệnh báo cáo thật trên DB của lượt ở năm thời điểm: chưa áp 194 (có chữ «chưa nối», không lỗi), ngày áp (có câu ngày nối), ngày thứ tám (không còn câu ấy), sau khi lùi («chưa nối», không câu ngày nối), áp lại (ngày là ngày áp lại). Đọc chữ báo cáo in ra: B3 trở lên bằng số căn của ảnh, số tin gắn căn bằng SQL đếm offer_unit, dòng chưa được tính nêu số tin và trường thiếu. Dòng đạt bậc đích: chữ giống từng chữ bản main, và trên cùng DB giá trị bằng giá trị mã main tính, thử thêm một căn B5 và một nhà B3 cấy vào ảnh để giá trị khác 0. Chiều đỏ: bản chỉ đọc ops_audit → sai ở ca lùi; hạ điều kiện căn hộ xuống B3 → giá trị đạt bậc đích lệch; trả nguồn của số tin gắn căn về property_offers → lệch, thông điệp nêu dòng."
+    expected: "exit 0. Chạy lệnh báo cáo thật trên DB của lượt ở năm thời điểm: chưa áp 194 (có chữ «chưa nối», không lỗi), ngày áp (có câu ngày nối), ngày thứ tám (không còn câu ấy), sau khi lùi («chưa nối», không câu ngày nối), áp lại (ngày là ngày áp lại). Đọc chữ báo cáo in ra: B3 trở lên bằng số căn của ảnh, số tin gắn căn bằng SQL đếm offer_unit, dòng chưa được tính nêu số tin và trường thiếu. Dòng đạt bậc đích đo ở E10. Chiều đỏ: bản chỉ đọc ops_audit → sai ở ca lùi; trả nguồn của số tin gắn căn về property_offers → lệch, thông điệp nêu dòng."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
     criterion: AC-6
@@ -84,4 +84,13 @@ evals:
     chay_rieng: true
     paths: [_acceptance/noi-can-vao-thang-bac/ap.md, _acceptance/noi-can-vao-thang-bac/rang/**, db/migrations/194_*, db/migrations/lui/lui-194.sql]
     expected: "exit 0. ap.md có đủ năm mục viết trước và số chạy thử có ngày giờ; lệnh trong ap.md trỏ tệp có thật. Lệnh kiểm sau chạy trên DB của lượt đã áp, đọc hai số trong một giao dịch chụp cố định: bằng nhau, thoát 0; gắn thêm một tin sau lần chụp ảnh bậc cũ thì vẫn bằng nhau. Chiều đỏ: hàm bậc bỏ sót một căn → thoát 1, nêu hai số và căn lệch; DB chưa áp → thoát 1 «chưa nối»; bỏ mục sao lưu khỏi bản sao ap.md → gọi tên mục thiếu."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh bac-dich
+    chay_rieng: true
+    paths: [scripts/bao-cao-ngay.mjs, scripts/lib/bao-cao-ngay.mjs, scripts/bao-cao-ngay/muc-tieu.json, scripts/bao-cao-ngay.test.mjs, db/migrations/194_*, _acceptance/noi-can-vao-thang-bac/rang/**]
+    expected: "exit 0. Chạy lệnh báo cáo thật, đọc chữ in ra. (1) DB dựng theo bảng viết trước: loại nhà (căn hộ, nhà phố, đất, phòng, thương mại, chưa rõ) × mức gắn (căn, trục, toà, chưa gắn) × bậc × nguồn (S03, S05, S06) × có hay không số nhà; số đạt và tổng của từng loại bằng đúng số viết trước, trong đó có ít nhất một căn ở B5. (2) Bản chép DB máy thu đã áp 194: số từng loại bằng một câu SQL viết riêng, không gọi mã báo cáo; in hai bảng và ngày của bản chép; mọi ô ra 0 → thoát 2. (3) Dòng trong muc-tieu.json có chữ «khung 08/11», dich và han đều null, báo cáo không chấm đạt hay trượt. (4) Ngày nối: có câu đổi cách đếm và không in biến động so với số cũ của hôm trước; ngày thứ hai có biến động; ngày thứ tám hết câu ấy. (5) Chưa áp và đã lùi: «chưa nối», không số. (6) Nhóm ca TB-AC-6 của bao-cao-ngay.test.mjs xanh; so với merge-base chỉ dòng kỳ vọng của NS1 đổi, kỳ vọng NS1b và NS3 giữ từng chữ, dòng thang cũ vẫn không được cộng. Chiều đỏ, mỗi bản thử nêu đúng loại lệch: nhận mọi tin căn hộ ở B2 → lệch ở «chưa tới trục»; cộng S06; coi tin có số nhà ở B2 là đạt; hạ điều kiện căn hộ đúng căn xuống B3."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]

@@ -1,5 +1,5 @@
 {
- "feature_plain": "Báo cáo mỗi sáng sẽ đếm đúng số căn đạt chuẩn: 78 tin S03 đã gắn đúng căn được tính, thay vì ghi 0 như từ ngày 09/11.",
+ "feature_plain": "Báo cáo mỗi sáng sẽ đếm đúng số căn đạt chuẩn: 78 tin S03 đã gắn đúng căn được tính, thay vì ghi 0 như từ ngày 09/11. Số «đạt bậc đích» cũng đếm lại theo khung 08/11.",
  "will_do": [
   {
    "id": "AC-1",
@@ -36,12 +36,16 @@
   {
    "id": "AC-9",
    "p": "Sẽ có đủ hồ sơ để áp lên máy thu; lệnh kiểm sau báo đỏ khi số căn lệch phép đếm riêng."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ đếm số «đạt bậc đích» theo khung 08/11 như anh đồng ý ở câu 4: chỉ S03, tách từng loại nhà, S06 đứng riêng để so. Số này sẽ nhảy từ 0 lên khoảng 1.458 (theo dữ liệu 30/12) vì đổi cách đếm, không phải dữ liệu tốt lên; riêng căn hộ gắn đúng căn vẫn là 0 trên 38."
   }
  ],
  "wont_do": [
   {
    "id": "OOS-1",
-   "p": "Chưa đổi câu mục tiêu «đạt bậc đích»: chờ câu 4 của thẻ ngày mốc."
+   "p": "Chưa đặt đích số mới cho dòng «đạt bậc đích»; có số đúng rồi mới trình anh. Đích cũ (1 căn, hạn 31/12) được bỏ."
   },
   {
    "id": "OOS-2",
@@ -88,6 +92,14 @@
   },
   {
    "i": 6,
+   "p": "Căn hộ đúng căn, căn hộ tới trục, căn hộ chưa tới trục, nhà phố và đất có hay không số nhà, loại khác (AC-10 đếm theo khung)."
+  },
+  {
+   "i": 7,
+   "p": "S03, S05 và S06: chỉ S03 được tính vào số đạt (AC-2 mỗi tin một chỗ, AC-10)."
+  },
+  {
+   "i": 8,
    "p": "Mọi chỗ đang đọc thang bậc: ảnh chụp mỗi ngày, dòng chuyển bậc, báo cáo và các phép đo cũ (AC-3, AC-4, AC-5, AC-8)."
   }
  ],

@@ -22,6 +22,8 @@ lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
 - Báo cáo ngày, «Đơn vị ở B3 trở lên»: 0 lên 38 căn hộ. Đã trừ tin có loại nhà do máy ghi tạm (0 tin, đo 09:24).
 - Báo cáo ngày, «Tin S03 đã gắn căn»: 0 lên 78 tin, vì đổi cách đếm.
 - `/ops/quality`, dòng chuyển bậc của ngày áp: khoảng 47 tin rời, 38 căn mới, lý do «gắn căn»; khối này không có câu giải thích riêng.
+- Báo cáo ngày, «đạt bậc đích»: 0 lên khoảng 1.458 đơn vị, vì đổi cách đếm theo câu 4 của thẻ ngày mốc (Mạnh đồng ý 01/01/2027). Gồm 1.180 tin căn hộ
+  gắn tới trục và 278 tin nhà phố không số nhà ở B2; căn hộ gắn đúng căn vẫn 0 trên 38.
 
 ## Criteria
 
@@ -38,7 +40,7 @@ lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
   dòng mới, cùng lý do «gắn căn»; số ô «nghi tụt bậc» không tăng vì việc nối; chạy lại lượt đêm không thêm dòng nào.
 - AC-5: Given DB đã áp 194, When chạy báo cáo ngày, Then «Đơn vị ở B3 trở lên» bằng số căn của ảnh chụp; «Tin S03 đã gắn căn» đếm từ `offer_unit`;
   có dòng nói bao nhiêu tin gắn căn chưa được tính và thiếu trường nào; trong bảy ngày từ ngày áp có câu ghi ngày nối và nói đây là nối
-  phép đếm, không phải dữ liệu tốt lên. Dòng «đạt bậc đích» giữ nguyên câu và cách đếm. Given DB chưa áp hoặc đã lùi 194, Then báo cáo vẫn chạy, ghi
+  phép đếm, không phải dữ liệu tốt lên. Given DB chưa áp hoặc đã lùi 194, Then báo cáo vẫn chạy, ghi
   «chưa nối» và không có câu ngày nối; áp lại thì ngày nối là ngày áp lại.
 - AC-6: Given bản chép DB máy thu, When đọc trọn `data_level_units()` ba lần, Then cả ba lần xong trong vòng 2 giây, trần đã ký ở hồ sơ dự án của tin.
 - AC-7: Given thân hai hàm đang chạy, kể cả thân đã vá bởi 129, When áp 194, Then điều kiện loại nhà ghi tạm của 129 và điều kiện hai mốc giá còn
@@ -48,6 +50,11 @@ lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
   mọi chỗ gọi hai hàm trong kho đều có tên trong danh sách ở §5, và bộ nào kiểm bậc căn thì đo thân hàm có dấu 194, không đo thân cũ vừa nạp lại.
 - AC-9: Given hồ sơ áp, Then có đủ năm thứ: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; lệnh kiểm sau đọc
   số căn và phép đếm riêng của AC-3 ở cùng một thời điểm dữ liệu, in cạnh nhau, và đỏ khi hai số lệch.
+- AC-10: Given DB đã áp 194, When chạy báo cáo ngày, Then dòng «đạt bậc đích» chỉ đếm S03 theo khung 08/11 và in số đạt cạnh tổng số của từng loại:
+  căn hộ gắn đúng căn đạt khi căn ở B5; căn hộ gắn tới trục đạt khi tin ở B2; nhà phố, đất không có số nhà đạt khi tin ở B2; nhà phố, đất có số nhà
+  đòi B4 nên tin ở B2 chưa đạt. Tin căn hộ mới tới dự án hay toà không đạt, ghi «chưa tới trục». Loại nhà khung không đặt bậc và tin S06 in riêng, không
+  cộng. Dòng không có đích hay hạn cho tới khi Mạnh đặt đích mới. Trong bảy ngày từ ngày nối có câu nói số nhảy vì đổi cách đếm, và số mới không
+  đem so với số đếm theo cách cũ của hôm trước. Given DB chưa áp hoặc đã lùi 194, Then dòng ghi «chưa nối», không in số.
 
 ## Coverage
 
@@ -59,11 +66,13 @@ Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB m�
 | Trường lõi và nguồn loại nhà | đủ · thiếu · loại nhà ghi tạm | `offer_core_complete` (146) và điều kiện của 129 | AC-1, AC-2, AC-7 |
 | Số tin mỗi căn | một · nhiều | view cho phép nhiều tin cùng căn | AC-1 |
 | Thời điểm | trước áp · lượt đầu · lượt lại · gỡ gắn · lùi | vòng đời migration và lượt đêm | AC-1, AC-4, AC-5, AC-7, AC-9 |
+| Loại đích theo khung 08/11 | căn hộ đúng căn · căn hộ tới trục · căn hộ chưa tới trục · nhà phố, đất không số nhà · có số nhà · loại khác | FRAMING §3.4 và `VOCAB.property_type` | AC-10 |
+| Nguồn | S03 · S05 · S06 | ba nguồn của `data_level_units()` | AC-2, AC-10 |
 | Bên đọc | ảnh chụp · dòng chuyển bậc (cũng là số trên `/ops/quality`) · báo cáo · phép đo cũ | tìm mọi chỗ gọi hai hàm và `offer_unit_key` trong kho: 37 tệp | AC-3, AC-4, AC-5, AC-8 |
 
 ## Out of scope
 
-- Đổi câu và cách đếm dòng mục tiêu «đạt bậc đích» theo khung 08/11: chờ Mạnh trả lời câu 4 của thẻ ngày mốc.
+- Đặt đích số mới cho dòng «đạt bậc đích»: có số đúng rồi mới trình Mạnh (câu 4 của thẻ ngày mốc).
 - Gắn thêm tin vào căn, hay điền diện tích cho 31 tin đang thiếu.
 - Gắn nhà phố, đất theo số nhà: danh bạ chưa có nhà thấp tầng đúng khuôn (DA12).
 - Tách lát dự án, toà cho căn trong khối đo hằng ngày: hôm nay mọi đơn vị đều chưa có lát này.
@@ -73,4 +82,6 @@ Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB m�
 
 - Ngày áp, số đúng là số của phép đếm riêng chạy cùng lúc, không phải 38.
 - Hỏi-1 (đổi cách giả việc gắn căn ở bốn bộ kiểm đã ký): xem `decisions.jsonl`. Trả lời «không» thì bốn bộ ấy đỏ khi 194 vào.
+- Câu 4 của thẻ ngày mốc là lời về cách đếm, không phải chữ duyệt Cổng Phạm vi của hồ sơ này.
+- Hỏi-2 (một ca kiểm đã ký chốt cách đếm cũ của dòng «đạt bậc đích»): xem `decisions.jsonl`.
 - Căn mất tin vì bị gỡ gắn hiện lý do «biến mất», tin trở lại hiện «mới nhận», theo luật chuyển bậc đã ký ở DO1. Hàng này không đổi các lý do ấy.

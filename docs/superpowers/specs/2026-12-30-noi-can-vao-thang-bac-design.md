@@ -56,7 +56,7 @@ Số trong ô là số tin S03 đếm 08:33 và 09:24 30/12.
 | Gắn đúng một căn, căn còn hiệu lực | 47 tin → 38 căn ở B3 | 31 tin (đều thiếu diện tích) → vẫn là tin ở B0 | Ảnh chụp bậc mỗi ngày, báo cáo ngày, khối đo hằng ngày trên `/ops/quality` |
 | Như trên, nhưng loại nhà do máy ghi tạm | 0 tin hôm nay → có thì vẫn là một tin, không mất | có thì là tin ở B0 | Như trên |
 | Hai tin trở lên cùng một căn | nằm trong 47 tin → 38 căn | tin thiếu vẫn là tin riêng, căn vẫn tính nhờ tin đủ | Như trên |
-| Gắn tới trục | 1.180 tin ở B2 như cũ | 25 tin ở B0 | Dòng «đạt bậc đích», phần chờ câu 4 |
+| Gắn tới trục | 1.180 tin ở B2 như cũ | 25 tin ở B0 | Dòng «đạt bậc đích» (AC-10) |
 | Gắn tới toà | 2.104 tin ở B2 như cũ | 3.839 tin ở B0 | Như trên |
 | Xung đột toà hoặc trục | 0 tin hôm nay → có thì không thành căn | có thì là tin ở B0 | Không ai đọc riêng |
 | Căn đã ngừng hoặc đã gộp trong danh bạ | view đã loại → là tin | tin ở B0 | Không ai đọc riêng |
@@ -75,7 +75,7 @@ Số trong ô là số tin S03 đếm 08:33 và 09:24 30/12.
 | Lùi 194 | Hai hàm về đúng thân trước khi áp, số về 0, báo cáo ghi «chưa nối» | Hồ sơ áp, báo cáo ngày |
 | Áp lại sau khi lùi | Ngày nối là ngày áp lại | Báo cáo ngày |
 
-### 4.3 Bậc đích theo khung 08/11 (phần chờ câu 4)
+### 4.3 Bậc đích theo khung 08/11
 
 | Phân khúc | Bậc đích | Cách nhận ra | Số S03 hôm nay |
 |---|---|---|---|
@@ -99,6 +99,7 @@ Tìm trong kho 30/12 mọi tệp gọi `unit_data_level`, `data_level_units` hay
 | Báo cáo ngày, «Đơn vị ở B3 trở lên» | 0 | 38 | Có |
 | Báo cáo ngày, «Tin S03 đã gắn căn» | 0 | 78 | Có |
 | Báo cáo ngày, tổng đơn vị và số ở B2 | như cũ | bớt tin đã vào căn, thêm căn | Có |
+| Báo cáo ngày, «đạt bậc đích» | 0 | khoảng 1.458 đơn vị S03, tách từng loại | Có |
 | `/ops/quality`, dòng chuyển bậc của ngày áp | không có | khoảng 47 tin rời, 38 căn mới, lý do «gắn căn» | Không có câu riêng; chỉ có lý do |
 | `/ops/data-flow` | đã đếm gắn căn từ `offer_unit` | không đổi | Không cần |
 
@@ -109,6 +110,7 @@ Tìm trong kho 30/12 mọi tệp gọi `unit_data_level`, `data_level_units` hay
 | `pipeline/scripts/thang-bac.itest.mjs`, `pipeline/scripts/do-hang-ngay.test.mjs`, `agent/tests/ghi-tam.test.ts` | Giả việc gắn căn bằng cách thay thân `offer_unit_key()`. Sau 194 cách ấy không còn tác dụng. Đổi sang thay view `offer_unit` trong giao dịch bị huỷ; điều phải đạt giữ nguyên. Đầu bài mới nêu hai tệp đầu |
 | `_acceptance/doi-gia-cung-can/probes/gt6-db.mjs`, chiều đỏ «b5» | Cùng cách giả. Sau 194 căn dựng không lên B5, phép đo E9 của hồ sơ ấy đỏ sai thông điệp. Sửa cách giả như trên. Tệp nằm trong thư mục hồ sơ đã ký nên PR của DO5 buộc hồ sơ ấy phải ghim lại. Giám sát chọn sửa trong DO5, xếp lượt ghim ban đêm trên M5 trước 07/01. Là đổi phép đo đã ký nên thành Hỏi-1 |
 | `thang-bac.itest.mjs` nạp lại nguyên 087 trong giao dịch | Nạp lại xong là đo thân cũ mà vẫn xanh. Phải nạp thêm 105, 129, 194 và kiểm thân đang đo có dấu 194 |
+| `scripts/bao-cao-ngay.test.mjs`, nhóm TB-AC-6 | Chốt số NS1 theo cách đếm cũ. Chỉ đổi dòng kỳ vọng của NS1 (mục 6, Hỏi-2) |
 | `app/scripts/bac-dem-sql.ts` | Phép đếm độc lập giả định «chưa có căn nào». Phải tự đếm cả căn |
 
 ### 5.3 Hồ sơ đã ký có phép đo gọi hai hàm
@@ -136,12 +138,27 @@ Mười bốn lệnh chạy lại: `tb_db`, `tb_app_db`, `do1_dd`, trọn `do-ha
 Phần «b5» cần DB đã áp 176 và đã bật gộp tin đổi giá; bản chép máy thu có sẵn cả hai từ 26/12. Chưa chạy thử riêng phần này.
 Lượt ghim gần nhất của hồ sơ `doi-gia-cung-can` (24/12) mất 198,5 phút.
 
-## 6. Phần chờ câu 4 của thẻ ngày mốc
+## 6. Dòng «đạt bậc đích» theo khung 08/11 (AC-10)
 
-Đổi câu và cách đếm của dòng mục tiêu «Đơn vị đạt bậc đích (căn hộ B5, loại khác B3)» không nằm trong hợp đồng này cho tới khi Mạnh trả lời
-câu 4. Nếu trả lời «đếm theo khung 08/11» thì thêm một tiêu chí, AC-10, theo bảng 4.3. Dòng ấy cần biết nguồn và mức trục của
-từng tin, mà ảnh chụp bậc mỗi ngày không có cột nguồn. Cách chọn: báo cáo tính thẳng từ `data_level_units()` và `offer_unit` trong giao dịch
-chỉ đọc của nó, không thêm cột vào ảnh chụp.
+Mạnh đồng ý câu 4 của thẻ ngày mốc lúc 02:08:31Z 01/01/2027, gõ ở phiên giám sát: «Thẻ ngày mốc 30/12: theo khuyến nghị cả năm câu, ngày theo bảng
+01/01: …». Câu 4: đếm căn đạt chuẩn theo khung 08/11, chỉ tính S03, S06 làm thước so, có số đúng ngày 09/01. Giám sát chuyển lời; đây chưa phải chữ duyệt phạm vi.
+
+**Cách đếm.** Theo bảng 4.3. Dòng ấy cần biết nguồn và mức trục của từng tin, mà ảnh chụp bậc mỗi ngày không có cột nguồn, nên báo cáo tính thẳng từ
+`data_level_units()` nối `offer_unit` một lần, trong giao dịch chỉ đọc của nó. Không thêm cột vào ảnh chụp.
+
+**Cách in.** Một dòng trong bảng mục tiêu mang tổng số đơn vị S03 đạt; ngay dưới là từng loại, mỗi loại số đạt trên tổng. Tổng này cộng cả căn lẫn tin, vì khung
+đếm B0–B2 theo tin và B3–B5 theo căn; dòng ghi «đơn vị», không ghi «căn». Theo số 09:24 30/12: 0 trên 38 căn hộ đúng căn, 1.180 trên 1.205 tin căn hộ tới trục,
+278 trên 448 tin nhà phố, tổng 1.458. Chưa tới trục và chưa rõ loại in riêng.
+
+**Đích.** `muc-tieu.json` đang để đích 1, hạn 31/12/2026. Giữ đích ấy thì cách đếm mới báo «đạt» ngay ngày đầu mà không có gì tốt lên. Vì vậy bỏ đích và
+hạn, có số đúng rồi mới trình Mạnh đích mới.
+
+**Ngày nhảy số.** Cách đếm mới chỉ hiện khi 194 đã áp, nên hai bước nhảy rơi vào cùng một ngày và dùng chung câu ghi ngày nối. Ngày ấy báo cáo không so với số
+của hôm trước, vì hai số đếm theo hai cách.
+
+**Ca kiểm đã ký bị chạm.** `scripts/bao-cao-ngay.test.mjs`, nhóm TB-AC-6 (hồ sơ `thang-bac-moi-b0-b5`, E6), chốt số NS1 theo cách đếm 07/11: hai căn hộ B5 cộng ba nhà
+phố B3 là 5. Câu 4 đổi đúng điều ấy, nên phải đổi dòng kỳ vọng của NS1. Ba điều còn lại của nhóm giữ nguyên: không so hai thang, NS1b, và không cộng dòng thang
+cũ. Đổi kỳ vọng đã ký nên thành Hỏi-2 trên thẻ.
 
 ## 7. Số cần đo thêm
 
