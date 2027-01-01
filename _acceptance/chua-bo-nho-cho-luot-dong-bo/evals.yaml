@@ -1,0 +1,94 @@
+schema_version: 1
+feature_slug: chua-bo-nho-cho-luot-dong-bo
+# Lệnh viết thẳng, không thêm khoá vào _acceptance/config.yaml. Mục chay_rieng chỉ chạy trên M5. Không mục nào gọi cloud thật, không mục nào chạm DB :5433 của máy thu.
+# probes/thuan.sh <mã>: bỏ mọi khoá cloud khỏi môi trường, chạy các ca của một tiêu chí, đỏ khi thiếu ca trong danh sách viết trước hay có ca bị bỏ qua. Các probe trừ mo-hinh.mjs viết ở bước viết mã.
+# «Commit mốc»: commit main lấy vào nhánh gần nhất, ghi ở probes/khoang.txt, cập nhật mỗi lần lấy main.
+# Mô hình: probes/mo-hinh.mjs, dữ liệu giả cỡ một phần mười; mức thật của nó đo bằng --expose-gc.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/thuan.sh HT130-AC-1
+    paths: [scripts/cloud-sync.sh, scripts/lib/job-step.sh, scripts/do-bo-nho.test.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Chạy NGUYÊN tệp bọc trong cây tạm với lệnh node giả ghi lại đối số và NODE_OPTIONS. Chỉ bước sync-cloud nhận NODE_OPTIONS có trần 8192 và tệp đo; mười bước còn lại và hai lệnh làm tươi không nhận. Dòng gọi sync-cloud giữ nguyên từng chữ. Biến đặt 6144 thì trần thành 6144. Vắng và rỗng ra 8192, không in gì; chữ, số âm, 2048, 81920 ra 8192 và in một dòng báo. Thêm một ca node thật: heap_size_limit đọc trong tiến trình con là 8.384 MB. Chiều đỏ: bỏ cờ trần, hay quên gỡ biến sau bước, thì đỏ và nêu tên bước."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/thuan.sh HT130-AC-2
+    paths: [scripts/lib/do-bo-nho.cjs, scripts/do-bo-nho.test.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Node thật nạp tệp đo, chạy tiến trình con ở năm kết cục: xong, process.exit(1), lỗi ném ra không ai bắt, promise hỏng không ai bắt, process.exitCode = 1. Mỗi kết cục đúng một dòng khớp khuôn cố định, mã trong dòng bằng mã thoát thật; khuôn chỉ nhận chữ cố định và số. Tiến trình không dọn rác lần nào vẫn in dòng, với don 0. Chiều đỏ: tệp đo in hai dòng hay thêm một chữ tự do thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/thuan.sh HT130-AC-3
+    paths: [scripts/cloud-sync.sh, scripts/lib/do-bo-nho.cjs, scripts/do-bo-nho.test.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Ba cách hỏng của phép đo: tệp đo vắng, bộ ghi dọn rác ném lỗi lúc bật, ném lỗi lúc thoát. Cả ba: bước sync-cloud vẫn chạy tới cùng, mã thoát giữ nguyên với lệnh trả 0 và lệnh trả 3, các bước sau vẫn chạy, tệp vắng thì có một dòng báo mất phép đo và trần 8192 vẫn được đặt. Chiều đỏ: thêm cờ mà không kiểm tệp thì ca tệp vắng đỏ với mã 1."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3b
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 60
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/tai.sh giong-goi
+    paths: [scripts/cloud-sync.sh, scripts/lib/do-bo-nho.cjs, pipeline/sync-cloud.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Trong cụm PostGIS dùng một lần, cùng một bản dữ liệu đứng yên và cloud giả, tắt quét song song và quét ghép để thứ tự đọc cố định: một lượt trọn và một lượt tăng dần chạy theo lệnh gọi cũ, rồi theo lệnh gọi mới. So băm của từng gói theo đúng thứ tự dựng, mã thoát, và nhật ký sau khi bỏ giờ, mã lượt và dòng BO NHO: bằng nhau. Số gói lớn hơn 0 và in ra. Chiều đỏ: đổi một ký tự ở một dòng của bản thứ hai thì phép so đỏ và nêu số thứ tự gói."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: script
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/do-dung.sh
+    paths: [scripts/lib/do-bo-nho.cjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Mô hình chép trọn và đổi kiểu, có và không có NG5, ở năm mức trần (480, 600, 819, 1000, 1400 MB): hai mươi lượt. Mức thật lấy từ lượt ép dọn rác cùng kịch bản. Mọi lượt: số đo trong khoảng 80% tới 125% mức thật; in cả hai mươi cặp số. Chiều đỏ: bản đo chỉ đọc sau lần dọn rác lớn phải có ít nhất một lượt dưới 80%."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/thuan.sh HT130-AC-5
+    paths: [scripts/lib/canh-bao/**, docs/ops/canh-bao-day.md, scripts/canh-bao-job.test.mjs, scripts/do-bo-nho.test.mjs, scripts/lib/do-bo-nho.cjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Chạy bộ đẩy với nơi nhận giả. Nhật ký mẫu rút từ dòng thật của máy thu; dòng BO NHO do chính tệp đo in, không viết tay. Bảng viết trước: 69 không mở; 70 mở ngay lượt đầu và nêu tỉ lệ; mã 134 kèm chữ tràn của Node (rút từ một lần tràn thật của mô hình) mở ngay và nói đã tràn; mã 134 không có chữ ấy mở và nói chưa rõ lý do; đang mở mà lượt tăng dần 30 thì giữ; lượt trọn xong 50 thì đóng; lượt đổi kiểu xong 50 thì đóng; lượt trọn hỏng mã 1 ở 50 thì giữ; đang mở mà lượt trọn xong thiếu dòng đo, hay có don 0, thì giữ; một lượt trọn không đo được thì chưa mở, hai lượt liền thì mở với chữ không đo được, xen lượt tăng dần cũng vậy; hai lượt giữa hai lần đẩy, lượt đầu 85 và lượt sau tăng dần, thì vẫn mở; mã 137 không mở; mất tệp trạng thái mà cảnh báo đang mở thì giữ. Cảnh báo cloud-sync sẵn có vẫn mở sau hai lượt hỏng liền như cũ. Tiêu đề riêng, không dùng chữ «thất bại». Chữ cảnh báo qua bộ soát chữ của bộ đẩy. Chiều đỏ: cho lượt tăng dần đóng được thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 180
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/tai.sh tai-that
+    paths: [scripts/cloud-sync.sh, scripts/lib/do-bo-nho.cjs, pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, pipeline/lib/danh-ba-nguoi.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Chỉ ở M5, bản chép DB máy thu không quá ba ngày tuổi, chép tiếp sang cụm dùng một lần; cloud giả cùng cụm, có sẵn sáu bảng Người rỗng và quyền. Giờ đối soát ngày đặt cố định để không lượt nào tự thành lượt trọn vì qua 03:00. Theo thứ tự: (1) trọn, công tắc Người tắt; (2) bật công tắc, lượt tăng dần tự đổi sang trọn, nhật ký phải có dòng «đổi kiểu: tron»; (3) tăng dần không gì đổi, công tắc bật; (4) ép trọn, công tắc bật. Cả bốn mã 0, tỉ lệ dưới 70, số dòng và nội dung từng bảng hai phía bằng nhau, tổng dòng sáu bảng Người lớn hơn 500.000. Chạy lại (1), (2), (4) ở trần 4.096 và in kết cục, mã 0 hay 134, không tính đạt hay đỏ. In bảng: lượt, số dòng, giữ, tỉ lệ, RSS, giây. Chiều đỏ: gọi node thẳng với trần 2.048 (tệp bọc không nhận mức này), in trần thật đọc trong tiến trình, phải tràn với mã 134, và cloud giả giữ nguyên từng dòng như trước lượt ấy."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7a
+    criterion: AC-7
+    executor: script
+    cmd: node _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/ranh-gioi.mjs
+    paths: [scripts/**, pipeline/**, _acceptance/chua-bo-nho-cho-luot-dong-bo/**]
+    expected: "Tệp đổi so với commit mốc nằm trong danh sách ở thiết kế §9 cộng tệp máy sinh. Năm vật không đổi một byte: pipeline/sync-cloud.mjs, pipeline/lib/so-bam-cloud.mjs, scripts/check-freshness.mjs, scripts/lib/job-step.sh, _acceptance/config.yaml. Trong cloud-sync.sh chỉ có khối đặt biến ngay trên và dòng gỡ biến ngay dưới dòng gọi sync-cloud là mới. Test đã ký chỉ được thêm ca, cộng đúng hai dòng nêu ở thiết kế §9. Chiều đỏ: sửa một tệp ngoài danh sách ở bản tạm thì đỏ và nêu tên tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7b
+    criterion: AC-7
+    executor: script
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/thuan.sh HT130-AC-7
+    paths: [scripts/lib/do-bo-nho.cjs, scripts/check-freshness.mjs, scripts/cloud-sync-kieu.mjs, scripts/thuoc-dang-den-invest.mjs, pipeline/so-luot-chay/**, scripts/do-bo-nho.test.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Một đoạn nhật ký thật có đủ lượt trọn, tăng dần, hỏng; bản thứ hai chèn dòng BO NHO trước mỗi dòng kết bước. Bảy bên đọc (thước «Đồng bộ cloud», lệnh xem, sổ lượt chạy, thước đăng đến Invest, push-ops-facts, doc-nguon của bộ đẩy, lệnh đo nhịp) cho kết quả bằng nhau trên hai bản; số lượt đọc được lớn hơn 0 ở cả bảy. audit-all.sh chỉ gọi lại thước, tính cùng thước. Lệnh tìm tên tệp nhật ký trong scripts và pipeline phải ra đúng danh sách viết trước, tệp lạ thì đỏ. Chiều đỏ: dòng chèn có chữ «JOB STEP» thì ít nhất một bên đọc lệch."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7c
+    criterion: AC-7
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    long_running: 40
+    cmd: bash _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/da-ky.sh
+    paths: [scripts/cloud-sync.sh, scripts/lib/canh-bao/**, scripts/cloud-sync-nhip.test.mjs, scripts/cloud-sync-do.test.mjs, scripts/job-exit.test.mjs, scripts/cloud-sync-hong.test.mjs, scripts/canh-bao-job.test.mjs, scripts/canh-bao-bang-job.test.mjs, pipeline/lam-tuoi-ban-chieu.test.mjs, pipeline/lam-tuoi-so-du-an.test.mjs, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "Trọn tám tệp test đã ký về tệp bọc và bộ đẩy có tên trong paths: 0 đỏ, 0 bỏ qua, số ca không ít hơn số đếm ở commit mốc bằng cùng lệnh. Phép quét đường rời máy của hồ sơ truong-nhan-s03-081 vẫn liệt sync-cloud trong các bước của tệp bọc (đọc danh sách, không chạy phép quét)."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    cmd: node _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/tai-lieu.mjs
+    paths: [_acceptance/chua-bo-nho-cho-luot-dong-bo/ap.md, docs/ops/runtime-map.md, docs/ops/canh-bao-day.md, _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/**]
+    expected: "ap.md đủ năm mục không trống: lệnh áp, số chạy thử, sao lưu trước, cách lùi, lệnh kiểm sau; có câu gộp là có hiệu lực ở lượt kế; có lệnh đọc dòng BO NHO của lượt trọn đầu, chạy được trên nhật ký mẫu và ra đúng một số; có điều kiện dưới 60% và điều kiện thời gian trước khi bật NG5, AC7; có bước ghim lại hồ sơ do-mot-can-nha sau khi gộp. runtime-map.md có mục về dòng BO NHO và biến trần; canh-bao-day.md có dòng bảng của tên cảnh báo mới kèm việc phải làm. Mọi tệp và cờ nêu trong đó có thật. Chiều đỏ: xoá từng mục ở bản tạm thì đỏ và nêu tên mục."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
