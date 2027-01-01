@@ -190,6 +190,12 @@ công cụ cũng chạy lại được khi đứt giữa chừng; dòng cuối l
    cd ~/dev/onehub-invest && node ~/.claude/plugins/cache/delivery-loop/dispatch/3.12.0/scripts/dieu-phoi.mjs dung
    ```
 
+   Chờ nó tắt hẳn: đang giữa nhịp thì nó còn sống thêm vài giây, và `chay` lúc ấy không mở gì. Đạt khi in `đã dừng hẳn`:
+
+   ```bash
+   P=~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/phat-lich.pid; for i in $(seq 90); do kill -0 $(cat $P 2>/dev/null) 2>/dev/null || break; sleep 1; done; ! kill -0 $(cat $P 2>/dev/null) 2>/dev/null && echo 'đã dừng hẳn'
+   ```
+
    Cất các mục chờ bấm gộp, vì còn một mục là bộ phát lịch cũng chết. Đạt khi in `không còn mục gộp`:
 
    ```bash
@@ -381,6 +387,12 @@ máy theo ghim của nơi ấy, mà `main` lúc đó ghim v3.12.0, nhiều workt
 
    ```bash
    cd ~/dev/onehub-invest && node ~/.claude/plugins/cache/delivery-loop/dispatch/3.10.0/scripts/dieu-phoi.mjs dung
+   ```
+
+   Chờ nó tắt hẳn: đang giữa nhịp thì nó còn sống thêm vài giây, và `chay` lúc ấy không mở gì. Đạt khi in `đã dừng hẳn`:
+
+   ```bash
+   P=~/dev/onehub-invest/.acceptance-runs/dieu-phoi-msd-nam-vong/phat-lich.pid; for i in $(seq 90); do kill -0 $(cat $P 2>/dev/null) 2>/dev/null || break; sleep 1; done; ! kill -0 $(cat $P 2>/dev/null) 2>/dev/null && echo 'đã dừng hẳn'
    ```
 
    Cất các mục chờ bấm gộp, vì còn một mục là bộ phát lịch cũng chết. Đạt khi in `không còn mục gộp`:

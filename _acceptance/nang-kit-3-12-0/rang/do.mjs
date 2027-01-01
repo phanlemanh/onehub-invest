@@ -410,6 +410,9 @@ async function E8() {
     const viec = ca.flatMap(([ten, muc, tu, den]) => {
       const l = lenhTaiLieu(chu, ...MUC[muc]), chay = l.findIndex((x) => x.endsWith('dieu-phoi.mjs chay')), tat = l.findIndex((x) => x.includes('--tu-merge khong')), cat = l.findIndex((x) => x.includes('cho-nguoi-cat/ \\;')), mo = l.findIndex((x) => x.includes('--tu-merge co'));
       xet(l.length >= 8 && tat === 0 && cat > tat && chay > cat && mo === l.length - 1, `${ten}: tài liệu có ${l.length} lệnh chạm bộ phát lịch; tắt tự gộp đứng đầu, cất mục gộp trước khi chạy lại, bật lại tự gộp ở cuối`);
+      // `dung` chỉ gửi tín hiệu; `chay` ngay sau đó thấy tiến trình cũ còn sống thì không mở gì, rồi tệp pid bị xoá (đo 01/01: 6/24 lần). Phải chờ tắt hẳn ở giữa.
+      const choTat = (x) => { const d = x.findIndex((y) => y.endsWith('dieu-phoi.mjs dung')), c = x.findIndex((y) => y.includes('đã dừng hẳn')); return d >= 0 && c === d + 1 && c < x.findIndex((y) => y.endsWith('dieu-phoi.mjs chay')); };
+      xet(choTat(l) && !choTat(l.filter((x) => !x.includes('đã dừng hẳn'))), `${ten}: chờ bộ phát lịch cũ tắt hẳn ngay sau lệnh dừng; bản bỏ bước chờ bị bắt`);
       return [
         [`${ten}: chạy đúng ${l.length} lệnh của tài liệu, bộ phát lịch sống ở ${den}`, tu, l, {}, (r) => xet(!r.loi.length && r.ban === den, `${ten}: chạy đúng ${l.length} lệnh của tài liệu, bộ phát lịch sống ở ${den}, tự gộp bật lại, mục gộp còn nguyên ${r.loi.join(' · ')}`)],
         [`${ten}-khong-tat`, tu, l.map((x) => x.replace(/ --tu-merge (khong|co)/, '')), { coMuc: false }, (r) => phaPhaiDo(r.loi, 'phat-lich.pid')],
