@@ -737,7 +737,7 @@ test("VH6-AC-3c AC-4b qua route: bài tới mà không vào kho, rồi vào kho;
 
 test("VH6-AC-5e đồng hồ máy lùi lại thì không dùng trạng thái kênh đã nhớ từ giờ tương lai", async (t: TestContext) => {
   const luc = Date.now()
-  t.mock.timers.enable({ apis: ["Date"], now: luc + 10 * 60_000 })
+  t.mock.timers.enable({ apis: ["Date"], now: luc + 45 * 60_000 }) // không trùng mốc 10 hay 30 phút của ca 3c: câu nhớ dùng chung cả tệp
   datCo("status", KENH_NOI.replace("ID", "t28"))
   assert.equal(await admin.kenhNoi("t28"), true)
   datCo("status", KENH_NOI.replace("ID", "t28").replace(" connected", " disconnected"))

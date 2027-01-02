@@ -182,6 +182,8 @@ globalThis.Date = new Proxy(That, {
   await c.query(`INSERT INTO users (id, email, password_hash, role) VALUES ('usr_vh6ui', 'vh6@local.test', $1, 'admin')`, [
     `${muoi}$${scryptSync(matKhau, muoi, 64).toString("hex")}`,
   ]);
+  // Trang này của máy thu hiện tên nguồn thật (tầng A); ảnh chụp đi vào kho công khai nên che ngay trong DB dùng một lần.
+  await c.query(`UPDATE source_registry SET real_name = '(đã che)' WHERE real_name IS NOT NULL`);
   await c.end();
   writeFileSync(path.join(tam, "tai-khoan.json"), JSON.stringify({ email: "vh6@local.test", password: matKhau }), { mode: 0o600 });
 
