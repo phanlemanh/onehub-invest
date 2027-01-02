@@ -92,3 +92,9 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 - Nhánh đã ghép LC3 `0bec6de7f` (kiem-luat-cau-truc-hang-dem) trước vòng chấm 1, theo phán của giám sát ngày 02/01/2027: hai hồ sơ cùng sửa `app/src/lib/dq-checks.ts` và
   `pipeline/do-lam-giau.mjs`, chấm trước khi ghép thì bằng chứng cũ ngay lúc LC3 vào main. Thứ tự: LC3 vào main, nhánh lấy main, CI trên GitHub xanh trừ `gate`, rồi mới chấm.
   LC3 sẽ phải ghim lại một lần vì hai tệp chung.
+- Bộ app chạy trên M5 ngày 02/01/2027 (cây `2fff8f79b`, chế độ CI, DB trống tên `oneinvest_suite_*`) có 10 ca đỏ, cùng mười tên với lượt của HT134 trên nhánh không có BT37. CI trên GitHub
+  tự bỏ qua mười ca ấy vì tên DB hay biến `DATABASE_URL` khác; không tệp test nào trong đó đổi ở nhánh này. Lý do đọc từ nhật ký lượt chạy:
+  - Thiếu khu vực trong bảng `areas` của DB trống: `AC-4 offers-public khai cờ`, `AC-4 offers-public đối chứng cờ false`, `ca-doi-chieu` (khoá ngoại `area_id`).
+  - Không có tin thật để lấy phường mẫu: năm ca `SL1-AC-8` (đường đọc công khai; hai chiều đỏ lộ mã nguồn: tên khoá, giá trị dưới tên khác; vùng tin rao; thị trường chỉ có tin cấp thị trường).
+  - Chưa có mốc cắt chuyển phân xử (PL15): `DO1-AC-8 khối Đo hằng ngày`.
+  - Lượt đầu trên DB trống không ra dòng «đã lập mốc»: `DO3-AC-7 khối Làm giàu`. Ca này nạp `pipeline/do-lam-giau.mjs`, tệp BT37 có sửa, nhưng cũng đỏ y vậy ở nhánh của HT134; chưa dò sâu hơn.
