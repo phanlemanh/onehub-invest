@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: va-goc-bo-hen-khoi-dong-lai
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 4328c50396e2bf7e3ade8d74512bc9c0781cfe94
-human_signoff:
+human_signoff: Mạnh 2027-01-02
 ---
 
 # Evidence Report: va-goc-bo-hen-khoi-dong-lai
@@ -91,7 +91,7 @@ Giờ chạy riêng của từng lệnh không ghi được. `verified_at` lấy
   judged_by: hội đồng ba giám khảo (fresh context)
   verdict: PASS
   rationale: Đề xuất của hội đồng, ba trên ba phiếu đạt. Hợp đồng là T3 nên người phải tự phán.
-  human_override:  # chi nguoi ghi
+  human_override: Mạnh 2027-01-02 — Đạt
 
 Phiếu từng giám khảo của E7:
 

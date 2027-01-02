@@ -5,7 +5,7 @@ slug: va-goc-bo-hen-khoi-dong-lai
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, config]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2026-12-29
 design_doc: docs/superpowers/specs/2026-12-29-va-goc-bo-hen-khoi-dong-lai-design.md
@@ -109,3 +109,7 @@ Ai đọc kết quả hỏi phiên phía sau: bước mở kênh, vòng sức kh
 - Đo sau cài, 14 ngày: mỗi lần kết nối đóng phải có «kênh lên» hoặc dòng «mất phiên»/«chưa hỏi được phiên» trong 2 phút. Đếm riêng số lần đóng mang mã
   1000, so với 10 lần của 35 ngày trước.
 - Làn thi công theo lộ trình: ZV viết mã, LL soát.
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-02:
+  - Trong-1 và Trong-2 (cùng một lỗi): hồ sơ áp từng gán kết quả 221 tình huống cho lượt đo 30/12 vốn đo 246 tình huống; đã đo lại và sửa giờ, giám khảo máy chưa chấm lại bản đã sửa.
+  - Ngoài-1: Bộ thử nói mọi tình huống đều đã được chứng minh là bắt được lỗi, nhưng với một phần tình huống phiên đã chết thì chưa chứng minh được là sẽ bắt được việc kênh báo nhầm còn đăng nhập. Chưa thấy người dùng bị ảnh hưởng ngay.
+  - Ngoài-2: Một số tình huống quét lại mã đăng nhập được đếm là đã thử đủ, nhưng có vài tình huống thực ra không diễn ra đúng như tên gọi. Người dùng có thể tin kênh đã được thử kỹ hơn thực tế.
