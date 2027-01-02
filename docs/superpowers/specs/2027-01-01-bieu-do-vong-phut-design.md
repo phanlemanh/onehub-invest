@@ -131,7 +131,7 @@ Khối đứng ở `/ops/data-flow`, ngay trên «Số mốc S03 theo ngày». N
 |---|---|---|---|
 | ST-vong-phut-chu | Dòng chảy dữ liệu | đường chữ hiện, ô đủ ảnh ghi «chưa đo» | rê vào ngày lạ |
 | ST-vong-phut-du-anh | Dòng chảy dữ liệu | hai đường, vạch ngày bật công tắc | so trước và sau vạch |
-| ST-vong-phut-trong | Dòng chảy dữ liệu | «Chưa có số» và giờ bước đo chạy | quay lại hôm sau |
+| ST-vong-phut-trong | Dòng chảy dữ liệu | «Chưa có ngày nào được đo» và giờ bước đo chạy | quay lại hôm sau |
 | ST-vong-phut-dung-do | Dòng chảy dữ liệu | hình cũ còn nguyên, câu «Chưa đo từ ngày …» | xem trang Lượt chạy |
 | ST-vong-phut-loi | Dòng chảy dữ liệu | «Không đọc được số vòng phút» và nút «Thử lại» | bấm Thử lại |
 | ST-vong-phut-dang-tai | Dòng chảy dữ liệu | khung xương đúng chỗ hai ô | chờ |

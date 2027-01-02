@@ -7,7 +7,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E1
-    paths: ["scripts/vong-phut/**", "scripts/thuoc-dang-den-invest.mjs", "_acceptance/bieu-do-vong-phut/rang/**"]
+    paths: ["scripts/vong-phut/**", "scripts/thuoc-dang-den-invest.mjs", "pipeline/sql/460_thuoc-do-tre.sql", "_acceptance/bieu-do-vong-phut/rang/**"]
     expected: "exit 0, dòng cuối «E1 đạt». DB giả của riêng lượt, 40 tin trên bốn ngày, giờ đăng và giờ hiện viết trước: số phút một nửa, 90%, số lên kịp, lên muộn, còn chờ, cổng chưa hiện, số kịp trong 10 và 30 phút bằng bảng tính tay. Ca biên: hiện 23:59:59 của ngày D+1 thì kịp, 00:00:00 ngày D+2 thì muộn; đăng 23:59 giờ VN thuộc ngày D. Với mọi ngày, bốn nhóm cộng lại bằng tổng tin đếm thẳng từ bảng; tin thiếu trường rồi hiện được ở ngày D+10 chuyển từ chưa hiện được sang muộn. Cùng DB, bỏ mốc cắt bằng cờ chỉ dành cho phép thử thì n, một nửa, 90% bằng đúng kết quả TT1 in, lệch 0. Ngày đã chốt: thêm 30 tin lên muộn rồi đo lại, hai số phút không đổi, số muộn tăng 30; gỡ 10 tin muộn, số muộn không giảm; gỡ 20 tin lên kịp rồi đo lại, n và hai số phút vẫn không đổi. Bài thô 15 ngày, ngày xét ở 0, 49%, 50% trung vị: bai và thieu_bai do lệnh tính bằng bảng tính tay. Chiều đỏ: bản sao bỏ mốc cắt, bản sao cắt theo giờ UTC, bản sao tính lại ngày đã chốt, bản sao gồm cả ngày đang xét vào trung vị đều phải đỏ, nêu ngày và số."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -32,7 +32,7 @@ evals:
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E4
     paths: ["scripts/vong-phut/**", "pipeline/do-lam-giau.mjs", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "exit 0, dòng cuối «E4 đạt». DB của riêng lượt, đồng hồ giả. Gọi chuỗi 96 lần trong một ngày: chưa dựng lại thì 0 lượt đo, 0 dòng; đã dựng lại thì một lượt đo và hôm sau thêm đúng một ngày. Đứng 3 ngày và đứng 10 ngày: bảng viết trước ngày nào có dòng, ngày nào đã chốt; lượt kế tiếp cho 0 ngày hở và 0 dòng tạm tính quá hạn. Chạy lại: số dòng không tăng, băm dòng của mọi kiểm khác không đổi. Câu đo quá trần, lỗi kết nối, bị giết giữa giao dịch: dòng cũ còn nguyên, một dòng JOB WARN, tối đa ba lần thử cách nhau một giờ; dòng của C2 vẫn được ghi và mã thoát của do-lam-giau bằng lượt không có bước này. Chiều đỏ: bản sao xoá ngoài giao dịch, bản sao chỉ đo bảy ngày gần nhất đều phải đỏ."
+    expected: "exit 0, dòng cuối «E4 đạt». DB của riêng lượt, đồng hồ giả. Gọi lệnh đo 96 lần trong một ngày, như chuỗi 15 phút gọi: chưa dựng lại thì 0 lượt đo, 0 dòng; đã dựng lại thì một lượt đo và hôm sau thêm đúng một ngày. Đứng 3 ngày và đứng 10 ngày: bảng viết trước ngày nào có dòng, ngày nào đã chốt; lượt kế tiếp cho 0 ngày hở và 0 dòng tạm tính quá hạn. Chạy lại: số dòng không tăng, băm dòng của mọi kiểm khác không đổi. Câu đo quá trần, lỗi kết nối, bị giết giữa giao dịch: dòng cũ còn nguyên, một dòng JOB WARN, tối đa ba lần thử cách nhau một giờ; dòng của C2 vẫn được ghi và mã thoát của do-lam-giau bằng lượt không có bước này. Chiều đỏ: bản sao xoá ngoài giao dịch, bản sao chỉ đo bảy ngày gần nhất đều phải đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
     criterion: AC-5
@@ -70,17 +70,17 @@ evals:
     criterion: AC-9
     executor: ui-check
     layer: ui-observed
-    steps: ["Dựng bản chạy: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E9 <thư mục ra> <tệp dừng>; bốn khổ chụp sẵn ở thư mục ra, địa chỉ ở url.txt", "Bấm lần lượt 14, 30, 60 ngày", "Đưa tiêu điểm vào hình, bấm phím mũi tên trái ba lần", "Tạo tệp dừng"]
+    steps: ["Dựng bản chạy: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E9 <thư mục ra> <tệp dừng>, chạy nền; đợi url.txt hiện trong thư mục ra. Sáu ảnh chụp sẵn ở đó; muốn bấm thì đăng nhập bằng tài khoản của riêng cụm ở .acceptance-runs/bieu-do-vong-phut/e9-tai-khoan.json", "Bấm lần lượt 14, 30, 60 ngày", "Đưa tiêu điểm vào hình, bấm phím mũi tên trái ba lần", "Tạo tệp dừng"]
     paths: ["app/src/components/ops/data-flow/vong-phut*.tsx", "app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/data-flow-view.tsx", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "Bản chạy trên DB dùng một lần với dữ liệu giả đủ chín trạng thái, chụp 375 và 1280 px, sáng và tối. Người chấm nhìn: hai ô đọc được, chữ không đè nhau, không cuộn ngang, dấu ✕, nét đứt, dải xám, ô tin muộn tô đậm và vạch công tắc phân biệt được khi bỏ màu. Bấm 14, 30, 60 ngày đổi hình tại chỗ; phím mũi tên đổi nhãn ngày; có vòng tiêu điểm."
+    expected: "Bản chạy trên DB dùng một lần với dữ liệu giả đủ chín trạng thái, trong một worktree tạm của riêng lượt; chụp 375 và 1280 px, sáng và tối, thêm hai ảnh lúc đường đủ ảnh chưa đo (trạng thái sẽ lên trước). Người chấm nhìn: hai ô đọc được, chữ không đè nhau, không cuộn ngang, dấu ✕, nét đứt, dải xám, ô tin muộn tô đậm và vạch công tắc phân biệt được khi bỏ màu. Bấm 14, 30, 60 ngày đổi hình tại chỗ; phím mũi tên đổi nhãn ngày; có vòng tiêu điểm."
     evidence_required: [run_id, screenshots, verifier, verified_at]
   - id: E10
     criterion: AC-10
     executor: script
     chay_rieng: true
     cmd: bash _acceptance/bieu-do-vong-phut/rang/chay.sh E10
-    paths: ["scripts/vong-phut/**", "app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/src/components/ops/data-flow/data-flow-view.tsx", "_acceptance/bieu-do-vong-phut/rang/**"]
-    expected: "exit 0, dòng cuối «E10 đạt». Chạy ở M5 trước Cổng Bằng chứng. Lệnh dựng lại với --thu chạy chỉ đọc trên bản chép DB máy thu, in giờ chép; các dòng nó in được nạp vào DB dùng một lần rồi mở trang thật: ít nhất 14 ngày có điểm, mọi điểm bằng dòng, in «lệch 0»; hai số phút khớp bảng đo 30/12 ở các ngày đã chốt nếu cùng bản chép. Chiều đỏ: DB không có dòng nào phải in «0 ngày» và thoát 1; cấy một số lệch vào HTML thì phép so phải đỏ. Sau khi áp, chay.sh sau-ap dùng cùng phép so trên Ops máy thu dưới khoá s4; đó là bước kiểm của hồ sơ áp, không phải bằng chứng trước cổng."
+    paths: ["scripts/vong-phut/**", "scripts/thuoc-dang-den-invest.mjs", "pipeline/sql/460_thuoc-do-tre.sql", "app/src/lib/vong-phut-theo-ngay.ts", "app/src/components/ops/data-flow/vong-phut*.tsx", "app/src/components/ops/data-flow/data-flow-view.tsx", "_acceptance/bieu-do-vong-phut/rang/**"]
+    expected: "exit 0, dòng cuối «E10 đạt». Chạy ở M5 trước Cổng Bằng chứng. Lệnh dựng lại với --thu chạy chỉ đọc trên bản chép DB máy thu, in giờ chép; các dòng nó in được nạp vào DB dùng một lần rồi mở trang thật: ít nhất 14 ngày có điểm, mọi điểm bằng dòng, in «lệch 0»; hai số phút khớp cả ba ngày của bảng đo 30/12 nếu cùng bản chép. Chiều đỏ: DB không có dòng nào phải in «0 ngày» và thoát 1; cấy một số lệch vào HTML thì phép so phải đỏ. Sau khi áp, chay.sh sau-ap dùng cùng phép so trên Ops máy thu dưới khoá s4; đó là bước kiểm của hồ sơ áp, không phải bằng chứng trước cổng."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-11

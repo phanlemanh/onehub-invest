@@ -17,6 +17,9 @@ export const CAU_HINH = {
 } satisfies ChartConfig
 type Duong = keyof typeof CAU_HINH
 
+/** Đủ ảnh dày, chữ hiện mảnh như ở chú giải: phân biệt được khi bỏ màu. */
+const DAY_NET = { anh: 3, chu: 1.5 } as const
+
 const CAO = 264
 const TRUC_Y = 56
 const TRUC_X = 26
@@ -72,6 +75,7 @@ function Nen({ ngay, muc, hang }: { ngay: NgayVongPhut[]; muc: Muc; hang: number
   const rong = cho(1) - cho(0)
   if (!Number.isFinite(rong)) return null // nhịp vẽ đầu, trục chưa có ngày nào
   const day = o.y + o.height, mep = o.x + o.width + LE_PHAI
+  const trai = (i: number) => Math.max(o.x, cho(i) - rong / 2) // ô ngày đầu không lấn sang nhãn trục phút
   // Tên dải: giữa dải; đụng tên trước thì dời sang phải, miễn còn bắt đầu trên chính dải ấy; không được nữa thì thôi, nhãn ngày vẫn nói.
   const tenDai = new Map<string, { chu: string; a: number }>()
   let hetDai = -Infinity
@@ -87,7 +91,7 @@ function Nen({ ngay, muc, hang }: { ngay: NgayVongPhut[]; muc: Muc; hang: number
   const het = Array.from({ length: hang }, () => -Infinity)
   const vachDoi = ngay.flatMap((d, i) => {
     if (!d.doi.length) return []
-    const chu = nhanDoi(d), dai = chu.length * RONG_CHU, vx = cho(i) - rong / 2
+    const chu = nhanDoi(d), dai = chu.length * RONG_CHU, vx = trai(i)
     const a = vx + 4 + dai <= mep ? vx + 4 : vx - 4 - dai >= 0 ? vx - 4 - dai : Math.max(0, mep - dai)
     const h = het.findIndex((z) => a > z + 6)
     if (h >= 0) het[h] = a + dai
@@ -100,7 +104,7 @@ function Nen({ ngay, muc, hang }: { ngay: NgayVongPhut[]; muc: Muc; hang: number
         const ten = tenDai.get(d.day)
         return (
           <g key={d.day} data-dai={d.dai} data-ngay={d.day}>
-            <rect x={cho(i) - rong / 2} y={o.y} width={rong} height={o.height} className="fill-muted" />
+            <rect x={trai(i)} y={o.y} width={cho(i) + rong / 2 - trai(i)} height={o.height} className="fill-muted" />
             {ten ? <text x={ten.a} y={o.y - 5} className="fill-muted-foreground">{ten.chu}</text> : null}
           </g>
         )
@@ -153,7 +157,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const vach = MOC.filter(([v]) => v <= dinh && (v === dich || Math.abs(px(v) - px(dich)) > 14)).map(([v]) => v)
   const buoc = Math.ceil(ngay.length / 4)
   return (
-    <ChartContainer config={CAU_HINH} className="aspect-auto h-66 w-full min-w-0" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} aria-label={ten}>
+    <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten}>
       <LineChart data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
         <XAxis
           dataKey="day" interval={0} height={TRUC_X} tickLine={false} tickMargin={0} tickSize={0} stroke="var(--border)" padding={{ left: 8, right: 8 }}
@@ -176,8 +180,8 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
           content={({ active, label }: { active?: boolean; label?: ReactNode }) => { const d = active ? ngay.find((x) => x.day === label) : undefined; return d ? <NhanNgay d={d} muc={muc} /> : null }}
         />
         {(["chu", "anh"] as const).flatMap((k) => [
-          <Line key={`${k}Lien`} className={`lien-${k}`} dataKey={`${k}Lien`} type="linear" stroke={`var(--color-${k})`} strokeWidth={2} connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />,
-          <Line key={`${k}Tam`} className={`tam-${k}`} dataKey={`${k}Tam`} type="linear" stroke={`var(--color-${k})`} strokeWidth={2} strokeDasharray="4 3" connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />,
+          <Line key={`${k}Lien`} className={`lien-${k}`} dataKey={`${k}Lien`} type="linear" stroke={`var(--color-${k})`} strokeWidth={DAY_NET[k]} connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />,
+          <Line key={`${k}Tam`} className={`tam-${k}`} dataKey={`${k}Tam`} type="linear" stroke={`var(--color-${k})`} strokeWidth={DAY_NET[k]} strokeDasharray="4 3" connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />,
           <Line key={k} className={`diem-${k}`} dataKey={k} stroke="none" connectNulls={false} dot={chamCua(ngay, k, muc)} activeDot={false} isAnimationActive={false} />,
         ])}
       </LineChart>

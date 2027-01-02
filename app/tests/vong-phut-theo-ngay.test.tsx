@@ -44,7 +44,7 @@ async function nhanNgay(el: Element, day: string, muc: Muc = "p50") {
 
 const PHUT: Record<string, number> = { "10′": 10, "30′": 30, "1 giờ": 60, "3 giờ": 180, "12 giờ": 720, "1 ngày": 1440, "7 ngày": 10080 }
 /** Đọc ngược một ô ra số như mắt người đọc trục nén: ngày theo nhãn trục ngang, phút theo hai vạch xa nhau nhất. */
-function docO(el: Element, muc: Muc) {
+function docO(el: Element, muc: Muc, duong: "chu" | "anh" = "chu") {
   const o = oCua(el, muc)
   const nhan = [...o.querySelectorAll("text[data-truc-ngay]")].map((t) => ({ x: so(t, "x"), ms: Date.parse(`2026-${chu(t).slice(3)}-${chu(t).slice(0, 2)}T00:00:00Z`) }))
   const vach = [...o.querySelectorAll("text[data-truc-phut]")].map((t) => ({ y: so(t, "y") - 4, v: PHUT[chu(t)] })).sort((a, b) => a.v - b.v)
@@ -52,7 +52,7 @@ function docO(el: Element, muc: Muc) {
   const [n0, n1, v0, v1] = [nhan[0], nhan.at(-1)!, vach[0], vach.at(-1)!]
   const ngay = (x: number) => new Date(Math.round((n0.ms + ((x - n0.x) * (n1.ms - n0.ms)) / (n1.x - n0.x)) / 864e5) * 864e5).toISOString().slice(0, 10)
   const phut = (y: number) => Math.exp(Math.log(v0.v) + ((y - v0.y) * Math.log(v1.v / v0.v)) / (v1.y - v0.y))
-  const diem = new Map([...o.querySelectorAll("[data-diem=chu]")].map((c) => [ngay(so(c, "data-x")), phut(so(c, "data-y"))]))
+  const diem = new Map([...o.querySelectorAll(`[data-diem=${duong}]`)].map((c) => [ngay(so(c, "data-x")), phut(so(c, "data-y"))]))
   return { diem, dich: phut(so(o.querySelector(".dich line"), "y1")) }
 }
 function lechHinh(el: Element, dong: Dong[]): string[] {
@@ -190,6 +190,13 @@ test("BT37-AC-6/kho-hep khổ hẹp và khổ rộng: nhãn công tắc nằm tr
       }
     }
     assert.deepEqual(keu.filter((x) => x.includes("NaN")), [])
+    // ngày đầu tiên có công tắc và dải, ô mỗi ngày rộng: vạch và dải không lấn sang nhãn trục phút
+    KHO.width = 900
+    const dauTien = nhieuNgay(CUOI, 14, (d: string, k: number) => ({ doi: k === 13 ? [doi("tat", "nap", d)] : [], ...(k === 13 ? { bai: 80 } : {}) }))
+    const lan = (o: Element) => [so(o.querySelector("[data-cong-tac] line"), "x1"), so(o.querySelector("[data-dai] rect"), "x")].filter((x) => x < 56)
+    const bam14 = async (el: Element, xem: (el: Element) => void) => { await lam(() => ([...el.querySelectorAll("button")].find((b) => chu(b) === "14 ngày") as HTMLElement).click()); xem(el) }
+    await bam14(await hinh(dauTien), (el) => { for (const muc of O) assert.deepEqual(lan(oCua(el, muc)), []) })
+    await bam14(await hinh(dauTien, await banPha("hinh", "Math.max(o.x, cho(i) - rong / 2)", "cho(i) - rong / 2")), (el) => assert.equal(lan(oCua(el, "p50")).length, 2))
     KHO.width = 292
     assert.match(loiChuHinh(await hinh(dong, await banPha("hinh", "Math.max(0, mep - dai)", "vx - 4 - dai")), "p50", 292).join(), /tràn khung/)
     assert.match(loiChuHinh(await hinh(dong, await banPha("hinh", "hetDai + 5)", "-Infinity)")), "p50", 292).join(), /«đứt» đè «thiếu bài»/)
@@ -232,6 +239,13 @@ test("BT37-AC-7/anh-co-so dòng có đủ ảnh: điểm đúng số, phân vị
   const dong = nhieuNgay(CUOI, 20, (_d: string, k: number) => ({ ...CHU_8, anh: k >= 15 ? null : k === 7 ? anh(40, null, { kip10: 0, kip30: 5 }) : anh(9 + k, 25 + k) }))
   const el = await hinh(dong)
   assert.equal(doiChieu(el, dong).lech.length, 0)
+  // điểm đủ ảnh đọc ngược theo trục ra đúng số của dòng
+  for (const muc of O) {
+    const { diem } = docO(el, muc, "anh")
+    const co = dong.flatMap((d) => { const v = JSON.parse(d.detail!).anh?.[muc]; return v == null ? [] : [[d.entity, v] as const] })
+    assert.ok(co.length >= 14 && diem.size === co.length, `${muc}: ${diem.size} điểm, phải ${co.length}`)
+    assert.deepEqual(co.filter(([day, v]) => !(Math.abs(diem.get(day)! / v - 1) <= 0.01)), [], `${muc}: điểm đủ ảnh lệch số`)
+  }
   for (const muc of O) for (const d of dong) {
     const v = JSON.parse(d.detail!).anh?.[muc] ?? null
     assert.equal(cham(el, muc, d.entity, "anh") !== null, v !== null, `${muc} ${d.entity}`)

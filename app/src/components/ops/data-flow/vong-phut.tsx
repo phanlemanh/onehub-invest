@@ -109,6 +109,7 @@ function ChuGiai({ coAnh }: { coAnh: boolean }) {
       <span className={muc}><DauNhoNet loai="dich" />đích, tính tới lúc đủ ảnh</span>
       <span className={muc}><DauNhoNet loai="tam" />ngày gần nhất, tạm tính</span>
       <span className={muc}><DauNhoNet loai="chua-dat" />dưới vạch đích mà chưa đạt, tính trên mọi tin</span>
+      {coAnh ? <span className={muc}><DauNhoNet loai="chua-toi" />chưa tới: ngày ấy chưa đủ tin có ảnh để ra số</span> : null}
       <span>{CAU_API}</span>
     </FramePanel>
   )

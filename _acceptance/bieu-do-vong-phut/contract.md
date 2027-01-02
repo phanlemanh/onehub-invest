@@ -82,10 +82,10 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 ## Notes
 
 - Áp có hai lượt ghi, hồ sơ áp nêu cả hai trước Cổng Bằng chứng: lệnh dựng lại ghi tối đa 28 dòng một lần; từ lúc ấy bước hằng ngày thay tối đa 28 dòng mỗi ngày. Gộp mã vào main chưa ghi gì vì bước
-  hằng ngày đứng yên khi chưa có dòng nào. Lùi: xoá dòng của tên kiểm này thì bước hằng ngày cũng dừng.
-- Dòng lên cloud theo đường gửi sẵn có của bảng. Lùi ở máy thu không xoá dòng đã lên cloud; xoá ở đó cần lời riêng của Mạnh.
-- Known limits đã biết trước: cổng chỉ giữ tin thấy trong 30 ngày, nên ngày dựng lại càng cũ càng thiếu tin đã gỡ; giờ «hiện» lấy từ nhật ký lượt đồng bộ, mất nhật ký của ngày nào thì ngày ấy
-  không đo được; số của TT1 in ra sẽ khác hình ở ngày có tin lên muộn, vì TT1 không cắt hạn; tin cổng chưa hiện được vì thiếu trường không vào tỉ lệ «đạt» cho tới khi nó hiện, lúc ấy tính là muộn.
+  hằng ngày đứng yên khi chưa có dòng nào. Lùi: đặt tệp `pipeline/logs/vong-phut.dung` thì bước hằng ngày dừng, số đã có còn nguyên.
+- Dòng lên cloud theo đường gửi sẵn có của bảng. Lượt đồng bộ giữ cloud giống máy thu, nên xoá các dòng này ở máy thu là xoá luôn trên cloud ở lượt kế: gỡ hẳn cần lời riêng của Mạnh.
+- Known limits đã biết trước: cổng chỉ giữ tin thấy trong 30 ngày, nên ngày dựng lại càng cũ càng thiếu tin đã gỡ; giờ «hiện» lấy từ nhật ký lượt đồng bộ, lệnh đo từ chối khi nhật ký dừng sớm hơn
+  bài mới nhất quá một ngày, nhưng mất một quãng nhật ký ở giữa thì không tự biết và tin của quãng ấy bị tính là muộn; bước hằng ngày đứng quá 28 ngày thì ngày cũ hơn 28 ngày không được bù; số của TT1 in ra sẽ khác hình ở ngày có tin lên muộn, vì TT1 không cắt hạn; tin cổng chưa hiện được vì thiếu trường không vào tỉ lệ «đạt» cho tới khi nó hiện, lúc ấy tính là muộn.
 - Bước hằng ngày cắm ở `pipeline/do-lam-giau.mjs`. Hồ sơ đã ký khai tệp này hay `components/ops/data-flow/**`, `lib/dq-checks.ts` trong `paths` sẽ cũ theo; danh sách thật chốt bằng
   lưới trước gộp ở bước kế hoạch.
 - Thuật ngữ «Vòng phút», «chữ hiện», «đủ ảnh» thêm vào `CONTEXT.md` cùng commit với nhãn trên trang.

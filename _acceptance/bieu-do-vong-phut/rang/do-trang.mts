@@ -1,5 +1,5 @@
 // do-trang.mts [tệp dòng] [giờ chép] — mở trang «Dòng chảy dữ liệu» thật rồi so bảng số của khối vòng phút với dòng trong DB.
-//   có tệp dòng (E10): cụm dùng một lần; nạp các ngày đã chốt lúc chép, tự tạo tài khoản thử trong cụm ấy.
+//   có tệp dòng (E10): cụm dùng một lần; nạp các ngày đã chốt lúc chép, tự tạo tài khoản thử trong cụm ấy. Tệp rỗng là chiều đỏ: «0 ngày», thoát 1.
 //   không tham số (sau-ap): Ops máy thu, dưới khoá s4; chỉ đọc, tài khoản ops thử lấy từ tệp có sẵn, thêm đúng một phiên đăng nhập.
 // Thoát 0 đạt · 1 hỏng · 2 chưa đo được. Chỉ in số đếm và số phút theo ngày.
 import { mkdirSync, readFileSync } from "node:fs"
@@ -23,7 +23,7 @@ if (E10) {
 }
 let hong = 0
 const xet = (ten: string, dat: boolean, so: string) => { if (!dat) hong++; console.log(`${dat ? "ĐẠT  " : "HỎNG "} ${ten}: ${so}`) }
-const nk = path.join(REPO, ".acceptance-runs/bieu-do-vong-phut")
+const nk = process.env.BT37_RA ?? path.join(REPO, ".acceptance-runs/bieu-do-vong-phut")
 mkdirSync(nk, { recursive: true })
 const pg = createRequire(path.join(REPO, "app/package.json"))("pg")
 const c = new pg.Client({ connectionString: process.env.DATABASE_URL, ...(E10 ? {} : { options: "-c default_transaction_read_only=on -c statement_timeout=30000" }) })
@@ -36,23 +36,22 @@ try {
   const { lay, tat } = await banChay(E10 ? 3470 : 3468, path.join(nk, `${E10 ? "e10" : "sau-ap"}-may-chu.log`), tk)
   try {
     if (E10) {
-      const trong = doiChieu(await lay("/ops/data-flow"), await doc())
-      xet("chiều đỏ: DB không có dòng thì đếm ra 0 ngày, dưới 14", trong.ngayCoDiem === 0, `${trong.ngayCoDiem} ngày`)
-      const dong = readFileSync(tepDong, "utf8").trim().split("\n").map((l) => JSON.parse(l)).filter((d) => daChot(d.ngay, Date.parse(gioChep)))
+      const dong = readFileSync(tepDong, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((d) => daChot(d.ngay, Date.parse(gioChep)))
       for (const d of dong) await c.query("INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES ($1, 's03-vong-phut', $2, 'pass', $3)", [d.do_luc, d.ngay, JSON.stringify(d)])
       const s = (x: number | null) => (x === null ? "—" : String(Math.round(x)))
       console.log(`${dong.length} ngày đã chốt lúc chép: ngày, lên kịp, một nửa, 90%, lên muộn hay còn chờ`)
       for (const d of dong) console.log(`       ${d.ngay}  ${d.chu.n}  ${s(d.chu.p50)}  ${s(d.chu.p90)}  ${d.chu.muon + d.chu.cho}${d.thieu_bai ? "  thiếu bài" : ""}`)
-      if (gioChep === CHEP_3012) {
+      if (dong.length && gioChep === CHEP_3012) {
         // Bảng 30/12 tròn thẳng về phút, dòng lưu tròn về một số lẻ trước (47,46 thành 47,5): hai số khớp khi cách nhau không quá nửa phút cộng nửa số lẻ.
         const lechBang = (them: number) => Object.entries(BANG_3012).filter(([ngay, [n, p50, p90]]) => { const x = dong.find((d) => d.ngay === ngay)?.chu; return !x || x.n !== n || Math.abs(x.p50 - p50 - them) > 0.551 || Math.abs(x.p90 - p90 - them) > 0.551 }).map(([d]) => d)
         const lech = lechBang(0)
         xet("khớp bảng đo 30/12", lech.length === 0, `${Object.keys(BANG_3012).length} ngày, lệch ${lech.length}${lech.length ? `: ${lech.join(", ")}` : ""}`)
         xet("chiều đỏ: bảng dời hai phút thì mọi ngày đều lệch", lechBang(2).length === Object.keys(BANG_3012).length, `lệch ${lechBang(2).length}`)
-      } else console.log("       bản chép khác bản đo 30/12: bỏ phép so bảng")
+      } else if (dong.length) console.log("       bản chép khác bản đo 30/12: bỏ phép so bảng")
     }
     const dong = await doc(), html = await lay("/ops/data-flow"), r = doiChieu(html, dong)
     xet("số ngày có điểm chữ hiện, ít nhất 14", r.ngayCoDiem >= 14, `${r.ngayCoDiem} ngày`)
+    if (!dong.length) throw new Error("DB không có dòng nào để so")
     xet("mọi số trên trang bằng dòng đã lưu", r.diem > 0 && r.lech.length === 0, `${r.diem} số, lệch ${r.lech.length}`)
     for (const l of r.lech.slice(0, 20)) console.log(`       ${l}`)
     if (!E10) {
