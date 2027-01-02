@@ -36,8 +36,8 @@ lượt ấy. NB5 thêm vào lệnh của NB1 cờ `--chi-o` để chỉ đọc 
    sửa hàm ấy, nhưng bọc nó, vì nó không tự kiểm ô trống và chỉ khoá dòng đề xuất (063:35–60): hàm mới `approve_enrichment_batch` khoá mọi tin
    chung bài, xét lại đủ điều kiện vào lô, chụp trạng thái trước, gọi hàm cũ, rồi rút phát biểu của đề xuất nào ra `skipped`. Lối kia (ghi tất cả là người) làm hơn trăm giá trị chưa ai nhìn đứng trên mọi nguồn khác, và về sau không lần đọc nào thắng được.
 3. **Rút lô trả về ảnh chụp trước khi chấp thuận.** `revert_enrichment` đưa ô trên tin về trống nhưng để đề xuất ở `reverted`, giữ `decided_by` cũ
-   (lần sau dòng ấy sẽ mang bậc người dù không ai soát), và xoá ô của căn kể cả khi căn đã có giá trị ấy từ trước (063:177–182). Hàm mới bọc nó rồi
-   trả đúng ảnh chụp: trọn dòng đề xuất, trọn dòng thẻ, ô của căn (trừ khi tin sống khác của căn còn mang số ấy). Lịch sử «bị đánh sai» khớp theo bài, ô và giá trị, vì đối
+   (lần sau dòng ấy sẽ mang bậc người dù không ai soát), và xoá ô của căn kể cả khi căn đã có giá trị ấy từ trước (063:177–182). Hàm mới làm cùng việc gỡ ấy
+   một lần cho cả lô (sửa 02/01: gọi hàm cũ cho từng dòng mất 317 giây với lô 200, đo trên bản chép DB máy thu), rồi trả đúng ảnh chụp: trọn dòng đề xuất, trọn dòng thẻ, ô của căn (trừ khi tin sống khác của căn còn mang số ấy). Lịch sử «bị đánh sai» khớp theo bài, ô và giá trị, vì đối
    soát đêm có thể xoá mã đề xuất. Tin đã có thẻ chờ mới thì gắn đề xuất sang thẻ ấy. Dòng nào đã có người sửa
    sau thì không đè, in ra danh sách. Máy thu đang chạy thân 063, DB dựng từ migration chạy 066: phép đo chạy cả hai.
 4. **Mẫu do máy chủ rút một lần và ghi lại trước khi hiện.** Mở lại lô thấy đúng mẫu cũ. Lô bị trả hay bị rút thì các đề xuất ấy không vào lô mới khi phiên
@@ -143,5 +143,5 @@ Tờ áp: `_acceptance/chap-thuan-lo-bo-sung-tin/ap-may-thu.md`. Thứ tự: mig
 Số đo mở lô số WC. Tập bài: bài có nhãn người «không nêu» ở ô số WC mà bộ làm giàu đã điền một số (36 bài, đo 24/11; lệnh rút lại danh sách lúc chạy).
 Sai là khi hai lần đọc cùng ra một số; đếm này chặt hơn lô thật, vì lô còn đòi số ấy trùng đề xuất. Bài đọc lỗi không tính vào mẫu số và in riêng. Sai
 không quá 1 trên 12 (3 trên 36) thì mở; dưới 30 bài đọc đủ thì không kết luận, lô số WC để đóng. Đây là phép lọc thô: 3 trên 36 còn cho tỉ lệ sai thật tới 22%;
-chốt chặn thật vẫn là mẫu 75 dòng của từng lô. Bài đo không có thẻ nằm ở tệp riêng của lượt, lệnh nạp không đọc tệp ấy. Kết quả là tệp JSON trong hồ sơ (số bài, số sai, mã lượt, phiên bản lời nhắc), dòng số WC của sổ nấc trỏ tới nó; không có tệp hay
+chốt chặn thật vẫn là mẫu 75 dòng của từng lô. Bài đo không có thẻ nằm ở tệp riêng của lượt, lệnh nạp không đọc tệp ấy. Kết quả là tệp `app/src/lib/ops/bathrooms-measurement.json` (số bài, số sai, mã lượt, phiên bản lời nhắc), dòng số WC của sổ nấc trỏ tới nó; tệp là `null` hay
 tệp không đạt thì máy chủ không mở lô số WC.

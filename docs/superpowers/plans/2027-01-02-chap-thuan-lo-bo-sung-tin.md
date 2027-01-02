@@ -4,8 +4,8 @@
 
 **Goal:** Người vận hành soát 75 dòng rồi chấp thuận cả lô số WC hay số phòng ngủ một lần ở Hàng duyệt, và rút được cả lô.
 
-**Architecture:** Migration 195 thêm ba bảng và ba hàm SQL. Điều kiện vào lô nằm ở đúng một hàm SQL; màn hiện lô và lúc chấp thuận cùng gọi hàm ấy. Hai hàm ghi bọc
-`apply_enrichment` và `revert_enrichment`, không sửa chúng. Máy chủ rút mẫu, trộn thẻ cài và tự đếm; trình duyệt chỉ gửi dấu Sai theo số dòng.
+**Architecture:** Migration 195 thêm ba bảng và năm hàm SQL. Điều kiện vào lô nằm ở đúng một hàm SQL; màn hiện lô và lúc chấp thuận cùng gọi hàm ấy. Hàm chấp thuận bọc
+`apply_enrichment`; hàm rút làm cùng việc với `revert_enrichment` một lần cho cả lô (sửa 02/01 theo số đo, N4). Không sửa hai hàm cũ. Máy chủ rút mẫu, trộn thẻ cài và tự đếm; trình duyệt chỉ gửi dấu Sai theo số dòng.
 
 **Tech Stack:** PostgreSQL, Next.js route (TypeScript strict), ReUI đã cài, Node .mjs + pg, tsx. Không thư viện mới.
 
@@ -55,12 +55,12 @@ Mạnh đã nhận ở Cổng Phạm vi 02/01, không hỏi lại: lô đầu ch
 | C6 | `recheck` đặt lại trang đã soát, cỡ mẫu, số thẻ cài, số đếm, người chốt. Ca: vòng hai chốt ngay thì 409 |
 | N1 | `PUT` trang gửi kèm `seen`, tập dấu lúc tải; khác máy chủ thì 409. Số dòng không thuộc trang và vòng ấy thì 400 |
 | N2 | Nguồn thẻ cài ngoài lô còn phải: khớp băm chữ bài, chưa từng bị đánh Sai, không ở lô bị trả hay rút do sai |
-| N5 | `da-soat-khong-ghi` áp cho lô KHÁC đã `approved`: dòng từng lên màn hay từng làm nguồn thẻ cài mà `result` khác «đã ghi» |
+| N5 | `da-soat-khong-ghi` áp cho lô KHÁC đã `approved`: dòng từng lên màn, từng làm nguồn thẻ cài, hay bị để lại (`left`) ở lô chỉ ghi dòng vừa soát, mà `result` khác «đã ghi» (sửa 02/01 theo E5: lô 100 có thể chừa một dòng chưa lên màn) |
 | N6 | Bậc người = dòng thật lên màn ở vòng hiện tại, không bị đánh Sai. Lô `sample_only` (vòng hai dưới 75 dòng) thì không ghi gì ngoài mẫu. Ca lô 100 và 200 gọi thẳng hàm, ở Task 2 |
 | N7 | Lúc chấp thuận ghi lại `offer_id`, `post_ids` của dòng lô theo đề xuất hiện tại |
 | N8 | «Đề xuất đang chờ» là đề xuất `queued` của tin còn rao, đúng tập Hàng duyệt đang hiện: đối soát đêm đã cất thẻ của tin nghỉ. Câu đếm độc lập dùng cùng định nghĩa |
 | N9 | Đề xuất bị `apply_enrichment` cho ra `skipped`: rút phát biểu, phân xử lại tin và tin chung bài, trả dòng đề xuất về như trước, lý do `tin-giu-gia-tri-khac` |
-| N4 | Task 8 đo giờ chấp thuận và giờ rút lô 200 dòng trên bản chép, đích dưới 60 giây mỗi việc; quá thì đo `EXPLAIN` rồi hỏi giám sát trước khi thêm chỉ mục |
+| N4 | Task 8 đo giờ chấp thuận và giờ rút lô 200 dòng trên bản chép, đích dưới 60 giây mỗi việc; quá thì đo `EXPLAIN` rồi hỏi giám sát trước khi thêm chỉ mục. Đo 02/01: chấp thuận 27,7 giây, rút 317 giây vì hàm hoàn tác quét trọn bảng tin cho mỗi dòng; sửa bằng cách gỡ một lần cho cả lô, không thêm chỉ mục |
 
 Việc nhỏ kèm theo: chốt ra «trả» chỉ một dòng nhật ký (`review.batch.return`); rút lần hai không gọi `revert_enrichment` và ghi một dòng `already`; `CAU_THE` thêm `post_id` làm khoá cuối cùng lúc với hàm điều kiện; đọc lại bài đã đổi chữ thì dòng cũ của cùng đề xuất và phiên bản được thay; ba bảng mới vào `bang-cam-cloud.mjs`; trên cloud cả chín đường trả 503 như route lô nhãn NB2.
 

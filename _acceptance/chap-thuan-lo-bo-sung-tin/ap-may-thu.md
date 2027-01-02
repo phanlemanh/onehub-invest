@@ -29,7 +29,7 @@ không), cộng 36 bài đo, thành 546–680 lời gọi: 29–36 phút, 0,28�
 docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/195_lo_bo_sung_tin.sql
 ```
 
-Số chạy thử: ___ · Lùi: `db/migrations/lui/195_lo_bo_sung_tin.sql` (ba bảng, hai hàm; đề xuất và thẻ không mất) · Kiểm sau: ba bảng rỗng, hai hàm có mặt.
+Số chạy thử: ___ · Lùi: `db/migrations/lui/lui-195.sql` (bỏ ba bảng, năm hàm; đề xuất và thẻ không mất; rút hết lô đã chấp thuận trước khi lùi) · Kiểm sau: ba bảng rỗng, năm hàm có mặt.
 
 ## Bước 3 — Một lượt đọc hai lần
 
