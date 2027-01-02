@@ -95,21 +95,22 @@ const MAU = {
   toa: mau(""), toaPhu: mau("[. ]?(\\d{2})"), // S9 · S5.03, S503, BS1612
   trucPhu: mau("\\.?(\\d{2})[. ]*[X*]{2}[. ]*(\\d{2})"), truc: mau("[. ]*(?:[X*]{2}|\\d?[X*])[. ]*(\\d{2})"), // S5.03 XX12 · S9.XX12, S9 3X12
   du: [mau("\\.?(\\d{2})\\.(\\d{2})\\.?(\\d{2}[A-Z]?)"), mau("\\.(\\d{2})(\\d{2})(\\d{2}[A-Z]?)")], // S5.03.08.12, S503.0812, S5.030812
-  canRo: [mau("\\.(\\d{1,2})(\\d{2}[A-Z]?)"), mau(" (\\d{2})\\.(\\d{2}[A-Z]?)")], canMo: mau("\\.?(\\d{2})\\.(\\d{2}[A-Z]?)"), // S9.0812, S9 08.12 · S503.08, S6.01-14
+  canRo: [mau("\\.(\\d{1,2})(\\d{2}[A-Z]?)"), mau(" (\\d{2})\\.(\\d{2}[A-Z]?)")], canMo: mau("\\.?(\\d{2})\\.(\\d{2}[A-Z]?)"), // S9.0812, S9 08.12 · S503.08, S6.01-37
 };
 /** Hai số đứng giữa toà và số căn là tầng, hoặc là số phân khu của toà. `phu` rỗng nghĩa là bài gọi toà không kèm số phân khu. */
 const haiCach = (toa, so, truc) => [{ toa, phu: "", tang: Number(so), truc }, { toa, phu: so.padStart(2, "0"), truc }];
-/** Mọi cách đọc của một mã tin thuê. `muc`: 0 toà · 1 có số phân khu hay trục · 2 có số căn; `khoa` chỉ có khi mã nói chắc một căn. */
+/** Mọi cách đọc của một mã tin thuê. `muc`: 0 toà · 1 thêm số phân khu · 2 tới trục · 3 tới số căn; `khoa` chỉ có khi mã nói chắc một căn. */
 function docMaThue(goc) {
   const ma = goc.replace(/[-_]/g, "."), thu = (re) => re.exec(ma)?.slice(1);
   let m;
+  if ((m = ma.match(/^XX\.?(\d{2})$/))) return { muc: 2, khoa: null, doc: [{ toa: null, truc: m[1] }] }; // «căn XX07»: chỉ biết trục
   if (thu(MAU.toa)) return { muc: 0, khoa: null, doc: [{ toa: ma }] };
-  if ((m = MAU.du.map(thu).find(Boolean))) return { muc: 2, khoa: m.join("|"), doc: [{ toa: m[0], phu: m[1], tang: Number(m[2]), truc: m[3] }] };
-  if ((m = MAU.canRo.map(thu).find(Boolean))) return { muc: 2, khoa: `${m[0]}||${m[1].padStart(2, "0")}|${m[2]}`, doc: haiCach(...m) };
+  if ((m = MAU.du.map(thu).find(Boolean))) return { muc: 3, khoa: m.join("|"), doc: [{ toa: m[0], phu: m[1], tang: Number(m[2]), truc: m[3] }] };
+  if ((m = MAU.canRo.map(thu).find(Boolean))) return { muc: 3, khoa: Number(m[1]) ? `${m[0]}||${m[1].padStart(2, "0")}|${m[2]}` : null, doc: haiCach(...m) };
   // «S503.08»: S503 là toà S5.03, nên mã này có thể chưa nói tầng. Số từ 20 thì không toà nào mang, chắc là tầng.
-  if ((m = thu(MAU.canMo))) return { muc: 2, khoa: Number(m[1]) >= 20 ? `${m[0]}||${m[1]}|${m[2]}` : null, doc: haiCach(...m) };
-  if ((m = thu(MAU.trucPhu))) return { muc: 1, khoa: null, doc: [{ toa: m[0], phu: m[1], truc: m[2] }] };
-  if ((m = thu(MAU.truc))) return { muc: 1, khoa: null, doc: [{ toa: m[0], phu: "", truc: m[1] }] };
+  if ((m = thu(MAU.canMo))) return { muc: 3, khoa: Number(m[1]) >= 20 ? `${m[0]}||${m[1]}|${m[2]}` : null, doc: haiCach(...m) };
+  if ((m = thu(MAU.trucPhu))) return { muc: 2, khoa: null, doc: [{ toa: m[0], phu: m[1], truc: m[2] }] };
+  if ((m = thu(MAU.truc))) return { muc: 2, khoa: null, doc: [{ toa: m[0], phu: "", truc: m[1] }] };
   if ((m = thu(MAU.toaPhu))) {
     const doc = [{ toa: m[0], phu: m[1] }], lien = /^([A-Z]{2,3}\d)([1-9])(\d{2})$/.exec(ma);
     if (/^[A-Z]{2}/.test(ma)) doc.push({ toa: m[0], phu: "", truc: m[1] }); // «BS1612» còn là BS16 căn 12, hay BS1 tầng 6 căn 12
@@ -117,12 +118,21 @@ function docMaThue(goc) {
     return { muc: 1, khoa: null, doc };
   }
   const day = MA_DAY_DU.has(lopMa(goc));
-  return { muc: day ? 2 : 0, khoa: day ? ma : null, doc: [{ toa: ma }] };
+  return { muc: day ? 3 : 0, khoa: day ? ma : null, doc: [{ toa: ma }] };
 }
+/** Mọi mã của một tin thuê. Trục viết rời («toà LD1 căn XX07») ghép với từng toà mà bài ghi. */
+function docCacMa(ds) {
+  const ma = ds.map(docMaThue), roi = ma.filter((x) => x.doc[0].toa === null), toa = ma.filter((x) => x.muc < 2);
+  if (!roi.length || !toa.length) return ma;
+  const ghep = roi.flatMap((r) => toa.map((t) => ({ muc: 2, khoa: null, doc: [{ toa: t.doc[0].toa, phu: t.doc[0].phu ?? "", truc: r.doc[0].truc }] })));
+  return [...ma.filter((x) => x.doc[0].toa !== null), ...ghep];
+}
+/** Mã mà số đứng giữa có thể là số phân khu chứ không phải tầng («S503.08», «S6.01-37»). @param {string} ma */
+export const chuaChacTang = (ma) => { const x = docMaThue(ma); return x.muc === 3 && x.khoa === null; };
 /** Mã viết liền đọc thành số căn: «GS21215» là GS2, tầng 12, căn 15. Tầng ngoài 1–60 thì không phải số căn. */
 function docMaLien(ma) {
   const [, toa, tang, truc] = /^(.*)(\d{2})(\d{2})$/.exec(ma), la = /\d$/.test(toa) && Number(tang) >= 1 && Number(tang) <= 60;
-  return la ? { muc: 2, khoa: `${toa}||${tang}|${truc}`, doc: haiCach(toa, tang, truc) } : null;
+  return la ? { muc: 3, khoa: `${toa}||${tang}|${truc}`, doc: haiCach(toa, tang, truc) } : null;
 }
 /**
  * Tách mã của tin thuê: mã viết liền (mã môi giới, hoặc số căn viết liền) để riêng và tính luôn là mã hàng. Chung mã ấy là dấu nhận, nhưng không gỡ được chỗ
@@ -158,7 +168,7 @@ function baTu(chu) {
 /** Phần tính sẵn của mỗi tin: một tin so với hàng trăm tin khác nên tách mã và chữ đúng một lần. */
 const tinhSan = new WeakMap();
 function san(t) {
-  if (!tinhSan.has(t)) tinhSan.set(t, { ma: laThue(t) ? [...t.maCan].map(docMaThue) : [...t.maCan].filter((ma) => !MOC_THOI_GIAN.test(ma)).map(tachMa), ban: t.chu.map(baTu).filter(Boolean) });
+  if (!tinhSan.has(t)) tinhSan.set(t, { ma: laThue(t) ? docCacMa([...t.maCan]) : [...t.maCan].filter((ma) => !MOC_THOI_GIAN.test(ma)).map(tachMa), ban: t.chu.map(baTu).filter(Boolean) });
   return tinhSan.get(t);
 }
 
@@ -177,27 +187,31 @@ function roiMa(a, b, hop = hopMa) {
   return !a.some((x) => x.muc >= muc && b.some((y) => y.muc >= muc && hop(x, y)));
 }
 /** Hai mã của tin thuê đi được với nhau khi có một cách đọc của mã này khớp một cách đọc của mã kia; ô nào một bên không nói thì không trái. */
-const hopMaThue = (x, y) => x.doc.some((p) => y.doc.some((q) => p.toa === q.toa && !khac(p.phu, q.phu) && !khac(p.tang, q.tang) && !khac(p.truc, q.truc)));
+const hopMaThue = (x, y) => x.doc.some((p) => y.doc.some((q) => !khac(p.toa, q.toa) && !khac(p.phu, q.phu) && !khac(p.tang, q.tang) && !khac(p.truc, q.truc)));
 /** Thiếu số ở một bên thì không so được, coi là lệch. Phần cộng rất nhỏ chặn sai số dấu phẩy động ở đúng biên. */
 const lech = (a, b, p) => a == null || b == null || Math.abs(a - b) > p * Math.max(Math.abs(a), Math.abs(b)) * (1 + 1e-12);
 
 const chuDau = (ma) => /^[A-Z]*/.exec(ma)[0];
-/** Mã viết liền của tin `t` khi so với tin `u`: đọc được thành số căn nếu một trong hai tin ghi toà cùng chữ đầu (GS2, GS3.0812); còn lại là mã môi giới. */
+/**
+ * Mã viết liền của tin `t` khi so với tin `u`: đọc thành số căn hay để là mã môi giới. «S12345» cạnh «toà S5.03» không hợp nên là mã môi giới. Tin không ghi toà nào
+ * cùng chữ đầu thì xét tin kia (GS21215 với GS3.0812). Mã chung hai tin phải hợp với toà của cả hai, để hai bên đọc nó như nhau.
+ */
 function docLien(t, u) {
-  const chu = new Set([...san(t).ma, ...san(u).ma].map((x) => chuDau(x.doc[0].toa))), can = [], moiGioi = new Set();
+  const can = [], moiGioi = new Set();
   for (const ma of t.maHang) {
-    const x = chu.has(chuDau(ma)) ? docMaLien(ma) : null;
-    if (x) can.push(x);
-    if (!x || !t.maLien?.has(ma)) moiGioi.add(ma); // mã hàng một chữ vẫn là mã hàng dù đọc được thành số căn
+    const x = docMaLien(ma), [minh, kia] = [t, u].map((y) => san(y).ma.filter((z) => z.doc[0].toa !== null && chuDau(z.doc[0].toa) === chuDau(ma)));
+    const hop = (ds) => !roiMa(ds, [x], hopMaThue), la = x && minh.length + kia.length > 0 && hop(minh) && (!u.maHang.has(ma) || hop(kia));
+    if (la) can.push(x);
+    if (!la || !t.maLien?.has(ma)) moiGioi.add(ma); // mã hàng một chữ vẫn là mã hàng dù đọc được thành số căn
   }
-  return { can, moiGioi, rieng: [...moiGioi].filter((ma) => t.maLien?.has(ma)) };
+  return { can, moiGioi };
 }
-/** Hai tin trái nhau ở mã căn. Tin thuê: mỗi bên có một mã viết liền riêng chưa rõ nghĩa thì coi là hai căn. */
+const coMaRieng = (t, u) => [...t.maHang].some((x) => !u.maHang.has(x));
+/** Hai tin trái nhau ở mã căn. Tin thuê: chung một mã viết liền mà mỗi bên còn một mã riêng thì là hai căn; chung số căn viết liền không gỡ được chỗ trái ở mã có chấm. */
 function traiMaCan(a, b) {
   if (!laThue(a) || !laThue(b)) return roiMa(san(a).ma, san(b).ma);
-  const [p, q] = [docLien(a, b), docLien(b, a)];
-  if (p.rieng.some((x) => !b.maHang.has(x)) && q.rieng.some((x) => !a.maHang.has(x))) return true;
-  return roiMa([...san(a).ma, ...p.can], [...san(b).ma, ...q.can], hopMaThue);
+  if (chung(a.maHang, b.maHang) && coMaRieng(a, b) && coMaRieng(b, a)) return true;
+  return roiMa(san(a).ma, san(b).ma, hopMaThue) || roiMa([...san(a).ma, ...docLien(a, b).can], [...san(b).ma, ...docLien(b, a).can], hopMaThue);
 }
 const traiMaHang = (a, b) => (laThue(a) && laThue(b) ? roi(docLien(a, b).moiGioi, docLien(b, a).moiGioi) : roi(a.maHang, b.maHang));
 
@@ -227,7 +241,7 @@ function hopNhau(a, b) {
     && traiNhau(a, b).length === 0;
 }
 const chungMaCan = (a, b) => {
-  const ma = (t, u) => (laThue(t) ? [...san(t).ma, ...docLien(t, u).can] : san(t).ma).filter((x) => x.muc === 2 && x.khoa !== null);
+  const ma = (t, u) => (laThue(t) ? [...san(t).ma, ...docLien(t, u).can].filter((x) => x.khoa !== null) : san(t).ma.filter((x) => x.muc === 2));
   return ma(a, b).some((x) => ma(b, a).some((y) => y.khoa === x.khoa));
 };
 /** Cùng người rao và mọi trường màn hiện ra giống hệt. */

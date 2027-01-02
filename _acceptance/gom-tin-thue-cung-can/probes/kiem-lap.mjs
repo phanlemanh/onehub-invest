@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gatSo } from "../../../pipeline/transform-zalo.mjs";
+import { docBaiS03, gatSo } from "../../../pipeline/transform-zalo.mjs";
 import { normText } from "../../../pipeline/lib/norm-text.mjs";
 import { dauTrai, docTruong } from "../../gia-tot-khong-lap-can/probes/kiem-nhom.mjs";
 import { dauLuat, dauTap, soLuot, TEP_E3, TEP_LUOT } from "./dau-thue.mjs";
@@ -29,6 +29,7 @@ export async function docHet(c) {
   for (const t of await truongThue(c)) truong.set(t.id, t);
   const ds = rows.map((r) => {
     if (r.kind === "rent_lt") for (const b of r.bai ?? []) for (const m of soCanBiBo(gatSo(b ?? ""))) truong.get(r.offer_id).moiGioi.add(m);
+    if (r.kind === "rent_lt") boTangMo(truong.get(r.offer_id), (r.bai ?? []).filter(Boolean));
     const sha = new Set((cua.get(r.offer_id) ?? []).map((x) => x.sha)), j = r.j;
     return { ...truong.get(r.offer_id), id: r.offer_id, kind: r.kind, nhom: r.nhom ?? r.offer_id, trenMan: r.tren_man, nguoi: r.nguoi, anh: sha, anhTot: new Set([...sha].filter((s) => !tran.has(s))),
       hien: [r.cap, r.nut, r.nguoi, j.bedrooms, j.area_m2 == null ? null : Math.round(Number(j.area_m2)), j.price_vnd, ...COT.map((k) => JSON.stringify(j[k] ?? null))].join("¦"),
@@ -41,9 +42,15 @@ async function truongThue(c) {
   const gia = { query: (q, v) => (typeof q === "string" && q.includes("o.kind = 'sale'") ? c.query(q.replaceAll("o.kind = 'sale'", "o.kind = 'rent_lt'"), v) : c.query(q, v)) };
   const ds = await docTruong(gia, { moiTin: true });
   for (const t of ds) {
-    Object.assign(t, quyMaThue(t.maCan));
+    Object.assign(t, { duyet: maDaDuyet(t.maCan) }, quyMaThue(t.maCan));
   }
   return ds;
+}
+/** «S503.08» có thể là căn 08 của toà S5.03, nên số 3 không phải tầng. Tin có mã như thế thì cắt số căn khỏi mã rồi đọc lại tầng; tầng ghi chỗ khác trong bài vẫn còn. */
+function boTangMo(t, bai) {
+  const mo = [...t.maCan].filter((m) => !/^XX/.test(m) && hieu(m).muc === 3 && !hieu(m).chac && hieu(m).cach[0][0] !== m);
+  if (!mo.length || !t.tang.size) return;
+  t.tang = new Set(bai.map((b) => docBaiS03(mo.reduce((s, m) => s.split(new RegExp(m.replace(/[._-]/g, "[._-]"), "i")).join(m.slice(0, -2).replace(/[._ -]$/, "")), b)).pr.floor).filter((x) => x != null));
 }
 /** Một chữ và năm, sáu số mà phép kiểm GT19 bỏ khỏi mã hàng vì bài có nhắc đúng toà ấy («S90812» cạnh «S9»): ở tin thuê đó là số căn. */
 function soCanBiBo(chu) {
@@ -59,23 +66,26 @@ function namThue(m) {
 /** Để riêng mã viết liền chưa rõ nghĩa: hai tới bốn chữ rồi bốn tới sáu số, trừ bốn số mà hai số cuối là 01–39 (đó là toà kèm số phân khu hay số căn). */
 function quyMaThue(tap) {
   const ma = [...tap].filter((m) => !namThue(m)), lien = (m) => { const k = /^([A-Z]+)(\d+)$/.exec(m); return !!k && (k[1].length === 1 ? k[2].length >= 5 : k[1].length <= 4 && k[2].length >= 4 && k[2].length <= 6 && !(k[1].length < 4 && k[2].length === 4 && Number(k[2].slice(-2)) >= 1 && Number(k[2].slice(-2)) < 40)); };
-  return { maCan: new Set(ma.filter((m) => !lien(m))), moiGioi: new Set(ma.filter(lien)) };
+  // «toà LD1 căn XX07»: số căn che tầng viết rời thì đọc như «LD1 XX07», với từng toà mà tin ghi.
+  const con = ma.filter((m) => !lien(m)), cheRoi = con.filter((m) => /^XX\.?\d\d$/.test(m)), toa = con.filter((m) => !cheRoi.includes(m) && hieu(m).muc < 2);
+  return { maCan: new Set(toa.length ? [...con.filter((m) => !cheRoi.includes(m)), ...toa.flatMap((t) => cheRoi.map((m) => `${t} XX${m.slice(-2)}`))] : con), moiGioi: new Set(ma.filter(lien)) };
 }
 /**
  * Mọi cách hiểu một mã của tin thuê, làm bằng cách cắt: tên toà, rồi dãy số còn lại chia theo độ dài. Mỗi cách là [toà, số phân khu, tầng, căn]; "?" là mã không nói,
- * "-" là mã gọi toà không kèm số phân khu. `muc` 0 chỉ toà · 1 thêm hai số · 2 đủ tới căn. `chac` khi mã chỉ vào đúng một căn.
+ * "-" là mã gọi toà không kèm số phân khu. `muc` 0 chỉ toà · 1 thêm hai số · 2 tới số căn mà che tầng · 3 đủ tới căn. `chac` khi mã chỉ vào đúng một căn.
  */
 function hieu(goc) {
+  if (/^XX\.?\d\d$/.test(goc)) return { muc: 2, chac: false, khoa: null, cach: [["?", "?", "?", goc.slice(-2)]] };
   const ma = goc.replace(/\d[X*](?=[._ -]?\d\d$)/, "XX"); // «S9 3X12»: chỉ che hàng đơn vị của tầng
   const duoi = /\d{2}([A-Z])$/.exec(ma)?.[1] ?? "", khuc = (duoi ? ma.slice(0, -1) : ma).split(/[ ._-]+/), k = /^([A-Z]{1,3})(\d+)([A-Z]\d)?(.*)$/.exec(khuc[0]);
-  const la = { muc: khuc.length === 1 && (ma.match(/\d+/)?.[0] ?? "").length >= 4 ? 2 : 0, chac: false, cach: [[ma, "?", "?", "?"]], khoa: null };
+  const la = { muc: khuc.length === 1 && (ma.match(/\d+/)?.[0] ?? "").length >= 4 ? 3 : 0, chac: false, cach: [[ma, "?", "?", "?"]], khoa: null };
   if (!k || /[A-WYZ]/.test(khuc.slice(1).join(""))) return la;
   const [, chu, so, kep = "", dinh] = k, che = /[X*]/.test(dinh + khuc.slice(1).join(""));
   // Che tầng: bỏ phần che, hai số cuối là căn, hai số liền tên toà (nếu có) là số phân khu.
   if (che) {
     const r = [so, dinh, ...khuc.slice(1)].join("."), m = /^(\d+?)\.*(\d\d)?\.*(?:\d?[X*]+)\.*(\d\d)$/.exec(r.length && so.length > 2 ? `${so.slice(0, -2)}.${so.slice(-2)}.${dinh}${khuc.slice(1).join(".")}` : r);
     if (!m) return la;
-    return { muc: 1, chac: false, khoa: null, cach: [[chu + m[1], m[2] ?? "-", "?", m[3]]] };
+    return { muc: 2, chac: false, khoa: null, cach: [[chu + m[1] + kep, m[2] ?? "-", "?", m[3]]] };
   }
   if (dinh || so.length > 4 || (kep && so.length > 2)) return la;
   const toa = so.length > 2 ? so.slice(0, -2) : so, con = (so.length > 2 ? so.slice(-2) : "") + khuc.slice(1).join(""), ten = chu + toa + kep, can = (x) => x + duoi;
@@ -85,36 +95,54 @@ function hieu(goc) {
   if (!chia) return la;
   const cach = chia.map((x) => [ten, ...x]);
   if (nhieuChu && so.length === 4 && khuc.length === 1 && so[1] !== "0") cach.push([chu + so[0], "-", Number(so[1]), so.slice(2)]);
-  const tangRo = con.length === 6 || con.length === 3 || (con.length === 4 && ((so.length < 3 && (khuc.length === 2 || ma.includes(" "))) || Number(con.slice(0, 2)) >= 20));
-  return { muc: con.length === 2 ? 1 : 2, chac: tangRo, cach, khoa: tangRo ? cach[0].join("/") : null };
+  const tangRo = (con.length === 6 || Number(con.slice(0, -2)) > 0) && (con.length === 6 || con.length === 3 || (con.length === 4 && ((so.length < 3 && (khuc.length === 2 || ma.includes(" "))) || Number(con.slice(0, 2)) >= 20)));
+  return { muc: con.length === 2 ? 1 : 3, chac: tangRo, cach, khoa: tangRo ? cach[0].join("/") : null };
 }
-/** Mã viết liền đọc thành số căn khi một trong hai tin ghi toà cùng chữ đầu: bốn số cuối là tầng và căn. */
+/** Mã viết liền đọc thành số căn: bốn số cuối là tầng và căn. */
 function hieuLien(m) {
   const toa = m.slice(0, -4), t = Number(m.slice(-4, -2)), can = m.slice(-2);
   if (!/\d$/.test(toa) || t < 1 || t > 60) return null;
-  return { muc: 2, chac: true, cach: [[toa, "-", t, can], [toa, m.slice(-4, -2), "?", can]], khoa: [toa, "-", t, can].join("/") };
+  return { muc: 3, chac: true, cach: [[toa, "-", t, can], [toa, m.slice(-4, -2), "?", can]], khoa: [toa, "-", t, can].join("/") };
 }
 const chuCua = (m) => m.match(/^[A-Z]*/)[0], nho = new Map(), hieuNho = (m) => { if (!nho.has(m)) nho.set(m, hieu(m)); return nho.get(m); };
-/** Mã của tin thuê `t` khi đặt cạnh tin `u`: các mã căn, và các mã còn lại chưa rõ nghĩa (coi là mã môi giới). */
+const khopO = (a, b) => a === "?" || b === "?" || a === b, khopMa = (a, b) => a.cach.some((i) => b.cach.some((j) => i.every((v, k) => khopO(v, j[k]))));
+/** Hai tập mã đi được với nhau: có một cặp khớp ở mức chi tiết nhất mà cả hai tập cùng có. */
+const khopTap = (A, B) => { const muc = Math.min(...[A, B].map((t) => Math.max(-1, ...t.map((k) => k.muc)))); return muc < 0 || A.some((a) => a.muc >= muc && B.some((b) => b.muc >= muc && khopMa(a, b))); };
+const moiMa = (t) => new Set([...(t.moiGioi ?? []), ...t.maHang]);
+/**
+ * Mã của tin thuê `t` khi đặt cạnh tin `u`: các mã căn, số căn viết liền, và các mã còn lại chưa rõ nghĩa (coi là mã môi giới). Mã viết liền là số căn khi có tin ghi toà
+ * cùng chữ đầu và không trái với toà của chính tin mang nó; mã mà cả hai tin cùng mang thì không được trái với toà của tin nào.
+ */
 function maThue(t, u) {
-  const toa = new Set([...t.maCan, ...u.maCan].map(chuCua)), can = [...t.maCan].map(hieuNho), con = new Set();
-  for (const m of new Set([...(t.moiGioi ?? []), ...t.maHang])) { const h = toa.has(chuCua(m)) ? hieuLien(m) : null; if (h) can.push(h); if (!h || !t.moiGioi?.has(m)) con.add(m); }
-  return { can, con };
+  const can = [...t.maCan].map(hieuNho), lien = [], con = new Set(), cung = (x, m) => [...x.maCan].filter((k) => !/^XX\.?\d\d$/.test(k) && chuCua(k) === chuCua(m)).map(hieuNho);
+  for (const m of moiMa(t)) {
+    const h = hieuLien(m), mang = [t, u].filter((x) => moiMa(x).has(m));
+    const la = h !== null && [t, u].some((x) => cung(x, m).length) && mang.every((x) => khopTap(cung(x, m), [h]));
+    if (la) lien.push(h);
+    if (!la || !t.moiGioi?.has(m)) con.add(m);
+  }
+  return { can, lien, con };
 }
-/** Trái nhau ở mã của hai tin thuê: tên các dấu. */
+/** Trái nhau ở mã của hai tin thuê: tên các dấu. Mã có chấm phải tự khớp trước; số căn viết liền chỉ thêm chỗ trái, không gỡ. */
 function traiMaThue(x, y) {
-  const [p, q] = [maThue(x, y), maThue(y, x)], co = (t, m) => t.moiGioi?.has(m) || t.maHang.has(m), le = (a, t, u) => [...a.con].some((m) => t.moiGioi?.has(m) && !co(u, m)), ra = [];
-  const muc = Math.min(...[p, q].map((t) => Math.max(-1, ...t.can.map((k) => k.muc)))), o = (a, b) => a === "?" || b === "?" || a === b;
-  const khop = muc < 0 || p.can.some((a) => a.muc >= muc && q.can.some((b) => b.muc >= muc && a.cach.some((i) => b.cach.some((j) => i.every((v, k) => o(v, j[k]))))));
-  if (!khop || (le(p, x, y) && le(q, y, x))) ra.push("mã căn");
+  const [p, q] = [maThue(x, y), maThue(y, x)], [mx, my] = [moiMa(x), moiMa(y)], them = (a, b) => [...a].filter((m) => !b.has(m)).length > 0, ra = [];
+  if (!khopTap(p.can, q.can) || !khopTap([...p.can, ...p.lien], [...q.can, ...q.lien]) || (giao(mx, my) && them(mx, my) && them(my, mx))) ra.push("mã căn");
   if (p.con.size && q.con.size && !giao(p.con, q.con)) ra.push("mã hàng");
   return ra;
 }
-/** Hai tin thuê chung một mã căn đầy đủ, hoặc chung một mã viết liền. */
+/**
+ * «Mã căn đầy đủ» của tin thuê theo đúng định nghĩa đã duyệt (bản 632d1eae3, giám sát phán 02/01/2027): mã chưa chắc như S503.08, S1010, BS1612 vẫn tính là đầy đủ.
+ * Luật gom hẹp hơn, chỉ dùng các mã ấy để tách. Phép đếm giữ định nghĩa rộng để cặp mà luật cố ý không gom vẫn bị đếm là dòng lặp.
+ */
+function maDaDuyet(tap) {
+  const ma = [...tap].map((m) => { const k = /^([A-Z]{1,3})(\d{1,2})0([1-9])$/.exec(m); return k ? `${k[1]}${k[2]}.0${k[3]}` : m; }), moi = ma.filter((m) => /^[A-Z][A-Z][A-Z]?[A-Z]?\d{4}\d?\d?$/.test(m));
+  return new Set([...ma.filter((m) => !moi.includes(m) && du(m) && !laMocNam(m)).map(gon), ...moi.filter((m) => !/20[23]\d$/.test(m))]);
+}
+/** Hai tin thuê chung một mã căn đầy đủ theo nghĩa hẹp của luật gom, hoặc chung một mã viết liền. */
 function chungMaThue(x, y) {
   const tap = (t) => new Set([...t.maHang, ...(t.moiGioi ?? [])]);
   if (giao(tap(x), tap(y))) return true;
-  const khoa = (t, u) => new Set(maThue(t, u).can.map((k) => k.khoa).filter(Boolean));
+  const khoa = (t, u) => { const k = maThue(t, u); return new Set([...k.can, ...k.lien].map((v) => v.khoa).filter(Boolean)); };
   return giao(khoa(x, y), khoa(y, x));
 }
 const giong = (x, y) => { let max = 0; for (const a of x.ban) for (const b of y.ban) { const g = [...a].filter((w) => b.has(w)).length; max = Math.max(max, g / (a.size + b.size - g)); } return max; };
@@ -136,12 +164,14 @@ export function bangChung(x, y) {
   const duM2 = x.m2 != null && y.m2 != null, cungM2 = duM2 || (x.m2 == null && y.m2 == null);
   const thue = x.kind === "rent_lt"; // ảnh chỉ là bằng chứng ở tin thuê, chữ chỉ ở tin bán
   if (thue && giao(x.anhTot, y.anhTot)) return "ảnh";
-  if (cungM2 && (thue ? chungMaThue(x, y) : giao(maDu(x), maDu(y)) || giao(x.maHang, y.maHang))) return "mã";
+  if (cungM2 && (thue ? giao(x.duyet, y.duyet) || chungMaThue(x, y) : giao(maDu(x), maDu(y)) || giao(x.maHang, y.maHang))) return "mã";
   const het = x.nguoi != null && x.hien === y.hien;
   if (!thue && het && giao(truc(x), truc(y))) return "trục";
   if (!thue && cungM2 && (duM2 || (het && !(x.anh.size && y.anh.size && !giao(x.anh, y.anh)))) && giong(x, y) >= 0.8) return "chữ";
   return thue && giao(x.anh, y.anh) ? "ảnh tràn" : null;
 }
+/** Hai tin thuê chỉ có mã chưa chắc làm bằng chứng: định nghĩa đã duyệt tính, luật gom thì không. */
+const chiMaChuaChac = (x, y, b) => b === "mã" && x.kind === "rent_lt" && !chungMaThue(x, y);
 /** Chỗ trái nhau của hai tin; m² thiếu một bên là trái trừ khi hai tin thuê chung ảnh, thiếu cả hai thì không. */
 export function trai(x, y) {
   let d = dauTrai({ ...x, maHang: new Set(x.maHang) }, { ...y, maHang: new Set(y.maHang) }).filter((k) => k !== "diện tích");
@@ -151,16 +181,21 @@ export function trai(x, y) {
   return x.kind === y.kind ? (m2 ? [...d, "diện tích"] : d) : [...d, "bán với thuê"];
 }
 
-/** Phép đếm tự thử trước khi đọc DB: mã của hai tin thuê, có trái nhau ở mã căn không. Mọi cách viết toà có trong dữ liệu; mã bịa. */
+/** Phép đếm tự thử trước khi đọc DB: mã của hai tin thuê, có trái nhau ở mã căn hay mã môi giới không. Mọi cách viết toà có trong dữ liệu; mã bịa. */
 const TU_THU = [["GS21215", "GS3.0812", true], ["GS21215", "GS3", true], ["GS21215", "GS3XX15", true], ["GS21215", "GS2XX16", true], ["GS21215", "GS2.0816", true], ["GS21215", "GS2.1215", false], ["GS21215", "GS2", false], ["GS21215", "GS2 12.15", false],
   ["GS21215", "GS31215", true], ["ZZZ12345 GS21215", "ZZZ12345 GS3.0812", true], ["ZZZ12345 GS21215", "ZZZ12345", false], ["ZZZ12345", "GS3.0812", false], ["GS21215 GS3.0816", "GS21215", false], ["BS1612", "BS17.0812", true], ["BS1612", "BS16.0812", false], ["BS1612", "BS16.0813", true],
-  ["BS160803", "BS17", true], ["BS160803", "BS1608.03", false], ["BS1608.03", "BS16.0804", true], ["S503", "S5.04", true], ["S503.0812", "S5.03", false], ["S503.0812", "S5.04", true], ["S5.030812", "S503.0812", false], ["LS2026", "ZZZ12345", false], ["LS2026", "KM2027", false],
-  ["S5-03", "S503", false], ["S212", "S2.12", false], ["S212", "S2.13", true], ["S1010", "S10.10", false], ["S10 S10.03", "S10 S10.08", true], ["S7.0206", "S7.03", true], ["S7.0206", "S7.02", false], ["S503.08", "S5.03.1208", false], ["S6.01-14", "S6.01-15", true], ["S6.01-14", "S6.0114", false],
-  ["GS22026", "GS3.0812", true], ["S9 S90812", "S9 S91015", true], ["S90812", "S10.0815", true], ["S9 S90812", "S9.0812", false], ["S5.03 XX12", "S503.0812", false], ["S5.03 XX12", "S503.0813", true], ["GS2 GS21215", "ZZZ12345", false]];
-/** Hai tin chung đúng một mã, không ảnh: mã ấy có đủ làm bằng chứng không. */
-const TU_THU_DU = [["S9.0812", true], ["S9 08.12", true], ["S923.05", true], ["S5.03.0812", true], ["S503.0812", true], ["ZZZ12345", true], ["GS21215", true], ["S503", false], ["S1003", false], ["S1010", false], ["S212", false], ["BS1612", false], ["S503.08", false], ["S6.01-14", false], ["S1006-26", false], ["S5-03", false], ["S9.XX12", false]];
-const tinThu = (ma) => ({ kind: "rent_lt", ...quyMaThue(new Set(ma.match(/[A-Z]+\d\S*(?: (?:XX\d\d|\d\d\.\d\d))?/g))), maHang: new Set(), tang: new Set(), phanKhu: new Set(), huong: new Set(), duAn: "d", loai: "l", gia: 1, m2: 1, anhTot: new Set(), anh: new Set(), ban: [], nguoi: null });
-const tuThu = () => TU_THU.filter(([a, b, muon]) => [[a, b], [b, a]].some(([p, q]) => trai(tinThu(p), tinThu(q)).includes("mã căn") !== muon)).map((x) => x.slice(0, 2).join(" × ")).concat(TU_THU_DU.filter(([a, muon]) => (bangChung(tinThu(a), tinThu(a)) === "mã") !== muon).map(([a]) => `chung ${a}`));
+  ["BS160837", "BS17", true], ["BS160837", "BS1608.37", false], ["BS1608.37", "BS16.0838", true], ["S503", "S5.04", true], ["S503.0812", "S5.03", false], ["S503.0812", "S5.04", true], ["S5.030812", "S503.0812", false], ["LS2026", "ZZZ12345", false], ["LS2026", "KM2027", false],
+  ["S5-03", "S503", false], ["S212", "S2.12", false], ["S212", "S2.13", true], ["S1010", "S10.10", false], ["S10 S10.03", "S10 S10.08", true], ["S7.0237", "S7.03", true], ["S7.0237", "S7.02", false], ["S503.08", "S5.03.1208", false], ["S6.01-37", "S6.01-38", true], ["S6.01-37", "S6.0137", false],
+  ["GS22026", "GS3.0812", true], ["S9 S90812", "S9 S91015", true], ["S90812", "S10.0815", true], ["S9 S90812", "S9.0812", false], ["S5.03 XX12", "S503.0812", false], ["S5.03 XX12", "S503.0813", true], ["GS2 GS21215", "ZZZ12345", false],
+  ["S12345 S5.03", "S12345 S5.05", true], ["BS12345 BS9.05", "BS12345 BS9.08", true], ["LD12345 LD1XX03", "LD12345 LD1XX07", true], ["LD12345 LD1", "LD12345 LD2", true], ["S5.03 S12345", "S5.03 S5.03.0812", false], ["XX07 LD1", "XX07 LD2", true], ["XX07 LD1", "XX09 LD1", true], ["XX07 S10.03", "XX09 S10.03", true],
+  ["XX07 LD1", "LD1.0809", true], ["XX07 LD1", "LD1.0807", false], ["XX07", "LD1XX07", false], ["XX07", "S5.03", false], ["C4Z2.XX37", "C4Z2.0537", false], ["C4Z2.XX37", "C4Z2", false], ["C4Z2.XX37", "C4Z3.XX37", true],
+  ["GS2.0845 GS21215", "GS20807 GS21215", true], ["LD1 LD10808 LD12345", "LD1 XX07 LD12345", true], ["LD1 LD10201 LD12345", "LD11501 LD12345", true], ["GS21215 ZZZ12345", "GS20816 ZZZ12345", true], ["GS3 XX08 GS21215", "GS31512 GS21215", true]];
+/** Hai tin chung đúng một mã, không ảnh: [mã, có phải bằng chứng theo định nghĩa đã duyệt, có chắc một căn theo luật gom]. */
+const TU_THU_DU = [["S9.0812", true, true], ["S9 08.12", true, true], ["S923.05", true, true], ["S5.03.0812", true, true], ["S503.0812", true, true], ["ZZZ12345", true, true], ["GS21215", true, true], ["S503", false, false], ["S1003", false, false], ["S212", false, false], ["S5-03", false, false], ["S9.XX12", false, false], ["LS2026", false, false],
+  ["S1010", true, false], ["BS1612", true, false], ["S503.08", true, false], ["S6.01-37", true, false], ["S1006-37", false, false], ["S3.037", true, false]];
+const tinThu = (ma) => tinTu(ma.match(/[A-Z]+\d\S*(?: (?:XX\d\d|\d\d\.\d\d))?/g));
+const tinTu = (ma) => ({ kind: "rent_lt", duyet: maDaDuyet(new Set(ma)), ...quyMaThue(new Set(ma)), maHang: new Set(), tang: new Set(), phanKhu: new Set(), huong: new Set(), duAn: "d", loai: "l", gia: 1, m2: 1, anhTot: new Set(), anh: new Set(), ban: [], nguoi: null });
+const tuThu = () => TU_THU.filter(([a, b, muon]) => [[a, b], [b, a]].some(([p, q]) => trai(tinThu(p), tinThu(q)).some((k) => k === "mã căn" || k === "mã hàng") !== muon)).map((x) => x.slice(0, 2).join(" × ")).concat(TU_THU_DU.filter(([a, duyet, hep]) => { const t = tinThu(a), b = bangChung(t, t); return (b === "mã") !== duyet || (b === "mã" && !chiMaChuaChac(t, t, b)) !== hep; }).map(([a]) => `chung ${a}`));
 
 async function main() {
   const hong = tuThu();
@@ -189,13 +224,14 @@ async function main() {
     if (loai["không rõ"]) loi.push(`${loai["không rõ"]} nhóm ${ten} mà phép đếm riêng không thấy bằng chứng nào`);
     const cha = new Map([...dong.keys()].map((k) => [k, k])), goc = (k) => { while (cha.get(k) !== k) k = cha.get(k); return k; };
     const theo = Map.groupBy(man, (t) => `${t.duAn ?? `p:${t.phuong}`}|${t.loai}`);
-    let giu = 0;
+    let giu = 0, hepDi = 0;
     for (const o of theo.values()) for (let i = 0; i < o.length; i++) for (let j = 0; j < i; j++) {
       const [x, y] = [o[i], o[j]];
       if (x.nhom === y.nhom) continue;
       const b = bangChung(x, y);
       if (!b) continue;
       const d = trai(x, y);
+      if (chiMaChuaChac(x, y, b)) hepDi++;
       const vi = d.includes("giá") || d.includes("diện tích") ? "lệch giá hay m²" : d.length ? "trái dấu loại hay số phòng" : b === "ảnh tràn" ? "ảnh dùng tràn"
         : ds.filter((t) => t.nhom === x.nhom).some((p) => ds.filter((t) => t.nhom === y.nhom).some((q) => trai(p, q).length)) ? "trái với tin khác trong nhóm" : null;
       if (vi) { giu++; ly[vi] = (ly[vi] ?? 0) + 1; } else { lap.push([...[x.id, y.id].sort(), b]); cha.set(goc(x.nhom), goc(y.nhom)); }
@@ -203,6 +239,7 @@ async function main() {
     const soLap = dong.size - new Set([...dong.keys()].map(goc)).size, rep = [...dong.values()].map((g) => g[0]);
     console.log(`  ${ten}: ${man.length} tin trên màn, ${dong.size} dòng, ${soLap} dòng lặp có bằng chứng; ${gn.length} nhóm theo bằng chứng ${JSON.stringify(loai)}`);
     console.log(`    giữ hai dòng dù có bằng chứng: ${giu} cặp ${JSON.stringify(ly)} (trần ${Math.floor((man.length * TRAN_CAP[kind]) / 100)}); còn nhìn giống hệt: ${rep.length - new Set(rep.map((t) => (t.nguoi == null ? t.id : t.hien))).size} dòng`);
+    if (kind === "rent_lt") console.log(`    chỉ để đọc: ${hepDi} cặp ở hai dòng chỉ chung mã chưa chắc, ${lap.length} cặp lặp theo định nghĩa đã duyệt`);
     if (soLap) loi.push(`${soLap} dòng lặp ${ten}: ${lap.slice(0, 5).map((x) => x.join(" ")).join("; ")}`);
     if (giu * 100 > man.length * TRAN_CAP[kind]) loi.push(`${giu} cặp ${ten} giữ hai dòng, quá ${TRAN_CAP[kind]}% số tin`);
     if (kind === "rent_lt" && !Object.keys(loai).some((k) => k.includes("ảnh"))) loi.push(`không nhóm ${ten} nào nhờ ảnh`);

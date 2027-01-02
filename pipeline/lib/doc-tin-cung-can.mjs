@@ -4,7 +4,7 @@
 import { docBaiS03, gatSo } from "../transform-zalo.mjs";
 import { maMoi } from "./gom-tin-ma.mjs";
 import { docTuDienPhanKhu, tapPhanKhu } from "./gom-tin-phan-khu.mjs";
-import { huongTrongChu, maHang, soCanVietLien } from "./nhom-cung-can.mjs";
+import { chuaChacTang, huongTrongChu, maHang, soCanVietLien } from "./nhom-cung-can.mjs";
 import { normText } from "./norm-text.mjs";
 import { ASSERTION_FIELD as F, DIRECTION_FACES } from "./vocab.generated.mjs";
 
@@ -12,16 +12,24 @@ import { ASSERTION_FIELD as F, DIRECTION_FACES } from "./vocab.generated.mjs";
 const { southeast, northeast, southwest, northwest } = DIRECTION_FACES;
 const HUONG_COT = { [southeast]: "DN", [northeast]: "DB", [southwest]: "TN", [northwest]: "TB" };
 
-/** Mã đọc từ một bài. Tin thuê nhận thêm số căn viết liền («S90812» khi bài nhắc toà S9). @param {string} text @param {"sale"|"rent_lt"} loaiTin */
+/**
+ * Mã và tầng đọc từ một bài. Tin thuê nhận thêm số căn viết liền («S90812» khi bài nhắc toà S9), và không lấy tầng từ mã mà số giữa có thể là số phân khu
+ * («S503.08» là căn 08 của toà S5.03 chứ chưa chắc tầng 3). @param {string} text @param {"sale"|"rent_lt"} loaiTin
+ */
 export function maTrongBai(text, loaiTin) {
-  const chu = gatSo(text), { pr } = docBaiS03(text);
-  return { chu, pr, maHang: maHang(chu), maCan: [...maMoi(chu), ...(pr.unit ? [String(pr.unit).toUpperCase()] : []), ...(loaiTin === "rent_lt" ? soCanVietLien(chu) : [])] };
+  const chu = gatSo(text), { pr } = docBaiS03(text), don = pr.unit ? [String(pr.unit).toUpperCase()] : [];
+  const ma = { chu, maHang: maHang(chu), maCan: [...maMoi(chu), ...don], tang: pr.floor ?? null };
+  if (loaiTin !== "rent_lt") return ma;
+  const mo = [...new Set(ma.maCan)].filter(chuaChacTang);
+  // Bỏ hai số cuối của mã chưa chắc rồi đọc lại tầng: tầng ghi ở chỗ khác trong bài vẫn còn.
+  if (mo.length && ma.tang !== null) ma.tang = docBaiS03(mo.reduce((s, x) => s.replace(new RegExp(x.replace(/[.]/g, "\\."), "gi"), x.replace(/[._ -]\d{2}[A-Z]?$/, "")), text)).pr.floor ?? null;
+  return { ...ma, maCan: [...ma.maCan, ...soCanVietLien(chu)] };
 }
 const doc1 = (text, tuDien, loaiTin) => {
-  const { chu, pr, ...ma } = maTrongBai(text, loaiTin);
+  const { chu, ...ma } = maTrongBai(text, loaiTin);
   return {
     chuan: normText(chu), ...ma, huong: huongTrongChu(chu),
-    phanKhu: tapPhanKhu(text, tuDien), tang: pr.floor ?? null,
+    phanKhu: tapPhanKhu(text, tuDien),
   };
 };
 
