@@ -12,8 +12,8 @@ export const NAP = "nap";
 const DAU_LUOT = "regions (source_groups): ";
 /** Tệp bọc in dòng này rồi thoát khi có vùng nạp hỏng. Dòng `manifest ok` in trước khi ghi DB, nên một mình nó chưa nói vùng ấy đã vào. */
 const DUNG_NAP = /^❌ import .*dừng trước transform/;
-/** Bộ thu in dòng này rồi thoát khi nguồn chặn; bản dở của vùng ấy được ghi ra đĩa mà không in tên. */
-const CHAN = /^⛔ ([^/\s]+)\/.*: page (\d+): .* — DỪNG CẢ LƯỢT$/;
+/** Bộ thu in dòng này rồi thoát khi nguồn chặn; bản dở của vùng ấy được ghi ra đĩa mà không in tên. «đã nhận N tin» là số tin của bản dở; nhật ký trước ZC43 không có. */
+const CHAN = /^⛔ ([^/\s]+)\/.*: page (\d+): .*?( · đã nhận [1-9]\d* tin)? — DỪNG CẢ LƯỢT$/;
 /** Bộ thu in dòng này khi xong một mục của một vùng. */
 const XONG_MUC = /^ {2}(\S+) .*: (\d+) ads$/;
 
@@ -55,7 +55,7 @@ export function tachDoan(buf, chuoi) {
     const chan = CHAN.exec(chu);
     if (chan) {
       const cua = d.muc.filter(([v]) => v === chan[1]);
-      d.chan = { vung: chan[1], xong: cua.length, coTin: Number(chan[2]) > 1 || cua.some(([, n]) => n > 0) };
+      d.chan = { vung: chan[1], xong: cua.length, coTin: chan[3] !== undefined || Number(chan[2]) > 1 || cua.some(([, n]) => n > 0) };
     }
     if (chu.includes(ghim)) d.stepHashes.push(createHash("sha256").update(byte).digest("hex"));
     const thu = /→ (\S+)$/.exec(chu)?.[1];
