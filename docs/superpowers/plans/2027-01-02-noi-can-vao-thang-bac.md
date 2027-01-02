@@ -29,7 +29,7 @@ Hạng T3: kế hoạch này chờ Mạnh duyệt ở Cổng 1.5 rồi mới vi�
 - Hỏi-1 (đã duyệt): bốn bộ kiểm chỉ đổi cách dựng dữ liệu giả, mọi câu `assert` giữ nguyên từng chữ.
 - Hỏi-2 (đã duyệt): `scripts/bao-cao-ngay.test.mjs` chỉ đổi số NS1 ở dòng 92, từ 5 thành 2. Dòng 90, 95, 98 và mọi kỳ vọng NS1b, NS3 giữ nguyên.
 - Hai đoạn phải còn nguyên chữ trong `unit_data_level()`: đoạn có dấu `129 (NB10 AC-8)`, và đoạn hai mốc giá mà `pipeline/scripts/trang-thai-roundtrip.mjs:91` tìm.
-- Trần đọc trọn `data_level_units()`: 2 giây, cả ba lần, trên bản chép DB máy thu.
+- Trần đọc trọn `data_level_units()`: theo bản nháp AC-6 ở cuối tệp (trung vị không chậm thêm quá 2 giây, chậm nhất không quá 10 giây), khi Mạnh đồng ý.
 - Mọi phép đo cần Postgres chạy trên M5, DB của riêng lượt. Mac mini chỉ chạy test thuần.
 - Lệch số so với hợp đồng thì dừng và báo giám sát, không đổi điều phải đạt.
 
@@ -47,16 +47,10 @@ Hạng T3: kế hoạch này chờ Mạnh duyệt ở Cổng 1.5 rồi mới vi�
 
 **Tệp:** `_acceptance/noi-can-vao-thang-bac/rang/do-truoc/` (đã viết, ở `93034514a`). **Phục vụ:** E6. **independent:** true.
 
-- [ ] Chạy `bash _acceptance/noi-can-vao-thang-bac/rang/do-truoc/chay.sh` ở một khe phụ M5. Đạt khi in đủ ba lần thân cũ, ba lần bản nháp, số căn theo bậc.
-- [ ] Ghi số vào mục «Số đo trước» ở cuối tệp này.
+- [x] Chạy `bash _acceptance/noi-can-vao-thang-bac/rang/do-truoc/chay.sh` ở một khe phụ M5. Đạt khi in đủ ba lần thân cũ, ba lần bản nháp, số căn theo bậc.
+- [x] Ghi số vào mục «Số đo trước» ở cuối tệp này.
 
-Rẽ nhánh theo số đo:
-
-| Kết quả | Làm gì |
-|---|---|
-| Bản nháp dưới 2 giây cả ba lần | Việc 2 dùng đúng bản nháp |
-| Bản nháp quá 2 giây, thân cũ dưới 2 giây | Xem kế hoạch truy vấn, sửa bản nháp, đo lại trước khi viết 194 |
-| Thân cũ đã quá 2 giây | Báo giám sát trước khi sửa. Trần 2 giây là điều đã ký, chỉ Mạnh đổi được |
+Kết quả: cả hai thân quá trần 2 giây cũ; xem «Số đo trước» và «Bản nháp AC-6 và E6» ở cuối tệp.
 
 ## Việc 2: migration 194, tệp lùi, ca kiểm trên dữ liệu dựng
 
@@ -179,4 +173,16 @@ năm vòng so. Nhật ký và kế hoạch câu đọc: `_acceptance/noi-can-vao
 - Trần 2 giây lấy từ hồ sơ dự án của tin, nhưng hồ sơ ấy đo `SELECT count(*)`, không đo đọc trọn, và đo ngày 15/11 khi kho nhỏ hơn nhiều (01/12 là 166.579 đơn vị). Hai phép đo
   không cùng thứ, nên trần ấy không hợp với «đọc trọn» ngay từ lúc viết hợp đồng.
 
-Việc 2 dừng ở đây cho tới khi giám sát và Mạnh quyết trần của AC-6.
+- Hàm này chạy ở đâu: hai bước của lượt đồng bộ trên máy thu (`bac-du-lieu`, `do-hang-ngay`), khoảng 20 phút một lượt, suốt ngày (nhật ký 02/01: 01:36, 01:57, 02:19, 02:41Z; hai bước mất
+  khoảng 11 và 97 giây). Sau DO5 thêm một lần đọc trong báo cáo sáng. Không trang web nào gọi trực tiếp.
+
+## Bản nháp AC-6 và E6, chờ Mạnh
+
+Ngưỡng này đặt SAU khi thấy số 4,6 và 5,8 giây. Hợp đồng đã duyệt chưa sửa; chỉ sửa khi Mạnh đồng ý.
+
+- **AC-6 mới:** Given bản chép DB máy thu đã ANALYZE, When đọc trọn `data_level_units()` ít nhất năm vòng, mỗi vòng đo cả bản đang chạy lẫn bản mới và đổi thứ tự sau mỗi vòng, Then trung vị bản mới chậm hơn
+  bản đang chạy không quá 2 giây, và lần chậm nhất của bản mới không quá 10 giây.
+- **E6 mới:** in từng vòng, nhanh nhất, trung vị, chậm nhất của hai bản, số đơn vị, tải máy, số làn chạy cạnh. Tải quá 9 thì lượt ấy không kết luận đỏ hay xanh. Chiều đỏ cùng lượt: bản thử hỏi
+  `offer_unit` theo từng tin bị cắt ở 10 giây; bản thử ấy xong trong 10 giây → thoát 1 «thước không phân biệt».
+
+Việc 2 dừng ở đây cho tới khi có lời Mạnh. Tối ưu hai view là hàng riêng DO6 đọc thang bậc nhanh lại, ngoài mốc.
