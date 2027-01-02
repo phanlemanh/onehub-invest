@@ -1,0 +1,621 @@
+[
+ {
+  "k": "1280-light status/url",
+  "v": [
+   200,
+   "http://localhost:3465/ops/quality",
+   "FNB6Gq_variable Zw3KfG_variable h-full antialiased light"
+  ]
+ },
+ {
+  "k": "step1 1280-light",
+  "v": {
+   "innerWidth": 1280,
+   "docScrollWidth": 1280,
+   "bodyScrollWidth": 1280,
+   "area": {
+    "client": 1040,
+    "scroll": 1040
+   },
+   "block": {
+    "w": 992,
+    "h": 914,
+    "sw": 990,
+    "cw": 990
+   },
+   "desc": [
+    "Luật cấu trúc danh bạ",
+    "8 luật: 1 không đạt, 5 còn vi phạm cũ, 1 không đo được, 1 đạt · đo ngày 02/01, ngày theo giờ VN",
+    "Vạch đứt là mức phải về: 0. Ngày không đo được để hở. «Cũ» là vi phạm đã có từ lần đo đầu; có vi phạm mới thì luật không đạt."
+   ],
+   "n": 8,
+   "cards": [
+    {
+     "ma": "L6",
+     "nhan": "Không đạt",
+     "so": "20",
+     "top": 1404,
+     "left": 268
+    },
+    {
+     "ma": "L1",
+     "nhan": "Còn vi phạm cũ",
+     "so": "3",
+     "top": 1404,
+     "left": 515
+    },
+    {
+     "ma": "L2",
+     "nhan": "Còn vi phạm cũ",
+     "so": "26",
+     "top": 1404,
+     "left": 762
+    },
+    {
+     "ma": "L3",
+     "nhan": "Còn vi phạm cũ",
+     "so": "4",
+     "top": 1404,
+     "left": 1009
+    },
+    {
+     "ma": "L4",
+     "nhan": "Còn vi phạm cũ",
+     "so": "41",
+     "top": 1794,
+     "left": 268
+    },
+    {
+     "ma": "L5",
+     "nhan": "Còn vi phạm cũ",
+     "so": "5",
+     "top": 1794,
+     "left": 515
+    },
+    {
+     "ma": "L7",
+     "nhan": "Không đo được",
+     "so": "—",
+     "top": 1794,
+     "left": 762
+    },
+    {
+     "ma": "L8",
+     "nhan": "Đạt",
+     "so": "0",
+     "top": 1794,
+     "left": 1009
+    }
+   ],
+   "texts": 117,
+   "overlap": [],
+   "outside": [],
+   "paths": [
+    {
+     "ma": "L6",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L1",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L2",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L3",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L4",
+     "seg": 3,
+     "dots": 12
+    },
+    {
+     "ma": "L5",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L7",
+     "seg": 2,
+     "dots": 12
+    },
+    {
+     "ma": "L8",
+     "seg": 2,
+     "dots": 13
+    }
+   ]
+  }
+ },
+ {
+  "k": "1280-dark status/url",
+  "v": [
+   200,
+   "http://localhost:3465/ops/quality",
+   "FNB6Gq_variable Zw3KfG_variable h-full antialiased dark"
+  ]
+ },
+ {
+  "k": "step2 1280-dark",
+  "v": {
+   "innerWidth": 1280,
+   "docScrollWidth": 1280,
+   "bodyScrollWidth": 1280,
+   "area": {
+    "client": 1040,
+    "scroll": 1040
+   },
+   "block": {
+    "w": 992,
+    "h": 914,
+    "sw": 990,
+    "cw": 990
+   },
+   "desc": [
+    "Luật cấu trúc danh bạ",
+    "8 luật: 1 không đạt, 5 còn vi phạm cũ, 1 không đo được, 1 đạt · đo ngày 02/01, ngày theo giờ VN",
+    "Vạch đứt là mức phải về: 0. Ngày không đo được để hở. «Cũ» là vi phạm đã có từ lần đo đầu; có vi phạm mới thì luật không đạt."
+   ],
+   "n": 8,
+   "cards": [
+    {
+     "ma": "L6",
+     "nhan": "Không đạt",
+     "so": "20",
+     "top": 1404,
+     "left": 268
+    },
+    {
+     "ma": "L1",
+     "nhan": "Còn vi phạm cũ",
+     "so": "3",
+     "top": 1404,
+     "left": 515
+    },
+    {
+     "ma": "L2",
+     "nhan": "Còn vi phạm cũ",
+     "so": "26",
+     "top": 1404,
+     "left": 762
+    },
+    {
+     "ma": "L3",
+     "nhan": "Còn vi phạm cũ",
+     "so": "4",
+     "top": 1404,
+     "left": 1009
+    },
+    {
+     "ma": "L4",
+     "nhan": "Còn vi phạm cũ",
+     "so": "41",
+     "top": 1794,
+     "left": 268
+    },
+    {
+     "ma": "L5",
+     "nhan": "Còn vi phạm cũ",
+     "so": "5",
+     "top": 1794,
+     "left": 515
+    },
+    {
+     "ma": "L7",
+     "nhan": "Không đo được",
+     "so": "—",
+     "top": 1794,
+     "left": 762
+    },
+    {
+     "ma": "L8",
+     "nhan": "Đạt",
+     "so": "0",
+     "top": 1794,
+     "left": 1009
+    }
+   ],
+   "texts": 117,
+   "overlap": [],
+   "outside": [],
+   "paths": [
+    {
+     "ma": "L6",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L1",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L2",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L3",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L4",
+     "seg": 3,
+     "dots": 12
+    },
+    {
+     "ma": "L5",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L7",
+     "seg": 2,
+     "dots": 12
+    },
+    {
+     "ma": "L8",
+     "seg": 2,
+     "dots": 13
+    }
+   ]
+  }
+ },
+ {
+  "k": "375-light status/url",
+  "v": [
+   200,
+   "http://localhost:3465/ops/quality",
+   "FNB6Gq_variable Zw3KfG_variable h-full antialiased light"
+  ]
+ },
+ {
+  "k": "step3 375-light",
+  "v": {
+   "innerWidth": 375,
+   "docScrollWidth": 375,
+   "bodyScrollWidth": 375,
+   "area": {
+    "client": 375,
+    "scroll": 375
+   },
+   "block": {
+    "w": 343,
+    "h": 2888,
+    "sw": 341,
+    "cw": 341
+   },
+   "desc": [
+    "Luật cấu trúc danh bạ",
+    "8 luật: 1 không đạt, 5 còn vi phạm cũ, 1 không đo được, 1 đạt · đo ngày 02/01, ngày theo giờ VN",
+    "Vạch đứt là mức phải về: 0. Ngày không đo được để hở. «Cũ» là vi phạm đã có từ lần đo đầu; có vi phạm mới thì luật không đạt."
+   ],
+   "n": 8,
+   "cards": [
+    {
+     "ma": "L6",
+     "nhan": "Không đạt",
+     "so": "20",
+     "top": 2502,
+     "left": 20
+    },
+    {
+     "ma": "L1",
+     "nhan": "Còn vi phạm cũ",
+     "so": "3",
+     "top": 2872,
+     "left": 20
+    },
+    {
+     "ma": "L2",
+     "nhan": "Còn vi phạm cũ",
+     "so": "26",
+     "top": 3206,
+     "left": 20
+    },
+    {
+     "ma": "L3",
+     "nhan": "Còn vi phạm cũ",
+     "so": "4",
+     "top": 3576,
+     "left": 20
+    },
+    {
+     "ma": "L4",
+     "nhan": "Còn vi phạm cũ",
+     "so": "41",
+     "top": 3944,
+     "left": 20
+    },
+    {
+     "ma": "L5",
+     "nhan": "Còn vi phạm cũ",
+     "so": "5",
+     "top": 4330,
+     "left": 20
+    },
+    {
+     "ma": "L7",
+     "nhan": "Không đo được",
+     "so": "—",
+     "top": 4700,
+     "left": 20
+    },
+    {
+     "ma": "L8",
+     "nhan": "Đạt",
+     "so": "0",
+     "top": 4950,
+     "left": 20
+    }
+   ],
+   "texts": 114,
+   "overlap": [],
+   "outside": [],
+   "paths": [
+    {
+     "ma": "L6",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L1",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L2",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L3",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L4",
+     "seg": 3,
+     "dots": 12
+    },
+    {
+     "ma": "L5",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L7",
+     "seg": 2,
+     "dots": 12
+    },
+    {
+     "ma": "L8",
+     "seg": 2,
+     "dots": 13
+    }
+   ]
+  }
+ },
+ {
+  "k": "375-dark status/url",
+  "v": [
+   200,
+   "http://localhost:3465/ops/quality",
+   "FNB6Gq_variable Zw3KfG_variable h-full antialiased dark"
+  ]
+ },
+ {
+  "k": "step4 375-dark",
+  "v": {
+   "innerWidth": 375,
+   "docScrollWidth": 375,
+   "bodyScrollWidth": 375,
+   "area": {
+    "client": 375,
+    "scroll": 375
+   },
+   "block": {
+    "w": 343,
+    "h": 2888,
+    "sw": 341,
+    "cw": 341
+   },
+   "desc": [
+    "Luật cấu trúc danh bạ",
+    "8 luật: 1 không đạt, 5 còn vi phạm cũ, 1 không đo được, 1 đạt · đo ngày 02/01, ngày theo giờ VN",
+    "Vạch đứt là mức phải về: 0. Ngày không đo được để hở. «Cũ» là vi phạm đã có từ lần đo đầu; có vi phạm mới thì luật không đạt."
+   ],
+   "n": 8,
+   "cards": [
+    {
+     "ma": "L6",
+     "nhan": "Không đạt",
+     "so": "20",
+     "top": 2502,
+     "left": 20
+    },
+    {
+     "ma": "L1",
+     "nhan": "Còn vi phạm cũ",
+     "so": "3",
+     "top": 2872,
+     "left": 20
+    },
+    {
+     "ma": "L2",
+     "nhan": "Còn vi phạm cũ",
+     "so": "26",
+     "top": 3206,
+     "left": 20
+    },
+    {
+     "ma": "L3",
+     "nhan": "Còn vi phạm cũ",
+     "so": "4",
+     "top": 3576,
+     "left": 20
+    },
+    {
+     "ma": "L4",
+     "nhan": "Còn vi phạm cũ",
+     "so": "41",
+     "top": 3944,
+     "left": 20
+    },
+    {
+     "ma": "L5",
+     "nhan": "Còn vi phạm cũ",
+     "so": "5",
+     "top": 4330,
+     "left": 20
+    },
+    {
+     "ma": "L7",
+     "nhan": "Không đo được",
+     "so": "—",
+     "top": 4700,
+     "left": 20
+    },
+    {
+     "ma": "L8",
+     "nhan": "Đạt",
+     "so": "0",
+     "top": 4950,
+     "left": 20
+    }
+   ],
+   "texts": 114,
+   "overlap": [],
+   "outside": [],
+   "paths": [
+    {
+     "ma": "L6",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L1",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L2",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L3",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L4",
+     "seg": 3,
+     "dots": 12
+    },
+    {
+     "ma": "L5",
+     "seg": 2,
+     "dots": 13
+    },
+    {
+     "ma": "L7",
+     "seg": 2,
+     "dots": 12
+    },
+    {
+     "ma": "L8",
+     "seg": 2,
+     "dots": 13
+    }
+   ]
+  }
+ },
+ {
+  "k": "1280-light status/url",
+  "v": [
+   200,
+   "http://localhost:3465/ops/quality",
+   "FNB6Gq_variable Zw3KfG_variable h-full antialiased light"
+  ]
+ },
+ {
+  "k": "tab tới hình",
+  "v": {
+   "tabs": 24,
+   "hit": {
+    "ma": "L6",
+    "tag": "svg"
+   }
+  }
+ },
+ {
+  "k": "mũi tên phải",
+  "v": [
+   "20/12 | 19 toà",
+   "21/12 | 19 toà",
+   "22/12 | 19 toà",
+   "23/12 | 19 toà",
+   null,
+   "25/12 | 19 toà",
+   "26/12 | 19 toà",
+   "27/12 | 19 toà",
+   "28/12 | 19 toà",
+   "29/12 | 19 toà",
+   "30/12 | 19 toà",
+   "31/12 | 19 toà",
+   "01/01 | 19 toà",
+   "02/01 | 20 toà"
+  ]
+ },
+ {
+  "k": "mũi tên trái",
+  "v": [
+   "01/01 | 19 toà",
+   "31/12 | 19 toà",
+   "30/12 | 19 toà",
+   "29/12 | 19 toà",
+   "28/12 | 19 toà",
+   "27/12 | 19 toà",
+   "26/12 | 19 toà",
+   "25/12 | 19 toà",
+   null,
+   "23/12 | 19 toà"
+  ]
+ },
+ {
+  "k": "focus còn ở hình",
+  "v": true
+ },
+ {
+  "k": "nhãn lúc chụp",
+  "v": "23/12 | 19 toà"
+ },
+ {
+  "k": "bảng ẩn",
+  "v": [
+   "20/12;19;3;26;4;41;5;5;0",
+   "21/12;19;3;26;4;41;5;5;0",
+   "22/12;19;3;26;4;41;5;5;0",
+   "23/12;19;3;26;4;41;5;5;0",
+   "24/12;Không có số;Không có số;Không có số;Không có số;Không có số;Không có số;Không có số;Không có số",
+   "25/12;19;3;26;4;41;5;5;0",
+   "26/12;19;3;26;4;41;5;5;0",
+   "27/12;19;3;26;4;Không có số;5;5;0",
+   "28/12;19;3;26;4;41;5;5;0",
+   "29/12;19;3;26;4;41;5;5;0",
+   "30/12;19;3;26;4;41;5;5;0",
+   "31/12;19;3;26;4;41;5;5;0",
+   "01/01;19;3;26;4;41;5;5;0",
+   "02/01;20;3;26;4;41;5;Không có số;0"
+  ]
+ }
+]
