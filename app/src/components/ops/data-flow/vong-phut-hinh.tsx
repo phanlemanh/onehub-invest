@@ -2,7 +2,7 @@
 
 // BT37 một ô của khối vòng phút: đường số phút theo ngày đăng trên trục nén, kèm đích, dải ngày thiếu bài và vạch ngày đổi công tắc. `HinhDuong` của khối
 // «Số thu theo ngày» chỉ có một đường và không có đích, nên hình này dựng riêng trên cùng ChartContainer.
-import type { ReactNode } from "react"
+import type { KeyboardEvent, ReactNode } from "react"
 import { Line, LineChart, ReferenceLine, XAxis, YAxis, usePlotArea, useXAxisScale } from "recharts"
 
 import { themeOf } from "@/components/charts/palette"
@@ -141,6 +141,11 @@ function NhanNgay({ d, muc }: { d: NgayVongPhut; muc: Muc }) {
 type TickProps = { x?: number | string; y?: number | string; index?: number; payload?: { value: number } }
 const NHAN_NOI = { zIndex: 10 } as const
 
+/** Con trỏ chuột đứng yên trên hình thì thư viện giữ nhãn theo chuột: bấm mũi tên là báo chuột đã rời hình, để nhãn đi theo phím. */
+function nhanTheoPhim(e: KeyboardEvent<HTMLDivElement>) {
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.currentTarget.querySelector(".recharts-wrapper")?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }))
+}
+
 export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Muc; ten: string }) {
   const dich = DICH[muc]
   // Recharts cho bàn phím bắt đầu ở phần tử đầu: xếp ngày mới nhất lên đầu và quay trục ngang, thì vào hình là đứng ở ngày mới nhất, phím trái lùi về ngày cũ.
@@ -154,7 +159,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const vach = MOC.filter(([v]) => v <= dinh && (v === dich || Math.abs(px(v) - px(dich)) > 14)).map(([v]) => v)
   const buoc = Math.ceil(ngay.length / 4)
   return (
-    <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten}>
+    <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten} onKeyDownCapture={nhanTheoPhim}>
       <LineChart data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
         <XAxis
           dataKey="day" reversed interval={0} height={TRUC_X} tickLine={false} tickMargin={0} tickSize={0} stroke="var(--border)" padding={{ left: 8, right: 8 }}

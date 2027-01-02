@@ -106,6 +106,13 @@ test("BT37-AC-2/chon-khoang 14, 30, 60 ngày đổi tại chỗ; phím mũi tên
     qua.push(nhan())
   }
   assert.deepEqual(qua, [0, 1, 2, 3, 2, 1, 0, 0].map((k) => congNgay(CUOI, -k)))
+  // chuột đứng yên trên hình: nhãn theo chuột, bấm mũi tên thì theo phím
+  const bo = svg.closest(".recharts-wrapper")!
+  await lam(() => { bo.dispatchEvent(new window.MouseEvent("mousemove", { bubbles: true, clientX: 200, clientY: 120 })) })
+  const theoChuot = nhan()
+  assert.ok(theoChuot && theoChuot < congNgay(CUOI, -5), `chuột phải chỉ một ngày cũ hơn, có ${theoChuot}`)
+  await lam(() => { svg.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })) })
+  assert.equal(nhan(), congNgay(CUOI, -1))
   assert.equal((await nhanNgay(el, "2026-12-05")).getAttribute("data-nhan-ngay"), "2026-12-05")
 })
 
