@@ -12488,14 +12488,16 @@
       ],
       "hang": "T2",
       "vai": "nen",
-      "dung_tren": [],
+      "dung_tren": [
+        "HT134"
+      ],
       "cau_giao": "Bài đo DB thử của HT134 báo hỏng khi chưa đo được gì, không báo đạt và không đứng im",
       "bat_khi": "Trên cụm dùng một lần ở M5: không nối được DB thì bài đo thoát mã khác 0 và in lỗi; phép xoá ném lỗi thì bài đo tự dừng trong hạn giờ, thoát mã khác 0 và in lỗi; đủ điều kiện thì vẫn đạt đủ số phép như trước",
       "vi_sao": "Lượt soát vòng 1 của HT134 ngày 02/01 tìm ra hai chỗ ở `probes/that.mjs`: không nối được DB thì bài đo vẫn báo đạt dù chưa đo phép nào (mức nặng), và phép xoá hỏng thì nó đứng im, giữ một chỗ chạy thử (mức vừa). Cả hai làm yếu bằng chứng dùng để ký.",
       "vung": [
         "_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/**"
       ],
-      "ghi_chu": "Tên ngắn: bài đo DB thử báo thật. Chỉ làm sau khi HT134 xoá DB thử khi kết nối đã đóng vào main; hàng HT134 nằm ở nhánh của nó nên chưa khai được ở dung_tren. Giám sát cấp mã 02/01, chưa vào mốc nào. Hàng nền, miễn số trên màn; chỉ mã đo, không chạm sản phẩm."
+      "ghi_chu": "Tên ngắn: bài đo DB thử báo thật. Chỉ làm sau khi HT134 xoá DB thử khi kết nối đã đóng vào main. Giám sát cấp mã 02/01, chưa vào mốc nào. Hàng nền, miễn số trên màn; chỉ mã đo, không chạm sản phẩm."
     },
     {
       "ma": "HT129",
