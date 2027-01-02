@@ -1,0 +1,159 @@
+{
+ "feature_plain": "Mỗi sáng, người vận hành mở trang Chất lượng và thấy cây danh bạ dự án đang sai luật ở đâu, bao nhiêu chỗ, và đêm qua có sai thêm chỗ nào không.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ ra đúng số: tám số trên màn bằng số của một câu đếm viết riêng, chạy trên bản chép dữ liệu thật. Câu đếm ấy đã chạy thử lúc 14:41 ngày 30/12."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ bắt được từng loại sai: cấy một lỗi của luật nào thì đúng kiểm của luật ấy tăng lên và gọi tên chỗ sai."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ tách chỗ sai cũ với chỗ sai mới, theo câu trả lời Hỏi-1. Sửa xong một chỗ cũ mà sinh một chỗ mới thì vẫn báo, dù tổng không đổi."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ đo một lần mỗi ngày sau 6 giờ sáng và giữ số của từng ngày."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ hiện tám ô trên trang Chất lượng: tên luật bằng lời, số chỗ sai, vài ví dụ, và đường theo ngày với mức phải về là 0. Xem được trên điện thoại."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ hiện cùng số khi mở Ops từ xa, không lộ tên nguồn hay mã tin; báo cáo buổi sáng chỉ đếm kiểm đang đỏ."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ chỉ đọc danh bạ: không sửa, không gộp, không xoá gì."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ có hướng dẫn áp, bản sao lưu và cách lùi trước khi ký, liệt chỗ nào tăng so với số ngày 30/12, rồi kiểm lại ngay sau lượt đo đầu."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ KHÔNG đếm nhầm những chỗ trông giống sai: nút đã nghỉ, cửa hàng ở chân toà chung cư, hai phân khu trùng tên ở hai dự án khác nhau."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ KHÔNG ghi «đạt» khi không đo được hoặc không có gì để đếm, và không làm hỏng việc gửi dữ liệu lên máy chủ."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa sửa chỗ sai nào. Năm việc khác sẽ sửa, hiện chưa có lịch."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Chưa chặn dữ liệu mới làm cây sai thêm; việc này chỉ báo."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chưa có danh sách đầy đủ hay nút xử lý trên màn, chỉ có số và tối đa năm ví dụ."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Chưa bỏ qua các cặp tên đã được người xem xét, vì chưa có chỗ lưu lời xem xét ấy."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Chưa gửi cảnh báo ra ngoài trang Ops."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Chưa kiểm khu thấp tầng của nguồn ngoài S16, vì các nguồn khác chưa nạp căn thấp tầng."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Chưa có nút «đã biết» trên màn: kiểm đỏ vì chỗ sai mới thì đỏ tới khi sửa."
+  },
+  {
+   "id": "OOS-8",
+   "p": "Chưa tính 64 dãy nhà của nguồn S09 đang ghi thành toà mà chưa có căn; số này hiện kèm."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ tám luật L1–L8. Trong bốn luật còn lại, ba luật không có gì để đếm; luật thứ tư (L10) kiểm bộ nạp và thuộc hàng LC1."
+  },
+  {
+   "i": 1,
+   "p": "Số thật lúc 13:27 ngày 30/12: nút loại toà 3 · dự án lồng tên 26 cặp · tên mang loại hình 4 · khu thấp tầng ghi thành một toà 41 (18.054 căn) · phân khu trùng tên 5 cặp · toà treo thẳng 19 · tin trỏ sai chỗ 5 (707 tin sai loại, 8 tin lệch dự án) · dự án chưa duyệt nhận tin 0. Mỗi luật xét cả chỗ sai thật, chỗ trông giống sai, và khi không đo được."
+  },
+  {
+   "i": 2,
+   "p": "So với đêm trước: hết lỗi, chỉ còn lỗi cũ, có lỗi mới, đổi chỗ, quay lại, đêm trước không đo, và đổi cách đếm (AC-4, AC-6)."
+  },
+  {
+   "i": 3,
+   "p": "Mọi nơi đọc các dòng này đều đã xét: trang Chất lượng, bảng kiểm chung, báo cáo sáng, bản trên máy chủ (AC-7, AC-8)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Câu đếm đối chứng chưa ra đủ tám số. Đã viết lại, mỗi luật một số."
+  },
+  {
+   "i": 1,
+   "p": "Câu hỏi cho người nêu sai giá. Đã viết lại: năm kiểm sẽ đỏ, không phải bảy."
+  },
+  {
+   "i": 2,
+   "p": "Hai câu đếm chậm có thể làm mất cả đêm. Đã sửa: luật nào đếm xong thì vẫn lưu."
+  },
+  {
+   "i": 3,
+   "p": "Chỗ sai mới không có nút «đã biết». Chấp nhận, nêu giá ngay trong câu hỏi."
+  },
+  {
+   "i": 4,
+   "p": "Tin hết hạn rồi đăng lại có thể làm đỏ giả. Đã sửa: chỗ sai cũ phải vắng bảy đêm mới coi là hết."
+  },
+  {
+   "i": 5,
+   "p": "Có một loại sai phạm hai luật cùng lúc. Đã khai trước."
+  },
+  {
+   "i": 6,
+   "p": "Thước chính có thể đủ tám mà không đo được gì. Đã sửa."
+  },
+  {
+   "i": 7,
+   "p": "Nguồn rỗng có thể hiện «đạt». Đã sửa thành «không đo được»."
+  },
+  {
+   "i": 8,
+   "p": "«Tin đã gỡ» chưa rõ nghĩa. Đã định nghĩa."
+  },
+  {
+   "i": 9,
+   "p": "Câu đếm và thiết kế so tên khác nhau ở dấu tiếng Việt. Đã thống nhất."
+  },
+  {
+   "i": 10,
+   "p": "Tên mang loại hình chưa rõ tính tới đâu. Đã chốt: chỉ tính chữ ở cuối tên."
+  },
+  {
+   "i": 11,
+   "p": "Hai dự án trùng tên hay khác tỉnh chưa rõ có tính không. Đã chốt: tính cả, hiện có 26 cặp."
+  },
+  {
+   "i": 12,
+   "p": "Chỗ sai sinh sau 02/12 có thể bị coi là cũ. Đã sửa cho hai phép đếm vốn bằng 0."
+  },
+  {
+   "i": 13,
+   "p": "Một câu đếm có thể ra kết quả khác nhau giữa hai lượt. Đã sửa."
+  },
+  {
+   "i": 14,
+   "p": "Ba chi tiết ghi chưa đúng về nhịp chạy, cách nhận ra vật và nguồn. Đã sửa."
+  }
+ ]
+}

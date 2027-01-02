@@ -1,0 +1,44 @@
+schema_version: 1
+slug: xoa-db-thu-cho-dong-ket-noi
+# E1–E4 chạm Postgres thật: chỉ ở M5, cụm dùng một lần; ở Mac mini chay.sh thoát 75 trước khi dựng gì. E5, E6 dùng máy chủ giả, không DB.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh tre
+    paths: ["pipeline/scripts/db-thu-dbv.mjs", "_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/**"]
+    expected: "exit 0, dòng cuối «that tre: 3/3 phép đạt»: bản mới 0/10 vòng đỏ, không sót DB, không phải cắt phiên; chiều đỏ bản cũ cùng lượt 10/10 vòng rơi đúng mã 57P01."
+  - id: E2
+    criterion: AC-2
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh quen
+    paths: ["pipeline/scripts/db-thu-dbv.mjs", "_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/**"]
+    expected: "exit 0, dòng cuối «that quen: 4/4 phép đạt»: pool năm phiên không ai đóng, DB vẫn mất, chờ từ 4,5 tới 7 giây, in đúng một dòng có tên DB và «còn 5 phiên»; chiều đỏ bản cũ cắt ngay, không in."
+  - id: E3
+    criterion: AC-3
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh nhanh
+    paths: ["pipeline/scripts/db-thu-dbv.mjs", "_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/**"]
+    expected: "exit 0, dòng cuối «that nhanh: 2/2 phép đạt»: trung vị 15 lần xoá xen kẽ hơn bản cũ không quá 100 ms; chiều đỏ bản chờ cố định 300 ms vượt ngưỡng."
+  - id: E4
+    criterion: AC-4
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh bon-tep
+    paths: ["pipeline/scripts/db-thu-dbv.mjs", "_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/**", "app/tests/thuoc-tinh-can-giu-cho.test.tsx", "app/tests/thuoc-tinh-can-rut.test.tsx", "app/tests/thuoc-tinh-can.test.tsx", "app/tests/danh-ba-ops-dot1.test.tsx"]
+    expected: "exit 0, bốn dòng ĐẠT của bốn tệp và dòng «ĐẠT không sót DB thử»: số ca xanh, bỏ qua từng tệp bằng probes/moc-ca.txt (đo bằng mã main trên cùng máy), mỗi tệp thấy ít nhất một DB thử trong lúc chạy; đối chứng của phép liệt kê thấy DB vừa tạo."
+  - id: E5
+    criterion: AC-5
+    executor: script
+    cmd: for n in '1 4' '2 4' '3 4' '4 2' '5 1'; do bash _acceptance/db-thu-khong-treo/probes/dtt.sh $n || exit 1; done
+    paths: ["pipeline/scripts/db-thu-dbv.mjs", "pipeline/scripts/db-thu-khong-treo.test.mjs", "_acceptance/db-thu-khong-treo/probes/**"]
+    expected: "exit 0: năm nhóm đủ 4, 4, 4, 2, 1 ca xanh, 0 đỏ, 0 bỏ qua, gồm các chiều đỏ của hồ sơ cũ; không tệp nào của hồ sơ cũ hay test cũ bị sửa."
+  - id: E6
+    criterion: AC-2
+    executor: test
+    cmd: cd pipeline && node --test scripts/xoa-db-thu.test.mjs
+    paths: ["pipeline/scripts/db-thu-dbv.mjs", "pipeline/scripts/xoa-db-thu.test.mjs"]
+    expected: "exit 0, đúng 4 ca xanh, 0 đỏ, 0 bỏ qua, trên máy chủ giả: không phiên thì một câu DROP không FORCE; 55006 thì FORCE và in số phiên; lỗi khác thì ném; ba DB cùng kẹt qua dong() đều xoá. Chiều đỏ: bản cũ FORCE ngay, không in."

@@ -1,0 +1,115 @@
+Luật cấu trúc danh bạ
+8 luật: 1 không đạt, 5 còn vi phạm cũ, 1 không đo được, 1 đạt · đo ngày 02/01, ngày theo giờ VN
+Vạch đứt là mức phải về: 0. Ngày không đo được để hở. «Cũ» là vi phạm đã có từ lần đo đầu; có vi phạm mới thì luật không đạt.
+Luật L6
+Không đạt
+Toà treo thẳng dưới dự án đã có phân khu
+20
+toà
+1 mới, 19 cũ · 17 toà có căn
+20/12
+02/01
+Ví dụ, 5 trong 20:
+Toà mẫu chưa có phân khu 20 · mới
+Toà mẫu chưa có phân khu 1
+Toà mẫu chưa có phân khu 2
+Toà mẫu chưa có phân khu 3
+Toà mẫu chưa có phân khu 4
+Luật L1
+Còn vi phạm cũ
+Nút loại toà trong cây dự án
+3
+nút
+0 mới, 3 cũ
+20/12
+02/01
+Gồm:
+Toà mẫu 1
+Toà mẫu 2
+Toà mẫu 3
+Luật L2
+Còn vi phạm cũ
+Dự án lồng tên dự án khác, chưa rõ quan hệ
+26
+cặp
+0 mới, 26 cũ · 1 cặp trùng hẳn tên
+20/12
+02/01
+Ví dụ, 5 trong 26:
+Khu Mẫu Đông và Khu Mẫu 1
+Khu Mẫu Đông và Khu Mẫu 2
+Khu Mẫu Đông và Khu Mẫu 3
+Khu Mẫu Đông và Khu Mẫu 4
+Khu Mẫu Đông và Khu Mẫu 5
+Luật L3
+Còn vi phạm cũ
+Tên mang loại hình
+4
+dự án, phân khu
+0 mới, 4 cũ · 1 là phân khu · 3 tên cần xét thêm, không tính · 7 phân khu ghi loại hàng, không tính
+20/12
+02/01
+Gồm:
+Shophouse Khu Mẫu 1
+Shophouse Khu Mẫu 2
+Shophouse Khu Mẫu 3
+Shophouse Khu Mẫu 4
+Luật L4
+Còn vi phạm cũ
+Khu thấp tầng đang ghi thành một toà
+41
+toà
+0 mới, 41 cũ · 18.054 căn thấp tầng · 2 căn chưa khai cao hay thấp tầng
+20/12
+02/01
+Ví dụ, 5 trong 41:
+Dãy liền kề mẫu 1
+Dãy liền kề mẫu 2
+Dãy liền kề mẫu 3
+Dãy liền kề mẫu 4
+Dãy liền kề mẫu 5
+Luật L5
+Còn vi phạm cũ
+Phân khu trùng tên trong một dự án
+5
+cặp
+0 mới, 5 cũ
+20/12
+02/01
+Gồm:
+Phân khu mẫu 1
+Phân khu mẫu 2
+Phân khu mẫu 3
+Phân khu mẫu 4
+Phân khu mẫu 5
+Luật L7
+Không đo được
+Tin trỏ sai chỗ trong cây
+—
+Vì: hết giờ
+20/12
+02/01
+Luật L8
+Đạt
+Dự án chưa duyệt mà đã nhận tin
+0
+dự án
+Không có vi phạm · 170 dự án chưa duyệt
+20/12
+02/01
+Luật cấu trúc danh bạ: số vi phạm theo ngày
+Ngày	Toà treo thẳng dưới dự án đã có phân khu	Nút loại toà trong cây dự án	Dự án lồng tên dự án khác, chưa rõ quan hệ	Tên mang loại hình	Khu thấp tầng đang ghi thành một toà	Phân khu trùng tên trong một dự án	Tin trỏ sai chỗ trong cây	Dự án chưa duyệt mà đã nhận tin
+20/12	19	3	26	4	41	5	5	0
+21/12	19	3	26	4	41	5	5	0
+22/12	19	3	26	4	41	5	5	0
+23/12	19	3	26	4	41	5	5	0
+24/12	Không có số	Không có số	Không có số	Không có số	Không có số	Không có số	Không có số	Không có số
+25/12	19	3	26	4	41	5	5	0
+26/12	19	3	26	4	41	5	5	0
+27/12	19	3	26	4	Không có số	5	5	0
+28/12	19	3	26	4	41	5	5	0
+29/12	19	3	26	4	41	5	5	0
+30/12	19	3	26	4	41	5	5	0
+31/12	19	3	26	4	41	5	5	0
+01/01	19	3	26	4	41	5	5	0
+02/01	20	3	26	4	41	5	Không có số	0

@@ -1,0 +1,119 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hồ sơ · xoa-db-thu-cho-dong-ket-noi</title>
+<style>
+:root{--bg:#faf9f6;--card:#fff;--bd:#e6e4de;--ink:#1f1f1d;--mut:#6c6a64;--hint:#9a988f}
+*{box-sizing:border-box}body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);margin:0;line-height:1.5;font-size:15px}
+.wrap{max-width:920px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:20px;margin:0 0 2px}h2{font-size:15px;margin:30px 0 10px;letter-spacing:.02em}
+.sub{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:3px 11px;border-radius:999px;vertical-align:middle}
+.pass{background:#E1F5EE;color:#085041}.pend{background:#FAEEDA;color:#633806}.rej{background:#FAECE7;color:#712B13}.neutral{background:#f1efe8;color:#444441}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.meta b{color:var(--ink);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--bd)}th{color:var(--mut);font-weight:600;font-size:12px}
+td a{color:#185FA5;text-decoration:none}.mono{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.eval{scroll-margin-top:14px}.eval h3{font-size:14px;margin:0 0 4px}.eval .crit{font-size:13px;color:var(--mut);margin:0 0 8px}
+pre.out{background:#1f1f1d;color:#e8e6df;border-radius:8px;padding:11px 13px;overflow:auto;max-height:280px;font-size:12px;margin:8px 0}
+.kv{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}.kv b{color:var(--ink)}
+.shot img{display:block;max-width:100%;border:1px solid var(--bd);border-radius:8px}
+.slide{position:relative}.slide .frame{position:absolute;inset:0;opacity:0;transition:opacity .35s}.slide .frame:first-child{position:relative}.slide .frame.on{opacity:1}
+.slidebar{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mut);margin-top:6px}
+.btn{font-size:12px;padding:4px 11px;border:1px solid var(--bd);border-radius:7px;background:#fff;cursor:pointer}
+.ov{background:#FAEEDA;color:#633806;border-radius:7px;padding:6px 10px;font-size:12px;display:inline-block}
+.ovok{background:#E1F5EE;color:#085041}
+.note{font-size:13px;color:var(--mut)}.flag{font-size:13px;border-radius:8px;padding:8px 11px;margin:6px 0}
+.fred{background:#FAECE7;color:#712B13}.fok{background:#E1F5EE;color:#085041}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--bd);font-size:12px;color:var(--hint)}
+ul.ck{list-style:none;padding:0;margin:0}ul.ck li{padding:5px 0;font-size:14px}ul.ck input{margin-right:8px}
+.tl{border-left:2px solid var(--bd);padding-left:14px;margin:0}.tl li{font-size:13px;margin:0 0 6px;list-style:none}
+.dai{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.o{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 11px;min-width:0}
+.o .hoi{font-size:11px;color:var(--mut);text-transform:none;letter-spacing:.02em}
+.o .tra{font-size:13px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.vang{color:var(--hint);font-style:italic}
+.chu-kho{font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 10px}.chu-kho b{color:var(--ink)}
+details.muc{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 10px;padding:0 14px}
+details.muc>summary{cursor:pointer;font-weight:600;font-size:14px;padding:11px 0}
+details.muc[open]>summary{border-bottom:1px solid var(--bd);margin-bottom:10px}
+details.muc .noi{padding:0 0 12px;font-size:13px}
+.loc{display:flex;gap:6px;margin:0 0 8px}.loc .btn[aria-pressed="true"]{background:#1f1f1d;color:#fff}
+.tl li[hidden]{display:none}
+@media (max-width:720px){.dai{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>&quot;Bài kiểm đã đạt không còn bị tính là hỏng vì DB thử bị xoá khi kết nối chưa đóng xong&quot;</h1><div class="sub">Trang hồ sơ · <span class="mono">xoa-db-thu-cho-dong-ket-noi</span> · tier T2</div>
+<section class="dai" aria-label="Hồ sơ trong một phút"><div class="o" data-o="da_giao" data-nguon="contract.md"><div class="hoi">Đã giao gì</div><div class="tra">Bài kiểm đã đạt không còn bị tính là hỏng vì DB thử bị xoá khi kết nối chưa đóng xong</div></div><div class="o" data-o="vi_sao" data-nguon="contract.md"><div class="hoi">Vì sao</div><div class="tra">Hàng nền HT134, chỉ mã kiểm thử. Lượt CI 53237411368 (02/01/2027) đỏ ở thuoc-tinh-can-giu-cho.test.tsx dù cả hai ca trong tệp đều đạt: máy chủ cắt một phiên còn đóng dở (57P01), lỗi rơi ra sau khi ca đã xong và node:test tính cả tệp là hỏng.</div></div><div class="o" data-o="trang_thai" data-nguon="contract.md"><div class="hoi">Trạng thái</div><div class="tra">Đang làm</div></div><div class="o" data-o="ngay" data-nguon="contract.md"><div class="hoi">Ngày</div><div class="tra"><span class="vang">chưa có — contract.md</span></div></div><div class="o" data-o="production" data-nguon="git main"><div class="hoi">Đã lên production chưa</div><div class="tra">chưa gộp vào main (nhánh production kho khai)</div></div><div class="o" data-o="do_gi" data-nguon="opportunity.md"><div class="hoi">Sẽ đo gì, khi nào</div><div class="tra"><span class="vang">chưa có — opportunity.md</span></div></div><div class="o" data-o="ket_qua" data-nguon="uat-session.md"><div class="hoi">Kết quả</div><div class="tra">chưa đo</div></div><div class="o" data-o="chua_lam" data-nguon="contract.md"><div class="hoi">Chưa làm gì</div><div class="tra">4 mục để ngoài phạm vi · 4 giới hạn đã biết (Notes còn chỗ nhắc giới hạn sai khuôn)</div></div><div class="o" data-o="ai_quyet" data-nguon="contract.md"><div class="hoi">Ai quyết</div><div class="tra">Cổng Phạm vi: máy đi tiếp, cửa veto mở · Cổng Bằng chứng: chưa ký</div></div></section>
+<div class="chu-kho" data-chu-kho><span data-k="tieu_chi">Tiêu chí <b>5</b></span><span data-k="phep_do">Phép đo <b>6</b></span><span data-k="luot_cham">Lượt chấm <b>1</b></span><span data-k="token">Token <b>71.037</b></span><span data-k="quyet_dinh_may">Quyết định máy <b>5</b></span><span data-k="quyet_dinh_nguoi">người <b>1</b></span><span data-k="ma">Mã <b>b0508d3</b></span></div>
+<details class="muc" id="vi-sao"><summary>Vì sao làm</summary><div class="noi"><p>Hàng nền HT134, chỉ mã kiểm thử. Lượt CI 53237411368 (02/01/2027) đỏ ở thuoc-tinh-can-giu-cho.test.tsx dù cả hai ca trong tệp đều đạt: máy chủ cắt một phiên còn đóng dở (57P01), lỗi rơi ra sau khi ca đã xong và node:test tính cả tệp là hỏng.</p></div></details>
+<details class="muc" id="da-hua"><summary>Đã hứa</summary><div class="noi"><ol class="hua"><li data-ac="AC-1"><b>AC-1</b> — Given một pool vừa `end()` mà máy chủ nhận lời đóng trễ 300 ms, When xoá DB thử, Then không lỗi nào rơi ra ngoài; bản trước khi sửa phải đỏ 57P01 ở</li><li data-ac="AC-2"><b>AC-2</b> — Given một hay nhiều DB còn kết nối không ai đóng, When xoá DB thử, Then DB nào cũng được xoá, mỗi DB trong 7 giây, và mỗi DB có một dòng nêu tên cùng số</li><li data-ac="AC-3"><b>AC-3</b> — Given mọi phiên đã đóng, When xoá DB thử, Then không chậm hơn cách cũ quá 100 ms (trung vị 15 lần).</li><li data-ac="AC-4"><b>AC-4</b> — Given bốn tệp test của app vừa dùng pool vừa xoá DB thử, When chạy trên cụm dùng một lần, Then bốn tệp xanh, đủ số ca như trên main, không sót DB thử.</li><li data-ac="AC-5"><b>AC-5</b> — Given bộ kiểm của hồ sơ `db-thu-khong-treo`, When chạy lại mà không sửa dòng nào của nó, Then vẫn đạt: mở lần lượt, xoá hết rồi mới báo lỗi, hết giờ thì tự thoát.</li></ol></div></details>
+<details class="muc" id="thiet-ke"><summary>Thiết kế</summary><div class="noi"><p class="mono" data-design-doc>docs/superpowers/specs/2027-01-02-xoa-db-thu-cho-dong-ket-noi-design.md</p></div></details>
+<details class="muc" id="quyet-dinh"><summary>Quyết định</summary><div class="noi"><div class="loc" role="group" aria-label="Lọc quyết định"><button class="btn" data-loc="tat-ca" aria-pressed="true">Tất cả 6</button><button class="btn" data-loc="may" aria-pressed="false">Máy 5</button><button class="btn" data-loc="nguoi" aria-pressed="false">Người 1</button></div><ol class="tl" data-dong-thoi-gian><li data-loai="may" data-id="d-20270102T031043Z-1"><b>2027-01-02</b> · Máy · approach · S1 — Đã tra tri thức: Test xoá DB thử khi kết nối còn đóng dở<div class="note">Kho đã khai tri_thuc — bước thiết kế tra trang trước khi chọn.</div></li><li data-loai="may" data-id="d-20270102T031043Z-2"><b>2027-01-02</b> · Máy · descope · S1 — Không gộp việc sửa phép đo E3 của HT119 vào hàng này<div class="note">Hai việc khác vật: E3 là thước của một hồ sơ đã ký và chỉ sửa được sau khi PR 925 vào main; hàng này là khung DB thử dùng chung, phải đo ở M5. Gộp thì việc nhỏ phải chờ việc lớn.</div></li><li data-loai="nguoi" data-id="d-20270102T031135Z-3"><b>2027-01-02</b> · Người (phiên giám sát) · approach · S1 — Hết hạn chờ mà còn phiên thì vẫn xoá DB và in số phiên còn mở; tách việc E3 của HT119 thành hàng HT135<div class="note">Giám sát phán 02/01: không để DB thử sót, và hai việc khác vật. Gộp HT134 sau loạt đang chấm vì nó sửa tệp dùng chung.</div></li><li data-loai="may" data-id="d-20270102T035911Z-4"><b>2027-01-02</b> · Máy · approach · S1 — xoaDbThu chờ số phiên của DB về 0, hạn 5 giây, rồi mới xoá; không sửa từng tệp test và không bắt bỏ qua lỗi 57P01<div class="note">Đo ở M5: lời đóng trễ thì 10/10 vòng đỏ 57P01, client 0/10 (discovery/SO-DO-M5.md). Sửa một chỗ thì tệp test viết sau cũng hưởng.</div></li><li data-loai="may" data-id="d-20270102T040503Z-5"><b>2027-01-02</b> · Máy · approach · S1 — Câu xoá đầu bỏ FORCE để Postgres tự chờ phiên đóng tối đa 5 giây; hết hạn thì in số phiên rồi mới cắt; không tự viết vòng đọc số phiên<div class="note">Mã nguồn Postgres 17 đã có bước chờ ấy (CountOtherDBBackends, 50 lần cách 100 ms) và báo luôn số phiên. Bước soi lỗ hổng nêu lối này.</div></li><li data-loai="may" data-id="d-20270102T072315Z-6"><b>2027-01-02</b> · Máy · revisit · gate2 — Ngoài-2: ghi Known limits<div class="note">máy tự định tuyến theo đề xuất S4 «known-limits» — kho bật feature_loop.route_out_of_contract</div></li></ol></div></details>
+<details class="muc" id="bang-chung"><summary>Bằng chứng</summary><div class="noi">
+<div class="card" style="margin-top:12px"><span class="badge pass">PASS</span>
+<div class="meta"><span>Verified by: <b>fresh-context verification subagent</b></span><span>Human signoff: <b>CHƯA ký</b></span><span>enforcement: <b>strict</b></span></div></div>
+<h2>Các eval</h2><div class="card" style="padding:4px 8px"><table><thead><tr><th>Eval</th><th>Tiêu chí</th><th>Loại</th><th>Verdict</th><th>run_id</th><th>verified_at</th></tr></thead><tbody>
+<tr><td><a href="#E1">E1</a></td><td>AC-1</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-xoa-db-thu-cho-dong-ket-noi-E1-r1</td><td class="mono">2027-01-02T06:25:09Z</td></tr>
+<tr><td><a href="#E2">E2</a></td><td>AC-2</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-xoa-db-thu-cho-dong-ket-noi-E2-r1</td><td class="mono">2027-01-02T06:25:09Z</td></tr>
+<tr><td><a href="#E3">E3</a></td><td>AC-3</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-xoa-db-thu-cho-dong-ket-noi-E3-r1</td><td class="mono">2027-01-02T06:25:09Z</td></tr>
+<tr><td><a href="#E4">E4</a></td><td>AC-4</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-xoa-db-thu-cho-dong-ket-noi-E4-r1</td><td class="mono">2027-01-02T06:25:09Z</td></tr>
+<tr><td><a href="#E5">E5</a></td><td>AC-5</td><td>script</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-xoa-db-thu-cho-dong-ket-noi-E5-r1</td><td class="mono">2027-01-02T06:25:09Z</td></tr>
+<tr><td><a href="#E6">E6</a></td><td>AC-2</td><td>test</td><td><span class="badge pass">PASS</span></td><td class="mono">minted-xoa-db-thu-cho-dong-ket-noi-E6-r1</td><td class="mono">2027-01-02T06:25:09Z</td></tr>
+</tbody></table></div>
+<h2>Chi tiết từng eval</h2>
+<div class="card eval" id="E1"><h3><span class="badge pass">PASS</span> &nbsp;E1 · script</h3><p class="crit">AC-1: Given một pool vừa `end()` mà máy chủ nhận lời đóng trễ 300 ms, When xoá DB thử, Then không lỗi nào rơi ra ngoài; bản trước khi sửa phải đỏ 57P01 ở</p>
+<div class="kv"><span>run_id <b>minted-xoa-db-thu-cho-dong-ket-noi-E1-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh</b></span><span>verified_at <b>2027-01-02T06:25:09Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">may-phu-xuat-xu: M5-3 phu-3
+
+__EXIT=0</pre>
+</div>
+<div class="card eval" id="E2"><h3><span class="badge pass">PASS</span> &nbsp;E2 · script</h3><p class="crit">AC-2: Given một hay nhiều DB còn kết nối không ai đóng, When xoá DB thử, Then DB nào cũng được xoá, mỗi DB trong 7 giây, và mỗi DB có một dòng nêu tên cùng số</p>
+<div class="kv"><span>run_id <b>minted-xoa-db-thu-cho-dong-ket-noi-E2-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh</b></span><span>verified_at <b>2027-01-02T06:25:09Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">may-phu-xuat-xu: M5-3 phu-3
+
+__EXIT=0</pre>
+</div>
+<div class="card eval" id="E3"><h3><span class="badge pass">PASS</span> &nbsp;E3 · script</h3><p class="crit">AC-3: Given mọi phiên đã đóng, When xoá DB thử, Then không chậm hơn cách cũ quá 100 ms (trung vị 15 lần).</p>
+<div class="kv"><span>run_id <b>minted-xoa-db-thu-cho-dong-ket-noi-E3-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh</b></span><span>verified_at <b>2027-01-02T06:25:09Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">may-phu-xuat-xu: M5-3 phu-3
+
+__EXIT=0</pre>
+</div>
+<div class="card eval" id="E4"><h3><span class="badge pass">PASS</span> &nbsp;E4 · script</h3><p class="crit">AC-4: Given bốn tệp test của app vừa dùng pool vừa xoá DB thử, When chạy trên cụm dùng một lần, Then bốn tệp xanh, đủ số ca như trên main, không sót DB thử.</p>
+<div class="kv"><span>run_id <b>minted-xoa-db-thu-cho-dong-ket-noi-E4-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh</b></span><span>verified_at <b>2027-01-02T06:25:09Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">may-phu-xuat-xu: M5-3 phu-3
+
+__EXIT=0</pre>
+</div>
+<div class="card eval" id="E5"><h3><span class="badge pass">PASS</span> &nbsp;E5 · script</h3><p class="crit">AC-5: Given bộ kiểm của hồ sơ `db-thu-khong-treo`, When chạy lại mà không sửa dòng nào của nó, Then vẫn đạt: mở lần lượt, xoá hết rồi mới báo lỗi, hết giờ thì tự thoát.</p>
+<div class="kv"><span>run_id <b>minted-xoa-db-thu-cho-dong-ket-noi-E5-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">_acceptance/db-thu-khong-treo/probes/dtt.sh</b></span><span>verified_at <b>2027-01-02T06:25:09Z</b></span><span>baseline <b>green</b></span></div>
+<pre class="out">ℹ duration_ms 118.91825
+
+__EXIT=0</pre>
+</div>
+<div class="card eval" id="E6"><h3><span class="badge pass">PASS</span> &nbsp;E6 · test</h3><p class="crit">AC-2: Given một hay nhiều DB còn kết nối không ai đóng, When xoá DB thử, Then DB nào cũng được xoá, mỗi DB trong 7 giây, và mỗi DB có một dòng nêu tên cùng số</p>
+<div class="kv"><span>run_id <b>minted-xoa-db-thu-cho-dong-ket-noi-E6-r1</b></span><span>exit_code <b>0</b></span><span>verifier <b class="mono">không có nguồn</b></span><span>verified_at <b>2027-01-02T06:25:09Z</b></span><span>baseline <b>n-a</b></span></div>
+<pre class="out">ℹ duration_ms 71.588375
+
+__EXIT=0</pre>
+</div>
+<h2>Eval không phân biệt (Analyst)</h2><div class="flag fred">Eval không phân biệt (đạt ở cả nhánh lẫn baseline):
+- E5: đạt cả trên code cũ. Đây là rào hồi quy có chủ ý của AC-5 (bộ kiểm của hồ sơ db-thu-khong-treo phải vẫn đạt mà không sửa).
+E1, E2, E3, E4, E6 không đo được trên baseline, nên báo cáo này không có số A/B cho chúng.
+- bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh tre: bo qua baseline: tep _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh co o cay dang kiem nhung chua co o merge-base 1748f0b2f00aa9d7638c71bd5c47d4a2d3294182 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh quen: bo qua baseline: tep _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh co o cay dang kiem nhung chua co o merge-base 1748f0b2f00aa9d7638c71bd5c47d4a2d3294182 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh nhanh: bo qua baseline: tep _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh co o cay dang kiem nhung chua co o merge-base 1748f0b2f00aa9d7638c71bd5c47d4a2d3294182 — eval moi, chay tren code cu khong phan biet gi
+- bash _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh bon-tep: bo qua baseline: tep _acceptance/xoa-db-thu-cho-dong-ket-noi/probes/chay.sh co o cay dang kiem nhung chua co o merge-base 1748f0b2f00aa9d7638c71bd5c47d4a2d3294182 — eval moi, chay tren code cu khong phan biet gi
+- cd pipeline &amp;&amp; node --test scripts/xoa-db-thu.test.mjs: bo qua baseline: tep pipeline/scripts/xoa-db-thu.test.mjs co o cay dang kiem nhung chua co o merge-base 1748f0b2f00aa9d7638c71bd5c47d4a2d3294182 — eval moi, chay tren code cu khong phan biet gi</div>
+<h2>Vòng verify</h2><ul class="tl"><li>Round 1: sáu eval và chín lệnh suite đều đạt; không có eval hỏng.</li></ul>
+</div></details>
+<details class="muc" id="tai-nguyen"><summary>Tài nguyên</summary><div class="noi"><table data-tai-nguyen><thead><tr><th>Khối</th><th>Tác tử</th><th>Token đầu ra</th></tr></thead><tbody><tr><td>S4 round 1</td><td>22</td><td>71.037</td></tr></tbody></table><p class="note">1 lượt chấm · tổng 71.037 token</p></div></details>
+<details class="muc" id="gioi-han"><summary>Giới hạn và ngoài hợp đồng</summary><div class="noi"><ul data-gioi-han><li data-loai="ngoai">Các lệnh `DROP … WITH (FORCE)` tự viết ngoài `xoaDbThu`, gồm ba tệp test của data-api có dùng pool. Chưa thấy chúng đỏ vì lỗi này.</li><li data-loai="ngoai">Câu xoá ở đầu `taoDbThu`: lúc ấy chưa có kết nối nào của lượt.</li><li data-loai="ngoai">Ca `VH6-AC-9g` đỏ cùng lượt CI: lỗi khác, của hàng VH6 (giám sát báo đã có phiên sửa).</li><li data-loai="ngoai">Phép đo E3 của HT119: hàng HT135 «danh sách tệp của E3», lý do ở sổ quyết định.</li><li data-loai="gioi-han">Đoạn cuối đầu ra được giữ lại của E1 tới E4 chỉ có dòng xuất xứ máy và mã thoát; của E5 và E6 chỉ có thời lượng và mã thoát. Các dòng tổng kết mà phần «expected» nêu (số phép đạt, số ca xanh, chiều đỏ) không nằm trong báo cáo này. Kết quả PASS của sáu eval dựa trên mã thoát.</li><li data-loai="gioi-han">Công cụ đo của E1 tới E3 (probes/that.mjs) có thể thoát 0 mà chưa chạy phép nào (xem mục «Ngoài hợp đồng»). Trước khi ký nên mở nhật ký lượt chạy và tìm dòng «that tre: 3/3», «that quen: 4/4», «that nhanh: 2/2».</li><li data-loai="gioi-han">Giờ ở các khối bằng chứng không được đo riêng cho từng lệnh: lấy chung từ dấu giờ trong run_id của lệnh suite pipeline_that.</li><li data-loai="gioi-han">Hợp đồng đã ghi: hàng này chứng cách hỏng đã dựng lại được nay đã hết, không chứng CI sẽ hết mọi ca đỏ may rủi.</li></ul></div></details>
+<details class="muc" id="giao"><summary>Giao</summary><div class="noi"><div class="kv" data-giao><span>Mã đã chấm <b class="mono">b0508d36dd55632af193445e361f01884fbef28c</b></span><span>Ngày ký <b>—</b></span><span>Cổng Phạm vi: máy đi tiếp, cửa veto mở · Cổng Bằng chứng: chưa ký</span><span data-pr>chưa gộp</span></div><p class="note">chưa gộp vào main (nhánh production kho khai)</p></div></details>
+<details class="muc" id="gia-tri"><summary>Giá trị</summary><div class="noi"><span class="vang">chưa có — opportunity.md</span></div></details>
+<div class="foot">Trang trình bày · KHÔNG quyết — <span class="mono">evidence-report.md</span> + hook là nguồn-sự-thật. Sinh từ run đã verify; ảnh/output gắn run_id.</div>
+<script>
+document.querySelectorAll('[data-loc]').forEach(function(b){b.addEventListener('click',function(){var v=b.getAttribute('data-loc');document.querySelectorAll('[data-loc]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});document.querySelectorAll('[data-dong-thoi-gian] li').forEach(function(li){li.hidden=!(v==='tat-ca'||li.getAttribute('data-loai')===v);});});});
+document.querySelectorAll('.slide').forEach(function(s){var fr=s.querySelectorAll('.frame');if(fr.length<2)return;var i=0;fr[0].classList.add('on');var adv=function(){fr[i].classList.remove('on');i=(i+1)%fr.length;fr[i].classList.add('on');};s._t=setInterval(adv,1600);var bar=s.nextElementSibling,b=bar?bar.querySelector('[data-toggle]'):null;if(b)b.addEventListener('click',function(){if(s._t){clearInterval(s._t);s._t=null;b.textContent='▶ Chạy';}else{s._t=setInterval(adv,1600);b.textContent='⏸ Tạm dừng';}});});
+</script>
+</div></body></html>
