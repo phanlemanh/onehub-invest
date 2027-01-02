@@ -5,7 +5,7 @@ slug: gom-tin-thue-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2027-01-01
 design_doc: docs/superpowers/specs/2026-12-30-gom-tin-thue-cung-can-design.md
