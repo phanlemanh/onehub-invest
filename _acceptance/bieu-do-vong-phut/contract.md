@@ -95,6 +95,10 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 - Nhánh đã ghép LC3 `0bec6de7f` (kiem-luat-cau-truc-hang-dem) trước vòng chấm 1, theo phán của giám sát ngày 02/01/2027: hai hồ sơ cùng sửa `app/src/lib/dq-checks.ts` và
   `pipeline/do-lam-giau.mjs`, chấm trước khi ghép thì bằng chứng cũ ngay lúc LC3 vào main. Thứ tự: LC3 vào main, nhánh lấy main, CI trên GitHub xanh trừ `gate`, rồi mới chấm.
   LC3 sẽ phải ghim lại một lần vì hai tệp chung.
+- Nhánh đã ghép NB16 thứ tự nhãn khi đối chiếu (PR 936, `da30c7d48`) trước vòng chấm 3, theo phán của giám sát ngày 03/01/2027: vòng 2 có một ca test app đỏ (NB2-AC-2) ở
+  `app/src/lib/labels-luot-hai.ts`, tệp BT37 không sửa. Bốn câu `ORDER BY` ở `labels-luot-hai.ts`, `labels-queries.ts`, `pipeline/do-hang-ngay.mjs`, `pipeline/do-mot-can-nha.mjs`, ca
+  `app/tests/thu-tu-nhan.test.tsx` và `_acceptance/thu-tu-nhan-khi-doi-chieu/` thuộc hàng NB16, có bằng chứng riêng ở hồ sơ ấy. Lúc ghi dòng này PR 936 chưa vào main nên chúng hiện trong
+  phần đổi của nhánh.
 - Bộ app chạy trên M5 ngày 02/01/2027 (cây `2fff8f79b`, chế độ CI, DB trống tên `oneinvest_suite_*`) có 10 ca đỏ, cùng mười tên với lượt của HT134 trên nhánh không có BT37. CI trên GitHub
   tự bỏ qua mười ca ấy vì tên DB hay biến `DATABASE_URL` khác; không tệp test nào trong đó đổi ở nhánh này. Lý do đọc từ nhật ký lượt chạy:
   - Thiếu khu vực trong bảng `areas` của DB trống: `AC-4 offers-public khai cờ`, `AC-4 offers-public đối chứng cờ false`, `ca-doi-chieu` (khoá ngoại `area_id`).
