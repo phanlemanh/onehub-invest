@@ -5,7 +5,7 @@ slug: gom-tin-thue-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2027-01-01
 design_doc: docs/superpowers/specs/2026-12-30-gom-tin-thue-cung-can-design.md
@@ -114,6 +114,10 @@ Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao 
   - Số căn kèm chữ cái «S9.0812A» chỉ đọc ra toà (7 · 0); hai ba chữ kèm bốn số mà số cuối từ 40 («GS2845») coi là mã môi giới (22 · 1); tầng «12A» (0 · 0).
 - **Mất dữ liệu ảnh ở một lượt** (câu đọc ảnh lỗi): nhóm thuê chỉ còn dựa vào mã; tin bán thiếu m² mất luôn cớ tách «hai bộ ảnh rời nhau», nên về lý thuyết có thể gom thêm. Đo trên bản chép: nhóm bán không đổi, 0 tin gom thêm; lượt sau đọc được ảnh thì nhóm tính lại.
 - **Phép đo đổi sau ngày duyệt**: E8 so hợp đồng GT19 từng chữ ở mọi mục, trừ dòng `status` và các mục «Known limits» trong Notes, vì mở lại rồi ký lại GT19 tự đổi hai chỗ ấy. Đổi một ngưỡng, hạng rủi ro hay một ghi chú khác thì phép so phải đỏ.
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-02:
+  - Trong hợp đồng, AC-2: mã viết kiểu «S5.03-1208» bị đọc mất số căn, nên hai căn khác nhau viết kiểu ấy và dùng chung ảnh có thể thành một dòng; đo bản chép tới 30/12 thì 0 trong 14.858 tin thuê viết đúng kiểu ấy, 15 tin cùng họ, không nhóm nào gom sai vì lỗi này. Sửa ở GT25 siết dấu chữ tin bán.
+  - Ngoài-1: Một phép tự kiểm đỏ vì bản phá văng lỗi chứ không phải vì gom sai; nếu sau này luật không dùng mã trục cho tin thuê bị hỏng, phép tự kiểm có thể không báo đúng chỗ.
+  - Ngoài-2: Bảng ca kiểm đưa thẳng mã vào luật, không đi qua bộ đọc chữ, nên có thể báo đạt trong khi vài kiểu viết mã ở bài thật vẫn khiến hai căn chung ảnh bị gộp.
 - Hỏi-1 và Hỏi-2 ở trên ghi đúng câu lúc duyệt; phần «chữ của cùng người» và «tin bán nhờ ảnh» trong đó đã bị lần sửa này thay.
 - Thước đóng MS4 theo «dòng lặp có bằng chứng» nằm ở thẻ chung của phiên audit, không hỏi ở đây.
 - Giới hạn biết trước: một người dùng cùng một ảnh nhà trống cho hai căn khác nhau mà bài không nêu toà hay tầng thì máy và người đọc đều không thấy. Mọi tin vẫn mở được trong mục «Tin cùng căn».

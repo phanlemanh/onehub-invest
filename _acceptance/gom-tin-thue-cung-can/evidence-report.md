@@ -1,14 +1,14 @@
 ---
 schema_version: 2
 feature_slug: gom-tin-thue-cung-can
-verdict: PENDING-JUDGMENT
+verdict: PASS
 failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 81808e1a99ff9f43e40070613d91c6e003d48154
-human_signoff:
+human_signoff: Mạnh 2027-01-02
 ---
 
 # Evidence Report: gom-tin-thue-cung-can
@@ -36,7 +36,7 @@ Giờ `verified_at` trong các khối dưới lấy theo dấu giờ nằm trong
   run_id: minted-gom-tin-thue-cung-can-E1-r3
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/nhom-cung-can-thue.test.mjs
   verified_at: 2027-01-02T08:05:21Z
   output: |
     ℹ duration_ms 170.420209
@@ -46,7 +46,7 @@ Giờ `verified_at` trong các khối dưới lấy theo dấu giờ nằm trong
   run_id: minted-gom-tin-thue-cung-can-E2-r3
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/nhom-cung-can-thue.test.mjs
   verified_at: 2027-01-02T08:05:21Z
   output: |
     ℹ duration_ms 1848.424333
@@ -86,7 +86,7 @@ Giờ `verified_at` trong các khối dưới lấy theo dấu giờ nằm trong
   run_id: r3-l6-1-20270102080521
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T08:05:21Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
