@@ -1,0 +1,107 @@
+{
+ "pr": 924,
+ "tep": [
+  "LO-TRINH.html",
+  "PRODUCT-MAP.md",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/card-plain.json",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/card.html",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/contract.md",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/decisions.jsonl",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/design-floor.json",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/evals.yaml",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/evidence-page.html",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/evidence-report.md",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/gap-probe.md",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/probes/ban-pha.mjs",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/review-findings.md",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/run-log.jsonl",
+  "_acceptance/s06-trang-hong-khong-mat-ca-muc/usage-report.md",
+  "_acceptance/so-gioi-han.tsv",
+  "docs/superpowers/specs/2026-12-30-s06-trang-hong-khong-mat-ca-muc-design.md",
+  "pipeline/collect-chotot.mjs",
+  "pipeline/hang-viec/doi-chieu.mjs",
+  "pipeline/lib/quet-muc-s06.mjs",
+  "pipeline/scripts/doi-chieu-dung-luot.test.mjs",
+  "pipeline/scripts/hang-viec-bong.test.mjs",
+  "pipeline/scripts/quet-muc-s06.test.mjs",
+  "pipeline/scripts/s06-thu-do-ca-luot.test.mjs",
+  "pipeline/scripts/so-nhom.itest.mjs",
+  "pipeline/test-nua.json",
+  "scripts/chotot-daily.sh"
+ ],
+ "commit": [
+  "1b6c6db98f671d38c59d24b19578cd70f55c83af",
+  "a30ecafe33339be89e59e44e5b89fde9dab25eb3",
+  "33794208be8b48d4ccc55046d73744984703d7e4",
+  "77f0ae715fb8a7b3300055f8b847fa8ed37556bf",
+  "e9200414a756db00c262fdbec54ea4dff33034e5",
+  "5fa8d7752f52aa622a0039b2de9e5ce4a6307c74",
+  "3da68b494cf672005d74729cdee217a1a3fdf286",
+  "fb9dfe0bc3dac09550158d7f48d628f2401db024",
+  "d2f7e2d546981527b1620717220b2c6633cc2a8c",
+  "33b17556faf41389e53adeabe5c60e59827e43f9",
+  "fd738a5ed8f5d7742ce0115536a29c245efe0ab1",
+  "38c1b6adb5ff40a7003dfcf37fdd8886cae8619a",
+  "69f197d8b9718d6ed14799117462a2f0f801e67f",
+  "07c0b08ada7dfd7cfd191c24c996b025d1f94afc",
+  "e06a54dd30b0c3371e8909a408a708a3703f76b3",
+  "a1e0ec6088556260562ccca3e9a9a7199b1912dd",
+  "55d02b3236e525d042bdd1b4535c3caf28e937df",
+  "1549afecd81e59a3f773bc26a34b18517620d47b",
+  "b4b5cf1c708d988acbadba3afd594932db3ec867",
+  "4fa35551e85692f731aa0983729c7f0525306cf4"
+ ],
+ "luot": [
+  {
+   "id": 53198815423,
+   "sha": "4fa35551e85692f731aa0983729c7f0525306cf4",
+   "tao": "2027-01-01T20:59:27Z",
+   "trangThai": "completed",
+   "bam": "6bb48258e61d28c1193d3db49209d317e68d390c",
+   "job": [
+    {
+     "ten": "app",
+     "trangThai": "completed",
+     "ket": "success",
+     "tu": "2027-01-01T20:59:30Z",
+     "den": "2027-01-01T21:10:24Z"
+    },
+    {
+     "ten": "data-api",
+     "trangThai": "completed",
+     "ket": "success",
+     "tu": "2027-01-01T20:59:30Z",
+     "den": "2027-01-01T21:04:30Z"
+    },
+    {
+     "ten": "scripts",
+     "trangThai": "completed",
+     "ket": "success",
+     "tu": "2027-01-01T20:59:30Z",
+     "den": "2027-01-01T21:11:25Z"
+    },
+    {
+     "ten": "agent",
+     "trangThai": "completed",
+     "ket": "success",
+     "tu": "2027-01-01T20:59:30Z",
+     "den": "2027-01-01T21:05:39Z"
+    },
+    {
+     "ten": "pipeline",
+     "trangThai": "completed",
+     "ket": "success",
+     "tu": "2027-01-01T20:59:30Z",
+     "den": "2027-01-01T21:27:34Z"
+    },
+    {
+     "ten": "collector",
+     "trangThai": "completed",
+     "ket": "success",
+     "tu": "2027-01-01T20:59:30Z",
+     "den": "2027-01-01T21:03:51Z"
+    }
+   ]
+  }
+ ]
+}
