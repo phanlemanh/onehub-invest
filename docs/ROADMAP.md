@@ -1854,6 +1854,29 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
     - **Chưa phủ:** đường lên cloud và view danh bạ chưa đọc sổ (BT11b); tới lúc ấy, tắt quyền thông tin dự án hay giá chủ đầu tư thì CI đỏ
       và nêu đường phải sửa, chứ dữ liệu chưa tự ngừng ra.
 
+86. **Ngày khép bảy mốc, việc trong từng mốc và ba câu đo** (01/01/2027). Việc: HT129 ngày mốc và việc vào mốc. Sửa vế «không gắn ngày» của sáu
+    mốc MSD (mục 78) và hạn 10/12 của MS4 (mục 72).
+    - **Lời Mạnh:** 01/01 lúc 09:08:31 giờ Việt Nam (02:08:31Z), gõ ở phiên giám sát, nguyên văn: «Thẻ ngày mốc 30/12: theo khuyến nghị cả năm
+      câu, ngày theo bảng 01/01: MS4 11/01, MSD6 14/01, MSD1 24/01, MSD2 25/01, MSD3 28/01, MSD5 28/01, MSD4 30/01».
+    - **Câu 1, ngày khép:** MS4 một căn một dòng 11/01 · MSD6 quyền dùng của nguồn 14/01 · MSD1 vòng thu 24/01 · MSD2 vòng phút 25/01 · MSD3 vòng
+      đêm 28/01 · MSD5 vòng canh 28/01 · MSD4 vòng học 30/01. Ngày trên thẻ 30/12 đã bị bảng này thay. Căn cứ: lượt tính lại sáng 01/01, mức 8 trên
+      10, giả định bốn việc chạy song song. Phiên audit so nhịp mỗi sáng và báo khi hụt.
+    - **Câu 2, chín việc ra khỏi mốc, làm sau** (mốc mới MSD0-sau, chưa có hạn): VH8 RAM và swap máy thu trên Ops · DO1b mẫu soát theo khu trọng
+      tâm · HD18 tên đường ghi thêm ngõ · DV8 dọn khu không làm dừng lượt nạp · TVN1 đúng danh sách nhóm đang thu · CG21 soát tên nguồn bằng bộ
+      chung · HT38 so cột với lược đồ thật · HT42 chuỗi kết nối giả hết tài khoản · NG7 giao người phụ trách môi giới (vẫn tạm dừng).
+    - **Câu 2, mười việc vào mốc:** MS4: GT21 gom tin thuê cùng căn, HT118 ô Gom cụm đếm đúng S03 · MSD1: ZC43 S06 một trang hỏng không mất cả
+      mục · MSD2: AC7 ảnh cho tin mới, BT37 biểu đồ vòng phút · MSD3: GT22 tin S03 ngừng rao, BT23 rút tin ở lượt đêm · MSD5: HT111 cảnh báo
+      tới điện thoại, HT114 báo máy thu chết đúng hẹn, HT121 báo khi một mục thu tụt hẳn.
+    - **Câu 3, thước khép MS4:** còn 0 cặp dòng S03 trên Căn giá tốt có bằng chứng cùng căn mà không có lý do để tách. Sáng 30/12 còn 126 dòng lặp
+      (thuê 109, bán 17). Định nghĩa bằng chứng và lý do ở ghi chú mốc MS4.
+    - **Câu 4, căn đạt chuẩn:** đếm theo khung 08/11 (mỗi loại nhà một đích riêng), chỉ tính S03, S06 làm thước so, nối 78 tin đã gắn đúng căn vào
+      phép đếm. Làm trong DO5 nối căn vào thang bậc; có số đúng rồi mới trình đích mới.
+    - **Câu 5, thước 1 của đợt:** 100% lượt của 18 lịch có sổ, bảy ngày liền. Sáu lịch được miễn, có tên: nhịp S03, canh S03, dịch vụ nhận bài, gửi
+      cảnh báo, tự bật cơ sở dữ liệu, áp lệnh từ Ops. Chữ đầy đủ: `docs/plan/dot/msd-nam-vong/LUAT-rieng.md`.
+    - **MSB danh bạ môi giới khép**, ngày khép 19/12 (ngày hàng cuối giao): đo lại 30/12, 7.368 trên 7.983 môi giới S06 có SĐT của chính mình.
+    - **Lời này KHÔNG phủ:** phạm vi GT21, phạm vi và việc áp luật 21 ngày của GT22, luật rút tin của BT23 (mỗi việc một thẻ riêng) · gửi cảnh báo
+      thử và khoá của HT111, HT114 · ghi cloud, lịch launchd mới, xoá dữ liệu.
+
 ## 4. LỘ TRÌNH THỐNG NHẤT
 
 > Từ 23/10 việc sắp làm và mốc nằm ở `docs/plan/lo-trinh.json` (đợt `phan-loai-2310` PL1–PL31, `cam-mau-2310`
@@ -1883,6 +1906,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
 > kho chạy kit Delivery Loop 3.10.0 (HT65, PR #803). Sáu mốc có ngày đã đủ hàng và đóng: MS5a (07/12), MSV2 (05/12), MSV1
 > (11/12), MSA (08/12), MS5c (16/12), MS5b (19/12); MS3 đã khép 06/12. MS4 và MSB chưa đóng vì thước chưa đổi trên màn. GT6
 > sang MSD3, ZC29 sang MSD2, NG5 và NG7 sang MSD6; đợt kế là MSD.
+>
+> **Từ 01/01 (mục 86):** bảy mốc có ngày khép: MS4 11/01, MSD6 14/01, MSD1 24/01, MSD2 25/01, MSD3 28/01, MSD5 28/01, MSD4 30/01. Mười việc vào
+> mốc, chín việc sang MSD0-sau. MSB khép (19/12).
 
 ### Mục tiêu dữ liệu ra mắt 05/11 (Mạnh chốt 31/10, mức «thách thức»)
 
