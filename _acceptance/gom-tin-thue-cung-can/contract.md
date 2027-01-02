@@ -78,7 +78,7 @@ Hàng này xong khi số trên dữ liệu thật đổi, không xong ở lúc g
 
 Lệnh đo sau áp: phép đếm của AC-3 ở chế độ chỉ đọc. Số trôi theo ngày nên ngưỡng tính theo tỉ lệ, không ghim số dòng.
 
-Bảng trên là số lúc duyệt phạm vi, theo luật trước lần sửa 02/01. Với luật đã sửa, bản chép DB ở M5 (tin tới 30/12) cho: thuê 1.704 tin còn 1.607 dòng (94,3%), bán 709 tin còn 528 dòng (74,5%; luật GT19 là 535), 0 dòng lặp ở cả hai. Hai tỉ lệ nằm trong khoảng của AC-3, khoảng không đổi.
+Bảng trên là số lúc duyệt phạm vi, theo luật trước lần sửa 02/01. Với luật sẽ áp, bản chép DB ở M5 (tin tới 30/12, đo 12:46 ngày 02/01) cho: thuê 1.677 tin còn 1.581 dòng (94,3%), bán 706 tin còn 526 dòng (74,5%), 0 dòng lặp ở cả hai. Hai tỉ lệ nằm trong khoảng của AC-3, khoảng không đổi.
 
 Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao sau 21 ngày» ghép sau hàng này, sẽ làm cả 1.679 và 527 giảm thêm; hồ sơ GT22 đo lại tỉ lệ của mình.
 
@@ -101,6 +101,11 @@ Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao 
 - **Giới hạn đã biết của GT19** (Mạnh gõ «Đồng ý» ở phiên thợ 2027-01-02T02:14:40Z): đọc tay vòng 2 ngờ 5 và 6 nhóm bán trên 115, cận trên 95% là 10,9%, quá trần 10% của AC-4 GT19. Không nhóm nào bị kết luận là khác căn; cả 7 nhóm bị ngờ đã chung nhóm từ 27/12, GT21 không sinh thêm. Ngoại lệ chỉ cho đúng bảng ấy, khoá theo mã băm; trần giữ nguyên. GT25 «siết dấu chữ tin bán» sửa, đo trên mẫu mới. Chạm một câu của AC-7.
 - **Sửa sau vòng chấm 1** (02/01/2027, dừng giữa chừng vì chắc chắn đỏ; không tiêu chí, ngưỡng nào đổi): số căn viết liền không còn bị che bởi mã môi giới chung (AC-2) · danh sách trường đọc từ hằng sinh · phép đếm riêng của E3 đọc đủ ảnh đứng sau ảnh tải lỗi.
   Đo lại trên cùng bản DB: tập nhóm trùng khít từng thành viên với tập hai người đã đọc (cùng dấu 84adff809990f46c, 211 nhóm, 557 tin), số ảnh và số dòng lặp không đổi. Vì vậy giữ nguyên bảng đọc tay, chỉ cập nhật dấu luật trong `luot-e3.json`.
+- **Sửa sau vòng chấm 2** (02/01/2027, dừng giữa chừng; không tiêu chí, ngưỡng nào đổi): mã của tin thuê giữ mọi cách đọc toà, số phân khu, tầng, trục rồi mới so, nên hai căn khác nhau viết hai kiểu không còn vào một nhóm (AC-2), và mốc năm không còn làm tách hai tin chung ảnh (AC-1, AC-3).
+  Mã chưa chắc chỉ một căn (S503.08, S6.01-14, S1010, BS1612) không tính là «mã căn đầy đủ»: chỉ dùng để tách. Mọi dạng mã có trong 14.858 tin thuê đang sống đều có ca. Đo lại: tập nhóm GT21 và GT19 vẫn trùng khít bảng đã đọc tay.
+  Bốn phép đo siết thêm, ngưỡng giữ nguyên: E3 đỏ khi tập nhóm khác bảng đọc tay trên cùng bản DB · dấu luật của E4 chỉ đổi bằng lệnh tự so · E5 so cả nhóm bán khi thiếu cột ảnh · E6 đọc màn đã dựng thay vì đọc mã nguồn.
+- **Giới hạn đọc mã**: «S7.0206» tính là mã căn đầy đủ như luật GT19 (toà S7, tầng 2, căn 6), dù có dự án viết thế cho căn 06 của toà S7.02; bài viết rời «toà GS2 căn 1215» thì máy chỉ thấy toà (không tin nào trong 14.858 tin viết vậy). Hai tin cùng số căn mà hai mã môi giới khác nhau vẫn tách, theo dấu loại của GT19.
+- **Mất dữ liệu ảnh ở một lượt** (câu đọc ảnh lỗi): nhóm thuê chỉ còn dựa vào mã; tin bán thiếu m² mất luôn cớ tách «hai bộ ảnh rời nhau», nên về lý thuyết có thể gom thêm. Đo trên bản chép: nhóm bán không đổi, 0 tin gom thêm; lượt sau đọc được ảnh thì nhóm tính lại.
 - **Phép đo đổi sau ngày duyệt**: E8 so hợp đồng GT19 từng chữ ở mọi mục, trừ dòng `status` và các mục «Known limits» trong Notes, vì mở lại rồi ký lại GT19 tự đổi hai chỗ ấy. Đổi một ngưỡng, hạng rủi ro hay một ghi chú khác thì phép so phải đỏ.
 - Hỏi-1 và Hỏi-2 ở trên ghi đúng câu lúc duyệt; phần «chữ của cùng người» và «tin bán nhờ ảnh» trong đó đã bị lần sửa này thay.
 - Thước đóng MS4 theo «dòng lặp có bằng chứng» nằm ở thẻ chung của phiên audit, không hỏi ở đây.
