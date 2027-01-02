@@ -42,7 +42,8 @@ lại. Chỉ DB máy thu. Các số đổi (đếm 08:33 30/12):
   có dòng nói bao nhiêu tin gắn căn chưa được tính và thiếu trường nào; trong bảy ngày từ ngày áp có câu ghi ngày nối và nói đây là nối
   phép đếm, không phải dữ liệu tốt lên. Given DB chưa áp hoặc đã lùi 194, Then báo cáo vẫn chạy, ghi
   «chưa nối» và không có câu ngày nối; áp lại thì ngày nối là ngày áp lại.
-- AC-6: Given bản chép DB máy thu, When đọc trọn `data_level_units()` ba lần, Then cả ba lần xong trong vòng 2 giây, trần đã ký ở hồ sơ dự án của tin.
+- AC-6: Given bản chép DB máy thu đã ANALYZE, When đọc trọn `data_level_units()` ít nhất năm vòng, mỗi vòng đo cả bản đang chạy lẫn bản mới và đổi
+  thứ tự sau mỗi vòng, Then trung vị bản mới chậm hơn bản đang chạy không quá 2 giây, và lần chậm nhất của bản mới không quá 10 giây.
 - AC-7: Given thân hai hàm đang chạy, kể cả thân đã vá bởi 129, When áp 194, Then điều kiện loại nhà ghi tạm của 129 và điều kiện hai mốc giá còn
   nguyên từng chữ; áp lần hai không đổi gì; tệp lùi đưa hai hàm về đúng từng chữ trước khi áp. When đoạn cần thay vắng hoặc có hơn một lần,
   Then 194 dừng và không đổi gì. Không migration cũ nào đổi.
@@ -83,5 +84,7 @@ Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB m�
 - Ngày áp, số đúng là số của phép đếm riêng chạy cùng lúc, không phải 38.
 - Hỏi-1 (đổi cách giả việc gắn căn ở bốn bộ kiểm đã ký): xem `decisions.jsonl`. Trả lời «không» thì bốn bộ ấy đỏ khi 194 vào.
 - Câu 4 của thẻ ngày mốc là lời về cách đếm, không phải chữ duyệt Cổng Phạm vi của hồ sơ này.
+- AC-6 đổi sau Cổng Phạm vi, Mạnh gõ «AC-6: đồng ý ngưỡng mới» ngày 02/01/2027. Ngưỡng đặt SAU khi thấy số đo (trung vị 4,6 giây ở bản đang chạy, 5,8 giây
+  ở bản nháp). Nó chỉ dùng cho hồ sơ này, không đổi trần 2 giây của hồ sơ dự án của tin; DO6 đọc thang bậc nhanh lại đưa hàm về dưới 2 giây.
 - Hỏi-2 (một ca kiểm đã ký chốt cách đếm cũ của dòng «đạt bậc đích»): xem `decisions.jsonl`.
 - Căn mất tin vì bị gỡ gắn hiện lý do «biến mất», tin trở lại hiện «mới nhận», theo luật chuyển bậc đã ký ở DO1. Hàng này không đổi các lý do ấy.

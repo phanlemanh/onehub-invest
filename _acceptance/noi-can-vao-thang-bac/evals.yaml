@@ -55,7 +55,7 @@ evals:
     cmd: bash _acceptance/noi-can-vao-thang-bac/rang/chay.sh nhanh
     chay_rieng: true
     paths: [db/migrations/194_*, _acceptance/noi-can-vao-thang-bac/rang/**]
-    expected: "exit 0. Bản chép DB máy thu đã ANALYZE: ba lần đọc trọn data_level_units(), lần chậm nhất không quá 2000 ms; in từng lần, số đơn vị, tải máy, và số trước khi áp. Chiều đỏ cùng lượt: bản thử hỏi offer_unit theo từng tin bị cắt ở 2 giây; bản thử ấy xong trong 2 giây → thoát 1 «thước không phân biệt»."
+    expected: "exit 0. Bản chép DB máy thu đã ANALYZE: ít nhất năm vòng đọc trọn data_level_units(), mỗi vòng đo cả bản đang chạy lẫn bản mới, đổi thứ tự sau mỗi vòng. Trung vị bản mới trừ trung vị bản đang chạy không quá 2000 ms; lần chậm nhất của bản mới không quá 10000 ms. In từng vòng, nhanh nhất, trung vị, chậm nhất của hai bản, số đơn vị, tải máy, số làn chạy cạnh. Tải quá 9 thì thoát 2, không kết luận đỏ hay xanh. Chiều đỏ cùng lượt: bản thử hỏi offer_unit theo từng tin bị cắt ở 10 giây; bản thử ấy xong trong 10 giây → thoát 1 «thước không phân biệt»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-7

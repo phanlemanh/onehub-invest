@@ -10,7 +10,7 @@ nguồn ấy. Không thêm bảng, cột, lịch chạy hay thư viện.
 **Nền:** PostgreSQL (hàm SQL, khối DO), Node `.mjs`, `node --test`.
 
 **Căn cứ:** `docs/superpowers/specs/2026-12-30-noi-can-vao-thang-bac-design.md`; hợp đồng `_acceptance/noi-can-vao-thang-bac/contract.md` (Mạnh duyệt phạm vi 02/01/2027).
-Hạng T3: kế hoạch này chờ Mạnh duyệt ở Cổng 1.5 rồi mới viết mã.
+Hạng T3: Mạnh duyệt kế hoạch này ở Cổng 1.5 ngày 02/01/2027, cùng ngưỡng mới của AC-6.
 
 ## Người dùng thấy gì khác
 
@@ -29,7 +29,7 @@ Hạng T3: kế hoạch này chờ Mạnh duyệt ở Cổng 1.5 rồi mới vi�
 - Hỏi-1 (đã duyệt): bốn bộ kiểm chỉ đổi cách dựng dữ liệu giả, mọi câu `assert` giữ nguyên từng chữ.
 - Hỏi-2 (đã duyệt): `scripts/bao-cao-ngay.test.mjs` chỉ đổi số NS1 ở dòng 92, từ 5 thành 2. Dòng 90, 95, 98 và mọi kỳ vọng NS1b, NS3 giữ nguyên.
 - Hai đoạn phải còn nguyên chữ trong `unit_data_level()`: đoạn có dấu `129 (NB10 AC-8)`, và đoạn hai mốc giá mà `pipeline/scripts/trang-thai-roundtrip.mjs:91` tìm.
-- Trần đọc trọn `data_level_units()`: theo bản nháp AC-6 ở cuối tệp (trung vị không chậm thêm quá 2 giây, chậm nhất không quá 10 giây), khi Mạnh đồng ý.
+- Trần đọc trọn `data_level_units()`: theo AC-6 mới (trung vị không chậm thêm quá 2 giây, chậm nhất không quá 10 giây).
 - Mọi phép đo cần Postgres chạy trên M5, DB của riêng lượt. Mac mini chỉ chạy test thuần.
 - Lệch số so với hợp đồng thì dừng và báo giám sát, không đổi điều phải đạt.
 
@@ -50,7 +50,7 @@ Hạng T3: kế hoạch này chờ Mạnh duyệt ở Cổng 1.5 rồi mới vi�
 - [x] Chạy `bash _acceptance/noi-can-vao-thang-bac/rang/do-truoc/chay.sh` ở một khe phụ M5. Đạt khi in đủ ba lần thân cũ, ba lần bản nháp, số căn theo bậc.
 - [x] Ghi số vào mục «Số đo trước» ở cuối tệp này.
 
-Kết quả: cả hai thân quá trần 2 giây cũ; xem «Số đo trước» và «Bản nháp AC-6 và E6» ở cuối tệp.
+Kết quả: cả hai thân quá trần 2 giây cũ; xem «Số đo trước» và «AC-6 và E6 mới» ở cuối tệp.
 
 ## Việc 2: migration 194, tệp lùi, ca kiểm trên dữ liệu dựng
 
@@ -187,13 +187,13 @@ năm vòng so. Nhật ký và kế hoạch câu đọc: `_acceptance/noi-can-vao
 - Hàm này chạy ở đâu: hai bước của lượt đồng bộ trên máy thu (`bac-du-lieu`, `do-hang-ngay`), khoảng 20 phút một lượt, suốt ngày (nhật ký 02/01: 01:36, 01:57, 02:19, 02:41Z; hai bước mất
   khoảng 11 và 97 giây). Mỗi lượt đọc hàm đúng hai lần; 30/12 đến 01/01 có 67 đến 71 lượt mỗi ngày, nên DO5 thêm khoảng 140 × 1,2 giây, gần 3 phút máy mỗi ngày. Sau DO5 thêm một lần đọc trong báo cáo sáng. Không trang web nào gọi trực tiếp.
 
-## Bản nháp AC-6 và E6, chờ Mạnh
+## AC-6 và E6 mới, Mạnh đồng ý 02/01/2027
 
-Ngưỡng này đặt SAU khi thấy số 4,6 và 5,8 giây. Nó chỉ thay trần ở AC-6 của DO5, không đổi trần của hồ sơ dự án của tin. Hợp đồng đã duyệt chưa sửa; chỉ sửa khi Mạnh đồng ý.
+Ngưỡng này đặt SAU khi thấy số 4,6 và 5,8 giây. Nó chỉ thay trần ở AC-6 của DO5, không đổi trần của hồ sơ dự án của tin. Hợp đồng và evals đã sửa theo hai đoạn dưới.
 
 - **AC-6 mới:** Given bản chép DB máy thu đã ANALYZE, When đọc trọn `data_level_units()` ít nhất năm vòng, mỗi vòng đo cả bản đang chạy lẫn bản mới và đổi thứ tự sau mỗi vòng, Then trung vị bản mới chậm hơn
   bản đang chạy không quá 2 giây, và lần chậm nhất của bản mới không quá 10 giây.
 - **E6 mới:** in từng vòng, nhanh nhất, trung vị, chậm nhất của hai bản, số đơn vị, tải máy, số làn chạy cạnh. Tải quá 9 thì lượt ấy không kết luận đỏ hay xanh. Chiều đỏ cùng lượt: bản thử hỏi
   `offer_unit` theo từng tin bị cắt ở 10 giây; bản thử ấy xong trong 10 giây → thoát 1 «thước không phân biệt».
 
-Việc 2 dừng ở đây cho tới khi có lời Mạnh. Tối ưu hai view là hàng riêng DO6 đọc thang bậc nhanh lại, ngoài mốc.
+Tối ưu hai view là hàng riêng DO6 đọc thang bậc nhanh lại, ngoài mốc.
