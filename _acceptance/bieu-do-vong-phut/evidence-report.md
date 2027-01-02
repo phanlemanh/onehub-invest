@@ -2,16 +2,18 @@
 schema_version: 2
 feature_slug: bieu-do-vong-phut
 verdict: REJECT
-failed_evals: ["E9"]
+failed_evals: []
 reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: e40769c486d16b99fbc90255c6d4276db9c63c75
+verified_commit: 6b39a0b1c9a232260b8e84484226d71e265e1fc1
 human_signoff:
 ---
 
 # Evidence Report: bieu-do-vong-phut
+
+Mọi eval E1 đến E11 đều đạt. Lượt này vẫn là REJECT: lệnh suite `app_ui` (`cd app && npm test`), không gắn eval nào, chạy không đạt (xem mục «Lệnh suite (hồi quy)»).
 
 | Eval | Criterion | Executor | Verdict |
 |---|---|---|---|
@@ -23,154 +25,144 @@ human_signoff:
 | E6 | AC-6 | test | PASS |
 | E7 | AC-7 | test | PASS |
 | E8 | AC-8 | test | PASS |
-| E9 | AC-9 | ui-check | FAIL |
+| E9 | AC-9 | ui-check | PASS |
 | E10 | AC-10 | script | PASS |
 | E11 | AC-11 | test | PASS |
 
 ## Evidence
 
 - eval: E1
-  run_id: minted-bieu-do-vong-phut-E1-r1
+  run_id: minted-bieu-do-vong-phut-E1-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E2
-  run_id: minted-bieu-do-vong-phut-E2-r1
+  run_id: minted-bieu-do-vong-phut-E2-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E3
-  run_id: minted-bieu-do-vong-phut-E3-r1
+  run_id: minted-bieu-do-vong-phut-E3-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E4
-  run_id: minted-bieu-do-vong-phut-E4-r1
+  run_id: minted-bieu-do-vong-phut-E4-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E5
-  run_id: minted-bieu-do-vong-phut-E5-r1
+  run_id: minted-bieu-do-vong-phut-E5-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E6
-  run_id: minted-bieu-do-vong-phut-E6-r1
+  run_id: minted-bieu-do-vong-phut-E6-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E7
-  run_id: minted-bieu-do-vong-phut-E7-r1
+  run_id: minted-bieu-do-vong-phut-E7-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E8
-  run_id: minted-bieu-do-vong-phut-E8-r1
+  run_id: minted-bieu-do-vong-phut-E8-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E9
-  run_id: 20270102112852
-  exit_code: 1
+  run_id: 20270102163753
+  exit_code: 0
   baseline: n-a
   verifier: config:executors.design.ui_check
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   screenshot: evidence/E9-step1-1280-sang.png
   observed: |
-    Đã mở từng frame bằng Read.
-    - step1-1280-sang: hai ô «Một nửa» (9 phút / 17 phút) và «90%» (26 / 52 phút) đọc được; đích 10′ và 30′ là nét đứt đậm; 2 dải xám «đứt», «thiếu bài»; 3 vạch công tắc chấm chấm có nhãn; dấu ✕ đỏ; tam giác «chưa tới» ở ô 90%; dải tin muộn 30 ô, ô từ 10% tô nền và đậm; không cuộn ngang.
-    - step1-1280-toi: cùng nội dung trên nền tối, đọc được.
-    - step1-375-sang và 375-toi: hai ô xếp dọc, không cuộn ngang, nhãn công tắc nằm 3 hàng không đè chữ nhau. Một lỗi nhỏ: vạch công tắc chấm chấm chạy xuyên qua chữ «bài» của nhãn dải «thiếu bài».
-    - step1-chua-anh-1280 và chua-anh-375: tên khối thêm «tới lúc hiện chữ», đủ ảnh ghi «— chưa đo», chỉ có đường chữ hiện, ô thứ tư «—».
-    - Bản đổi xám của ô 90% (crop trong thư mục -chay): ✕, nét đứt, dải xám, vạch công tắc, tam giác vẫn nhận ra; hai đường khác nhau ở độ đậm và bề dày.
-    - step2, 3, 4 (14, 30, 60 ngày): hình đổi tại chỗ (dải muộn 14, 30, 60 ô; không tải lại trang).
-    - step5: có vòng tiêu điểm quanh hình «Một nửa»; nhãn ngày là 03/11, tức ngày CŨ NHẤT của khổ 60.
-    - step6, 7, 8 (trái lần 1, 2, 3): cả ba giống hệt step5, nhãn vẫn «Ngày đăng 03/11». Mâu thuẫn Expected «phím mũi tên đổi nhãn ngày» theo đúng bước đã ghi.
-    - step9: sau khi bấm phải 4 lần rồi trái 3 lần, nhãn là 04/12 (phím trái chỉ chạy khi đã đi sang phải).
-    - step10: bấm chuột gần ngày mới nhất rồi bấm trái 3 lần, nhãn vẫn đứng ở 01/01.
-  network_observed: clean
+    step1 1280 sáng: hai ô "Một nửa" và "90%" cạnh nhau, đọc được (đủ ảnh 9 và 26 phút, chữ hiện 17 và 52 phút), 30 ngày đang chọn; có dải xám "đứt"/"thiếu bài", dấu ✕ đỏ, vạch đích nét đứt 10′/30′, vạch công tắc chấm dọc có nhãn, tam giác "chưa tới", dải tin muộn với ô từ 10% tô đậm, chú giải.
+    step1 1280 tối: cùng nội dung trên nền tối, chữ và đường đủ tương phản khi nhìn.
+    step1 375 sáng và 375 tối: hai ô xếp dọc, ba nhãn công tắc xếp tầng, đọc được, không tràn ngang; dải tin muộn 5 cột; chú giải xuống dòng gọn. Bảng "Tin mới nhất" bên dưới cuộn trong khung riêng, trang không cuộn ngang.
+    step1 chưa-ảnh 1280 và 375: tiêu đề thêm "tới lúc hiện chữ", đủ ảnh hiện "—  chưa đo", chỉ vẽ đường chữ hiện, ô "tin không có ảnh dùng được: chưa đo", chú giải "đủ ảnh: chưa đo".
+    step2 (tối, 14 ngày): hình đổi sang trục 20/12 đến 01/01, dải 19/12 đến 01/01.
+    step3 (30 ngày): trục 08/12 đến 01/01, dải 03/12 đến 01/01.
+    step4 (60 ngày): trục 17/11 đến 01/01, dải từ 03/11; đường dày đặc nhưng đọc được.
+    step5: svg ô trái có khung viền tiêu điểm, hộp chú "Ngày đăng 01/01", 9 và 17 phút, 89 tin lên kịp, tạm tính.
+    step6: "Ngày đăng 31/12", 10 và 20 phút, đạt đích 10 phút.
+    step7: "Ngày đăng 30/12", 11 và 12 phút, chưa đạt đích, ghi đổi công tắc.
+    step8: "Ngày đăng 29/12", đủ ảnh chưa đo, chữ hiện 8 phút, 46 lên muộn (43%).
+    step9 bỏ màu: đường đủ ảnh dày đậm, chữ hiện mảnh nhạt; ✕, nét đứt, dải xám, ô đậm, vạch chấm dọc vẫn phân biệt được.
+    Zoom nhãn: 1280 30 và 60 ngày thấy nhãn "đứt/thiếu bài" tách khỏi nhãn công tắc; 375 14 và 30 ngày ba dòng nhãn đọc được, vạch dọc ngắt quanh chữ.
+  network_observed: no-app-traffic
   output: |
-    chay.sh E9 chạy đủ: 6/6 ảnh ĐẠT (375: khung = vùng cuộn = nội dung = 375; 1280: 1040 = 1040), dòng cuối «E9 đạt», __EXIT=0 sau khi tạo tệp dừng. Exit của kịch bản KHÔNG phủ phần người chấm. Bản chạy của rig ở http://localhost:3471 trên cụm DB dùng một lần (không dùng server :3456). Bấm bằng ego-browser, đăng nhập bằng tài khoản của riêng cụm.
-
-    Assertion:
-    1. PASS: 6 ảnh có hai khổ, sáng/tối và 2 ảnh chưa đo đường đủ ảnh.
-    2. PASS: không cuộn ngang; ở 1280 tương tác, scrollWidth 1280 = innerWidth, vùng cuộn 982/982.
-    3. PASS (có ghi chú): chữ không đè chữ; ✕, nét đứt, dải xám, ô tô đậm, vạch công tắc phân biệt được khi bỏ màu. Ghi chú: ở 375, vạch công tắc gạch qua chữ «thiếu bài» (nhãn dải trong vong-phut-hinh.tsx không có viền nền VIEN_NEN và được vẽ trước vạch).
-    4. PASS: bấm 14, 30, 60 đổi hình tại chỗ; số ô dải muộn 14/30/60; số điểm p50 18/34/64; biến window giữ nguyên, URL không đổi.
-    5. PASS: Tab vào hình có vòng tiêu điểm (box-shadow 3px, :focus-visible).
-    6. FAIL: đưa tiêu điểm vào hình rồi bấm trái 3 lần, nhãn ngày KHÔNG đổi. Khổ 60: 03/11 → 03/11 ×3. Khổ 30 (Tab từ nút 60 ngày): 03/12 → 03/12 ×3. Bấm chuột gần ngày mới nhất rồi trái 3 lần: 01/01 → 01/01 ×3. Nguyên nhân quan sát được: tiêu điểm bàn phím bắt đầu ở ngày cũ nhất nên phím trái không đi đâu được. Phím phải đổi nhãn (03/12 → 07/12), sau đó phím trái cũng đổi (07/12 → 04/12), nên phím mũi tên không hỏng hẳn. Nếu người ra đề chỉ đòi «phím mũi tên bất kỳ đổi nhãn» thì đây là chỗ cần sửa câu bước 3 hoặc cho tiêu điểm bắt đầu ở ngày mới nhất.
-
-    Network: 55 request, không cái nào lỗi hay >= 400; trong phạm vi app có Document 200; console và exception rỗng. Dump: E9-network.txt.
-
-    Dọn: đã tạo tệp dừng, rig thoát, cổng 3471 không còn listener, cụm DB tạm đã gỡ, e9-tai-khoan.json đã xoá, task space ego đã đóng, cây git sạch.
-
-    Frame (trong /Users/manhphan/dev/onehub-invest/.claude/worktrees/bt34-bieu-do-so-thu/_acceptance/bieu-do-vong-phut/evidence/): E9-step1-1280-sang.png, E9-step1-1280-toi.png, E9-step1-375-sang.png, E9-step1-375-toi.png, E9-step1-chua-anh-1280.png, E9-step1-chua-anh-375.png, E9-step2-14-ngay.png, E9-step3-30-ngay.png, E9-step4-60-ngay.png, E9-step5-tieu-diem.png, E9-step6-trai-1.png, E9-step7-trai-2.png, E9-step8-trai-3.png, E9-step9-phim-sau-khi-sang-phai.png, E9-step10-bam-roi-trai.png
+    6. Bỏ màu (giả lập achromatopsia): dấu ✕, nét đứt đích, dải xám, ô muộn đậm, vạch công tắc chấm dọc, đường đủ ảnh dày và chữ hiện mảnh đều phân biệt được -> PASS.
+    Network (E9-network.txt): không thấy fetch/XHR nào (bấm là đổi phía client); tài liệu, script, CSS, font trên localhost:3471 đều tải được; 0 request lỗi, 0 console error/warning. Origin 3471 khác config dev_server.url (3456) nên ghi no-app-traffic.
+    Frame: E9-step1-{1280-sang,1280-toi,375-sang,375-toi,chua-anh-1280,chua-anh-375}.png, E9-step2-14ngay, E9-step3-30ngay, E9-step4-60ngay, E9-step5-focus, E9-step6-left1, E9-step7-left2, E9-step8-left3, E9-step9-bo-mau, E9-zoom-nhan-{1280-30ngay,1280-60ngay,375-14ngay,375-30ngay} (.png), cùng thư mục với screenshotPath.
 
 - eval: E10
-  run_id: minted-bieu-do-vong-phut-E10-r1
+  run_id: minted-bieu-do-vong-phut-E10-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
     __EXIT=0
 
 - eval: E11
-  run_id: minted-bieu-do-vong-phut-E11-r1
+  run_id: minted-bieu-do-vong-phut-E11-r2
   exit_code: 0
   baseline: n-a
   verifier: _acceptance/bieu-do-vong-phut/rang/chay.sh
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
   output: |
     may-phu-xuat-xu: M5-2 phu-2
 
@@ -179,49 +171,51 @@ human_signoff:
 ### Lệnh suite (hồi quy)
 
 - cmd: node scripts/suite-neu-doi.mjs agent -- 'cd agent && npm test'
-  run_id: minted-bieu-do-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_agent_cd_-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs app -- 'cd app && npx tsc --noEmit && npm run lint'
-  run_id: minted-bieu-do-vong-phut-SUITE-lint-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-lint-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs app_ui -- 'cd app && npm test'
-  run_id: minted-bieu-do-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r1
-  exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  run_id: minted-bieu-do-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_app_ui_cd-r2
+  exit_code: 1
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_a -- 'cd pipeline && npm run test:a'
-  run_id: minted-bieu-do-vong-phut-SUITE-test_a-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-test_a-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_b -- 'cd pipeline && npm run test:b'
-  run_id: minted-bieu-do-vong-phut-SUITE-test_b-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-test_b-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs pipeline_that -- 'cd pipeline && npm run test:that'
-  run_id: minted-bieu-do-vong-phut-SUITE-test_that-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-test_that-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs ui_lint_rules -- 'cd app && npm run test:lint-rules'
-  run_id: minted-bieu-do-vong-phut-SUITE-test_lint_rules-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-test_lint_rules-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: node scripts/suite-neu-doi.mjs portal_static -- 'node scripts/check-portal-compliance.mjs'
-  run_id: minted-bieu-do-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-node_scripts_suite_neu_doi_mjs_portal_st-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
 
 - cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_dc1 --chay node --import tsx --test --test-name-pattern="^DC-AC-1 thời gian thật" tests/dong-chay-cloud.test.tsx
-  run_id: minted-bieu-do-vong-phut-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r1
+  run_id: minted-bieu-do-vong-phut-SUITE-bash_db_db_thu_sh_oneinvest_suite_dc1_ch-r2
   exit_code: 0
-  verified_at: 2027-01-02T11:28:52Z
+  verified_at: 2027-01-02T16:37:53Z
+
+Về lệnh `app_ui` không đạt: đuôi nhật ký cho thấy một phép so chuỗi (`ERR_ASSERTION`, `strictEqual`) giữa hai đầu ra có khoá `bang` (nhóm «Nhóm thử», `unitCode` g1) và `cu`. Đuôi nhật ký không nêu tên ca hay tệp test, nên nguyên nhân CHƯA được xác định. Lệnh này không gắn eval nào, vì vậy `failed_evals` rỗng.
 
 ## Known limits
 
@@ -229,20 +223,11 @@ human_signoff:
 
 ## Analyst
 
-none — không eval nào được ghi là xanh trên cả nhánh lẫn baseline. Baseline không đo được eval nào, nên lượt này chưa chứng minh được eval nào phân biệt mã mới với mã cũ.
+carried tu round 1 — baseline khong do lai round nay
 
-Baseline khong do
+none — không eval nào được ghi là xanh trên cả nhánh lẫn baseline. Baseline không đo được eval nào, nên chưa chứng minh được eval nào phân biệt mã mới với mã cũ.
 
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E1: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E2: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E3: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E4: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E5: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E6: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E7: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E8: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E10: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
-- bash _acceptance/bieu-do-vong-phut/rang/chay.sh E11: bo qua baseline: tep _acceptance/bieu-do-vong-phut/rang/chay.sh co o cay dang kiem nhung chua co o merge-base 6a11d10e054694298d6930dd0222024a47955141 — eval moi, chay tren code cu khong phan biet gi
+Baseline khong do (lý do ghi ở round 1): E1 đến E8, E10, E11 dùng tệp `_acceptance/bieu-do-vong-phut/rang/chay.sh`, tệp này chưa có ở merge-base nên là eval mới, chạy trên mã cũ không phân biệt gì. E9 ghi n-a.
 
 ## Variance
 
@@ -250,6 +235,8 @@ none — every multi-run eval is uniform
 
 ## Iterations
 
-Round 1: E9 failed — phím mũi tên trái không đổi nhãn ngày vì tiêu điểm bàn phím bắt đầu ở ngày cũ nhất (phím phải vẫn đổi). Returned to implementation.
+Round 1: E9 failed — phím mũi tên trái không đổi nhãn ngày vì tiêu điểm bàn phím bắt đầu ở ngày cũ nhất. Returned to implementation.
 
-Ghi chú giờ: kết quả máy không trả giờ riêng cho từng lệnh; các dòng verified_at lấy theo mốc trong mã lượt chấm E9 (20270102112852), không kèm múi giờ.
+Round 2: E1 đến E11 đạt; lệnh suite `app_ui` (`cd app && npm test`) không đạt. Phát hiện của bước soát ghi ở review-findings.md.
+
+Ghi chú giờ: kết quả máy không trả giờ riêng cho từng lệnh; các dòng verified_at lấy theo mốc trong mã lượt chấm E9 (20270102163753), không kèm múi giờ.
