@@ -1098,7 +1098,7 @@ test("VH6-AC-6k thêm tài khoản: hộp giữ «Đang xin mã QR» và nút hu
   await tr.qua(6)
   assert.ok(post, "chưa gửi lời xin mã")
   assert.match(tr.hop()?.textContent ?? "", /Đang xin mã QR/)
-  assert.ok(tr.nut("Huỷ đăng nhập", tr.hop()!))
+  assert.ok(!!tr.nut("Huỷ đăng nhập", tr.hop()!))
   post.tra(QUET("QQ=="))
   await tr.yen()
   assert.match(tr.hop()?.textContent ?? "", /Đang chờ quét/)
@@ -1119,9 +1119,9 @@ test("VH6-AC-6l mất mạng quá 100 giây thì trang tự ẩn mã; xin mã m�
   await tr.yen()
   dut = true
   await tr.qua(95)
-  assert.ok(tr.hop()!.querySelector("img"), "95 giây mã còn quét được")
+  assert.ok(!!tr.hop()!.querySelector("img"), "95 giây mã còn quét được")
   await tr.qua(6)
-  assert.equal(tr.hop()!.querySelector("img"), null)
+  assert.ok(!tr.hop()!.querySelector("img"), "quá 100 giây mà mã còn hiện")
   assert.match(tr.hop()!.textContent ?? "", /Mã đã hết hạn/)
 
   await tr.bam("Mã QR mới", tr.hop()!)
@@ -1130,6 +1130,6 @@ test("VH6-AC-6l mất mạng quá 100 giây thì trang tự ẩn mã; xin mã m�
   assert.equal(tr.dem("DELETE", "default"), 1)
   post[1].tra(QUET("Qg=="))
   await tr.yen()
-  assert.equal(tr.hop(), null, "mã về sau khi huỷ không mở lại hộp")
+  assert.ok(!tr.hop(), "mã về sau khi huỷ không mở lại hộp")
   assert.doesNotMatch(tr.hang("default"), /Đang chờ quét/)
 })
