@@ -1,0 +1,71 @@
+{
+ "feature_plain": "Hết một kiểu đỏ giả: bộ kiểm của app thỉnh thoảng báo lỗi ở phần đối chiếu nhãn dù dữ liệu đúng.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ trả nhãn của một thẻ luôn theo đúng thứ tự đã lưu, dù máy đọc kho bằng cách nào."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ trả số đồng thuận luôn theo thứ tự tên trường."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ chứng bằng ca kiểm đã ký, không sửa chữ nào: ép máy đổi cách đọc chín lượt, bản cũ có lượt đỏ (đo được sáu trên chín), bản mới xanh cả chín. Ba lượt còn lại máy không đổi cách đọc nên không chứng được gì thêm."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ giữ nguyên mọi chữ, số trên màn gắn nhãn và mọi số đo hằng đêm."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ trả các thẻ mẫu soát hằng ngày và thẻ soát căn luôn theo thứ tự mã thẻ."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG sửa ca kiểm nào đã ký."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG đổi cấu trúc kho, dữ liệu nhãn hay chữ trên màn."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG sửa các câu đọc nhãn khác cũng không ghi thứ tự: mã tự xếp lại, hoặc ca kiểm không đọc tới; chỉ liệt ra."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG phải ghim lại hồ sơ nào: đã thử trên bản sao, lưới trước-gộp không chặn hồ sơ nào đã gộp. Chín hồ sơ đã ký có trỏ tới tệp đo hằng ngày: bac-b1-chi-khu-cap-phuong, che-ten-nguon-khong-lay-tu-dau, chi-so-muc-gan, do-hieu-qua-hang-ngay, do-lam-giau, do-mot-can-nha, do1-giu-dau-doi-thang, thang-bac-moi-b0-b5, xuat-xu-nhan-lop-cho."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Không quét riêng: đã liệt mọi câu đọc nhãn trong đúng 16 tệp mà ca kiểm đã ký đọc tới."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Phép so màn có thể xanh mà không đo gì. Nay phải thấy hai bên khác thứ tự rồi mới so."
+  },
+  {
+   "i": 1,
+   "p": "Cách ép máy đổi cách đọc chưa chắc chạy. Nay dùng hai cách đọc trên cùng một kết nối, và bản cũ phải đỏ ngay trong lượt."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo so với nhánh chính sẽ hỏng sau khi gộp. Nay so tệp với dấu của bản đã ký lần cuối."
+  },
+  {
+   "i": 3,
+   "p": "Lượt chứng có thể thỉnh thoảng đỏ vì kho thử tự cập nhật thống kê. Đã khoá việc ấy trong kho thử."
+  },
+  {
+   "i": 4,
+   "p": "Hồ sơ nói đã đọc hết mà chưa. Lượt đo trên M5 bắt được một câu còn sót, nay đã đưa vào phạm vi."
+  }
+ ]
+}

@@ -264,6 +264,6 @@ export async function tienDo(userId: string, lat: string, q: Q = pool, nhom: str
 
 export async function dongThuan(lat: string, q: Q = pool): Promise<DongThuanTruong[]> {
   const { rows } = await q.query(
-    `SELECT field, cap_du, khop, ti_le::float8 AS ti_le FROM eval_label_agreement WHERE lat = $1`, [lat])
+    `SELECT field, cap_du, khop, ti_le::float8 AS ti_le FROM eval_label_agreement WHERE lat = $1 ORDER BY field`, [lat])
   return rows.map((r) => ({ field: r.field, capDu: r.cap_du, khop: r.khop, tiLe: r.ti_le }))
 }
