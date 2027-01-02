@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: b80b5d1d8d740c5b56f4583c6a6754e75ecbbcf1
-human_signoff:
+human_signoff: Mạnh 2027-01-02
 ---
 
 # Evidence Report: tran-gio-bo-test-pipeline-ci

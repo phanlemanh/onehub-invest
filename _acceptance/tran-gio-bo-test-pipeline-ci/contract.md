@@ -5,7 +5,7 @@ slug: tran-gio-bo-test-pipeline-ci
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: verified
+status: signed-off
 veto_state: mo
 veto_opened_at: 2027-01-01T22:43:41Z
 approved_by:
@@ -51,3 +51,6 @@ Bỏ quét không gian tiêu chí: hàng đổi đúng một số trong một t�
   `hang-gia` 3,2 và 2,1; `do-lech-s03-s06` 2,6 và 1,7. HT83 gần như không rút ngắn job này: ca nặng của `test-posts` không chạy trên CI, tệp KDM nằm ở job `scripts`.
 - Ngoài-1 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Nếu sau lần đo còn ai sửa thêm cấu hình chạy kiểm tự động trong cùng yêu cầu gộp, hai phép kiểm vẫn báo đạt dựa trên bản cũ. Người duyệt có thể tưởng bản sắp gộp đã được chứng minh trong khi chưa. — `_acceptance/tran-gio-bo-test-pipeline-ci/probes/ci-that.mjs`
 - Ngoài-2 (máy định tuyến 2027-01-01, đề xuất S4 known-limits): Một ca tự thử của phép kiểm ghi là đã thử đổi giới hạn giờ của phần trợ lý, nhưng thực ra đổi của phần ứng dụng. Bằng chứng vì thế nói đã thử một tình huống mà thật ra chưa thử. — `_acceptance/tran-gio-bo-test-pipeline-ci/probes/mot-so.mjs`
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-02:
+  - Ngoài-1: Nếu có commit sau sửa tiếp tệp cấu hình CI, hai phép kiểm vẫn báo đạt theo bản đã đo.
+  - Ngoài-2: Một ca tự thử ghi là đổi trần của job agent nhưng thực ra đổi job app, nên tình huống job agent chưa được thử.
