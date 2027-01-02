@@ -4,28 +4,127 @@
 // An toàn Zalo (.claude/rules/zalo-safety.md): CHỈ openclaw giả, HOME giả, nhật ký giả. Rào `assertRao` chạy trước ca đầu
 // và trên MỌI bản sao đột biến. Kết quả mong đợi viết trước, không lấy từ mã đang thử.
 // Ca không cần DB chạy được bằng --test-name-pattern; ca qua route mở lược đồ tạm khi cần (phienDb), chỉ chạy trên M5.
-import { after, before, test } from "node:test"
+import { after, before, test, type TestContext } from "node:test"
 import assert from "node:assert/strict"
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { dirname, join, resolve } from "node:path"
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs"
+import { homedir, tmpdir } from "node:os"
+import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import * as bd from "../src/lib/bai-dau-sau-dang-nhap"
 
 type Bd = typeof bd
+type Admin = typeof import("../src/lib/zalo-admin")
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const RANG = join(APP, "../_acceptance/kiem-sau-dang-nhap-s03/rang")
+const ADMIN_SRC = join(APP, "src/lib/zalo-admin.ts")
 const BD_SRC = join(APP, "src/lib/bai-dau-sau-dang-nhap.ts")
 
+const ENV_KEYS = ["HOME", "PATH", "OPENCLAW_QR_DIR", "OPS_API_TOKEN", "DATABASE_URL", "VERCEL"] as const
+const envCu: Partial<Record<(typeof ENV_KEYS)[number], string>> = {}
+const HOME_THAT = process.env.HOME ?? homedir()
+const TAI_KHOAN = ["default", "acc2", ...Array.from({ length: 30 }, (_, i) => `t${i + 1}`)]
+
+/** Tên và hồ sơ tài khoản thu cấy sẵn: không được lọt ra phản hồi của route. */
+const TEN_TK = "ten-tai-khoan-cay"
+const HO_SO = "ho-so-cay"
+
 let tmp = ""
-before(() => {
+let co = "" // thư mục cờ điều khiển openclaw giả
+let qrDir = ""
+let spyLog = ""
+let hookLog = ""
+let admin: Admin
+
+/** Đường thật, kể cả khi chính tệp chưa có (theo thư mục cha). */
+const thuc = (p: string): string => {
+  try {
+    return realpathSync(p)
+  } catch {
+    return dirname(p) === p ? p : join(thuc(dirname(p)), basename(p))
+  }
+}
+/** Rào an toàn: mọi đường module dùng nằm dưới thư mục tạm. Sai → ném, không ca nào chạy. */
+function assertRao(goc: string, p: ReturnType<Admin["zaloAdminPaths"]>, h: string = homedir()): void {
+  const g = thuc(goc) + "/"
+  for (const [ten, duong] of Object.entries({ HOME: h, ...p })) {
+    if (!(thuc(duong) + "/").startsWith(g)) throw new Error(`rào: đường lạc — ${ten} nằm ngoài thư mục tạm`)
+  }
+}
+
+/**
+ * openclaw giả. Cờ trong thư mục `co`, theo tài khoản: `<id>.tre` giây chờ trước khi ghi ảnh · `<id>.khong-ma` không ghi
+ * ảnh · `<id>.thoat` mã thoát (thiếu thì chạy mãi) · `<id>.li` bỏ qua SIGTERM · `<id>.dung-cham` giây chờ sau SIGTERM ·
+ * `status` đầu ra của `channels status` (thiếu thì thoát 1). Ảnh mang pid nên mỗi lượt một ảnh khác nhau.
+ */
+const OPENCLAW_GIA = (c: string, qr: string, spy: string) => `#!/bin/sh
+printf '%s pid=%s\\n' "$*" "$$" >> "${spy}"
+if [ "$2" = "status" ]; then [ -f "${c}/status" ] || exit 1; cat "${c}/status"; exit 0; fi
+for id in "$@"; do :; done
+dung() { [ -f "${c}/$id.dung-cham" ] && sleep "$(cat "${c}/$id.dung-cham")"; printf 'dung pid=%s\\n' "$$" >> "${spy}"; exit 143; }
+if [ -f "${c}/$id.li" ]; then trap '' TERM; else trap dung TERM; fi
+[ -f "${c}/$id.tre" ] && sleep "$(cat "${c}/$id.tre")"
+[ -f "${c}/$id.khong-ma" ] || printf 'QR-%s-%s' "$id" "$$" > "${qr}/openclaw-zalouser-qr-$id.png"
+while [ ! -f "${c}/$id.thoat" ]; do sleep 0.05; done
+exit "$(cat "${c}/$id.thoat")"
+`
+
+before(async () => {
   tmp = mkdtempSync(join(tmpdir(), "vh6-"))
+  const home = join(tmp, "home")
+  co = join(tmp, "co")
+  qrDir = join(tmp, "qr")
+  spyLog = join(tmp, "spy.log")
+  hookLog = join(home, ".openclaw/logs/oneinvest-zalo-pipe.log")
+  for (const d of [co, qrDir, join(home, ".openclaw/bin"), join(home, ".openclaw/logs"), join(tmp, "bin")]) mkdirSync(d, { recursive: true })
+  for (const d of [join(home, ".openclaw/bin"), join(tmp, "bin")]) {
+    writeFileSync(join(d, "openclaw"), OPENCLAW_GIA(co, qrDir, spyLog))
+    chmodSync(join(d, "openclaw"), 0o755)
+  }
+  writeFileSync(spyLog, "")
+  writeFileSync(hookLog, "")
+  writeFileSync(
+    join(home, ".openclaw/openclaw.json"),
+    JSON.stringify({ channels: { zalouser: { enabled: true, accounts: Object.fromEntries(TAI_KHOAN.map((id) => [id, { enabled: true, profile: HO_SO, name: TEN_TK }])) } } }),
+  )
+  for (const k of ENV_KEYS) envCu[k] = process.env[k]
+  process.env.HOME = home
+  process.env.PATH = `${join(tmp, "bin")}:${envCu.PATH ?? ""}`
+  process.env.OPENCLAW_QR_DIR = qrDir
+  delete process.env.VERCEL
+  admin = await import("../src/lib/zalo-admin")
+  assertRao(tmp, admin.zaloAdminPaths())
 })
-after(() => {
+after(async () => {
+  // Chỉ dừng openclaw giả do chính tệp này mở, theo pid nó tự ghi.
+  for (const pid of pidSong()) process.kill(pid, "SIGKILL")
+  for (const k of ENV_KEYS) {
+    if (envCu[k] === undefined) delete process.env[k]
+    else process.env[k] = envCu[k]
+  }
   if (tmp) rmSync(tmp, { recursive: true, force: true })
 })
+
+const ngu = (ms: number) => new Promise((r) => setTimeout(r, ms))
+async function choToi(dieuKien: () => boolean | Promise<boolean>, nhan: string, ms = 5000): Promise<void> {
+  for (const het = performance.now() + ms; performance.now() < het; await ngu(25)) if (await dieuKien()) return
+  assert.fail(`chờ quá ${ms} ms: ${nhan}`)
+}
+const datCo = (ten: string, v = "") => writeFileSync(join(co, ten), v)
+const spy = () => readFileSync(spyLog, "utf8").split("\n").filter(Boolean)
+const spyCua = (id: string) => spy().filter((l) => l.includes(`--account ${id} `))
+const pidCua = (dongSpy: string) => Number(/pid=(\d+)/.exec(dongSpy)![1])
+const songPid = (pid: number) => {
+  try {
+    process.kill(pid, 0)
+    return true
+  } catch {
+    return false
+  }
+}
+const pidSong = () => spy().filter((l) => l.includes("channels login")).map(pidCua).filter(songPid)
+const anh = (b64: string | null) => (b64 === null ? null : Buffer.from(b64, "base64").toString())
 
 /** Bản sao của một tệp nguồn đã thay `tu` → `thanh` (khẳng định có đổi) — chiều đỏ của từng ca. */
 function ghiBanSao(nguon: string, ten: string, doi: [string, string][]): string {
@@ -39,6 +138,11 @@ function ghiBanSao(nguon: string, ten: string, doi: [string, string][]): string 
   const f = join(dir, nguon.split("/").at(-1)!)
   writeFileSync(f, sao)
   return f
+}
+const saoAdmin = async (ten: string, doi: [string, string][]) => {
+  const m = (await import(ghiBanSao(ADMIN_SRC, ten, doi))) as Admin
+  assertRao(tmp, m.zaloAdminPaths())
+  return m
 }
 const saoBd = async (ten: string, doi: [string, string][]) => (await import(ghiBanSao(BD_SRC, ten, doi))) as Bd
 
@@ -316,4 +420,171 @@ test("VH6-AC-2b chỉ tính bài từ 30 giây trước mốc; đoạn thật 28
   await bd.docTiep(join(RANG, "doan-2812.txt"), so4, Date.parse(mau.moc), "default")
   assert.ok(so4.baiLuc)
   assert.equal(new Date(so4.baiLuc).toLocaleTimeString("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }), mau.mong)
+})
+
+// ---------- AC-8: rào của chính tệp này ----------
+
+test("VH6-AC-8a rào: đường ra ngoài thư mục tạm thì ném, nêu tên đường", () => {
+  const p = admin.zaloAdminPaths()
+  assert.doesNotThrow(() => assertRao(tmp, p))
+  assert.throws(() => assertRao(tmp, p, HOME_THAT), /đường lạc — HOME/)
+  for (const ten of ["openclaw", "config", "qrDir", "hookLog"] as const) {
+    assert.throws(() => assertRao(tmp, { ...p, [ten]: "/var/khong-phai-tam" }), new RegExp(`đường lạc — ${ten}`))
+  }
+})
+
+// ---------- AC-5: trạng thái kênh ----------
+
+/** Bốn mẫu thật của kho, đọc từ bộ canh S03 để không lệch. */
+const MAU = Object.fromEntries(
+  [...readFileSync(join(APP, "../scripts/l6d-down-keo-dai-ly-do/acceptance.mjs"), "utf8").matchAll(/^const (MAU_\w+) = "(- Zalo Personal default: [^"]+)";/gm)].map((m) => [m[1], m[2]]),
+)
+const KENH: [ten: string, dauRa: string, tk: string, mong: boolean | null][] = [
+  ["nối", MAU.MAU_UP_THAT, "default", true],
+  ["disconnected", MAU.MAU_DISCONNECTED, "default", false],
+  ["chạy mà không báo nối", MAU.MAU_1311, "default", false],
+  ["stopped", MAU.MAU_0911, "default", false],
+  ["tài khoản có tên", "- Zalo Personal acc2 (Tên mẫu): enabled, configured, linked, running, connected, in:just now", "acc2", true],
+  ["tên chứa «: connected»", "- Zalo Personal acc2 (a: connected, b): enabled, configured, linked, running, disconnected", "acc2", false],
+  ["hai mã trùng tiền tố", `- Zalo Personal acc22: enabled, linked, running, connected\n- Zalo Personal acc2: enabled, linked, running, disconnected`, "acc2", false],
+  ["gateway im", "Gateway not reachable; showing config-only status.\nMode: local\n\n- Zalo Personal default: enabled, configured, linked", "default", null],
+]
+const kenhLech = (m: Admin) => KENH.filter(([, ra, tk, mong]) => m.trangThaiKenh(ra, tk) !== mong).map(([ten]) => ten)
+
+test("VH6-AC-5b chỉ dòng có chữ connected đứng riêng của đúng tài khoản mới là nối; gateway im là không biết", async () => {
+  assert.equal(Object.keys(MAU).length, 4, "đủ bốn mẫu của kho")
+  assert.deepEqual(kenhLech(admin), [])
+  assert.equal(admin.trangThaiKenh("Gateway reachable.\n", "default"), null, "không có dòng của tài khoản")
+  assert.equal(admin.trangThaiKenh("- Zalo Personal default: enabled, configured, linked", "default"), null, "dòng không nói gì về kênh")
+  const cu = await saoAdmin("bieu-thuc-cu", [
+    ['export function trangThaiKenh(stdout: string, accountId: string): boolean | null {', 'export function trangThaiKenh(stdout: string, accountId: string): boolean | null {\n  return new RegExp(`Zalo Personal(\\\\s+${accountId})?\\\\s*:[^\\\\n]*connected`).test(stdout);'],
+  ])
+  assert.ok(kenhLech(cu).includes("disconnected"), "biểu thức cũ phải đọc «disconnected» thành nối")
+})
+
+// ---------- AC-6: mã QR của đúng lượt, còn sống ----------
+
+test("VH6-AC-6a ảnh QR cũ nằm sẵn: không phản hồi nào trả nó, kể cả trước khi có ảnh mới", async () => {
+  const canhBao = async (m: Admin, id: string) => {
+    writeFileSync(join(qrDir, `openclaw-zalouser-qr-${id}.png`), "QR-CU")
+    datCo(`${id}.tre`, "1")
+    const ra: (string | null)[] = []
+    const lan = m.startZaloLogin(id)
+    for (let i = 0; i < 6; i++) {
+      ra.push(anh((await m.zaloLoginStatus(id)).qrBase64))
+      await ngu(100)
+    }
+    ra.push(anh((await lan).qrBase64))
+    await m.cancelZaloLogin(id)
+    return ra
+  }
+  const ra = await canhBao(admin, "t1")
+  assert.ok(!ra.includes("QR-CU"), JSON.stringify(ra))
+  assert.match(ra.at(-1) ?? "", /^QR-t1-\d+$/)
+  const cu = await saoAdmin("khong-so-dau-anh", [["if (h.anhCu && ", "if (false && h.anhCu && "]])
+  assert.ok((await canhBao(cu, "t2")).includes("QR-CU"), "bản sao bỏ so ảnh phải trả ảnh cũ")
+})
+
+test("VH6-AC-6b mã QR ẩn sau 100 giây, lệnh vẫn chạy", async (t: TestContext) => {
+  const { qrBase64 } = await admin.startZaloLogin("t3")
+  assert.match(anh(qrBase64) ?? "", /^QR-t3-/)
+  const { luot } = await admin.zaloLoginStatus("t3")
+  t.mock.timers.enable({ apis: ["Date"], now: luot!.anhLuc! + 99_000 })
+  assert.equal((await admin.zaloLoginStatus("t3")).qrBase64, qrBase64)
+  t.mock.timers.setTime(luot!.anhLuc! + 101_000)
+  const sau = await admin.zaloLoginStatus("t3")
+  assert.deepEqual([sau.qrBase64, sau.processAlive], [null, true])
+  t.mock.timers.reset()
+  await admin.cancelZaloLogin("t3")
+})
+
+test("VH6-AC-6c «Mã QR mới» dừng lượt cũ trước rồi mới chạy lượt mới; lượt cũ thoát muộn không đổi lượt mới", async () => {
+  datCo("t4.dung-cham", "0.6")
+  const mot = await admin.startZaloLogin("t4")
+  const hai = await admin.startZaloLogin("t4")
+  assert.notEqual(hai.qrBase64, mot.qrBase64)
+  const [l1, l2] = spyCua("t4")
+  const thu = spy()
+  assert.ok(thu.indexOf(`dung pid=${pidCua(l1)}`) < thu.indexOf(l2), "lượt đầu phải dừng xong trước lệnh thứ hai")
+  assert.ok(thu.includes(`dung pid=${pidCua(l1)}`))
+  const st = await admin.zaloLoginStatus("t4")
+  assert.deepEqual([anh(st.qrBase64), st.processAlive, st.luot?.ketThuc], [`QR-t4-${pidCua(l2)}`, true, null])
+  await admin.cancelZaloLogin("t4")
+  assert.equal((await admin.zaloLoginStatus("t4")).luot, null)
+  assert.deepEqual(spyCua("t4").map(pidCua).filter(songPid), [])
+
+  const khongDung = await saoAdmin("khong-dung-cu", [["await dungLuot(logins.get(accountId));", ""]])
+  await khongDung.startZaloLogin("t5")
+  await khongDung.startZaloLogin("t5")
+  assert.equal(spyCua("t5").map(pidCua).filter(songPid).length, 2, "bản sao không dừng lượt cũ phải còn hai tiến trình")
+})
+
+test("VH6-AC-6d hai lời xin mã cùng lúc: một tiến trình sống, mã là của lượt cuối", async () => {
+  const [, hai] = await Promise.all([admin.startZaloLogin("t6"), admin.startZaloLogin("t6")])
+  const song = spyCua("t6").map(pidCua).filter(songPid)
+  assert.equal(song.length, 1)
+  assert.equal(anh(hai.qrBase64), `QR-t6-${song[0]}`)
+  await admin.cancelZaloLogin("t6")
+  const khongHang = await saoAdmin("bo-hang-doi", [["(hangDoi.get(accountId) ?? Promise.resolve()).then(viec)", "viec()"]])
+  await Promise.all([khongHang.startZaloLogin("t7"), khongHang.startZaloLogin("t7")])
+  assert.equal(spyCua("t7").map(pidCua).filter(songPid).length, 2, "bản sao bỏ hàng đợi phải để hai tiến trình sống")
+})
+
+test("VH6-AC-6e lệnh hỏng thì trả ngay, không chờ đủ 20 giây", async () => {
+  const nhanh = async (viec: () => Promise<unknown>) => {
+    const t0 = performance.now()
+    await viec()
+    assert.ok(performance.now() - t0 < 3000, "quá 3 giây")
+  }
+  datCo("t8.khong-ma")
+  datCo("t8.thoat", "1")
+  await nhanh(async () => assert.equal((await admin.startZaloLogin("t8")).qrBase64, null))
+  assert.deepEqual([(await admin.zaloLoginStatus("t8")).luot?.ketThuc?.ma, (await admin.zaloLoginStatus("t8")).luot?.anhLuc], [1, null])
+
+  datCo("t9.khong-ma")
+  await nhanh(async () => {
+    const lan = admin.startZaloLogin("t9")
+    await choToi(() => spyCua("t9").length === 1, "lệnh chạy")
+    process.kill(pidCua(spyCua("t9")[0]), "SIGKILL")
+    assert.equal((await lan).qrBase64, null)
+  })
+  const giet = await admin.zaloLoginStatus("t9")
+  assert.deepEqual([giet.luot?.ketThuc?.ma, giet.processAlive], [null, false])
+
+  const thieu = await saoAdmin("thieu-tep", [['".openclaw/bin/openclaw"', '".openclaw/bin/khong-co"']])
+  await nhanh(async () => assert.equal((await thieu.startZaloLogin("t10")).qrBase64, null))
+  const st = await thieu.zaloLoginStatus("t10")
+  assert.deepEqual([st.luot?.ketThuc?.ma, st.processAlive], [null, false])
+})
+
+test("VH6-AC-6f lượt hỏng sau một lượt thành công giữ mốc của lượt thành công", async () => {
+  datCo("t11.thoat", "0")
+  await admin.startZaloLogin("t11")
+  await choToi(async () => (await admin.zaloLoginStatus("t11")).thanhCong !== null, "lượt đầu thoát 0")
+  const moc = (await admin.zaloLoginStatus("t11")).thanhCong!.ketThuc!.luc
+  datCo("t11.thoat", "1")
+  datCo("t11.khong-ma")
+  await admin.startZaloLogin("t11")
+  const st = await admin.zaloLoginStatus("t11")
+  assert.deepEqual([st.luot?.ketThuc?.ma, st.thanhCong?.ketThuc?.luc], [1, moc])
+  assert.notEqual(st.luot, st.thanhCong)
+})
+
+test("VH6-AC-6g ảnh ra sau khi lời xin mã đã thôi chờ: lần hỏi trạng thái sau vẫn nhận ảnh", async () => {
+  datCo("t12.tre", "1.5")
+  const ngan = await saoAdmin("cho-ngan", [["const CHO_QR_MS = 20_000", "const CHO_QR_MS = 500"]])
+  assert.equal((await ngan.startZaloLogin("t12")).qrBase64, null)
+  await choToi(async () => (await ngan.zaloLoginStatus("t12")).qrBase64 !== null, "ảnh ra muộn")
+  await ngan.cancelZaloLogin("t12")
+})
+
+test("VH6-AC-6h lệnh lì không nghe tín hiệu dừng thì bị buộc dừng, lượt mới vẫn chạy", async () => {
+  datCo("t13.li")
+  const gon = await saoAdmin("cho-dung-ngan", [["const CHO_DUNG_MS = 5_000", "const CHO_DUNG_MS = 400"]])
+  await gon.startZaloLogin("t13")
+  await gon.startZaloLogin("t13")
+  const [p1, p2] = spyCua("t13").map(pidCua)
+  assert.deepEqual([songPid(p1), songPid(p2)], [false, true])
+  await gon.cancelZaloLogin("t13")
+  assert.equal(songPid(p2), false)
 })
