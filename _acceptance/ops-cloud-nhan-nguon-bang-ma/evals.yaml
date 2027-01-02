@@ -114,6 +114,5 @@ evals:
       - Chạy app ở chế độ máy thu, mở /ops/sources, quét như trên, chụp phần tài khoản thu và nhóm thu, mở hộp thêm nhóm rồi đóng lại, không lưu.
       - Đối chứng trên bản main như E7.
     expected: >
-      Ba trang ở cloud 0 chỗ ở tệp của trang và khung Ops, mỗi trang ≥ 10 tệp JS đã quét; tệp nạp trước cho trang khác chỉ ghi số. Ở máy thu, trang Nguồn có tải tệp quản trị (số chỗ khác 0), bảng tài khoản thu và nhóm thu hiện, hộp thêm nhóm mở được, 0 lỗi
-      console. Bản main ở cloud ra số khác 0 ở cả ba trang. Nhật ký chỉ có mã và số đếm.
+      Ba trang ở cloud 0 chỗ ở tệp của trang và khung Ops, mỗi trang ≥ 10 tệp JS đã quét; tệp nạp trước cho trang khác chỉ ghi số. Bỏ qua đúng danh sách tên bot có sẵn trong thư viện Next, khoá theo băm và đếm riêng ở khoá thuVien; thư viện đổi một tên là đỏ. Ở máy thu, trang Nguồn có tải tệp quản trị (số chỗ khác 0), bảng tài khoản thu và nhóm thu hiện, hộp thêm nhóm mở được. Lỗi trên trình duyệt: chỉ cho phép đúng hai lời gọi lấy tài khoản thu và nhóm thu bị hỏng, cùng khung tải đi kèm ở trang Nguồn, và chỉ khi main trên cùng DB cũng hỏng như vậy; thêm lỗi nào khác là đỏ. Bản main ở cloud ra số khác 0 ở cả ba trang. Nhật ký chỉ có mã và số đếm.
     evidence_required: [run_id, verifier, verified_at, screenshots, observations]
