@@ -19,7 +19,7 @@
   },
   {
    "id": "AC-6",
-   "p": "Sẽ hiện năm số tin thuê bằng tên tiếng Việt ở phần số thu theo ngày trên Ops. Đường biểu đồ của S06 vẫn là tin bán."
+   "p": "Sẽ hiện năm số tin thuê bằng tên tiếng Việt ở dòng chữ dưới biểu đồ S06 trên Ops. Hình biểu đồ không đổi, vẫn vẽ tin bán."
   },
   {
    "id": "AC-7",
@@ -60,7 +60,7 @@
    "p": "Không báo lệch khi một mục thu dở mà số vẫn trên mức; lượt ấy đã báo hỏng riêng."
   }
  ],
- "scope_plain": "Mức phải có hiệu lực trước 11:00 ngày 16/01 thì mốc MSD1 mới đủ bảy ngày đo tới 24/01.",
+ "scope_plain": "Nếu tin thuê Hà Nội chưa hồi sau khi ZC43 gộp thì ô sẽ ghi lệch ngay ngày đầu, và mốc MSD1 chưa bắt đầu đếm bảy ngày; đó là đúng việc ô này phải làm. Mức phải có hiệu lực trước 11:00 ngày 16/01 thì mới đủ bảy ngày đo tới 24/01.",
  "coverage_plain": [
   {
    "i": 0,

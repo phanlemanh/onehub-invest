@@ -76,13 +76,16 @@ ca này. Siết hạn riêng cho năm thước là thêm một luật xét mới
 | `_acceptance/chuan-dau-ra-moi-dem/rang/ban-cu.test.mjs` | cây mã cũ dùng câu đo và tệp mức của chính commit cũ |
 | `app/tests/so-thu-theo-ngay.test.tsx` và dữ liệu dựng `so-thu-dong.mjs` | S06 có bảy thước; «và 1 số đo khác» thành 6 |
 
-Ba hồ sơ đã ký có vùng đo phủ các tệp này phải ghim lại: BT21 lệnh kiểm chuẩn đầu ra từng nguồn, C2 ghi chỉ số thu thập mỗi đêm, BT34 biểu đồ số thu theo ngày. Hai phép đo của BT21 và C2
-chạy trên máy thu thật, cần khoá máy.
+Ở BT34 chỉ phép đo đổi, hình biểu đồ không đổi; dòng chữ dưới hình S06 dài thêm năm số tin thuê.
+
+**Ghim lại:** BT21, C2, BT34, và BT36 sửa phép đo E11 (không đổi phép đo, chỉ chung vùng). BT21, C2, BT34 đều có phép đo chạy trên dữ liệu thật của máy thu nên gom một lượt, một
+đêm, trên máy thu, dưới khoá máy. Ước theo giờ từng lệnh của các lượt ghim 28–30/12: bộ test chung 52 phút, BT21 3, C2 25, BT36 9, BT34 4, tổng khoảng 95 phút. Phép nhìn bằng mắt
+của BT34 chạy riêng khoảng 10 phút.
 
 ## 5. Giờ giấc
 
 - Bước đo chạy mỗi ngày một lần, từ 11:00. Gộp và kéo `main` trước 11:00 ngày 16/01 thì bảy ngày 17–23/01 đều được đo theo mức mới, đọc ngày 24/01.
-- ZC43 S06 trang hỏng không mất cả mục phải chạy trước và có một lượt đủ. Chưa có thì S06 lệch thật, không phải oan.
+- ZC43 S06 trang hỏng không mất cả mục phải chạy trước và có một lượt đủ, sớm nhất sáng 04/01. Hà Nội chưa hồi thì ô ghi lệch ngay ngày đầu và mốc MSD1 chưa đếm.
 - Lùi: hoàn lại PR, kéo `main`. Không migration, không ghi DB.
 
 ## 6. Khác HT121 chỗ nào

@@ -72,9 +72,11 @@ Hàng nền, miễn số trên màn. Source input: giám sát giao 02/01/2027 (H
 
 ## Notes
 
-- Bật mức trước khi ZC43 có một lượt đủ thì S06 lệch thật. Hạn có hiệu lực: trước 11:00 ngày 16/01.
+- Bật mức sau khi ZC43 có một lượt đủ, sớm nhất sáng 04/01. Nếu Hà Nội chưa hồi sau ZC43 thì ô ghi lệch ngay ngày đầu và mốc MSD1 chưa bắt đầu đếm bảy ngày; đó là đúng việc ô
+  này phải làm. Hạn có hiệu lực: trước 11:00 ngày 16/01.
 - Sửa phép đo đã ký ở ba việc khác, xin duyệt ở Hỏi-2: BT21 lệnh kiểm chuẩn đầu ra từng nguồn, C2 ghi chỉ số thu thập mỗi đêm, BT34 biểu đồ số thu theo ngày. Từng chỗ sửa: design §4.
-- Ba hồ sơ ấy phải ghim lại; hai phép đo của BT21 và C2 cần khoá máy thu.
+- Ở BT34 chỉ phép đo đổi, hình biểu đồ không đổi; dòng chữ dưới hình S06 dài thêm năm số tin thuê, nên phép nhìn bằng mắt của BT34 phải chạy lại một lần.
+- Ghim lại chung một lượt, một đêm: BT21, C2, BT34, và BT36 sửa phép đo E11 (không đổi phép đo, chỉ chung vùng). Cả lượt khoảng 95 phút trên máy thu, cần khoá máy vì ba hồ sơ có phép đo chạy trên dữ liệu thật.
 - Lượt quét tay có giới hạn số trang mà đem nạp thì số nhỏ và ô lệch oan tới lượt sau.
 - Nguồn có thể co lại trong dịp Tết; chưa có số năm trước để so. Lệch vì mùa thì hạ mức bằng một PR, cần lời Mạnh.
 - S06 chuyển sang thu qua hàng việc mà ghi chú đổi khuôn thì thước ra «không đo được», không lặng lẽ đạt.
