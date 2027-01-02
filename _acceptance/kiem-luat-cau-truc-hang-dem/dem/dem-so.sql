@@ -21,7 +21,7 @@ SELECT 'L1' AS luat, count(*) FILTER (WHERE node_type = 'building') AS so, count
 
 \echo '== L2 cặp gốc: tên một bên chứa trọn tên bên kia, tên ngắn từ hai từ; trùng y hệt cũng là một cặp (02/12: ít nhất 12 cặp)'
 WITH g AS (
-  SELECT id, name, ' ' || btrim(regexp_replace(lower(name), '[^[:alnum:]]+', ' ', 'g')) || ' ' AS k
+  SELECT id, normalize(name, NFC) AS name, ' ' || btrim(regexp_replace(lower(normalize(name, NFC)), '[^[:alnum:]]+', ' ', 'g')) || ' ' AS k
     FROM asset_nodes WHERE node_type = 'project' AND parent_id IS NULL AND NOT COALESCE((meta ->> 'nghi')::boolean, false)
 ), vp AS (
   SELECT a.name AS dai, b.name AS ngan, a.k = b.k AS trung
@@ -32,12 +32,12 @@ SELECT 'L2' AS luat, count(*) AS so, (SELECT count(*) FROM g) AS da_xet, 'trùng
        string_agg(ngan || ' ⊂ ' || dai, E'\n' ORDER BY ngan, dai) AS danh_sach FROM vp;
 
 \echo '== L3 gốc hay phân khu có HẬU TỐ loại hình (02/12: 4 gốc). «Cần xét» (3 gốc) và phân khu ghi loại hàng (7, DA83) chỉ hiện kèm, không tính'
-WITH n AS (
+WITH t AS (SELECT node_type, normalize(name, NFC) AS name, meta FROM asset_nodes), n AS (
   SELECT name, node_type,
          name ~ '[_ ](CT|TT)[0-9]*\s*$' OR name ~* '[_ (](thấp tầng|cao tầng|shophouse|low.?rise|high.?rise)[)]?\s*$' AS hau_to,
          name ~* '(thấp tầng|cao tầng|shophouse|low.?rise|high.?rise)' AS co_chu,
          name ~* '^\s*(TMDV[0-9]*|Parking zone|Nhà để xe|Technopark)\s*$' AS loai_hang
-    FROM asset_nodes WHERE node_type IN ('project', 'subzone') AND NOT COALESCE((meta ->> 'nghi')::boolean, false)
+    FROM t WHERE node_type IN ('project', 'subzone') AND NOT COALESCE((meta ->> 'nghi')::boolean, false)
 )
 SELECT 'L3' AS luat, count(*) FILTER (WHERE hau_to) AS so, count(*) AS da_xet,
        concat_ws(' · ', 'gốc: ' || count(*) FILTER (WHERE hau_to AND node_type = 'project'), 'gốc cần xét: ' || count(*) FILTER (WHERE co_chu AND NOT hau_to AND node_type = 'project'), 'phân khu cần xét: ' || count(*) FILTER (WHERE co_chu AND NOT hau_to AND node_type = 'subzone'),
