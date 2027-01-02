@@ -588,6 +588,12 @@ giữa chuỗi) thì launchd thấy 0.
   `CLOUD_SYNC_TRAN_GIAY`); chỉ đổi bằng `node scripts/cloud-sync-kieu.mjs bat|tat`, bật cần lời riêng của Mạnh (`_acceptance/bat-lai-dong-bo-tang-dan/ap.md`).
   `… xem` in kiểu đặt, trần, sổ, bảng đang bị chặn, lượt gần nhất. Khi bật, lượt vẫn tự chép trọn khi: sau 03:00 mỗi ngày, đổi quá 200.000 dòng,
   số dòng cloud hay mã lượt khác sổ, lượt trước hỏng ngoài pha gửi, ba lượt liền gửi hỏng, `… ep-tron`. Lý do nằm trong ngoặc ở dòng `kiểu lượt: tron (…)`.
+- **Bộ nhớ của bước `sync-cloud` (HT130 `chua-bo-nho-cho-luot-dong-bo`):** chỉ bước này chạy với trần `CLOUD_SYNC_HEAP_MB` (mặc định 8192 MB, nhận 4096 tới 16384;
+  giá trị khác thì dùng 8192 và in một dòng báo). Lúc thoát nó in một dòng `BO NHO [cloud-sync] ma <n> giu <n> MB tran <n> MB ti-le <n> rss <n> MB don <n>`: `giu` là bộ nhớ
+  lớn nhất còn giữ sau một lần dọn rác, `ti-le` là phần trăm của `tran`. Tràn (mã 134) hay bị ngắt từ ngoài thì không có dòng này. Từ 70%, tràn, hay hai lượt
+  chép trọn liền không đo được thì mở cảnh báo `cloud-sync-bo-nho` (`docs/ops/canh-bao-day.md`). Đã tràn: chạy tay một lượt với trần cao hơn,
+  `CLOUD_SYNC_HEAP_MB=12288 bash scripts/cloud-sync.sh`, rồi đổi số mặc định trong tệp ấy bằng PR; lịch chạy không đọc biến này từ đâu khác. Lượt nào cũng chép trọn
+  một lần sau 03:00, nên số đáng xem là số của lượt ấy, không phải của lượt tăng dần.
 - **Khoá chung hai đường lên cloud (PL22):** lượt đồng bộ thường và lượt đẩy riêng tin S03 giữ chung khoá tư vấn `dong-bo-cloud` ở máy thu, từ trước lúc đọc tới sau khi
   ghi sổ. Lượt thường chờ tối đa 180 giây rồi dừng, `SYNC FAIL [khoa]`, chưa gửi gì, tính là một lượt hỏng; lượt đẩy riêng không chờ mà nhường. Một lượt `[khoa]` lẻ
   thì lượt kế tự lo. Hai lượt liền: xem lượt đồng bộ hay lượt `lan-nhanh-s03.mjs day` nào còn chạy (`ps`), tiến trình ấy hết là khoá tự nhả.
