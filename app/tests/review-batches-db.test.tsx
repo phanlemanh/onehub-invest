@@ -11,6 +11,7 @@ import pg from "pg"
 
 const GOC = path.join(import.meta.dirname, "../..")
 const MIG = readFileSync(path.join(GOC, "db/migrations/195_lo_bo_sung_tin.sql"), "utf8")
+const MIG_RUT = readFileSync(path.join(GOC, "db/migrations/198_rut_lo_du_can_va_tin_chung.sql"), "utf8")
 const LUI = readFileSync(path.join(GOC, "db/migrations/lui/lui-195.sql"), "utf8")
 const MIG_129 = readFileSync(path.join(GOC, "db/migrations/129_ghi_tam_lo.sql"), "utf8")
 type Khung = { dungMau: () => Promise<void>; dbCa: () => Promise<pg.Client>; donHet: () => Promise<void> }
@@ -239,7 +240,7 @@ test("NB5-AC-2 migration áp lại được, tệp lùi bỏ đúng phần của
   await tin(c, "l1"); await deXuat(c, "l1", "bathrooms", "2"); await the(c, "l1")
   const bam = async () => (await c.query("SELECT md5(coalesce(string_agg(t::text, '|' ORDER BY t.id), '')) AS a, (SELECT md5(coalesce(string_agg(q::text, '|' ORDER BY q.id), '')) FROM review_queue q) AS b FROM enrichment_proposals t")).rows[0]
   const truoc = await bam()
-  await c.query(MIG); await c.query(MIG)
+  await c.query(MIG); await c.query(MIG_RUT); await c.query(MIG); await c.query(MIG_RUT)
   assert.equal((await c.query("SELECT count(*)::int AS n FROM enrichment_shadow_reads")).rows[0].n, 1, "áp lại không được mất dữ liệu")
   await lo(c, "lo-cho", "bathrooms", [], { chot: null })
   await assert.rejects(c.query(LUI), /còn 1 lô/, "lùi khi còn lô chờ phải dừng")
@@ -552,6 +553,74 @@ test("NB5-AC-8 việc làm sau khi chấp thuận không bị đè", async () =>
     assert.deepEqual(r.kept, [{ proposal_id: id.don, reason: "da-chuyen-tin" }, { proposal_id: id["dau-cu"], reason: "da-gop" }])
     assert.equal(r.restored, 8)
   })
+})
+
+// Năm ca của bản soát độc lập 02/01. Cả hai thân hàm ghi, vì máy thu chạy 063 còn DB dựng mới chạy 066.
+for (const b of [false, true]) test(`NB5-AC-8 rút lô không để sót số ở tin chung bài và căn, thân ${b ? "063" : "066"}`, async () => {
+  const c = await dbMoi(b)
+  const o3 = async (p: number) => { const { rows: [x] } = await c.query("SELECT bedrooms, bathrooms, street FROM properties WHERE id = $1", [p]); return [x.bedrooms, x.bathrooms, x.street] }
+  const doiSoat = async (nghi: string[]) => {
+    const { rows: [s] } = await c.query("SELECT array_agg(offer_id) AS a FROM sale_offer_records WHERE retired_at IS NULL AND offer_id <> ALL ($1)", [nghi])
+    await c.query("SELECT reconcile_stale_offers('S03', $1, 'may:doi-soat')", [s.a])
+  }
+  const mot = async (t: string, o: Parameters<typeof tin>[2] = {}) => { await tin(c, t, o); const i = await deXuat(c, t, "bathrooms", "2"); await the(c, t); return i }
+
+  const cac: [string, () => Promise<void>][] = []
+  const ca = (ten: string, viec: () => Promise<void>) => cac.push([ten, viec])
+
+  // Hai tin chung bài cùng trong lô, đêm gộp làm một: phát biểu của dòng đã gộp còn đỡ số, nên dòng kia cũng không trả sạch được.
+  ca("đêm gộp hai tin chung bài", async () => {
+    const x = await mot("gop-x", { bai: ["bx"] }), y = await mot("gop-y", { bai: ["by", "bx"] }), le = await mot("gop-le")
+    await lo(c, "lo-1", "bathrooms", [x, y, le].map((i) => ({ id: i })))
+    await duyet(c, "lo-1"); await doiSoat(["gop-x"])
+    const r = await rut(c, "lo-1")
+    assert.deepEqual([r.restored, new Set((r.kept as { reason: string }[]).map((k) => k.reason))], [1, new Set(["da-gop", "tin-chung-con-giu"])])
+    assert.deepEqual([await wc(c, "gop-y"), await wc(c, "gop-le")], [2, null], "dòng giữ lại thì số còn và được liệt ra, dòng lẻ thì sạch")
+  })
+  // Căn của tin chung bài ngoài lô nhận số từ một lượt duyệt khác; và căn chỉ gắn vào tin ấy sau khi chấp thuận.
+  for (const sau of [false, true]) ca(sau ? "căn gắn sau khi chấp thuận" : "căn gắn từ trước", async () => {
+    const a = await mot("ca", { bai: ["bc2"] }); await tin(c, "cb", { bai: ["bc2"] })
+    let q = sau ? 0 : await can(c, ["cb"])
+    await lo(c, "lo-2", "bathrooms", [{ id: a }]); await duyet(c, "lo-2")
+    if (sau) q = await can(c, ["cb"])
+    await c.query("SELECT apply_enrichment(ARRAY[$1::bigint], 'hitl:u9')", [await deXuat(c, "cb", "street_raw", "Phố Thử Ba")])
+    assert.deepEqual(await o3(q), [null, 2, "Phố Thử Ba"], "lượt duyệt khác điền cả số của lô")
+    await rut(c, "lo-2")
+    assert.deepEqual([await wc(c, "cb"), await o3(q)], [null, [null, null, "Phố Thử Ba"]], "không tin nào còn mang số thì căn cũng không")
+  })
+  // Đêm chuyển đề xuất và căn sang tin kế: ô khác của căn cũng được giữ.
+  ca("đêm chuyển đề xuất và căn", async () => {
+    const x = await mot("ch-x", { bai: ["bh1", "bh2"], co: { bedrooms: "4" } }), le = await mot("ch-le"), p = await can(c, ["ch-x"])
+    await lo(c, "lo-3", "bathrooms", [{ id: x }, { id: le }]); await duyet(c, "lo-3")
+    assert.deepEqual(await o3(p), [4, 2, null])
+    await tin(c, "ch-y", { bai: ["bh2", "bh1"], co: { bedrooms: "4" } }); await doiSoat(["ch-x"])
+    const r = await rut(c, "lo-3")
+    assert.deepEqual([r.restored, r.kept, await o3(p)], [1, [{ proposal_id: x, reason: "da-chuyen-tin" }], [4, 2, null]])
+  })
+  // Ô khác của căn: tin sống khác còn mang đúng số thì giữ, không thì về như trước.
+  for (const [pn, kv] of [["3", 3], ["5", null]] as const) ca(`ô khác của căn, tin khác mang ${pn}`, async () => {
+    const a = await mot("ok-a", { co: { bedrooms: "3" } }), p = await can(c, ["ok-a"])
+    await lo(c, "lo-4", "bathrooms", [{ id: a }]); await duyet(c, "lo-4")
+    await tin(c, "ok-b", { co: { bedrooms: pn } }); await c.query("INSERT INTO property_offers (property_id, offer_id) VALUES ($1, 'ok-b')", [p])
+    await rut(c, "lo-4")
+    assert.deepEqual(await o3(p), [kv, null, null])
+  })
+  // Người duyệt một đề xuất khác cùng giá trị sau lô: số ấy là của người.
+  ca("người duyệt đề xuất song sinh", async () => {
+    const a = await mot("ss"); await lo(c, "lo-5", "bathrooms", [{ id: a }]); await duyet(c, "lo-5")
+    const hai = await deXuat(c, "ss", "bathrooms", "2", { nguon: "e1_rule" })
+    await c.query("SELECT apply_enrichment(ARRAY[$1::bigint], 'hitl:u9')", [hai])
+    const r = await rut(c, "lo-5")
+    assert.deepEqual([r.kept, await wc(c, "ss")], [[{ proposal_id: a, reason: "nguoi-sua-sau" }], 2])
+  })
+
+  for (const [, viec] of cac) await thu(c, viec)
+  // Chiều đỏ: thân cũ của 195, trên thân ghi 063 (bản máy thu). Ca cuối của «ô khác» là ca giữ, xanh ở cả hai thân.
+  if (!b) return
+  await c.query(MIG)
+  const xanh: string[] = []
+  for (const [ten, viec] of cac) await thu(c, viec).then(() => xanh.push(ten), (e) => assert.equal(e.code, "ERR_ASSERTION", String(e)))
+  assert.deepEqual(xanh, ["ô khác của căn, tin khác mang 5"], "thân cũ phải đỏ ở mọi ca còn lại")
 })
 
 test("NB5-AC-8 hai lô trên cùng một thẻ, rút lần lượt", async () => {

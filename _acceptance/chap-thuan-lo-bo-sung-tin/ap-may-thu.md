@@ -6,7 +6,7 @@ Không chạm cloud. Lô đầu tiên do người bấm trên Ops, không nằm 
 | Bước | Việc | Ước giữ khoá |
 |---|---|---|
 | 1 | Sao lưu bốn bảng | dưới 1 phút (chạy thử 8 giây) |
-| 2 | Migration 195 | dưới 1 phút |
+| 2 | Migration 195 rồi 198 | dưới 1 phút |
 | 3 | Một lượt đọc hai lần | khoảng 30–40 phút |
 | 4 | Nạp kết quả, đếm lô | dưới 1 phút (ước, chưa đo trên kết quả đọc thật) |
 | 5 | NB9 đóng thẻ trùng, chạy thật | dưới 1 phút (lượt `--thu` dưới 1 giây) |
@@ -28,13 +28,21 @@ docker exec -e PGPASSWORD=oneinvest one-invest-db pg_dump -U oneinvest -h localh
 
 Số chạy thử trên bản chép (02/01): 144 MB, 8 giây. Kiểm sau: `pg_restore -l` liệt đủ bốn bảng.
 
-## Bước 2 — Migration 195
+## Bước 2 — Migration 195 rồi 198
 
 ```bash
-docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 < db/migrations/195_lo_bo_sung_tin.sql
+{ echo 'BEGIN;'; sed -E '/^(BEGIN|COMMIT);$/d' db/migrations/195_lo_bo_sung_tin.sql db/migrations/198_rut_lo_du_can_va_tin_chung.sql; echo 'COMMIT;'; } \
+  | docker exec -i -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -v ON_ERROR_STOP=1 -q
 ```
 
-Số chạy thử trên bản chép (02/01): áp hai lần, mỗi lần dưới 1 giây, ba bảng rỗng, năm hàm; lùi chạy sạch · Lùi: `db/migrations/lui/lui-195.sql` (bỏ ba bảng, năm hàm; đề xuất và thẻ không mất; rút hết lô đã chấp thuận trước khi lùi) · Kiểm sau: ba bảng rỗng, năm hàm có mặt.
+Hai tệp áp trong một giao dịch, nên không lúc nào máy thu chỉ có hàm rút lô cũ của 195. Tệp 198 chỉ thay thân hàm ấy, không thêm bảng hay cột. Số chạy thử trên bản chép (02/01): áp hai lần, mỗi lần dưới 1 giây, ba bảng rỗng, năm hàm; lùi chạy sạch · Lùi: `db/migrations/lui/lui-195.sql` (lùi cả hai tệp: bỏ ba bảng, năm hàm; đề xuất và thẻ không mất; rút hết lô đã chấp thuận trước khi lùi) · Kiểm sau:
+
+```bash
+docker exec -e PGPASSWORD=oneinvest one-invest-db psql -U oneinvest -h localhost -d oneinvest -Atc "SELECT (SELECT count(*) FROM enrichment_shadow_reads) + (SELECT count(*) FROM enrichment_batches) + (SELECT count(*) FROM enrichment_batch_rows), (SELECT count(*) FROM pg_proc WHERE proname LIKE 'enrichment_batch_%' OR proname IN ('approve_enrichment_batch', 'withdraw_enrichment_batch')), (SELECT count(*) FROM pg_proc WHERE proname = 'withdraw_enrichment_batch' AND prosrc LIKE '%tin-chung-con-giu%')"
+bash _acceptance/chap-thuan-lo-bo-sung-tin/rang/do.sh AC-8
+```
+
+Dòng đầu phải ra `0|5|1`. Dòng sau chạy các ca rút lô, gồm năm ca của bản soát 02/01, trên một cụm dùng một lần, không chạm DB máy thu.
 
 ## Bước 3 — Một lượt đọc hai lần
 

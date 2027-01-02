@@ -21,7 +21,7 @@ const giay = async (ten, viec) => {
 };
 const ng = { id: "nb5-do", actor: "user:nb5-do" };
 const gd = async (viec) => { await c.query("BEGIN"); try { const k = await viec(); await c.query("COMMIT"); return k; } catch (e) { await c.query("ROLLBACK"); throw e; } };
-await c.query(readFileSync(path.join(APP, "../db/migrations/195_lo_bo_sung_tin.sql"), "utf8"));
+for (const m of ["195_lo_bo_sung_tin.sql", "198_rut_lo_du_can_va_tin_chung.sql"]) await c.query(readFileSync(path.join(APP, "../db/migrations", m), "utf8"));
 const { rows: dem } = await c.query("SELECT ep.field, count(*)::int AS n FROM enrichment_proposals ep JOIN sale_offers o USING (offer_id) WHERE ep.status = 'queued' GROUP BY 1 ORDER BY 1");
 console.log("đề xuất chờ:", dem.map((d) => `${d.field} ${d.n}`).join(" · "));
 await c.query(`INSERT INTO enrichment_shadow_reads (run_id, proposal_id, offer_id, field, proposed_value, outcome, value_1, value_2, quote, basis, model_1, model_2, prompt_version, text_sha256, read_at)
