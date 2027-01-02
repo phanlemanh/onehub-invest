@@ -28,14 +28,14 @@ const oMuon = (el: Element, day: string) => el.querySelector(`[data-dai-muon] li
 /** Số đoạn rời của một đường liền. */
 const doan = (el: Element, muc: Muc, lop = "lien-chu") => (oCua(el, muc).querySelector(`.${lop} path`)?.getAttribute("d")?.match(/M/g) ?? []).length
 
-/** Đưa con trỏ bàn phím vào hình rồi đi tới ngày cần; trả nhãn ngày đang hiện. */
+/** Đưa con trỏ bàn phím vào hình, đứng ở ngày mới nhất, rồi bấm trái phải tới ngày cần; trả nhãn ngày đang hiện. */
 async function nhanNgay(el: Element, day: string, muc: Muc = "p50") {
   const svg = oCua(el, muc).querySelector("svg.recharts-surface") as unknown as HTMLElement
   await lam(() => svg.focus())
   for (let i = 0; i < 61; i++) {
     const d = oCua(el, muc).querySelector("[data-nhan-ngay]")
     if (d?.getAttribute("data-nhan-ngay") === day) return d
-    await lam(() => { svg.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })) }, 0)
+    await lam(() => { svg.dispatchEvent(new window.KeyboardEvent("keydown", { key: (d?.getAttribute("data-nhan-ngay") ?? day) < day ? "ArrowRight" : "ArrowLeft", bubbles: true })) }, 0)
   }
   throw new Error(`không tới được ngày ${day} bằng phím mũi tên`)
 }
@@ -96,6 +96,16 @@ test("BT37-AC-2/chon-khoang 14, 30, 60 ngày đổi tại chỗ; phím mũi tên
     await lam(() => ([...el.querySelectorAll("button")].find((b) => chu(b) === `${n} ngày`) as HTMLElement).click())
     assert.deepEqual([...soCham(), el.querySelectorAll("[data-dai-muon] li").length, el.querySelectorAll("tbody tr").length], [n, n, n, n])
   }
+  // đúng các bước người chấm làm: vào hình là ngày mới nhất, trái ba lần lùi ba ngày, phải thì tiến lại và dừng ở ngày mới nhất
+  const svg = oCua(el, "p50").querySelector("svg.recharts-surface") as unknown as HTMLElement
+  const nhan = () => oCua(el, "p50").querySelector("[data-nhan-ngay]")?.getAttribute("data-nhan-ngay")
+  await lam(() => svg.focus())
+  const qua = [nhan()]
+  for (const key of ["ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowRight", "ArrowRight", "ArrowRight", "ArrowRight"]) {
+    await lam(() => { svg.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true })) }, 0)
+    qua.push(nhan())
+  }
+  assert.deepEqual(qua, [0, 1, 2, 3, 2, 1, 0, 0].map((k) => congNgay(CUOI, -k)))
   assert.equal((await nhanNgay(el, "2026-12-05")).getAttribute("data-nhan-ngay"), "2026-12-05")
 })
 
@@ -121,7 +131,8 @@ async function lechChin(el: Element): Promise<string[]> {
     const c = cham(el, muc, N(k)), dai = oCua(el, muc).querySelector(`[data-dai][data-ngay="${N(k)}"]`)
     const dau = [c?.getAttribute("data-dau") ?? "trong", dai?.getAttribute("data-dai")].filter(Boolean).join(" ")
     if (dau !== can.hinh && !(muc === "p90" && can.hinh === "chua-dat")) lech.push(`${ten}, ${muc}: hình «${dau}», phải «${can.hinh}»`)
-    if (dai && chu(dai) !== { dut: "đứt", "thieu-bai": "thiếu bài" }[dai.getAttribute("data-dai")!]) lech.push(`${ten}: dải ghi «${chu(dai)}»`)
+    const tenDai = chu(oCua(el, muc).querySelector(`[data-ten-dai="${N(k)}"]`))
+    if (dai && tenDai !== { dut: "đứt", "thieu-bai": "thiếu bài" }[dai.getAttribute("data-dai")!]) lech.push(`${ten}: dải ghi «${tenDai}»`)
   }
   for (const [ten, k, , can] of CHIN) {
     const b = hang(el, N(k)).join(" "), n = chu(await nhanNgay(el, N(k)))
@@ -166,7 +177,7 @@ test("BT37-AC-6/vach ngày đổi công tắc có vạch kèm tên và chiều �
 })
 /** Chữ trên hình tràn khung hay đè nhau, bề rộng ước 6,2 mỗi chữ như mã vẽ. */
 function loiChuHinh(el: Element, muc: Muc, rong: number): string[] {
-  const o = [...oCua(el, muc).querySelectorAll("[data-nhan-cong-tac], [data-dai] text")].map((t) => ({ chu: chu(t), a: so(t, "x"), b: so(t, "x") + chu(t).length * 6.2, y: so(t, "y") }))
+  const o = [...oCua(el, muc).querySelectorAll("[data-nhan-cong-tac], [data-ten-dai]")].map((t) => ({ chu: chu(t), a: so(t, "x"), b: so(t, "x") + chu(t).length * 6.2, y: so(t, "y") }))
   return o.flatMap((x, i) => [
     ...(x.a < 0 || x.b > rong + 0.5 ? [`«${x.chu}» tràn khung`] : []),
     ...o.slice(i + 1).filter((y) => y.y === x.y && y.a < x.b && x.a < y.b).map((y) => `«${x.chu}» đè «${y.chu}»`),
@@ -185,7 +196,10 @@ test("BT37-AC-6/kho-hep khổ hẹp và khổ rộng: nhãn công tắc nằm tr
       const el = await hinh(dong)
       for (const muc of O) {
         assert.equal(oCua(el, muc).querySelectorAll("[data-nhan-cong-tac]").length, 3)
-        assert.deepEqual([...oCua(el, muc).querySelectorAll("[data-dai] text")].map(chu), ["đứt", "thiếu bài"])
+        assert.deepEqual([...oCua(el, muc).querySelectorAll("[data-ten-dai]")].map(chu), ["đứt", "thiếu bài"])
+        // chữ vẽ sau mọi vạch công tắc thì viền nền của chữ ngắt được vạch
+        const vach = [...oCua(el, muc).querySelectorAll("[data-cong-tac]")].at(-1)!
+        for (const t of oCua(el, muc).querySelectorAll("[data-ten-dai]")) assert.ok(vach.compareDocumentPosition(t) & 4 && t.getAttribute("paint-order") === "stroke", `«${chu(t)}» phải đứng trên vạch`)
         assert.deepEqual(loiChuHinh(el, muc, w), [], `khổ ${w}`)
       }
     }
@@ -193,7 +207,7 @@ test("BT37-AC-6/kho-hep khổ hẹp và khổ rộng: nhãn công tắc nằm tr
     // ngày đầu tiên có công tắc và dải, ô mỗi ngày rộng: vạch và dải không lấn sang nhãn trục phút
     KHO.width = 900
     const dauTien = nhieuNgay(CUOI, 14, (d: string, k: number) => ({ doi: k === 13 ? [doi("tat", "nap", d)] : [], ...(k === 13 ? { bai: 80 } : {}) }))
-    const lan = (o: Element) => [so(o.querySelector("[data-cong-tac] line"), "x1"), so(o.querySelector("[data-dai] rect"), "x")].filter((x) => x < 56)
+    const lan = (o: Element) => [so(o.querySelector("[data-cong-tac] line"), "x1"), so(o.querySelector("[data-dai]"), "x")].filter((x) => x < 56)
     const bam14 = async (el: Element, xem: (el: Element) => void) => { await lam(() => ([...el.querySelectorAll("button")].find((b) => chu(b) === "14 ngày") as HTMLElement).click()); xem(el) }
     await bam14(await hinh(dauTien), (el) => { for (const muc of O) assert.deepEqual(lan(oCua(el, muc)), []) })
     await bam14(await hinh(dauTien, await banPha("hinh", "Math.max(o.x, cho(i) - rong / 2)", "cho(i) - rong / 2")), (el) => assert.equal(lan(oCua(el, "p50")).length, 2))

@@ -88,6 +88,9 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
   bài mới nhất quá một ngày, nhưng mất một quãng nhật ký ở giữa thì không tự biết và tin của quãng ấy bị tính là muộn; bước hằng ngày đứng quá 28 ngày thì ngày cũ hơn 28 ngày không được bù; số của TT1 in ra sẽ khác hình ở ngày có tin lên muộn, vì TT1 không cắt hạn; tin cổng chưa hiện được vì thiếu trường không vào tỉ lệ «đạt» cho tới khi nó hiện, lúc ấy tính là muộn.
 - Bước hằng ngày cắm ở `pipeline/do-lam-giau.mjs`. Hồ sơ đã ký khai tệp này hay `components/ops/data-flow/**`, `lib/dq-checks.ts` trong `paths` sẽ cũ theo; danh sách thật chốt bằng
   lưới trước gộp ở bước kế hoạch.
+- Giới hạn còn lại của số tin lên muộn ở ngày đã chốt, sau vòng chấm 1: tin thiếu trường lúc chốt rồi đủ sau mang giờ cũ nên câu đo xếp vào «kịp»; nếu cùng ngày có tin kịp bị gỡ thì tin ấy
+  có thể không được đếm là muộn, và ngày có thể hiện là đạt. Kín hẳn phải lưu danh sách tin của từng ngày, tức đổi khuôn dòng. Đo 02/01/2027 trên hai bản chép DB máy thu cách nhau 30,2 giờ,
+  27 ngày đã chốt: không tin kịp nào bị gỡ. Khoảng ấy quá ngắn so với 28 ngày theo dõi nên CHƯA BIẾT ca này hay gặp tới đâu.
 - Thuật ngữ «Vòng phút», «chữ hiện», «đủ ảnh» thêm vào `CONTEXT.md` cùng commit với nhãn trên trang.
 - Nhánh đã ghép LC3 `0bec6de7f` (kiem-luat-cau-truc-hang-dem) trước vòng chấm 1, theo phán của giám sát ngày 02/01/2027: hai hồ sơ cùng sửa `app/src/lib/dq-checks.ts` và
   `pipeline/do-lam-giau.mjs`, chấm trước khi ghép thì bằng chứng cũ ngay lúc LC3 vào main. Thứ tự: LC3 vào main, nhánh lấy main, CI trên GitHub xanh trừ `gate`, rồi mới chấm.

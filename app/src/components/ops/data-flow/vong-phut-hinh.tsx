@@ -52,7 +52,7 @@ function dungDiem(ngay: NgayVongPhut[], muc: Muc): Diem[] {
 }
 
 type ChamProps = { cx?: number; cy?: number; index?: number }
-/** Chấm của một ngày; điểm nằm dưới đích mà ngày vẫn chưa đạt thì là dấu ✕. */
+/** Chấm của một ngày, `ngay` xếp mới nhất trước như dữ liệu của hình; điểm nằm dưới đích mà ngày vẫn chưa đạt thì là dấu ✕. */
 const chamCua = (ngay: NgayVongPhut[], k: Duong, muc: Muc) =>
   function Cham({ cx, cy, index = 0 }: ChamProps) {
     const d = ngay[index], v = d?.[k]?.[muc]
@@ -60,7 +60,7 @@ const chamCua = (ngay: NgayVongPhut[], k: Duong, muc: Muc) =>
     const chung = { "data-diem": k, "data-ngay": d.day }
     if (v <= DICH[muc] && datDich(d[k], d.chot, muc) === false)
       return <path {...chung} data-dau="chua-dat" data-x={cx} data-y={cy} d={`M${cx - 4.5} ${cy - 4.5}l9 9m0 -9l-9 9`} className="stroke-destructive" strokeWidth={2.4} strokeLinecap="round" fill="none" />
-    return <circle {...chung} data-dau={d.chot ? "chot" : "tam"} data-x={cx} data-y={cy} cx={cx} cy={cy} r={index === ngay.length - 1 ? 4 : ngay.length > 30 ? 1.8 : 2.6} fill={`var(--color-${k})`} stroke="var(--card)" strokeWidth={1.2} />
+    return <circle {...chung} data-dau={d.chot ? "chot" : "tam"} data-x={cx} data-y={cy} cx={cx} cy={cy} r={index === 0 ? 4 : ngay.length > 30 ? 1.8 : 2.6} fill={`var(--color-${k})`} stroke="var(--card)" strokeWidth={1.2} />
   }
 
 /** Nhãn ngắn của vạch công tắc; chữ trọn ở nhãn ngày. */
@@ -101,19 +101,14 @@ function Nen({ ngay, muc, hang }: { ngay: NgayVongPhut[]; muc: Muc; hang: number
     <g>
       {ngay.map((d, i) => {
         if (!d.dai) return null
-        const ten = tenDai.get(d.day)
-        return (
-          <g key={d.day} data-dai={d.dai} data-ngay={d.day}>
-            <rect x={trai(i)} y={o.y} width={cho(i) + rong / 2 - trai(i)} height={o.height} className="fill-muted" />
-            {ten ? <text x={ten.a} y={o.y - 5} className="fill-muted-foreground">{ten.chu}</text> : null}
-          </g>
-        )
+        return <rect key={d.day} data-dai={d.dai} data-ngay={d.day} x={trai(i)} y={o.y} width={cho(i) + rong / 2 - trai(i)} height={o.height} className="fill-muted" />
       })}
       {vachDoi.map(({ day: ngayDoi, chu, vx, h }) => (
         <g key={ngayDoi} data-cong-tac={chu} data-ngay={ngayDoi}>
           <line x1={vx} x2={vx} y1={h < 0 ? o.y : o.y - 26 - h * HANG_NHAN} y2={day} className="stroke-muted-foreground" strokeDasharray="2 3" />
         </g>
       ))}
+      {[...tenDai].map(([day, { chu, a }]) => <text key={day} data-ten-dai={day} x={a} y={o.y - 5} className="fill-muted-foreground" {...VIEN_NEN}>{chu}</text>)}
       {vachDoi.map(({ day: ngayDoi, chu, a, h }) => (h < 0 ? null : <text key={ngayDoi} data-nhan-cong-tac={ngayDoi} x={a} y={o.y - 18 - h * HANG_NHAN} className="fill-foreground" {...VIEN_NEN}>{chu}</text>))}
       {(["anh", "chu"] as const).flatMap((k) => ngay.map((d, i) =>
         d[k] && d[k].n > 0 && d[k][muc] === null ? <path key={`${k}${d.day}`} data-chua-toi={k} data-ngay={d.day} d={`M${cho(i) - 5} ${o.y + 9}l5 -8l5 8Z`} fill={`var(--color-${k})`} /> : null))}
@@ -148,7 +143,9 @@ const NHAN_NOI = { zIndex: 10 } as const
 
 export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Muc; ten: string }) {
   const dich = DICH[muc]
-  const data = dungDiem(ngay, muc)
+  // Recharts cho bàn phím bắt đầu ở phần tử đầu: xếp ngày mới nhất lên đầu và quay trục ngang, thì vào hình là đứng ở ngày mới nhất, phím trái lùi về ngày cũ.
+  const nguoc = [...ngay].reverse()
+  const data = dungDiem(ngay, muc).reverse()
   const dinh = Math.max(1440, ...data.flatMap((d) => [d.anh ?? 0, d.chu ?? 0])) * 1.25
   const hang = Math.min(3, ngay.filter((d) => d.doi.length).length)
   const tren = hang ? 24 + hang * HANG_NHAN : 20
@@ -160,9 +157,9 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
     <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten}>
       <LineChart data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
         <XAxis
-          dataKey="day" interval={0} height={TRUC_X} tickLine={false} tickMargin={0} tickSize={0} stroke="var(--border)" padding={{ left: 8, right: 8 }}
+          dataKey="day" reversed interval={0} height={TRUC_X} tickLine={false} tickMargin={0} tickSize={0} stroke="var(--border)" padding={{ left: 8, right: 8 }}
           tick={({ x, y, index = 0 }: TickProps) =>
-            (ngay.length - 1 - index) % buoc ? <g /> : <text data-truc-ngay={ngay[index].day} x={Number(x)} y={Number(y) + 18} textAnchor="middle" className="fill-muted-foreground tabular-nums">{ngayNgan(ngay[index].day)}</text>}
+            index % buoc ? <g /> : <text data-truc-ngay={nguoc[index].day} x={Number(x)} y={Number(y) + 18} textAnchor="middle" className="fill-muted-foreground tabular-nums">{ngayNgan(nguoc[index].day)}</text>}
         />
         <YAxis
           scale="log" type="number" domain={[PHUT_DAY, dinh]} allowDataOverflow ticks={vach} interval={0} width={TRUC_Y} tickLine={false} axisLine={false} tickMargin={8}
@@ -182,7 +179,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
         {(["chu", "anh"] as const).flatMap((k) => [
           <Line key={`${k}Lien`} className={`lien-${k}`} dataKey={`${k}Lien`} type="linear" stroke={`var(--color-${k})`} strokeWidth={DAY_NET[k]} connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />,
           <Line key={`${k}Tam`} className={`tam-${k}`} dataKey={`${k}Tam`} type="linear" stroke={`var(--color-${k})`} strokeWidth={DAY_NET[k]} strokeDasharray="4 3" connectNulls={false} dot={false} activeDot={false} isAnimationActive={false} />,
-          <Line key={k} className={`diem-${k}`} dataKey={k} stroke="none" connectNulls={false} dot={chamCua(ngay, k, muc)} activeDot={false} isAnimationActive={false} />,
+          <Line key={k} className={`diem-${k}`} dataKey={k} stroke="none" connectNulls={false} dot={chamCua(nguoc, k, muc)} activeDot={false} isAnimationActive={false} />,
         ])}
       </LineChart>
     </ChartContainer>

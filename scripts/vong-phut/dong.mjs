@@ -53,13 +53,13 @@ export function thieuBai(bai, truoc) {
 /**
  * `detail` của một ngày. `moi`: dòng câu đo trả (vắng: ngày không có tin); `cu`: detail đã lưu của ngày ấy.
  * Ngày đã chốt giữ n, hai số phút và hai số kịp của dòng cũ. Tin hiện được thêm sau khi chốt là tin muộn, kể cả khi câu đo xếp nó vào «kịp» vì giờ đủ
- * trường cũ; số muộn không giảm khi tin muộn bị gỡ.
+ * trường cũ; số muộn không giảm khi tin muộn bị gỡ. Tin lên kịp bị gỡ sau khi chốt không được trừ vào tin muộn mới, nên số muộn ít nhất bằng số câu đo xếp vào «muộn».
  */
 export function gopDong({ ngay, moi = RONG, cu = null, bai, baiTruoc, doi, luc, dungLai = false }) {
   const so = { n: moi.n, p50: tron1(moi.p50), p90: tron1(moi.p90), kip10: moi.kip10, kip30: moi.kip30, muon: moi.muon };
   if (cu?.chot) {
     const { n, p50, p90, kip10, kip30, muon } = cu.chu;
-    Object.assign(so, { n, p50, p90, kip10, kip30, muon: Math.max(muon, moi.n + moi.muon - n) });
+    Object.assign(so, { n, p50, p90, kip10, kip30, muon: Math.max(muon, moi.muon, moi.n + moi.muon - n) });
   }
   return {
     v: PHIEN_BAN, ngay, do_luc: new Date(luc).toISOString(), chot: daChot(ngay, luc), dung_lai: cu?.chot ? cu.dung_lai : dungLai,

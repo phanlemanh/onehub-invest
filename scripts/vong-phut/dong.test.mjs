@@ -28,6 +28,11 @@ test("ngày đã chốt giữ năm số; tin hiện thêm là tin muộn kể c�
   assert.equal(sau.dung_lai, true);
   assert.equal(gopDong(vao({ cu: sau, moi: moi({ n: 1, muon: 0 }) })).chu.muon, 8);
 });
+test("ngày đã chốt: tin kịp bị gỡ không nuốt tin lên muộn mới, và tự nó không thành tin muộn", () => {
+  const cu = gopDong(vao({ moi: moi({ n: 10, muon: 0, cho: 0 }) }));
+  assert.equal(gopDong(vao({ cu, moi: moi({ n: 5, muon: 4, cho: 0 }) })).chu.muon, 4);
+  assert.equal(gopDong(vao({ cu, moi: moi({ n: 5, muon: 0, cho: 0 }) })).chu.muon, 0);
+});
 test("dòng tạm tính thì lượt sau tính lại trọn; ngày không có tin ra số 0 và phút trống", () => {
   const tam = gopDong(vao({ luc: vn("2026-12-11T05:00:00") }));
   assert.equal(tam.chot, false);

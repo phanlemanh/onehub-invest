@@ -122,6 +122,15 @@ ca("BT37-AC-1/da-chot tin lên muộn thêm, tin bị gỡ, tin thiếu trườn
   await c.query("DELETE FROM dq_check_results; INSERT INTO dq_check_results SELECT * FROM luu; DROP TABLE luu");
   assert.equal(hang("2026-12-23T06:00").ma, 0);
   assert.deepEqual((await cua(D1)).chu, truocGo);
+  // mười tin kịp của ngày D1 đã gỡ, rồi bốn tin lên muộn: đủ bốn; cách đếm cũ trừ tin gỡ vào tin muộn nên ra 0
+  assert.equal(truocGo.muon, 0);
+  for (let i = 0; i < 4; i++) await caiTin(c, { id: `sau_go_${i}`, dang: `${D1}T15:00`, du: "2026-12-14T09:00" });
+  await c.query("CREATE TABLE luu AS SELECT * FROM dq_check_results");
+  assert.equal(hang("2026-12-24T06:00", cay(["scripts/vong-phut/dong.mjs", "Math.max(muon, moi.muon, ", "Math.max(muon, "])).ma, 0);
+  assert.equal((await cua(D1)).chu.muon, 0, "bản sao đếm theo cách cũ phải thiếu tin muộn");
+  await c.query("DELETE FROM dq_check_results; INSERT INTO dq_check_results SELECT * FROM luu; DROP TABLE luu");
+  assert.equal(hang("2026-12-24T06:00").ma, 0);
+  assert.deepEqual((await cua(D1)).chu, { ...truocGo, muon: 4 });
 });
 ca("BT37-AC-1/thieu-bai số bài của ngày và dấu thiếu bài đúng ở 0, 49%, 50% trung vị 14 ngày trước", async () => {
   await sach();

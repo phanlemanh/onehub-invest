@@ -59,7 +59,8 @@ Bảng `dq_check_results`, tên kiểm `s03-vong-phut`, `status` luôn `pass`, m
 ```
 
 - `chot` là đúng khi đo từ 00:00 ngày D+2. Lúc ấy `n`, `p50`, `p90`, `kip10`, `kip30` chốt: các lượt sau chép lại từ dòng cũ, không tính lại, kể cả khi tin bị gỡ hay gộp. `muon`, `cho`, `chua_hien` cập nhật tới
-  khi ngày ấy 28 ngày tuổi rồi cả dòng thôi đổi; `muon` không bao giờ giảm, kể cả khi tin muộn bị gỡ.
+  khi ngày ấy 28 ngày tuổi rồi cả dòng thôi đổi; `muon` không bao giờ giảm, kể cả khi tin muộn bị gỡ. Tin lên kịp bị gỡ sau khi chốt không được trừ vào
+  tin muộn mới: `muon` ít nhất bằng số tin có giờ hiện từ 00:00 ngày D+2.
 - `thieu_bai`: số bài S03 của ngày dưới nửa trung vị 14 ngày trước, không gồm ngày đang xét. Ngày 28/12 có 1.447 bài, ngày thường khoảng 11.000. 0 bài thì vẽ «đứt».
 - `doi` là các lần đổi công tắc trong ngày, đọc từ `ops_audit`: đường nhanh (`s03:lan-nhanh`). Công tắc ảnh công khai
   chưa có trong main, nối cùng lúc với số đủ ảnh. Ghi vào dòng để máy chủ đọc cùng chỗ.
