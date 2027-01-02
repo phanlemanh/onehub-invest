@@ -1,0 +1,76 @@
+sha 29baf1019f76e592119580c56327c92c4bcb5441 · 2027-01-02T12:53:51Z
+đạt  mặc định ở tab Từng thẻ
+đạt  tung-the 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  tung-the 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  cac-lo 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  cac-lo 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  đầu khung «508 đề xuất, 508 nằm trong lô», DB có 508 đề xuất chờ
+đạt  thấy lô u1 trên bảng
+đạt  soat-mo 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-mo 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  màn hiện đủ 82 dòng (thấy 82)
+đạt  u1: đạt, bắt đủ 7 thẻ cài
+đạt  soat-dat 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-dat 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-chap-thuan 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-chap-thuan 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  u1: màn nói ghi 99 giá trị, DB có 99 tin
+đạt  lo-daduyet 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-daduyet 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-rut 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-rut 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  u1: rút xong, còn 0 tin mang số của lô
+đạt  lo-rut 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-rut 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  cac-lo 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  cac-lo 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  thấy lô u2 trên bảng
+đạt  soat-mo 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-mo 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  màn hiện đủ 82 dòng (thấy 82)
+đạt  u2: đạt, bắt đủ 7 thẻ cài
+đạt  soat-dat 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-dat 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-chap-thuan 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-chap-thuan 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  u2: màn nói ghi 99 giá trị, DB có 99 tin
+đạt  lo-daduyet 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-daduyet 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-rut 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  hoi-rut 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  u2: rút xong, còn 0 tin mang số của lô
+đạt  lo-rut 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-rut 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  tung-the 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  tung-the 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  thấy lô u3 trên bảng
+đạt  bàn phím: J đi hết trang, đứng ở dòng cuối
+đạt  màn hiện đủ 82 dòng (thấy 82)
+đạt  u3: đạt, bắt đủ 7 thẻ cài
+đạt  u3: màn nói ghi 99 giá trị, DB có 99 tin
+đạt  u3: rút xong, còn 0 tin mang số của lô
+đạt  thấy lô u4 trên bảng
+đạt  màn hiện đủ 82 dòng (thấy 82)
+đạt  u4: bốn dòng sai thì lô bị trả
+đạt  soat-tra 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-tra 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-tra 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-tra 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  thấy lô u5 trên bảng
+đạt  màn hiện đủ 82 dòng (thấy 82)
+đạt  u5: không bắt được thẻ cài nào thì phải soát lại, màn không chỉ dòng nào sót
+đạt  soat-lai 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-lai 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-lai 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  soat-lai 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-error 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-error 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  Thử lại thì danh sách hiện
+đạt  lo-error 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-error 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  Thử lại thì danh sách hiện
+đạt  lo-empty 1280 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-empty 1280 toi: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-empty 375 sang: không cuộn ngang, không còn email, nút Sai trong khung
+đạt  lo-empty 375 toi: không cuộn ngang, không còn email, nút Sai trong khung
+ui: đạt hết · 2027-01-02T12:59:46.098Z
