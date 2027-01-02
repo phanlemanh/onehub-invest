@@ -5,6 +5,7 @@ evals:
     criterion: AC-1
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-1 gọi route thật với openclaw giả đang ngủ và dòng trạng thái giả «connected»: phản hồi là chờ quét, không có cờ nối; openclaw giả thoát 0 thì phản hồi là chờ bài kèm giờ thoát. Chiều đỏ: bản sao lấy mốc từ lúc bấm nút thì ca đỏ ở câu «chờ quét»."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -12,6 +13,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-2: tám dòng viết trước (trước mốc 31 giây, trước mốc 29 giây, accepted 0, tài khoản khác, tên nhóm chứa « account=acc2 kev=off by=», tên người đăng chứa cùng chuỗi, dòng cụt, dòng đúng) ra đúng giờ viết trước; bỏ dòng đúng và dòng 29 giây thì KHÔNG ghi có bài. Đoạn thật rang/doan-2812.txt với mốc giả định ghi sẵn trong rang/moc-2812.json ra 19:39. Chiều đỏ: ba bản sao bỏ lọc tài khoản, bỏ lọc mốc, bỏ điều kiện accepted đều đỏ, nêu đúng tên dòng."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -19,6 +21,7 @@ evals:
     criterion: AC-3
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-3 với đồng hồ giả: đăng nhập 06:59, 07:00, 21:59, 22:00; ở mỗi mốc, 1 giây trước hạn KHÔNG nhắc, 1 giây sau hạn nhắc, đủ 8 câu; thêm dòng bài muộn thì đổi thành giờ bài. HTML có đủ ba việc. Chiều đỏ: bản sao dùng 10 phút cả đêm đỏ ở 22:00 và 06:59."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -26,6 +29,7 @@ evals:
     criterion: AC-4
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-4: dòng «spool +1», «post-error → spool», «post-error (spool cũng lỗi)» của đúng tài khoản đều ra «chưa vào kho»; của tài khoản khác thì vẫn chờ bài; thêm dòng kho nhận bài thì ra giờ bài. Chiều đỏ: bản sao bỏ nhánh này đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -33,6 +37,7 @@ evals:
     criterion: AC-5
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-5: tám đầu ra trạng thái qua route thật: bốn mẫu của kho, tài khoản có tên, tên chứa «: connected», hai mã trùng tiền tố, và đầu ra theo cấu hình khi gateway im. Chỉ mẫu nối thật ra nối; gateway im ra không biết. 59 giây chưa báo mất nối, 61 giây báo. Mọi cặp trạng thái cùng đúng trong bảng thứ tự ra đúng một nhãn. Quét chữ «Đã kết nối» trong cả components/ops/sources và «đã nối» trong §6 runbook: 0 chỗ. Chiều đỏ: bản sao trả lại biểu thức cũ đỏ ở mẫu disconnected."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -40,6 +45,7 @@ evals:
     criterion: AC-6
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-6: đặt sẵn ảnh QR cũ, openclaw giả ghi ảnh mới sau 2 giây: mọi phản hồi chỉ trả ảnh mới hoặc rỗng. Đồng hồ giả qua 100 giây thì ảnh bị ẩn. Xin mã lần hai khi lượt đầu còn sống: lượt đầu dừng trước, ảnh trả về là của lượt hai, sự kiện thoát muộn của lượt đầu không ghi đè lượt hai. Thoát 1 trước khi có ảnh, bị SIGKILL, và thiếu tệp openclaw đều ra «chưa có mã», không chờ đủ 20 giây; thoát 1 sau khi có ảnh ra «chưa đăng nhập được». Lượt hỏng sau một lượt thành công giữ mốc cũ. Chiều đỏ: bản sao bỏ so giờ ảnh trả ảnh cũ; bản sao không dừng lượt cũ trả ảnh chết."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -47,6 +53,7 @@ evals:
     criterion: AC-7
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-7: hàm chọn tài khoản cần hỏi và hàm chọn nhãn được trang dùng thật; với acc2 đang chờ bài mà default đang được chọn thì cả hai được hỏi, hàng acc2 ra đúng nhãn. GET không kèm POST ở phút 59 còn trạng thái, phút 61 thì hết. Chiều đỏ: bản sao chỉ hỏi tài khoản đang chọn đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -54,6 +61,7 @@ evals:
     criterion: AC-8
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-8: mỗi lần xin mã đúng một dòng «channels login …» trong nhật ký lệnh của openclaw giả, còn lại đều là «channels status»; băm nhật ký và cấu hình giả trước bằng sau. Tên nhóm, người đăng, tên và hồ sơ tài khoản cấy sẵn không có trong phản hồi. Vai không đủ quyền vẫn 403. Khối dành cho máy chủ dựng ra HTML y như trước. Chiều đỏ: bản sao trả nguyên dòng nhật ký đỏ, nêu tên cấy."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -61,6 +69,7 @@ evals:
     criterion: AC-9
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
     expected: "Ca VH6-AC-9 qua route thật: tệp thưa 100 MB rồi thêm dòng, byte đọc mỗi lần không quá 1.048.576; thêm 2,5 MB có dòng đúng nằm vắt ranh giới 1 MB vẫn ra giờ bài; hỏi ba lần khi còn chờ quét, thêm dòng, rồi mới cho thoát 0 vẫn ra giờ bài. Cắt tệp về 0, và thay bằng tệp mới lớn hơn, đều ra giờ bài. Bỏ quyền đọc ra «không đọc được nhật ký». Chiều đỏ: bản sao đọc cả tệp vượt trần; bản sao dời chỗ đọc khi chưa có mốc sót bài."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
@@ -68,6 +77,7 @@ evals:
     criterion: AC-8
     executor: test
     cmd: "cd app && bash ../db/db-thu.sh oneinvest_suite_vh6c --chay-trong node --import tsx --test --test-concurrency=1 tests/login-kiem-id.test.tsx tests/go-tai-khoan-kiem-id.test.tsx tests/go-tai-khoan-kiem-cfg.test.tsx tests/nhom-moi-requiremention.test.tsx tests/quyen-bon-vai.test.tsx"
+    chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/app/api/v1/ops/zalo/**", "app/tests/login-kiem-id.test.tsx", "app/tests/go-tai-khoan-kiem-*.test.tsx", "app/tests/nhom-moi-requiremention.test.tsx", "app/tests/quyen-bon-vai.test.tsx"]
     expected: "Năm bộ kiểm đã ký chạy nguyên văn, không sửa tệp nào: 0 đỏ, 0 bỏ qua mới so với main. Bốn bộ đầu chép riêng zalo-admin.ts sang thư mục tạm, nên đỏ ngay nếu tệp ấy nạp thêm tệp khác của app."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
