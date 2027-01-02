@@ -4,15 +4,15 @@
 import { statSync } from "node:fs";
 import path from "node:path";
 
-import { BANG_JOB, BUOC_MODEL, CHAM_GIAY, CHAM_PHUT, CHUA_BAT, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_NHANH_CHAM, TEN_TU_NHAT_KY, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./job.mjs";
-import { catLuot, docChanXoa, docNhanhS03, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
+import { BANG_JOB, BO_NHO_MO, BUOC_MODEL, CHAM_GIAY, CHAM_PHUT, CHUA_BAT, TEN_BO_NHO, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_NHANH_CHAM, TEN_RIENG, TEN_TU_NHAT_KY, TIEN_TO, bamNhan, docLaunchctl, ketCuc } from "./job.mjs";
+import { catLuot, docBoNho, docChanXoa, docNhanhS03, docKhoang, tepNhatKy, xetChu } from "./nhat-ky-luot.mjs";
 
 /** Bước model mở khoá khi lần hỏng đầu và lần gần nhất cách nhau từ 20 giờ. */
 export const BUOC_MODEL_GIO = 20;
 /** Nhãn launchd của chính bộ đẩy — số lượt của nó cho biết phiên launchd đã dựng lại chưa (HT82). */
 const NHAN_BO_DAY = `${TIEN_TO}canh-bao-day`;
 export const khoaJob = (ten) => `job-fail:${ten}`;
-const KHOA_BANG = new Set([...BANG_JOB.map((j) => khoaJob(j.ten)), ...BUOC_MODEL.map(khoaJob), ...TEN_TU_NHAT_KY.map(khoaJob)]);
+const KHOA_BANG = new Set([...BANG_JOB.map((j) => khoaJob(j.ten)), ...BUOC_MODEL.map(khoaJob), ...TEN_TU_NHAT_KY.map(khoaJob), ...TEN_RIENG.map(khoaJob)]);
 /** Khoá job-fail thuộc bảng VH5 (gồm khoá bước model và khoá đọc từ nhật ký). */
 export const laKhoaVH5 = (khoa) => KHOA_BANG.has(khoa);
 
@@ -43,7 +43,32 @@ export function trangThaiJobRong(x) {
   const nhanh = laLuc(n.cuoi) && Number.isInteger(n.lien) ? { cuoi: n.cuoi, lien: n.lien, tu: laLuc(n.tu) ? n.tu : null, lau: Number(n.lau) || 0 } : null;
   const ds = obj(o.doiSoat);
   const doiSoat = laLuc(ds.luc) && Number.isInteger(ds.khac) ? { luc: ds.luc, khac: ds.khac } : null;
-  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true }, chanXoa, luotDay, nhanh, doiSoat };
+  // `boNho` (HT130): cảnh báo bộ nhớ đang mở từ lúc nào, vì gì; `mat` = số lượt chép trọn liền xong mà không đo được. `biet` như của chanXoa.
+  const bn = obj(o.boNho);
+  const bnTu = laLuc(bn.tu) && LY_DO_BO_NHO.includes(bn.lyDo) ? bn.tu : null;
+  const boNho = { tu: bnTu, lyDo: bnTu ? bn.lyDo : null, tiLe: bnTu && Number.isInteger(bn.tiLe) ? bn.tiLe : null, mat: Number.isInteger(bn.mat) ? bn.mat : 0, biet: bnTu !== null || bn.biet === true };
+  return { job: { ...obj(o.job) }, buoc: { ...obj(o.buoc) }, thuoc: { tu, biet: tu !== null || o.thuoc?.biet === true }, chanXoa, luotDay, nhanh, doiSoat, boNho };
+}
+
+const LY_DO_BO_NHO = ["ti-le", "tran", "tu-huy", "khong-do"];
+/**
+ * HT130: cộng các lượt vừa đọc vào trạng thái bộ nhớ, từng lượt theo thứ tự. Chỉ lượt chép trọn xong và đo được dưới ngưỡng mới đóng: lượt tăng
+ * dần nhẹ hơn hẳn, cho nó đóng thì cảnh báo mở rồi đóng mỗi ngày. `lanDau`: chưa có vạch nhật ký, các lượt cũ trước HT130 đều thiếu dòng đo.
+ */
+function congBoNho(cu, ds, luc, lanDau) {
+  let s = cu;
+  const mo = (lyDo, tiLe = null) => ({ ...s, tu: s.tu ?? luc, lyDo, tiLe, biet: true });
+  for (const l of ds) {
+    if (l.ma === 134) s = mo(l.tran ? "tran" : "tu-huy");
+    else if (l.do && l.do.tiLe >= BO_NHO_MO) s = { ...mo("ti-le", l.do.tiLe), mat: l.tron ? 0 : s.mat };
+    else if (l.tron && l.ma === 0 && l.do) s = { tu: null, lyDo: null, tiLe: null, mat: 0, biet: true };
+    else if (l.tron && l.ma === 0) {
+      if (lanDau) continue;
+      s = { ...s, mat: s.mat + 1 };
+      if (s.mat >= 2 && !s.tu) s = mo("khong-do");
+    }
+  }
+  return s;
 }
 
 /** Cộng các lượt nhanh vừa đọc vào chuỗi quá giờ; một lượt trong giờ, hay khoảng trống quá `HO_NHANH_PHUT`, là hết chuỗi. */
@@ -160,7 +185,11 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
       if (k) {
         const c = catLuot(j.ten, k.chu, d.dangChay, soXong);
         x = xetChu(c.luot, { ma: d.ma, biDung: d.biDung, tron: k.tron });
-        if (j.ten === "cloud-sync") cx = docChanXoa(k.chu.slice(0, c.phanSau)); // mọi lượt đã xong kể từ vạch, không chỉ lượt cuối
+        if (j.ten === "cloud-sync") {
+          const daXong = k.chu.slice(0, c.phanSau); // mọi lượt đã xong kể từ vạch, không chỉ lượt cuối
+          cx = docChanXoa(daXong);
+          tt.boNho = congBoNho(tt.boNho, docBoNho(daXong), luc, st.vach === undefined || st.vach === null);
+        }
         if (j.ten.startsWith("s03-nap-")) {
           const n = docNhanhS03(k.chu.slice(0, c.phanSau));
           if (n.nhanh.length) tt.nhanh = congNhanh(tt.nhanh, n.nhanh);
@@ -241,6 +270,12 @@ export function xetJob({ goiLenh, trangThai, dangMo = new Set(), bayGio, thuMucL
   const cx = tt.chanXoa;
   if (cx.tu) doMap.set(kcx, { nguon: null, muc: cx.bang.map((b) => b.bang ?? "bảng khác"), tinHieu: ["CHAN-XOA"], job: { ma: cx.ma, biDung: false, tinHieu: null, lien: cx.lien, tu: cx.tu, chan: cx.bang } });
   else if (!cx.biet && dangMo.has(kcx)) khongXet.add(kcx); // mất trạng thái: chưa thấy lượt nào chặn hay xong
+
+  // HT130: khoá bộ nhớ của lượt đồng bộ. `muc` chỉ có khi tự huỷ: issue đang mở vì tỉ lệ mà lượt sau tràn thì nhắc ngay, không chờ nhịp nhắc.
+  const kbn = khoaJob(TEN_BO_NHO);
+  const bn = tt.boNho;
+  if (bn.tu) doMap.set(kbn, { nguon: null, muc: ["tran", "tu-huy"].includes(bn.lyDo) ? [bn.lyDo] : [], tinHieu: ["BO-NHO"], job: { tu: bn.tu, lyDo: bn.lyDo, tiLe: bn.tiLe } });
+  else if (!bn.biet && dangMo.has(kbn)) khongXet.add(kbn); // mất trạng thái: chưa thấy lượt nào mở hay đóng
 
   // PL22: lượt nhanh S03 quá giờ suốt một giờ, và đối soát đêm khác 0.
   const cachGio = (luc) => (bayGio.getTime() - Date.parse(luc)) / 3600e3;

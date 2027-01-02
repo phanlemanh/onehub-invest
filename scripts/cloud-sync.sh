@@ -25,7 +25,25 @@ if [[ "$luc_phu" =~ ^[0-9]+$ ]] && [ $(( $(date +%s) - luc_phu )) -lt "${CLOUD_S
   echo "bước phụ: chạy lúc $(date -r "$luc_phu" '+%Y-%m-%d %H:%M' 2>/dev/null || echo "$luc_phu"), bỏ trong lượt này"
 fi
 [ "$phu" = 1 ] && job_run cloud-sync ha-bung-het-han node "$ROOT/pipeline/ha-bung-het-han.mjs"
+# HT130 `chua-bo-nho-cho-luot-dong-bo`: CHỈ bước sync-cloud chạy với trần bộ nhớ CLOUD_SYNC_HEAP_MB (mặc định 8192 MB, nhận 4096 tới
+# 16384) và tệp đo in một dòng `BO NHO [cloud-sync] …` lúc thoát. Đặt qua NODE_OPTIONS để dòng gọi bên dưới giữ nguyên từng chữ (test đã ký
+# và phép quét đường rời máy đọc đúng dòng ấy). Tệp đo vắng thì mất phép đo, lượt vẫn chạy: --require một tệp không có làm Node thoát ngay.
+TRAN_HEAP="${CLOUD_SYNC_HEAP_MB:-8192}"
+if ! [[ "$TRAN_HEAP" =~ ^[1-9][0-9]{3,4}$ ]] || [ "$TRAN_HEAP" -lt 4096 ] || [ "$TRAN_HEAP" -gt 16384 ]; then
+  echo "cloud-sync: CLOUD_SYNC_HEAP_MB phải là số nguyên từ 4096 tới 16384, lượt này dùng 8192" >&2
+  TRAN_HEAP=8192
+fi
+DO_BO_NHO="$ROOT/scripts/lib/do-bo-nho.cjs"
+CO_HEAP="--max-old-space-size=$TRAN_HEAP"
+if [ -r "$DO_BO_NHO" ]; then
+  CO_HEAP="$CO_HEAP --require \"$DO_BO_NHO\""
+else
+  echo "BO NHO [cloud-sync] mất phép đo: không đọc được scripts/lib/do-bo-nho.cjs, lượt vẫn chạy" >&2
+fi
+co_san="${NODE_OPTIONS+co}"; node_options_cu="${NODE_OPTIONS-}"
+export NODE_OPTIONS="${node_options_cu:+$node_options_cu }$CO_HEAP"
 job_run cloud-sync sync-cloud node "$ROOT/pipeline/sync-cloud.mjs"
+if [ -n "$co_san" ]; then NODE_OPTIONS="$node_options_cu"; else unset NODE_OPTIONS; fi
 # DN8 `danh-ba-len-cloud-sua-dong-bo`: làm tươi bốn bảng chiếu danh bạ (migration 175) khi bản chiếu cũ hơn
 # CLOUD_SYNC_CHIEU_TUOI_GIAY (mặc định 72000 = 20 giờ); lượt sync kế gửi bản mới. KHÔNG qua job_run: làm tươi lỗi hay quá giờ chỉ in một
 # dòng JOB WARN, mã thoát của tác vụ giữ đúng mã của lượt sync. Chưa áp 175, bản chiếu còn non, hay đang có lượt khác → bỏ qua, thoát 0.

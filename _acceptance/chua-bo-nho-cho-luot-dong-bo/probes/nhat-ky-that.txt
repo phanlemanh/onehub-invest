@@ -1,0 +1,50 @@
+sync bắt đầu 2027-01-01T19:54:05.760Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+sync xong 2027-01-01T19:55:12.587Z (run 20270101195405-71992d): 2423756 dòng, 32 bảng; catalog 5.9s · gate-pre 3.1s · read 31.7s · so 15.9s · che 0.0s · scan 0.0s · stage 1.2s · swap 0.9s · so-ghi 0.0s · gate 7.1s; tổng 66.8s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 67 nhanh 0 luc 2027-01-01T19:55:12Z
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 118 nhanh 0 luc 2027-01-01T19:57:10Z
+ops-facts pushed: 98 nhóm, 5 jobs, uptime 100%
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 9 nhanh 0 luc 2027-01-01T19:57:19Z
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 86 nhanh 0 luc 2027-01-01T19:59:11Z
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 3 nhanh 0 luc 2027-01-01T19:59:14Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0 luc 2027-01-01T20:14:15Z
+sync bắt đầu 2027-01-01T20:14:15.086Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tron (đối soát ngày 2027-01-02); trần 1500 s
+SYNC FAIL [stage] 2027-01-01T20:27:10.117Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 775 nhanh 0 luc 2027-01-01T20:27:10Z
+JOB FAIL [cloud-sync] bước sync-cloud mã 1
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 99 nhanh 0 luc 2027-01-01T20:28:49Z
+ops-facts pushed: 98 nhóm, 5 jobs, uptime 100%
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 8 nhanh 0 luc 2027-01-01T20:28:57Z
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 80 nhanh 0 luc 2027-01-01T20:30:42Z
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 3 nhanh 0 luc 2027-01-01T20:30:45Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2027-01-01T20:45:45Z
+sync bắt đầu 2027-01-01T20:45:45.563Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tron (đối soát ngày 2027-01-02); trần 1500 s
+sync xong 2027-01-01T21:08:53.016Z (run 20270101204545-d96333): 2423761 dòng, 32 bảng; catalog 11.5s · gate-pre 3.4s · read 29.0s · so 22.8s · che 44.5s · scan 54.1s · stage 990.6s · swap 200.9s · so-ghi 22.1s · gate 7.8s; tổng 1387.5s; leak gate PASS; kieu tron
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 1388 nhanh 0 luc 2027-01-01T21:08:53Z
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 111 nhanh 0 luc 2027-01-01T21:10:44Z
+ops-facts pushed: 98 nhóm, 5 jobs, uptime 100%
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 18 nhanh 0 luc 2027-01-01T21:11:02Z
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 85 nhanh 0 luc 2027-01-01T21:12:53Z
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 4 nhanh 0 luc 2027-01-01T21:12:57Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2027-01-01T21:27:57Z
+sync bắt đầu 2027-01-01T21:27:57.401Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+sync xong 2027-01-01T21:29:14.463Z (run 20270101212757-be8bef): 2423763 dòng, 32 bảng; catalog 15.4s · gate-pre 2.9s · read 34.4s · so 14.2s · che 0.0s · scan 0.0s · stage 1.0s · swap 0.9s · so-ghi 0.0s · gate 7.1s; tổng 77.1s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 77 nhanh 0 luc 2027-01-01T21:29:14Z
+JOB STEP [cloud-sync] bước refresh-data-flow mã 0 giây 110 nhanh 0 luc 2027-01-01T21:31:04Z
+ops-facts pushed: 98 nhóm, 5 jobs, uptime 100%
+JOB STEP [cloud-sync] bước push-ops-facts mã 0 giây 8 nhanh 0 luc 2027-01-01T21:31:12Z
+JOB STEP [cloud-sync] bước do-hang-ngay mã 0 giây 90 nhanh 0 luc 2027-01-01T21:33:08Z
+JOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 3 nhanh 0 luc 2027-01-01T21:33:11Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0 luc 2027-01-01T21:48:12Z
+sync bắt đầu 2027-01-01T21:48:12.089Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+sync xong 2027-01-01T21:49:20.706Z (run 20270101214812-81f3e0): 2423765 dòng, 32 bảng; catalog 11.6s · gate-pre 3.1s · read 29.6s · so 14.1s · che 0.0s · scan 0.0s · stage 1.1s · swap 1.0s · so-ghi 0.0s · gate 7.2s; tổng 68.6s; leak gate PASS; kieu tang-dan
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 68 nhanh 0 luc 2027-01-01T21:49:20Z

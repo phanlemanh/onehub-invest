@@ -166,6 +166,35 @@ export function docChanXoa(chu) {
   return null;
 }
 
+// HT130: dòng đo của scripts/lib/do-bo-nho.cjs, hai dòng kiểu lượt của sync-cloud, chữ tràn của Node. Đổi chữ ở đó là vỡ ở đây (ca HT130-AC-5
+// lấy dòng đo từ chính tệp đo). Dòng `kiểu đặt` chỉ nói công tắc, không nói lượt chạy kiểu gì.
+const RE_BO_NHO = /^BO NHO \[cloud-sync\] ma \d+ giu (\d{1,9}) MB tran (\d{1,9}) MB ti-le (\d{1,9}) rss \d+ MB don (\d{1,9})$/;
+const RE_KIEU_LUOT = /^ {2}(?:kiểu lượt|đổi kiểu): (tron|tang-dan)\b/;
+const RE_KET_SYNC = /^JOB STEP \[cloud-sync\] bước sync-cloud mã (\d+) /;
+/**
+ * Bộ nhớ của từng lượt sync-cloud đã có dòng kết bước, theo thứ tự. Lượt chết không có dòng kết thì bỏ, số của nó không tính sang lượt sau.
+ * @returns {{tron:boolean, ma:number, do:{tiLe:number,giu:number,tran:number}|null, tran:boolean}[]} do null = thiếu dòng đo, hay không dọn rác lần nào
+ */
+export function docBoNho(chu) {
+  const ra = [];
+  const moi = () => ({ tron: false, ma: 0, do: null, tran: false });
+  let l = moi();
+  for (const d of chu.split("\n")) {
+    if (d.startsWith("sync bắt đầu ")) l = moi();
+    const k = d.match(RE_KIEU_LUOT);
+    if (k) l.tron = k[1] === "tron";
+    const m = d.match(RE_BO_NHO);
+    if (m) l.do = Number(m[4]) > 0 ? { tiLe: Number(m[3]), giu: Number(m[1]), tran: Number(m[2]) } : null;
+    if (d.includes("heap out of memory")) l.tran = true;
+    const ket = d.match(RE_KET_SYNC);
+    if (ket) {
+      ra.push({ ...l, ma: Number(ket[1]) });
+      l = moi();
+    }
+  }
+  return ra;
+}
+
 // PL22: dòng cuối của lượt nhanh ở scripts/zalo-import-daily.sh, dòng đối soát của pipeline/lan-nhanh-s03.mjs. Đổi chữ ở đó là vỡ ở đây (có ca so).
 const RE_NHANH_XONG = /^LƯỢT NHANH S03 trọn lượt (\d{4}-\d{2}-\d{2}T[\d:.]+Z): (\d+)s$/;
 const RE_DOI_SOAT = /^ĐỐI SOÁT ĐÊM S03: (\d{1,9}) tin khác · (\d{4}-\d{2}-\d{2}T[\d:.]+Z) /;
