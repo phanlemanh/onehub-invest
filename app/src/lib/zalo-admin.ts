@@ -35,6 +35,7 @@ type AccountCfg = {
   enabled?: boolean;
   profile?: string;
   name?: string;
+  dmPolicy?: string;
   groupPolicy?: string;
   groupAllowFrom?: string[];
   requireMention?: boolean;
@@ -43,6 +44,7 @@ type AccountCfg = {
 export type ZalouserCfg = {
   enabled?: boolean;
   defaultAccount?: string;
+  dmPolicy?: string;
   groupPolicy?: string;
   groups?: Record<string, GroupEntry>;
   accounts?: Record<string, AccountCfg>;
@@ -59,7 +61,7 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 
 /**
  * Bất biến an toàn của openclaw.json — cùng các lớp L2/L3/L3b của bộ canh (`scripts/zalo-watchdog.sh`), thêm
- * `groupPolicy`. Trả danh sách vi phạm, mỗi dòng mở đầu bằng nhãn lớp; rỗng = sạch. Hàm thuần, không bao giờ ném.
+ * `groupPolicy` và `dmPolicy`. Trả danh sách vi phạm, mỗi dòng mở đầu bằng nhãn lớp; rỗng = sạch. Hàm thuần, không bao giờ ném.
  *
  * Gateway nạp nóng cấu hình < 1 giây, bộ canh chỉ bắt sau ≤ 5′ (chuỗi sự cố 22/10: nhóm mới requireMention:false →
  * agent turn) — nên bộ ghi phải kiểm TRƯỚC khi ghi. Được chặt hơn bộ canh, không được lỏng hơn: cấu hình méo dạng
@@ -96,16 +98,24 @@ export function zaloConfigViolations(cfg: unknown): string[] {
       else if (e.enabled !== false && e.requireMention !== true) out.push(`L3b: nhóm ${id} (${where}) requireMention phải true`);
     }
   };
+  // dmPolicy — khoá tin nhắn riêng (sự cố 30/12: tài khoản thiếu khoá thì plugin mặc định "pairing", tự trả lời người lạ).
+  // Có mặt thì phải đúng "disabled", kể cả null (null ở tài khoản đè lên cấp kênh). Vắng không phải vi phạm: dienKhoaTinRieng
+  // điền trước mỗi lần ghi. Lời lỗi chỉ nêu thứ tự tài khoản.
+  const khoaTinRieng = (o: Record<string, unknown>, where: string) => {
+    if (Object.hasOwn(o, "dmPolicy") && o.dmPolicy !== "disabled") out.push(`dmPolicy: ${where} phải "disabled"`);
+  };
   policy(z.groupPolicy, "channels.zalouser");
+  khoaTinRieng(z, "cấp kênh");
   groups(z.groups, "channels.zalouser.groups");
   if (z.accounts !== undefined) {
     if (!isObj(z.accounts)) return [...out, "hỏng: channels.zalouser.accounts không phải object"];
-    for (const [id, a] of Object.entries(z.accounts)) {
+    for (const [i, [id, a]] of Object.entries(z.accounts).entries()) {
       if (!isObj(a)) {
         out.push(`hỏng: accounts.${id} không phải object`);
         continue;
       }
       policy(a.groupPolicy, `accounts.${id}`);
+      khoaTinRieng(a, `tài khoản thứ ${i + 1}`);
       groups(a.groups, `accounts.${id}.groups`);
     }
   }
@@ -116,6 +126,19 @@ export function zaloConfigViolations(cfg: unknown): string[] {
 export function assertZaloCfgSafe(cfg: unknown): void {
   const v = zaloConfigViolations(cfg);
   if (v.length > 0) throw new Error(`Cấu hình Zalo không an toàn, không ghi (luật 8): ${v.join("; ")}`);
+}
+
+/**
+ * Điền khoá tin nhắn riêng `dmPolicy: "disabled"` cho tài khoản nào vắng khoá; bố cục không có tài khoản nào trong
+ * `accounts` thì điền ở cấp kênh. Khoá đã có mặt thì không đụng (giá trị sai do zaloConfigViolations từ chối). Sửa tại
+ * chỗ rồi trả chính `cfg`. Mọi lời gọi writeCfg phải đi qua hàm này (VHZ6, thước tĩnh ở phép đo E1).
+ */
+export function dienKhoaTinRieng(cfg: Root): Root {
+  const z = cfg.channels?.zalouser;
+  if (!isObj(z)) return cfg;
+  const tk = isObj(z.accounts) ? Object.values(z.accounts) : [];
+  for (const o of tk.length > 0 ? tk : [z]) if (isObj(o) && !Object.hasOwn(o, "dmPolicy")) o.dmPolicy = "disabled";
+  return cfg;
 }
 
 /** Cửa ghi DUY NHẤT của openclaw.json — bước kiểm luôn đứng đầu, không tham số nào bỏ được nó. */
@@ -217,7 +240,7 @@ export async function createZaloAccount(accountId: string, name?: string): Promi
     groupAllowFrom: ["*"],
     groups: {},
   });
-  await writeCfg(cfg);
+  await writeCfg(dienKhoaTinRieng(cfg));
   const list = await listZaloAccounts();
   return list.find((a) => a.accountId === accountId)!;
 }
@@ -297,7 +320,7 @@ export async function deleteZaloAccount(accountId: string): Promise<void> {
   const z = fresh.channels?.zalouser;
   if (!z?.accounts?.[accountId]) return;
   delete z.accounts[accountId];
-  await writeCfg(fresh);
+  await writeCfg(dienKhoaTinRieng(fresh));
 }
 
 /**
@@ -347,7 +370,7 @@ export async function setZaloGroupEnabled(
     };
     upsert((acc.groups ??= {}));
   }
-  await writeCfg(cfg);
+  await writeCfg(dienKhoaTinRieng(cfg));
   return { conflictWith: null };
 }
 
