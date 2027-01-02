@@ -212,7 +212,7 @@ const muc = () => document.querySelector<HTMLElement>("[data-cung-can]");
 const hang = () => [...document.querySelectorAll<HTMLElement>("[data-tin-cung-can]")];
 const nut = (dau: string) => [...document.querySelectorAll<HTMLElement>("button")].find((n) => n.textContent?.trim().startsWith(dau));
 const bam = (el: HTMLElement) => React.act(async () => { el.click(); await new Promise((r) => setTimeout(r, 20)); });
-const CAU_MAY = "Máy gom theo mã hoặc chữ bài giống nhau";
+const CAU_MAY = "Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.";
 
 test("GT19-AC-7 sheet: khung tải ba dòng, rồi ba tin của máy chủ, mỗi tin khác có đường mở trang tin", async () => {
   const kq = await theoVai("ops", () => action.layTinCungCan("g2"));

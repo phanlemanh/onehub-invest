@@ -5,7 +5,7 @@ slug: gia-tot-khong-lap-can
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, ui]
-status: signed-off
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-27
 design_doc: docs/superpowers/specs/2026-12-26-gia-tot-khong-lap-can-design.md
@@ -113,3 +113,6 @@ Lệnh đo sau áp: câu của màn (`dealsNheSql`) chạy qua `probes/dem-man.m
   - Ngoài-5: Không có phép thử nào thật sự chặn việc tin từ nguồn khác bị gom chung vào nhóm. Nếu sau này ai đó nới phần gom, lỗi có thể lọt mà không ai được báo.
   - Ngoài-6: Phép kiểm trên dữ liệu thật không chạy phần dành cho các tin «Giá tốt · suy ra» và phần đọc khi mở một tin. Nếu chỗ đó hỏng, người dùng có thể gặp lỗi khi mở màn mà phép kiểm vẫn báo đạt.
   - Ngoài-7: Phép kiểm việc đưa nhóm cùng căn lên bản cloud không xác nhận giá trị gửi đi có đúng không. Nếu gửi rỗng hoặc sai, màn Ops bản cloud có thể không gom hoặc gom nhầm mà không được báo trước.
+<!-- <<<GIOI-HAN-0201 -->
+  - AC-4, Mạnh «Đồng ý» 2027-01-02T02:14:40Z, chỉ cho đúng bảng đọc tay vòng 2 (khoá theo mã băm): hai người đọc mới ngờ 5 và 6 nhóm bán trên 115, cận trên 95% là 10,9%, quá trần 10%. Không nhóm nào bị kết luận là khác căn; cả 7 nhóm bị ngờ chỉ dựa vào chữ giống nhau và đã được gom từ 27/12. Trần 10% giữ nguyên cho mọi bảng khác. Sửa ở GT25 «siết dấu chữ tin bán».
+<!-- GIOI-HAN-0201>>> -->

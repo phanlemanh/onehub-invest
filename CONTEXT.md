@@ -369,7 +369,7 @@ _Avoid_: lọc deal, chỉ deal
 - Code: `OfferDeal.similar`, `similarCount` · `DEAL_GROUP` (`lib/offers-public.ts`) · `OFFER_SIMILAR_MAX = 10` · RESO: không có — chỉ số nội bộ
 _Avoid_: tin trùng, tin lặp (chưa chắc là cùng căn)
 
-**Tin cùng căn**: Các tin bán S03 mang nhãn giá tốt mà máy nhận là rao cùng một căn, kể cả của nhiều người rao: cùng dự án, loại hình, số phòng ngủ, giá lệch tới 5%, m² lệch tới 3%, chung mã căn hay mã hàng của môi giới hoặc chữ bài giống từ 80%, và không trái nhau về mã căn, toà, trục, tầng, phân khu, mã hàng hay hướng. Trên Căn giá tốt của cổng Ops nhóm ấy là một dòng, ghi «3 tin · 2 người rao», là tin thấy sau cùng; mục «Tin cùng căn» trong sheet liệt kê từng tin, kể cả các tin của một căn S06 đã nối nhà. Đây là suy luận của máy từ chữ bài, không phải Gắn căn và không nâng bậc dữ liệu. Khác «+N tin tương tự» (một người bán, có thể nhiều căn).
+**Tin cùng căn**: Các tin bán, hay các tin cho thuê dài hạn, S03 mang nhãn giá tốt mà máy nhận là rao cùng một căn, kể cả của nhiều người rao: cùng dự án, loại hình, số phòng ngủ, giá lệch tới 5%, m² lệch tới 3%, và không trái nhau về mã căn, toà, trục, tầng, phân khu, mã hàng hay hướng. Dấu nhận khác nhau theo loại tin. Tin thuê: chung mã căn, mã hay mã hàng của môi giới, hoặc một tệp ảnh; một bên thiếu m² thì chỉ ảnh chung mới nối; không nhận bằng chữ bài. Tin bán: chung mã căn, mã hàng, chữ bài giống từ 80%, hoặc mã trục có tên toà khi cùng người rao và mọi trường trên màn giống hệt; cả hai thiếu m² thì chữ giống cũng đòi cùng người và giống hệt như vậy; không nhận bằng ảnh. Ảnh nằm ở hơn sáu tin hay ở hai tin khác số phòng ngủ không tính. Tin bán và tin thuê không chung nhóm. Trên Căn giá tốt của cổng Ops nhóm ấy là một dòng, ghi «3 tin · 2 người rao», là tin thấy sau cùng; mục «Tin cùng căn» trong sheet liệt kê từng tin, kể cả các tin của một căn S06 đã nối nhà. Đây là suy luận của máy từ chữ bài và ảnh, không phải Gắn căn và không nâng bậc dữ liệu. Khác «+N tin tương tự» (một người bán, có thể nhiều căn).
 - Code: `offer_price_rank.same_home_group` (mã tin nhỏ nhất của nhóm) · `pipeline/lib/nhom-cung-can.mjs` · `getTinCungCan` · RESO: không có — đặc trưng VN (`pipeline/mappings.yaml` mục `price_rank`)
 _Avoid_: tin trùng, tin lặp
 
@@ -389,6 +389,11 @@ _Avoid_: giá tốt (dành cho cấp dự án trở xuống)
 - Code: `dq_check_results` · `check_name` · `entity` · RESO: không có — chỉ số nội bộ
 - Nhãn kết quả: «Đạt» · «Cảnh báo» · «Không đạt» · «Bỏ qua»
 _Avoid_: DQ check, test dữ liệu
+
+**Luật cấu trúc danh bạ**: Tám luật L1–L8 về cách xếp dự án, phân khu, toà và chỗ tin trỏ vào (`docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2), đếm mỗi ngày một lần từ 06:00 ở máy thu. Khối cùng tên trên `/ops/quality` hiện mỗi luật một ô: số vi phạm, số mới và cũ, ví dụ, đường theo ngày; mức phải về là 0. «Cũ» là vi phạm đã có từ lần đo đầu của cách đếm đang dùng, «mới» là vi phạm sinh sau đó. Kiểm chỉ báo, không tự sửa.
+- Code: `dq_check_results.check_name` = `luat-danh-ba:L1`…`luat-danh-ba:L8` · `pipeline/do-luat-danh-ba.mjs` · RESO: không có — chỉ số nội bộ
+- Nhãn kết quả: «Đạt» (không vi phạm) · «Còn vi phạm cũ» (chỉ còn vi phạm cũ) · «Không đạt» (có vi phạm mới) · «Không đo được»
+_Avoid_: lỗi danh bạ, kiểm cây
 
 **Chuẩn đầu ra của nguồn**: Kiểm chất lượng chạy một lần mỗi ngày từ 11:00 cho từng nguồn đang thu, gồm bốn ô: «đúng khuôn» (bản thu khớp hợp đồng dữ liệu), «tươi» (lần thu mới nhất trong hạn), «đủ» (số thu được so với mức), «nhịp và trần» (không thu quá trần). Mỗi ô có số đo, mức và kết luận «đạt», «lệch», «chưa khai chuẩn» hay «không đo được»; nguồn chỉ «Đạt» khi cả bốn ô đạt.
 - Code: `scorecard:chuan-dau-ra` (`dq_check_results.check_name`) · `scripts/chuan-dau-ra/` · RESO: không có — chỉ số nội bộ
@@ -1104,6 +1109,14 @@ _Avoid_: nguồn tồn, inventory source
 - Code: `co-rut` · RESO: —
 _Avoid_: shrink, tụt kho
 
+**Số thu theo ngày**: Khối trên trang Thu thập (S02 ở trang Chất lượng) vẽ mỗi nguồn đang thu hai hình: cột số thu mỗi ngày kèm trần, và đường số đo của chuẩn «đủ» kèm mức; dưới cột là dấu của bốn chuẩn từng ngày (BT34).
+- Code: `so-thu-theo-ngay`, `scorecard:chuan-dau-ra`, `scorecard:so-thu-cu` · RESO: —
+_Avoid_: scorecard, biểu đồ thu, luồng 60 ngày
+
+**Bốn chuẩn đầu ra**: Bốn câu hỏi xét một nguồn mỗi ngày: «đúng khuôn», «tươi», «đủ», «nhịp, trần»; mỗi chuẩn một kết luận «đạt», «lệch», «không đo được» hoặc «chưa khai chuẩn» (BT21, C2).
+- Code: `shape`, `freshness`, `completeness`, `pacing` · `dat`, `lech`, `khong-do-duoc`, `chua-khai` · RESO: —
+_Avoid_: điểm chất lượng nguồn, SLA
+
 **Tác vụ**: Một việc launchd chạy theo lịch hoặc chạy liên tục trên máy thu (thu S02 hằng ngày, thu S01 hằng tuần, cổng nhận tin…).
 - Code: `job (JobStatus)` · RESO: —
 _Avoid_: Job
@@ -1281,7 +1294,7 @@ _Avoid_: lịch sử lệnh, nhật ký lệnh
 - Code: cột `thao-tac` · RESO: —
 _Avoid_: Actions
 
-**Token máy**: Chìa riêng của một máy thu, đặt theo tên (vd `may-thu-1`), để máy ấy kéo lệnh đã duyệt và gửi kết quả lên máy chủ. Mỗi token mang quyền hẹp (`ops:pull`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
+**Token máy**: Chìa riêng của một máy hay một trợ lý, đặt theo tên (vd `may-thu-1`, `tro-ly-gan-nhan`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Mỗi token mang quyền hẹp: `ops:pull` để máy thu kéo lệnh đã duyệt và gửi kết quả lên máy chủ, `labels:submit` để trợ lý gắn nhãn nộp lô vào lớp chờ (chỉ ở máy thu, NB6). Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
 - Code: `machine_token (machine_tokens: name, token_hash, scopes, revoked_at, last_used_at)` · RESO: —
 - Ghi chú: «Máy thu kéo lần cuối» trên màn lệnh là lần dùng cuối của token máy còn hiệu lực có `ops:pull`.
 _Avoid_: API key, bearer chung, token chung

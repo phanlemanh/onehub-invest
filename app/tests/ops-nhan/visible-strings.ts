@@ -67,6 +67,10 @@ export const SCAN_FILES = [
   "src/components/ops/collections/nguon-va-lenh.tsx",
   "src/components/ops/collections/pipe-panels.tsx",
   "src/components/ops/collections/section.tsx",
+  "src/components/ops/collections/so-thu-dau.tsx",
+  "src/components/ops/collections/so-thu-hinh.tsx",
+  "src/components/ops/collections/so-thu-nguon.tsx",
+  "src/components/ops/collections/so-thu-theo-ngay.tsx",
   "src/components/ops/collections/status-grid.tsx",
   "src/components/ops/collections/sync-activity.tsx",
   "src/components/ops/data-flow/data-flow-content.tsx",
@@ -175,6 +179,8 @@ export const SCAN_FILES = [
   "src/components/ops/quality/dq-checks-table.tsx",
   "src/components/ops/quality/lam-giau-bang.tsx",
   "src/components/ops/quality/lam-giau.tsx",
+  "src/components/ops/quality/luat-danh-ba-o.tsx",
+  "src/components/ops/quality/luat-danh-ba.tsx",
   "src/components/ops/quality/muc-gan-bang.tsx",
   "src/components/ops/quality/muc-gan.tsx",
   "src/components/ops/quality/mot-can-nha-bang.tsx",
@@ -243,18 +249,20 @@ export const SCAN_FILES = [
   "src/lib/collections-queries.ts",
   "src/lib/ops-queries.ts",
   "src/lib/queries.ts",
+  "src/lib/so-thu-theo-ngay.ts",
 ] as const
 
 /** Tệp lib quét một phần: chỉ thân các hàm/hằng ghim tên. Hàm truy vấn đọc theo luật component (khoá hiển thị);
- *  hàm dựng chữ của freshness.ts, luot-chay.ts đọc mọi chuỗi (luật lib). */
+ *  hàm dựng chữ của freshness.ts, luot-chay.ts, so-thu-theo-ngay.ts đọc mọi chuỗi (luật lib). */
 export const PARTIAL: Record<string, string[]> = {
   "src/lib/collections-queries.ts": ["readSchedulerStatus", "readRotationPreview"],
   "src/lib/ops-queries.ts": ["getLockdownStatus"],
   "src/lib/queries.ts": ["getAirdnaComparison"],
   "src/lib/freshness.ts": ["fmtOverdue", "fmtAge", "sloSummaryText", "LOCAL_ONLY_TEXT"],
   "src/lib/luot-chay.ts": ["chuBuoc", "chuChay", "chuThoiLuong"],
+  "src/lib/so-thu-theo-ngay.ts": ["xetThu", "choDuyet", "chuDo", "chuO", "TEN_O", "TEN_KET_LUAN", "DON_VI", "TEN_THUOC", "TEN_KENH", "TEN_TRAN"],
 }
-const PARTIAL_LIB = new Set(["src/lib/freshness.ts", "src/lib/luot-chay.ts"])
+const PARTIAL_LIB = new Set(["src/lib/freshness.ts", "src/lib/luot-chay.ts", "src/lib/so-thu-theo-ngay.ts"])
 /** Danh mục lượt chạy: ngoài nhãn còn khoá của sổ (tên lịch, tác vụ, bước) và mã lý do, không bao giờ lên màn. Chỉ đọc nhãn: `ten` và phần tử thứ hai của mỗi bước. */
 const NHAN_DANH_MUC = "src/lib/luot-chay-danh-muc.ts"
 

@@ -1,7 +1,7 @@
 # GT22 tin S03 ngừng rao: kế hoạch thi công
 
-> Làm tuần tự trong phiên (superpowers:executing-plans). Mỗi việc: test đỏ trước, mã sau, commit. Chỉ bắt đầu khi Mạnh duyệt Cổng 1.5
-> và GT21 gom tin thuê cùng căn đã có sha cuối.
+> Làm tuần tự trong phiên (superpowers:executing-plans). Mỗi việc: test đỏ trước, mã sau, commit. Mạnh duyệt Cổng 1.5 tối 02/01/2027;
+> mã tách từ commit đã chốt của GT21 gom tin thuê cùng căn.
 
 **Mục tiêu:** tin S03 im quá 21 ngày, đã trừ giờ kênh đứt, rời hạng giá, Căn giá tốt, danh sách tin Invest và API; đăng lại thì tự về.
 
@@ -29,10 +29,15 @@ tin theo lý do ấy. Không đổi lược đồ, không xoá dòng nào.
 
 ## Việc 0: nền (trước mọi dòng mã)
 
-- Ghép main có GT21 vào nhánh; chưa có thì chờ. Chạy lại phép đếm `probes/do.mjs` trên bản chép mới, ghi giờ chụp.
-- Xin một khe M5, chạy đường nền, ghi `duong-nen.md`. Nền đỏ thì dừng ở đây và báo.
+Sửa tối 02/01/2027 theo lời giám sát, sau khi Mạnh duyệt Cổng 1.5:
 
-Kiểm: `node scripts/product-map.mjs --root . --check`, đường nền xanh · phục vụ: mọi phép đo · `independent: false`
+- Tách từ `e8638e9bf`, commit mã đã chốt của GT21; không chờ GT21 vào main.
+- Nền lấy từ CI của commit ấy, ghi nguồn ở `duong-nen.md`. Không chạy đủ bộ ở M5 trước dòng mã đầu.
+- Số tin đo lại trên bản chép ở một khe M5 ngắn, sau 23:00.
+- Thứ tự gộp: GT21 (PR 933), rồi GT25, rồi GT22. GT25 đổi cách gom tin bán, nên số trên thẻ GT22 phải đo lại trên main có GT25 trước Cổng Bằng chứng.
+- Chia tệp với GT25: GT25 giữ `pipeline/lib/nhom-cung-can.mjs`, `doc-tin-cung-can.mjs`, `gom-tin-ma.mjs`, `xep-hang-gia.mjs`, `app/src/lib/deals.ts`.
+
+Kiểm: `node scripts/product-map.mjs --root . --check` · phục vụ: mọi phép đo · `independent: false`
 
 ## Việc 1: luật 21 ngày chỉ cho S03, trừ giờ kênh đứt (AC-1, AC-2)
 

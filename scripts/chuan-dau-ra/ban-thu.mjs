@@ -66,15 +66,18 @@ function chiConLoiDai(b, truoc) {
 }
 
 const HAI_LICH = new Set(["S01", "S09"]);
+const laGiuaTuan = (at) => { const d = new Date(at + 7 * 3600e3); return d.getUTCDay() === 3 && d.getUTCHours() === 20; };
 /** Hai nguồn có hai lịch thu dùng chung một tên thư mục: S09 có quỹ căn hằng tuần và danh bạ căn, toà hằng tháng, phân biệt bằng loại của mục đầu;
  *  S01 có lượt tuần nhiều trang và lượt thử một trang hằng ngày (scripts/smoke-daily.sh), phân biệt bằng ghi chú số trang của bộ thu.
- *  Trả "tuan", "khac", hay null khi lượt không để lại gì để đọc (một trang mà 0 mục có thể là lượt tuần hỏng ngay trang đầu). */
+ *  Từ ZC42 tệp ấy quét đủ trang vào thứ Tư: bản nhiều trang bắt đầu 20:00–20:59 thứ Tư giờ VN là lượt giữa tuần, xét dấu hỏng riêng. Gộp vào
+ *  lượt tuần thì thứ Tư lành xoá dấu của Chủ nhật hỏng, và làm lượt Chủ nhật hỏng kế tiếp trông như chưa tới hạn (denHanTuan).
+ *  Trả "tuan", "giua-tuan", "khac", hay null khi lượt không để lại gì để đọc (một trang mà 0 mục có thể là lượt tuần hỏng ngay trang đầu). */
 function lichThu(b) {
   try {
     const m = JSON.parse(readFileSync(path.join(b.dir, "manifest.json"), "utf8"));
     if (b.code === "S01") {
       const trang = /^(\d+) trang /.exec((m.coverage?.notes ?? []).find((n) => /^\d+ trang /.test(n)) ?? "")?.[1];
-      return trang === undefined || (Number(trang) <= 1 && m.counts?.items === 0) ? null : Number(trang) > 1 ? "tuan" : "khac";
+      return trang === undefined || (Number(trang) <= 1 && m.counts?.items === 0) ? null : Number(trang) > 1 ? (laGiuaTuan(b.at) ? "giua-tuan" : "tuan") : "khac";
     }
     const t = JSON.parse(gunzipSync(readFileSync(path.join(b.dir, m.files.find((f) => /^items/.test(f.name)).name))));
     return (Array.isArray(t) ? t : t.items)[0].kind === "quy-can" ? "tuan" : "khac";
@@ -115,7 +118,7 @@ export function chonBanKiem(ds, { now, hanMs = 7 * NGAY_MS }) {
         if (l === "tuan") tuanDaBiet.push(b);
         return [b, l];
       }) : []);
-      for (const dong of [gan, ...["tuan", "khac"].map((l) => gan.filter((b) => lich.get(b) === l))]) {
+      for (const dong of [gan, ...["tuan", "giua-tuan", "khac"].map((l) => gan.filter((b) => lich.get(b) === l))]) {
         const lanh = dong.findLast(coMoTa);
         if (lanh) chon.add(lanh.dir);
         const cuoi = dong.findLast((b) => loi(b) !== undefined);
