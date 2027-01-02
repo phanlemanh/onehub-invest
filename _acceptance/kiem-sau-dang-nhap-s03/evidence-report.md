@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: 26858eb79551c72a3637b13af1da1db139d33c0b
-human_signoff:
+human_signoff: Mạnh 2027-01-02
 ---
 
 # Evidence Report: kiem-sau-dang-nhap-s03
@@ -35,7 +35,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E1-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -46,7 +46,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E2-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -57,7 +57,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E3-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -68,7 +68,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E4-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -79,7 +79,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E5-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -90,7 +90,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E6-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -101,7 +101,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E7-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -112,7 +112,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E8-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -123,7 +123,7 @@ E1 tới E9 dùng chung một lệnh: `cd app && bash ../db/db-thu.sh oneinvest_
   run_id: minted-kiem-sau-dang-nhap-s03-E9-r2
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu
@@ -136,7 +136,7 @@ E11 chạy lệnh: `cd app && bash ../db/db-thu.sh oneinvest_suite_vh6c --chay-t
   run_id: minted-kiem-sau-dang-nhap-s03-E11-r2
   exit_code: 0
   baseline: red
-  verifier: không có nguồn
+  verifier: db/db-thu.sh
   verified_at: 2027-01-02T03:32:44Z
   output: |
     may-phu-xuat-xu: M5 phu

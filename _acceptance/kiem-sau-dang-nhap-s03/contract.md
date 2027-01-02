@@ -5,7 +5,7 @@ slug: kiem-sau-dang-nhap-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm app/src/app/api/v1/ops/** (t3_paths)
 surfaces: [ui, api]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-kiem-sau-dang-nhap-s03-design.md
@@ -74,3 +74,11 @@ Khi hai trạng thái cùng đúng, trang ghi đúng một, theo thứ tự: có
   Nếu đúng lúc đó có người quét mã, openclaw lưu một phiên cho hồ sơ vừa gỡ ở máy thu, sau khi bước đăng xuất đã chạy; cấu hình không còn tài khoản nên không kênh nào dùng phiên ấy, nhưng nó nằm
   lại tới lần đăng xuất kế. Đọc từ mã openclaw 2026.10.5, chưa thử với tài khoản thật. Trang không dựng lại mốc cho tài khoản đã gỡ (ca VH6-AC-7f).
 - Chữ «runbook» ở AC-3 hiện trên trang là «sổ tay»: cổng Ops chỉ dùng chữ tiếng Việt.
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-02:
+  - Ngoài-1: bấm huỷ, xin mã mới rồi huỷ tiếp trong vài giây thì trang báo đã huỷ nhưng mã QR mới vẫn sống tới khi hết giờ.
+  - Ngoài-2: bộ kiểm chưa đủ chặt ở ca lệnh cũ bị dừng; hôm nay trang đúng, nhưng một thay đổi sau này làm trang báo đăng nhập thành công nhầm có thể lọt.
+  - Ngoài-3: hai trong ba kiểu hỏng hiếm khi xin mã chưa được kiểm tới chữ «Chưa có mã QR» trên trang.
+  - Ngoài-4: nếu chữ «Đã kết nối» được đưa lại ở chỗ khác trên giao diện thì bộ kiểm có thể không báo.
+  - Ngoài-5: nếu bộ nhận tin ghi thêm một kiểu dòng mới cho bài tới máy thì trang có thể báo chưa có bài mà bộ kiểm không cảnh báo.
+  - Lần quét thật, lệnh đăng nhập: chưa thử lệnh thật có kết thúc mã 0 sau khi quét hay không; kiểm bù ở lần quét kế tiếp.
+  - Lần quét thật, giờ bài: chưa thử kênh tự chạy lại rồi giờ bài thật hiện trên trang; kiểm bù ở lần quét kế tiếp.
