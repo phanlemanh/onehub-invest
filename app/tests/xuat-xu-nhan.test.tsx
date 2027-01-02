@@ -22,7 +22,7 @@ import { taoNguoi } from "./helpers/phien-thu"
 const APP = path.join(import.meta.dirname, "..")
 const GOC = path.join(APP, "..")
 const LQ = "src/lib/labels-queries.ts", ROUTE = "src/app/api/v1/ops/labels/route.ts"
-const LB = "src/lib/labels-batches.ts", KY = "src/lib/autonomy-levels.ts", LENH = "scripts/nop-lo-nhan.ts", ROUTE_LO = "src/app/api/v1/ops/labels/batches/[batchId]/route.ts"
+const LB = "src/lib/labels-batches.ts", KY = "src/lib/autonomy-levels.ts", LENH = "scripts/nop-lo-nhan.ts", ROUTE_LO = "src/app/api/v1/ops/labels/batches/[batchId]/route.ts", ROUTE_NOP = "src/app/api/v1/ops/labels/batches/route.ts"
 const TEN_BIA = "Zorvabai"
 
 // ---- bản chép có đột biến ----
@@ -291,7 +291,11 @@ let kyThu = ""
 const banKy = () => (kyThu ||= chep(KY, [["[] = []", `[] = ${JSON.stringify(KY_THU)}`]]))
 const loiLo = (doi: [string, string][] = []) => chep(LB, doi, { [KY]: banKy() })
 let loiThu = ""
-const batches = async () => (await db(), (await import((loiThu ||= loiLo()))) as Batches)
+/** Từ NB6 hàm nộp đòi tên khoá máy và lệnh nộp đi qua cửa nộp bằng khoá. Các ca ở đây đo lớp chờ, nên dùng chung một tên và một khoá thử. */
+const TEN_KHOA = "nb2-thu", KHOA_THU = `om_${"2".repeat(64)}`
+const kemTen = (m: Batches) => ({ ...m, nopLo: (c: Parameters<Batches["nopLo"]>[0], v: Lo) => m.nopLo(c, v, TEN_KHOA) })
+const batches = async () => (await db(), kemTen((await import((loiThu ||= loiLo()))) as Batches))
+const chepLenh = () => chep(LENH, [], { [ROUTE_NOP]: chep(ROUTE_NOP, [], { [LB]: loiLo() }) })
 const routeLo = async () => (await db(), (await import("../src/app/api/v1/ops/labels/batches/[batchId]/route")) as RouteLo)
 const quyet = async (r: RouteLo, batchId: string, action: string, dau: Record<string, string>) => {
   const res = await r.POST(post(`labels/batches/${batchId}`, { action }, dau), { params: Promise.resolve({ batchId }) })
@@ -320,12 +324,14 @@ const moDun = (rel: string) => import(pathToFileURL(path.join(GOC, rel)).href)
 
 /** Chạy lệnh nộp thật (tiến trình riêng). `banChep` là bản chép có danh sách ô thử; vắng thì chạy đúng tệp giao đi. */
 async function chayLenh(v: unknown, banChep?: string): Promise<{ ma: number; ra: string }> {
-  const { ten, thu } = await db()
+  const { ten, thu, c } = await db()
   mkdirSync(CHEP, { recursive: true })
-  const tep = path.join(CHEP, `lo-${++soBan}.json`)
+  const tep = path.join(CHEP, `lo-${++soBan}.json`), tepKhoa = path.join(CHEP, "khoa-thu.token")
   writeFileSync(tep, JSON.stringify(v))
+  writeFileSync(tepKhoa, `${KHOA_THU}\n`)
+  await c.query("INSERT INTO machine_tokens (name, token_hash, scopes) VALUES ($1, encode(sha256(convert_to($2, 'UTF8')), 'hex'), '{labels:submit}') ON CONFLICT DO NOTHING", [TEN_KHOA, KHOA_THU])
   return new Promise((xong) => {
-    execFile(process.execPath, ["--import", "tsx", banChep ? fileURLToPath(banChep) : LENH, "--tep", tep], { cwd: APP, env: { ...process.env, DATABASE_URL: `${thu.MAY_CHU}/${ten}` } },
+    execFile(process.execPath, ["--import", "tsx", banChep ? fileURLToPath(banChep) : LENH, "--tep", tep, "--khoa", tepKhoa], { cwd: APP, env: { ...process.env, DATABASE_URL: `${thu.MAY_CHU}/${ten}` } },
       (loi, out, err) => xong({ ma: loi ? Number(loi.code ?? 99) : 0, ra: out + err }))
   })
 }
@@ -472,7 +478,7 @@ test("NB2-AC-2 lô chờ không đổi chỗ đọc nhãn nào trong 16 tệp; n
   const { doc, cacLo, soTep } = await dungChoDoc()
   assert.equal(soTep, 16)
   const truoc = await doc(), soNhan = await dem("eval_labels")
-  const lenh = chep(LENH, [], { [LB]: loiLo() })
+  const lenh = chepLenh()
   for (const l of cacLo("")) {
     const kq = await chayLenh(l, lenh)
     assert.deepEqual([kq.ma, l.items.length, await dem("eval_label_pending", `batch_id = '${l.batch_id}'`)], [0, 6, l.lat === "do2-tin-can" ? 18 : 6 * LABEL_FIELDS_NHOM.length], kq.ra)
@@ -484,8 +490,8 @@ test("NB2-AC-2 lô chờ không đổi chỗ đọc nhãn nào trong 16 tệp; n
   // Chiều đỏ: bản sao nộp thẳng vào bảng nhãn. Tệp nào không đổi thì phép so ở trên không nhìn thấy nhãn mới.
   const B = await batches()
   for (const l of cacLo("")) assert.ok((await B.traLo(c, u1.id, l.batch_id)).ok)
-  const thang = (await import(loiLo([["INSERT INTO eval_label_pending (batch_id, item_id, field, value, not_stated, basis) VALUES ($1, $2, $3, $4, $5, $6)",
-    `INSERT INTO eval_labels (item_id, labeler_id, field, value, not_stated, basis) SELECT $2::bigint, '${u1.id}', $3::text, $4::text, $5::boolean, $6::text WHERE $1::text IS NOT NULL`]]))) as Batches
+  const thang = kemTen((await import(loiLo([["INSERT INTO eval_label_pending (batch_id, item_id, field, value, not_stated, basis) VALUES ($1, $2, $3, $4, $5, $6)",
+    `INSERT INTO eval_labels (item_id, labeler_id, field, value, not_stated, basis) SELECT $2::bigint, '${u1.id}', $3::text, $4::text, $5::boolean, $6::text WHERE $1::text IS NOT NULL`]]))) as Batches)
   for (const l of cacLo("-thang")) assert.ok((await thang.nopLo(c, l)).ok)
   const doi = await doc()
   assert.deepEqual(Object.keys(truoc).filter((tep) => doi[tep] === truoc[tep]), [], "tệp không đổi đầu ra dù nhãn đã vào thẳng bảng nhãn: phép đo mù ở tệp ấy")
@@ -495,7 +501,7 @@ test("NB2-AC-2 mười một ca bị từ chối trọn, danh sách ô đã ký 
   const lat = "nb2-duyet"
   const [a, b, x] = [await the(lat), await the(lat), await the(lat)]
   const tk = await the("nb2-thieu-ky")
-  const lenh = chep(LENH, [], { [LB]: loiLo() })
+  const lenh = chepLenh()
   const ba = () => Promise.all(["eval_label_batches", "eval_label_pending", "eval_label_pending_reasons"].map((t) => dem(t)))
   const dung = lo("nb2-goc", lat, [theDien(lat, a), theDien(lat, b)])
   const dau = await ba()

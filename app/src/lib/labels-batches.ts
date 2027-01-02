@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto"
 import type { PoolClient } from "pg"
 
+import { ghiAuditTrong } from "./audit"
 import { LEVEL_2_CELLS } from "./autonomy-levels"
 import { chuanHoaLuot, LABEL_FIELDS, LABEL_FIELDS_NHOM, luotRutGon, oCuaLat, type LabelField, type LabelRow, type RawLabels } from "./labels-normalize"
 import { baiDeGhi, dongCuaLat, latCuaBai } from "./labels-queries"
@@ -93,8 +94,11 @@ async function giaoDich<T extends { ok: boolean }>(c: Q, viec: () => Promise<T>)
 }
 const khoaThe = (c: Q, itemId: number) => c.query(`SELECT double_label, ghep ->> 'trung_voi' AS trung_voi FROM eval_label_items WHERE item_id = $1 FOR UPDATE`, [itemId])
 
-/** Nộp một lô vào lớp chờ. Một chỗ sai thì cả lô bị từ chối, không ghi dòng nào. Nộp lại y hệt thì không thêm dòng, trả trạng thái hiện tại của lô. */
-export async function nopLo(c: Q, vao: LoVao): Promise<KetQuaNop> {
+/**
+ * Nộp một lô vào lớp chờ. Một chỗ sai thì cả lô bị từ chối, không ghi dòng nào. Nộp lại y hệt thì không thêm dòng, trả trạng thái hiện tại của lô.
+ * `danhTinh` là tên khoá máy đã qua cổng: lô mới vào kèm đúng một dòng sổ kiểm toán mang tên ấy, cùng giao dịch, nên sổ ghi hỏng thì lô không vào.
+ */
+export async function nopLo(c: Q, vao: LoVao, danhTinh: string): Promise<KetQuaNop> {
   const dau = loiDauLo(vao)
   if (dau.length) return { ok: false, errors: dau }
   return giaoDich<KetQuaNop>(c, async () => {
@@ -123,6 +127,7 @@ export async function nopLo(c: Q, vao: LoVao): Promise<KetQuaNop> {
       }
       if (t.reason) await c.query(`INSERT INTO eval_label_pending_reasons (batch_id, item_id, reason) VALUES ($1, $2, $3)`, [vao.batch_id, t.itemId, t.reason])
     }
+    await ghiAuditTrong(c as PoolClient, `machine:${danhTinh}`, "label.batch_submit", { batch_id: vao.batch_id, lat: vao.lat, model: vao.model, prompt_version: vao.prompt_version, items: the.length })
     return { ok: true, added: the.length, status: "pending" }
   })
 }

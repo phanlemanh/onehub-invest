@@ -122,7 +122,7 @@ _Avoid_: khoảng tầng, cao tầng (là loại toà)
 
 **Thửa**: Một mảnh đất — cấp `parcel` của danh bạ vật thể; tin đất gắn ở thửa. Chưa nối thửa với tòa nhà phố khi chưa có số nhà, số thửa (ADR-0016 §2).
 - Code: `parcel` · RESO: ParcelNumber; resource local `Parcel` (ADR-0016 §11)
-_Avoid_: lô, mảnh, plot
+_Avoid_: lô đất, mảnh, plot
 
 **Căn**: Phần con bán hoặc thuê được trong một tòa (căn hộ, shophouse chân đế) — cấp `unit` của danh bạ vật thể, con của trục khi biết trục. Khác «Căn nhà»: căn nhà là đơn vị phân tích, có thể là căn, tòa hay thửa.
 - Code: `unit` · RESO: UniversalPropertySubId + UnitNumber; resource local `Unit` (ADR-0016 §2, §11)
@@ -1026,6 +1026,25 @@ giao diện: Ghép căn (`entity_match`), Bổ sung tin (`agent_output` `enrich:
   (OD1), kể cả thẻ đã quyết. `/ops/review?category=<mã Hạng mục duyệt>` chọn sẵn một mục của Hộp hạng mục (OD2).
 _Avoid_: Review Queue, hàng chờ
 
+**Lô duyệt**: Các đề xuất điền cùng một ô (số phòng ngủ, số WC) mà hai lần đọc độc lập cùng ra một giá trị, gom lại để người soát một mẫu rồi chấp
+thuận một lần ở tab «Theo lô» của hạng mục Bổ sung tin. Gọi tắt «lô». Khác lô nhãn máy của Lớp chờ. Chỉ ở máy thu.
+- Code: `enrichment_batches`, `enrichment_batch_rows`, `enrichment_shadow_reads` · RESO: —
+- Tham số URL: `view=batches` · `batch`
+- Slug API: `batches` · `pages` · `close` · `recheck` · `approve` · `withdraw` · `rows` · `post`
+_Avoid_: đợt duyệt, batch
+
+**Soát lô**: Xem từng dòng của mẫu (tới 75 dòng, trộn Thẻ cài lỗi), đánh «Sai» dòng sai, rồi chốt; máy chủ tự đếm dòng sai và số thẻ cài bắt được.
+- Code: `round`, `verdict` (`pass` · `again` · `returned`) · RESO: —
+_Avoid_: kiểm lô, review batch
+
+**Rút lô**: Gỡ mọi giá trị một lô đã ghi và trả tin, căn, đề xuất, thẻ về như trước khi chấp thuận; dòng đã có người sửa sau thì giữ nguyên.
+- Code: `withdraw_enrichment_batch` · RESO: —
+_Avoid_: hoàn tác lô, revert
+
+**Ngoài lô**: Các đề xuất đang chờ không vào được lô nào, kê theo lý do; duyệt ở tab «Từng thẻ».
+- Code: `enrichment_batch_eligibility.reason` · RESO: —
+_Avoid_: không đủ điều kiện
+
 **Căn lệch**: Thẻ duyệt của một toà có căn cao tầng S09 không khớp căn nguồn khác đã có, kèm số căn theo từng loại lệch (khác tầng,
 không có số căn, khớp nhiều, tầng ngoài khuôn, chỉ S09 có). Bấm nút nào cũng không đổi dữ liệu: chỉ ghi trạng thái thẻ và nhật ký.
 - Code: `review_queue` `data_quality` mã `s09-can-lech:<mã toà>` · `unit_mismatch` · RESO: không có — extension local
@@ -1289,7 +1308,7 @@ _Avoid_: lịch sử lệnh, nhật ký lệnh
 - Code: cột `thao-tac` · RESO: —
 _Avoid_: Actions
 
-**Token máy**: Chìa riêng của một máy thu, đặt theo tên (vd `may-thu-1`), để máy ấy kéo lệnh đã duyệt và gửi kết quả lên máy chủ. Mỗi token mang quyền hẹp (`ops:pull`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
+**Token máy**: Chìa riêng của một máy hay một trợ lý, đặt theo tên (vd `may-thu-1`, `tro-ly-gan-nhan`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Mỗi token mang quyền hẹp: `ops:pull` để máy thu kéo lệnh đã duyệt và gửi kết quả lên máy chủ, `labels:submit` để trợ lý gắn nhãn nộp lô vào lớp chờ (chỉ ở máy thu, NB6). Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
 - Code: `machine_token (machine_tokens: name, token_hash, scopes, revoked_at, last_used_at)` · RESO: —
 - Ghi chú: «Máy thu kéo lần cuối» trên màn lệnh là lần dùng cuối của token máy còn hiệu lực có `ops:pull`.
 _Avoid_: API key, bearer chung, token chung
