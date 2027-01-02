@@ -3,6 +3,7 @@
 // có mã và số đếm. Kết quả và ảnh ở .acceptance-runs/ops-cloud-nhan-nguon-bang-ma/man/. Thoát 0 mọi vế đạt · 1 có vế không đạt · 2 không dựng hay không mở được.
 import { execFileSync, spawn } from "node:child_process"
 import { mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
+import { createHash } from "node:crypto"
 import { createRequire } from "node:module"
 import { createServer } from "node:net"
 import { tmpdir } from "node:os"
@@ -41,6 +42,8 @@ const SO = so.flatMap((r) => [...new Set([r.real_name, ...r.ids])].filter(Boolea
 let nhom = []
 // Danh sách tên bot của chính thư viện Next (nằm trong khung chạy của mọi trang, cả main): chữ của thư viện, không nói nguồn nào của ta. Miễn ĐÚNG nguyên biểu thức ấy, đếm riêng.
 const BOT_NEXT = createRequire(path.join(GOC, "app/package.json"))("next/dist/shared/lib/router/utils/html-bots").HTML_LIMITED_BOT_UA_RE.source
+// Khoá cứng nội dung danh sách: thư viện thêm, bớt hay đổi một tên thì băm lệch và vế dưới đỏ, phải người xem lại.
+const BAM_BOT = "e892177f06c6ec94aa081332ae6b13cba1447cbee8df6f9d3b71203da4eab2ff"
 const thoat = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 /** Ngữ cảnh đã che của từng chỗ — chỉ vào soi.txt ở .acceptance-runs, để biết chỗ lọt nằm đâu. */
 const soi = []
@@ -165,6 +168,7 @@ try {
   nhom = [...new Set(nhom)].filter((t) => t.length >= 3).sort((x, y) => y.length - x.length)
   bao(`sổ tên ${so.length} mã, ${SO.length} tên; bản tin có ${nhom.length} nhóm S03`)
   ve(quet(`x ${SO[0].realName} y`).cho > 0, "phép quét bắt được tên trong sổ")
+  ve(createHash("sha256").update(BOT_NEXT).digest("hex") === BAM_BOT, "danh sách tên bot của thư viện Next đúng bản đã xem")
 
   const nay = await dung("nay", "git ls-files -z -co --exclude-standard app pipeline scripts agent db collector/package.json ':(glob)_acceptance/*/rang/**' ':(glob)_acceptance/*/probes/**' | tar --null -T - -cf -")
   symlinkSync(path.dirname(createRequire(path.join(tim.tu, "package.json")).resolve("playwright-core/package.json")).replace(/\/playwright-core$/, ""), path.join(nay, "collector/node_modules"))
@@ -208,9 +212,11 @@ try {
   ket.mayThuMain = {}
   for (const t of ["Thu thập", "Nguồn"]) ket.mayThuMain[t] = gon(await mo(mtCu.goc, TRANG[t], { nhan: "máy thu main" }))
   mtCu.tat()
-  const loiNay = [...new Set([...mNg.loi, ...mThu.loi])].sort(), loiCu = [...new Set([...ket.mayThuMain["Nguồn"].loi, ...ket.mayThuMain["Thu thập"].loi])].sort(), moiCo = loiNay.filter((x) => !loiCu.includes(x))
-  bao(`máy thu, lỗi ở bản nay: ${loiNay.join(" | ") || "không"}; ở main: ${loiCu.join(" | ") || "không"}; main Thu thập ${ket.mayThuMain["Thu thập"].html.cho} chỗ ${JSON.stringify(ket.mayThuMain["Thu thập"].html.ma)}`)
-  ve(moiCo.length === 0, `máy thu: ${moiCo.length} lỗi mà main không có ${moiCo.slice(0, 3).join(" | ")}`)
+  // Đúng hai lời gọi được phép hỏng, cộng khung tải của bảng chờ chúng ở trang Nguồn; và chỉ khi main cũng hỏng y hệt. Lỗi thứ ba, hay ở trang khác, là đỏ.
+  const DUOC = [/^500 \/api\/v1\/ops\/[a-z]+\/accounts$/, /^500 \/api\/v1\/ops\/[a-z]+\/groups$/, /^khung tải còn trên trang sau 60 giây/]
+  const loiCu = new Set(ket.mayThuMain["Nguồn"].loi), la = [...new Set([...mThu.loi.map((x) => `Thu thập: ${x}`), ...mNg.loi.filter((x) => !loiCu.has(x) || !DUOC.some((d) => d.test(x))).map((x) => `Nguồn: ${x}`)])]
+  bao(`máy thu, lỗi trang Nguồn ở bản nay: ${mNg.loi.join(" | ") || "không"}; ở main: ${[...loiCu].join(" | ") || "không"}; main Thu thập ${ket.mayThuMain["Thu thập"].html.cho} chỗ ${JSON.stringify(ket.mayThuMain["Thu thập"].html.ma)}`)
+  ve(la.length === 0, `máy thu: ${la.length} lỗi ngoài hai lời gọi tới bộ thu, cổng nhận tin ${la.slice(0, 3).join(" | ")}`)
 
   // ---- ba script cũ, trên cây đã chép (dựa vào thư viện thật, không phải liên kết) ----
   for (const [ten, lenh, env, rut] of [
