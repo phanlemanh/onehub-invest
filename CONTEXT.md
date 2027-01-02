@@ -1305,7 +1305,7 @@ _Avoid_: lịch sử lệnh, nhật ký lệnh
 - Code: cột `thao-tac` · RESO: —
 _Avoid_: Actions
 
-**Token máy**: Chìa riêng của một máy thu, đặt theo tên (vd `may-thu-1`), để máy ấy kéo lệnh đã duyệt và gửi kết quả lên máy chủ. Mỗi token mang quyền hẹp (`ops:pull`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
+**Token máy**: Chìa riêng của một máy hay một trợ lý, đặt theo tên (vd `may-thu-1`, `tro-ly-gan-nhan`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Mỗi token mang quyền hẹp: `ops:pull` để máy thu kéo lệnh đã duyệt và gửi kết quả lên máy chủ, `labels:submit` để trợ lý gắn nhãn nộp lô vào lớp chờ (chỉ ở máy thu, NB6). Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
 - Code: `machine_token (machine_tokens: name, token_hash, scopes, revoked_at, last_used_at)` · RESO: —
 - Ghi chú: «Máy thu kéo lần cuối» trên màn lệnh là lần dùng cuối của token máy còn hiệu lực có `ops:pull`.
 _Avoid_: API key, bearer chung, token chung

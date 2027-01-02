@@ -1,0 +1,88 @@
+schema_version: 1
+feature_slug: danh-tinh-rieng-tro-ly-gan-nhan
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# Mọi eval chạm DB chạy trên cụm dùng một lần, chỉ ở M5 qua khe chấm. Danh sách ô đã ký nấc 2 giao kèm mã là rỗng: ca nộp được dùng bản sao mã có danh sách ô thử, như NB2.
+# Bản sao mã nói ở «chiều đỏ» do chính phép đo dựng trong thư mục tạm; mỗi bản sửa đúng một chỗ và phải làm đúng phép so của ca đỏ.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-1
+    chay_rieng: true
+    paths: ["app/src/app/api/v1/ops/labels/**", "app/src/lib/labels-batches.ts", "app/src/lib/token-may.ts", "app/src/lib/audit.ts", "app/src/lib/autonomy-levels.ts", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; khoá cấp bằng lệnh cấp thật, lô 3 thẻ nộp qua route thật: 200, 3 thẻ, trạng thái chờ; eval_labels không thêm dòng; ops_audit thêm đúng 1 dòng, so từng ô với bảng viết tay (actor machine:tro-ly-gan-nhan, action label.batch_submit, mã lô, lát, model, 3 thẻ). Người vai Vận hành chấp thuận qua route thật: mọi dòng nhãn của 3 thẻ ghi machine, đúng model, reviewed_by là người ấy. Chiều đỏ: bản sao ghi actor cố định thay cho tên khoá phải đỏ khi đổi tên khoá"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-2
+    chay_rieng: true
+    paths: ["app/src/app/api/**", "app/src/lib/api-surface.ts", "app/src/lib/ops-access.ts", "app/src/lib/token-may.ts", "app/src/lib/auth.ts", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; danh sách cặp lấy từ API_SURFACE lúc chạy, trừ đúng cửa nộp, và in số cặp đã gọi, không ít hơn 39. Mỗi cặp gọi route thật bằng khoá trợ lý với thân hợp lệ của route ấy: mọi cặp có chế độ ops, ops-session, admin, machine trả 401 hoặc 403; cặp public trả cùng mã như lời gọi không khoá; user-events trả 204. Băm mọi dòng, mọi cột của mọi bảng ngay trước lời gọi đầu và ngay sau lời gọi cuối bằng nhau, kể cả last_used_at của khoá trợ lý: khoá sai phạm vi bị trả 403 trước khi ghi giờ dùng, và user-events không có phiên thì không ghi. Đối chứng chạy SAU lần băm cuối: cùng thân ấy với phiên đủ vai đi qua được cửa quyền ở lưu nhãn, chấp thuận lô, quyết thẻ Hàng duyệt, và băm khi ấy phải đổi. openclaw là bản giả, HOME trỏ thư mục tạm. Chiều đỏ: bản sao cho kiemQuyen nhận khoá trợ lý ở label.write phải đỏ và gọi tên đúng ba route nhãn; bản sao kiemTokenMay ghi last_used_at trước khi xét phạm vi phải đỏ ở phép băm; một dòng sổ API cấy thêm mà không có thân mẫu phải làm phép đo đỏ, không bị bỏ qua"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-3
+    chay_rieng: true
+    paths: ["app/src/app/api/v1/ops/labels/**", "app/src/lib/labels-batches.ts", "app/src/lib/token-may.ts", "app/src/lib/autonomy-levels.ts", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; cùng một lô hợp lệ, mã trả về từng ca bằng bảng viết tay: không header 401, phiên viewer, ops, admin, owner 401, OPS_API_TOKEN 403, khoá ops:pull 403, khoá ops:dead-man 403, khoá lạ 401, hai khoảng trắng sau Bearer 401, chữ bearer thường 401; ba bảng chờ và ops_audit 0 dòng thêm sau cả loạt. Khoá trợ lý kèm cookie phiên ops: 200, actor là máy. Thân null, mảng, chuỗi, không phải JSON: 400, 0 dòng. Chiều đỏ: bản sao route gọi kiemQuyen label.write thay kiemTokenMay phải đỏ ở ca phiên ops"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-4
+    chay_rieng: true
+    paths: ["app/src/app/api/v1/ops/labels/**", "app/src/lib/labels-batches.ts", "app/src/lib/token-may.ts", "scripts/cap-token-may.mjs", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; nộp lô thứ nhất 200; thu hồi bằng lệnh thật; nộp lô thứ hai hợp lệ 401, 0 dòng thêm; băm ba bảng chờ của lô thứ nhất không đổi và người vẫn chấp thuận được lô ấy; cấp lại cùng tên: khoá mới 200, khoá cũ 401. Chiều đỏ: bản sao kiemTokenMay bỏ điều kiện revoked_at IS NULL phải đỏ ở lần nộp sau thu hồi"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-5
+    chay_rieng: true
+    paths: ["scripts/cap-token-may.mjs", "scripts/cap-token-may.test.mjs", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; HOME tạm. Cấp: tệp <tên>.token quyền đúng 0600, kể cả khi tệp cũ đã có với quyền 0644; băm sha256 của nội dung bằng token_hash trong DB; stdout và stderr không chứa khoá; scopes đúng một phần tử. HOME tạm có đủ cloud.env giả với khoá quản trị giả, và mạng là bản giả ghi lại lời gọi, để không ca nào bị từ chối vì thiếu cấu hình. Năm ca bị từ chối, thoát 2, thông điệp nêu labels:submit và đúng luật bị phạm, 0 dòng machine_tokens, 0 lời gọi mạng, 0 tệp: kèm --qua-mgmt, kèm --ghi-cloud-env, DATABASE_URL trỏ máy khác, labels:submit,ops:pull, ops:pull,labels:submit. Đối chứng: cùng môi trường ấy, cùng cờ --qua-mgmt và --ghi-cloud-env với ops:pull cấp được, thoát 0. Hai phạm vi cũ như trước: chạy lại scripts/cap-token-may.test.mjs đạt trọn. Chiều đỏ: ba bản sao, mỗi bản bỏ một luật (cấm đường cloud, đứng một mình, DB ở chính máy), mỗi bản phải đỏ ở đúng ca của luật ấy"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-6
+    chay_rieng: true
+    paths: ["app/src/app/api/v1/ops/labels/**", "pipeline/sync-cloud.mjs", "pipeline/lib/bang-cam-cloud.mjs", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; VERCEL=1 với khoá còn hiệu lực trong DB của lượt: 503, 0 lô, 0 dòng ops_audit; bỏ VERCEL thì cùng lời gọi ấy 200. Danh sách bảng đẩy lên cloud đọc từ chính sync-cloud.mjs, bằng đọc chữ, không import: không có machine_tokens. Chiều đỏ: bản sao danh sách có thêm machine_tokens phải đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-7
+    chay_rieng: true
+    paths: ["app/scripts/nop-lo-nhan.ts", "app/src/app/api/v1/ops/labels/**", "app/src/lib/labels-batches.ts", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; chạy lệnh nộp thật ở tiến trình riêng, không app nào đang chạy: thiếu tệp khoá thoát 2, khoá đã thu hồi thoát 1, cả hai 0 dòng; khoá còn hiệu lực thoát 0, lô và dòng ops_audit giống từng ô với cùng lô nộp qua route trên DB thứ hai, trừ giờ. stdout và stderr của mọi ca không chứa khoá. Quét app/src và app/scripts: nopLo chỉ được gọi ở đúng tệp route của cửa nộp. Chiều đỏ: bản sao lệnh gọi thẳng nopLo phải bị phép quét gọi tên"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-8
+    chay_rieng: true
+    paths: ["app/src/lib/labels-batches.ts", "app/src/lib/audit.ts", "app/src/app/api/v1/ops/labels/**", "app/tests/danh-tinh-tro-ly.test.tsx", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; lô có một thẻ sai: 400 nêu mã thẻ, 0 dòng ops_audit; nộp hai lần y hệt: lần hai 200, 0 thẻ thêm, tổng ops_audit vẫn 1 dòng; cấy trigger làm INSERT vào ops_audit hỏng: lời gọi hỏng, 0 dòng ở ba bảng chờ, gỡ trigger rồi nộp lại 200. Chiều đỏ: bản sao ghi ops_audit sau COMMIT phải đỏ ở ca cấy trigger"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: test
+    layer: backend-effect
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-9
+    chay_rieng: true
+    paths: ["app/src/lib/labels-batches.ts", "app/src/lib/labels-queries.ts", "app/src/app/api/v1/ops/labels/**", "app/scripts/nop-lo-nhan.ts", "app/tests/xuat-xu-nhan.test.tsx", "pipeline/scripts/xuat-xu-nhan.itest.mjs", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**"]
+    expected: "exit 0; chạy cả chín nhóm NB2-AC-1 tới NB2-AC-9 ở app/tests/xuat-xu-nhan.test.tsx (13 ca ở commit gốc) và pipeline/scripts/xuat-xu-nhan.itest.mjs (7 ca), đạt trọn, số ca mỗi tệp không ít hơn thế. So hai tệp với commit gốc: tệp pipeline 0 dòng đổi; tệp app chỉ đổi lời gọi nopLo, chỗ gọi lệnh nộp và phần dựng khoá, 0 dòng assert đổi hay mất. Chiều đỏ: bản sao route lưu nhãn ghi saved_by machine cho phiên người phải làm ca NB2-AC-1 đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: test
+    cmd: bash _acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/do.sh AC-10
+    chay_rieng: true
+    paths: ["AGENTS.md", "CONTEXT.md", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/ap-may-thu.md", "_acceptance/danh-tinh-rieng-tro-ly-gan-nhan/rang/**", "scripts/cap-token-may.mjs", "app/scripts/nop-lo-nhan.ts", "app/src/lib/autonomy-levels.ts"]
+    expected: "exit 0; luật 7 của AGENTS.md theo câu trả lời Hỏi-1 ghi trong sổ quyết định: đặt luật thì có nguyên văn câu ở thiết kế §3.4 đúng một lần, không đặt thì 0 lần, sổ chưa có câu trả lời thì đỏ; mục Token máy của CONTEXT.md có labels:submit. Rút các lệnh từ chính ap-may-thu.md rồi chạy theo thứ tự trên DB dùng một lần, với mã giao đi và danh sách ô nấc 2 rỗng: từng con số bằng số tệp khai (khoá nhận, lô bị từ chối nêu ô chưa được ký nấc 2, sau thu hồi 401, 1 dòng khoá đã thu hồi có giờ dùng, 0 lô, 0 nhãn thêm, tệp khoá không còn). Chiều đỏ: bản sao hồ sơ bỏ bước thu hồi phải đỏ"
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
