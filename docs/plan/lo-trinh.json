@@ -11467,6 +11467,27 @@
       "ghi_chu": "Làn LL sửa thay phiên ZT chưa mở. Không đổi nhịp, địa chỉ, tài khoản, trần trang hay luật dừng khi bị chặn. Luật ngừng rao bỏ qua mục quét dở là hàng ZC44."
     },
     {
+      "ma": "HT134",
+      "slug": "xoa-db-thu-cho-dong-ket-noi",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT134"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [],
+      "cau_giao": "Một tệp test đã đạt mọi ca không còn bị tính là hỏng vì DB thử bị xoá khi kết nối chưa đóng xong",
+      "bat_khi": "Trên Postgres thật ở cụm dùng một lần: pool đóng trễ 300 ms thì 0/10 vòng rơi lỗi, bản cũ cùng lượt rơi 57P01; quên đóng kết nối thì DB vẫn được xoá và in số phiên còn mở",
+      "vi_sao": "Lượt CI 53237411368 ngày 02/01 đỏ dù hai ca trong tệp đều đạt: xoaDbThu xoá kèm cắt phiên ngay sau khi pool báo đóng, máy chủ cắt phiên đang đóng dở.",
+      "vung": [
+        "pipeline/scripts/db-thu-dbv.mjs",
+        "pipeline/scripts/xoa-db-thu.test.mjs",
+        "pipeline/test-nua.json"
+      ],
+      "ghi_chu": "Tên ngắn: xoá DB thử khi kết nối đã đóng. Giám sát cấp mã 02/01. Hàng nền, miễn số trên màn; chỉ mã kiểm thử."
+    },
+    {
       "ma": "HT133",
       "slug": "san-tin-thue-s06-o-du",
       "dot": "nen-ba-tang-1512",
