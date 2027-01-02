@@ -769,6 +769,10 @@ _Avoid_: bản chụp, dump
 **Hợp đồng dữ liệu**: `collector/docs/DATA-CONTRACT.md` — giao diện collector ↔ pipeline; thêm field phải tăng `schemaVersion`.
 - Code: `DATA-CONTRACT (schemaVersion)` · RESO: —
 
+**Bài mới đầu tiên**: Bài S03 đầu tiên vào kho sau một lần đăng nhập QR ở trang Nguồn dữ liệu, kể cả bài tới trong 30 giây trước khi lệnh đăng nhập kết thúc. Nhãn ghi giờ VN của bài: «Bài mới đầu tiên lúc 19:39». Thấy nó mới biết kênh đã chảy lại; kênh báo nối thì chưa đủ.
+- Code: `bai-dau-sau-dang-nhap.ts`, trạng thái `co-bai` · RESO: — · không có slug riêng
+_Avoid_: đã kết nối, đã nối
+
 **Canonical**: Lớp dữ liệu đã chuẩn hoá đa nguồn theo RESO-first, đầu vào của căn nhà và chỉ số.
 - Code: `sale_offers, listings` · RESO: Data Dictionary là lớp canonical
 

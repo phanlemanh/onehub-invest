@@ -157,10 +157,18 @@ trong khi alerts log chỉ có cảnh báo L5b ngày 26/10 — cần đo giờ c
 
 1. **Xem lý do** trên `/ops/collections` (máy thu) hoặc issue cảnh báo: `reason=session` (phiên mất hiệu lực) hay
    `reason=stopped` (kênh dừng). Trước D3: cứ làm bước 2.
-2. **Đăng nhập lại bằng QR** ở `/ops/sources` (máy thu) → quét bằng app trên điện thoại của tài khoản thu → chờ trang
-   báo đã nối.
-3. **Tải lại trang** `/ops/sources`: tài khoản hiện «đã nối». Sau 5–10′ tải lại `/ops/collections`: «Lần cuối có bài»
-   phải là vài phút trước. Không có bài sau 15′ (ban ngày) → bước 5.
+2. **Đăng nhập lại bằng QR** ở `/ops/sources` (máy thu) → quét bằng app trên điện thoại của tài khoản thu trong 100 giây →
+   chờ trang báo «Bài mới đầu tiên lúc …». Có giờ bài là kênh đã chảy lại, sang bước 6. Đóng hộp hay tải lại trang vẫn
+   xem được ở hàng tài khoản trong 60 phút.
+3. **Trang báo chữ khác** thì làm theo chữ ấy:
+   - «Mã đã hết hạn», «Chưa đăng nhập được»: bấm «Mã QR mới» rồi quét lại.
+   - «Chưa có mã QR»: tài khoản thường vẫn còn phiên, quét không giúp. Xem kênh ở `/ops/collections`. Quá 15
+     phút vẫn không có bài → bước 5.
+   - «Chưa có bài sau 10 phút» (ban đêm 30 phút): bấm «Xem nhóm» xem nhóm còn bật, xem kênh ở `/ops/collections`. Quá 15
+     phút vẫn không có bài → bước 5.
+   - «Mất kết nối»: không quét lại. Xem kênh ở `/ops/collections`, quá 15 phút vẫn vậy → bước 5.
+   - «Bài tới máy, chưa vào kho», «Không đọc được nhật ký»: đăng nhập không hỏng. Kiểm dịch vụ nhận bài trên máy thu,
+     không quét lại, không khởi động lại gateway.
 4. **Không làm**: không sửa `~/.openclaw/openclaw.json`, không đổi `requireMention`, không bật tin riêng, không thêm
    bindings, không gửi gì vào nhóm để «thử» (luật 8). Không mở tài khoản thu ở trình duyệt/máy tính khác (P2).
 5. **Vẫn không có bài**: chỉ khi đó mới khởi động lại gateway — `launchctl kickstart -k gui/$(id -u)/ai.openclaw.gateway`

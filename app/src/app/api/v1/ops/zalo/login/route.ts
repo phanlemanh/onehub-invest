@@ -64,7 +64,7 @@ export async function POST(req: Request) {
   const accountId = typeof raw === "string" ? raw : "";
   try {
     const r = await ghiRoiLam(q.actor, "zalo.admin", { thao_tac: "login.start", accountId }, () => startZaloLogin(accountId));
-    return NextResponse.json({ ...r, trangThai: (await docTrangThai(accountId)).trangThai });
+    return NextResponse.json({ ...(await docTrangThai(accountId)), ...r });
   } catch (e) {
     if (!(e instanceof LoiViec)) return NextResponse.json({ error: "không ghi được nhật ký — không bắt đầu đăng nhập" }, { status: 500 });
     return NextResponse.json(

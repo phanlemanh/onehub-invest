@@ -7,14 +7,17 @@
 import { after, before, test, type TestContext } from "node:test"
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs"
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs"
 import { homedir, tmpdir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import pg from "pg"
+import { renderToStaticMarkup } from "react-dom/server"
 
 import { luocDoPhienAdmin, taoNguoi } from "./helpers/phien-thu"
+import { ZaloAccounts } from "../src/components/ops/sources/zalo-accounts"
+import * as man from "../src/components/ops/sources/zalo-login-state"
 import * as bd from "../src/lib/bai-dau-sau-dang-nhap"
 
 type Bd = typeof bd
@@ -26,6 +29,7 @@ const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const RANG = join(APP, "../_acceptance/kiem-sau-dang-nhap-s03/rang")
 const ADMIN_SRC = join(APP, "src/lib/zalo-admin.ts")
 const ROUTE_SRC = join(APP, "src/app/api/v1/ops/zalo/login/route.ts")
+const NGUON_UI = join(APP, "src/components/ops/sources")
 const BD_SRC = join(APP, "src/lib/bai-dau-sau-dang-nhap.ts")
 
 const ENV_KEYS = ["HOME", "PATH", "OPENCLAW_QR_DIR", "OPS_API_TOKEN", "DATABASE_URL", "VERCEL"] as const
@@ -833,4 +837,106 @@ test("VH6-AC-9f bài ghi trong lúc còn chờ quét không bị bỏ sót", asy
     ["if (!luot.ketThuc) return", "if (!luot.ketThuc) {\n    const so = soDoc.get(luot) ?? moSoDoc(luot.nhatKy);\n    soDoc.set(luot, so);\n    await docTiep(zaloAdminPaths().hookLog, so, Infinity, accountId);\n  }\n  if (!luot.ketThuc) return"],
   ])
   assert.equal((await chay("t19", doiCho)).kq?.ma, "cho-bai", "bản sao dời chỗ đọc khi chưa có mốc phải sót bài")
+})
+
+// ---------- AC-3, AC-5, AC-7: chữ trên màn ----------
+
+const tt = (ma: bd.MaTrangThai, o: Partial<bd.TrangThaiDangNhap> = {}): bd.TrangThaiDangNhap => ({ ma, dangNhapLuc: null, luc: null, han: null, nhacLuc: null, ...o })
+const utc = (gioVn: string) => new Date(vn(gioVn)).toISOString()
+const SAU = { dangNhapLuc: utc("19:38"), han: 10 as const, nhacLuc: utc("19:48") }
+const chuCua = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ([,.:])/g, "$1").trim()
+const loi = (t: bd.TrangThaiDangNhap, truoc: bd.TrangThaiDangNhap | null = null) => {
+  const el = <man.LoiDangNhap trangThai={t} truoc={truoc} />
+  return chuCua(renderToStaticMarkup(el))
+}
+const KIEM =
+  "Bấm Xem nhóm: nhóm cần thu còn bật không. Mở Thu thập: kênh còn báo nối không. Quá 15 phút vẫn không có: mở runbook «Kênh S03 đứt», làm đủ bước 5."
+
+/** Chữ viết trước theo bản mẫu đã duyệt: trạng thái → nhãn, màu nhãn, lời trong hộp, nút. */
+const MAN: [bd.TrangThaiDangNhap, nhan: string, mau: string, loi: string, nut: string[]][] = [
+  [tt("sinh-ma"), "Đang xin mã QR", "outline", "", ["huy"]],
+  [tt("cho-quet"), "Đang chờ quét", "outline", "", ["huy", "ma-moi"]],
+  [tt("ma-het-han"), "Mã đã hết hạn", "warning-light", "Mã QR chỉ dùng được 100 giây Bấm «Mã QR mới» khi đã cầm điện thoại.", ["huy", "ma-moi"]],
+  [tt("chua-co-ma"), "Chưa có mã QR", "warning-light", "Lệnh đăng nhập dừng trước khi có mã Thường gặp khi tài khoản vẫn còn phiên: quét lại không giúp. Mở Thu thập xem kênh còn nối không.", ["ma-moi"]],
+  [tt("chua-dang-nhap"), "Chưa đăng nhập được", "warning-light", "Lần quét không thành, hoặc bị từ chối trên điện thoại Bấm «Mã QR mới» khi đã cầm điện thoại.", ["ma-moi"]],
+  [tt("cho-bai", SAU), "Chờ bài đầu tiên", "info-light", "Đã đăng nhập lúc 19:38 Đang chờ bài đầu tiên từ các nhóm. Chưa có trước 19:48 thì trang sẽ nhắc cần kiểm gì. Đóng hộp này vẫn xem được ở hàng tài khoản.", []],
+  [tt("co-bai", { ...SAU, luc: utc("19:39") }), "Bài mới đầu tiên lúc 19:39", "success-light", "S03 đã chảy lại Đăng nhập lúc 19:38, bài đầu tiên vào kho lúc 19:39.", []],
+  [tt("qua-han", SAU), "Chưa có bài sau 10 phút", "warning-light", `Đã đăng nhập lúc 19:38 nhưng chưa có bài ${KIEM}`, ["xem-nhom"]],
+  [tt("qua-han", { dangNhapLuc: utc("01:10"), han: 30, nhacLuc: utc("01:40") }), "Chưa có bài sau 30 phút", "warning-light", `Đã đăng nhập lúc 01:10 nhưng chưa có bài ${KIEM}`, ["xem-nhom"]],
+  [tt("khong-vao-kho", { ...SAU, luc: utc("19:39") }), "Bài tới máy, chưa vào kho", "destructive-light", "Đăng nhập tốt, chỗ hỏng ở bước ghi Bài đầu tiên tới lúc 19:39 nhưng dịch vụ nhận bài không ghi được. Kiểm dịch vụ nhận bài. Không cần quét lại QR.", []],
+  [tt("mat-noi", SAU), "Mất kết nối", "destructive-light", "Kênh báo mất nối sau khi đăng nhập Quét lại không giúp vì tài khoản đã có phiên. Mở Thu thập xem kênh, rồi làm theo runbook «Kênh S03 đứt».", []],
+  [tt("khong-doc-duoc", SAU), "Không đọc được nhật ký", "destructive-light", "Đã đăng nhập lúc 19:38, chưa biết có bài hay không Trang không đọc được nhật ký nhận bài. Mở Thu thập xem giờ bài cuối.", []],
+]
+
+test("VH6-AC-3b quá hạn nêu đủ ba việc cần kiểm, có đường sang Thu thập", () => {
+  for (const [t] of MAN.filter(([t]) => t.ma === "qua-han")) {
+    const h = renderToStaticMarkup(<man.LoiDangNhap trangThai={t} truoc={null} />)
+    assert.equal([...h.matchAll(/<li/g)].length, 3)
+    assert.match(h, /href="\/ops\/collections"/)
+    assert.match(h, /role="note"/)
+  }
+})
+
+test("VH6-AC-5c mỗi trạng thái một nhãn, một lời, đúng chữ bản mẫu; không chỗ nào còn nói «đã nối»", () => {
+  for (const [t, nhan, mau, mong, nut] of MAN) {
+    const h = renderToStaticMarkup(<man.NhanDangNhap trangThai={t} />)
+    assert.equal(chuCua(h), nhan)
+    assert.match(h, /role="status"/, nhan)
+    assert.equal(man.MAU_NHAN[t.ma], mau, nhan)
+    assert.equal(loi(t), mong, nhan)
+    assert.deepEqual(man.nutCuaHop(t.ma), nut, nhan)
+  }
+  assert.equal(new Set(MAN.map(([t]) => t.ma)).size, Object.keys(man.MAU_NHAN).length, "mỗi mã trạng thái có ít nhất một ca")
+  const khongMa = loi(tt("chua-co-ma"), tt("cho-bai", SAU))
+  assert.ok(khongMa.endsWith("Lần đăng nhập thành công gần nhất: 19:38."), khongMa)
+
+  for (const f of readdirSync(NGUON_UI)) assert.ok(!readFileSync(join(NGUON_UI, f), "utf8").includes("Đã kết nối"), f)
+  const runbook = readFileSync(join(APP, "../docs/ops/de-xuat-van-hanh-on-dinh-1411.md"), "utf8")
+  const muc6 = runbook.slice(runbook.indexOf("## 6. "), runbook.indexOf("## 7. "))
+  assert.ok(muc6.length > 500)
+  assert.ok(!muc6.includes("đã nối"), "runbook §6")
+  assert.ok(muc6.includes("Bài mới đầu tiên lúc"), "runbook §6 nói chữ của trang")
+})
+
+test("VH6-AC-7a hỏi mọi tài khoản còn đổi được, không chỉ tài khoản đang chọn; hàng giữ trạng thái lần trước", async () => {
+  const kq = (trangThai: bd.TrangThaiDangNhap | null, truoc: bd.TrangThaiDangNhap | null = null): man.KetQuaHoi => ({ qrBase64: null, processAlive: false, trangThai, truoc })
+  const bang: [string, man.KetQuaHoi | undefined, boolean][] = [
+    ["chưa hỏi lần nào", undefined, true],
+    ["không có lượt nào, hay đã quá 60 phút", kq(null), false],
+    ["đang xin mã", kq(tt("sinh-ma")), true],
+    ["chờ quét", kq(tt("cho-quet")), true],
+    ["mã hết hạn, lệnh còn chạy", kq(tt("ma-het-han")), true],
+    ["chờ bài", kq(tt("cho-bai", SAU)), true],
+    ["quá hạn", kq(tt("qua-han", SAU)), true],
+    ["bài không vào kho", kq(tt("khong-vao-kho", SAU)), true],
+    ["mất kết nối", kq(tt("mat-noi", SAU)), true],
+    ["không đọc được", kq(tt("khong-doc-duoc", SAU)), true],
+    ["có bài", kq(tt("co-bai", SAU)), false],
+    ["chưa có mã", kq(tt("chua-co-ma")), false],
+    ["chưa đăng nhập được", kq(tt("chua-dang-nhap")), false],
+    ["chưa có mã, lần trước còn chờ bài", kq(tt("chua-co-ma"), tt("cho-bai", SAU)), true],
+    ["chưa có mã, lần trước đã có bài", kq(tt("chua-co-ma"), tt("co-bai", SAU)), false],
+  ]
+  for (const [ten, v, mong] of bang) assert.deepEqual(man.canHoi(["acc2"], { acc2: v }), mong ? ["acc2"] : [], ten)
+
+  const hai = { default: kq(tt("cho-bai", SAU)), acc2: kq(tt("cho-bai", SAU)) }
+  const thieu = (m: typeof man) => ["default", "acc2"].filter((id) => !m.canHoi(["default", "acc2"], hai).includes(id))
+  assert.deepEqual(thieu(man), [])
+  const nguon = readFileSync(join(NGUON_UI, "zalo-login-state.tsx"), "utf8").replaceAll('"@/', `"${APP}/src/`).replaceAll(/from "(next\/link|react|lucide-react)"/g, (_, m) => `from "${APP}/node_modules/${m}"`)
+  const f = join(tmp, "zalo-login-state.tsx")
+  writeFileSync(f, `import React from "${APP}/node_modules/react"\n${nguon}`) // ngoài app không có tsconfig: JSX kiểu cũ
+  const motThoi = (await import(ghiBanSao(f, "chi-dang-chon", [["return accountIds.filter(", 'return accountIds.filter((id) => id === "default").filter(']]))) as typeof man
+  assert.deepEqual(thieu(motThoi), ["acc2"], "bản sao chỉ hỏi tài khoản đang chọn phải bỏ sót acc2")
+
+  assert.equal(man.trangThaiHang(undefined), null)
+  assert.equal(man.trangThaiHang(kq(tt("cho-quet")))?.ma, "cho-quet")
+  assert.equal(man.trangThaiHang(kq(tt("chua-co-ma")))?.ma, "chua-co-ma")
+  assert.equal(man.trangThaiHang(kq(tt("chua-co-ma"), tt("co-bai", SAU)))?.ma, "co-bai")
+})
+
+test("VH6-AC-8c khối dành cho máy chủ dựng ra như trước", () => {
+  // Chụp ở main c6bdddee2, bỏ class (class do bộ ReUI giữ).
+  const TRUOC =
+    '<div><div data-slot="frame"><div data-slot="frame-panel"><div><div data-slot="frame-panel-title" role="heading" aria-level="3">Tài khoản Zalo</div><div data-slot="frame-panel-description">Thêm tài khoản bằng QR · gán nhóm thu · 1 nhóm – 1 tài khoản</div></div></div></div><div data-slot="frame"><div data-slot="frame-panel"><div data-slot="skeleton"></div></div></div><p>Danh sách từ máy thu (cập nhật mỗi 15 phút). Thêm tài khoản, QR, bật/tắt nhóm chỉ làm được trên máy thu.</p></div>'
+  assert.equal(renderToStaticMarkup(<ZaloAccounts isCloud />).replace(/ class="[^"]*"/g, ""), TRUOC)
 })
