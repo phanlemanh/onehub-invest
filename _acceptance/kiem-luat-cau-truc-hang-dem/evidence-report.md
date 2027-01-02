@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: e1b0716b0a2de07dcb4afedc2f498d4e7acdf50d
-human_signoff:
+human_signoff: Mạnh 2027-01-02
 ---
 
 # Evidence Report: kiem-luat-cau-truc-hang-dem
