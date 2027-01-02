@@ -390,6 +390,11 @@ _Avoid_: giá tốt (dành cho cấp dự án trở xuống)
 - Nhãn kết quả: «Đạt» · «Cảnh báo» · «Không đạt» · «Bỏ qua»
 _Avoid_: DQ check, test dữ liệu
 
+**Luật cấu trúc danh bạ**: Tám luật L1–L8 về cách xếp dự án, phân khu, toà và chỗ tin trỏ vào (`docs/architecture/mo-hinh-danh-ba-du-an.md` §3.2), đếm mỗi ngày một lần từ 06:00 ở máy thu. Khối cùng tên trên `/ops/quality` hiện mỗi luật một ô: số vi phạm, số mới và cũ, ví dụ, đường theo ngày; mức phải về là 0. «Cũ» là vi phạm đã có từ lần đo đầu của cách đếm đang dùng, «mới» là vi phạm sinh sau đó. Kiểm chỉ báo, không tự sửa.
+- Code: `dq_check_results.check_name` = `luat-danh-ba:L1`…`luat-danh-ba:L8` · `pipeline/do-luat-danh-ba.mjs` · RESO: không có — chỉ số nội bộ
+- Nhãn kết quả: «Đạt» (không vi phạm) · «Còn vi phạm cũ» (chỉ còn vi phạm cũ) · «Không đạt» (có vi phạm mới) · «Không đo được»
+_Avoid_: lỗi danh bạ, kiểm cây
+
 **Chuẩn đầu ra của nguồn**: Kiểm chất lượng chạy một lần mỗi ngày từ 11:00 cho từng nguồn đang thu, gồm bốn ô: «đúng khuôn» (bản thu khớp hợp đồng dữ liệu), «tươi» (lần thu mới nhất trong hạn), «đủ» (số thu được so với mức), «nhịp và trần» (không thu quá trần). Mỗi ô có số đo, mức và kết luận «đạt», «lệch», «chưa khai chuẩn» hay «không đo được»; nguồn chỉ «Đạt» khi cả bốn ô đạt.
 - Code: `scorecard:chuan-dau-ra` (`dq_check_results.check_name`) · `scripts/chuan-dau-ra/` · RESO: không có — chỉ số nội bộ
 _Avoid_: scorecard, điểm nguồn, độ khoẻ nguồn
@@ -1289,7 +1294,7 @@ _Avoid_: lịch sử lệnh, nhật ký lệnh
 - Code: cột `thao-tac` · RESO: —
 _Avoid_: Actions
 
-**Token máy**: Chìa riêng của một máy thu, đặt theo tên (vd `may-thu-1`), để máy ấy kéo lệnh đã duyệt và gửi kết quả lên máy chủ. Mỗi token mang quyền hẹp (`ops:pull`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
+**Token máy**: Chìa riêng của một máy hay một trợ lý, đặt theo tên (vd `may-thu-1`, `tro-ly-gan-nhan`), thu hồi riêng được, máy chủ chỉ giữ bản băm. Mỗi token mang quyền hẹp: `ops:pull` để máy thu kéo lệnh đã duyệt và gửi kết quả lên máy chủ, `labels:submit` để trợ lý gắn nhãn nộp lô vào lớp chờ (chỉ ở máy thu, NB6). Khác mật khẩu chung của máy nạp số: mật khẩu chung bị từ chối ở mọi cửa của đường lệnh (ADR-0015, TV4).
 - Code: `machine_token (machine_tokens: name, token_hash, scopes, revoked_at, last_used_at)` · RESO: —
 - Ghi chú: «Máy thu kéo lần cuối» trên màn lệnh là lần dùng cuối của token máy còn hiệu lực có `ops:pull`.
 _Avoid_: API key, bearer chung, token chung
