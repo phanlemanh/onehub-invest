@@ -7,13 +7,18 @@ G=_acceptance/gia-tot-khong-lap-can
 GOC=$(git rev-parse "$(git log --diff-filter=A --format=%H -- pipeline/scripts/nhom-cung-can-thue.test.mjs | tail -1)^") || exit 2
 # Hồ sơ GT19 chỉ được thêm khối GIOI-HAN-0201 (Mạnh «Đồng ý» 2027-01-02T02:14:40Z), và chỉ ở ba tệp: bỏ khối ấy thì phải bằng đúng bản gốc.
 bo_khoi() { sed '/<<<GIOI-HAN-0201/,/GIOI-HAN-0201>>>/d'; }
-# Hợp đồng GT19 đổi vòng đời khi mở lại và ký lại: dòng status ở đầu tệp và mục Notes (nơi Cổng Bằng chứng ghi giới hạn) không phải tiêu chí hay ngưỡng, nên không so.
-than() { bo_khoi | awk 'NR > 1 && /^---$/ && !h { h = 1 } !h && /^status: / { next } /^## / { n = ($0 == "## Notes") } !n'; }
+# Hợp đồng GT19 đổi vòng đời khi mở lại và ký lại: chỉ bỏ dòng status ở đầu tệp và các mục «Known limits» trong Notes (Cổng Bằng chứng ghi vào đó). Mọi dòng khác so từng chữ.
+than() { bo_khoi | awk 'NR > 1 && /^---$/ { h = 1 } !h && /^status: / { next } /^## / { n = ($0 == "## Notes"); g = 0 } n && /^- / { g = /^- Known limits/ } n && /^[^ -]/ && !/^## / { g = 0 } !g'; }
 git show "$GOC:$G/evals.yaml" | cmp -s - <(git show "HEAD:$G/evals.yaml" | bo_khoi) || { echo "ĐỎ: $G/evals.yaml đổi ngoài khối giới hạn đã cho phép"; R=1; }
 hop_dong() { cmp -s <(git show "$GOC:$G/contract.md" | than) <(than); }
-git show "HEAD:$G/contract.md" | hop_dong || { echo "ĐỎ: $G/contract.md đổi tiêu chí hay phạm vi"; R=1; }
-# Chiều đỏ: đổi một số trong mục tiêu chí thì phép so phải đỏ.
-if git show "HEAD:$G/contract.md" | awk '/^## /{c = ($0 == "## Criteria")} c && !x && /[0-9]%/ { sub(/[0-9]%/, "0%"); sub(/0%/, "99%"); x = 1 } 1' | hop_dong; then echo "ĐỎ: phép so hợp đồng GT19 mù"; R=1; fi
+HD=$(git show "HEAD:$G/contract.md"); hop_dong <<< "$HD" || { echo "ĐỎ: $G/contract.md đổi ngoài dòng status và mục Known limits"; R=1; }
+# Chiều đỏ và chiều xanh của chính phép so: đổi ngưỡng, hạng rủi ro hay một ghi chú thì đỏ; ký lại và thêm giới hạn thì không.
+thu_hd() { local ten="$1" mong="$2" ban ma=khác; ban=$(perl -0pe "$3" <<< "$HD"); [ "$ban" != "$HD" ] || { echo "ĐỎ: bản thử «$ten» không đổi gì"; R=1; return; }; hop_dong <<< "$ban" && ma=bằng; [ $ma = "$mong" ] && echo "  hợp đồng GT19, $ten: $ma" || { echo "ĐỎ: hợp đồng GT19, $ten: $ma, phải là $mong"; R=1; }; }
+thu_hd "nới ngưỡng giá" khác 's/giá lệch không quá 5%/giá lệch không quá 6%/'
+thu_hd "đổi hạng rủi ro" khác 's/^risk_tier: T3$/risk_tier: T2/m'
+thu_hd "sửa một ghi chú" khác 's/^(- Đứng trên GT17)/$1 x/m'
+thu_hd "thêm ghi chú sau Known limits" khác 's/\z/- ghi chú mới\n/'
+thu_hd "ký lại" bằng 's/^status: implemented$/status: signed-off/m; s/\z/- Known limits — chọn ở Cổng Bằng chứng 2027-01-02:\n  - AC-4: một giới hạn\n/'
 # Test luật GT19 chỉ được đổi đúng một câu kiểm (Mạnh cho phép 02/01/2027): so mọi bản chữ thay vì bốn bản đầu. Thay câu ấy vào bản gốc thì phải bằng đúng bản mới.
 TL=pipeline/scripts/nhom-cung-can.test.mjs
 CU='nhieu[0].slice(0, 4).flatMap((x) => nhieu[1].slice(0, 4).map((y) => doGiong(x, y)))' MOI='nhieu[0].flatMap((x) => nhieu[1].map((y) => doGiong(x, y)))'
