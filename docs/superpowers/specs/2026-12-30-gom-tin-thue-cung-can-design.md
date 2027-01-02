@@ -131,4 +131,4 @@ Không migration, không đổi cột, không sửa `transform-zalo.mjs`, `sync-
 ## 8. Áp và lùi
 
 Cột nhóm đã có trên máy thu và cloud. Lượt nạp S03 kế tiếp sau khi `main` ở máy thu có mã mới sẽ tự ghi lại cột, nên **gộp chính là áp**. Cột này máy tính lại mỗi lượt, không phải dữ liệu gốc.
-Lùi: hoàn lại commit gộp; lượt nạp kế ghi lại theo luật cũ, diễn tập trên bản chép ở AC-7. Trước khi kéo `main` về máy thu: sao lưu `offer_price_rank`. Sau lượt nạp đầu: chạy phép đếm của AC-3 trên DB máy thu, đặt cạnh số chạy thử.
+Lùi: hoàn lại commit gộp; lượt nạp kế ghi lại theo luật cũ, diễn tập trên bản chép ở AC-7. Trước khi kéo `main` về máy thu: sao lưu `offer_price_rank`. Sau lượt nạp đầu: đếm tin và dòng trên DB máy thu, chép DB sang M5 rồi chạy phép đếm của AC-3 ở đó, đặt cạnh số chạy thử.

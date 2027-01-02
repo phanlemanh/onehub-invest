@@ -13,7 +13,7 @@ evals:
     criterion: AC-2
     executor: test
     cmd: cd pipeline && node --test --test-name-pattern=GT21-AC-2 scripts/nhom-cung-can-thue.test.mjs
-    paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/scripts/nhom-cung-can-thue.test.mjs", "pipeline/lib/gom-tin-ma.mjs"]
+    paths: ["pipeline/lib/nhom-cung-can.mjs", "pipeline/lib/doc-tin-cung-can.mjs","pipeline/scripts/nhom-cung-can-thue.test.mjs", "pipeline/lib/gom-tin-ma.mjs"]
     expected: >
       exit 0; hai tin chung ảnh mà trái từng dấu loại, khác số phòng, khác loại nhà, lệch giá thì tách; ảnh ở sáu tin còn nhận, bảy tin thì không; ảnh ở hai tin khác số phòng thì không; S503 với S5.03 và S1003 với S10.03 là một toà, chung chúng mà không dấu nào khác thì không gom; chung mã môi giới mà S5.0812 với S5.0912, hay S5.03 với S5.05, thì tách; ảnh ở ba tin có nhãn và năm tin không nhãn thì không nhận; A có m², B và C thiếu, A chung ảnh với B, B chung mã căn với C thì A không chung nhóm với C; bán và thuê chung ảnh thì tách; ca bắc cầu A–B–C qua ảnh với A trái C không cho ba tin một nhóm, bất kể thứ tự. Chiều đỏ: bản sao bỏ từng luật thì đỏ đúng ca, ghim tên ca.
   - id: E3
@@ -30,7 +30,7 @@ evals:
     criterion: AC-4
     executor: script
     cmd: node _acceptance/gom-tin-thue-cung-can/probes/doc-tay.mjs --kiem
-    paths: ["_acceptance/gom-tin-thue-cung-can/doc-tay.tsv", "_acceptance/gom-tin-thue-cung-can/probes/doc-tay.mjs", "pipeline/lib/nhom-cung-can.mjs"]
+    paths: ["_acceptance/gom-tin-thue-cung-can/doc-tay.tsv", "_acceptance/gom-tin-thue-cung-can/probes/doc-tay.mjs", "pipeline/lib/nhom-cung-can.mjs", "pipeline/lib/doc-tin-cung-can.mjs"]
     expected: >
       Đọc doc-tay.tsv: đủ mọi tin của mọi nhóm thuê và mọi nhóm bán có tin mới của lượt E3, hai danh tính người đọc khác nhau; cận trên Wilson 95% của tỉ lệ nhóm thuê sai theo người chặt hơn không quá 10%; nhóm bán mới 0 sai; nhóm chỉ dựa vào ảnh sai không quá 2; mọi dòng có ảnh phải ghi loại ảnh; in tỉ lệ theo từng loại bằng chứng. Chiều đỏ: 84 nhóm có 3 nhóm sai thì đạt, 4 thì thoát 1; bớt một tin, trùng danh tính, hay một nhóm bán sai thì thoát 1.
   - id: E5

@@ -76,7 +76,7 @@ Hàng này xong khi số trên dữ liệu thật đổi, không xong ở lúc g
 | Dòng bán lặp có bằng chứng | 17 | **0** |
 | Dòng bán nhìn giống hệt | 12 | 5 |
 
-Lệnh đo sau áp: phép đếm của AC-3 ở chế độ chỉ đọc. Số trôi theo ngày nên ngưỡng tính theo tỉ lệ, không ghim số dòng.
+Lệnh đo sau áp: số tin và số dòng bằng câu chỉ đọc trên DB máy thu, dòng lặp bằng phép đếm của AC-3 ở M5 trên bản chép DB sau khi áp (`ho-so-ap.md` mục 4). Số trôi theo ngày nên ngưỡng tính theo tỉ lệ, không ghim số dòng.
 
 Bảng trên là số lúc duyệt phạm vi, theo luật trước lần sửa 02/01. Với luật sẽ áp, bản chép DB ở M5 (tin tới 30/12, đo 13:14 ngày 02/01) cho: thuê 1.675 tin còn 1.579 dòng (94,3%), bán 706 tin còn 526 dòng (74,5%), 0 dòng lặp ở cả hai. Hai tỉ lệ nằm trong khoảng của AC-3, khoảng không đổi.
 
@@ -102,10 +102,16 @@ Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao 
 - **Sửa sau vòng chấm 1** (02/01/2027, dừng giữa chừng vì chắc chắn đỏ; không tiêu chí, ngưỡng nào đổi): số căn viết liền không còn bị che bởi mã môi giới chung (AC-2) · danh sách trường đọc từ hằng sinh · phép đếm riêng của E3 đọc đủ ảnh đứng sau ảnh tải lỗi.
   Đo lại trên cùng bản DB: tập nhóm trùng khít từng thành viên với tập hai người đã đọc (cùng dấu 84adff809990f46c, 211 nhóm, 557 tin), số ảnh và số dòng lặp không đổi. Vì vậy giữ nguyên bảng đọc tay, chỉ cập nhật dấu luật trong `luot-e3.json`.
 - **Sửa sau vòng chấm 2** (02/01/2027, dừng giữa chừng; không tiêu chí, ngưỡng nào đổi): mã của tin thuê giữ mọi cách đọc toà, số phân khu, tầng, trục rồi mới so, để hai căn khác nhau viết hai kiểu không vào một nhóm (AC-2); chung một mã môi giới không che chỗ khác toà, khác căn, kể cả khi mã ấy trùng chữ với tên toà; và mốc năm không còn làm tách hai tin chung ảnh (AC-1, AC-3).
-  Mã chưa chắc chỉ một căn (S503.08, S6.01-37, S1010, BS1612) không tính là «mã căn đầy đủ» ở luật gom: chỉ dùng để tách. Phép đếm E3 giữ định nghĩa đã duyệt, vẫn coi các mã ấy là bằng chứng, nên cặp mà luật cố ý không gom vẫn bị đếm. Mọi dạng mã có trong 14.858 tin thuê đang sống đều có ca. Đo lại: tập nhóm GT21 và GT19 vẫn trùng khít bảng đã đọc tay.
+  Mã chưa chắc chỉ một căn (S503.08, S6.01-37, S1010, BS1612) không tính là «mã căn đầy đủ» ở luật gom: chỉ dùng để tách. Phép đếm E3 giữ định nghĩa đã duyệt, vẫn coi các mã ấy là bằng chứng, nên cặp mà luật cố ý không gom vẫn bị đếm. Mọi dạng mã mà bộ đọc nhận ra trong 14.858 tin thuê đang sống đều có ca. Đo lại: tập nhóm GT21 và GT19 vẫn trùng khít bảng đã đọc tay.
   Bốn phép đo siết thêm, ngưỡng giữ nguyên: E3 đỏ khi tập nhóm khác bảng đọc tay trên cùng bản DB · dấu luật của E4 chỉ đổi bằng lệnh tự so · E5 so cả nhóm bán khi thiếu cột ảnh · E6 đọc màn đã dựng thay vì đọc mã nguồn.
 - **Giới hạn đọc mã**: «S7.0237» tính là mã căn đầy đủ như luật GT19 (toà S7, tầng 2, căn 37), dù có dự án viết thế cho căn 37 của toà S7.02; bài viết rời «toà GS2 căn 1215» thì máy chỉ thấy toà (không tin nào trong 14.858 tin viết vậy). Hai tin cùng số căn mà hai mã môi giới khác nhau vẫn tách, theo dấu loại của GT19.
   Mã viết liền như «GS21215» chỉ đọc thành số căn khi một trong hai tin ghi toà cùng chữ đầu; không tin nào ghi thì không phân biệt được với mã môi giới, nên không dùng để tách.
+- **Kiểu viết mà luật còn có thể gom nhầm hoặc tách nhầm** khi hai tin chung ảnh hay chung mã môi giới (người soát tìm ra 02/01/2027; luật đã đóng băng trước vòng chấm 3). Số trong ngoặc là tin thuê đang sống mang kiểu viết ấy, rồi tin có nhãn; đo trên bản chép tới 30/12, không nhóm nào trong 96 nhóm thuê có tin mang các kiểu này (kể cả tầng nằm trong mã: 0 nhóm trái tầng).
+  Phép đếm E3 cũng không thấy các kiểu này, vì dùng chung bộ đọc chữ với luật.
+  - Mã ba khúc «S503.06.37» bị đọc thêm thành «S503.06», nên hai căn khác số cuối có thể vào một nhóm, hoặc cùng căn mà bị tách vì tầng (3 · 0). Bốn số rồi hai khúc «S1203-12.37» cũng thế (1 · 1).
+  - Tầng nằm trong mã viết liền («S503-0637», «GS21215») không đem so với tầng viết bằng chữ ở bài kia (30 · 3).
+  - Mã che một số tầng («S9.3X12») chỉ giữ số căn, bỏ hàng chục của tầng đã lộ, như luật GT19 (14 · 0).
+  - Số căn kèm chữ cái «S9.0812A» chỉ đọc ra toà (7 · 0); hai ba chữ kèm bốn số mà số cuối từ 40 («GS2845») coi là mã môi giới (22 · 1); tầng «12A» (0 · 0).
 - **Mất dữ liệu ảnh ở một lượt** (câu đọc ảnh lỗi): nhóm thuê chỉ còn dựa vào mã; tin bán thiếu m² mất luôn cớ tách «hai bộ ảnh rời nhau», nên về lý thuyết có thể gom thêm. Đo trên bản chép: nhóm bán không đổi, 0 tin gom thêm; lượt sau đọc được ảnh thì nhóm tính lại.
 - **Phép đo đổi sau ngày duyệt**: E8 so hợp đồng GT19 từng chữ ở mọi mục, trừ dòng `status` và các mục «Known limits» trong Notes, vì mở lại rồi ký lại GT19 tự đổi hai chỗ ấy. Đổi một ngưỡng, hạng rủi ro hay một ghi chú khác thì phép so phải đỏ.
 - Hỏi-1 và Hỏi-2 ở trên ghi đúng câu lúc duyệt; phần «chữ của cùng người» và «tin bán nhờ ảnh» trong đó đã bị lần sửa này thay.
@@ -113,4 +119,4 @@ Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao 
 - Giới hạn biết trước: một người dùng cùng một ảnh nhà trống cho hai căn khác nhau mà bài không nêu toà hay tầng thì máy và người đọc đều không thấy. Mọi tin vẫn mở được trong mục «Tin cùng căn».
 - Hạng T2: không chạm schema, xác thực hay đường lên cloud. Gộp chính là áp: lượt nạp S03 kế tiếp ghi lại cột nhóm. Hồ sơ áp ghi sao lưu, số chạy thử, lệnh kiểm và cách lùi.
 - Đổi ba tệp mà bằng chứng GT19 dựa vào, nên phải ghim lại GT19 trước khi gộp (AC-7). Ngưỡng AC-3 của GT19 là 72,6–78,6% dòng trên tin; mức mới 73,2% còn trong ngưỡng nhưng sát mép dưới.
-- Kho công khai: hồ sơ, test, probe không chứa chữ bài, tên, SĐT, mã thật.
+- Kho công khai: hồ sơ, test, probe không chứa chữ bài, tên, SĐT, mã thật. Một lần trái (02/01/2027): bốn mã căn có thật trên tin rao công khai đã lên lịch sử nhánh trong các commit 7c2281882 tới 373b34f06, không kèm tên, SĐT hay chữ bài. Đã thay ở mọi tệp; còn trong lịch sử và một dòng `decisions.jsonl` vì sổ chỉ được thêm. Lệnh canh, chạy ở M5, chỉ in số đếm: `node _acceptance/gom-tin-thue-cung-can/probes/ma-bia.mjs`.
