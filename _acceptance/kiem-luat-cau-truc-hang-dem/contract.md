@@ -5,7 +5,7 @@ slug: kiem-luat-cau-truc-hang-dem
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, cli]
-status: verified
+status: signed-off
 approved_by: Mạnh
 approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-kiem-luat-cau-truc-hang-dem-design.md
@@ -73,3 +73,10 @@ Source input: docs/plan/lo-trinh.json, hàng LC3; docs/architecture/mo-hinh-danh
 - Chạy ca DB: trong cụm dùng một lần, `pg_cron` giữ một phiên vào DB gốc và tự nối lại, nên `CREATE DATABASE … TEMPLATE <DB gốc>` bị từ chối (mã 55006). Cách chặn: cắt phiên ấy một lần bằng `pg_terminate_backend`, chép ngay ra một khuôn riêng, thử lại tối đa năm lần khi gặp 55006, rồi chép mọi ca từ khuôn riêng. Mẫu: hàm `before` của `pipeline/tests/luat-danh-ba.itest.mjs`.
 - Câu đếm độc lập đổi một lần sau khi đã thấy số (Mạnh cho sửa 02/01/2027): gộp hai kiểu gõ dấu trước khi so ở L2 và L3. L2 từ 26 thành 27 vì hai dự án 246 và 875 cùng tên «The Sóng»; bảy số còn lại không đổi.
 - Đường nền chưa chạy.
+- Known limits — chọn ở Cổng Bằng chứng 2027-01-02:
+  - Ngoài-1: Nếu sau này tên gọi nội bộ của thông tin phân khu đổi, kiểm thứ bảy có thể lặng lẽ bỏ sót các cặp phân khu và dự án lệch nhau mà không báo lỗi.
+  - Ngoài-2: Nếu danh sách tên gọi dùng chung đổi, bằng chứng của các kiểm này không tự được đánh dấu là cần chạy lại.
+  - Ngoài-4: Nếu phần đo đổi tên một con số phụ, dòng chú thích (số căn, số dự án chưa duyệt) có thể biến mất khỏi trang Chất lượng mà phép kiểm vẫn xanh.
+  - Ngoài-5: Phép kiểm tờ áp có thể báo số chạy thử đã khớp dù lần đối chiếu gần nhất bị lệch hoặc cũ; sau khi áp phải đếm lại độc lập trên máy thu.
+  - Ngoài-6: Phép kiểm phạm vi không phát hiện khi một thay đổi sau này đổi lịch chạy nền.
+  - Ngoài-7: Phép kiểm không báo khi câu đếm đối chiếu bị sửa sau khi đã thấy kết quả; lần sửa 02/01 được Mạnh duyệt và ghi trong sổ.
