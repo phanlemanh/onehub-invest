@@ -1,0 +1,82 @@
+{
+ "pr": 925,
+ "tep": [
+  ".github/workflows/ci-test.yml",
+  "LO-TRINH.html",
+  "PRODUCT-MAP.md",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/card-plain.json",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/card.html",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/contract.md",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/decisions.jsonl",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/design-floor.json",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/evals.yaml",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/gap-probe.md",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/probes/ci-that.mjs",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/probes/mau/cat-30-phut.json",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/probes/mau/xanh-tran-30.json",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/probes/moc.json",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/probes/mot-so.mjs",
+  "_acceptance/tran-gio-bo-test-pipeline-ci/usage-report.md",
+  "docs/plan/lo-trinh.json"
+ ],
+ "commit": [
+  "ca3212925d04ec3ffeda8f95ce411249c22d66ae",
+  "16887c275cda3ba5c8b2aae76c1d9e7236813923",
+  "2d8dd9d245943aa18d8c33a9343e46fff4bb8afd",
+  "77087981c3976e0c3f6b8271a4e31eb22903efe4",
+  "d5b064ec6c7aadd9338b2fcede69959e67053908"
+ ],
+ "luot": [
+  {
+   "id": 53212216443,
+   "sha": "d5b064ec6c7aadd9338b2fcede69959e67053908",
+   "tao": "2027-01-01T22:52:30Z",
+   "trangThai": "in_progress",
+   "bam": "59df8ce91afcbaba809eb04fdbbd2860495ce11c",
+   "job": [
+    {
+     "ten": "collector",
+     "trangThai": "in_progress",
+     "ket": null,
+     "tu": "2027-01-01T22:52:33Z",
+     "den": null
+    },
+    {
+     "ten": "data-api",
+     "trangThai": "in_progress",
+     "ket": null,
+     "tu": "2027-01-01T22:52:33Z",
+     "den": null
+    },
+    {
+     "ten": "scripts",
+     "trangThai": "in_progress",
+     "ket": null,
+     "tu": "2027-01-01T22:52:33Z",
+     "den": null
+    },
+    {
+     "ten": "app",
+     "trangThai": "in_progress",
+     "ket": null,
+     "tu": "2027-01-01T22:52:33Z",
+     "den": null
+    },
+    {
+     "ten": "pipeline",
+     "trangThai": "in_progress",
+     "ket": null,
+     "tu": "2027-01-01T22:52:41Z",
+     "den": null
+    },
+    {
+     "ten": "agent",
+     "trangThai": "in_progress",
+     "ket": null,
+     "tu": "2027-01-01T22:52:33Z",
+     "den": null
+    }
+   ]
+  }
+ ]
+}

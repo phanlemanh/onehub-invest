@@ -272,10 +272,18 @@ async function nguonKhoAnToan(write) {
 /** C2 (chuan-dau-ra-moi-dem): chuẩn đầu ra của từng nguồn, một lần mỗi ngày. Tiến trình riêng để dừng được khi quá giờ và để lỗi của nó
  *  không lan sang bước này; nó tự biết hôm nay đo chưa. Hỏng hay quá giờ thì chỉ in một dòng, không đổi mã thoát của bước này: chuỗi gửi cloud đứng sau nó. */
 const TRAN_CHUAN_DAU_RA_MS = 180e3;
-function chuanDauRaAnToan() {
-  const r = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/chuan-dau-ra/moi-dem.mjs", import.meta.url))],
-    { stdio: "inherit", timeout: TRAN_CHUAN_DAU_RA_MS, killSignal: "SIGKILL" });
-  if (r.error || r.signal) console.error(`JOB WARN [chuan-dau-ra] bước đo bị dừng (${r.error?.code ?? r.signal})`);
+const chuanDauRaAnToan = () => buocRieng("chuan-dau-ra", "../scripts/chuan-dau-ra/moi-dem.mjs", TRAN_CHUAN_DAU_RA_MS);
+
+/** LC3 (kiem-luat-cau-truc-hang-dem): đếm tám luật cấu trúc danh bạ, một lần mỗi ngày. Cùng cách chạy với C2: tự biết hôm nay đo chưa, không đổi mã thoát. */
+const TRAN_LUAT_DANH_BA_MS = 120e3;
+/** Lệnh ấy thoát 3 khi đã tự báo; mã khác 0 còn lại (không nạp được mô-đun, sai tham số) thì chưa ai báo. */
+const luatDanhBaAnToan = () => buocRieng("luat-danh-ba", "./do-luat-danh-ba.mjs", TRAN_LUAT_DANH_BA_MS, [0, 3]);
+
+/** `maYen`: các mã thoát không cần báo thêm; bỏ trống thì mã thoát nào cũng yên, lệnh tự báo lấy. */
+function buocRieng(ten, tep, tranMs, maYen = null) {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL(tep, import.meta.url))], { stdio: "inherit", timeout: tranMs, killSignal: "SIGKILL" });
+  if (r.error || r.signal) console.error(`JOB WARN [${ten}] bước đo bị dừng (${r.error?.code ?? r.signal})`);
+  else if (maYen && !maYen.includes(r.status)) console.error(`JOB WARN [${ten}] bước đo không chạy được (mã ${r.status})`);
 }
 async function main() {
   const ghi = process.argv.slice(2).includes("--write");
@@ -283,7 +291,7 @@ async function main() {
     await mainDo3();
   } finally {
     await nguonKhoAnToan(ghi);
-    if (ghi) chuanDauRaAnToan();
+    if (ghi) { chuanDauRaAnToan(); luatDanhBaAnToan(); }
   }
 }
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
