@@ -314,6 +314,7 @@ export const SQL_083 = readFileSync(path.join(GOC, "db/migrations/083_do_hang_ng
 // thang-bac-moi-b0-b5: DO1 đọc data_level_units() — nạp thang (087, 105, 129, 194) sau 083 trong giao dịch.
 export const SQL_087 = readFileSync(path.join(GOC, "db/migrations/087_thang_bac_moi.sql"), "utf8");
 const DB = process.env.DATABASE_URL;
+let daInDau = false;
 const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)" };
 
 /** Một giao dịch trên DB thử: khoá 33033 (nạp migration song song), nạp 083, chạy fn, ROLLBACK. */
@@ -326,7 +327,9 @@ export async function trongGiaoDich(fn) {
     await c.query("BEGIN");
     await c.query("SELECT pg_advisory_xact_lock(33033)");
     await c.query(SQL_083);
-    await napThang(c);
+    const dau = await napThang(c);
+    if (!daInDau) console.log(`thân hàm đang đo: ${dau}`);
+    daInDau = true;
     await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('2025-01-15__s03', 'hanoi', 'zalo-agent', '{}')
                    ON CONFLICT DO NOTHING`);
     await fn(c);
