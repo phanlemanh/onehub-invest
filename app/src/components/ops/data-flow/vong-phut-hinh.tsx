@@ -2,7 +2,7 @@
 
 // BT37 một ô của khối vòng phút: đường số phút theo ngày đăng trên trục nén, kèm đích, dải ngày thiếu bài và vạch ngày đổi công tắc. `HinhDuong` của khối
 // «Số thu theo ngày» chỉ có một đường và không có đích, nên hình này dựng riêng trên cùng ChartContainer.
-import { type KeyboardEvent, type ReactNode, useRef } from "react"
+import { type FocusEvent, type KeyboardEvent, type ReactNode, useEffect, useRef } from "react"
 import { Line, LineChart, ReferenceLine, XAxis, YAxis, usePlotArea, useXAxisScale } from "recharts"
 
 import { themeOf } from "@/components/charts/palette"
@@ -154,14 +154,20 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const vach = MOC.filter(([v]) => v <= dinh && (v === dich || Math.abs(px(v) - px(dich)) > 14)).map(([v]) => v)
   const buoc = Math.ceil(ngay.length / 4)
   // Thư viện giữ nhãn theo chuột và nhớ riêng chỗ bàn phím đứng lần trước. Bấm mũi tên: báo chuột đã rời hình, đưa bàn phím tới ngày nhãn đang chỉ, rồi phím vừa bấm đi tiếp một ngày.
-  const phim = useRef({ dung: 0, dang: false })
+  const phim = useRef({ dung: 0, dang: false, daVao: false })
+  // Đổi khoảng ngày thì hình dựng lại (key của LineChart) và cả hai bên cùng đếm lại từ ngày mới nhất.
+  useEffect(() => { phim.current = { dung: 0, dang: false, daVao: false } }, [ngay.length])
+  // Thư viện chỉ tự bật nhãn ở lần vào hình đầu tiên; các lần sau phím Enter bật lại nhãn ở ngày đang đứng.
+  const vaoHinh = (e: FocusEvent<HTMLDivElement>) => {
+    if (phim.current.daVao) e.target.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    phim.current.daVao = true
+  }
   const nhanTheoPhim = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
     const p = phim.current, di = (key: string) => { p.dung = Math.max(0, Math.min(ngay.length - 1, p.dung + (key === "ArrowLeft" ? 1 : -1))) }
     if (!p.dang) {
       const chi = nguoc.findIndex((d) => d.day === e.currentTarget.querySelector("[data-nhan-ngay]")?.getAttribute("data-nhan-ngay"))
       e.currentTarget.querySelector(".recharts-wrapper")?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }))
-      p.dung = Math.min(p.dung, ngay.length - 1)
       p.dang = true
       for (let con = chi < 0 ? 0 : chi - p.dung; con; con -= Math.sign(con)) e.target.dispatchEvent(new window.KeyboardEvent("keydown", { key: con > 0 ? "ArrowLeft" : "ArrowRight", bubbles: true }))
       p.dang = false
@@ -169,8 +175,8 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
     di(e.key)
   }
   return (
-    <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten} onKeyDownCapture={nhanTheoPhim}>
-      <LineChart data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
+    <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten} onKeyDownCapture={nhanTheoPhim} onFocus={vaoHinh}>
+      <LineChart key={ngay.length} data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
         <XAxis
           dataKey="day" reversed interval={0} height={TRUC_X} tickLine={false} tickMargin={0} tickSize={0} stroke="var(--border)" padding={{ left: 8, right: 8 }}
           tick={({ x, y, index = 0 }: TickProps) =>

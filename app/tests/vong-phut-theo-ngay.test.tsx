@@ -117,6 +117,31 @@ test("BT37-AC-2/chon-khoang 14, 30, 60 ngày đổi tại chỗ; phím mũi tên
   }
   assert.equal((await nhanNgay(el, "2026-12-05")).getAttribute("data-nhan-ngay"), "2026-12-05")
 })
+test("BT37-AC-9/vao-lai rời hình rồi vào lại thì đứng ở ngày cũ; đổi khoảng thì về ngày mới nhất; phím luôn đi đúng một ngày", async () => {
+  const el = await hinh(nhieuNgay(CUOI, 60))
+  const svg = () => oCua(el, "p50").querySelector("svg.recharts-surface") as unknown as HTMLElement
+  const nhan = () => oCua(el, "p50").querySelector("[data-nhan-ngay]")?.getAttribute("data-nhan-ngay")
+  const bam = async (key: string, lan = 1) => { for (let i = 0; i < lan; i++) await lam(() => { svg().dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true })) }, 0) }
+  const nut = (n: number) => [...el.querySelectorAll("button")].find((b) => chu(b) === `${n} ngày`) as HTMLElement
+  const chon = (n: number) => lam(() => { nut(n).focus(); nut(n).click() })
+  await chon(60)
+  await lam(() => svg().focus())
+  await bam("ArrowLeft", 20)
+  assert.equal(nhan(), congNgay(CUOI, -20))
+  await lam(() => nut(60).focus())
+  assert.equal(nhan(), undefined, "rời hình thì nhãn tắt")
+  await lam(() => svg().focus())
+  assert.equal(nhan(), congNgay(CUOI, -20), "vào lại thì đứng ở ngày đang xem")
+  await bam("ArrowLeft")
+  assert.equal(nhan(), congNgay(CUOI, -21))
+  for (const n of [14, 60]) {
+    await chon(n)
+    await lam(() => svg().focus())
+    const qua = [nhan()]
+    for (const key of ["ArrowLeft", "ArrowLeft", "ArrowRight"]) { await bam(key); qua.push(nhan()) }
+    assert.deepEqual(qua, [0, 1, 2, 1].map((k) => congNgay(CUOI, -k)), `sau khi chọn ${n} ngày`)
+  }
+})
 
 // ---------- AC-3: chín trạng thái của một ngày ----------
 
