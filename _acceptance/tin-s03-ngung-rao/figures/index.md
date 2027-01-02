@@ -29,3 +29,8 @@ Kê từ sổ quyết định chờ duyệt. Phần Coverage không có dòng `[
 - Ngừng rao → Đang rao khi người bán đăng lại, không ai phải bấm. Tin không bị xoá.
 - Số: 23.847 tin đang rao, 12.661 thành ngừng rao, còn 11.186; 103 trên 6.522 lần im (1,6%) có đăng lại sau đó.
 - Liên quan: AC-1, AC-2, AC-3, AC-8.
+
+## Cổng 1.5, duyệt kế hoạch: `thu-tu-thi-cong`
+
+- Đếm: 7 bước nối tiếp, 2 chỗ chờ người. Loại: chuỗi việc theo thứ tự, chỗ chờ người tô cam.
+- Kho máy thu chỉ đổi ở bước cuối, sau chữ ký Cổng Bằng chứng. Nguồn: `docs/superpowers/plans/2027-01-02-tin-s03-ngung-rao.md`.
