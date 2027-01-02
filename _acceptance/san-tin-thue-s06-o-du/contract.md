@@ -5,9 +5,9 @@ slug: san-tin-thue-s06-o-du
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, config]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2027-01-02-san-tin-thue-s06-o-du-design.md
 lo_trinh_ma: HT133
 ---
