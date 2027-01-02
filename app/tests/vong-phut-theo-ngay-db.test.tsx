@@ -15,7 +15,7 @@ import { congNgay, dongVp, nhieuNgay } from "./fixtures/vong-phut-dong.mjs"
 import { flowSql } from "./ops-dong-chay-fixture"
 import { hangToaKhiCoBang } from "../../pipeline/lib/than-600.mjs"
 import { dungDbRieng, noiDung } from "../../scripts/lib/thuoc-dang-den-db-rieng.mjs"
-import { LENH, REPO, caiTin, doiCongTacThat, donSach, goi, nhatKy, vn } from "../../scripts/vong-phut/tin-gia.mjs"
+import { LENH, REPO, caiTin, doiCongTacThat, donSach, goi, nhatKy, vn } from "../../scripts/vong-phut/fixtures/tin-gia.mjs"
 
 type User = import("../src/lib/auth").User
 type Dong = ReturnType<typeof dongVp>

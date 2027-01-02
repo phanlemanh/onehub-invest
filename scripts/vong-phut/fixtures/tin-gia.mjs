@@ -5,9 +5,9 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, symlinkSync,
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { lyDoTuChoi } from "../../pipeline/lib/db-thu-chot.mjs";
+import { lyDoTuChoi } from "../../../pipeline/lib/db-thu-chot.mjs";
 
-export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+export const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const vn = (s) => new Date(Date.parse(`${s.length === 16 ? `${s}:00` : s}+07:00`));
 const AREA = "vn-bt37-phuong-thu", SNAP = "bt37-snap";
 

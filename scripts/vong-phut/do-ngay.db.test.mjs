@@ -12,7 +12,7 @@ import { CONG_TAC, doiCheDo } from "../../pipeline/lan-nhanh-s03.mjs";
 import { dungDbRieng, noiDung } from "../lib/thuoc-dang-den-db-rieng.mjs";
 import { chayChiDoc, cauDo, docHangSoVisible, docLuotSync, doTre } from "../thuoc-dang-den-invest.mjs";
 import { cauNgay, congNgay } from "./dong.mjs";
-import { LENH, REPO, caiBai, caiTin, cay, choHien, docDong, donSach, goTin, goi, nhatKy, vn } from "./tin-gia.mjs";
+import { LENH, REPO, caiBai, caiTin, cay, choHien, docDong, donSach, goTin, goi, nhatKy, vn } from "./fixtures/tin-gia.mjs";
 
 const NOI = noiDung();
 if (NOI.tuChoi) { console.error(`do-ngay.db: từ chối — ${NOI.tuChoi}`); process.exit(2); }
