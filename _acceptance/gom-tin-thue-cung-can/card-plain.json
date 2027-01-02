@@ -1,17 +1,17 @@
 {
- "feature_plain": "Mở mục Thuê của Căn giá tốt trên Ops, các tin rao cùng một căn thành một dòng, nhưng chỉ khi máy có bằng chứng: chung mã, chung ảnh, hoặc cùng người đăng lại gần y nguyên bài.",
+ "feature_plain": "Mở mục Thuê của Căn giá tốt trên Ops, các tin rao cùng một căn thành một dòng, chỉ khi máy có bằng chứng: chung mã căn, chung mã tin môi giới, hoặc chung một tấm ảnh.",
  "will_do": [
   {
    "id": "AC-1",
-   "p": "Sẽ gom hai tin thuê khi chung mã căn hay mã tin môi giới, chung một tấm ảnh, hoặc cùng người đăng lại gần y nguyên bài. Tin bán được gom thêm nhờ ảnh chung và mã trục."
+   "p": "Gom hai tin thuê khi chung mã căn đầy đủ, chung mã tin môi giới, hoặc chung một tấm ảnh. Tin thuê không gom vì chữ giống nhau; tin bán không gom vì chung ảnh (Mạnh cho phép 02/01)."
   },
   {
    "id": "AC-3",
-   "p": "Sẽ còn khoảng 1.679 dòng cho 1.788 tin thuê, và 527 thay vì 544 dòng bán. Hai số này đo khi chưa áp luật ngừng rao; GT22 làm sau sẽ giảm thêm. Hai dòng có bằng chứng cùng căn mà vẫn tách thì phải có lý do, như lệch giá quá 5% hay khác toà."
+   "p": "Mục Thuê còn 1.579 dòng cho 1.675 tin, mục Bán còn 526 dòng cho 706 tin, đo trên bản dữ liệu 30/12."
   },
   {
    "id": "AC-4",
-   "p": "Sẽ có hai trợ lý đọc độc lập mọi nhóm thuê và mở ảnh trước khi trình ký; tối đa 3 trong 84 nhóm được phép sai."
+   "p": "Hai trợ lý đã đọc độc lập cả 96 nhóm thuê và mở ảnh: một người ngờ 1 nhóm, người kia không ngờ nhóm nào."
   },
   {
    "id": "AC-5",
@@ -37,7 +37,7 @@
   },
   {
    "id": "OOS-2",
-   "p": "Hai người viết bài giống nhau nhưng không chung ảnh, không chung mã thì vẫn hai dòng."
+   "p": "Tin thuê chỉ giống chữ, không chung ảnh, không chung mã thì vẫn hai dòng, dù cùng người hay khác người."
   },
   {
    "id": "OOS-3",
