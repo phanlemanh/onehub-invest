@@ -9,8 +9,9 @@ import { hetTranChung } from "../../runtime/tran-chung.js";
 import type { CauHinhCham, ModelCham } from "./cau-hinh.js";
 import { docMot, tranTokenRa, type GoiModel } from "./doc.js";
 import { docThe, oCuaThe, xepThe, type BoQua, type TheCham, type Truy } from "./doc-db.js";
-import { khoaGiaTri, ketCuc, laCaBien, type KetCuc } from "./ket-cuc.js";
+import { khoaGiaTri, ketCuc, laCaBien, type KetCuc, type OCham } from "./ket-cuc.js";
 import { khoaDung, moKho, type DongKho } from "./kho.js";
+import { docBaiKhongNeu, soDoKhongNeu, type BaiKhongNeu, type SoDoKhongNeu } from "./khong-neu.js";
 import { loiNhac } from "./prompt.js";
 
 export type CheDo = "thu" | "ap";
@@ -19,15 +20,16 @@ export type TongKet = {
   so_the: number; so_de_xuat: number; the_du: number; the_cho: number;
   goi_moi: number; dung_lai: number; loi_goi: number; loi_theo_ly_do: Record<string, number>; vao: number; ra: number; usd: number;
   dung_vi_tran: boolean; tran_chung?: string; bo_qua: BoQua[];
+  chi_o?: readonly OCham[]; khong_neu?: SoDoKhongNeu;
 };
 export type DongDoc = {
   loai: "doc"; run_id: string; review_id: number; offer_id: string; proposal_id: number; field: string; source: string;
   value_de_xuat: string; o_da_co: boolean; model: string; lan_doc: 0 | 1; khoa: string; v: string | null; ly_do: string | null;
-  trich: string; can_cu: string; sha_loi_nhac: string;
+  trich: string; can_cu: string; sha_loi_nhac: string; prompt_version: string; text_sha256: string; luc: string;
 };
 export type DongKetCuc = {
   loai: "ket-cuc"; run_id: string; review_id: number; proposal_id: number; field: string; source: string; o_da_co: boolean;
-  lech_tren_the: boolean; du_hai: boolean; ket_cuc: KetCuc | null; ca_bien: boolean | null;
+  lech_tren_the: boolean; du_hai: boolean; ket_cuc: KetCuc | null; ca_bien: boolean | null; text_sha256: string;
 };
 
 export const thuMucLuot = (thuMuc: string, runId: string) => join(thuMuc, runId);
@@ -42,9 +44,23 @@ export function uocDau(m: Pick<ModelCham, "gia_vao" | "gia_ra">, t: Pick<TheCham
 /** Khoá đếm lỗi theo lý do (AC-4): «bi-cat», «json-hong», hay lớp lỗi nhà cung cấp (đoạn đầu của chuoiLoi, vd «may-chu»). */
 export const lyDoLoi = (loi: string): string => loi.split(":")[0];
 
+/** Ước việc của một lượt mà không gọi model: số thẻ, số bài đo, số lời gọi còn phải gọi (kho chưa có) và tiền ước. */
+export async function dem(o: { truy: Truy; cauHinh: CauHinhCham; thuMuc: string; chiO?: readonly OCham[]; khongNeu?: OCham }) {
+  const kho = moKho(join(o.thuMuc, "kho.jsonl"));
+  const { the, bo_qua } = await docThe(o.truy, o.chiO);
+  const bai = o.khongNeu ? await docBaiKhongNeu(o.truy, o.khongNeu) : [];
+  const goi = new Map<string, number>();
+  for (const t of [...the, ...bai]) for (const m of o.cauHinh.model) {
+    const k = khoaDung(t, m, o.cauHinh.prompt_version);
+    if (!kho.co(k)) goi.set(k, uocDau(m, t));
+  }
+  return { the: the.length, de_xuat: the.reduce((n, t) => n + t.de_xuat.length, 0), bai_khong_neu: bai.length, loi_goi: goi.size, usd_tran_tren: [...goi.values()].reduce((a, b) => a + b, 0), bo_qua: bo_qua.length };
+}
+
 export async function chay(o: {
   truy: Truy; cauHinh: CauHinhCham; cheDo: CheDo; goi: GoiModel; recordCallDb: RecordCall; thuMuc: string; runId: string;
   tranUsd?: number; gioiHanThe?: number; env?: NodeJS.ProcessEnv;
+  /** Chỉ đọc đề xuất của các ô này. */ chiO?: readonly OCham[]; /** Đọc thêm các bài người ghi «không nêu» ô này, để đo. */ khongNeu?: OCham;
 }): Promise<TongKet> {
   const dir = thuMucLuot(o.thuMuc, o.runId);
   mkdirSync(dir, { recursive: true });
@@ -55,16 +71,18 @@ export async function chay(o: {
   const soGoiTep = join(dir, "so-goi.jsonl");
   const recordCall: RecordCall = o.cheDo === "thu" ? async (r) => { appendFileSync(soGoiTep, JSON.stringify(r) + "\n"); } : o.recordCallDb;
 
-  const { the: tatCa, bo_qua } = await docThe(o.truy);
+  const { the: tatCa, bo_qua } = await docThe(o.truy, o.chiO);
   const ds = xepThe(tatCa).slice(0, o.gioiHanThe ?? Infinity);
+  const bai = o.khongNeu ? await docBaiKhongNeu(o.truy, o.khongNeu) : [];
   const tk: TongKet = {
     run_id: o.runId, che_do: o.cheDo, prompt_version: pv, models: o.cauHinh.model.map((m) => m.gateway), tran_usd: tran,
     so_the: ds.length, so_de_xuat: ds.reduce((s, t) => s + t.de_xuat.length, 0), the_du: 0, the_cho: 0,
     goi_moi: 0, dung_lai: 0, loi_goi: 0, loi_theo_ly_do: {}, vao: 0, ra: 0, usd: 0, dung_vi_tran: false, bo_qua,
+    ...(o.chiO && { chi_o: o.chiO }),
   };
   const daChi = new Map<string, { n: number; usd: number }>();
   try {
-    vong: for (const t of ds) {
+    vong: for (const t of [...ds, ...bai]) {
       const dauVao = { text: t.text, group_name: t.group_name, o: oCuaThe(t) };
       for (const m of o.cauHinh.model) {
         const k = khoaDung(t, m, pv);
@@ -92,6 +110,7 @@ export async function chay(o: {
     }
   } finally {
     ghiKetQua(dir, o.runId, ds, o.cauHinh, kho.co, tk);
+    if (o.khongNeu) ghiKhongNeu(dir, o.runId, o.khongNeu, bai, o.cauHinh, kho.co, tk);
     writeFileSync(join(dir, "tong-ket.json"), JSON.stringify(tk, null, 2) + "\n");
   }
   return tk;
@@ -116,13 +135,14 @@ function ghiKetQua(dir: string, runId: string, ds: TheCham[], c: CauHinhCham, co
           loai: "doc", run_id: runId, review_id: t.review_id, offer_id: t.offer_id, proposal_id: p.id, field: p.field, source: p.source,
           value_de_xuat: p.value, o_da_co: p.o_da_co, model: c.model[i].gateway, lan_doc: i as 0 | 1, khoa: l.khoa,
           v: ox.v, ly_do: ox.ly_do, trich: ox.trich, can_cu: ox.can_cu, sha_loi_nhac: l.doc.sha_loi_nhac,
+          prompt_version: c.prompt_version, text_sha256: t.text_sha256, luc: l.luc,
         };
         dong.push(JSON.stringify(d));
       });
       const kc = duHai ? ketCuc(p.value, lan[0]!.doc.o[p.field], lan[1]!.doc.o[p.field]) : null;
       const r: DongKetCuc = {
         loai: "ket-cuc", run_id: runId, review_id: t.review_id, proposal_id: p.id, field: p.field, source: p.source, o_da_co: p.o_da_co,
-        lech_tren_the: lech, du_hai: duHai, ket_cuc: kc, ca_bien: kc === null ? null : laCaBien(kc, lech),
+        lech_tren_the: lech, du_hai: duHai, ket_cuc: kc, ca_bien: kc === null ? null : laCaBien(kc, lech), text_sha256: t.text_sha256,
       };
       dong.push(JSON.stringify(r));
     }
@@ -130,4 +150,12 @@ function ghiKetQua(dir: string, runId: string, ds: TheCham[], c: CauHinhCham, co
   tk.the_du = du;
   tk.the_cho = ds.length - du;
   writeFileSync(join(dir, "ket-qua.jsonl"), dong.length ? dong.join("\n") + "\n" : "");
+}
+
+/** Kết quả đo «không nêu»: tệp riêng, không bao giờ vào `ket-qua.jsonl` nên không vào bảng nạp. */
+function ghiKhongNeu(dir: string, runId: string, o: OCham, bai: BaiKhongNeu[], c: CauHinhCham, co: (k: string) => DongKho | undefined, tk: TongKet): void {
+  const cap = bai.map((t) => c.model.map((m) => { const l = co(khoaDung(t, m, c.prompt_version)); return l?.doc.ok ? l.doc.o[o] : undefined; }));
+  tk.khong_neu = soDoKhongNeu(cap, { field: o, run_id: runId, prompt_version: c.prompt_version });
+  writeFileSync(join(dir, "khong-neu.jsonl"), bai.map((t, i) => JSON.stringify({ run_id: runId, post_id: t.post_id, field: o, v: cap[i].map((x) => x?.v ?? null), du_hai: cap[i].every(Boolean) }) + "\n").join(""));
+  writeFileSync(join(dir, "so-do-khong-neu.json"), JSON.stringify(tk.khong_neu, null, 2) + "\n");
 }
