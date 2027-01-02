@@ -140,10 +140,10 @@ từng thẻ».
 Tờ áp: `_acceptance/chap-thuan-lo-bo-sung-tin/ap-may-thu.md`. Thứ tự: migration 195 → một lượt đọc hai lần (thẻ có ô số, kèm các bài người ghi
 «không nêu» số WC) → nạp kết quả → NB9 chạy thật → mở lô. NB9 đứng sau vì nó đóng 47 dòng phòng ngủ trùng giá trị, là nguồn thẻ cài của lô phòng ngủ.
 
-Số đo mở lô số WC. Tập bài: mọi bài có nhãn «không nêu» ở ô số WC mà không phải máy lưu; lệnh rút danh sách lúc chạy. Sửa 02/01: bản trước còn đòi bộ làm giàu đã điền một số
-(36 bài, đo 24/11), nhưng đề xuất của các bài ấy không còn trong DB nên tập ấy rỗng. Đếm trên bản chép 30/12: 35 bài, gồm 12 bài ghi rõ người lưu và 23 bài
-lưu trước khi có xuất xứ nhãn nên không rõ ai lưu. Tập này dễ hơn tập cũ, vì bài máy từng điền sai không còn được nhắm riêng.
+Số đo mở lô số WC. Tập bài: đúng 36 bài của lượt soát 24/11, dựng lại bằng chính câu đếm hôm ấy: bài ở ba lát nhãn `s03-theo-nhom`, `hai-khu-ghep-b`,
+`hai-khu-ghep-c` có nhãn «không nêu» số WC mà lời nhắc đọc gộp cũ `dg3-s03-v3` từng điền một số. Đếm lại 02/01 trên bản chép 30/12 khớp từng số với hôm ấy (160 nhãn,
+112 bài có đọc gộp, 20 bài người có số, 36 bài), cả 36 bài còn chữ. Cả 36 nhãn nằm ở lát `hai-khu-ghep-c`, do trợ lý gắn rồi Mạnh duyệt theo lô, nên sổ xuất xứ ghi `machine`.
 Sai là khi hai lần đọc cùng ra một số; đếm này chặt hơn lô thật, vì lô còn đòi số ấy trùng đề xuất. Bài đọc lỗi không tính vào mẫu số và in riêng. Sai
-không quá 1 trên 12 (2 trên 35) thì mở; dưới 30 bài đọc đủ thì không kết luận, lô số WC để đóng. Đây là phép lọc thô: 2 trên 35 còn cho tỉ lệ sai thật tới 19%;
+không quá 1 trên 12 (3 trên 36) thì mở; dưới 30 bài đọc đủ thì không kết luận, lô số WC để đóng. Đây là phép lọc thô: 3 trên 36 còn cho tỉ lệ sai thật tới 22%;
 chốt chặn thật vẫn là mẫu 75 dòng của từng lô. Bài đo không có thẻ nằm ở tệp riêng của lượt, lệnh nạp không đọc tệp ấy. Kết quả là tệp `app/src/lib/ops/bathrooms-measurement.json` (số bài, số sai, mã lượt, phiên bản lời nhắc), dòng số WC của sổ nấc trỏ tới nó; tệp là `null` hay
 tệp không đạt thì máy chủ không mở lô số WC.
