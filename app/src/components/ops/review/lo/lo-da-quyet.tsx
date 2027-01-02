@@ -44,7 +44,7 @@ export function LoDaQuyetDs({ ds, onDoi }: { ds: LoDaQuyet[]; onDoi: (chu: strin
               </span>
             )}
             {l.status === "withdrawn" && (
-              <span className="tabular-nums">{l.kept.length > 0 ? `Giữ nguyên ${fmtInt(tong(l.kept))} dòng: ${ke(l.kept)}. Các dòng khác trở lại như trước.` : "Giá trị trên tin trở lại như trước, các thẻ về hàng chờ."}</span>
+              <span className="tabular-nums">{l.kept.length > 0 ? `Giữ nguyên ${fmtInt(tong(l.kept))} dòng: ${ke(l.kept)}. Các dòng khác trở lại như trước.` : "Giá trị trên tin trở lại như trước, các thẻ về Hàng duyệt."}</span>
             )}
             {l.status === "approved" && (
               <Button size="sm" variant="outline" onClick={() => setRut(l)}><RotateCcwIcon data-icon="inline-start" aria-hidden />Rút cả lô</Button>

@@ -129,9 +129,11 @@ test("NB5-AC-5 màn kết quả: đạt, bắt thiếu không chỉ dòng sót, 
   assert.match(d.chu(), /Đạt: 1 dòng sai trong 31\. Bắt được 6\/7 thẻ cài lỗi/)
   await d.bam("Chấp thuận 199 đề xuất")
   assert.match(d.q("[role=alertdialog]")!.textContent!, /Ghi số phòng ngủ cho 199 tin\?30 dòng đã soát ghi là người xác nhận\. 169 dòng ngoài mẫu ghi là máy đọc/)
+  assert.equal(d.ra.cuonKhung, 0, "mở trang thẳng vào lô thì không tự cuộn")
   await d.bam(d.q("[data-lo-ghi]"))
   await d.cho(() => d.q("[data-lo-ds]"), "về danh sách")
   assert.equal(d.ra.refresh, 1, "ghi xong phải làm mới số thẻ chờ")
+  assert.equal(d.ra.cuonKhung, 1, "về danh sách phải đưa đầu khung về tầm mắt")
   assert.equal(new URL(window.location.href).searchParams.get("batch"), null)
 })
 

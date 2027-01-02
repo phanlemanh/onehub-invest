@@ -18,7 +18,7 @@ export async function dungDom(tra: (g: Goi1) => Promise<TraLoi> | TraLoi) {
     Object.defineProperty(G, k, { value: v, configurable: true, writable: true })
   }
   const goi: Goi1[] = []
-  const ra = { refresh: 0 }
+  const ra = { refresh: 0, cuonKhung: 0 }
   for (const [k, v] of Object.entries({
     window: w, self: w, document: w.document, navigator: w.navigator, HTMLElement: w.HTMLElement, Element: w.Element, Node: w.Node, MutationObserver: w.MutationObserver,
     IS_REACT_ACT_ENVIRONMENT: true, requestAnimationFrame: (cb: FrameRequestCallback) => setTimeout(() => cb(Date.now()), 0), cancelAnimationFrame: (i: number) => clearTimeout(i),
@@ -27,7 +27,7 @@ export async function dungDom(tra: (g: Goi1) => Promise<TraLoi> | TraLoi) {
   })) dat(k, v)
   for (const k of Object.getOwnPropertyNames(w)) if (/^(HTML|SVG)\w*Element$|^(KeyboardEvent|MouseEvent|PointerEvent|FocusEvent)$/.test(k) && !(k in G)) dat(k, w[k])
   Object.assign(w, { matchMedia: G.matchMedia, requestAnimationFrame: G.requestAnimationFrame, cancelAnimationFrame: G.cancelAnimationFrame })
-  w.HTMLElement.prototype.scrollIntoView = () => {}
+  w.HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { if (this.dataset.loKhung !== undefined) ra.cuonKhung++ }
   ;(w.Element.prototype as unknown as { getAnimations: () => unknown[] }).getAnimations = () => []
   const imCu = console.error
   console.error = (...a: unknown[]) => void (/not wrapped in act|Not implemented|suspended resource/.test(String(a[0])) || imCu(...a))

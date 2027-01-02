@@ -29,7 +29,7 @@ export function KetQuaSoat({ lo }: { lo: ChiTietLo }) {
       <Alert variant="success" role="status" data-lo-kq="dat">
         <CheckIcon aria-hidden />
         <AlertTitle className="line-clamp-none">Đạt: {fmtInt(k.wrong)} dòng sai trong {fmtInt(lo.sample)}. Bắt được {fmtInt(k.caught)}/{fmtInt(k.seeded)} thẻ cài lỗi.</AlertTitle>
-        <AlertDescription>{k.wrong > 0 ? "Dòng sai bị loại khỏi lô, ở lại hàng chờ để duyệt riêng." : "Không dòng nào bị loại."}</AlertDescription>
+        <AlertDescription>{k.wrong > 0 ? "Dòng sai bị loại khỏi lô, ở lại Hàng duyệt để duyệt riêng." : "Không dòng nào bị loại."}</AlertDescription>
       </Alert>
     )
   }
@@ -46,7 +46,7 @@ export function KetQuaSoat({ lo }: { lo: ChiTietLo }) {
     <Alert variant="destructive" role="status" data-lo-kq="tra">
       <TriangleAlertIcon aria-hidden />
       <AlertTitle className="line-clamp-none">{k.wrong >= 3 && lo.sample !== lo.total && !lo.sampleOnly ? `Lô bị trả: ${fmtInt(k.wrong)} dòng sai trong ${fmtInt(lo.sample)}, ngưỡng là 3.` : `Lô bị trả: chỉ bắt được ${fmtInt(k.caught)}/${fmtInt(k.seeded)} thẻ cài lỗi.`}</AlertTitle>
-      <AlertDescription>Không giá trị nào được ghi. Các đề xuất ở lại hàng chờ và không vào lô mới tới khi máy đọc lại bằng cách đọc khác.</AlertDescription>
+      <AlertDescription>Không giá trị nào được ghi. Các đề xuất ở lại Hàng duyệt và không vào lô mới tới khi máy đọc lại bằng cách đọc khác.</AlertDescription>
     </Alert>
   )
 }

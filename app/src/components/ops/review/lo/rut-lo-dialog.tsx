@@ -39,7 +39,7 @@ export function RutLoDialog({ lo, ten, onDong, onXong }: { lo: string | null; te
       <AlertDialogContent data-lo-rut>
         <AlertDialogHeader>
           <AlertDialogTitle>Rút cả lô {ten}?</AlertDialogTitle>
-          <AlertDialogDescription>Các giá trị lô đã ghi được gỡ, thẻ về hàng chờ. Dòng đã có người sửa sau đó thì giữ nguyên.</AlertDialogDescription>
+          <AlertDialogDescription>Các giá trị lô đã ghi được gỡ, thẻ về Hàng duyệt. Dòng đã có người sửa sau đó thì giữ nguyên.</AlertDialogDescription>
         </AlertDialogHeader>
         <FieldGroup>
           <RadioGroup value={loai} onValueChange={(v) => setLoai(v as Loai)} aria-label="Vì sao rút">
