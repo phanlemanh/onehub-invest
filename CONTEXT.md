@@ -449,7 +449,7 @@ _Avoid_: tin hết hạn, expired, tình trạng tin
 _Avoid_: tin hết hạn, expired, tin chết, tin hết rao (dùng «ngừng rao»); rút (là nghỉ bản ghi)
 
 **Phân bố bậc**: Số đơn vị ở mỗi bậc dữ liệu B0–B5 (FRAMING §3.4) theo thị trường × loại hình, chụp mỗi ngày ở máy thu. Đơn vị là mỗi tin rao S03/S05/S06 chưa gắn căn (kể cả tin nằm trong cụm — gom cụm không cho bậc) cộng mỗi căn của danh bạ có tin gắn; B0–B2 đếm tin, B3–B5 đếm căn. Đơn vị không có phường đếm ở thị trường «chưa rõ». Mỗi ảnh chụp mang thang của nó (`thang-2310` trước 08/11, `thang-0811` sau): hai ảnh chụp khác thang không so với nhau, ngày đổi thang là lần hạ một lần, không phải tụt bậc. Kiểm «Đề xuất có phát biểu» giữ bất biến mọi đề xuất enrich đã áp có phát biểu tương ứng.
-- Code: `data_level_snapshot.scale`, `data_level_units()`, `offer_data_level`, `unit_data_level`, vị từ chờ bảng nối `offer_located`, `offer_unit_key` (087), `pipeline/bac-du-lieu.mjs`, kiểm `data-level:distribution` và `enrich:proposal-assertion` · RESO: không có — extension `DataLevel`
+- Code: `data_level_snapshot.scale`, `data_level_units()`, `offer_data_level`, `unit_data_level`, tin gắn đúng căn đọc từ `offer_unit` (194), tin định vị từ `offer_project` (105), `pipeline/bac-du-lieu.mjs`, kiểm `data-level:distribution` và `enrich:proposal-assertion` · RESO: không có — extension `DataLevel`
 - Slug URL: —
 _Avoid_: điểm tin cậy, confidence, độ chắc (dùng cho nhãn hiển thị ba mức, không phải thang sáu bậc)
 
