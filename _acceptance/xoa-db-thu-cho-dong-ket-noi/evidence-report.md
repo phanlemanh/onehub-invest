@@ -8,7 +8,7 @@ verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
 verified_commit: b0508d36dd55632af193445e361f01884fbef28c
-human_signoff:
+human_signoff: Mạnh 2027-01-02
 ---
 
 # Evidence Report: xoa-db-thu-cho-dong-ket-noi
@@ -83,7 +83,7 @@ human_signoff:
   run_id: minted-xoa-db-thu-cho-dong-ket-noi-E6-r1
   exit_code: 0
   baseline: n-a
-  verifier: không có nguồn
+  verifier: pipeline/scripts/xoa-db-thu.test.mjs
   verified_at: 2027-01-02T06:25:09Z
   output: |
     ℹ duration_ms 71.588375
@@ -142,6 +142,7 @@ human_signoff:
 - Đoạn cuối đầu ra được giữ lại của E1 tới E4 chỉ có dòng xuất xứ máy và mã thoát; của E5 và E6 chỉ có thời lượng và mã thoát. Các dòng tổng kết mà phần «expected» nêu (số phép đạt, số ca xanh, chiều đỏ) không nằm trong báo cáo này. Kết quả PASS của sáu eval dựa trên mã thoát.
 - Công cụ đo của E1 tới E3 (probes/that.mjs) có thể thoát 0 mà chưa chạy phép nào (xem mục «Ngoài hợp đồng»). Trước khi ký nên mở nhật ký lượt chạy và tìm dòng «that tre: 3/3», «that quen: 4/4», «that nhanh: 2/2».
 - Giờ ở các khối bằng chứng không được đo riêng cho từng lệnh: lấy chung từ dấu giờ trong run_id của lệnh suite pipeline_that.
+- Dòng verifier của E6 sửa tay lúc ký (2027-01-02): bộ chấm ghi «không có nguồn» vì lệnh chạy từ thư mục pipeline/ còn kit tìm tệp từ gốc kho. Tệp điền vào lấy từ lệnh của E6 trong run-log.jsonl; mã thoát và run_id giữ nguyên.
 - Hợp đồng đã ghi: hàng này chứng cách hỏng đã dựng lại được nay đã hết, không chứng CI sẽ hết mọi ca đỏ may rủi.
 
 ## Ngoài hợp đồng
