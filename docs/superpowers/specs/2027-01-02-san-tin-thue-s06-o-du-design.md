@@ -82,6 +82,11 @@ ca này. Siết hạn riêng cho năm thước là thêm một luật xét mới
 đêm, trên máy thu, dưới khoá máy. Ước theo giờ từng lệnh của các lượt ghim 28–30/12: bộ test chung 52 phút, BT21 3, C2 25, BT36 9, BT34 4, tổng khoảng 95 phút. Phép nhìn bằng mắt
 của BT34 chạy riêng khoảng 10 phút.
 
+**Lịch ghim (giám sát phán 02/01):** trọn lượt trên Mac mini dưới khoá `s4`, trong khung 22:00 tới 02:50, trần 120 phút, nên khởi muộn nhất 00:50. Không tách bộ test sang M5: lượt ghim
+của kit 3.12.0 chạy mọi bộ test và mọi phép đo trên cùng một máy, và pin thiếu một phép đo thì bị từ chối.
+
+**Nhìn lại BT34 E9:** một tác tử mới chụp từ bản chạy trên M5. Thẻ bằng chứng của HT133 nêu năm số thêm ở dòng chữ dưới hình S06, kèm ảnh trước và sau.
+
 ## 5. Giờ giấc
 
 - Bước đo chạy mỗi ngày một lần, từ 11:00. Gộp và kéo `main` trước 11:00 ngày 16/01 thì bảy ngày 17–23/01 đều được đo theo mức mới, đọc ngày 24/01.
