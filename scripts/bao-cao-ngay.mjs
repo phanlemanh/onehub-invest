@@ -25,7 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { isBad, readFreshness } from "./lib/freshness.mjs";
 import { VOCAB } from "../pipeline/lib/vocab.generated.mjs";
-import { KIEM_CHUAN_DAU_RA, chamBang, demNs1, dongDoQ1, dungMarkdown, goiY, oBacGiam, tachDaBiet, theoNguonDangThu } from "./lib/bao-cao-ngay.mjs";
+import { CACH_DEM, DAU_NOI_CAN, KIEM_CHUAN_DAU_RA, chamBang, demBacDich, demNs1, dongDoQ1, dungMarkdown, goiY, oBacGiam, soHomQua, tachDaBiet, theoNguonDangThu, tongDat, trongBayNgay } from "./lib/bao-cao-ngay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -68,6 +68,44 @@ export function ngayTron(day) {
   return Date.parse(`${day}T00:00:00+07:00`) + 24 * 3.6e6;
 }
 
+/** Căn đã nối vào thang bậc chưa (dấu 194 trong thân hai hàm) và ngày nối gần nhất, giờ VN. Ngày chỉ có nghĩa khi đã nối. */
+async function docNoiCan(q, ngay) {
+  const [r] = await q(`
+    SELECT (SELECT bool_and(coalesce(position($1 IN pg_get_functiondef(to_regprocedure(f))) > 0, false))
+              FROM unnest(ARRAY['unit_data_level()', 'data_level_units()']) f) AS da_noi,
+           (SELECT ((at AT TIME ZONE '${TZ}')::date)::text FROM ops_audit WHERE action = 'thang-bac:noi-can' ORDER BY at DESC, id DESC LIMIT 1) AS ngay_noi`,
+  [DAU_NOI_CAN]);
+  const ngayNoi = r.da_noi ? r.ngay_noi : null;
+  return { daNoi: r.da_noi, ngayNoi, trongBayNgay: trongBayNgay(ngayNoi, ngay) };
+}
+
+/** Đơn vị của thang bậc kèm nơi gắn và số nhà của tin S03, gom sẵn — mỗi view đọc đúng một lần. */
+const SQL_BAC_DICH = `
+  WITH dv AS MATERIALIZED (SELECT unit, source, property_type, data_level, offer_ids FROM data_level_units()),
+       ou AS MATERIALIZED (SELECT offer_id, muc, status FROM offer_unit)
+  SELECT dv.unit, dv.source, dv.property_type, dv.data_level, ou.muc, ou.status,
+         coalesce(btrim(o.street_number), '') <> '' AS co_so_nha, count(*)::int AS n
+    FROM dv
+    LEFT JOIN ou ON dv.unit = 'tin_le' AND dv.source = 'S03' AND ou.offer_id = dv.offer_ids[1]
+    LEFT JOIN sale_offer_records o ON dv.unit = 'tin_le' AND dv.source = 'S03' AND o.offer_id = dv.offer_ids[1]
+   GROUP BY 1, 2, 3, 4, 5, 6, 7`;
+
+/** Tin S03 gắn đúng căn mà không nằm trong căn nào của thang bậc, và thiếu gì. Một tin thiếu hai trường thì đếm ở cả hai. */
+const SQL_CAN_CHUA_TINH = `
+  WITH trong AS MATERIALIZED (SELECT unnest(offer_ids) AS offer_id FROM unit_data_level()),
+  t AS (
+    SELECT tr.offer_id IS NOT NULL AS tinh, coalesce(o.kind, '') = '' AS loai_tin, coalesce(o.property_type, 'unknown') = 'unknown' AS loai_nha,
+           coalesce(o.price_vnd, 0) <= 0 AS gia, coalesce(o.area_m2, 0) <= 0 AS dien_tich, a.id IS NULL AS phuong
+      FROM offer_unit ou JOIN sale_offers o USING (offer_id) LEFT JOIN trong tr USING (offer_id)
+      LEFT JOIN areas a ON a.id = o.area_id AND a.region_type = 'submarket'
+     WHERE ou.muc = 'can' AND o.source = 'S03')
+  SELECT count(*)::int AS tong, count(*) FILTER (WHERE NOT tinh)::int AS chua,
+         count(*) FILTER (WHERE NOT tinh AND dien_tich)::int AS dien_tich, count(*) FILTER (WHERE NOT tinh AND gia)::int AS gia,
+         count(*) FILTER (WHERE NOT tinh AND phuong)::int AS phuong, count(*) FILTER (WHERE NOT tinh AND loai_nha)::int AS loai_nha,
+         count(*) FILTER (WHERE NOT tinh AND loai_tin)::int AS loai_tin,
+         count(*) FILTER (WHERE NOT tinh AND NOT (dien_tich OR gia OR phuong OR loai_nha OR loai_tin))::int AS ghi_tam
+    FROM t`;
+
 const pct = (a, b) => (b > 0 ? Math.round((1000 * a) / b) / 10 : null);
 const num = (v) => (v === null || v === undefined ? null : Number(v));
 
@@ -89,14 +127,27 @@ export async function gom(client, { now = new Date(), daBietCfg = [] } = {}) {
     const truoc = snaps[1] ? await lay(snaps[1]) : [];
     ngu.snapNgay = snaps[0] ?? null;
     ngu.snapTruoc = snaps[1] ?? null;
-    Object.assign(so, demNs1(sau));
+    so.NS1b = demNs1(sau).NS1b;
     ngu.tongDonVi = sau.reduce((s, r) => s + r.n, 0);
     ngu.phanBo = Object.fromEntries(VOCAB.data_level.map((b) => [b, sau.filter((r) => r.data_level === b).reduce((s, r) => s + r.n, 0)]));
     const oGiam = truoc.length ? oBacGiam(truoc, sau) : { nghi: [], roi: [] };
     so.NS3 = truoc.length && !oGiam.doiThang ? oGiam.nghi.length : null;
 
-    const [g] = await q(`SELECT count(DISTINCT po.offer_id)::int n FROM property_offers po JOIN sale_offers o USING (offer_id) WHERE o.source = 'S03'`);
+    // Tin S03 gắn đúng căn đếm ở view offer_unit (DO5); «đạt bậc đích» theo khung 08/11 đọc thẳng đơn vị của thang bậc,
+    // chỉ khi căn đã nối (194). Chưa nối thì null và báo cáo ghi «chưa nối».
+    const [g] = await q(`SELECT count(*)::int n FROM offer_unit ou JOIN sale_offers o USING (offer_id) WHERE ou.muc = 'can' AND o.source = 'S03'`);
     so.NS2 = g.n;
+    ngu.cachDem = CACH_DEM;
+    ngu.noiCan = await docNoiCan(q, ngayVN(now));
+    so.NS1 = null;
+    if (ngu.noiCan.daNoi) {
+      ngu.bacDich = demBacDich(await q(SQL_BAC_DICH));
+      so.NS1 = tongDat(ngu.bacDich);
+      const [t] = await q(SQL_CAN_CHUA_TINH);
+      ngu.canChuaTinh = { tong: t.tong, chua: t.chua, thieu: {
+        "thiếu diện tích": t.dien_tich, "thiếu giá": t.gia, "chưa tới phường": t.phuong, "chưa rõ loại nhà": t.loai_nha,
+        "chưa rõ bán hay cho thuê": t.loai_tin, "loại nhà do máy ghi tạm": t.ghi_tam } };
+    }
 
     // Độ tươi — đọc lại định nghĩa của liên lạc, không đo lại. Ô liên lạc đã nhận (muc-tieu.json `da_biet`) tách riêng.
     const fr = await readFreshness(client, { now });
@@ -299,7 +350,7 @@ async function main() {
   const ngay = ngayVN(now);
   const stateDir = args.stateDir ?? stateDirMacDinh();
   const homQua = docHomQua(stateDir, ngay);
-  const bang = chamBang(kq.so, homQua?.so ?? null, mucTieu);
+  const bang = chamBang(kq.so, soHomQua(homQua, kq.ngu.cachDem), mucTieu);
   const ctxNgu = { ...kq.ngu, mucTieuTrangThai: mucTieu.trang_thai };
   const gy = goiY(bang, ctxNgu);
   const doLuc = new Intl.DateTimeFormat("vi-VN", { timeZone: TZ, dateStyle: "short", timeStyle: "short" }).format(now);
@@ -313,6 +364,9 @@ async function main() {
     lat: kq.lat,
     oGiam: kq.oGiam,
     daBiet: kq.ngu.daBiet,
+    noiCan: kq.ngu.noiCan,
+    bacDich: kq.ngu.bacDich,
+    canChuaTinh: kq.ngu.canChuaTinh,
     audit: args.audit ? chayAudit() : null,
   };
   const md = dungMarkdown(ctx);

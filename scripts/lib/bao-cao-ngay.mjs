@@ -45,15 +45,77 @@ export function chamBang(so, homQua, mucTieu) {
   });
 }
 
-/** NS1, NS1b trên ảnh chụp mới nhất: căn hộ từ B5, loại khác từ B3 (NS1); mọi đơn vị từ B3 (NS1b). Chỉ đếm dòng thang
+/** Dấu của migration 194 trong thân hai hàm bậc: có ở cả hai là căn đã nối vào thang bậc (DO5). */
+export const DAU_NOI_CAN = "194 (DO5)";
+
+/** Cách đếm của số có thể đổi định nghĩa; hôm trước ghi cách khác, hay không ghi, thì không so (`soHomQua`). */
+export const CACH_DEM = Object.freeze({ NS1: "khung-0811", NS2: "offer_unit" });
+
+/** Từng loại của khung 08/11 (FRAMING §3.4), theo thứ tự in. Chỉ loại có `tu` được cộng vào «đạt bậc đích». */
+export const LOAI_BAC_DICH = Object.freeze({
+  "can-ho-dung-can": { ten: "căn hộ gắn đúng căn", tu: 5 },
+  "can-ho-toi-truc": { ten: "căn hộ gắn tới trục", tu: 2 },
+  "can-ho-chua-toi-truc": { ten: "căn hộ chưa tới trục" },
+  "nha-dat-co-so-nha": { ten: "nhà phố, đất có số nhà", tu: 4 },
+  "nha-dat-khong-so": { ten: "nhà phố, đất không có số nhà", tu: 2 },
+  "can-chua-tinh": { ten: "tin đã gắn căn nhưng căn chưa được tính" },
+  "loai-khac": { ten: "loại nhà khung không đặt bậc", ngoai: true },
+  s05: { ten: "S05", ngoai: true },
+  s06: { ten: "S06", ngoai: true },
+});
+
+/** Một đơn vị của data_level_units() thuộc loại nào của khung 08/11 và đã đạt bậc đích chưa.
+ * `muc`, `status` là nơi gắn của tin (view offer_unit), `co_so_nha` là tin có số nhà thật; đơn vị căn không cần hai thứ ấy. */
+export function loaiBacDich({ unit, source, property_type, data_level, muc = null, status = null, co_so_nha = false }) {
+  const loai = (() => {
+    if (source === "S06") return "s06";
+    if (source === "S05") return "s05";
+    const can = unit === "can";
+    if (!can && muc === "can") return "can-chua-tinh";
+    if (property_type === "apartment") return can ? "can-ho-dung-can" : muc === "truc" && status === "gan" ? "can-ho-toi-truc" : "can-ho-chua-toi-truc";
+    if (property_type === "house" || property_type === "land") return can || co_so_nha ? "nha-dat-co-so-nha" : "nha-dat-khong-so";
+    return "loai-khac";
+  })();
+  const { tu } = LOAI_BAC_DICH[loai];
+  return { loai, dat: tu !== undefined && Number(String(data_level).slice(1)) >= tu };
+}
+
+/** Gom các dòng {…loaiBacDich, n} thành { <loại>: { dat, tong } } đủ mọi loại. */
+export function demBacDich(rows) {
+  const ra = Object.fromEntries(Object.keys(LOAI_BAC_DICH).map((k) => [k, { dat: 0, tong: 0 }]));
+  for (const r of rows) {
+    const { loai, dat } = loaiBacDich(r);
+    ra[loai].tong += Number(r.n);
+    if (dat) ra[loai].dat += Number(r.n);
+  }
+  return ra;
+}
+export const tongDat = (bacDich) => Object.values(bacDich).reduce((s, x) => s + x.dat, 0);
+
+/** Ngày `ngay` có nằm trong bảy ngày kể từ ngày nối (ngày nối là ngày thứ nhất) không. Cả hai dạng YYYY-MM-DD. */
+export function trongBayNgay(ngayNoi, ngay) {
+  if (!ngayNoi) return false;
+  const d = (Date.parse(ngay) - Date.parse(ngayNoi)) / 864e5;
+  return d >= 0 && d < 7;
+}
+
+/** Số của hôm trước còn so được: bỏ số đếm theo cách khác hôm nay. `homQua` = tệp trạng thái { so, ngu } hoặc null. */
+export function soHomQua(homQua, cachDem = CACH_DEM) {
+  if (!homQua) return null;
+  const so = { ...homQua.so };
+  for (const [id, cach] of Object.entries(cachDem)) if (homQua.ngu?.cachDem?.[id] !== cach) delete so[id];
+  return so;
+}
+
+/** NS1, NS1b trên các dòng đơn vị: NS1 theo khung 08/11 (`loaiBacDich`, DO5); NS1b mọi đơn vị từ B3. Chỉ đếm dòng thang
  * 08/11 (cột `scale`; vắng = `thang-2310`): ảnh chụp thang cũ — máy thu chưa áp 087 nên ảnh mới nhất còn là của 23/10 —
- * không cộng vào (thang-bac-moi-b0-b5 AC-6). Thang 08/11: B3 trở lên là căn của danh bạ có tin gắn — hôm nay 0 tới khi có
- * bảng nối. */
+ * không cộng vào (thang-bac-moi-b0-b5 AC-6). Thang 08/11: B3 trở lên là căn của danh bạ có tin gắn (từ 194).
+ * Ảnh chụp không có nguồn và nơi gắn, nên NS1 của báo cáo đọc thẳng data_level_units(); ảnh chụp chỉ cho NS1b. */
 export function demNs1(sau) {
   const capB = (lv) => Number(String(lv).slice(1));
   const moi = sau.filter((r) => (r.scale ?? "thang-2310") === "thang-0811");
   return {
-    NS1: moi.filter((r) => capB(r.data_level) >= (r.property_type === "apartment" ? 5 : 3)).reduce((s, r) => s + Number(r.n), 0),
+    NS1: tongDat(demBacDich(moi)),
     NS1b: moi.filter((r) => capB(r.data_level) >= 3).reduce((s, r) => s + Number(r.n), 0),
   };
 }
@@ -202,6 +264,24 @@ function fmtDelta(b) {
   return `${s}${fmt(b.delta)}${p}${b.xau ? " ↘" : ""}`;
 }
 
+/** Phần «đạt bậc đích» từng loại. `ctx.noiCan` = { daNoi, ngayNoi, trongBayNgay }; `ctx.canChuaTinh` = { tong, chua, thieu: {tên: số} }. */
+function phanBacDich({ noiCan, bacDich, canChuaTinh }) {
+  const L = ["", "### Đạt bậc đích theo khung 08/11 (chỉ S03)", ""];
+  if (!noiCan.daNoi) return [...L, "- chưa nối: thang bậc của DB này chưa đọc căn đã gắn (migration 194 chưa áp hoặc đã lùi), nên không in số."];
+  if (noiCan.trongBayNgay) {
+    L.push(`- Nối căn vào thang bậc ngày ${noiCan.ngayNoi.split("-").reverse().join("/")}: số nhảy vì đổi cách đếm, không phải dữ liệu tốt lên. ` +
+      "«Đạt bậc đích» và «Tin S03 đã gắn căn» không so với số đếm theo cách cũ.");
+  }
+  const loai = Object.entries(LOAI_BAC_DICH);
+  for (const [k, { ten, tu }] of loai.filter(([, x]) => !x.ngoai)) {
+    L.push(`- ${ten}${tu ? ` (đạt từ B${tu})` : " (không đạt)"}: ${fmt(bacDich[k].dat)} trên ${fmt(bacDich[k].tong)}`);
+  }
+  L.push(`- Không cộng: ${loai.filter(([, x]) => x.ngoai).map(([k, x]) => `${x.ten} ${fmt(bacDich[k].tong)}`).join(" · ")}`);
+  const thieu = Object.entries(canChuaTinh.thieu).filter(([, n]) => n > 0).map(([t, n]) => `${t} ${fmt(n)}`).join(" · ");
+  L.push(`- Tin S03 gắn căn chưa được tính: ${fmt(canChuaTinh.chua)} trên ${fmt(canChuaTinh.tong)}${thieu ? ` — ${thieu}` : ""}`);
+  return L;
+}
+
 /** Dựng markdown báo cáo. `ctx`: { ngay, doLuc, mucTieuTrangThai, homQuaNgay, bang, goiY, lat, oGiam, dqDo, freshnessBad, audit } */
 export function dungMarkdown(ctx) {
   const L = [];
@@ -218,8 +298,10 @@ export function dungMarkdown(ctx) {
   L.push("", "## Bảng số", "", "| # | Nhóm | Chỉ số | Hôm nay | So hôm qua | Đích | Hạn | Trạng thái |", "|---|---|---|---|---|---|---|---|");
   for (const r of ctx.bang) {
     const dich = r.dich === null ? (r.ghi_chu_dich ? `(${r.ghi_chu_dich})` : "—") : fmt(r.dich);
-    L.push(`| ${r.id} | ${r.nhom} | ${r.ten} | ${fmt(r.gia_tri)} | ${fmtDelta(r.bien_dong)} | ${dich} | ${fmtNgay(r.han)} | ${NHAN[r.trang_thai]} |`);
+    const chuaNoi = r.id === "NS1" && ctx.noiCan && !ctx.noiCan.daNoi;
+    L.push(`| ${r.id} | ${r.nhom} | ${r.ten} | ${chuaNoi ? "chưa nối" : fmt(r.gia_tri)} | ${fmtDelta(r.bien_dong)} | ${dich} | ${fmtNgay(r.han)} | ${chuaNoi ? "chưa nối" : NHAN[r.trang_thai]} |`);
   }
+  if (ctx.noiCan) L.push(...phanBacDich(ctx));
   if (ctx.oGiam?.doiThang) {
     L.push(`- ô bậc: đổi thang (${ctx.oGiam.doiThang.truoc} → ${ctx.oGiam.doiThang.sau}), không so — lần hạ một lần, không phải tụt bậc`);
   }

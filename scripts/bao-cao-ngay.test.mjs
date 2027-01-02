@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
 
-import { bienDong, chamBang, danhGia, demNs1, dungMarkdown, fmt, fmtNgay, goiY, oBacGiam } from "./lib/bao-cao-ngay.mjs";
+import { bienDong, chamBang, danhGia, demBacDich, demNs1, dungMarkdown, fmt, fmtNgay, goiY, loaiBacDich, oBacGiam, soHomQua, tongDat, trongBayNgay } from "./lib/bao-cao-ngay.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const MT = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8"));
@@ -89,7 +89,7 @@ describe("TB-AC-6 đổi thang", () => {
   test("TB-AC-6 NS1 theo thang mới: 0 căn từ B3, không cộng dòng thang cũ (kèm chiều đỏ)", () => {
     assert.deepEqual(demNs1(sau), { NS1: 0, NS1b: 0 });
     // đối chứng dương: dòng thang mới từ B3 được đếm
-    assert.deepEqual(demNs1([...sau, moi("m", "can", "B5", 2), moi("m", "can", "B3", 3, "house")]), { NS1: 5, NS1b: 5 });
+    assert.deepEqual(demNs1([...sau, moi("m", "can", "B5", 2), moi("m", "can", "B3", 3, "house")]), { NS1: 2, NS1b: 5 });
     // dòng thang cũ ở B3 trở lên (căn = cụm properties của 23/10) không được cộng; dòng không ghi thang là thang cũ
     const lanCu = [cu("m", "can", "B5", 700), cu("m", "can", "B3", 40, "house"), { ...cu("m", "can", "B4", 9), scale: undefined }];
     assert.deepEqual(demNs1([...sau, ...lanCu]), { NS1: 0, NS1b: 0 });
@@ -100,6 +100,61 @@ describe("TB-AC-6 đổi thang", () => {
   });
   test("TB-AC-6 một ảnh chụp: không so, không lỗi", () => {
     assert.deepEqual(oBacGiam([], sau), { nghi: [], roi: [] });
+  });
+});
+
+// noi-can-vao-thang-bac (DO5 · AC-5, AC-10): «đạt bậc đích» theo khung 08/11, chỉ S03; ngày nối và số không so được.
+describe("DO5 đạt bậc đích theo khung 08/11", () => {
+  const tin = (property_type, data_level, them = {}) => ({ unit: "tin_le", source: "S03", property_type, data_level, ...them });
+  const can = (property_type, data_level, them = {}) => ({ unit: "can", source: "S03", property_type, data_level, ...them });
+  const truc = { muc: "truc", status: "gan" };
+  const BANG = [
+    [can("apartment", "B3"), "can-ho-dung-can", false], [can("apartment", "B4"), "can-ho-dung-can", false], [can("apartment", "B5"), "can-ho-dung-can", true],
+    [tin("apartment", "B2", truc), "can-ho-toi-truc", true], [tin("apartment", "B1", truc), "can-ho-toi-truc", false], [tin("apartment", "B0", truc), "can-ho-toi-truc", false],
+    [tin("apartment", "B2", { muc: "toa", status: "gan" }), "can-ho-chua-toi-truc", false], [tin("apartment", "B2"), "can-ho-chua-toi-truc", false],
+    [tin("apartment", "B2", { muc: "toa", status: "xung_dot" }), "can-ho-chua-toi-truc", false],
+    [tin("apartment", "B0", { muc: "can", status: "gan" }), "can-chua-tinh", false], [tin("house", "B2", { muc: "can", status: "gan" }), "can-chua-tinh", false],
+    [tin("house", "B2"), "nha-dat-khong-so", true], [tin("land", "B2"), "nha-dat-khong-so", true], [tin("house", "B1"), "nha-dat-khong-so", false],
+    [tin("house", "B2", { co_so_nha: true }), "nha-dat-co-so-nha", false], [tin("land", "B2", { co_so_nha: true }), "nha-dat-co-so-nha", false],
+    [can("house", "B3"), "nha-dat-co-so-nha", false], [can("house", "B4"), "nha-dat-co-so-nha", true], [can("land", "B5"), "nha-dat-co-so-nha", true],
+    [tin("room", "B2"), "loai-khac", false], [tin("commercial", "B2"), "loai-khac", false], [tin("unknown", "B0"), "loai-khac", false], [can("commercial", "B5"), "loai-khac", false],
+    [tin("apartment", "B2", { source: "S06", ...truc }), "s06", false], [tin("house", "B2", { source: "S06" }), "s06", false],
+    [tin("house", "B2", { source: "S05" }), "s05", false],
+  ];
+  test("bảng loại nhà × nơi gắn × bậc × số nhà × nguồn", () => {
+    for (const [r, loai, dat] of BANG) assert.deepEqual(loaiBacDich(r), { loai, dat }, JSON.stringify(r));
+    const d = demBacDich(BANG.map(([r]) => ({ ...r, n: 1 })));
+    assert.equal(tongDat(d), BANG.filter(([, , x]) => x).length);
+    assert.equal(Object.values(d).reduce((s, x) => s + x.tong, 0), BANG.length);
+  });
+  test("bảy ngày kể từ ngày nối; ngày thứ tám thì thôi; trước ngày nối thì không", () => {
+    assert.deepEqual(["2027-01-08", "2027-01-09", "2027-01-15", "2027-01-16"].map((d) => trongBayNgay("2027-01-09", d)), [false, true, true, false]);
+    assert.equal(trongBayNgay(null, "2027-01-09"), false);
+  });
+  test("hôm trước đếm theo cách khác, hay tệp cũ không ghi cách đếm → không so NS1, NS2; số khác vẫn so", () => {
+    const so = { NS1: 5, NS1b: 3, NS2: 1 };
+    assert.deepEqual(soHomQua({ so, ngu: {} }), { NS1b: 3 });
+    assert.deepEqual(soHomQua({ so, ngu: { cachDem: { NS1: "khung-0811", NS2: "property_offers" } } }), { NS1: 5, NS1b: 3 });
+    assert.deepEqual(soHomQua({ so, ngu: { cachDem: { NS1: "khung-0811", NS2: "offer_unit" } } }), so);
+    assert.equal(soHomQua(null), null);
+  });
+  const bacDich = demBacDich([{ ...can("apartment", "B5"), n: 1 }, { ...can("apartment", "B3"), n: 37 }, { ...tin("apartment", "B2", truc), n: 1180 }, { ...tin("unknown", "B0"), n: 4366 },
+    { ...tin("house", "B2", { source: "S06" }), n: 23569 }]);
+  const md = (noiCan, so, homQua = null) => dungMarkdown({ ngay: "2027-01-10", doLuc: "07:30", mucTieuTrangThai: "da-duyet", homQuaNgay: null, bang: chamBang(so, homQua, MT), goiY: [], lat: null,
+    oGiam: { nghi: [], roi: [] }, noiCan, bacDich, canChuaTinh: { tong: 78, chua: 31, thieu: { "thiếu diện tích": 31, "thiếu giá": 0 } } });
+  const dongNs1 = (s) => s.split("\n").find((l) => l.startsWith("| NS1 "));
+  test("đã nối: từng loại, tin chưa được tính, câu ngày nối chỉ trong bảy ngày; không đích, không chấm đạt", () => {
+    assert.deepEqual([MT.chi_so.NS1.dich, MT.chi_so.NS1.han], [null, null]);
+    const s = md({ daNoi: true, ngayNoi: "2027-01-09", trongBayNgay: true }, { NS1: 1181, NS1b: 38, NS2: 78 });
+    for (const h of ["căn hộ gắn đúng căn (đạt từ B5): 1 trên 38", "căn hộ gắn tới trục (đạt từ B2): 1.180 trên 1.180", "S06 23.569", "loại nhà khung không đặt bậc 4.366",
+      "chưa được tính: 31 trên 78 — thiếu diện tích 31", "ngày 09/01/2027: số nhảy vì đổi cách đếm"]) assert.ok(s.includes(h), h);
+    assert.match(dongNs1(s), /khung 08\/11.*\| 1\.181 \| — \|.*theo dõi/);
+    assert.ok(!md({ daNoi: true, ngayNoi: "2027-01-01", trongBayNgay: false }, { NS1: 1181 }).includes("đổi cách đếm"));
+  });
+  test("chưa nối: ghi «chưa nối», không in số nào của khung", () => {
+    const s = md({ daNoi: false, ngayNoi: null, trongBayNgay: false }, { NS1: null, NS1b: 0, NS2: 78 });
+    assert.match(dongNs1(s), /\| chưa nối \|.*\| chưa nối \|$/);
+    assert.ok(!/đạt từ B|đổi cách đếm|1\.181/.test(s));
   });
 });
 
