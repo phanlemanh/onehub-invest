@@ -43,7 +43,9 @@ SELECT x.proposal_id, x.prompt_version, x.run_id, x.offer_id, x.field, x.propose
 ON CONFLICT (proposal_id, prompt_version) DO UPDATE SET run_id = EXCLUDED.run_id, offer_id = EXCLUDED.offer_id, field = EXCLUDED.field, proposed_value = EXCLUDED.proposed_value,
   outcome = EXCLUDED.outcome, value_1 = EXCLUDED.value_1, value_2 = EXCLUDED.value_2, quote = EXCLUDED.quote, basis = EXCLUDED.basis, model_1 = EXCLUDED.model_1, model_2 = EXCLUDED.model_2,
   text_sha256 = EXCLUDED.text_sha256, read_at = EXCLUDED.read_at
-  WHERE (t.text_sha256, t.proposed_value) IS DISTINCT FROM (EXCLUDED.text_sha256, EXCLUDED.proposed_value) AND EXCLUDED.read_at >= t.read_at`;
+  WHERE (t.text_sha256, t.proposed_value) IS DISTINCT FROM (EXCLUDED.text_sha256, EXCLUDED.proposed_value)
+     OR ((t.outcome, t.value_1, t.value_2) IS DISTINCT FROM (EXCLUDED.outcome, EXCLUDED.value_1, EXCLUDED.value_2) AND EXCLUDED.read_at > t.read_at)`;
+// Dòng tới đây đã khớp chữ bài và giá trị ĐANG có, nên thắng dòng của chữ cũ dù đọc sớm hơn (bài đổi A→B→A); cùng chữ thì lần đọc mới hơn thắng.
 
 /** Nạp một lượt trong một giao dịch; `that` = false thì lùi. Trả số đếm theo ĐỀ XUẤT, riêng `dongHong` theo dòng tệp. */
 export async function nap(c, { tep, that, gd = GD_MAC_DINH }) {

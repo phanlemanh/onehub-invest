@@ -121,6 +121,12 @@ test("NB5-AC-1 đọc riêng ô số rồi nạp: số nạp và số bỏ đún
     ]);
     assert.deepEqual(await nap(c, { tep, that: true, gd: GD }), { ...KV, nap: 0, daCo: 5 });
     assert.deepEqual(await bang(), dau, "nạp lại không đổi dòng nào");
+    // Cùng chữ bài mà kết cục khác: lần đọc mới hơn thắng, lần cũ hơn thì không.
+    for (const [lech, n] of [["-1 day", 1], ["1 day", 0]] as const) {
+      await c.query("UPDATE enrichment_shadow_reads SET outcome = 'lech_hai_lan', read_at = read_at + $2::interval WHERE proposal_id = $1", [id.khop, lech]);
+      assert.equal((await nap(c, { tep, that: true, gd: GD })).nap, n, `dòng đang có lệch ${lech}`);
+    }
+    await c.query("UPDATE enrichment_shadow_reads SET outcome = 'khop', read_at = read_at - interval '1 day' WHERE proposal_id = $1", [id.khop]);
     // Đề xuất vừa nạp vào thẳng điều kiện vào lô: băm chữ bài của hai bên khớp nhau.
     const { rows } = await c.query("SELECT proposal_id::int AS id, reason FROM enrichment_batch_eligibility('bathrooms') WHERE proposal_id = ANY ($1) ORDER BY 1", [[id.khop, id.trong, id.doi]]);
     assert.deepEqual(rows, [{ id: id.khop, reason: null }, { id: id.trong, reason: "bo-trong" }, { id: id.doi, reason: "chua-doc" }]);
@@ -130,10 +136,17 @@ test("NB5-AC-1 đọc riêng ô số rồi nạp: số nạp và số bỏ đún
     await chayThu(c, g2.fn, thuMuc, "cb-2");
     assert.deepEqual(g2.goi.map((x) => x.split("|")[0]).sort(), ["deepseek", "deepseek", "haiku"], "gọi lại đúng bài đổi chữ và lần đọc hỏng");
     assert.equal((await nap(c, { tep: join(thuMuc, "cb-2", "ket-qua.jsonl"), that: true, gd: GD })).nap, 1);
+    const chuCu = (await c.query("SELECT text FROM stg_zalo_posts WHERE post_id = 'nb5_p_doi'")).rows[0].text;
     await c.query("UPDATE stg_zalo_posts SET text = 'Bán căn 3WC sẽ sửa' WHERE post_id = 'nb5_p_doi'");
     await chayThu(c, gia().fn, thuMuc, "cb-3");
     assert.equal((await nap(c, { tep: join(thuMuc, "cb-3", "ket-qua.jsonl"), that: true, gd: GD })).nap, 1);
     assert.deepEqual((await bang()).filter((r) => r.id === id.doi).map((r) => [r.outcome, r.run_id]), [["bac_dong_thuan", "cb-3"]]);
+    // Bài đổi về đúng chữ đã đọc ở cb-2: lần đọc lấy từ kho, cũ hơn dòng đang có, vẫn phải thắng vì nó khớp chữ hiện tại.
+    await c.query("UPDATE stg_zalo_posts SET text = $1 WHERE post_id = 'nb5_p_doi'", [chuCu]);
+    const g4 = gia();
+    await chayThu(c, g4.fn, thuMuc, "cb-4");
+    assert.equal((await nap(c, { tep: join(thuMuc, "cb-4", "ket-qua.jsonl"), that: true, gd: GD })).nap, 1);
+    assert.notEqual((await c.query("SELECT reason FROM enrichment_batch_eligibility('bathrooms') WHERE proposal_id = $1", [id.doi])).rows[0].reason, "bai-doi-chu");
   });
 });
 
