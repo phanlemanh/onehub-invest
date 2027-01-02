@@ -1,0 +1,120 @@
+schema_version: 1
+feature_slug: kiem-luat-cau-truc-hang-dem
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
+# Lệnh viết thẳng, không thêm khoá vào _acceptance/config.yaml. Các probe viết ở bước viết mã.
+# probes/db.sh <mã>: cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong), chỉ chạy trên M5. probes/that.sh: bản chép DB máy thu ở M5, chỉ đọc. Cả hai đỏ khi thiếu ca trong danh sách viết trước hay có ca bị bỏ qua.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/that.sh LC3-AC-1
+    paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/do-luat-danh-ba.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/dem/**, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Trên bản chép DB máy thu: tám số của lệnh --thu bằng tám số của dem-so.sql, lệch 0; in bảng bốn cột (mốc 02/12, số 30/12, câu đếm, lệnh). dem-so.sql có commit trước mã và không gọi mã. Chiều đỏ: đổi L4 sang v_toa_l4 thì phép so đỏ và gọi tên L4; bản chép quá 7 ngày thì probe dừng, không báo đạt. In số dự án có dự án cha và số tin gắn vào chúng; khác 0 thì đỏ, vì L7 chưa tính dự án con."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-2
+    paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/do-luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Danh bạ sạch viết trước: tám kiểm đều 0 với ít nhất một vật được xét ở mỗi kiểm. Mười một ca cấy (L1, L2, L3 gốc, L3 phân khu, L4, L5, L6, L7 ba kiểu, L8; ca L7 sai loại cấy bằng cách đổi loại nút từ phân khu sang dự án sau khi tin đã trỏ vào): mỗi ca đúng một kiểm tăng đúng một và nêu tên vật, bảy kiểm kia y nguyên. Hai ca chồng: tin trỏ nút loại toà thì đúng L1 và L7 cùng tăng; gốc «X_CT» cạnh gốc «X» thì đúng L2 và L3 cùng tăng. Tám bản mã bỏ điều kiện của một luật: ca của luật ấy đỏ ở cả tám."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-3
+    paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Mọi ô cột 4 của bảng phủ ca có ít nhất một ca: nút nghỉ ở L1, L5; tên một từ và chỉ chung vài chữ ở L2; chữ loại hình đứng giữa tên, cụm, phân khu tên TMDV ở L3 (hiện kèm, không tính); shophouse chân đế và căn chưa khai ở L4; trùng tên khác dự án ở L5; dự án không phân khu, toà đã gộp ở L6; phát biểu đã rút, tin đã gỡ, tin xung đột dự án, tin gắn đúng dự án con ở L7; nút đã qua thẻ ở L8. Tám kiểm vẫn 0. Đối chứng: gỡ từng điều kiện loại thì ca tương ứng đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/thuan.sh LC3-AC-4
+    paths: [pipeline/lib/luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.test.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Hàm thuần trên chuỗi đêm viết trước: đêm đầu 5 khoá → còn vi phạm cũ; 5 khoá cũ → còn vi phạm cũ; thêm một → không đạt, 1 mới, vẫn không đạt đêm sau; hết khoá ấy → còn vi phạm cũ; bớt một thêm một, tổng 5 → không đạt; khoá hết rồi quay lại → không đạt; với L7, khoá cũ vắng sáu đêm rồi quay lại → vẫn cũ, vắng bảy đêm → mới; khoá mới của L7 vắng một đêm → theo các khoá còn lại, quay lại → không đạt; L8 có khoá ở đêm đầu → không đạt; L7 trỏ nút nghỉ ở đêm đầu → không đạt; 0 khoá → đạt; đêm giữa không đo được → tập cũ y nguyên; đổi số bản → lập lại. Lối kia của Hỏi-1, cùng chuỗi đêm: L1, L4 tới L8 còn khoá → không đạt; L2, L3 chỉ khoá cũ → còn vi phạm cũ, có khoá mới → không đạt. Bản mã so tổng số thay vì so tập thì ca bớt một thêm một đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-5
+    paths: [pipeline/do-luat-danh-ba.mjs, pipeline/lib/luat-danh-ba.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Đồng hồ giả: 05:59 không ghi; 06:01 ghi tám dòng; 06:16 không đo lại; 00:10 hôm sau chưa ghi; --ghi-lai thay đúng tám dòng, id của ngày khác và kiểm khác y nguyên; hai lượt chạy cùng lúc vẫn tám dòng; lượt hôm sau đọc đúng tập đã biết của hôm trước từ DB; --thu ghi 0 dòng. Ngày của dòng là ngày Việt Nam ở mép 00:00 và 07:00."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-6
+    paths: [pipeline/do-luat-danh-ba.mjs, pipeline/lib/luat-danh-ba.mjs, pipeline/do-lam-giau.mjs, pipeline/tests/luat-danh-ba.itest.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Mười một ca: thiếu bảng S16, bảng S16 rỗng, height_type trống hết, lần thu mới trống height_type mà lần cũ có, bảng phân khu của S09 và S16 rỗng (L6), cây rỗng, không còn phát biểu nào, một câu lỗi, một câu quá giờ, hai câu quá giờ, cả tám quá giờ: luật ấy ra không đo được kèm lý do bằng chữ viết sẵn, luật đã đếm xong vẫn có số, luôn đủ tám dòng. do-lam-giau --write thật với bước đo bị ép treo rồi bị ép lỗi: mã thoát như khi không có bước này, một dòng JOB WARN, không còn tiến trình con; lượt thứ tư trong ngày không chạy. Bản mã trả 0 khi thiếu bảng thì ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/app.sh LC3-AC-7
+    paths: [app/src/components/ops/quality/luat-danh-ba*, app/src/lib/ops/quality-luat-danh-ba.ts, app/src/app/ops/quality/page.tsx, app/tests/luat-danh-ba*, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Dòng thử do chính lệnh đo ghi ra, không viết tay. Khối có tám ô, số bằng dòng đã lưu; bốn nhãn kết quả; ngày thiếu để hở; đang tải, chưa có số, đọc hỏng có Thử lại, đứng ba ngày có «Chưa đo từ ngày»; dòng hỏng JSON không làm hỏng ô khác. Đổi một số trong dòng thì ca so số đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7b
+    criterion: AC-7
+    executor: ui-check
+    layer: ui-observed
+    ref: config:executors.design.ui_check
+    paths: [app/src/components/ops/quality/luat-danh-ba*, app/src/app/ops/quality/page.tsx, _acceptance/kiem-luat-cau-truc-hang-dem/probes/man-them*]
+    steps:
+      - "Bản chạy: bash _acceptance/luot-chay-tren-ops/probes/man.sh dung — cụm PostGIS dùng một lần, bản sản xuất của worktree ở cổng 3465, tài khoản thử ở .claude/ops-test-account.json. Lệnh mất 2 tới 5 phút, đặt hạn lệnh 10 phút. Không chạm DB máy thu, không in mật khẩu. Không dùng Chrome của người dùng."
+      - "Nạp số: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/man-them.sh → một dòng «man-them: 104 dòng, …», mã 0."
+      - "Đăng nhập bằng tài khoản thử, mở http://localhost:3465/ops/quality, cuộn tới khối «Luật cấu trúc danh bạ»."
+      - "Chụp khối ở 375 và 1280 px, sáng và tối: evidence/E7b-step1.png (1280 sáng), E7b-step2.png (1280 tối), E7b-step3.png (375 sáng), E7b-step4.png (375 tối). Ở mỗi khổ ghi scrollWidth và innerWidth của trang; đếm tám ô; ô đỏ đứng đầu; chữ không đè nhau."
+      - "Đi bằng phím Tab và mũi tên trên một hình: nhãn hiện ngày và số; chụp evidence/E7b-step5.png. Ngày không đo là chỗ hở trên đường."
+      - "Dọn: bash _acceptance/luot-chay-tren-ops/probes/man.sh xoa → «man: đã dọn»."
+    expected: "Bốn ảnh cùng một nội dung; nhãn kết quả đọc được bằng chữ, không chỉ bằng màu; ngày không đo là chỗ hở."
+    evidence_required: [run_id, verifier, verified_at, screenshot]
+  - id: E8
+    criterion: AC-8
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-8
+    paths: [pipeline/do-luat-danh-ba.mjs, pipeline/lib/luat-danh-ba.mjs, app/src/lib/dq-checks.ts, app/src/lib/ops/quality-luat-danh-ba.ts, scripts/lib/bao-cao-ngay.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Khối đọc từ DB chỉ có các bảng đã đồng bộ ra cùng số với DB máy thu thử. Cấy tên nguồn thật giả lập vào tên một phân khu: lệnh dừng, 0 dòng ghi. Quét detail: không mã tin, mã dự án của nguồn, dãy số giống SĐT. Câu của bảng chung trả 0 dòng luat-danh-ba. Chỉ số Q1 tăng đúng bằng số kiểm fail, không tính warn và skip."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-9
+    executor: script
+    layer: backend-effect
+    chay_rieng: true
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-9
+    paths: [pipeline/do-luat-danh-ba.mjs, pipeline/lib/luat-danh-ba.mjs, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Băm trọn các bảng danh bạ, phát biểu, tin, thẻ duyệt trước và sau một lượt ghi thật: bằng nhau; chỉ dq_check_results đổi. Phép đếm chạy bằng vai chỉ đọc vẫn xong. Chiều đỏ: cấy một câu UPDATE vào bản sao thì probe đỏ và gọi tên bảng."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9b
+    criterion: AC-9
+    executor: script
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/pham-vi.sh
+    paths: [db/migrations/**, pipeline/sync-cloud.mjs, pipeline/push-ops-facts.mjs, pipeline/sql/450_dq_checks.sql, scripts/cloud-sync.sh, scripts/cloud-sync-do.sh]
+    expected: "Diff so với commit main lấy vào nhánh gần nhất không chạm sáu đường trên. Đối chứng: cùng kiểm trên một commit tạm sửa cloud-sync.sh thoát 1 và nêu tên tệp."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10
+    criterion: AC-10
+    executor: script
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/ap.sh
+    paths: [_acceptance/kiem-luat-cau-truc-hang-dem/ap.md, _acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "ap.md có đủ năm mục: lệnh áp, số chạy thử (tám số của E1, kèm sha và ngày của bản chép), sao lưu trước, cách lùi, lệnh kiểm sau, kèm bảng chỗ tăng so với số ngày 30/12; tám số ấy trùng kết quả E1 của cùng lượt. Bỏ một mục hay sửa một số thì probe đỏ và gọi tên mục."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E10b
+    criterion: AC-10
+    executor: script
+    status: not-run
+    cmd: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/may-thu.sh
+    paths: [_acceptance/kiem-luat-cau-truc-hang-dem/probes/**]
+    expected: "Không chạy trước khi ký: chỉ đo được sau khi gộp, trên máy thu, khi giữ khoá. Tám dòng của ngày, không dòng nào skip, số bằng dem-so.sql chạy ngay sau."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
