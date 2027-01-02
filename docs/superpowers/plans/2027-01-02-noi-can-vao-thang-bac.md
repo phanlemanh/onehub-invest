@@ -170,15 +170,24 @@ năm vòng so. Nhật ký và kế hoạch câu đọc: `_acceptance/noi-can-vao
 - Cả hai thân đều quá trần 2 giây của AC-6, kể cả lần nhanh nhất. Bản nháp chậm thêm 1,2 giây theo trung vị.
 - Bản nháp ra đúng số đã khai: 38 căn hộ ở B3, 47 tin nằm trong căn, tổng đơn vị 270.009 (bớt 47 tin, thêm 38 căn).
 - Phần nặng: view `offer_project` 1,9 giây, view `offer_unit` 1,9 giây (trong đó `offer_building` 1,2 giây); còn lại là quét và tính bậc cho 270 nghìn tin.
-- Trần 2 giây lấy từ hồ sơ dự án của tin, nhưng hồ sơ ấy đo `SELECT count(*)`, không đo đọc trọn, và đo ngày 15/11 khi kho nhỏ hơn nhiều (01/12 là 166.579 đơn vị). Hai phép đo
-  không cùng thứ, nên trần ấy không hợp với «đọc trọn» ngay từ lúc viết hợp đồng.
+- Trần 2 giây lấy từ hồ sơ dự án của tin (ký 16/11). Hồ sơ ấy đo `SELECT count(*)`, ra 1,2 giây lúc ký. Ngày 01/12 kho có 166.579 đơn vị, hôm nay 270.018.
+
+Đo lại đúng câu đếm dòng ấy, 10:47 đến 10:49 cùng ngày, tải 7,1 đến 8,0, bốn làn kể cả làn này, năm vòng xen kẽ (`rang/do-truoc/ket-qua-dem-dong-0201.txt`):
+
+| `SELECT count(*) FROM data_level_units()` | Nhanh nhất | Trung vị | Chậm nhất |
+|---|---|---|---|
+| Thân đang chạy | 4,4 giây | 4,4 giây | 5,0 giây |
+| Bản nháp 194 | 5,5 giây | 5,5 giây | 6,1 giây |
+
+- Đếm dòng tốn gần bằng đọc trọn. Nên lời giải thích trước đây «trần chép nhầm từ một phép đếm nhanh hơn» là sai: trần vỡ vì hàm chậm đi từ lúc ký.
+- Hàm đang chạy hôm nay đã vượt trần đã ký của hồ sơ dự án của tin (AC-7), chưa cần DO5. Ai chạy lại phép đo ấy trên dữ liệu hôm nay sẽ gặp đỏ. DO5 làm nó vượt thêm khoảng 1,1 giây; DO6 là hàng đưa nó nhanh lại.
 
 - Hàm này chạy ở đâu: hai bước của lượt đồng bộ trên máy thu (`bac-du-lieu`, `do-hang-ngay`), khoảng 20 phút một lượt, suốt ngày (nhật ký 02/01: 01:36, 01:57, 02:19, 02:41Z; hai bước mất
   khoảng 11 và 97 giây). Mỗi lượt đọc hàm đúng hai lần; 30/12 đến 01/01 có 67 đến 71 lượt mỗi ngày, nên DO5 thêm khoảng 140 × 1,2 giây, gần 3 phút máy mỗi ngày. Sau DO5 thêm một lần đọc trong báo cáo sáng. Không trang web nào gọi trực tiếp.
 
 ## Bản nháp AC-6 và E6, chờ Mạnh
 
-Ngưỡng này đặt SAU khi thấy số 4,6 và 5,8 giây. Hợp đồng đã duyệt chưa sửa; chỉ sửa khi Mạnh đồng ý.
+Ngưỡng này đặt SAU khi thấy số 4,6 và 5,8 giây. Nó chỉ thay trần ở AC-6 của DO5, không đổi trần của hồ sơ dự án của tin. Hợp đồng đã duyệt chưa sửa; chỉ sửa khi Mạnh đồng ý.
 
 - **AC-6 mới:** Given bản chép DB máy thu đã ANALYZE, When đọc trọn `data_level_units()` ít nhất năm vòng, mỗi vòng đo cả bản đang chạy lẫn bản mới và đổi thứ tự sau mỗi vòng, Then trung vị bản mới chậm hơn
   bản đang chạy không quá 2 giây, và lần chậm nhất của bản mới không quá 10 giây.
