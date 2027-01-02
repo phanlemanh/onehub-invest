@@ -1,5 +1,5 @@
-import { execFile } from "node:child_process";
-import { copyFile, readFile, writeFile } from "node:fs/promises";
+import { execFile, type ChildProcess } from "node:child_process";
+import { copyFile, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -26,6 +26,8 @@ const CLOUD_ERR = "Quản lý nguồn Zalo chỉ có ở máy thu (cần ~/.open
 const CONFIG = path.join(homedir(), ".openclaw/openclaw.json");
 // CLI thật ghi QR ở /tmp/openclaw; biến môi trường chỉ để phép đo trỏ sang thư mục tạm (zalo-safety).
 const QR_DIR = process.env.OPENCLAW_QR_DIR || "/tmp/openclaw";
+/** Nhật ký của hook `oneinvest-zalo-pipe`: mỗi bài S03 tới máy một dòng. App chỉ đọc. */
+const HOOK_LOG = path.join(homedir(), ".openclaw/logs/oneinvest-zalo-pipe.log");
 
 const run = promisify(execFile);
 const SLUG = /^[a-z0-9][a-z0-9-]{0,30}$/;
@@ -222,9 +224,9 @@ export async function createZaloAccount(accountId: string, name?: string): Promi
   return list.find((a) => a.accountId === accountId)!;
 }
 
-/** Đường CLI, config, thư mục QR mà module dùng — phép đo kiểm chúng nằm trong thư mục giả trước khi chạy (zalo-safety). */
-export function zaloAdminPaths(): { openclaw: string; config: string; qrDir: string } {
-  return { openclaw: OPENCLAW, config: CONFIG, qrDir: QR_DIR };
+/** Đường CLI, config, thư mục QR, nhật ký hook mà module dùng — phép đo kiểm chúng nằm trong thư mục giả trước khi chạy (zalo-safety). */
+export function zaloAdminPaths(): { openclaw: string; config: string; qrDir: string; hookLog: string } {
+  return { openclaw: OPENCLAW, config: CONFIG, qrDir: QR_DIR, hookLog: HOOK_LOG };
 }
 
 /** Lỗi của bước kiểm id — route trả 400 (khác lỗi máy chủ). */
@@ -284,6 +286,7 @@ export async function deleteZaloAccount(accountId: string): Promise<void> {
   // Kiểm bản SẼ ghi (đã bỏ tài khoản) TRƯỚC logout: phạm bất biến thì dừng khi chưa đăng xuất phiên nào — không gỡ
   // nửa chừng. Kiểm bản sau khi gỡ (không phải bản hiện tại) để tài khoản đang phạm vẫn gỡ được qua /ops.
   assertZaloCfgSafe(withoutAccount(cfg, accountId));
+  quenDangNhap(accountId);
   // logout session zca trước (best-effort) để không sót credential mồ côi
   try {
     await run(OPENCLAW, ["channels", "logout", "--channel", "zalouser", "--account", accountId], {
@@ -353,9 +356,28 @@ export async function setZaloGroupEnabled(
 
 // ---------- Login QR (spawn CLI detached) ----------
 
-type LoginHandle = { child: import("node:child_process").ChildProcess; startedAt: number };
+/** Một lần bấm «Đăng nhập QR», từ lúc chạy lệnh tới lúc lệnh thoát. */
+export type LuotDangNhap = {
+  startedAt: number;
+  /** Nhật ký hook lúc bấm. null: chưa có tệp; "loi": không xem được. */
+  nhatKy: { ino: number; co: number } | null | "loi";
+  /** Giờ ghi ảnh QR của đúng lượt này; null: chưa có ảnh. */
+  anhLuc: number | null;
+  /** Lệnh đã thoát. `ma` null: bị tín hiệu dừng, hoặc không chạy được. */
+  ketThuc: { luc: number; ma: number | null } | null;
+};
+type DauAnh = { mtimeMs: number; size: number } | null;
+type LoginHandle = { child: ChildProcess; luot: LuotDangNhap; anhCu: DauAnh; xong: Promise<void>; biDung: boolean; biGo: boolean };
 const logins = new Map<string, LoginHandle>();
-let statusCache = { at: 0, text: "" as string };
+/** Lượt gần nhất thoát 0 của mỗi tài khoản — lượt hỏng sau nó không xoá được mốc này. */
+const thanhCong = new Map<string, LuotDangNhap>();
+/** Hàng đợi «dừng lượt cũ, chạy lượt mới» của mỗi tài khoản: hai tab cùng bấm vẫn chỉ một tiến trình sống. */
+const hangDoi = new Map<string, Promise<unknown>>();
+
+/** Thư viện của lệnh đăng nhập chỉ giữ một mã trong 100 giây, tệp ảnh thì không đổi theo. */
+const QR_SONG_MS = 100_000;
+const CHO_QR_MS = 20_000;
+const CHO_DUNG_MS = 5_000;
 
 /** Tiền tố tên ảnh QR đăng nhập — NGUỒN DUY NHẤT: qrFile() ghi theo nó, /api/zalo-media chặn theo nó (so-be-mat-api). */
 export const LOGIN_QR_PREFIX = "openclaw-zalouser-qr-";
@@ -374,31 +396,107 @@ function qrFile(accountId: string): string {
   return loginQrPath(accountId);
 }
 
+function trongHang<T>(accountId: string, viec: () => Promise<T>): Promise<T> {
+  const ra = (hangDoi.get(accountId) ?? Promise.resolve()).then(viec);
+  hangDoi.set(accountId, ra.catch(() => {}));
+  return ra;
+}
+
+/** Dừng lượt đang chạy và chờ nó thoát hẳn, để ảnh QR của nó không ghi đè ảnh của lượt sau. */
+async function dungLuot(h: LoginHandle | undefined): Promise<void> {
+  if (!h || h.luot.ketThuc || h.child.pid === undefined) return;
+  const nhom = -h.child.pid; // detached: lệnh và tiến trình con của nó là một nhóm
+  const gui = (tin: NodeJS.Signals) => {
+    try {
+      process.kill(nhom, tin);
+    } catch {
+      /* vừa thoát */
+    }
+  };
+  const choThoat = () => {
+    let hen: ReturnType<typeof setTimeout>;
+    return Promise.race([h.xong, new Promise<void>((r) => (hen = setTimeout(r, CHO_DUNG_MS)))]).finally(() => clearTimeout(hen));
+  };
+  h.biDung = true;
+  gui("SIGTERM");
+  await choThoat();
+  gui("SIGKILL"); // cả khi lệnh đã thoát: tiến trình con còn sống sẽ ghi ảnh đè lên lượt sau
+  if (!h.luot.ketThuc) await choThoat();
+}
+
+const xemNhatKy = async (): Promise<LuotDangNhap["nhatKy"]> => {
+  try {
+    const s = await stat(HOOK_LOG);
+    return { ino: s.ino, co: s.size };
+  } catch (e) {
+    return (e as NodeJS.ErrnoException).code === "ENOENT" ? null : "loi";
+  }
+};
+
+const dauAnh = async (accountId: string): Promise<DauAnh> => {
+  try {
+    const s = await stat(qrFile(accountId));
+    return { mtimeMs: s.mtimeMs, size: s.size };
+  } catch {
+    return null;
+  }
+};
+
+/** Ảnh QR do chính lượt này ghi; ảnh có sẵn từ trước khi chạy lệnh thì không tính. Ghi `anhLuc` ở lần thấy đầu. */
+async function anhCuaLuot(accountId: string, h: LoginHandle): Promise<string | null> {
+  const dau = await dauAnh(accountId);
+  if (!dau || dau.size === 0) return null;
+  if (h.anhCu && dau.mtimeMs === h.anhCu.mtimeMs && dau.size === h.anhCu.size) return null;
+  h.luot.anhLuc ??= dau.mtimeMs;
+  return readQr(accountId);
+}
+
+/**
+ * Xin mã QR: dừng lượt cũ của tài khoản (mã của nó có thể đã chết), chạy lệnh đăng nhập mới, chờ ảnh tối đa 20 giây.
+ * Lệnh thật cần tới 35 giây mới có mã — ảnh ra muộn thì `zaloLoginStatus` trả.
+ */
 export async function startZaloLogin(
   accountId: string,
 ): Promise<{ qrBase64: string | null; startedAt: string }> {
   if (!isZaloAdminAvailable()) throw new Error(CLOUD_ERR);
   const cfg = await readCfg();
   requireLoginAccount(cfg, accountId);
-  const existing = logins.get(accountId);
-  if (existing && existing.child.exitCode === null) {
-    const b64 = await readQr(accountId);
-    return { qrBase64: b64, startedAt: new Date(existing.startedAt).toISOString() };
-  }
   const { spawn } = await import("node:child_process");
-  const proc = spawn(OPENCLAW, ["channels", "login", "--channel", "zalouser", "--account", accountId], {
-    detached: true,
-    stdio: "ignore",
+  const h = await trongHang(accountId, async (): Promise<LoginHandle> => {
+    await dungLuot(logins.get(accountId));
+    const luot: LuotDangNhap = { startedAt: Date.now(), nhatKy: await xemNhatKy(), anhLuc: null, ketThuc: null };
+    const anhCu = await dauAnh(accountId);
+    const proc = spawn(OPENCLAW, ["channels", "login", "--channel", "zalouser", "--account", accountId], {
+      detached: true,
+      stdio: "ignore",
+    });
+    const xong = new Promise<void>((ra) => {
+      const ghi = (ma: number | null) => {
+        // Trang vừa dừng lệnh này: thoát 0 là thoát sạch theo lệnh dừng, không phải đã quét.
+        luot.ketThuc ??= { luc: Date.now(), ma: ma === 0 && moi.biDung ? null : ma };
+        if (moi.biGo) {
+          if (logins.get(accountId) === moi) logins.delete(accountId);
+        } else if (luot.ketThuc.ma === 0) thanhCong.set(accountId, luot);
+        ra();
+      };
+      proc.once("exit", ghi);
+      proc.once("error", () => ghi(null));
+    });
+    proc.unref();
+    const moi: LoginHandle = { child: proc, luot, anhCu, xong, biDung: false, biGo: false };
+    logins.set(accountId, moi);
+    return moi;
   });
-  proc.unref();
-  logins.set(accountId, { child: proc, startedAt: Date.now() });
-  // QR sinh không tức thì — chờ tối đa 20s
-  for (let i = 0; i < 20; i++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    const b64 = await readQr(accountId);
-    if (b64) return { qrBase64: b64, startedAt: new Date().toISOString() };
+  const startedAt = new Date(h.luot.startedAt).toISOString();
+  for (const het = Date.now() + CHO_QR_MS; Date.now() < het; ) {
+    if (logins.get(accountId) !== h) break; // đã huỷ, hoặc lượt khác thay
+    const daThoat = h.luot.ketThuc !== null; // xem TRƯỚC khi đọc ảnh: lệnh ghi ảnh rồi thoát ngay vẫn trả được ảnh
+    const qrBase64 = await anhCuaLuot(accountId, h);
+    if (qrBase64) return { qrBase64, startedAt };
+    if (daThoat) break;
+    await new Promise((r) => setTimeout(r, 250));
   }
-  return { qrBase64: null, startedAt: new Date().toISOString() };
+  return { qrBase64: null, startedAt };
 }
 
 async function readQr(accountId: string): Promise<string | null> {
@@ -410,45 +508,86 @@ async function readQr(accountId: string): Promise<string | null> {
   }
 }
 
+/** Lượt đăng nhập của tài khoản: ảnh QR còn quét được (chỉ khi lệnh còn chạy và mã chưa quá 100 giây), lượt này, lượt thành công gần nhất. */
 export async function zaloLoginStatus(accountId: string): Promise<{
   qrBase64: string | null;
   processAlive: boolean;
-  connected: boolean | null;
+  luot: LuotDangNhap | null;
+  thanhCong: LuotDangNhap | null;
 }> {
-  if (!isZaloAdminAvailable()) return { qrBase64: null, processAlive: false, connected: null };
-  const handle = logins.get(accountId);
-  const qrBase64 = await readQr(accountId);
-  let connected: boolean | null = null;
-  try {
-    // CLI ~1.4s — cache stdout 10s cho mọi account (poll 3s không đập CLI)
-    let stdout = statusCache.text;
-    if (!stdout || Date.now() - statusCache.at > 10_000) {
-      stdout = (await run(OPENCLAW, ["channels", "status"], { timeout: 15000 })).stdout;
-      statusCache = { at: Date.now(), text: stdout };
-    }
-    const re = new RegExp(`Zalo Personal(\\s+${accountId})?\\s*:[^\\n]*connected`);
-    connected = re.test(stdout);
-  } catch {
-    /* gateway không trả lời — để null */
+  const h = isZaloAdminAvailable() ? logins.get(accountId) : undefined;
+  const xongTruoc = isZaloAdminAvailable() ? (thanhCong.get(accountId) ?? null) : null;
+  if (!h) return { qrBase64: null, processAlive: false, luot: null, thanhCong: xongTruoc };
+  const anh = await anhCuaLuot(accountId, h);
+  const processAlive = h.luot.ketThuc === null;
+  const conHan = h.luot.anhLuc !== null && Date.now() - h.luot.anhLuc < QR_SONG_MS;
+  return { qrBase64: processAlive && conHan ? anh : null, processAlive, luot: h.luot, thanhCong: thanhCong.get(accountId) ?? null };
+}
+
+/** Lệnh xem trạng thái mất khoảng 1,4 giây — nhớ đầu ra 10 giây cho mọi tài khoản, các lời hỏi cùng lúc chung một lệnh. */
+const NHO_TRANG_THAI_MS = 10_000;
+let statusCache: { at: number; text: Promise<string> } | null = null;
+
+const CHU_KENH = ["running", "stopped", "connected", "disconnected"];
+
+/**
+ * Kênh của tài khoản có nối không, đọc từ đầu ra `openclaw channels status`. null: không biết (gateway im nên lệnh chỉ
+ * in theo cấu hình, hoặc không có dòng của tài khoản). Tên tài khoản do người đặt nên chỉ đọc phần sau nhãn.
+ */
+export function trangThaiKenh(stdout: string, accountId: string): boolean | null {
+  if (stdout.includes("config-only status")) return null;
+  const nhan = `- Zalo Personal ${accountId}`;
+  for (const dong of stdout.split("\n")) {
+    if (!dong.startsWith(`${nhan}: `) && !dong.startsWith(`${nhan} (`)) continue;
+    const sau = /^(?: \(.*\))?: ((?:enabled|disabled|configured|not configured|linked|not linked|running|stopped)\b.*)$/.exec(dong.slice(nhan.length));
+    const chu = sau?.[1].split(",").map((c) => c.trim()) ?? [];
+    if (!chu.some((c) => CHU_KENH.includes(c))) return null;
+    return chu.includes("connected");
   }
-  return {
-    qrBase64,
-    processAlive: !!handle && handle.child.exitCode === null,
-    connected,
-  };
+  return null;
+}
+
+/** Kênh của tài khoản đang nối không; gateway không trả lời thì null. */
+export async function kenhNoi(accountId: string): Promise<boolean | null> {
+  if (!isZaloAdminAvailable()) return null;
+  // Trị tuyệt đối: đồng hồ máy chỉnh lùi thì câu đã nhớ mang giờ tương lai, không được coi là còn mới.
+  if (!statusCache || Math.abs(Date.now() - statusCache.at) > NHO_TRANG_THAI_MS) {
+    const text = run(OPENCLAW, ["channels", "status"], { timeout: 15000 }).then((r) => r.stdout);
+    statusCache = { at: Date.now(), text };
+  }
+  try {
+    return trangThaiKenh(await statusCache.text, accountId);
+  } catch {
+    return null;
+  }
 }
 
 /** Có tiến trình đăng nhập QR đang chạy cho tài khoản này không (huỷ khi không có gì thì không ghi audit). */
 export function coTienTrinhDangNhap(accountId: string): boolean {
-  const handle = logins.get(accountId);
-  return !!handle && handle.child.exitCode === null;
+  const h = logins.get(accountId);
+  return !!h && h.luot.ketThuc === null;
 }
 
+/**
+ * Tài khoản sắp bị gỡ: quên lần đăng nhập của phiên cũ, để thêm lại đúng mã này không hiện giờ bài cũ. Lệnh đang chạy thì
+ * không dừng — nó tự kết thúc và lúc ấy không dựng lại mốc.
+ */
+function quenDangNhap(accountId: string): void {
+  thanhCong.delete(accountId);
+  const h = logins.get(accountId);
+  if (!h) return;
+  h.biGo = true;
+  if (h.luot.ketThuc) logins.delete(accountId);
+}
+
+/** Huỷ lượt đang chạy. Mốc của lượt thành công trước đó giữ nguyên. */
 export async function cancelZaloLogin(accountId: string): Promise<void> {
   if (!isZaloAdminAvailable()) return;
-  const handle = logins.get(accountId);
-  if (handle && handle.child.exitCode === null) handle.child.kill("SIGTERM");
-  logins.delete(accountId);
+  await trongHang(accountId, async () => {
+    const h = logins.get(accountId);
+    logins.delete(accountId);
+    await dungLuot(h);
+  });
 }
 
 // ---------- Directory nhóm (membership thật) ----------

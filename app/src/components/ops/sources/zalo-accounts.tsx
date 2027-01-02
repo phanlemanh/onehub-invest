@@ -20,6 +20,7 @@ import { fmtInt } from "@/lib/format"
 import { ConfirmDelete } from "./confirm-delete"
 import { ZaloAccountRow, type ZaloAccount } from "./zalo-account-row"
 import { ZaloGroupsGrid, type ZaloGroup } from "./zalo-groups-grid"
+import { canHoi, trangThaiHang, type KetQuaHoi } from "./zalo-login-state"
 import { ZaloQrDialog } from "./zalo-qr-dialog"
 
 type GroupsResult = { groups: ZaloGroup[] | null; error: string | null }
@@ -39,6 +40,31 @@ async function fetchGroups(accountId: string, refresh = false): Promise<GroupsRe
     return { groups: b.groups, error: null }
   } catch (e) {
     return { groups: null, error: e instanceof Error ? e.message : "lỗi tải nhóm" }
+  }
+}
+
+const LOGIN = "/api/v1/ops/zalo/login"
+const DANG_XIN: KetQuaHoi = {
+  qrBase64: null,
+  processAlive: true,
+  trangThai: { ma: "sinh-ma", dangNhapLuc: null, luc: null, han: null, nhacLuc: null },
+  truoc: null,
+}
+
+/** Máy chủ xem trạng thái kênh mất tới 15 giây; quá 20 giây là lời hỏi treo, bỏ để nhịp sau hỏi lại. */
+const HOI_TOI_DA_MS = 20_000
+/** Lời xin mã trả sau nhiều nhất khoảng 30 giây: dừng lượt cũ 10 giây, chờ ảnh 20 giây. */
+const XIN_TOI_DA_MS = 60_000
+/** Mã QR sống 100 giây; máy chủ ẩn trước, trang tự ẩn khi không hỏi được máy chủ. */
+const QR_SONG_MS = 100_000
+
+async function fetchCoHan(url: string, ms: number, init?: RequestInit): Promise<Response> {
+  const c = new AbortController()
+  const hen = setTimeout(() => c.abort(), ms)
+  try {
+    return await fetch(url, { ...init, signal: c.signal })
+  } finally {
+    clearTimeout(hen)
   }
 }
 
@@ -104,10 +130,15 @@ function LocalAccounts() {
   const [groupsLoading, setGroupsLoading] = useState(false)
   const [groupsError, setGroupsError] = useState<string | null>(null)
   const [newId, setNewId] = useState("")
-  const [qr, setQr] = useState<{ accountId: string; base64: string | null } | null>(null)
-  const [connected, setConnected] = useState<boolean | null>(null)
+  /** Tài khoản đang mở hộp QR. */
+  const [hop, setHop] = useState<string | null>(null)
+  const [dangNhap, setDangNhap] = useState<Record<string, KetQuaHoi | undefined>>({})
   const [removing, setRemoving] = useState<string | null>(null)
-  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const dangNhapRef = useRef<Record<string, KetQuaHoi | undefined>>({})
+  /** Tăng mỗi lần bấm xin mã hay huỷ — phản hồi của lượt cũ về muộn thì bỏ. */
+  const luotRef = useRef<Record<string, number>>({})
+  /** Lượt đang chờ lời xin mã trả lời: máy chủ còn nói về lượt cũ, chưa hỏi vội. */
+  const dangXinRef = useRef<Record<string, number>>({})
 
   // Tài khoản đang chọn bị gỡ (hoặc chưa từng có) → rơi về tài khoản đầu tiên; suy lúc render.
   const selected = accounts && !accounts.some((a) => a.accountId === picked) ? (accounts[0]?.accountId ?? "default") : picked
@@ -149,56 +180,108 @@ function LocalAccounts() {
     }
   }, [selected, applyGroups])
 
-  // Chọn/refresh lại → nếu có process login đang chạy cho account này (bắt đầu từ CLI/API
-  // ngoài UI), hiện luôn hộp QR thay vì im lặng.
+  /** Mã QR của từng tài khoản và lúc trang thấy nó lần đầu. */
+  const maTuRef = useRef<Record<string, { qr: string; luc: number }>>({})
+
+  const ghiDangNhap = useCallback((accountId: string, v: KetQuaHoi | undefined) => {
+    dangNhapRef.current = { ...dangNhapRef.current, [accountId]: v }
+    setDangNhap(dangNhapRef.current)
+    if (v?.trangThai === null) setHop((h) => (h === accountId ? null : h)) // máy chủ không còn lượt nào để nói tới
+  }, [])
+
+  /** Hỏi trạng thái đăng nhập một lần. Mất mạng hay lỗi thì giữ trạng thái đang có, nhịp sau hỏi lại. */
+  const hoiDangNhap = useCallback(
+    async (accountId: string): Promise<KetQuaHoi | null> => {
+      if (dangXinRef.current[accountId] !== undefined) return null
+      const luot = luotRef.current[accountId]
+      try {
+        const r = await fetchCoHan(`${LOGIN}?account=${encodeURIComponent(accountId)}`, HOI_TOI_DA_MS)
+        if (!r.ok) return null
+        const v = (await r.json()) as KetQuaHoi
+        if (luotRef.current[accountId] !== luot) return null
+        ghiDangNhap(accountId, v)
+        return v
+      } catch {
+        return null
+      }
+    },
+    [ghiDangNhap]
+  )
+
+  // Chọn tài khoản → nếu có lệnh đăng nhập đang chạy cho nó (bắt đầu từ CLI, API hay tab khác),
+  // hiện luôn hộp QR thay vì im lặng.
   useEffect(() => {
     if (!selected) return
-    ;(async () => {
-      const r = await fetch(`/api/v1/ops/zalo/login?account=${encodeURIComponent(selected)}`)
-      if (!r.ok) return
-      const s = await r.json()
-      if (s.processAlive && s.qrBase64) {
-        setQr({ accountId: selected, base64: s.qrBase64 })
-        setConnected(s.connected)
-      }
+    let stale = false
+    void (async () => {
+      const v = await hoiDangNhap(selected)
+      if (!stale && v?.processAlive && v.qrBase64) setHop(selected)
     })()
-  }, [selected])
-
-  // Poll trạng thái login khi có QR đang chờ quét
-  useEffect(() => {
-    if (!qr) return
-    pollRef.current = setInterval(async () => {
-      const r = await fetch(`/api/v1/ops/zalo/login?account=${encodeURIComponent(qr.accountId)}`)
-      if (!r.ok) return
-      const s = await r.json()
-      setConnected(s.connected)
-      if (s.qrBase64 && !qr.base64) setQr({ ...qr, base64: s.qrBase64 })
-      if (s.connected === true) {
-        if (pollRef.current) clearInterval(pollRef.current)
-        toast.success("Đã kết nối", { description: `Tài khoản ${qr.accountId}` })
-      }
-    }, 3000)
     return () => {
-      if (pollRef.current) clearInterval(pollRef.current)
+      stale = true
     }
-  }, [qr])
+  }, [selected, hoiDangNhap])
 
-  /** Bắt đầu (hoặc tái bắt đầu) QR login cho một tài khoản — tạo mới lẫn tài khoản sẵn có. */
-  const startQr = useCallback(async (accountId: string) => {
-    const lr = await fetch("/api/v1/ops/zalo/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ accountId }),
-    })
-    const lb = await lr.json()
-    if (!lr.ok) {
-      toast.error("Không tạo được mã QR", { description: lb.error })
-      return
+  // Theo mọi tài khoản còn đổi trạng thái, kể cả khi hộp đã đóng: 3 giây khi hộp mở, 10 giây khi đóng.
+  const maTaiKhoan = accounts?.map((a) => a.accountId).join(" ") ?? ""
+  useEffect(() => {
+    if (!maTaiKhoan) return
+    let dung = false
+    let hen: ReturnType<typeof setTimeout>
+    const nhip = async () => {
+      const ids = canHoi(maTaiKhoan.split(" "), dangNhapRef.current)
+      await Promise.all(ids.map(hoiDangNhap))
+      if (!dung) hen = setTimeout(nhip, hop ? 3000 : 10_000)
     }
-    setQr({ accountId, base64: lb.qrBase64 })
-    setConnected(null)
-    toast("Quét mã QR bằng Zalo", { description: `Số điện thoại của tài khoản ${accountId}` })
-  }, [])
+    void nhip()
+    return () => {
+      dung = true
+      clearTimeout(hen)
+    }
+  }, [maTaiKhoan, hop, hoiDangNhap])
+
+  const qrDangHien = hop ? (dangNhap[hop]?.qrBase64 ?? null) : null
+  useEffect(() => {
+    if (!hop || !qrDangHien) return
+    if (maTuRef.current[hop]?.qr !== qrDangHien) maTuRef.current[hop] = { qr: qrDangHien, luc: Date.now() }
+    const hen = setTimeout(
+      () => ghiDangNhap(hop, { ...DANG_XIN, trangThai: { ...DANG_XIN.trangThai!, ma: "ma-het-han" } }),
+      maTuRef.current[hop].luc + QR_SONG_MS - Date.now()
+    )
+    return () => clearTimeout(hen)
+  }, [hop, qrDangHien, ghiDangNhap])
+
+  /** Xin mã QR cho một tài khoản — tạo mới, đăng nhập lại hay «Mã QR mới». Hộp mở ngay, không chờ mã. */
+  const startQr = useCallback(
+    async (accountId: string) => {
+      const luot = (luotRef.current[accountId] ?? 0) + 1
+      luotRef.current[accountId] = luot
+      dangXinRef.current[accountId] = luot
+      ghiDangNhap(accountId, DANG_XIN)
+      setHop(accountId)
+      let loi: string | null = null
+      try {
+        const r = await fetchCoHan(LOGIN, XIN_TOI_DA_MS, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ accountId }),
+        })
+        const b = (await r.json()) as KetQuaHoi & { error?: string }
+        if (luotRef.current[accountId] !== luot) return
+        if (r.ok) ghiDangNhap(accountId, b)
+        else loi = b.error ?? `HTTP ${r.status}`
+      } catch {
+        loi = "Mất kết nối với máy chủ"
+      } finally {
+        if (dangXinRef.current[accountId] === luot) delete dangXinRef.current[accountId]
+      }
+      if (loi === null || luotRef.current[accountId] !== luot) return
+      ghiDangNhap(accountId, undefined) // hỏi lại máy chủ xem lượt nào đang chạy
+      setHop((h) => (h === accountId ? null : h))
+      toast.error("Không tạo được mã QR", { description: loi })
+    },
+    [ghiDangNhap]
+  )
 
   const createAccount = async () => {
     const r = await fetch("/api/v1/ops/zalo/accounts", {
@@ -237,11 +320,15 @@ function LocalAccounts() {
   }
 
   const cancelLogin = async () => {
-    if (!qr) return
-    const r = await fetch(`/api/v1/ops/zalo/login?account=${encodeURIComponent(qr.accountId)}`, { method: "DELETE" })
-    setQr(null)
-    setConnected(null)
-    if (!r.ok) toast.error("Không huỷ được lệnh đăng nhập")
+    if (!hop) return
+    const accountId = hop
+    const luot = (luotRef.current[accountId] ?? 0) + 1
+    luotRef.current[accountId] = luot
+    delete dangXinRef.current[accountId]
+    setHop(null)
+    const r = await fetch(`${LOGIN}?account=${encodeURIComponent(accountId)}`, { method: "DELETE" }).catch(() => null)
+    if (luotRef.current[accountId] === luot) ghiDangNhap(accountId, undefined) // lần đăng nhập thành công trước đó (nếu có) hiện lại ở nhịp hỏi sau
+    if (!r?.ok) toast.error("Không huỷ được lệnh đăng nhập")
     else toast("Đã huỷ lệnh đăng nhập", { description: "Bấm Đăng nhập QR khi sẵn sàng số điện thoại." })
   }
 
@@ -256,22 +343,6 @@ function LocalAccounts() {
     if (!r.ok) toast.error("Không gỡ được tài khoản", { description: b.error })
     else toast.success("Đã gỡ tài khoản", { description: `${accountId} — phiên đăng nhập đã thoát` })
     await loadAccounts()
-  }
-
-  const retryLogin = async (accountId: string) => {
-    const lr = await fetch("/api/v1/ops/zalo/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ accountId }),
-    })
-    const lb = await lr.json()
-    if (!lr.ok) {
-      toast.error("Không tạo được mã QR mới", { description: lb.error })
-      return
-    }
-    setQr({ accountId, base64: lb.qrBase64 })
-    setConnected(null)
-    toast("Đã tạo mã QR mới")
   }
 
   return (
@@ -305,8 +376,10 @@ function LocalAccounts() {
               <ZaloAccountRow
                 account={a}
                 selected={a.accountId === selected}
+                trangThai={trangThaiHang(dangNhap[a.accountId])}
                 onSelect={() => setSelected(a.accountId)}
                 onLogin={() => startQr(a.accountId)}
+                onShowLogin={() => setHop(a.accountId)}
                 onRemove={a.accountId !== "default" ? () => setRemoving(a.accountId) : undefined}
               />
             </FramePanel>
@@ -317,13 +390,17 @@ function LocalAccounts() {
       <ZaloGroupsGrid account={selected} groups={groups} busy={groupsBusy} error={groupsError} onReload={() => loadGroups(selected, true)} onToggle={toggleGroup} />
 
       <ZaloQrDialog
-        qr={qr}
-        connected={connected}
+        accountId={hop}
+        kq={hop ? dangNhap[hop] : undefined}
         onOpenChange={(open) => {
-          if (!open) setQr(null)
+          if (!open) setHop(null)
         }}
-        onRetry={() => qr && retryLogin(qr.accountId)}
+        onRetry={() => hop && startQr(hop)}
         onCancelLogin={cancelLogin}
+        onViewGroups={() => {
+          if (hop) setSelected(hop)
+          setHop(null)
+        }}
       />
       <ConfirmDelete
         open={removing !== null}

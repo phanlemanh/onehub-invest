@@ -1,0 +1,54 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VH6 báo có bài sau khi quét QR: bản mẫu</title>
+<style>
+:root{--bg:oklch(1 0 0);--fg:oklch(.145 0 0);--card:oklch(1 0 0);--muted:oklch(.97 0 0);--mfg:oklch(.5 0 0);--bd:oklch(.922 0 0);--pri:oklch(.205 0 0);--prif:oklch(.985 0 0);--ok:#065f46;--okb:#d1fae5;--info:#5b21b6;--infob:#ede9fe;--warn:#713f12;--warnb:#fef9c3;--err:#991b1b;--errb:#fee2e2;color-scheme:light}
+.dark{--bg:oklch(.145 0 0);--fg:oklch(.985 0 0);--card:oklch(.205 0 0);--muted:oklch(.269 0 0);--mfg:oklch(.75 0 0);--bd:oklch(1 0 0/14%);--pri:oklch(.922 0 0);--prif:oklch(.205 0 0);--ok:#6ee7b7;--okb:#064e3b;--info:#c4b5fd;--infob:#3b1d7a;--warn:#fde68a;--warnb:#4d3a06;--err:#fca5a5;--errb:#5b1717;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/20px Geist,ui-sans-serif,system-ui,sans-serif}
+.dieu{background:var(--muted);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;flex-direction:column;gap:8px;font-size:12px}
+.dieu div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.dieu button{font:inherit;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--mfg);cursor:pointer}
+.dieu button[aria-pressed=true]{background:var(--pri);color:var(--prif)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:12px}
+.phu{color:var(--mfg);font-size:12px;line-height:17px}h1{font-size:20px;line-height:28px;margin:2px 0 8px;letter-spacing:-.02em}
+.frame{border:1px solid var(--bd);border-radius:14px;background:color-mix(in oklch,var(--muted) 50%,transparent);padding:3px}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}.panel h3,.hop h2{font-size:14px;font-weight:500;margin:0}
+.hang{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.ten{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:ui-monospace,monospace}
+.b{display:inline-flex;align-items:center;font:500 12px/16px ui-sans-serif,system-ui,sans-serif;padding:2px 8px;border-radius:7px;border:1px solid transparent}.b.o{border-color:var(--bd)}
+.b.ok{background:var(--okb);color:var(--ok)}.b.info{background:var(--infob);color:var(--info)}.b.warn{background:var(--warnb);color:var(--warn)}.b.err{background:var(--errb);color:var(--err)}
+.nut{font:500 13px/18px inherit;font-family:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg);cursor:pointer}.nut.p{background:var(--pri);color:var(--prif);border-color:var(--pri)}.nut.g{border-color:transparent;background:transparent}
+.nuts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.man{position:relative;min-height:520px}.phunen{position:absolute;inset:0;background:oklch(0 0 0/.25);border-radius:14px;display:flex;align-items:flex-start;justify-content:center;padding:24px 8px}
+.hop{background:var(--card);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:448px;padding:16px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px oklch(0 0 0/.18)}
+.hop h2{font-size:16px}.hop p{margin:4px 0 0}.giua{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.bao{border:1px solid var(--bd);border-radius:10px;padding:12px;text-align:left;width:100%}.bao ol{margin:8px 0 0;padding-left:18px}.bao li{margin:4px 0}.bao a{color:inherit}
+.chan{border-top:1px solid var(--bd);margin:0 -16px -16px;padding:12px 16px;background:var(--muted);border-radius:0 0 14px 14px}
+.sk{width:192px;height:192px;border-radius:8px;background:var(--muted)}.nho{font-size:12px;color:var(--mfg)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+</style></head><body>
+<div class="dieu"><div><b>Bản mẫu VH6, dữ liệu giả</b></div><div id="ca" role="group" aria-label="Tình huống"></div><div id="cd"></div></div>
+<main><div><div class="phu">Vận hành · Nguồn dữ liệu</div><h1>Nguồn dữ liệu</h1></div><div class="man" id="man"></div></main>
+<script>
+const qr=(()=>{let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;let g="";for(let y=0;y<25;y++)for(let x=0;x<25;x++){const goc=(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);if(!goc&&r()>.5)g+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}for(const [x,y] of [[0,0],[18,0],[0,18]])g+=`<path fill-rule="evenodd" d="M${x} ${y}h7v7h-7zM${x+1} ${y+1}v5h5v-5z"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;return`<svg width="192" height="192" viewBox="-2 -2 29 29" style="background:#fff;border-radius:8px" role="img" aria-label="Mã QR giả">${g}</svg>`})();
+const kiem=`<ol><li>Bấm <b>Xem nhóm</b>: nhóm cần thu còn bật không.</li><li>Mở <a href="#">Thu thập</a>: kênh còn báo nối không.</li><li>Quá 15 phút vẫn không có: mở runbook «Kênh S03 đứt», làm đủ bước 5.</li></ol>`;
+const CA={
+ cho:{ten:"Chờ quét",b:["o","Đang chờ quét"],than:qr,nut:["g:Huỷ đăng nhập","Mã QR mới"],mota:1},
+ xin:{ten:"Đang xin mã",b:["o","Đang xin mã QR"],than:`<div class="sk" aria-hidden="true"></div>`,nut:["g:Huỷ đăng nhập"]},
+ matma:{ten:"Mã hết hạn",b:["warn","Mã đã hết hạn"],than:`<div class="bao"><b>Mã QR chỉ dùng được 100 giây</b><p class="nho">Bấm «Mã QR mới» khi đã cầm điện thoại.</p></div>`,nut:["g:Huỷ đăng nhập","Mã QR mới"]},
+ khongma:{ten:"Không có mã",b:["warn","Chưa có mã QR"],than:`<div class="bao"><b>Lệnh đăng nhập dừng trước khi có mã</b><p class="nho">Thường gặp khi tài khoản vẫn còn phiên: quét lại không giúp. Mở <a href="#">Thu thập</a> xem kênh còn nối không.</p></div>`,nut:["Mã QR mới"]},
+ hethan:{ten:"Quét không thành",b:["warn","Chưa đăng nhập được"],than:`<div class="bao"><b>Lần quét không thành, hoặc bị từ chối trên điện thoại</b><p class="nho">Bấm «Mã QR mới» khi đã cầm điện thoại.</p></div>`,nut:["Mã QR mới"]},
+ doi:{ten:"Chờ bài đầu tiên",b:["info","Chờ bài đầu tiên"],than:`<div class="bao"><b>Đã đăng nhập lúc 19:38</b><p class="nho">Đang chờ bài đầu tiên từ các nhóm. Chưa có trước 19:48 thì trang sẽ nhắc cần kiểm gì. Đóng hộp này vẫn xem được ở hàng tài khoản.</p></div>`,nut:[]},
+ co:{ten:"Đã có bài",b:["ok","Bài mới đầu tiên lúc 19:39"],than:`<div class="bao"><b>S03 đã chảy lại</b><p class="nho">Đăng nhập lúc 19:38, bài đầu tiên vào kho lúc 19:39.</p></div>`,nut:[]},
+ qua:{ten:"Quá 10 phút",b:["warn","Chưa có bài sau 10 phút"],than:`<div class="bao"><b>Đã đăng nhập lúc 19:38 nhưng chưa có bài</b>${kiem}</div>`,nut:["Xem nhóm"]},
+ dem:{ten:"Quá 30 phút, ban đêm",b:["warn","Chưa có bài sau 30 phút"],than:`<div class="bao"><b>Đã đăng nhập lúc 01:10 nhưng chưa có bài</b>${kiem}</div>`,nut:["Xem nhóm"]},
+ kho:{ten:"Bài không vào kho",b:["err","Bài tới máy, chưa vào kho"],than:`<div class="bao"><b>Đăng nhập tốt, chỗ hỏng ở bước ghi</b><p class="nho">Bài đầu tiên tới lúc 19:39 nhưng dịch vụ nhận bài không ghi được. Kiểm dịch vụ nhận bài. Không cần quét lại QR.</p></div>`,nut:[]},
+ mat:{ten:"Mất nối",b:["err","Mất kết nối"],than:`<div class="bao"><b>Kênh báo mất nối sau khi đăng nhập</b><p class="nho">Quét lại không giúp vì tài khoản đã có phiên. Mở <a href="#">Thu thập</a> xem kênh, rồi làm theo runbook «Kênh S03 đứt».</p></div>`,nut:[]},
+ doc:{ten:"Không đọc được nhật ký",b:["err","Không đọc được nhật ký"],than:`<div class="bao"><b>Đã đăng nhập lúc 19:38, chưa biết có bài hay không</b><p class="nho">Trang không đọc được nhật ký nhận bài. Mở <a href="#">Thu thập</a> xem giờ bài cuối.</p></div>`,nut:[]}};
+const st={ca:"doi",mo:true,toi:false};
+const nut=t=>{const g=t.startsWith("g:");return`<button class="nut${g?" g":""}">${g?t.slice(2):t}</button>`};
+function ve(){document.documentElement.classList.toggle("dark",st.toi);const c=CA[st.ca];
+ document.getElementById("ca").innerHTML=Object.entries(CA).map(([k,v])=>`<button data-ca="${k}" aria-pressed="${k===st.ca}">${v.ten}</button>`).join("");
+ document.getElementById("cd").innerHTML=`<button data-mo aria-pressed="${!st.mo}">Đóng hộp, xem hàng tài khoản</button><button data-toi aria-pressed="${st.toi}">Nền tối</button>`;
+ document.getElementById("man").innerHTML=`<div class="frame"><div class="panel"><h3>Tài khoản Zalo</h3><div class="phu">Thêm tài khoản bằng QR · gán nhóm thu · 1 nhóm – 1 tài khoản</div></div></div>
+ <div class="frame" style="margin-top:12px"><div class="panel hang"><div><div class="ten">tk-mau <span class="b o">12 nhóm bật</span> <span class="b ${c.b[0]}" role="status">${c.b[1]}</span></div><div class="phu" style="margin-top:4px">Chưa có tên hiển thị · hồ sơ tk-mau</div></div><div class="nuts"><button class="nut">Xem nhóm</button><button class="nut" data-mohop>Đăng nhập QR</button></div></div></div>
+ ${st.mo?`<div class="phunen"><section class="hop" role="dialog" aria-label="Đăng nhập"><header><h2>Đăng nhập tk-mau</h2>${c.mota?`<p class="phu">Mở ứng dụng Zalo trên điện thoại của số dùng cho tài khoản này rồi quét mã. Mã hết hạn sau 100 giây.</p>`:""}</header><div class="giua">${st.ca==="cho"?c.than:""}<span class="b ${c.b[0]}" role="status">${c.b[1]}</span>${st.ca==="cho"?"":c.than}</div><footer class="chan nuts">${c.nut.map(nut).join("")}<button class="nut p" data-xong>Xong</button></footer></section></div>`:""}`}
+document.onclick=e=>{const b=e.target.closest("button,a");if(!b)return;if(b.tagName==="A")e.preventDefault();if(b.dataset.ca)st.ca=b.dataset.ca;else if("mo" in b.dataset)st.mo=!st.mo;else if("toi" in b.dataset)st.toi=!st.toi;else if("xong" in b.dataset)st.mo=false;else if("mohop" in b.dataset)st.mo=true;else return;ve()};
+const h=new URLSearchParams(location.hash.slice(1));if(h.get("ca"))st.ca=h.get("ca");if(h.has("dong"))st.mo=false;if(h.has("toi"))st.toi=true;ve();
+</script></body></html>
