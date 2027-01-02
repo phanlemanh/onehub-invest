@@ -28,12 +28,12 @@
 
 ## Quyết định mới ở bước này
 
-1. **Chờ Mạnh ở Cổng 1.5, vì làm rõ lời AC-2, AC-5, AC-6: vòng soát hụt thẻ cài thì không tính là đã soát.** Bốn hệ quả:
+1. **Mạnh duyệt ở Cổng 1.5 ngày 02/01 (lối a): vòng soát hụt thẻ cài thì không tính là đã soát.** Bốn hệ quả:
    - Dòng bị đánh Sai ở vòng một không bao giờ được ghi cùng lô, dù vòng hai đạt và dù lô lớn hay nhỏ; nó về duyệt từng thẻ.
    - Dòng của vòng một không bao giờ ghi bậc người. Lô còn từ 75 dòng mới thì vòng hai đạt là đủ căn cứ cho cả lô, dòng vòng một ghi bậc model như dòng ngoài mẫu.
    - Còn dưới 75 dòng mới (lô 76–149) thì vòng hai soát hết phần còn lại, đạt thì chỉ ghi dòng vừa soát ở vòng hai. 25 dòng sạch chưa chứng được 90%. Lô 100 có nhiều nhất 25 dòng cho vòng hai; dòng đã làm nguồn thẻ cài ở vòng một bị bỏ khỏi số ấy.
    - Dòng đã lên màn mà không được ghi thì về duyệt từng thẻ, không vào lô mới khi phiên bản đọc chưa đổi (lý do `da-soat-khong-ghi`). Thiếu rào này thì mở lại màn là có lô mới gồm đúng các dòng vừa soát hụt.
-   Mạnh gật thì sửa lời AC-2, AC-5, AC-6 và E5 trước khi viết mã; không gật thì theo lối anh chọn.
+   Lời AC-2, AC-5, AC-6 và E5 đã sửa theo quyết định này.
 2. **Tệp số đo của lô số WC** nằm ở `app/src/lib/ops/bathrooms-measurement.json`, không ở hồ sơ như thiết kế mục 8: app nạp tĩnh, không dò đường dẫn lúc chạy. Giao kèm là `null`, tức lô số WC đóng.
 3. **`--chi-o` lọc đề xuất, không chỉ lọc thẻ:** lời nhắc chỉ hỏi ô số, nên rẻ hơn ước và 28 thẻ thử cũ sẽ đọc lại.
 4. **Lô «rút do sai» mở lại bằng chữ ký mới:** mỗi dòng của sổ nấc mang mốc ký có giờ; có lần rút do sai sau mốc ấy thì ô đóng.
