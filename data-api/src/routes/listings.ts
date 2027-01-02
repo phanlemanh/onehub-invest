@@ -54,10 +54,10 @@ const NGUON_NGAN_HAN = "S01";
 /** Hai điều kiện nguồn của tập ghép: bán, thuê dài hạn (bảng `sale_offers`) và thuê ngắn hạn (bảng `listings`). */
 type NguonHien = { ban: string; ngan: string };
 
-type LopCot = { cot: ReadonlySet<string>; duAn: boolean };
+type LopCot = { cot: ReadonlySet<string>; duAn: boolean; hang: boolean };
 
 /**
- * Tập cột của `sale_offers` trong lược đồ mà `search_path` hiện hành giải ra (to_regclass), và bảng nối tên dự án có không.
+ * Tập cột của `sale_offers` trong lược đồ mà `search_path` hiện hành giải ra (to_regclass), bảng nối tên dự án và bảng hạng có không.
  * Đọc mỗi lượt gọi, không bộ đệm: đổi lược đồ (hay search_path) không giữ tập cũ.
  */
 export async function docLopCot(): Promise<LopCot> {
@@ -66,14 +66,20 @@ export async function docLopCot(): Promise<LopCot> {
                        WHERE c.table_name = 'sale_offers'
                          AND c.table_schema = (SELECT n.nspname FROM pg_class k JOIN pg_namespace n ON n.oid = k.relnamespace
                                                 WHERE k.oid = to_regclass('sale_offers'))), '{}') AS cot,
-            to_regclass('offer_price_rank') IS NOT NULL AND to_regclass('asset_nodes') IS NOT NULL AS du_an`,
+            to_regclass('offer_price_rank') IS NOT NULL AND to_regclass('asset_nodes') IS NOT NULL AS du_an,
+            to_regclass('offer_price_rank') IS NOT NULL AS hang`,
   );
-  return { cot: new Set<string>(rows[0]?.cot ?? []), duAn: rows[0]?.du_an === true };
+  return { cot: new Set<string>(rows[0]?.cot ?? []), duAn: rows[0]?.du_an === true, hang: rows[0]?.hang === true };
 }
 
 /** Cột tuỳ lược đồ của `sale_offers` (API1): trên cloud không có latitude/longitude; năm cột vị trí có thể vắng ở lược đồ
  *  cũ. Vắng → NULL đúng kiểu để hai nhánh UNION ALL cùng kiểu. Tên cột ghi tại từng chỗ gọi, mỗi chỗ một dòng. */
 const cotTuy = (lc: LopCot, cot: string, kieu: "numeric" | "text" | "int") => (lc.cot.has(cot) ? `o.${cot}` : `NULL::${kieu}`);
+
+/** Tin ngừng rao không ra API (GT22): cùng vế với NGUNG_RAO_AN của app/src/lib/offers-public.ts. Lý do do bước chấm hạng ghi; vế ngày
+ *  thấy cuối để tin vừa đăng lại ra ngay. Chưa có bảng hạng thì không thêm gì. */
+const AN_NGUNG_RAO = ` AND NOT (o.last_seen < now() - interval '21 days' AND EXISTS (SELECT 1 FROM offer_price_rank nr
+              WHERE nr.offer_id = o.offer_id AND nr.ly_do = 'ngung-rao'))`;
 
 /** Hai nhánh của tập ghép, cùng tập cột. `dieuKien*` thêm điều kiện riêng từng bảng (vd tra theo khoá). */
 function tapGhep(lc: LopCot, kinds: Kind[], pKhoa: number, nguonHien: NguonHien, dieuKienBan = "", dieuKienNgan = ""): string {
@@ -99,7 +105,7 @@ function tapGhep(lc: LopCot, kinds: Kind[], pKhoa: number, nguonHien: NguonHien,
              ? ` LEFT JOIN offer_price_rank hp ON hp.offer_id = o.offer_id AND hp.cap = 'du_an'
                  LEFT JOIN asset_nodes hpn ON hpn.id::text = hp.nut`
              : ""
-         } WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(", ")}) AND ${nguonHien.ban}${dieuKienBan}`);
+         } WHERE o.kind IN (${banThue.map((k) => `'${k}'`).join(", ")}) AND ${nguonHien.ban}${lc.hang ? AN_NGUNG_RAO : ""}${dieuKienBan}`);
   }
   if (kinds.includes("rent_st")) {
     nhanh.push(`SELECT ${KHOA_NGAN_HAN("l.id", pKhoa)} AS k, 'rent_st'::text AS kind, '${NGUON_NGAN_HAN}'::text AS source, l.property_type,

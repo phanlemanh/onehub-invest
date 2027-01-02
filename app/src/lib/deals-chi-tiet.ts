@@ -179,6 +179,7 @@ export const CHU_CAN_XAC_MINH = "Cần xác minh";
 
 /** Chữ của từng mã lý do trong offer_price_rank.ly_do (420_price_rank.sql); mã lạ → `CHU_LY_DO_LA`. */
 export const CHU_LY_DO: Record<string, string> = {
+  "ngung-rao": "Ngừng rao — quá 21 ngày không thấy đăng lại",
   "chua-ro-loai": "Chưa rõ loại hình — không so được với căn cùng loại",
   "thieu-phuong": "Chưa rõ phường — không có nhóm để so",
   "thieu-gia": "Thiếu giá hoặc diện tích — không tính được giá/m²",

@@ -4,6 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { pool } from "@/lib/db";
 import { giaiMaKhuVuc } from "@/lib/ma-thi-truong";
 import { OFFER_UNVERIFIED_SOURCE } from "@/lib/offers-filters";
+import { veAnNgungRao } from "@/lib/offers-public";
 import { canCallOpsApi } from "@/lib/ops-access";
 import { KIND } from "@/lib/vocab.generated";
 
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
  * TẠM ĐÓNG cùng chế độ với /api/v1/deals — chỉ bearer OPS_API_TOKEN hoặc phiên ops; người gọi
  * khác nhận 401 trước khi truy vấn. Lý do: cùng bảng sale_offers lẫn tin mock S03 (audit 23/10 P7).
  * Mở lại khi PL2 đã rút tin mock khỏi canonical là quyết riêng — sổ bề mặt: app/src/lib/api-surface.ts.
+ * Tin ngừng rao không trả, như cổng Invest (GT22).
  * Query: ?kind=sale|rent_lt&area=<area_id>&limit=50&since_days=30
  */
 export async function GET(req: Request) {
@@ -29,7 +31,7 @@ export async function GET(req: Request) {
   const sinceDays = Math.min(365, Math.max(1, Number(u.searchParams.get("since_days") ?? 30) || 30));
 
   const params: unknown[] = [kind, sinceDays];
-  let where = `o.kind = $1 AND o.last_seen >= now() - ($2 || ' days')::interval`;
+  let where = `o.kind = $1 AND o.last_seen >= now() - ($2 || ' days')::interval AND ${await veAnNgungRao()}`;
   if (area) {
     params.push(area);
     where += ` AND o.area_id = $${params.length}`;
