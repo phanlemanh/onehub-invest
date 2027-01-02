@@ -6,6 +6,7 @@
 --   · mỗi căn một phiếu: căn S06 trong property_offers (căn nhỏ nhất) hoặc chính tin; giá trị phiếu = tin thấy sau cùng
 --   · nhóm luôn cùng phường × loại × bán/thuê; gia-m2 chia thêm PN khi nhóm cùng PN từ 10 phiếu, không thì lùi (pn-duoi-10)
 --   · từ 10 phiếu: số + nhãn re-trong-phuong khi ≤ p20 và dưới trung vị từ 5%; 5–9: số, không nhãn; dưới 5: không chấm
+--   · tin ngừng rao (offer_status = withdrawn, GT22) → ly_do ngung-rao, không phiếu ở nhóm nào; nhánh này đứng đầu chuỗi loại ra
 --   · dưới trung vị quá 35% → can_xac_minh, vẫn giữ nhãn (QĐ3: không giấu)
 -- Hàng này chỉ sinh cap = 'phuong' (nut = area_id); CG10 thêm cấp dự án vào đầu chuỗi chọn nhóm ở CTE «chon».
 INSERT INTO offer_price_rank (offer_id, kind, property_type, bedrooms, thuoc, gia_tri, cap, nut, pn_nhom, n, trung_vi, p20,
@@ -15,7 +16,7 @@ WITH phi_ly AS (
     FROM jsonb_array_elements(coalesce($2::jsonb, '[]'::jsonb)) x
    GROUP BY 1
 ), tin AS (
-  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.area_id, o.last_seen, o.price_vnd, o.area_m2, o.price_perm2,
+  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.area_id, o.last_seen, o.price_vnd, o.area_m2, o.price_perm2, o.offer_status,
          pl.ly_do AS phi_ly,
          CASE WHEN o.area_m2 > 0 AND o.price_perm2 > 0 THEN 'gia-m2'
               WHEN o.kind = 'rent_lt' AND o.bedrooms IS NOT NULL AND o.price_vnd > 0 THEN 'gia-thang-pn' END AS thuoc
@@ -30,6 +31,7 @@ WITH phi_ly AS (
 ), loc AS (
   SELECT t.*,
          CASE
+           WHEN t.offer_status = 'withdrawn' THEN 'ngung-rao'
            WHEN t.property_type IS NULL OR t.property_type = 'unknown' THEN 'chua-ro-loai'
            WHEN t.area_id IS NULL THEN 'thieu-phuong'
            WHEN t.phi_ly IS NOT NULL THEN 'phi-ly:' || t.phi_ly

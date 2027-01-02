@@ -69,7 +69,7 @@ async function chinh() {
   console.log(`  bản chép: xếp hạng ${(await rows("SELECT max(computed_at)::text AS m FROM offer_price_rank"))[0].m.slice(0, 16)}, tin S03 mới nhất ${(await rows("SELECT max(last_seen)::text AS m FROM sale_offers WHERE source = 'S03'"))[0].m.slice(0, 16)}`);
   console.log(`  tin bán S03 ${tin.length} · dòng ${s03.length} · ${ti.toFixed(1)}% · mọi nguồn ${moi} dòng · cộng số tin trên các dòng S03 ${tong}`);
   const g = await rows(`SELECT h.same_home_group AS g, count(*)::int AS n, count(DISTINCT coalesce(o.seller_phone_hash, NULLIF(o.seller_ref, ''), o.offer_id))::int AS nguoi
-    FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL GROUP BY 1`);
+    FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL AND h.kind = 'sale' GROUP BY 1`);
   const dem = (f) => JSON.stringify(Object.fromEntries([...Map.groupBy(g, f)].sort((a, b) => a[0] - b[0]).map(([k, v]) => [k, v.length])));
   console.log(`  nhóm trên màn ${s03.filter((r) => Number(r.so_tin) > 1).length} · nhóm trong bảng hạng ${g.length} · cỡ nhóm ${dem((x) => x.n)} · số người mỗi nhóm ${dem((x) => x.nguoi)}`);
   if (!g.length) sai("không có nhóm nào");

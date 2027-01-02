@@ -1,5 +1,5 @@
 // trang-thai-chao.mjs — PL19 `thoi-gian-va-hieu-luc`: ghi bằng chứng trạng thái chào (ghi_bang_chung_chao), luật «không
-// thấy lại quá N ngày → ngừng rao» (ghi_khong_thay_lai, migration 085, V6) rồi phân xử (resolve_offer_status, 059) cho mọi
+// thấy lại quá N ngày → ngừng rao» (ghi_khong_thay_lai, migration 085, V6; từ 192 chỉ S03, trừ ngày kênh đứt, GT22) rồi phân xử (resolve_offer_status, 059) cho mọi
 // tin; in đếm theo năm trạng thái, rồi một dòng của luật. Bước cloud-sync ngay trước bac-du-lieu.
 //   node trang-thai-chao.mjs         một giao dịch dưới khoá 56056 (cùng khoá bac-du-lieu — hai lượt cùng lúc xếp hàng)
 //   node trang-thai-chao.mjs --thu   chạy y hệt rồi ROLLBACK — đo trước khi bật trên máy thu, DB không đổi
@@ -31,11 +31,12 @@ export async function chay(client) {
   let luat = null;
   if (l) {
     // tin sống đang ngừng rao theo luật: trạng thái withdrawn và còn phát biểu luật sống của chính tin
-    const { rows: nr } = await client.query(`SELECT r.source, count(DISTINCT r.offer_id)::int AS n
-        FROM field_assertions fa JOIN sale_offer_records r ON fa.rule_id = 'khong-thay-lai:' || r.offer_id
-       WHERE fa.field = 'offer_status' AND fa.retracted_at IS NULL AND fa.rule_id LIKE 'khong-thay-lai:%'
-         AND r.retired_at IS NULL AND r.offer_status = 'withdrawn'
-       GROUP BY 1`);
+    // Lấy mã tin từ phát biểu trước rồi nối theo khoá chính: nối bằng chuỗi ghép thì lượt ghi đầu (hơn mười nghìn phát biểu, chưa ANALYZE) quá 60 giây.
+    const { rows: nr } = await client.query(`WITH l AS MATERIALIZED (
+          SELECT DISTINCT substr(rule_id, length('khong-thay-lai:') + 1) AS offer_id FROM field_assertions
+           WHERE field = 'offer_status' AND retracted_at IS NULL AND rule_id LIKE 'khong-thay-lai:%')
+      SELECT r.source, count(*)::int AS n FROM l JOIN sale_offer_records r USING (offer_id)
+       WHERE r.retired_at IS NULL AND r.offer_status = 'withdrawn' GROUP BY 1`);
     const theoNguon = Object.fromEntries(NGUON_LUAT.map((s) => [s, 0]));
     for (const r of nr) theoNguon[r.source] = r.n;
     luat = { moi: l.moi, rut: l.rut, theoNguon };

@@ -98,6 +98,7 @@
     "scripts/check-cloud-sync-chia.test.mjs",
     "scripts/check-cloud-sync-gop.test.mjs",
     "scripts/nhom-cung-can.test.mjs",
+    "scripts/nhom-cung-can-thue.test.mjs",
     "scripts/xep-hang-nhom-cung-can.test.mjs"
   ],
   "b": [

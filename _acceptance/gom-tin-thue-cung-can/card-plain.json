@@ -1,0 +1,133 @@
+{
+ "feature_plain": "Mở mục Thuê của Căn giá tốt trên Ops, các tin rao cùng một căn thành một dòng, chỉ khi máy có bằng chứng: chung mã căn, chung mã tin môi giới, hoặc chung một tấm ảnh.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Gom hai tin thuê khi chung mã căn đầy đủ, chung mã tin môi giới, hoặc chung một tấm ảnh. Tin thuê không gom vì chữ giống nhau; tin bán không gom vì chung ảnh (Mạnh cho phép 02/01)."
+  },
+  {
+   "id": "AC-3",
+   "p": "Mục Thuê còn 1.579 dòng cho 1.675 tin, mục Bán còn 526 dòng cho 706 tin, đo trên bản dữ liệu 30/12."
+  },
+  {
+   "id": "AC-4",
+   "p": "Hai trợ lý đã đọc độc lập cả 96 nhóm thuê và mở ảnh: một người ngờ 1 nhóm, người kia không ngờ nhóm nào."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ giữ nguyên hạng giá của mọi tin; phần gom tin thuê có hỏng thì tin bán vẫn gom như thường."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ hiện một dòng «3 tin · 2 người rao» ở mục Thuê, mọi số đếm khớp nhau, mở ra thấy từng tin kèm câu nói rõ máy gom theo gì."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ đúng các mức đã ký cho tin bán ở hàng trước, và thử trước cách quay về như cũ."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG gom hai tin trái nhau về mã, toà, tầng, khu, hướng, số phòng hay giá, kể cả khi chung ảnh. Tin bán và tin thuê không bao giờ chung dòng."
+  },
+  {
+   "id": "OOS-1",
+   "p": "323 dòng thuê vẫn trông giống nhau, vì không có gì chứng minh cùng căn. Hiện thêm nội thất, loại căn, số WC, toà để phân biệt là hàng GT23, chưa mở."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Tin thuê chỉ giống chữ, không chung ảnh, không chung mã thì vẫn hai dòng, dù cùng người hay khác người."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Chỉ nhận ảnh giống hệt nhau; ảnh bị cắt hay nén lại thì chưa nhận ra."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Tin trùng giữa S03 và S06, và tin thuê ngắn hạn: chưa gom."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Cổng Invest, thước giá và bậc gắn căn không đổi."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không sửa bước đọc tin, đường đẩy lên cloud hay cấu trúc dữ liệu."
+  }
+ ],
+ "scope_plain": "Những thứ sau để ngoài hàng này:",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ cả hai loại tin của màn: bán và thuê (AC-1, AC-2, AC-3)."
+  },
+  {
+   "i": 1,
+   "p": "Đủ ba tình huống diện tích: cả hai tin có, một tin thiếu, cả hai thiếu (AC-1)."
+  },
+  {
+   "i": 2,
+   "p": "Đủ mọi bằng chứng tin S03 đang có: mã, ảnh, chữ, mã trục, hoặc không có gì (AC-1, AC-3, AC-4)."
+  },
+  {
+   "i": 3,
+   "p": "Cùng người rao và khác người rao (AC-1)."
+  },
+  {
+   "i": 4,
+   "p": "Không trái nhau, trái ở một điểm, thiếu thông tin một bên (AC-2)."
+  },
+  {
+   "i": 5,
+   "p": "Không ảnh, ảnh riêng, ảnh chung, ảnh bị dùng tràn lan (AC-1, AC-2)."
+  },
+  {
+   "i": 6,
+   "p": "Mọi chỗ đọc kết quả gom đều được kiểm; cổng Invest và thước giá không đọc (AC-5, AC-6)."
+  }
+ ],
+ "decisions_plain": [],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Con số «về 0» lúc đầu không nói rõ loại trừ gì; nay ghi rõ và in riêng 15 cặp thuê, 23 cặp bán cố ý giữ hai dòng."
+  },
+  {
+   "i": 1,
+   "p": "Ảnh quảng cáo dùng ở nhiều tin có thể làm gom nhầm; nay đếm trên mọi tin của nguồn, không chỉ tin giá tốt."
+  },
+  {
+   "i": 2,
+   "p": "Hai căn cùng kiểu, cùng câu chữ nhưng ảnh khác nhau từng có thể bị gom; nay không gom. Hôm nay chưa có cặp nào như vậy."
+  },
+  {
+   "i": 3,
+   "p": "Người đọc kiểm trước đây chỉ thấy chữ; nay phải mở ảnh và nói đó là ảnh trong căn hay ảnh chung của toà."
+  },
+  {
+   "i": 4,
+   "p": "Cùng một toà viết «S503» và «S5.03» từng bị coi là khác nhau; nay hiểu là một."
+  },
+  {
+   "i": 5,
+   "p": "Chung mã môi giới nhưng khác tầng từng có thể bị gom; nay tách."
+  },
+  {
+   "i": 6,
+   "p": "Phép kiểm đã ký của hàng trước sẽ báo sai vì chỉ biết tin bán; nay có mục riêng để giữ nguyên mức đã ký."
+  },
+  {
+   "i": 7,
+   "p": "Lỗi ở phần tin thuê từng có thể làm mất luôn phần gom tin bán; nay hai phần tách nhau, và có thử trước cách quay lại."
+  },
+  {
+   "i": 8,
+   "p": "Mã trục thiếu tên toà có thể khớp nhầm hai toà; nay bắt buộc có tên toà."
+  },
+  {
+   "i": 9,
+   "p": "Một căn được hơn sáu người rao cùng ảnh vẫn nhiều dòng; nay số ảnh bị bỏ qua được in ra để theo dõi."
+  }
+ ]
+}

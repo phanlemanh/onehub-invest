@@ -49,6 +49,7 @@ export const OFFER_PORTAL_SOURCES = sourcesAllowed("listings", "portal");
  * GC3 (dien-tich-suy-ra-len-cong): vế diện tích là mã giữ chỗ `__DIEN_TICH__`, `truyVan` thay khi chạy — bảng dải
  * `offer_area_band` có mặt thì tin thiếu m² có dải suy ra cũng hiện (Hỏi-1 02/12); vắng thì đúng chuỗi cũ `o.area_m2 > 0`.
  * Bậc B1 không đổi (Hỏi-2): tin dải là B0.
+ * GT22 (tin-s03-ngung-rao): vế cuối là mã giữ chỗ `__NGUNG_RAO__` — tin ngừng rao không hiện; DB chưa có bảng hạng thì vế là `true`.
  */
 export const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
   AND o.property_type IS NOT NULL AND o.property_type <> '${PROPERTY_TYPE.unknown}'
@@ -56,24 +57,30 @@ export const VISIBLE = `o.kind IN ('${KIND.sale}', '${KIND.rent_lt}')
   AND (o.kind <> '${KIND.sale}' OR o.price_vnd >= ${OFFER_SALE_MIN_VND})
   AND (o.kind <> '${KIND.rent_lt}' OR (o.price_vnd >= ${OFFER_RENT_MIN_VND} AND o.price_vnd < ${OFFER_RENT_MAX_VND}))
   AND o.source = ANY(ARRAY[${OFFER_PORTAL_SOURCES.map((s) => `'${s}'`).join(", ")}]::text[])
-  AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days'`;
+  AND o.last_seen >= now() - interval '${OFFER_RECENT_DAYS} days' AND __NGUNG_RAO__`;
 
 const DIEN_TICH_CU = "o.area_m2 > 0";
 const DIEN_TICH_DAI = "(o.area_m2 > 0 OR EXISTS (SELECT 1 FROM offer_area_band b WHERE b.offer_id = o.offer_id))";
 const DAI_COT = `(SELECT json_build_object('low', b.area_low, 'high', b.area_high, 'muc', b.muc)
                 FROM offer_area_band b WHERE b.offer_id = o.offer_id AND coalesce(o.area_m2, 0) = 0) AS area_band`;
+// Tin ngừng rao (GT22): bước chấm hạng ghi ly_do «ngung-rao» vào offer_price_rank, bảng đã có trên cloud nên không cần cột trạng thái chào.
+// Vế ngày thấy cuối để tin vừa đăng lại hiện ngay, không chờ lượt chấm kế. 21 = ngung_rao_sau_ngay('S03') của migration 192. Viết liền
+// số trong chuỗi: bộ rút scripts/thuoc-dang-den-invest-visible.mjs đọc nguyên văn hằng này.
+const NGUNG_RAO_AN = "NOT (o.last_seen < now() - interval '21 days' AND EXISTS (SELECT 1 FROM offer_price_rank nr WHERE nr.offer_id = o.offer_id AND nr.ly_do = 'ngung-rao'))";
+const NGUNG_RAO_CU = "true";
 const DAI_TTL_MS = 5 * 60_000;
-type TrangThaiDai = { co: boolean; view: boolean };
+type TrangThaiDai = { co: boolean; view: boolean; hang: boolean };
 let coDaiNho: { v: TrangThaiDai; at: number } | null = null;
 
-/** offer_area_band có mặt không, và là VIEW (máy thu, 158) hay BẢNG (cloud, sync) — nhớ 5 phút. */
+/** offer_area_band có mặt không, là VIEW (máy thu, 158) hay BẢNG (cloud, sync), và có bảng hạng offer_price_rank không — nhớ 5 phút. */
 async function trangThaiDai(): Promise<TrangThaiDai> {
   if (coDaiNho && Date.now() - coDaiNho.at < DAI_TTL_MS) return coDaiNho.v;
-  const { rows } = await pool.query<{ kind: string | null }>(
-    `SELECT (SELECT relkind::text FROM pg_class WHERE oid = to_regclass('offer_area_band')) AS kind`,
+  const { rows } = await pool.query<{ kind: string | null; hang: boolean }>(
+    `SELECT (SELECT relkind::text FROM pg_class WHERE oid = to_regclass('offer_area_band')) AS kind,
+            to_regclass('offer_price_rank') IS NOT NULL AS hang`,
   );
   const kind = rows[0]?.kind ?? null;
-  coDaiNho = { v: { co: kind !== null, view: kind === "v" }, at: Date.now() };
+  coDaiNho = { v: { co: kind !== null, view: kind === "v", hang: rows[0]?.hang === true }, at: Date.now() };
   return coDaiNho.v;
 }
 
@@ -82,16 +89,22 @@ export async function hasAreaBand(): Promise<boolean> {
   return (await trangThaiDai()).co;
 }
 
-/** Quên kết quả dò bảng dải (test đổi tên bảng giữa hai lần đọc). */
+/** Quên kết quả dò bảng dải và bảng hạng (test đổi tên bảng giữa hai lần đọc). */
 export function quenDai(): void {
   coDaiNho = null;
 }
 
-/** Thay hai mã giữ chỗ của GC3 theo bảng dải có mặt hay không. */
+/** Thay mã giữ chỗ của GC3 và GT22 theo bảng dải, bảng hạng có mặt hay không. */
 export async function apDai(sql: string): Promise<string> {
-  const co = await hasAreaBand();
-  return sql.replaceAll("__DIEN_TICH__", co ? DIEN_TICH_DAI : DIEN_TICH_CU).replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band");
+  const { co, hang } = await trangThaiDai();
+  return sql
+    .replaceAll("__DIEN_TICH__", co ? DIEN_TICH_DAI : DIEN_TICH_CU)
+    .replaceAll("__DAI_COT__", co ? DAI_COT : "NULL::json AS area_band")
+    .replaceAll("__NGUNG_RAO__", hang ? NGUNG_RAO_AN : NGUNG_RAO_CU);
 }
+
+/** Vế SQL ẩn tin ngừng rao cho câu đọc `sale_offers o` nằm ngoài VISIBLE (GET /api/v1/offers). */
+export const veAnNgungRao = (): Promise<string> => apDai("__NGUNG_RAO__");
 
 // pool.query lúc nạp tệp: thước cùng ảnh chụp (HT52, tests/helpers/doi-chieu-dem.ts) trỏ pool.query sang client giao dịch của nó.
 const POOL_QUERY_LUC_NAP = pool.query;

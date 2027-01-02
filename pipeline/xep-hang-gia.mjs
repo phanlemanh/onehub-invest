@@ -56,37 +56,56 @@ export function lyDoPhiLy(r) {
   return beds !== null && Number.isFinite(beds) && beds > PLAUSIBILITY.maxBedrooms ? "phong-ngu-ngoai-khoang" : null;
 }
 
-/** GT19: gom tin bán S03 cùng căn. Nạp mô-đun lúc chạy để lỗi ở bộ đọc bài S03 không chặn bước chấm hạng. */
-async function gomTinCungCan(c) {
+/** GT19, GT21: gom tin S03 cùng căn của một loại tin. Nạp mô-đun lúc chạy để lỗi ở bộ đọc bài S03 không chặn bước chấm hạng. */
+async function gomTinCungCan(c, loaiTin, anh) {
   const [{ docTinCungCan }, { gomCungCan }] = await Promise.all([import("./lib/doc-tin-cung-can.mjs"), import("./lib/nhom-cung-can.mjs")]);
-  const tin = await docTinCungCan(c);
-  return { tin: tin.length, nhom: gomCungCan(tin) };
+  const tin = await docTinCungCan(c, { loaiTin, anh });
+  return { tin: tin.length, nhom: gomCungCan(tin, { moiTin: anh?.values() }) };
 }
 
-/**
- * GT19: ghi mã nhóm tin cùng căn vào cột 189 trong điểm lưu riêng: phần này hỏng thì hạng vẫn ghi đủ, mã nhóm để trống.
- * @returns {Promise<{ tin: number, nhom: number, tinTrongNhom: number, ms: number } | null>}
- */
-async function ghiNhomCungCan(c, gomNhom, log) {
-  const co189 = (await c.query(`SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('offer_price_rank') AND attname = 'same_home_group' AND NOT attisdropped`)).rowCount;
-  if (!co189) { log("xep-hang-gia: chưa áp 189 — bỏ nhóm cùng căn"); return null; }
-  const t0 = Date.now();
+/** Chạy `viec` trong điểm lưu riêng; hỏng thì lùi về trước `viec`, in một dòng cảnh báo và trả null. */
+async function trongDiemLuu(c, loi, log, viec) {
   await c.query("SAVEPOINT nhom_cung_can");
   try {
     // Phần này lọc theo vài trăm mã tin nên cần vòng lặp lồng mà bước chấm đã tắt; trả lại khi xong. JIT tốn hơn phần nó tiết kiệm ở cỡ này. Quá 60 giây thì bỏ nhóm, giữ hạng.
     const cu = (await c.query("SELECT current_setting('enable_nestloop') AS n, current_setting('jit') AS j, current_setting('statement_timeout') AS t")).rows[0];
     await c.query("SELECT set_config('enable_nestloop', 'on', true), set_config('jit', 'off', true), set_config('statement_timeout', '60s', true)");
-    const { tin, nhom } = await gomNhom(c);
-    await c.query(`UPDATE offer_price_rank h SET same_home_group = x.nhom FROM unnest($1::text[], $2::text[]) AS x(offer_id, nhom) WHERE h.offer_id = x.offer_id`,
-      [[...nhom.keys()], [...nhom.values()]]);
+    const kq = await viec();
     await c.query("SELECT set_config('enable_nestloop', $1, true), set_config('jit', $2, true), set_config('statement_timeout', $3, true)", [cu.n, cu.j, cu.t]);
     await c.query("RELEASE SAVEPOINT nhom_cung_can");
-    return { tin, nhom: new Set(nhom.values()).size, tinTrongNhom: nhom.size, ms: Date.now() - t0 };
+    return kq;
   } catch (e) {
     await c.query("ROLLBACK TO SAVEPOINT nhom_cung_can");
-    log(`xep-hang-gia: CẢNH BÁO nhóm cùng căn hỏng, để trống mã nhóm, hạng vẫn ghi: ${String(e?.message ?? e).slice(0, 200)}`);
+    log(`xep-hang-gia: CẢNH BÁO ${loi}: ${String(e?.message ?? e).slice(0, 200)}`);
     return null;
   }
+}
+
+/**
+ * GT19, GT21: ghi mã nhóm tin cùng căn vào cột 189, tin bán và tin thuê ở hai điểm lưu riêng: một bên hỏng thì bên kia và hạng vẫn ghi đủ, mã nhóm bên hỏng để trống.
+ * Ảnh đọc một lần ở điểm lưu riêng: thiếu cột hay đọc hỏng thì chỉ mất dấu ảnh.
+ * @typedef {{ tin: number, nhom: number, tinTrongNhom: number, ms: number }} KetQuaNhom
+ * @returns {Promise<{ ban: KetQuaNhom | null, thue: KetQuaNhom | null, anh: { tin: number, ms: number } | null }>}
+ */
+async function ghiNhomCungCan(c, gomNhom, log) {
+  const co189 = (await c.query(`SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('offer_price_rank') AND attname = 'same_home_group' AND NOT attisdropped`)).rowCount;
+  if (!co189) { log("xep-hang-gia: chưa áp 189 — bỏ nhóm cùng căn"); return { ban: null, thue: null, anh: null }; }
+  const t0 = Date.now();
+  const anh = await trongDiemLuu(c, "không đọc được ảnh tin S03, gom không có dấu ảnh", log, async () => {
+    const kq = await (await import("./lib/doc-tin-cung-can.mjs")).docAnhS03(c);
+    if (!kq) throw new Error("bảng bài S03 chưa có cột media_files");
+    return kq;
+  });
+  const msAnh = Date.now() - t0;
+  const gom = (loaiTin, loi) => trongDiemLuu(c, loi, log, async () => {
+    const t1 = Date.now(), { tin, nhom } = await gomNhom(c, loaiTin, anh);
+    await c.query(`UPDATE offer_price_rank h SET same_home_group = x.nhom FROM unnest($1::text[], $2::text[]) AS x(offer_id, nhom) WHERE h.offer_id = x.offer_id`,
+      [[...nhom.keys()], [...nhom.values()]]);
+    return { tin, nhom: new Set(nhom.values()).size, tinTrongNhom: nhom.size, ms: Date.now() - t1 };
+  });
+  const ban = await gom("sale", "nhóm cùng căn hỏng, để trống mã nhóm, hạng vẫn ghi");
+  const thue = await gom("rent_lt", "nhóm tin thuê hỏng, để trống mã nhóm tin thuê, hạng và nhóm tin bán vẫn ghi");
+  return { ban, thue, anh: anh && { tin: anh.size, ms: msAnh } };
 }
 
 /**
@@ -104,15 +123,15 @@ async function ghiNhomCungCan(c, gomNhom, log) {
  * CG11: có view offer_building (117) và bảng offer_price_rank_toa (147) — dò theo search_path — thì xoá trọn rồi ghi hạng cấp
  * toà/phân khu (424, `sql424` cho ca đột biến) sau cùng; thiếu một trong hai thì in đúng một dòng và bỏ, offer_price_rank y như
  * trước. `tenViewToa` chỉ cho ca đột biến (dò tên khác).
- * GT19: có cột same_home_group (189) thì ghi mã nhóm tin bán S03 cùng căn sau cùng, không đổi cột nào khác; `gomNhom` chỉ cho ca đột biến.
+ * GT19, GT21: có cột same_home_group (189) thì ghi mã nhóm tin bán, rồi tin thuê S03 cùng căn sau cùng, không đổi cột nào khác; `gomNhom` chỉ cho ca đột biến.
  * @param {import("pg").Client} c
  * @param {{ runId?: string, savepoint?: boolean, sql?: string, sauXoa?: () => Promise<void>, log?: (s: string) => void,
  *   tenView?: string, boDo106?: boolean, sql423?: string, boDo107?: boolean, sql425?: string, boDo121?: boolean,
  *   nguongKiemNguoc?: number, sql424?: string, tenViewToa?: string,
- *   gomNhom?: (c: import("pg").Client) => Promise<{ tin: number, nhom: Map<string, string> }> }} [opts]
+ *   gomNhom?: (c: import("pg").Client, loaiTin: "sale"|"rent_lt", anh: Map<string, object> | null) => Promise<{ tin: number, nhom: Map<string, string> }> }} [opts]
  * @returns {Promise<{ chuaAp104: boolean, runId: string | null, tong: number, capDuAn: boolean, dai: number | null,
  *   matBang: number | null, khoangSuyRa: number | null, nhanSuyRa: number | null, toa: number | null,
- *   nhomCungCan: { tin: number, nhom: number, tinTrongNhom: number, ms: number } | null,
+ *   nhomCungCan: KetQuaNhom | null, nhomCungCanThue: KetQuaNhom | null,
  *   kiemNguoc: { nMau: number, nGan: number, nDung: number, doDungPct: number | null, bat: boolean } | null,
  *   theoKind: Record<string, { nhan: number, chiSo: number, khongCham: Record<string, number> }> }>}
  */
@@ -122,7 +141,7 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
   if (!(await c.query("SELECT to_regclass('offer_price_rank') AS t")).rows[0].t) {
     log("xep-hang-gia: chưa áp 104 — bỏ qua, không ghi");
     return { chuaAp104: true, runId: null, tong: 0, capDuAn: false, dai: null, matBang: null, khoangSuyRa: null, nhanSuyRa: null,
-      toa: null, nhomCungCan: null, kiemNguoc: null, theoKind: {} };
+      toa: null, nhomCungCan: null, nhomCungCanThue: null, kiemNguoc: null, theoKind: {} };
   }
   const coView = Boolean((await c.query("SELECT to_regclass($1) AS t", [tenView])).rows[0].t);
   const co106 = boDo106 || Boolean((await c.query("SELECT to_regclass('project_area_band') AS t")).rows[0].t);
@@ -188,7 +207,7 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
       await c.query(`DELETE FROM offer_price_rank_toa`);
       toa = (await c.query(sql424 ?? SQL_424, [runId, JSON.stringify(phiLy)])).rowCount;
     }
-    const nhomCungCan = await ghiNhomCungCan(c, gomNhom, log);
+    const { ban: nhomCungCan, thue: nhomCungCanThue, anh: anhS03 } = await ghiNhomCungCan(c, gomNhom, log);
     const dem = await c.query(`
       SELECT kind,
              count(*) FILTER (WHERE nhan IS NOT NULL)::int AS nhan,
@@ -211,10 +230,12 @@ export async function xepHangGia(c, { runId = `xhg-${randomUUID()}`, savepoint =
       log(`  kiểm ngược suy ra: gắn ${kiemNguoc.nGan}, đúng ${kiemNguoc.nDung} (${kiemNguoc.doDungPct ?? "—"}%) — nhãn ${kiemNguoc.bat ? "bật" : "tắt"}`);
     }
     if (nhomCungCan) log(`  nhóm cùng căn: ${nhomCungCan.tinTrongNhom}/${nhomCungCan.tin} tin bán S03 vào ${nhomCungCan.nhom} nhóm (${nhomCungCan.ms} ms)`);
+    if (nhomCungCanThue) log(`  nhóm tin thuê: ${nhomCungCanThue.tinTrongNhom}/${nhomCungCanThue.tin} tin thuê S03 vào ${nhomCungCanThue.nhom} nhóm (${nhomCungCanThue.ms} ms)`);
+    if (anhS03) log(`  ảnh để gom: ${anhS03.tin} tin S03 có ảnh (${anhS03.ms} ms)`);
     for (const [k, v] of Object.entries(theoKind)) {
       log(`  ${k}: có nhãn ${v.nhan} · chỉ số ${v.chiSo} · không chấm ${JSON.stringify(v.khongCham)}`);
     }
-    return { chuaAp104: false, runId, tong, capDuAn: coView, dai, matBang, khoangSuyRa, nhanSuyRa, toa, nhomCungCan, kiemNguoc, theoKind };
+    return { chuaAp104: false, runId, tong, capDuAn: coView, dai, matBang, khoangSuyRa, nhanSuyRa, toa, nhomCungCan, nhomCungCanThue, kiemNguoc, theoKind };
   } catch (e) {
     await c.query(lui).catch(() => {});
     throw e;

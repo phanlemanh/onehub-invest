@@ -81,7 +81,7 @@ export function DealCungCan({ d, tai, xemNoiDung }: { d: DealHang; tai: TaiTinCu
             <span className="text-muted-foreground text-xs tabular-nums">{chuSoTin(d)}</span>
           </div>
           {doc?.nguon === "nhom" && (
-            <p className="text-muted-foreground text-xs">Máy gom theo mã hoặc chữ bài giống nhau, chưa ai gọi xác minh.</p>
+            <p className="text-muted-foreground text-xs">Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.</p>
           )}
         </div>
         {!hienTai ? (

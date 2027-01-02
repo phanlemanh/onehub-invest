@@ -3,6 +3,7 @@
 -- xep-hang-gia chạy 420 (chỉ phường, CG9). Cùng tham số với 420: $1 = run_id · $2 = jsonb mảng {offer_id, ly_do} tin phi lý ON11.
 -- Phần chung (tin, loại ra, phiếu, nhóm phường) chép NGUYÊN từ 420 — sửa luật phường thì sửa cả hai tệp (ca CG10-AC-4 so kết
 -- quả hai câu trên tin không dự án). Luật cấp dự án (docs/superpowers/specs/2026-11-15-gia-tot-cap-du-an-design.md §2.1):
+--   · tin ngừng rao (offer_status = withdrawn, GT22) → ly_do ngung-rao, không phiếu ở nhóm nào; nhánh này đứng đầu chuỗi loại ra
 --   · dự án của tin = offer_project.project_node_id khi status = 'mot_du_an' (xung_dot không lên cấp dự án)
 --   · phiếu dự án lấy theo (phiếu, dự án, loại, bán/thuê) — dự án trải nhiều phường gom qua phường; căn ở hai dự án góp một
 --     phiếu cho mỗi dự án
@@ -17,7 +18,7 @@ WITH phi_ly AS (
     FROM jsonb_array_elements(coalesce($2::jsonb, '[]'::jsonb)) x
    GROUP BY 1
 ), tin AS (
-  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.area_id, o.last_seen, o.price_vnd, o.area_m2, o.price_perm2,
+  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.area_id, o.last_seen, o.price_vnd, o.area_m2, o.price_perm2, o.offer_status,
          pl.ly_do AS phi_ly,
          CASE WHEN op.status = 'mot_du_an' THEN op.project_node_id END AS pj,
          CASE WHEN o.area_m2 > 0 AND o.price_perm2 > 0 THEN 'gia-m2'
@@ -34,6 +35,7 @@ WITH phi_ly AS (
 ), loc AS (
   SELECT t.*,
          CASE
+           WHEN t.offer_status = 'withdrawn' THEN 'ngung-rao'
            WHEN t.property_type IS NULL OR t.property_type = 'unknown' THEN 'chua-ro-loai'
            WHEN t.area_id IS NULL THEN 'thieu-phuong'
            WHEN t.phi_ly IS NOT NULL THEN 'phi-ly:' || t.phi_ly

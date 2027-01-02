@@ -1,0 +1,135 @@
+{
+ "feature_plain": "Tin rao S03 mà người bán không đăng lại quá 21 ngày sẽ thôi được coi là đang rao: rời Căn giá tốt, thôi kéo trung vị giá, và ẩn khỏi Invest. Người bán đăng lại thì tin tự trở về.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đổi sang «ngừng rao» mọi tin S03 im quá 21 ngày; tin im đúng 21 ngày vẫn đang rao. Tin S05, S06 không đổi."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ không tính là im những giờ cả kênh S03 đứt, vì lúc ấy ta không thu được bài nào."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ tự đưa tin về đang rao khi người bán đăng lại: hiện trên Invest ngay khi bài vào kho, có hạng giá lại sau lượt chấm kế."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ tính hạng giá và trung vị giá mà không có tin S03 ngừng rao, ở mọi cấp: phường, dự án, phân khu, toà."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ẩn tin ngừng rao khỏi danh sách tin, trang của tin, tin tương tự và nút xem số trên Invest, và khỏi API (tuỳ câu Hỏi-1)."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ diễn tập trọn chuỗi áp và lùi trên bản chép kho: số trước, sau khớp một câu đếm viết riêng, và một lệnh lùi đưa mọi tin, mọi hạng giá về như trước."
+  },
+  {
+   "id": "AC-11",
+   "p": "Sẽ sửa bước cập nhật trạng thái chạy mỗi giờ để cả bước xong dưới 60 giây. Hiện câu đếm cuối của nó chạy quá 5 phút chưa xong sau khi bật luật; không sửa thì việc chạy mỗi giờ bị kẹt."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-5",
+   "p": "Sẽ KHÔNG còn tin ngừng rao nào trong Căn giá tốt ở Ops, ở Invest và ở API; tổng trên màn khớp số đếm trong kho."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ KHÔNG để trống lý do: mở tin ngừng rao ở Ops thấy câu «Ngừng rao — quá 21 ngày không thấy đăng lại»."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG mất tin hay người bán nào trong kho; chạy lại lần hai không đổi gì."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ KHÔNG thêm cột hay bảng nào trên cloud; số mới lên Invest bằng lượt đẩy có sẵn."
+  },
+  {
+   "id": "AC-12",
+   "p": "Sẽ KHÔNG để bộ kiểm cũ nào của luật này đỏ. Chỉ bỏ qua các ca có ghi tên, và chỉ khi kho đã có luật."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG đụng tin S06, S05: việc quét S06 còn dở nhiều mục nên chưa biết tin nào đã gỡ. Tin S06 cũ vẫn có thể ở Căn giá tốt."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG đổi giá trung vị và tỉ suất ở trang khu vực; hai số ấy vẫn tính trên mọi tin trong kho."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG đưa cột trạng thái rao của tin lên cloud; Invest đọc lý do có sẵn trong bảng hạng giá."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG đổi cách hiện tin đã cọc, đã bán."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG đổi ô «Tin đang rao» ở hồ sơ người bán, môi giới trên Ops: ô ấy vẫn cộng cả tin ngừng rao. Việc này để ở GT24 số tin đang rao của môi giới."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Sẽ KHÔNG sửa luật gốc đã lưu trong kho; phần chỉnh nằm ở một bản cập nhật mới, số 192."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ các tình huống của một tin: còn thấy, im tới 21 ngày, im quá 21 ngày, im qua lúc kênh đứt, đăng lại."
+  },
+  {
+   "i": 1,
+   "p": "Đủ ba nguồn tin rao đang có luật: S03 áp, S05 và S06 giữ nguyên."
+  },
+  {
+   "i": 2,
+   "p": "Đủ các nơi tin còn hiện hay còn góp số: bốn cấp hạng giá, Căn giá tốt, danh sách tin, trang của tin, API."
+  },
+  {
+   "i": 3,
+   "p": "Đủ các bước vận hành: áp, chạy lại, lùi, đẩy cloud, kho chưa áp."
+  },
+  {
+   "i": 4,
+   "p": "Mười hai tiêu chí ở trên, mỗi tiêu chí có ít nhất một phép đo."
+  },
+  {
+   "i": 5,
+   "p": "Tự đổi theo mà không phải viết mã: số tin của từng toà, vì số này vốn chỉ đếm tin đang rao."
+  },
+  {
+   "i": 6,
+   "p": "Để sau: số tin đang rao của môi giới (GT24), một nhóm S03 đứt riêng khi kênh vẫn sống, tin S06, giá trung vị ở trang khu vực."
+  },
+  {
+   "i": 7,
+   "p": "Không bao giờ: xoá tin hay che người bán chỉ vì tin ngừng rao."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Chưa đủ căn cứ cho mốc «kênh đứt từ 6 giờ» và cho việc chỉ áp S03. Đã đo: 6 lần đứt, ngắn nhất 7,5 giờ vào ban ngày, không đêm bình thường nào bị tính nhầm; thẻ nói rõ tin S06 cũ vẫn góp giá."
+  },
+  {
+   "i": 1,
+   "p": "Hai phép đo có thể đỏ dù mã đúng, hoặc xanh nhờ bỏ qua ca kiểm. Đã sửa cách so và bắt ghi tên từng ca được bỏ qua."
+  },
+  {
+   "i": 2,
+   "p": "Tin ngừng rao vì lý do khác có thể bị ghi nhầm lý do 21 ngày. Đã đo: trước khi áp không có tin nào như vậy."
+  },
+  {
+   "i": 3,
+   "p": "Số chạy thử đổi theo ngày nên lúc áp thật có thể báo lệch oan. Đã đổi: đo số kỳ vọng ngay trước khi áp."
+  },
+  {
+   "i": 4,
+   "p": "Hai màn người nhìn chưa có phép đo trên màn. Đã thêm ba phép đo cho Căn giá tốt và trang của tin ở Ops."
+  }
+ ]
+}
