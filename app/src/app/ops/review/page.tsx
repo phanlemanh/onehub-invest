@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Hàng duyệt" };
  * Suspense trong ReviewPageBody (UI1).
  */
 export default async function ReviewPage({ searchParams }: {
-  searchParams: Promise<{ card?: string | string[]; category?: string | string[] }>
+  searchParams: Promise<Partial<Record<"card" | "category" | "view" | "batch", string | string[]>>>
 }) {
   const user = await getSessionUser();
   if (!user || !canAccessOps(user)) {
@@ -23,7 +23,8 @@ export default async function ReviewPage({ searchParams }: {
   }
   // `?card=<id>` (OD1 · ĐC7): liên kết sâu tới một thẻ — Căn giá tốt trỏ thẻ Ghép căn đang chờ.
   // `?category=<mã>` (OD2 · ĐC3): hộp hạng mục chọn sẵn một Hạng mục duyệt.
-  const { card, category } = await searchParams;
+  // `?view=batches` (NB5): tab «Theo lô» của hạng mục Bổ sung tin; `?batch=<mã>` là lô đang soát.
+  const { card, category, view, batch } = await searchParams;
   const mot = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : (v ?? null));
-  return <ReviewPageBody user={user} card={mot(card)} category={mot(category)} />;
+  return <ReviewPageBody user={user} card={mot(card)} category={mot(category)} view={mot(view)} batch={mot(batch)} />;
 }

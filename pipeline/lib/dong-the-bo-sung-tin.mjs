@@ -4,7 +4,8 @@
 //          đối chiếu chưa ai xét (run.ts dựng thẻ khi tin có evidence.doi_chieu), lời «Cho đóng 462 thẻ» không phủ; GS phán tách,
 //          để NB5 xử theo nhóm.
 //   Nhóm 2 trung-gia-tri-tin: thẻ chờ, ≥ 1 đề xuất queued, MỌI đề xuất queued là property_type/bedrooms trùng giá trị
-//          sale_offers đang có (ô tin trống hay tin vắng khỏi sale_offers thì không trùng) → đề xuất chuyển skipped.
+//          sale_offers đang có (ô tin trống hay tin vắng khỏi sale_offers thì không trùng) → đề xuất chuyển skipped. Thẻ còn khối đối
+//          chiếu chưa xét thì KHÔNG thuộc nhóm này, ở lại hàng chờ (NB12, 02/01): đóng thẻ là bỏ luôn việc đối chiếu ấy.
 // Thẻ đóng: status 'rejected' (review_queue không có trạng thái «đóng»; tiền lệ máy đóng thẻ enrich), decided_by NGUOI_LAM.
 // Các hàm ở đây KHÔNG tự mở giao dịch: bên gọi (lệnh pipeline/scripts/dong-the-bo-sung-tin.mjs) BEGIN/COMMIT.
 
@@ -28,7 +29,7 @@ const LOI_NHOM = {
 /** Câu phân nhóm. `$1` = true thì khoá dòng thẻ (FOR UPDATE) — dùng trong giao dịch ghi; false ở chế độ thử. */
 const cauPhanNhom = (khoa) => `
 WITH the AS (
-  SELECT rq.id FROM review_queue rq
+  SELECT rq.id, coalesce(rq.evidence -> 'doi_chieu', '[]'::jsonb) NOT IN ('[]'::jsonb, 'null'::jsonb) AS con_doi_chieu FROM review_queue rq
    WHERE rq.item_type = 'agent_output' AND rq.item_id LIKE 'enrich:%' AND rq.status = 'pending'
    ORDER BY rq.id ${khoa ? "FOR UPDATE OF rq" : ""}
 ), dx AS (
@@ -45,10 +46,10 @@ WITH the AS (
 )
 SELECT the.id::bigint AS id,
        CASE WHEN count(dx.id) = 0 THEN '${NHOM.khongConDeXuat}'
-            WHEN bool_and(dx.trung) THEN '${NHOM.trungGiaTriTin}' END AS nhom,
+            WHEN bool_and(dx.trung) AND NOT the.con_doi_chieu THEN '${NHOM.trungGiaTriTin}' END AS nhom,
        coalesce(array_agg(dx.id ORDER BY dx.id) FILTER (WHERE dx.id IS NOT NULL), '{}')::bigint[] AS de_xuat
   FROM the LEFT JOIN dx ON dx.review_id = the.id
- GROUP BY the.id
+ GROUP BY the.id, the.con_doi_chieu
  ORDER BY the.id`;
 
 /** Hai câu đếm độc lập in kèm chế độ thử (không dùng chung câu phân nhóm). */
@@ -60,7 +61,8 @@ export const SQL_DEM_DOC_LAP = Object.freeze({
   AND NOT EXISTS (SELECT 1 FROM enrichment_proposals ep LEFT JOIN sale_offers so ON so.offer_id=ep.offer_id
     WHERE ep.review_id=rq.id AND ep.status='queued' AND NOT coalesce(
       (ep.field='${PT}' AND so.property_type IN (ep.value_key, ep.value))
-      OR (ep.field='${PN}' AND so.bedrooms::text IN (ep.value_key, ep.value)), false));`,
+      OR (ep.field='${PN}' AND so.bedrooms::text IN (ep.value_key, ep.value)), false))
+  AND NOT coalesce(jsonb_typeof(rq.evidence->'doi_chieu')='array' AND jsonb_array_length(CASE jsonb_typeof(rq.evidence->'doi_chieu') WHEN 'array' THEN rq.evidence->'doi_chieu' ELSE '[]' END) > 0, false);`,
 });
 
 /**

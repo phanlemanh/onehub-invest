@@ -20,6 +20,7 @@ import { Alert, AlertTitle } from "@/components/reui/alert"
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@/components/reui/frame"
 import { Button } from "@/components/ui/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { DATA_GRID_VI } from "@/components/insight/insight-grid"
 import { fmtInt, fmtVnDateTime } from "@/lib/format"
@@ -37,6 +38,7 @@ import {
   type StatusFilter,
 } from "@/lib/ops/review-queue"
 
+import { ghiThamSo, LoPanel } from "./lo/lo-panel"
 import { HangGuiProvider, HOAN_TAC_MS, type LenhQuyet, type TinhTrangGui } from "./hang-gui"
 import { ReviewStatusBadge, ReviewTypeBadge } from "./review-badges"
 import { ReviewDetailSheet, type DieuHuong, type HetThe } from "./review-detail-sheet"
@@ -46,6 +48,9 @@ import { ReviewPhimTat } from "./review-phim-tat"
 import { bamDapAn, usePhimDuyet } from "./use-phim-duyet"
 
 const PAGE_SIZE = 20
+
+/** Hai cách duyệt hạng mục Bổ sung tin. */
+export type CachDuyet = "cards" | "batches"
 
 /** Báo tin của chế độ duyệt: «ghi» (đã xếp lệnh, có Hoàn tác), «loi» (route lỗi, có Mở thẻ), «tin» (chỉ chữ). */
 export type BaoTin = (loai: "ghi" | "loi" | "tin", chu: string, hanh?: { label: string; onClick: () => void }) => void
@@ -77,7 +82,7 @@ function ghiCategory(chon: HopChon) {
  * (cũ nhất trước — Hỏi-1); phím J/K/1–4/R/?. Hoàn tác 5 giây (ĐC5): lệnh giữ ở trình duyệt (`HangGuiProvider`).
  * Không cột độ tự tin (Q9) — `ReviewItem` không mang số đó.
  */
-export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace = [], category = TAT_CA, ganDay = null, baoTin = baoSonner, moTheQuaUrl }: {
+export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace = [], category = TAT_CA, ganDay = null, view = "cards", batch = null, baoTin = baoSonner, moTheQuaUrl }: {
   items: ReviewItem[]
   media: Record<number, ReviewMedia>
   context?: Record<number, ReviewContext>
@@ -89,6 +94,9 @@ export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace 
   category?: HopChon
   /** Quyết định gần đây của chính người duyệt (ĐC5); null → không hiện Frame (thẻ dựng riêng, test cũ). */
   ganDay?: QuyetGanDay[] | null
+  /** `?view=batches` (NB5): tab «Theo lô» của hạng mục Bổ sung tin; `batch` là lô đang soát. */
+  view?: CachDuyet
+  batch?: string | null
   /** Báo tin (mặc định toast sonner); test truyền hàm ghi lại để bấm thẳng «Hoàn tác». */
   baoTin?: BaoTin
   /** «Mở thẻ» sau khi hàng duyệt đã gỡ — người đã sang trang Ops khác (mặc định router tới liên kết thẻ `/ops/review?card=<id>`). */
@@ -112,6 +120,17 @@ export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace 
   const [dangGui, setDangGui] = useState<ReadonlySet<number>>(new Set())
   const [het, setHet] = useState(false)
   const [phimMo, setPhimMo] = useState(false)
+  const [cach, setCach] = useState<CachDuyet>(view)
+  /** Lô mở sẵn theo URL; đổi tab một lần là hết hiệu lực. */
+  const [loDau, setLoDau] = useState(batch)
+  const [soLo, setSoLo] = useState<{ tong: number; trongLo: number } | null>(null)
+  const theoLo = chon === "fill" && cach === "batches"
+  const nhanSoLo = useCallback((tong: number, trongLo: number) => setSoLo({ tong, trongLo }), [])
+  const doiCach = (c: CachDuyet) => {
+    setCach(c)
+    setLoDau(null)
+    ghiThamSo({ view: c === "batches" ? c : null, batch: null })
+  }
 
   const hop = useMemo(() => hopHangMuc(items, pace), [items, pace])
   const tongCho = useMemo(() => items.filter((i) => i.status === "pending").length, [items])
@@ -153,6 +172,7 @@ export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace 
     setChon(c)
     setPagination((p) => ({ ...p, pageIndex: 0 }))
     ghiCategory(c)
+    if (c !== "fill" && cach === "batches") doiCach("cards")
   }
   const duyetLien = () => {
     const dau = hang[0]
@@ -298,6 +318,43 @@ export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace 
     setStatus(DEFAULT_STATUS_FILTER)
   }
 
+  const bangThe = (
+    <DataGrid
+      table={table}
+      recordCount={rows.length}
+      i18n={DATA_GRID_VI}
+      onRowClick={(r) => moThe(r.id)}
+      tableLayout={{ dense: true, width: "auto" }}
+      emptyMessage={
+        // Bộ lọc mặc định ra 0 trong khi hàng duyệt còn thẻ = mọi thẻ đã quyết: lối thoát phải tới chỗ có dòng,
+        // không phải «Xoá lọc» về đúng mặc định đó (ngõ cụt — gap-probe F1).
+        <div className="flex flex-col items-center gap-2 py-6">
+          <span className="text-muted-foreground text-sm">
+            {isDefault ? "Không còn thẻ chờ duyệt" : "Không có thẻ khớp bộ lọc"}
+          </span>
+          {isDefault ? (
+            <Button variant="outline" size="sm" onClick={() => setStatus("decided")}>
+              Xem thẻ đã quyết
+            </Button>
+          ) : (
+            <Button variant="outline" size="sm" onClick={reset}>
+              Xoá lọc
+            </Button>
+          )}
+        </div>
+      }
+    >
+      <div className="flex w-full flex-col gap-2.5">
+        <DataGridContainer>
+          <DataGridScrollArea>
+            <DataGridTable />
+          </DataGridScrollArea>
+        </DataGridContainer>
+        {rows.length > PAGE_SIZE && <DataGridPagination sizes={[20, 50]} />}
+      </div>
+    </DataGrid>
+  )
+
   if (items.length === 0) return <ReviewQueueEmpty />
 
   return (
@@ -311,65 +368,50 @@ export function ReviewQueue({ items, media, context = {}, moBanDau = null, pace 
     <Frame spacing="default" className="@container w-full min-w-0">
       <FrameHeader className="flex-row flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <FrameTitle role="heading" aria-level={2}>Danh sách thẻ</FrameTitle>
-          <FrameDescription data-queue-count={rows.length}>
-            <span className="tabular-nums">{fmtInt(rows.length)}</span> thẻ
-          </FrameDescription>
+          <FrameTitle role="heading" aria-level={2}>{theoLo ? "Bổ sung tin" : "Danh sách thẻ"}</FrameTitle>
+          {theoLo ? (
+            <FrameDescription className="tabular-nums">{soLo ? `${fmtInt(soLo.tong)} đề xuất, ${fmtInt(soLo.trongLo)} nằm trong lô` : "Duyệt nhiều đề xuất cùng lúc"}</FrameDescription>
+          ) : (
+            <FrameDescription data-queue-count={rows.length}>
+              <span className="tabular-nums">{fmtInt(rows.length)}</span> thẻ
+            </FrameDescription>
+          )}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <FilterSelect
-            label="Trạng thái"
-            value={status}
-            options={STATUS_FILTERS}
-            onChange={(v) => {
-              setStatus(v)
-              setPagination((p) => ({ ...p, pageIndex: 0 }))
-            }}
-          />
-          <Button size="sm" onClick={duyetLien} disabled={hang.length === 0} data-review-duyet-lien>
-            <PlayIcon data-icon="inline-start" aria-hidden />
-            Duyệt liền
-          </Button>
-        </div>
+        {!theoLo && (
+          <div className="flex flex-wrap items-center gap-2">
+            <FilterSelect
+              label="Trạng thái"
+              value={status}
+              options={STATUS_FILTERS}
+              onChange={(v) => {
+                setStatus(v)
+                setPagination((p) => ({ ...p, pageIndex: 0 }))
+              }}
+            />
+            <Button size="sm" onClick={duyetLien} disabled={hang.length === 0} data-review-duyet-lien>
+              <PlayIcon data-icon="inline-start" aria-hidden />
+              Duyệt liền
+            </Button>
+          </div>
+        )}
       </FrameHeader>
       <FramePanel className="p-0">
         <div className="grid min-w-0 grid-cols-1 @4xl:grid-cols-[16rem_minmax(0,1fr)]">
           <ReviewHopHangMuc hop={hop} chon={chon} tongCho={tongCho} onChon={chonMuc} />
           <div className="min-w-0 p-3">
-            <DataGrid
-              table={table}
-              recordCount={rows.length}
-              i18n={DATA_GRID_VI}
-              onRowClick={(r) => moThe(r.id)}
-              tableLayout={{ dense: true, width: "auto" }}
-              emptyMessage={
-                // Bộ lọc mặc định ra 0 trong khi hàng duyệt còn thẻ = mọi thẻ đã quyết: lối thoát phải tới chỗ có dòng,
-                // không phải «Xoá lọc» về đúng mặc định đó (ngõ cụt — gap-probe F1).
-                <div className="flex flex-col items-center gap-2 py-6">
-                  <span className="text-muted-foreground text-sm">
-                    {isDefault ? "Không còn thẻ chờ duyệt" : "Không có thẻ khớp bộ lọc"}
-                  </span>
-                  {isDefault ? (
-                    <Button variant="outline" size="sm" onClick={() => setStatus("decided")}>
-                      Xem thẻ đã quyết
-                    </Button>
-                  ) : (
-                    <Button variant="outline" size="sm" onClick={reset}>
-                      Xoá lọc
-                    </Button>
-                  )}
-                </div>
-              }
-            >
-              <div className="flex w-full flex-col gap-2.5">
-                <DataGridContainer>
-                  <DataGridScrollArea>
-                    <DataGridTable />
-                  </DataGridScrollArea>
-                </DataGridContainer>
-                {rows.length > PAGE_SIZE && <DataGridPagination sizes={[20, 50]} />}
-              </div>
-            </DataGrid>
+            {chon === "fill" ? (
+              <Tabs className="group/cach" value={cach} onValueChange={(v) => doiCach(v as CachDuyet)}>
+                {/* Đang soát một lô thì lối ra là «Các lô», như bản mẫu. */}
+                <TabsList className="group-has-[[data-lo-man]]/cach:hidden">
+                  <TabsTrigger value="batches">Theo lô</TabsTrigger>
+                  <TabsTrigger value="cards">Từng thẻ</TabsTrigger>
+                </TabsList>
+                <TabsContent value="batches" className="pt-3">
+                  <LoPanel batch={loDau} onTungThe={() => doiCach("cards")} onSo={nhanSoLo} />
+                </TabsContent>
+                <TabsContent value="cards" className="pt-3">{bangThe}</TabsContent>
+              </Tabs>
+            ) : bangThe}
           </div>
         </div>
       </FramePanel>

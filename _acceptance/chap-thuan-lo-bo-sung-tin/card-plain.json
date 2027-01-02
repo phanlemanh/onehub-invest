@@ -1,0 +1,72 @@
+{
+ "feature_plain": "Người vận hành soát mẫu 75 dòng rồi chấp thuận cả lô số WC hay số phòng ngủ một lần, và rút được cả lô khi cần.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho máy đọc hai lần các thẻ có số WC hay số phòng ngủ (một lượt, ước 0,3–0,4 USD, trần 1 USD) và nạp kết quả vào kho máy thu; bài đã đổi chữ hay chưa đọc đủ hai lần thì để ngoài và đếm riêng."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ chỉ đưa vào lô những đề xuất chắc nhất: tin đang trống ô ấy, hai lần đọc ra cùng một số, chưa ai từng đánh sai. Phần còn lại nằm ở bảng «Ngoài lô», có lý do từng nhóm."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ rút ngẫu nhiên 75 dòng rồi giữ nguyên mẫu ấy; tải lại trang vẫn còn các dấu đã đánh. Mỗi dòng có đoạn bài gốc tô đậm chỗ máy dựa vào và mở được bài gốc; giá trị trên thẻ được giấu tới khi chốt để dòng cài lỗi không tự lộ."
+  },
+  {
+   "id": "AC-4",
+   "p": "Sẽ trộn 7 dòng cố ý sai vào mẫu 75 dòng để biết người soát có bắt được lỗi không. Không gì trên màn lộ dòng nào, và các dòng ấy không bao giờ vào tin."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ chặn chấp thuận khi mẫu sai từ 3 dòng (cả lô bị trả), hoặc khi người soát bắt được quá ít dòng cài lỗi (soát lại một vòng bằng mẫu mới; vẫn thiếu thì trả lô)."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ ghi cả lô trong một lần bấm, sau khi xét lại từng dòng lần nữa. Dòng đã soát ghi là người xác nhận; dòng ngoài mẫu vẫn ghi là máy đọc."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ lưu ai mở, ai duyệt, lúc nào, sai mấy dòng cho từng lô; «Đã quyết hôm nay» chỉ cộng thẻ đã đóng mà người đã soát."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ rút được cả lô: tin, căn và thẻ trở lại như trước. Dòng người đã sửa hay tin đã gộp sau đó thì không đè, chỉ liệt ra. Rút vì sai thì ô ấy đóng tới khi ký lại."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ cho chạy lượt dọn thẻ trùng đang bị giữ, sau lượt máy đọc hai lần, và giữ lại các thẻ còn phần đối chiếu chưa ai xem."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ dùng được trọn trên máy tính và điện thoại, chỉ cho người có quyền duyệt; cách duyệt từng thẻ hiện nay giữ nguyên."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "OOS-1",
+   "p": "Sẽ KHÔNG quyết theo nhóm cho 230 đề xuất lệch giá trị đang có và 230 thẻ đối chiếu; đó là hàng NB14, làm ngay sau."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Sẽ KHÔNG mở lô cho loại hình, toà và đường, vì hai lần đọc còn chưa khớp đủ."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Sẽ KHÔNG để máy tự ghi mà không có người chấp thuận."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Sẽ KHÔNG cài loại lỗi «câu trích bỏ sót phần bài»; loại ấy làm cùng bảng lô của màn gắn nhãn."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Sẽ KHÔNG duyệt lô từ xa trên cloud; màn này chỉ ở máy thu."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Sẽ KHÔNG đổi model hay lời nhắc của lượt đọc. Nếu số đo số WC không đạt thì lô số WC để đóng."
+  }
+ ],
+ "scope_plain": "Bản này chỉ mở đường duyệt lô cho hai ô số."
+}

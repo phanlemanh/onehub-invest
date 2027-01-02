@@ -53,6 +53,7 @@ export function inBaoCao(b: BangBaoCao): string {
       ? [`DỪNG VÌ TRẦN ${t.tran_usd} USD trước lời gọi có thể vượt: thẻ đủ hai kết quả ${t.the_du}/${t.so_the}, còn ${t.the_cho} thẻ chưa đủ, đã chi ${t.usd.toFixed(4)} USD — thiếu thẻ ở lượt này là do trần, không phải lỗi đọc`]
       : []),
     `Lỗi theo lý do: ${Object.entries(t.loi_theo_ly_do ?? {}).map(([k, n]) => `${k} ${n}`).join(" · ") || "không"}`,
+    ...(t.khong_neu ? [`Bài người ghi «không nêu» ${t.khong_neu.field}: hai lần đọc cùng ra một số ở ${t.khong_neu.wrong} trên ${t.khong_neu.read} bài đọc đủ hai lần, ${t.khong_neu.failed} bài thiếu lần đọc`] : []),
     `Bỏ qua: ${t.bo_qua.length} thẻ (${t.bo_qua.map((x) => `${x.review_id}:${x.ly_do}`).join(", ") || "không"})`,
   ].join("\n");
 }

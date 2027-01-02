@@ -347,6 +347,8 @@ const TEP_DOC = [
 ]
 /** Tệp NB2 thêm chỗ đọc: xét người đã gắn lúc chấp thuận, ghi xuất xứ nhãn cũ, chấm theo xuất xứ. */
 const TEP_NB2 = ["app/src/lib/labels-batches.ts", "pipeline/eval-classify.mjs", "pipeline/label-xuat-xu-ghi.mjs"]
+/** NB5: số đo mở lô số WC, chỉ đọc nhãn không phải máy lưu; không đụng bảng chờ. */
+const TEP_NB5 = ["agent/src/enrich/cham-bong/khong-neu.ts"]
 const boChuThich = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1")
 const docBangNhan = (s: string) => /\b(?:FROM|JOIN)\s+(?:public\.)?eval_labels\b/i.test(boChuThich(s).replace(/DELETE\s+FROM\s+eval_labels\b/gi, ""))
 
@@ -361,7 +363,7 @@ test("NB2-AC-2 quét mã: đúng các tệp đã liệt đọc bảng nhãn, kh�
     }
   }
   for (const d of ["agent/src", "agent/scripts", "app/src", "app/scripts", "pipeline", "scripts", "data-api/src", "collector/src", "tools"]) di(d)
-  assert.deepEqual(thay.sort(), [...TEP_DOC, ...TEP_NB2].sort(), "danh sách tệp đọc bảng nhãn đã đổi: xét tệp ấy có đọc nhãn chờ không rồi mới thêm vào danh sách")
+  assert.deepEqual(thay.sort(), [...TEP_DOC, ...TEP_NB2, ...TEP_NB5].sort(), "danh sách tệp đọc bảng nhãn đã đổi: xét tệp ấy có đọc nhãn chờ không rồi mới thêm vào danh sách")
   for (const r of TEP_DOC) assert.ok(!/eval_label_(pending|batches)/.test(readFileSync(path.join(GOC, r), "utf8")), `${r} nhắc bảng chờ`)
   assert.deepEqual(["SELECT 1 FROM eval_labels l", "JOIN public.eval_labels USING (item_id)", "DELETE FROM eval_labels WHERE x", "// FROM eval_labels", "FROM eval_label_items"].map(docBangNhan), [true, true, false, false, false])
 })

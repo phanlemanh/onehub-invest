@@ -1,13 +1,17 @@
 // doc-db.ts — NB1 cham-bong-bo-sung-tin: đọc thẻ «Bổ sung tin» chờ còn đề xuất chờ, bài gốc đầy đủ và giá trị tin hiện có. Mọi đọc
 // DB máy thu chạy trong giao dịch READ ONLY (AC-5); bộ chạy chỉ nhận hàm `truy`, không nhận kết nối ghi.
+import { createHash } from "node:crypto";
 import pg from "pg";
 import { ASSERTION_METHOD } from "../../vocab.generated.js";
 import { laOCham, THU_TU_O, type OCham } from "./ket-cuc.js";
 
 export type Truy = (sql: string, args?: unknown[]) => Promise<{ rows: any[] }>;
 export type DeXuat = { id: number; field: OCham; value: string; source: typeof ASSERTION_METHOD.e1_rule | typeof ASSERTION_METHOD.e2_llm; o_da_co: boolean };
-export type TheCham = { review_id: number; offer_id: string; source: string; text: string; group_name: string | null; de_xuat: DeXuat[] };
+export type TheCham = { review_id: number; offer_id: string; source: string; text: string; text_sha256: string; group_name: string | null; de_xuat: DeXuat[] };
 export type BoQua = { review_id: number; ly_do: "khong-tin" | "khong-bai" };
+
+/** Băm chữ bài, cùng cách với hàm enrichment_batch_eligibility (195): bài đổi chữ sau khi đọc thì kết quả đọc hết dùng được. */
+export const bamChu = (text: string): string => createHash("sha256").update(text, "utf8").digest("hex");
 
 /** Mở giao dịch chỉ đọc trên `url`, trần mỗi câu 60 giây; `dong` luôn ROLLBACK. */
 export async function moDocChiDoc(url: string): Promise<{ truy: Truy; dong: () => Promise<void> }> {
@@ -34,20 +38,21 @@ FROM review_queue r
 JOIN enrichment_proposals p ON p.review_id = r.id AND p.status = 'queued'
 LEFT JOIN sale_offers o ON o.offer_id = p.offer_id
 LEFT JOIN LATERAL (SELECT s.text, s.group_name FROM stg_zalo_posts s WHERE s.post_id = ANY (o.post_ids)
-                   ORDER BY s.captured_at DESC NULLS LAST LIMIT 1) b ON true
+                   ORDER BY s.captured_at DESC NULLS LAST, s.post_id LIMIT 1) b ON true
 WHERE r.item_type = 'agent_output' AND r.status = 'pending'
 GROUP BY r.id, p.offer_id, o.offer_id, o.source, o.field_provenance, b.text, b.group_name
 ORDER BY r.id, p.offer_id`;
 
-export async function docThe(truy: Truy): Promise<{ the: TheCham[]; bo_qua: BoQua[] }> {
+/** `chiO`: chỉ giữ đề xuất của các ô ấy; thẻ hết đề xuất thì bỏ. */
+export async function docThe(truy: Truy, chiO?: readonly OCham[]): Promise<{ the: TheCham[]; bo_qua: BoQua[] }> {
   const { rows } = await truy(CAU_THE);
   const the: TheCham[] = [];
   const bo_qua: BoQua[] = [];
   for (const r of rows) {
     if (!r.co_tin) { bo_qua.push({ review_id: r.review_id, ly_do: "khong-tin" }); continue; }
     if (typeof r.text !== "string" || !r.text.trim()) { bo_qua.push({ review_id: r.review_id, ly_do: "khong-bai" }); continue; }
-    const de_xuat = (r.de_xuat as DeXuat[]).filter((d) => laOCham(d.field)).map((d) => ({ ...d, id: Number(d.id) }));
-    if (de_xuat.length) the.push({ review_id: r.review_id, offer_id: r.offer_id, source: r.source, text: r.text, group_name: r.group_name ?? null, de_xuat });
+    const de_xuat = (r.de_xuat as DeXuat[]).filter((d) => laOCham(d.field) && (!chiO || chiO.includes(d.field))).map((d) => ({ ...d, id: Number(d.id) }));
+    if (de_xuat.length) the.push({ review_id: r.review_id, offer_id: r.offer_id, source: r.source, text: r.text, text_sha256: bamChu(r.text), group_name: r.group_name ?? null, de_xuat });
   }
   return { the, bo_qua };
 }

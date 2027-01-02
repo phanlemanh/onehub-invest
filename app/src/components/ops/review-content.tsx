@@ -24,11 +24,16 @@ import { docCategory } from "@/lib/ops/review-hop-hang-muc";
 import { KHONG_DONG_BANG_SQL } from "@/lib/ops/review-dong-bang";
 import { PageHeader } from "@/components/page/page-header";
 
+/** Tham số URL của trang đã lấy giá trị đầu; `view`, `batch` là tab «Theo lô» và lô đang soát (NB5). */
+type ThamSoTrang = { user: User; card?: string | null; category?: string | null; view?: string | null; batch?: string | null };
+/** `?batch=` đúng khuôn mã lô, không thì bỏ. */
+const docLoUrl = (v: string | null) => (v && /^[a-z0-9-]{3,64}$/.test(v) ? v : null);
+
 /**
  * Nội dung /ops/review sau bước kiểm quyền ops (page.tsx). review_queue là tầng A, chỉ có ở máy local: vắng bảng
  * (cloud) thì dừng ở thông báo có tên thay vì ném 42P01 (sự cố prod 24/10, audit OPS-1).
  */
-export async function ReviewContent({ user, card = null, category = null }: { user: User; card?: string | null; category?: string | null }) {
+export async function ReviewContent({ user, card = null, category = null, view = null, batch = null }: ThamSoTrang) {
   if (await localOnlyTable("review_queue")) {
     // Cloud: chỉ số đếm thẻ chờ từ bản tin máy local (ON3, ADR-0014 — nội dung thẻ là tầng A, không lên cloud).
     const cloud = await getCloudOpsView();
@@ -88,6 +93,8 @@ export async function ReviewContent({ user, card = null, category = null }: { us
         pace={pace}
         category={docCategory(category)}
         ganDay={ganDay}
+        view={view === "batches" ? "batches" : "cards"}
+        batch={docLoUrl(batch)}
       />
     </div>
   );
@@ -106,11 +113,11 @@ export function statsDauTrang(d: DauTrang | null): string[] {
  * Thân trang /ops/review sau bước kiểm quyền (UI1): ReviewContent tải trong RegionError > Suspense — fallback giữ tiêu đề
  * và khung bảng (không loading.tsx: PageSkeleton đã ghi lý do), lỗi tại chỗ có Thử lại, vỏ Ops vẫn đứng. Đồng bộ.
  */
-export function ReviewPageBody({ user, card = null, category = null }: { user: User; card?: string | null; category?: string | null }) {
+export function ReviewPageBody(ts: ThamSoTrang) {
   return (
     <RegionError what="hàng duyệt">
       <Suspense fallback={<ReviewPageSkeleton />}>
-        <ReviewContent user={user} card={card} category={category} />
+        <ReviewContent {...ts} />
       </Suspense>
     </RegionError>
   );
