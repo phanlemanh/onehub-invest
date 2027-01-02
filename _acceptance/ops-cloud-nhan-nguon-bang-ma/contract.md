@@ -93,5 +93,7 @@ Source input: hàng TV19 của `docs/plan/lo-trinh.json`; lời giao của giám
 - Cổng Đáng (Mạnh trả lời 02/01/2027, cùng lần trình): build, ngưỡng như đề xuất trong `opportunity.md`.
 - Không migration, không ghi DB, không đổi gì trên Supabase. Màn cloud đổi ở lần Vercel dựng bản mới sau khi gộp.
 - Vùng của hàng trong sổ đợt cần thêm `app/src/app/ops/quality/page.tsx`, `app/src/components/ops/ma-nguon-hang.ts` và ba script đọc id cột cũ; đã khai 01/01.
+- Tệp JS của mọi trang mang danh sách tên bot có sẵn trong thư viện Next.js, trong đó có chữ trùng tên một nguồn; main cũng có. Chữ ấy không nói gì về nguồn của ta, nên AC-8 không tính và ghi số riêng.
 - Known limits:
   - AC-7 và AC-8 đo bằng trình duyệt nên lượt ghim lại sau này không tự chứng lại hai tiêu chí ấy. Muốn biết chắc sau khi ba trang đổi thì phải chạy lại E7 và E9.
+  - M5 không có bộ thu và cổng nhận tin, nên ở trang Nguồn của máy thu danh sách tài khoản thu không tải được ở cả bản mới lẫn main. AC-8 chứng phần ấy vẫn hiện, không chứng việc thêm tài khoản bằng QR.

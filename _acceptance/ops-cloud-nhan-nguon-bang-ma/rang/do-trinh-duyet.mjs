@@ -39,18 +39,23 @@ await db.connect()
 const { rows: so } = await db.query("SELECT code, real_name, coalesce(source_ids, '{}') AS ids, match_whole FROM source_registry ORDER BY code")
 const SO = so.flatMap((r) => [...new Set([r.real_name, ...r.ids])].filter(Boolean).map((t) => ({ code: r.code, realName: t, wholeOnly: r.match_whole === true })))
 let nhom = []
+// Danh sách tên bot của chính thư viện Next (nằm trong khung chạy của mọi trang, cả main): chữ của thư viện, không nói nguồn nào của ta. Miễn ĐÚNG nguyên biểu thức ấy, đếm riêng.
+const BOT_NEXT = createRequire(path.join(GOC, "app/package.json"))("next/dist/shared/lib/router/utils/html-bots").HTML_LIMITED_BOT_UA_RE.source
 const thoat = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+/** Ngữ cảnh đã che của từng chỗ — chỉ vào soi.txt ở .acceptance-runs, để biết chỗ lọt nằm đâu. */
+const soi = []
+const ghiSoi = (noi, text) => { for (const h of findSourceNames(text, SO).slice(0, 40)) soi.push(`${noi} · ${h.code} · ${che(text.slice(Math.max(0, h.start - 90), h.start)).replace(/\s+/g, " ")}⟦${h.code}⟧${che(text.slice(h.end, h.end + 50)).replace(/\s+/g, " ")}`) }
 /** Số chỗ theo mã; chỗ nằm trong tên nhóm S03 (tầng C) đếm riêng ở `nhom`. */
 function quet(text) {
-  let khong = text
+  let khong = text.replaceAll(BOT_NEXT, " ")
   for (const t of nhom) for (const d of new Set([t, thoat(t), JSON.stringify(t).slice(1, -1), JSON.stringify(JSON.stringify(t)).slice(3, -3)])) khong = khong.replaceAll(d, " nhóm ")
   const dem = (s) => findSourceNames(s, SO).length
   const ma = {}
   for (const h of findSourceNames(khong, SO)) ma[h.code] = (ma[h.code] ?? 0) + 1
-  const cho = Object.values(ma).reduce((a, b) => a + b, 0)
-  return { cho, ma, nhom: dem(text) - cho }
+  const cho = Object.values(ma).reduce((a, b) => a + b, 0), thuVien = dem(text) - dem(text.replaceAll(BOT_NEXT, " "))
+  return { cho, ma, thuVien, nhom: dem(text) - cho - thuVien }
 }
-const cong = (ds) => ds.reduce((a, b) => { for (const [k, n] of Object.entries(b.ma)) a.ma[k] = (a.ma[k] ?? 0) + n; return { cho: a.cho + b.cho, nhom: a.nhom + b.nhom, ma: a.ma } }, { cho: 0, nhom: 0, ma: {} })
+const cong = (ds) => ds.reduce((a, b) => { for (const [k, n] of Object.entries(b.ma)) a.ma[k] = (a.ma[k] ?? 0) + n; return { cho: a.cho + b.cho, nhom: a.nhom + b.nhom, thuVien: a.thuVien + b.thuVien, ma: a.ma } }, { cho: 0, nhom: 0, thuVien: 0, ma: {} })
 const che = (s) => { let ra = "", a = 0; for (const h of findSourceNames(s, SO)) { if (h.start < a) continue; ra += s.slice(a, h.start) + `⟦${h.code}⟧`; a = h.end } return ra + s.slice(a) }
 
 // ---------- dựng bản production ----------
@@ -89,17 +94,19 @@ async function chay(cay, env) {
 // ---------- mở trang ----------
 let tk, browser
 /** Mở một trang với bộ nhớ đệm trống. `nap`: cho trình duyệt nạp trước các trang khác hay không. */
-async function mo(goc, duong, { nap = false, lam } = {}) {
+async function mo(goc, duong, { nap = false, lam, nhan = "" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, storageState: await loginState({ base: goc, ...tk }) })
   try {
-    const p = await ctx.newPage(), js = new Map(), cho = [], loi = []
+    const p = await ctx.newPage(), js = new Map(), cho = [], loi = [], noi = `${nhan} ${duong}`
     if (!nap) await p.route("**/*", (r) => { const h = r.request().headers(); return h["next-router-prefetch"] || h.purpose === "prefetch" || h["next-router-segment-prefetch"] ? r.abort() : r.continue() })
     p.on("response", (r) => { if (r.request().resourceType() === "script" || /\.js(\?|$)/.test(r.url())) cho.push(r.text().then((t) => js.set(new URL(r.url()).pathname, t), () => js.set(new URL(r.url()).pathname, null))) })
+    p.on("response", (r) => { if (r.status() >= 400) loi.push(`${r.status()} ${che(new URL(r.url()).pathname)}`) })
     p.on("pageerror", (e) => loi.push(che(e.message).slice(0, 160)))
-    p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) loi.push(che(m.text()).slice(0, 160)) })
+    p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|the server responded with a status/.test(m.text())) loi.push(che(m.text()).slice(0, 160)) })
     await p.goto(goc + duong, { waitUntil: "networkidle", timeout: 120_000 })
-    await p.waitForFunction(() => !document.querySelector('main [data-slot="skeleton"]'), null, { timeout: 60_000 }).catch(() => loi.push("khung tải còn trên trang sau 60 giây"))
+    await p.waitForFunction(() => !document.querySelector('main [data-slot="skeleton"]'), null, { timeout: 60_000 }).catch(async () => loi.push(`khung tải còn trên trang sau 60 giây ở: ${che(await p.evaluate(() => [...new Set([...document.querySelectorAll('main [data-slot="skeleton"]')].map((x) => (x.closest('[data-slot="frame"],section,[id]')?.innerText ?? "").trim().split("\n")[0]))].join(", ")))}`))
     const ma = async () => p.evaluate(() => document.documentElement.outerHTML)
+    ghiSoi(noi, await ma())
     const ra = { html: quet(await ma()), h1: await p.locator("h1").first().textContent(), loi, js }
     ra.hang = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("main table")].map((b, i) => [b.querySelector("th[data-col-id]")?.getAttribute("data-col-id") + "#" + i, b.querySelectorAll("tbody tr").length])))
     if (lam) Object.assign(ra, await lam(p, ma))
@@ -108,12 +115,26 @@ async function mo(goc, duong, { nap = false, lam } = {}) {
     return ra
   } finally { await ctx.close() }
 }
-/** Ảnh cả trang; địa chỉ email trên khung Ops được thay trước khi chụp. */
-async function chup(p, ten) {
+/** Ảnh cả trang; địa chỉ email, số điện thoại và tên nguồn thật (trang Nguồn ở máy thu) được thay trước khi chụp, vì ảnh có thể vào hồ sơ. */
+async function chup(p, ten, { caTrang = true } = {}) {
   await p.evaluate(() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (/@[\w.-]+\.\w+/.test(w.currentNode.data)) w.currentNode.data = "•••" })
+  const o = await p.evaluateHandle(() => { const ra = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim()) ra.push(w.currentNode); return ra })
+  const chu = await o.evaluate((ds) => ds.map((n) => n.data))
+  await o.evaluate((ds, moi) => ds.forEach((n, i) => { if (n.data !== moi[i]) n.data = moi[i] }), chu.map((c) => che(c).replace(/(?:\+?84|0)[\d .]{8,12}\d/g, "•••")))
+  // Gợi ý trong ô nhập cũng hiện trong ảnh mà không nằm ở chữ của trang.
+  const goiY = await p.evaluate(() => [...document.querySelectorAll("[placeholder]")].map((e) => e.getAttribute("placeholder")))
+  await p.evaluate((moi) => [...document.querySelectorAll("[placeholder]")].forEach((e, i) => e.setAttribute("placeholder", moi[i])), goiY.map(che))
+  const sach = quet(await p.evaluate(() => [document.body.innerText, ...[...document.querySelectorAll("[placeholder],input,textarea")].flatMap((e) => [e.getAttribute("placeholder") ?? "", e.value ?? ""])].join("\n")))
+  ve(sach.cho === 0, `ảnh ${ten}: chữ trong ảnh ${sach.cho} chỗ mang tên`)
   const con = await p.evaluate(() => /[\w.+-]+@[\w-]+\.\w+/.test(document.body.innerText))
   ve(!con, `ảnh ${ten}: không có email`)
-  await p.screenshot({ path: path.join(RA, `${ten}.png`), fullPage: true })
+  // Khung Ops cuộn bên trong, nên kéo cửa sổ cao bằng nội dung rồi mới chụp.
+  if (!caTrang) { await p.screenshot({ path: path.join(RA, `${ten}.png`) }); return }
+  const cao = await p.evaluate(() => Math.max(...[...document.querySelectorAll("main, main *")].map((e) => e.scrollHeight), document.documentElement.scrollHeight))
+  await p.setViewportSize({ width: 1280, height: Math.min(9000, Math.max(900, cao + 120)) })
+  await p.waitForTimeout(500)
+  await p.screenshot({ path: path.join(RA, `${ten}.png`) })
+  await p.setViewportSize({ width: 1280, height: 900 })
 }
 const gon = (ra) => ({ html: ra.html, h1: ra.h1?.trim(), hang: ra.hang, loi: ra.loi })
 async function baTrang(goc, { anh, trang = TRANG }) {
@@ -124,7 +145,7 @@ async function baTrang(goc, { anh, trang = TRANG }) {
     const cuaTrang = [...rieng.js], napTruoc = [...du.js].filter(([u]) => !rieng.js.has(u))
     ra[ten] = { ...gon(rieng), cauMoi: rieng.cau.includes(CAU_MOI), js: { tep: cuaTrang.length, khongDoc: cuaTrang.filter(([, t]) => t === null).length, ...cong(cuaTrang.map(([, t]) => quet(t ?? ""))) }, napTruoc: { tep: napTruoc.length, ...cong(napTruoc.map(([, t]) => quet(t ?? ""))) } }
     const x = ra[ten]
-    bao(`${ten}: mã trang ${x.html.cho} chỗ ${JSON.stringify(x.html.ma)}, tên nhóm ${x.html.nhom}; ${x.js.tep} tệp JS ${x.js.cho} chỗ ${JSON.stringify(x.js.ma)}; nạp trước ${x.napTruoc.tep} tệp ${x.napTruoc.cho} chỗ ${JSON.stringify(x.napTruoc.ma)}`)
+    bao(`${ten}: mã trang ${x.html.cho} chỗ ${JSON.stringify(x.html.ma)}, tên nhóm ${x.html.nhom}; ${x.js.tep} tệp JS ${x.js.cho} chỗ ${JSON.stringify(x.js.ma)}, danh sách bot của Next ${x.js.thuVien}; nạp trước ${x.napTruoc.tep} tệp ${x.napTruoc.cho} chỗ ${JSON.stringify(x.napTruoc.ma)}`)
   }
   return ra
 }
@@ -151,7 +172,7 @@ try {
 
   // ---- máy thu ----
   const mt = await chay(nay, {})
-  ket.mayThu["Thu thập"] = await mo(mt.goc, TRANG["Thu thập"], { lam: async (p, ma) => {
+  ket.mayThu["Thu thập"] = await mo(mt.goc, TRANG["Thu thập"], { nhan: "máy thu nay", lam: async (p, ma) => {
     const tab = []
     for (const nut of await p.locator("#luong button").all()) {
       const chu = (await nut.textContent())?.trim() ?? ""
@@ -163,7 +184,7 @@ try {
     await chup(p, "E7-step4-may-thu-collections")
     return { tab }
   } })
-  ket.mayThu["Nguồn"] = await mo(mt.goc, TRANG["Nguồn"], { lam: async (p) => {
+  ket.mayThu["Nguồn"] = await mo(mt.goc, TRANG["Nguồn"], { nhan: "máy thu nay", lam: async (p) => {
     const chu = await p.evaluate(() => document.querySelector("main").innerText)
     await chup(p, "E9-step2-may-thu-sources")
     const truoc = await p.locator('[data-slot="switch"]').count()
@@ -171,7 +192,7 @@ try {
     const hop = p.getByRole("dialog")
     await hop.waitFor({ timeout: 10_000 })
     await p.waitForTimeout(500)
-    await chup(p, "E9-step3-hop-them-nhom")
+    await chup(p, "E9-step3-hop-them-nhom", { caTrang: false })
     await p.keyboard.press("Escape")
     await hop.waitFor({ state: "hidden", timeout: 10_000 })
     return { taiKhoan: /Thêm tài khoản bằng QR/.test(chu), nhomThu: truoc, hopMo: true }
@@ -182,7 +203,14 @@ try {
   ve(mThu.html.cho === 0 && mThu.tab.length === 2 && mThu.tab.every((x) => x.cho === 0), "máy thu, Thu thập: 0 chỗ, cả sau khi bấm hai tab biểu đồ")
   ve(mNg.html.cho > 0 && mNg.js.cho > 0, "máy thu, trang Nguồn: có tên thật trên trang và có tải tệp quản trị")
   ve(mNg.taiKhoan && mNg.nhomThu > 0 && mNg.hopMo, "máy thu, trang Nguồn: bảng tài khoản thu, nhóm thu hiện; hộp thêm nhóm mở rồi đóng được")
-  ve(mNg.loi.length === 0 && mThu.loi.length === 0, `máy thu: ${mNg.loi.length + mThu.loi.length} lỗi console ${[...mNg.loi, ...mThu.loi].slice(0, 3).join(" | ")}`)
+  // M5 không có bộ thu và cổng nhận tin, nên lời gọi tới chúng hỏng ở CẢ bản main: so đúng danh sách lỗi với main thay vì đòi 0.
+  const mtCu = await chay(cu, {})
+  ket.mayThuMain = {}
+  for (const t of ["Thu thập", "Nguồn"]) ket.mayThuMain[t] = gon(await mo(mtCu.goc, TRANG[t], { nhan: "máy thu main" }))
+  mtCu.tat()
+  const loiNay = [...new Set([...mNg.loi, ...mThu.loi])].sort(), loiCu = [...new Set([...ket.mayThuMain["Nguồn"].loi, ...ket.mayThuMain["Thu thập"].loi])].sort(), moiCo = loiNay.filter((x) => !loiCu.includes(x))
+  bao(`máy thu, lỗi ở bản nay: ${loiNay.join(" | ") || "không"}; ở main: ${loiCu.join(" | ") || "không"}; main Thu thập ${ket.mayThuMain["Thu thập"].html.cho} chỗ ${JSON.stringify(ket.mayThuMain["Thu thập"].html.ma)}`)
+  ve(moiCo.length === 0, `máy thu: ${moiCo.length} lỗi mà main không có ${moiCo.slice(0, 3).join(" | ")}`)
 
   // ---- ba script cũ, trên cây đã chép (dựa vào thư viện thật, không phải liên kết) ----
   for (const [ten, lenh, env, rut] of [
@@ -233,6 +261,7 @@ try {
   // Tệp kết quả qua phép quét lần cuối trước khi rời M5.
   const chu = JSON.stringify(ket, null, 1)
   writeFileSync(path.join(RA, "ket-qua.json"), che(chu) + "\n")
+  writeFileSync(path.join(RA, "soi.txt"), che(soi.join("\n")) + "\n")
   writeFileSync(path.join(RA, "nhat-ky.txt"), che(dong.join("\n")) + `\n${hong ? `${hong} vế không đạt` : "mọi vế đạt"}\n`)
   await new Promise((r) => setTimeout(r, 1500))
   rmSync(tam, { recursive: true, force: true, maxRetries: 3 })

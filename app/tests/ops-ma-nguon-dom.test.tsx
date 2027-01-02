@@ -97,6 +97,10 @@ test("TV19-AC-2 cloud: dữ liệu kèm trang không mang tên nguồn, mọi kh
   assert.equal(cotSelect("SELECT * FROM t"), null)
 })
 
+const SO_CO_TEN = [
+  { tep: "lib/ops-queries.ts", tu: "note: r.note,", thanh: 'note: "tạm dừng lượt thu {S05}",' },
+  { tep: "lib/ops-queries.ts", tu: "lastRunSource: lastSrc,", thanh: 'lastRunSource: "{s03}",' },
+]
 test("TV19-AC-3 máy thu: Thu thập, Chất lượng không mang tên; trang Nguồn vẫn hiện tên thật từ sổ", async () => {
   const [html, duLieu, mat] = await Promise.all([
     dung({ lop: "html", cheDo: "may-thu", tin: "moi" }),
@@ -108,6 +112,10 @@ test("TV19-AC-3 máy thu: Thu thập, Chất lượng không mang tên; trang Ng
   khoiCoHang("3", duLieu, false)
   assert.match(duLieu.trang["Thu thập"].buf, /"s01Snapshots":2200/, "TV19-AC-3 tiền đề: biểu đồ bảy ngày không có hàng")
   assert.match(duLieu.trang["Thu thập"].buf, /"tongBuoc"/, "TV19-AC-3 tiền đề: lượt chạy không có hàng")
+  // Sổ nguồn và bộ nạp của máy thu thật có ghi chú và tên bộ nạp mang tên nguồn: hàng «Sức khoẻ nguồn» không được mang chúng xuống trình duyệt.
+  const that = await dung({ lop: "du-lieu", cheDo: "may-thu", tin: "moi", chi: ["Thu thập"], pha: SO_CO_TEN })
+  assert.ok(that.trung.every((n) => n > 0), "TV19-AC-3 không đặt được tên vào ghi chú và bộ nạp cuối")
+  assert.deepEqual(conTen("3", that, "du-lieu", ["Thu thập"]), [])
   const coTen = (r: Ra) => assert.ok([...doc(r.trang["Nguồn"].buf).querySelectorAll("td")].some((o) => o.textContent?.trim() === TEN_BIA), "TV19-AC-3 trang Nguồn máy thu mất tên thật")
   coTen(html)
   assert.ok(che(doc(html.trang["Nguồn"].buf).body.textContent!).includes("Quản trị nguồn: tài khoản ⟦S03⟧, nhóm thu — chỉ quyền quản trị, không đồng bộ lên máy chủ."), "TV19-AC-3 câu mô tả máy thu đã đổi")
@@ -200,6 +208,8 @@ test("TV19-AC-5 cấy lại từng kiểu lọt cũ thì phép đo đỏ đúng 
     { ten: "khoá biểu đồ", ca: { lop: "html", cheDo: "may-thu", tin: "moi", chi: ["Thu thập", "Chất lượng"], pha: [{ tep: "components/ops/collections/sync-activity.tsx", tu: "s03Posts: { label", thanh: "{s03}Posts: { label" }] }, mong: "S03 · Thu thập · html" },
     { ten: "tên trường", ca: { lop: "du-lieu", cheDo: "cloud", tin: "moi", pha: [{ tep: HANG, tu: "s02Active: ", thanh: "{s02}Active: " }] }, mong: "S02 · Chất lượng · du-lieu" },
     { ten: "tên thành phần", ca: { lop: "du-lieu", cheDo: "cloud", tin: "moi", pha: ["components/ops/quality-tables.tsx", "app/ops/quality/page.tsx"].map((tep) => ({ tep, tu: "S02MarketsTable", thanh: "{S02}MarketsTable" })) }, mong: "S02 · Chất lượng · du-lieu" },
+    { ten: "ghi chú của sổ nguồn", ca: { lop: "du-lieu", cheDo: "may-thu", tin: "moi", chi: ["Thu thập"], pha: [SO_CO_TEN[0], { tep: HANG, tu: "note: null,", thanh: "" }] }, mong: "S05 · Thu thập · du-lieu" },
+    { ten: "tên bộ nạp cuối", ca: { lop: "du-lieu", cheDo: "may-thu", tin: "moi", chi: ["Thu thập"], pha: [SO_CO_TEN[1], { tep: HANG, tu: "lastRunSource: null", thanh: "" }] }, mong: "S03 · Thu thập · du-lieu" },
     { ten: "rải cả hàng cũ", ca: { lop: "du-lieu", cheDo: "cloud", tin: "moi", pha: [{ tep: HANG, tu: "day: r.day,", thanh: "...r, day: r.day," }] }, mong: "S01 · Thu thập · du-lieu" },
   ]
   const ra = await Promise.all(CAY.map(({ ca }) => dungBaTrang(ca)))

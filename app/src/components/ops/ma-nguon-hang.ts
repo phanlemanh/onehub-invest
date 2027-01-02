@@ -1,6 +1,7 @@
 // ma-nguon-hang.ts — TV19 (_acceptance/ops-cloud-nhan-nguon-bang-ma): hàng cho các bảng Ops gọi nguồn bằng mã S0x. Next gửi tên trường của hàng xuống trình duyệt
 // cùng dữ liệu, nên hàng của tầng đọc DB được đổi khoá ở máy chủ, trước khi vào thành phần client. Mỗi hàm liệt kê từng trường và dựng đối tượng mới: rải cả hàng
 // cũ vào thì khoá cũ đi theo. Tệp này chỉ máy chủ gọi; thành phần client lấy kiểu từ đây bằng `import type`.
+import type { SourceFeedHealth } from "@/lib/ops-queries"
 import type { CloudFlowDay as CloudFlowDayDb, FlowDay as FlowDayDb, ZaloAllowlistEntry, ZaloGroupRow } from "@/lib/collections-queries"
 import type { AirdnaComparison, AirdnaMarketRow, TruthfulCoverageRow as CoverageRowDb } from "@/lib/queries"
 
@@ -10,6 +11,10 @@ export type FlowDay = { day: string; s01Seen: number; s01Snapshots: number; s03P
 export type CloudFlowDay = { day: string; s01Seen: number; s03Posts: number | null; s03Offers: number | null; s03ActiveOffers: number | null }
 export type S03GroupRow = ZaloGroupRow
 export type S03AllowlistEntry = ZaloAllowlistEntry
+
+/** Hàng «Sức khoẻ nguồn»: ghi chú của sổ nguồn và tên bộ nạp cuối là chữ nội bộ, có thể mang tên nguồn thật, và không màn nào hiện chúng. */
+export const feedRows = (rows: readonly SourceFeedHealth[]): SourceFeedHealth[] =>
+  rows.map((r) => ({ ...r, note: null, lastRunSource: null }))
 
 export const flowRows = (rows: readonly FlowDayDb[]): FlowDay[] =>
   rows.map((r) => ({ day: r.day, s01Seen: r.airbnbListingsSeen, s01Snapshots: r.airbnbSnapshots, s03Posts: r.zaloPosts, s03Offers: r.zaloOffers, s03ActiveOffers: r.s03ActiveOffers }))
