@@ -37,7 +37,7 @@ Hàng VH6, tầng T3, dãy P5, mốc MSD5 (11/01). Chỉ thêm phần đọc; kh
    kênh trước khi thoát. 30 giây là chọn, chưa có số đo: nhật ký 28/12 không ghi giờ lệnh thoát.
 5. **Trạng thái kênh.** Đọc đúng dòng của tài khoản, kể cả khi có tên trong ngoặc, tách phần sau dấu hai chấm cuối của nhãn theo dấu phẩy. Ba giá trị: nối, không nối, không biết.
 6. **Chỗ đặt mã.** `zalo-admin.ts` vẫn chỉ nạp thư viện của Node, vì bốn bộ kiểm đã ký chép riêng tệp này đi chạy. Ghép hàm thuần ở `route.ts`.
-7. **Màn.** Hộp QR và hàng tài khoản dùng chung một nhãn. Hỏi 3 giây một lần khi hộp mở, 10 giây khi đóng, dừng khi có bài hay sau 60 phút. Lúc mở trang hỏi mọi tài khoản.
+7. **Màn.** Hộp QR và hàng tài khoản dùng chung một nhãn. Hỏi 3 giây một lần khi hộp mở, 10 giây khi đóng, hỏi tới hết 60 phút kể cả khi đã có bài (để nhãn tự mất đúng hạn và thấy lượt xin mã từ tab khác). Lúc mở trang hỏi mọi tài khoản.
 8. **Runbook.** `docs/ops/de-xuat-van-hanh-on-dinh-1411.md` §6 bước 2 và 3 đổi theo chữ mới của trang.
 
 Trạng thái nằm trong bộ nhớ của app, như tiến trình đăng nhập hôm nay. App khởi động lại thì mất.

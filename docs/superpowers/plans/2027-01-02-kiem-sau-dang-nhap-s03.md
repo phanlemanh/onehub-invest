@@ -147,7 +147,7 @@ export function zaloAdminPaths(): { openclaw: string; config: string; qrDir: str
 **Interfaces — Produces:**
 ```ts
 export type KetQuaHoi = { qrBase64: string | null; processAlive: boolean; trangThai: TrangThaiDangNhap | null; truoc: TrangThaiDangNhap | null }
-export function canHoi(accountIds: string[], kq: Record<string, KetQuaHoi | undefined>): string[]  // còn đổi được thì hỏi tiếp; có bài, hết 60 phút thì thôi
+export function canHoi(accountIds: string[], kq: Record<string, KetQuaHoi | undefined>): string[]  // hỏi tiếp tới hết 60 phút, kể cả khi đã có bài
 export function trangThaiHang(kq: KetQuaHoi | undefined): TrangThaiDangNhap | null                // hàng dùng `truoc` khi lượt mới chưa có mã
 export function NhanDangNhap(p: { trangThai: TrangThaiDangNhap }): React.ReactElement             // Badge, role="status"
 export function LoiDangNhap(p: { trangThai: TrangThaiDangNhap; truoc: TrangThaiDangNhap | null }): React.ReactElement | null  // Alert, role="note"

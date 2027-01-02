@@ -5,7 +5,7 @@ slug: kiem-sau-dang-nhap-s03
 owner: phanlemanh@gmail.com
 risk_tier: T3      # chạm app/src/app/api/v1/ops/** (t3_paths)
 surfaces: [ui, api]
-status: implemented
+status: verified
 approved_by: Mạnh
 approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-kiem-sau-dang-nhap-s03-design.md
