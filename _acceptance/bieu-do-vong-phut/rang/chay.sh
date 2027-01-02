@@ -17,7 +17,7 @@ case "$E" in
   E3) thuan 3 2; db 3 "$TRANG" 1 ;;
   E4) db 4 "$LENH" 5 ;;
   E5) db 5 "$LENH" 2; db 5 "$TRANG" 1 ;;
-  E6) thuan 6 2; db 6 "$LENH" 1; db 6 "$TRANG" 1 ;;
+  E6) thuan 6 3; db 6 "$LENH" 1; db 6 "$TRANG" 1 ;;
   E7) thuan 7 3 ;;
   E8) thuan 8 1; db 8 "$TRANG" 4 ;;
   E9) bash "$R/voi-app-that.sh" bash db/db-thu.sh oneinvest_suite_bt37_e9 --chay-trong "${TSX[@]}" "$R/man-hinh.mts" "${2:?thiếu thư mục ra}" ${3:+"$3"} ;;

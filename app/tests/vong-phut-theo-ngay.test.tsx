@@ -3,7 +3,7 @@
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
 
-import { chu, dongLai, dung, lam } from "./fixtures/jsdom-hinh"
+import { KHO, chu, dongLai, dung, lam } from "./fixtures/jsdom-hinh"
 import { banPha, type Ban } from "./fixtures/vong-phut-ban-pha"
 import { doiChieu } from "./fixtures/vong-phut-doi-chieu"
 import { congNgay, nhieuNgay } from "./fixtures/vong-phut-dong.mjs"
@@ -163,6 +163,39 @@ test("BT37-AC-6/vach ngày đổi công tắc có vạch kèm tên và chiều �
   }
   assert.match(chu(await nhanNgay(el, N(5))), /Đổi công tắc đường nhanh: tắt → nạp nhanh.*nạp nhanh → tắt/)
   assert.match(hang(el, N(20)).at(-1)!, /tắt → nạp nhanh/)
+})
+/** Chữ trên hình tràn khung hay đè nhau, bề rộng ước 6,2 mỗi chữ như mã vẽ. */
+function loiChuHinh(el: Element, muc: Muc, rong: number): string[] {
+  const o = [...oCua(el, muc).querySelectorAll("[data-nhan-cong-tac], [data-dai] text")].map((t) => ({ chu: chu(t), a: so(t, "x"), b: so(t, "x") + chu(t).length * 6.2, y: so(t, "y") }))
+  return o.flatMap((x, i) => [
+    ...(x.a < 0 || x.b > rong + 0.5 ? [`«${x.chu}» tràn khung`] : []),
+    ...o.slice(i + 1).filter((y) => y.y === x.y && y.a < x.b && x.a < y.b).map((y) => `«${x.chu}» đè «${y.chu}»`),
+  ])
+}
+test("BT37-AC-6/kho-hep khổ hẹp và khổ rộng: nhãn công tắc nằm trọn trong khung, tên hai dải xám không đè nhau, không số NaN nào", async () => {
+  const dong = nhieuNgay(CUOI, 30, (d: string, k: number) => ({
+    doi: k === 1 ? [doi("nap", "day", d)] : k === 12 ? [doi("tat", "nap", d)] : k === 23 ? [doi("tat", "nap", d), doi("nap", "tat", d)] : [],
+    ...(k === 10 ? { chu: { n: 0, p50: null, p90: null, kip10: 0, kip30: 0 }, bai: 0 } : k === 7 ? { bai: 80 } : {}),
+  }))
+  const rong = KHO.width, keu: string[] = [], loi = console.error
+  console.error = (...x: unknown[]) => { keu.push(x.map(String).join(" ")) }
+  try {
+    for (const w of [292, 444]) {
+      KHO.width = w
+      const el = await hinh(dong)
+      for (const muc of O) {
+        assert.equal(oCua(el, muc).querySelectorAll("[data-nhan-cong-tac]").length, 3)
+        assert.deepEqual([...oCua(el, muc).querySelectorAll("[data-dai] text")].map(chu), ["đứt", "thiếu bài"])
+        assert.deepEqual(loiChuHinh(el, muc, w), [], `khổ ${w}`)
+      }
+    }
+    assert.deepEqual(keu.filter((x) => x.includes("NaN")), [])
+    KHO.width = 292
+    assert.match(loiChuHinh(await hinh(dong, await banPha("hinh", "Math.max(0, mep - dai)", "vx - 4 - dai")), "p50", 292).join(), /tràn khung/)
+    assert.match(loiChuHinh(await hinh(dong, await banPha("hinh", "hetDai + 5)", "-Infinity)")), "p50", 292).join(), /«đứt» đè «thiếu bài»/)
+    await hinh(dong, await banPha("hinh", "if (!Number.isFinite(rong)) return null", ""))
+    assert.ok(keu.some((x) => x.includes("NaN")), "bản bỏ rào nhịp đầu phải kêu NaN")
+  } finally { KHO.width = rong; console.error = loi }
 })
 test("BT37-AC-6/chieu-do bên đọc đổi tên khoá thì mất vạch", async () => {
   const pha = await banPha("lib", '"s03:lan-nhanh": "đường nhanh"', '"s03:duong-nhanh": "đường nhanh"')

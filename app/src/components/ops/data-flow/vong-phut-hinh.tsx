@@ -24,6 +24,11 @@ const TRUC_X = 26
 export const PHUT_DAY = 4
 const MOC: [number, string][] = [[10, "10′"], [30, "30′"], [60, "1 giờ"], [180, "3 giờ"], [720, "12 giờ"], [1440, "1 ngày"], [10080, "7 ngày"]]
 const HANG_NHAN = 14
+const LE_PHAI = 20
+/** Bề rộng ước của một chữ cỡ `text-xs` trong hình. */
+const RONG_CHU = 6.2
+/** Viền màu nền quanh chữ: vạch đứng đi sau chữ thì ngắt ở đó, không gạch qua chữ. */
+const VIEN_NEN = { stroke: "var(--card)", strokeWidth: 4, strokeLinejoin: "round", paintOrder: "stroke" } as const
 
 type Diem = { day: string } & Record<Duong | `${Duong}Lien` | `${Duong}Tam`, number | null>
 
@@ -65,34 +70,47 @@ function Nen({ ngay, muc, hang }: { ngay: NgayVongPhut[]; muc: Muc; hang: number
   if (!o || !x || ngay.length < 2) return null
   const cho = (i: number) => x(ngay[i].day) as number
   const rong = cho(1) - cho(0)
-  const day = o.y + o.height
+  if (!Number.isFinite(rong)) return null // nhịp vẽ đầu, trục chưa có ngày nào
+  const day = o.y + o.height, mep = o.x + o.width + LE_PHAI
+  // Tên dải: giữa dải; đụng tên trước thì dời sang phải, miễn còn bắt đầu trên chính dải ấy; không được nữa thì thôi, nhãn ngày vẫn nói.
+  const tenDai = new Map<string, { chu: string; a: number }>()
+  let hetDai = -Infinity
+  for (const [i, d] of ngay.entries()) {
+    if (!d.dai) continue
+    const chu = d.dai === "dut" ? "đứt" : "thiếu bài", dai = chu.length * RONG_CHU
+    const a = Math.max(Math.min(cho(i) - dai / 2, mep - dai), hetDai + 5)
+    if (a > cho(i) + rong / 2 || a + dai > mep) continue
+    hetDai = a + dai
+    tenDai.set(d.day, { chu, a })
+  }
+  // Nhãn công tắc: bên phải vạch, không đủ chỗ thì bên trái, khổ hẹp thì kẹp trong khung. Mỗi nhãn một hàng không đụng nhãn trước.
   const het = Array.from({ length: hang }, () => -Infinity)
+  const vachDoi = ngay.flatMap((d, i) => {
+    if (!d.doi.length) return []
+    const chu = nhanDoi(d), dai = chu.length * RONG_CHU, vx = cho(i) - rong / 2
+    const a = vx + 4 + dai <= mep ? vx + 4 : vx - 4 - dai >= 0 ? vx - 4 - dai : Math.max(0, mep - dai)
+    const h = het.findIndex((z) => a > z + 6)
+    if (h >= 0) het[h] = a + dai
+    return [{ day: d.day, chu, vx, a, h }]
+  })
   return (
     <g>
       {ngay.map((d, i) => {
         if (!d.dai) return null
-        const nhan = d.dai === "dut" ? "đứt" : "thiếu bài"
+        const ten = tenDai.get(d.day)
         return (
           <g key={d.day} data-dai={d.dai} data-ngay={d.day}>
             <rect x={cho(i) - rong / 2} y={o.y} width={rong} height={o.height} className="fill-muted" />
-            <text x={Math.min(cho(i), o.x + o.width - nhan.length * 3)} y={o.y - 5} textAnchor="middle" className="fill-muted-foreground">{nhan}</text>
+            {ten ? <text x={ten.a} y={o.y - 5} className="fill-muted-foreground">{ten.chu}</text> : null}
           </g>
         )
       })}
-      {ngay.map((d, i) => {
-        if (!d.doi.length) return null
-        const chu = nhanDoi(d), dai = chu.length * 6.2, vx = cho(i) - rong / 2
-        const phai = vx + 4 + dai <= o.x + o.width + 12
-        const a = phai ? vx + 4 : vx - 4 - dai
-        const h = het.findIndex((z) => a > z + 6)
-        if (h >= 0) het[h] = a + dai
-        return (
-          <g key={d.day} data-cong-tac={chu} data-ngay={d.day}>
-            <line x1={vx} x2={vx} y1={h < 0 ? o.y : o.y - 26 - h * HANG_NHAN} y2={day} className="stroke-muted-foreground" strokeDasharray="2 3" />
-            {h < 0 ? null : <text x={phai ? vx + 4 : vx - 4} y={o.y - 18 - h * HANG_NHAN} textAnchor={phai ? "start" : "end"} className="fill-foreground">{chu}</text>}
-          </g>
-        )
-      })}
+      {vachDoi.map(({ day: ngayDoi, chu, vx, h }) => (
+        <g key={ngayDoi} data-cong-tac={chu} data-ngay={ngayDoi}>
+          <line x1={vx} x2={vx} y1={h < 0 ? o.y : o.y - 26 - h * HANG_NHAN} y2={day} className="stroke-muted-foreground" strokeDasharray="2 3" />
+        </g>
+      ))}
+      {vachDoi.map(({ day: ngayDoi, chu, a, h }) => (h < 0 ? null : <text key={ngayDoi} data-nhan-cong-tac={ngayDoi} x={a} y={o.y - 18 - h * HANG_NHAN} className="fill-foreground" {...VIEN_NEN}>{chu}</text>))}
       {(["anh", "chu"] as const).flatMap((k) => ngay.map((d, i) =>
         d[k] && d[k].n > 0 && d[k][muc] === null ? <path key={`${k}${d.day}`} data-chua-toi={k} data-ngay={d.day} d={`M${cho(i) - 5} ${o.y + 9}l5 -8l5 8Z`} fill={`var(--color-${k})`} /> : null))}
     </g>
@@ -136,7 +154,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const buoc = Math.ceil(ngay.length / 4)
   return (
     <ChartContainer config={CAU_HINH} className="aspect-auto h-66 w-full min-w-0" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} aria-label={ten}>
-      <LineChart data={data} accessibilityLayer margin={{ top: tren, right: 20, bottom: 0, left: 0 }}>
+      <LineChart data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
         <XAxis
           dataKey="day" interval={0} height={TRUC_X} tickLine={false} tickMargin={0} tickSize={0} stroke="var(--border)" padding={{ left: 8, right: 8 }}
           tick={({ x, y, index = 0 }: TickProps) =>

@@ -75,13 +75,16 @@ async function docCu(c) {
 }
 
 /** Đo các ngày [tu, den]. Trả số thô của từng ngày; ngày không có tin nào thì vắng ở `ngay`. */
-async function doSo(c, tu, den) {
+async function doSo(c, tu, den, now) {
   const tep = process.env.CLOUD_SYNC_LOG ?? tepLogMacDinh();
   if (!existsSync(tep)) throw new Error("không thấy nhật ký lượt đồng bộ");
   const luot = docLuotSync(readFileSync(tep, "utf8"));
   if (!luot.length) throw new Error("nhật ký lượt đồng bộ không có lượt nào đã xong");
   const { sql, params } = cauDo({ ngays: [tu, den], luot, rieng: docTepRieng(tepNhatKyDay(tep)), hangSo: docHangSoVisible(), sql: cauNgay(readFileSync(path.join(REPO, "pipeline/sql/460_thuoc-do-tre.sql"), "utf8")) });
   return giaoDich(c, "BEGIN READ ONLY", async () => {
+    // Nhật ký dừng sớm hơn dữ liệu (đồng bộ đứng, hay cầm nhầm bản cũ) thì mọi tin sau đó đọc ra «muộn» và bị chốt luôn: bỏ lượt, đo bù sau.
+    const het = luot.at(-1).xong.getTime(), { rows: [{ moi }] } = await c.query("SELECT max(posted_at) AS moi FROM stg_zalo_posts WHERE posted_at <= $1", [new Date(now)]);
+    if (moi && moi.getTime() - het > 864e5) throw new Error(`nhật ký lượt đồng bộ dừng ở ${ngayVn(het)}, cũ hơn bài mới nhất quá một ngày`);
     await c.query(`SET LOCAL statement_timeout = ${TRAN_CAU_MS}`);
     const ngay = new Map((await c.query(sql, params)).rows.map((r) => [r.ngay, r]));
     const { rows: b } = await c.query(
@@ -111,7 +114,7 @@ async function chay(ts, chiIn) {
     const homNay = ngayVn(ts.now), lui = congNgay(homNay, -(ts.dungLai ?? SO_NGAY_DO));
     const dau = ts.dungLai ? null : [...(await docCu(c)).keys()].sort()[0];
     const ds = cacNgay(dau && dau > lui ? dau : lui, homNay);
-    const x = await doSo(c, ds[0], ds.at(-1));
+    const x = await doSo(c, ds[0], ds.at(-1), ts.now);
     const lam = async () => {
       const cu = await docCu(c);
       return dung(ts.dungLai ? ds.filter((d) => !cu.get(d)?.chot) : ds, x, cu, { now: ts.now, dungLai: ts.dungLai !== null });

@@ -217,6 +217,13 @@ ca("BT37-AC-4/hong quá trần, mất kết nối, bị giết giữa giao dịc
   assert.deepEqual((await docDong(c)).map((d) => d.bam), truoc);
   const dutNoi = goi(cay(), RIENG.url.replace(/@([^/]+)\//, "@127.0.0.1:1/"), LENH, [], { now: "2026-12-12T06:00", log });
   assert.match(dutNoi.err, /^JOB WARN \[vong-phut\] không nối được DB/);
+  // nhật ký đồng bộ dừng sớm hơn dữ liệu: bỏ lượt, không chốt cả ngày thành «muộn»
+  const cu_ = tepLog("2026-11-20", "2026-12-08");
+  assert.match(goi(cay(), RIENG.url, LENH, [], { now: "2026-12-12T06:00", log: cu_ }).err, /^JOB WARN \[vong-phut\] nhật ký lượt đồng bộ dừng ở 2026-12-08/);
+  assert.notEqual(goi(t, RIENG.url, LENH, ["--dung-lai", "5", "--thu"], { now: "2026-12-12T06:00", log: cu_ }).ma, 0);
+  const boRao = goi(cay(["scripts/vong-phut/do-ngay.mjs", "- het > 864e5", "- het > Infinity"]), RIENG.url, LENH, ["--dung-lai", "5", "--thu"], { now: "2026-12-12T06:00", log: cu_ });
+  assert.ok(jsonl(boRao).some((d) => d.chot && d.chu.n === 0 && d.chu.muon > 0), "bản bỏ rào phải chốt sai thành muộn");
+  assert.deepEqual((await docDong(c)).map((d) => d.bam), truoc);
   // bảng bị khoá: lượt tự bỏ sau trần chờ khoá và được đếm, không treo tới lúc bị bên gọi giết
   await c.query("BEGIN; LOCK TABLE dq_check_results IN ACCESS EXCLUSIVE MODE");
   const khoa = cay(), t0 = Date.now();
