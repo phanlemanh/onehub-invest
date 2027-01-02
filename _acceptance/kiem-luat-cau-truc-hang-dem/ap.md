@@ -19,7 +19,7 @@ cd ~/dev/onehub-invest/pipeline && node do-luat-danh-ba.mjs --ghi-lai
 ## 2. Số chạy thử
 
 Bản chép DB máy thu lấy lúc: 2026-12-30T06:27:58.666Z
-Mã ở commit: ce647b148cece59638733a8a981c7201675db19e
+Mã ở commit: fea65e1d4c2638e60d160556b85032797f240d08
 
 | Luật | Ngày 30/12 | Chạy thử | Tăng so với 30/12 ở đâu |
 |---|---|---|---|
