@@ -75,3 +75,15 @@ AC-4 ở mã cũ đỏ vì câu đọc chưa có ORDER BY để dựng bản b�
 
 Mọi chỗ lệch chỉ khác thứ tự dòng; 0 lượt hỏng. Câu thứ tư (`do-mot-can-nha.mjs`) không lệch ở tệp ca của NB2; ca NB16-AC-5 thấy nó lệch khi ép gộp bằng băm.
 Nhật ký: `~/.local/share/onehub/cham/nb16-s3b-0201.log` trên Mac mini.
+
+# Lượt chấm đầu dừng ở phút thứ tám, 02/01/2027: bốn chỗ phép đo sai hay yếu
+Ba tác tử soát chạy cùng lượt chấm ở commit 1f70598d7 nêu các chỗ dưới. Lượt ấy dừng trước khi phép đo nào của hồ sơ chạy, nên không có kết quả.
+| Chỗ | Sai hay yếu thế nào | Đã sửa |
+|---|---|---|
+| Cụm DB | Ca thử lấy máy chủ từ `DBV_PG_SERVER`, mà không lệnh nào đặt biến ấy. DB tạm vì thế dựng ở cụm chung cổng 5433 của M5, còn cụm dùng một lần dựng lên rồi bỏ không. **Mọi lượt ở các mục trên đều chạy như vậy**, trên DB tạm tên riêng; không lượt nào ở Mac mini | `rang/ca.sh` và kịch bản chứng trỏ biến về cụm của lượt, thấy cổng 5433 thì không chạy |
+| Lát số đo đêm | Câu kiểm «lát khác 0» luôn đúng, và dữ liệu thử không có khu vực hay dự án nên mọi thẻ dồn vào ô «chưa gắn» | Dữ liệu có một tỉnh, hai phường, hai dự án; so đúng số thẻ từng ô ở cả năm chiều; đổi một dự án thì lát phải đỏ |
+| Thứ tự đã lưu | Mã nhãn do ca thử gán tay | Thêm một thẻ lưu bằng chính hàm Lưu của màn rồi đọc lại bằng hai cách |
+| Tệp ca đã ký | So với nhánh chính, sau khi gộp thành so với chính nó | Ghim mã băm của bản đã ghim lần cuối, commit b0d44ab52 |
+
+Lệnh chấm gọi theo mẫu tên cũng đòi đủ số ca đạt: trước đó mẫu tên không khớp ca nào vẫn thoát 0. Cách tắt quét cả bảng vẫn không chứng được chiều
+đỏ; kịch bản nay in câu ấy ở dòng cuối.

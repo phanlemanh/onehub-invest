@@ -67,6 +67,8 @@ const db = () => (dang ??= (async () => {
   const { MAY_CHU } = await that<{ MAY_CHU: string }>("../pipeline/scripts/db-thu-dbv.mjs")
   await khung.dungMau()
   const c = await khung.dbCa()
+  // rang/canh-cum.sh đặt NB16_CUM khi chấm: ca phải nối đúng cụm dùng một lần của lượt, không phải cụm chung.
+  if (process.env.NB16_CUM) assert.equal(String(c.port), new URL(process.env.NB16_CUM).port, "NB16 nối nhầm cụm")
   process.env.DATABASE_URL = `${MAY_CHU}/${(await c.query("SELECT current_database() AS db")).rows[0].db}` // pool của app đọc lúc import
   delete process.env.VERCEL
   hoPool = (await import("../src/lib/db")).pool as unknown as { end: () => Promise<void> }

@@ -8,9 +8,9 @@
 #                        ca thứ ba đỏ thì lượt hỏng
 #   bản đang có:         xanh cả chín lượt, từ 13 ca trở lên, không ca nào bị bỏ qua
 # Mọi sửa đổi nằm ở một bản chép của cây trong .acceptance-runs/, cây thật không bị đụng. DB là cụm dùng một lần của db-thu.sh --chay-trong;
-# DBV_PG_SERVER trỏ về cụm ấy (thiếu nó thì ca dựng DB ở cụm chung cổng 5433); tệp ca chèn lệnh ép tự dừng khi sai cụm hay sai DB. Chạy trên M5 (luật đợt), khoảng 15 phút.
+# canh-cum.sh trỏ ca về cụm ấy và từ chối cụm chung cổng 5433; tệp ca chèn lệnh ép tự dừng khi sai cụm hay sai DB. Chạy trên M5 (luật đợt), khoảng 15 phút.
 set -uo pipefail
-GOC="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$GOC" || exit 2
+R="$(cd "$(dirname "$0")" && pwd)"; GOC="$(cd "$R/../../.." && pwd)"; cd "$GOC" || exit 2
 CA=app/tests/xuat-xu-nhan.test.tsx
 BAN="$GOC/.acceptance-runs/thu-tu-nhan-khi-doi-chieu/chung-$$"
 trap 'rm -rf "$BAN"' EXIT
@@ -33,7 +33,7 @@ const fs = require("node:fs"), [tu, den] = process.argv.slice(2);
 let s = fs.readFileSync(tu, "utf8");
 const thay = (moc, moi) => { if (s.split(moc).length !== 2) throw new Error(`mốc không có đúng một chỗ: ${moc.slice(0, 80)}`); s = s.replace(moc, () => moi); };
 thay("  const { doc, cacLo, soTep } = await dungChoDoc()\n  assert.equal(soTep, 16)\n", `  const EP = process.env.NB16_EP ?? ""
-  assert.match(process.env.DBV_PG_SERVER ?? "", /:(?!5433$)\\d+$/, "NB16-AC-3: đang trỏ cụm chung, không ép")
+  assert.equal(String((c as unknown as { port: number }).port), new URL(process.env.NB16_CUM ?? "postgres://thieu:1").port, "NB16-AC-3: nối nhầm cụm, không ép")
   assert.match(String((await c.query("SELECT current_database() AS d")).rows[0].d), /^oneinvest_(dbv|suite)_/, "NB16-AC-3: không phải DB lượt, không ép")
   for (const b of ["eval_labels", "eval_label_items"]) await c.query("ALTER TABLE " + b + " SET (autovacuum_enabled = false)")
   const keHoach = async (luc: string) => {
@@ -92,7 +92,7 @@ JS
 DO=0 SAI=0 DO_TCM=0
 luot() { # <bản> <cách ép> <lượt>
   local ra="$BAN/ra-$1-$2-$3.txt" do_ca xanh so bo
-  ( cd "$BAN/app" && NB16_EP="$2" bash ../db/db-thu.sh oneinvest_suite_nb16x --chay-trong bash -c 'DBV_PG_SERVER="${DATABASE_URL%/*}" ONEHUB_SUITE_CHUNG=1 exec node --import tsx --test --test-reporter=tap tests/nb16-chung-tam.test.tsx' ) >"$ra" 2>&1
+  ( cd "$BAN/app" && NB16_EP="$2" bash ../db/db-thu.sh oneinvest_suite_nb16x --chay-trong bash "$R/canh-cum.sh" env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=tap tests/nb16-chung-tam.test.tsx ) >"$ra" 2>&1
   do_ca=$(/usr/bin/grep -E '^not ok' "$ra" | sed -E 's/^not ok [0-9]+ - //'); so=$(/usr/bin/grep -E '^# tests ' "$ra" | tail -1 | tr -dc 0-9); bo=$(/usr/bin/grep -E '^# skipped ' "$ra" | tail -1 | tr -dc 0-9)
   xanh=$([ -z "$do_ca" ] && [ -n "$so" ] && echo xanh || echo đỏ)
   echo "--- $1 · $2 · lượt $3 · $xanh · ${so:-0} ca · bỏ qua ${bo:-?}"

@@ -8,7 +8,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh AC-1
-    paths: ["app/src/lib/labels-luot-hai.ts", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh"]
+    paths: ["app/src/lib/labels-luot-hai.ts", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/canh-cum.sh"]
     expected: >
       exit 0; một người có ≥ 12 nhãn trên một thẻ, dòng được ghi lại sao cho thứ tự nằm trên đĩa, thứ tự theo tên trường và thứ tự lưu khác nhau. Gọi doiChieu hai lần trên cùng một kết nối, một lần dùng chỉ mục,
       một lần tắt chỉ mục để quét cả bảng: cả hai trả đúng thứ tự lưu. Trong cùng lượt chạy, bản chép bỏ đúng một ORDER BY phải cho hai dãy khác nhau và làm chính phép so ấy đỏ với
@@ -19,7 +19,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh AC-2
-    paths: ["app/src/lib/labels-queries.ts", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh"]
+    paths: ["app/src/lib/labels-queries.ts", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/canh-cum.sh"]
     expected: >
       exit 0; một lát có ≥ 5 trường đủ hai người gắn; dongThuan gọi hai lần trên cùng một kết nối, bật rồi tắt gộp bằng băm, trả cùng dãy, đúng thứ tự tên trường theo phép xếp của DB. Trong cùng
       lượt chạy, bản chép bỏ đúng một ORDER BY phải cho một dãy khác và đỏ với «NB16-AC-2 thứ tự đồng thuận đổi theo cách đọc»; không khác thì đỏ «NB16-AC-2 tiền đề: cách đọc không đổi».
@@ -41,7 +41,7 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh AC-4
-    paths: ["app/src/lib/labels-luot-hai.ts", "app/src/lib/labels-queries.ts", "app/src/components/ops/labels/**", "pipeline/do-hang-ngay.mjs", "pipeline/do-mot-can-nha.mjs", "pipeline/lib/do-hang-ngay.mjs", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh"]
+    paths: ["app/src/lib/labels-luot-hai.ts", "app/src/lib/labels-queries.ts", "app/src/components/ops/labels/**", "pipeline/do-hang-ngay.mjs", "pipeline/do-mot-can-nha.mjs", "pipeline/lib/do-hang-ngay.mjs", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/canh-cum.sh"]
     expected: >
       exit 0; cùng dữ liệu, hàm đang có và bản chép bỏ ORDER BY bị ép trả dãy khác thứ tự (không khác thì đỏ «NB16-AC-4 tiền đề: hai dãy trùng thứ tự»), cùng tập dòng, cùng giá trị; HTML của bảng so và bảng đồng thuận dựng từ hai bên giống nhau từng ký tự, mỗi bảng ≥ 5 dòng có số.
       Số giữ nháp, bỏ sót và lát của DO1, số gắn đúng của DO2 tính từ hai thứ tự thẻ giống hệt nhau, mỗi nhóm có ít nhất một số
@@ -52,9 +52,19 @@ evals:
     executor: test
     chay_rieng: true
     cmd: bash _acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh AC-5
-    paths: ["pipeline/do-hang-ngay.mjs", "pipeline/do-mot-can-nha.mjs", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh"]
+    paths: ["pipeline/do-hang-ngay.mjs", "pipeline/do-mot-can-nha.mjs", "app/tests/thu-tu-nhan.test.tsx", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/ca.sh", "_acceptance/thu-tu-nhan-khi-doi-chieu/rang/canh-cum.sh"]
     expected: >
       exit 0; mỗi lát ≥ 7 thẻ, dòng thẻ được ghi lại để thứ tự trên đĩa khác thứ tự mã thẻ. docThe và docTheSoat gọi hai lần trên cùng một kết nối với hai cách đọc hay cách gộp khác nhau, cả hai lần trả
       thẻ theo mã tăng dần. Trong cùng lượt chạy, bản chép bỏ đúng một ORDER BY của từng hàm phải cho hai dãy khác nhau và đỏ với «NB16-AC-5 thứ tự thẻ đổi theo cách đọc: <hàm>»; không khác thì đỏ
       «NB16-AC-5 tiền đề: cách đọc không đổi: <hàm>».
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-3
+    executor: script
+    chay_rieng: true
+    cmd: bash _acceptance/thu-tu-nhan-khi-doi-chieu/rang/canh-cum-do.sh
+    paths: ["_acceptance/thu-tu-nhan-khi-doi-chieu/rang/**"]
+    expected: >
+      exit 0; chiều đỏ của phép đo nối nhầm cụm, không mở DB nào. Ba lối nối nhầm (cụm chung cổng 5433, không có cụm của lượt, biến trỏ cụm khác) đều thoát 4 trước khi chạy ca; cụm của lượt thì ca
+      chạy và nhận đúng cụm; mẫu tên không khớp ca nào thì thoát 3; mọi lệnh dựng DB của hai kịch bản chấm đi qua canh-cum.sh.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
