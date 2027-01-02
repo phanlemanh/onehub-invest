@@ -5,9 +5,9 @@ slug: bao-khi-muc-thu-tut
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2027-01-02-bao-khi-muc-thu-tut-design.md
 lo_trinh_ma: HT121
 ---
@@ -19,7 +19,7 @@ lo_trinh_ma: HT121
 Ngày 29/12 hai mục tin thuê Hà Nội của S06 mất khoảng 7.000 tin nhà đất và 3.900 tin căn hộ mà lượt thu vẫn báo xong; một ngày sau mới có người thấy. ZC43 S06 trang hỏng không mất cả mục đã làm mục dừng giữa chừng
 phải báo hỏng. Hàng này lo phần còn lại: nguồn trả lời bình thường mà thiếu tin.
 
-Ngưỡng đề nghị, chờ Mạnh duyệt ở Hỏi-1: báo khi một mục còn dưới 70% số cao nhất của bốn lượt trước. Áp ngược lên 88 lượt thường từ 15/11 tới 28/12 (44 ngày đều thu trọn, không ngày nào máy tắt): 0 lần báo oan; sự cố
+Ngưỡng Mạnh duyệt 02/01/2027 (Hỏi-1): báo khi một mục còn dưới 70% số cao nhất của bốn lượt trước. Áp ngược lên 88 lượt thường từ 15/11 tới 28/12 (44 ngày đều thu trọn, không ngày nào máy tắt): 0 lần báo oan; sự cố
 29/12 mở ngay ở lượt đầu. Bảng so các ngưỡng: design §2.
 
 Hàng nền, miễn số trên màn. Source input: giám sát giao 02/01/2027 (HT121), theo audit lộ trình lần 10.
