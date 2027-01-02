@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: mat-mang-khong-tinh-dong-bo-hong
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 # Lệnh viết thẳng, không thêm khoá vào _acceptance/config.yaml. Mục chay_rieng chỉ chạy trên M5, trong cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong); riêng E9b chạy trên bản chép DB máy thu ở M5.
 # probes/db.sh <mã> và probes/thuan.sh <mã>: bỏ mọi khoá cloud khỏi môi trường, chạy các ca của một tiêu chí, đỏ khi thiếu ca trong danh sách viết trước hay có ca bị bỏ qua. Viết ở bước viết mã.
 # Lỗi mạng dựng bằng máy chủ giả ở 127.0.0.1 (từ chối nối, cắt giữa câu trả lời, chứng chỉ hết hạn) đi qua mgmtExec thật, không tự ném chữ. Không mục nào gọi cloud thật.
