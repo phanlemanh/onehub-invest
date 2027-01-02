@@ -7,6 +7,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/reui/alert"
 import { Badge } from "@/components/reui/badge"
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Kbd } from "@/components/ui/kbd"
 import { Skeleton } from "@/components/ui/skeleton"
 import { fmtInt } from "@/lib/format"
 import type { DongSoat } from "@/lib/ops/review-batches"
@@ -94,7 +95,7 @@ export function SoatLo({ id, onVe, onDuyet }: { id: string; onVe: () => void; on
       <div className="bg-background sticky bottom-0 flex flex-wrap items-center justify-between gap-2 border-t py-3">
         <span className="text-sm tabular-nums" aria-live="polite" data-lo-dem>Đã soát {fmtInt(daSoat)}/{fmtInt(lo.size)} · đánh sai {fmtInt(dau.size)}</span>
         <div className="flex flex-wrap items-center gap-2">
-          {mo && <span className="text-muted-foreground hidden text-xs sm:inline">J, K đổi dòng · S đánh sai · Enter xong trang</span>}
+          {mo && <span className="text-muted-foreground hidden items-center gap-1 text-xs sm:inline-flex" data-lo-phim><Kbd>J</Kbd><Kbd>K</Kbd> đổi dòng · <Kbd>S</Kbd> đánh sai · <Kbd>↵</Kbd> xong trang</span>}
           {mo && lo.pages > 1 && <Button size="sm" variant="outline" disabled={trang === 1 || dang !== null} onClick={() => s.setTrang(trang - 1)}>Trang trước</Button>}
           {mo && conTrang.length > 0 && <Button size="sm" disabled={dang !== null} onClick={tien} data-lo-xong-trang>{dang === "luu" ? "Đang lưu…" : canLuu ? "Soát xong trang này" : "Trang sau"}</Button>}
           {mo && conTrang.length === 0 && <Button size="sm" disabled={dang !== null} onClick={() => void s.chot()} data-lo-chot><LockIcon data-icon="inline-start" aria-hidden />{dang === "chot" ? "Đang chốt…" : "Chốt soát"}</Button>}
