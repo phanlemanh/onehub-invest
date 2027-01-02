@@ -3,10 +3,10 @@ schema_version: 1
 slug: ops-cloud-nhan-nguon-bang-ma
 feature: Người vận hành mở ba trang Nguồn, Thu thập, Chất lượng của Ops trên cloud và chỉ thấy mã nguồn kèm vai trò, không còn tên nguồn thật ở chữ hay trong DOM
 owner: phanlemanh@gmail.com
-stage: discovery              # discovery | decided | archived
-decision:         # build | iterate | park | kill — người ký Cổng 0 điền
-decided_by: 
-decided_at:     # ISO UTC
+stage: decided              # discovery | decided | archived
+decision: build         # build | iterate | park | kill — người ký Cổng 0 điền
+decided_by: Mạnh
+decided_at: 2027-01-02T12:32:37Z     # ISO UTC
 prototype:
   base_commit:     # điểm cắt nhánh proto khỏi nhánh chính — guard diffBase khi keep
   disposition:     # keep | archive

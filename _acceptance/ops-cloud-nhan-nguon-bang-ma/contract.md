@@ -5,9 +5,9 @@ slug: ops-cloud-nhan-nguon-bang-ma
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2027-01-01-ops-cloud-nhan-nguon-bang-ma-design.md
 lo_trinh_ma: TV19
 ---
@@ -87,10 +87,10 @@ Source input: hàng TV19 của `docs/plan/lo-trinh.json`; lời giao của giám
 
 ## Notes
 
-- Hỏi-1 (người): phần quản trị của máy thu còn nằm trong bản dựng cloud, không trang nào nạp; để vậy hay mở việc tách hẳn? Khuyên để vậy.
+- Hỏi-1 (Mạnh trả lời 02/01/2027): «để vậy, gom vào đợt dọn tên nguồn». Phần quản trị của máy thu còn nằm trong bản dựng cloud, không trang nào nạp.
 - Phép đo tự động lấy tên từ migration đã commit nên chạy được ở CI, và in số mã được phủ trên tổng số mã. Sổ đầy đủ chỉ có ở DB máy thu, dùng ở AC-7 và AC-8.
 - Đường nền: xanh cả bốn phần (công cụ, bộ kiểm, lưới như CI, bộ máy) trên M5 ngày 02/01/2027, ở commit 6d3374826, trước khi viết mã. Lượt mất 90 phút.
-- Cổng Đáng của hàng gom vào cùng lần trình này: khuyên build, ngưỡng như đề xuất trong `opportunity.md`.
+- Cổng Đáng (Mạnh trả lời 02/01/2027, cùng lần trình): build, ngưỡng như đề xuất trong `opportunity.md`.
 - Không migration, không ghi DB, không đổi gì trên Supabase. Màn cloud đổi ở lần Vercel dựng bản mới sau khi gộp.
 - Vùng của hàng trong sổ đợt cần thêm `app/src/app/ops/quality/page.tsx`, `app/src/components/ops/ma-nguon-hang.ts` và ba script đọc id cột cũ; đã khai 01/01.
 - Known limits:
