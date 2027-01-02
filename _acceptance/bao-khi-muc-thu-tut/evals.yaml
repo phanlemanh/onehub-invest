@@ -1,0 +1,62 @@
+schema_version: 1
+slug: bao-khi-muc-thu-tut
+# Không ca nào chạm DB, gọi nguồn hay gửi issue thật. Ca viết ở scripts/canh-bao-muc-tut.test.mjs, tên ca bắt đầu «HT121-AC-<n>».
+# Mỗi lệnh đếm đúng số ca (rang/chay-ca.mjs): thiếu ca hay ca bị bỏ qua là đỏ. Trừ khi nói khác, ca đi qua tệp trạng thái thật trên đĩa và kho nhận giả.
+# muc-97-luot.json: số tin từng mục của 97 lượt, rút từ nhật ký quét bằng cùng lệnh với tệp mẫu của HT133.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-1 " 4
+    paths: [scripts/lib/canh-bao/nhat-ky-luot.mjs, pipeline/collect-ch*.mjs, pipeline/lib/quet-muc-s06.mjs, scripts/canh-bao-muc-tut.test.mjs]
+    expected: "exit 0. Nhật ký mẫu do chính bộ quét thật in, chạy với nguồn giả và `pg` giả như tệp ca của ZC43, đủ sáu vùng: 24 mục đúng số, đúng vùng. Hai lượt trong một khoảng ra hai bản ghi đúng thứ tự. Dòng tin hỏng và mục dở không bị đếm thành mục. Lượt đang chạy dở được đọc đúng một lần, sau khi xong. CHIỀU ĐỎ: bộ quét đổi chữ dòng số thì ca đỏ và nêu dòng không nhận ra."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-2 " 4
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-muc-tut.test.mjs, scripts/canh-bao-day.mjs]
+    expected: "exit 0. Nền 1.000: 699 mở, 700 không mở; nền 199 tụt về 0 không mở; mới có một lượt trước thì nền là lượt ấy; hai mục tụt ra một issue nêu cả hai; mục thứ ba tụt ở lượt sau thì có lời nhắc ngay. CHIỀU ĐỎ: bản sao mã đổi 70 thành 69, hay lấy nền là lượt thấp nhất, phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-3 " 3
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-muc-tut.test.mjs]
+    expected: "exit 0. Chuỗi 7.468, 150, 700, 700, 700, 1.300, 1.300: issue mở ở 150 và còn mở ở lượt cuối; hai mục tụt mà một mục về đủ thì vẫn mở; cả hai về từ 70% nền cũ thì đóng sau hai nhịp đẩy. CHIỀU ĐỎ: bản sao để nền trôi theo bốn lượt gần nhất thì đóng ở 1.300 và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-4 " 2
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-muc-tut.test.mjs, scripts/canh-bao-day/fixtures/muc-97-luot.json]
+    expected: "exit 0. Ca đếm đủ 97 lượt: 0 issue trong 88 lượt đầu; đúng một issue mở ở lượt 05:35 ngày 29/12, nêu đúng hai mục và bốn số; còn mở sau lượt 97; thêm lượt 7.400 và 3.900 rồi hai nhịp đẩy thì đóng. CHIỀU ĐỎ: ngưỡng 90% phải ra đúng 2 lần oan, cả hai ở Đà Nẵng; ngưỡng 1% thì không mở ngày 29/12, chỉ mở ở 05:35 ngày 01/01 khi căn hộ thuê Hà Nội còn 0 tin."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-5 " 4
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-muc-tut.test.mjs, scripts/canh-bao-day.mjs]
+    expected: "exit 0. Nhật ký chứa các lượt thật tới sáng 02/01, chưa có tệp trạng thái: issue mở ngay ở nhịp đầu với nền 7.468 và 3.955. Mất tệp lúc issue đang mở, kể cả khi launchd báo chưa lượt nào xong vì máy vừa khởi động lại: issue giữ mở, nền vẫn 7.468, được phép nhắc thêm một lần. Nhật ký dài hơn 2 MB, đọc bắt đầu giữa một lượt: bỏ nửa lượt ấy. CHIỀU ĐỎ: bản sao đặt vạch ở cuối tệp khi chưa có trạng thái thì không mở và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-6 " 5
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-muc-tut.test.mjs, scripts/ch*-daily.sh]
+    expected: "exit 0. Lượt thật bị cắt 14:06 ngày 30/12 có bốn mục Hà Nội và một mục bán TP.HCM: năm mục ấy được xét, 19 mục kia giữ nguyên. Lượt tới bước nạp mà vắng một mục của vùng đang bật: mở với 0 tin. Vùng bị tắt khi cảnh báo đang mở: thôi giữ. Ba dòng tạm dừng hợp lệ của tệp bọc: không đổi gì, không WARN. Lượt thoát 0 không dòng số: đúng một dòng WARN. CHIỀU ĐỎ: bản sao coi mọi mục vắng là 0 tin thì mở oan ở lượt 30/12."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: test
+    cmd: node _acceptance/bao-khi-muc-thu-tut/rang/chay-ca.mjs "HT121-AC-7 " 4
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-muc-tut.test.mjs]
+    expected: "exit 0. Có dòng nhận cho một mục thì issue thôi giữ mục ấy và nền mới là các lượt từ ngày nhận; mục khác không bị ảnh hưởng; tụt lần nữa sau ngày nhận thì mở lại; xoá tệp trạng thái rồi chạy lại ra cùng kết quả; dòng thiếu mục, ngày hay lý do, hoặc mục ngoài danh sách đóng, làm phép kiểm đỏ. Danh sách lúc giao: rỗng. CHIỀU ĐỎ: bản sao áp dòng nhận ở mọi lượt thì lần tụt sau không mở và ca đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-8
+    executor: test
+    cmd: node --test --test-concurrency=1 "scripts/canh-bao*.test.mjs"
+    paths: [scripts/lib/canh-bao/**, scripts/canh-bao-day.mjs, scripts/canh-bao-day/cai-xu-ly.mjs, "scripts/canh-bao*.test.mjs", docs/ops/canh-bao-day.md]
+    expected: "exit 0. Mọi ca đã ký của bộ đẩy xanh và `git diff` của vòng không có tệp ca cũ nào. Gói tin mở, nhắc, đóng của cảnh báo mới qua đúng bộ nhận của kho cảnh báo, tiêu đề không có chữ «undefined». Cấy tên canh vào tên mục thì gói tin bị chặn. Đọc và xét nhật ký 2 MB xong dưới một giây."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

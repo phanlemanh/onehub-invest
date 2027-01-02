@@ -1,0 +1,164 @@
+{
+ "feature_plain": "Khi một phần tin của S06 bỗng mất hẳn so với những lượt trước, sẽ có cảnh báo nêu đúng phần nào mất, dù lượt thu vẫn báo xong.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đọc số tin từng phần (vùng, loại nhà, bán hay thuê) sau mỗi lượt thu hằng ngày."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ mở cảnh báo khi một phần còn dưới 70% số cao nhất của bốn lượt trước, nêu tên phần ấy, số trước và số nay. Nhiều phần cùng mất thì chung một cảnh báo."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ giữ cảnh báo mở tới khi các phần ấy về lại từ 70% số trước khi tụt."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ tự dựng lại số nền từ nhật ký cũ khi mới bật, khi mất dữ liệu nhớ hay khi máy khởi động lại."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ có cách ghi nhận mức mới khi nguồn co lại thật, kèm ngày và lý do."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ giữ nguyên mọi cảnh báo đang có, không sửa phép đo nào anh đã ký."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG báo oan lượt thường: chạy lại 88 lượt thật trước 29/12 không mở lần nào; sự cố 29/12 mở ngay ở lượt đầu."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ KHÔNG coi lượt bị cắt hay nguồn đang tạm dừng là mất tin. Lượt báo xong mà vắng hẳn một phần thì tính là mất."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không chấm chuẩn hằng ngày theo mức cố định: phần của HT133 sàn tin thuê S06 ở ô đủ."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không làm cho nguồn khác: S08, S10 đã có cách so riêng; S01, S03, S05 chưa ghi số theo từng phần."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không sửa nguyên nhân mất tin và không tự thu lại."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không bắt chỗ giảm chậm qua nhiều tuần."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không thấy lượt thu chạy tay ngoài lịch."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không thấy phần mất ở ba mục TP.HCM đang chạm trần 10.500 tin mỗi lượt."
+  }
+ ],
+ "scope_plain": "Cảnh báo mở khoảng 5 phút sau khi cả lượt hằng ngày xong, tức khoảng một giờ sau lúc lượt bắt đầu.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bảng dưới liệt kê những chiều đã xét và số đếm thật của từng chiều."
+  },
+  {
+   "i": 1,
+   "p": "16 phần có từ 200 tin được theo dõi; 8 phần quá nhỏ thì không (AC-2, AC-4)."
+  },
+  {
+   "i": 2,
+   "p": "Đã xét dưới, đúng bằng và trên ngưỡng. Lượt thường tụt sâu nhất còn 86,9% (AC-2, AC-4)."
+  },
+  {
+   "i": 3,
+   "p": "Sau khi mở: hụt tiếp, nhích lên, thêm phần mất, về đủ (AC-2, AC-3, AC-4)."
+  },
+  {
+   "i": 4,
+   "p": "Lượt đủ số, lượt bị cắt ngày 30/12, và lượt không có số nào (AC-1, AC-6)."
+  },
+  {
+   "i": 5,
+   "p": "Mới bật, mất dữ liệu nhớ, máy vừa khởi động lại (AC-5)."
+  },
+  {
+   "i": 6,
+   "p": "Nguồn co lại thật, hoặc một vùng bị tắt (AC-3, AC-6, AC-7)."
+  },
+  {
+   "i": 7,
+   "p": "Người nhận cảnh báo và đường báo xuống điện thoại của HT111 (AC-2, AC-8)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Mã cảnh báo đặt sai khuôn nên nơi nhận sẽ từ chối mà máy vẫn tưởng đã gửi. Đã sửa và thêm phép kiểm."
+  },
+  {
+   "i": 1,
+   "p": "Bật giữa lúc đang mất tin thì số nền bị lấy nhầm là số đã hụt, không bao giờ báo. Đã thêm luật dựng nền từ nhật ký cũ."
+  },
+  {
+   "i": 2,
+   "p": "Một phép thử đoán sai số thật: tin căn hộ thuê Hà Nội có lúc xuống 0. Đã sửa."
+  },
+  {
+   "i": 3,
+   "p": "Máy vừa khởi động lại thì cảnh báo có thể tự đóng nhầm. Đã sửa."
+  },
+  {
+   "i": 4,
+   "p": "Số đã nhớ có thể mất mỗi 5 phút nếu lưu thiếu. Đã bắt phép kiểm đi qua tệp lưu thật."
+  },
+  {
+   "i": 5,
+   "p": "Cách làm đầu tiên làm đổi chữ của một cảnh báo đang có. Đã đổi cách."
+  },
+  {
+   "i": 6,
+   "p": "Cách làm đầu tiên làm đỏ năm phép đo anh đã ký. Đã đổi cách, không phải sửa phép đo nào."
+  },
+  {
+   "i": 7,
+   "p": "Chưa nói rõ khi lượt sau đã chạy thì đọc tới đâu. Đã viết rõ."
+  },
+  {
+   "i": 8,
+   "p": "Lượt xong ngay trước khi máy khởi động lại bị bỏ sót. Đã sửa."
+  },
+  {
+   "i": 9,
+   "p": "Tả sai lượt đứt ngày 30/12. Đã sửa theo nhật ký thật."
+  },
+  {
+   "i": 10,
+   "p": "Ghi nhận mức mới có thể làm phần ấy không bao giờ báo nữa. Đã sửa, lần tụt sau vẫn báo."
+  },
+  {
+   "i": 11,
+   "p": "Một phần biến mất hẳn thì im lặng, còn vùng bị tắt thì nhắc mãi. Đã có luật cho cả hai."
+  },
+  {
+   "i": 12,
+   "p": "Nguồn đang tạm dừng bị ghi nhầm là bất thường. Đã loại trừ."
+  },
+  {
+   "i": 13,
+   "p": "Thiếu ba việc phải chờ hoặc phải khớp. Đã ghi đủ."
+  },
+  {
+   "i": 14,
+   "p": "Một phép kiểm không chạy được nếu không thay phần đọc dữ liệu. Đã ghi cách làm."
+  },
+  {
+   "i": 15,
+   "p": "Tám ghi chú nhỏ. Đã sửa hoặc ghi vào phần giới hạn."
+  }
+ ]
+}
