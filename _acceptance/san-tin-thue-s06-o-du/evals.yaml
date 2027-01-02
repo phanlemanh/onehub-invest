@@ -1,0 +1,77 @@
+schema_version: 1
+slug: san-tin-thue-s06-o-du
+# Ca test viết ở scripts/chuan-dau-ra-tin-thue.test.mjs, tên ca bắt đầu «HT133-AC-<n>». E1–E5, E7 dựng DB riêng của lượt; không ca nào nối DB máy thu.
+# Mỗi lệnh đếm đúng số ca (rang/chay-ca.mjs): thiếu ca hay ca bị bỏ qua là đỏ. Phá câu đo thì chép cả pipeline/sql vào cây tạm, không sửa tệp thật.
+# tin-thue-97-luot.json: số tin từng mục của 97 lượt, rút từ nhật ký quét; chỉ có giờ, thành phố, mục, số.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e1 --chay-trong node _acceptance/san-tin-thue-s06-o-du/rang/chay-ca.mjs "HT133-AC-1 " 4
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, scripts/chuan-dau-ra-tin-thue.test.mjs]
+    expected: "exit 0. Ghi bốn bản thu S06 cùng thành phố: quét đủ cũ, quét đủ mới, đuôi mới hơn, số người bán mới nhất; số đo bằng đúng số của bản quét đủ mới. Ghi chú mang thêm «bỏ 1 tin hỏng» và «DỞ: …» vẫn ra đúng số. Một ca chạy trọn bộ quét thật với nguồn giả rồi nạp bằng hàm nạp thật, để bộ quét đổi khuôn ghi chú thì đỏ. Bản quét ghi chú rỗng là lượt mới nhất và cho số rỗng. CHIỀU ĐỎ: bỏ điều kiện loại bản đuôi, hay lấy bản cũ nhất, thì ca đỏ và nêu số sai."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-2
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e2 --chay-trong node _acceptance/san-tin-thue-s06-o-du/rang/chay-ca.mjs "HT133-AC-2 " 3
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, scripts/chuan-dau-ra-tin-thue.test.mjs]
+    expected: "exit 0. Chạy lệnh chuẩn đầu ra thật, mỗi lần đặt một trong năm mục thấp hơn mức một tin: ô «đủ» lệch, lý do có tên thành phố, mục, số đo, mức; đặt bằng mức thì đạt. CHIỀU ĐỎ: bản sao mã đổi «nhỏ hơn» thành «nhỏ hơn hay bằng», và bản sao bỏ một mục khỏi câu đo, đều phải đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-3
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e3 --chay-trong node _acceptance/san-tin-thue-s06-o-du/rang/chay-ca.mjs "HT133-AC-3 " 4
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, scripts/chuan-dau-ra-tin-thue.test.mjs]
+    expected: "exit 0. Thành phố chưa có bản nào, hay lượt mới nhất không ghi số của mục: «không đo được», ô không đạt, số lưu rỗng. Bản mới nhất quá 36 giờ: «không đo được», giữ số và giờ của lượt. CHIỀU ĐỎ: bản sao đổi số rỗng thành 0 hay lấy số của lượt trước thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-4
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e4 --chay-trong node _acceptance/san-tin-thue-s06-o-du/rang/chay-ca.mjs "HT133-AC-4 " 3
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, scripts/chuan-dau-ra-tin-thue.test.mjs, scripts/chuan-dau-ra/fixtures/tin-thue-97-luot.json]
+    expected: "exit 0. Nạp lần lượt 97 lượt thật, đo sau mỗi lượt bằng tệp mức của kho: 88 lượt trước 29/12 có 0 thước tin thuê lệch; 9 lượt từ 29/12 đều lệch ở Hà Nội, không thước nào khác lệch (lượt đứt 30/12 chỉ có bản Hà Nội, bốn mục kia giữ lượt trước); giờ mốc 11:00 ngày 29/12 ra lệch. Ca đếm đúng 88 và 9, thiếu lượt là đỏ. CHIỀU ĐỎ: mức Hà Nội 4.700 (mức 90% ở design §3) phải ra đúng 26 lượt oan; mức 40 thì 0 lượt sự cố bị bắt."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E5
+    criterion: AC-5
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e5 --chay-trong node _acceptance/san-tin-thue-s06-o-du/rang/chay-ca.mjs "HT133-AC-5 " 3 "BT21-AC-9 " 3
+    chay_rieng: true
+    paths: [scripts/chuan-dau-ra/**, scripts/chuan-dau-ra-tin-thue.test.mjs, scripts/chuan-dau-ra.test.mjs]
+    expected: "exit 0. Năm mức bằng bảng chép tay từ lời duyệt của hồ sơ này; mức cũ của bảy nguồn bằng bảng duyệt 24/12; bỏ trường lời duyệt của một mức thì thước ấy «chưa khai chuẩn». Ba ca BT21-AC-9 đã ký xanh với năm dòng mức, năm ca lật và khuôn năm 2027. CHIỀU ĐỎ: đổi một mức đi 1 đơn vị thì cả hai tệp ca đều đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E6
+    criterion: AC-6
+    executor: test
+    cmd: cd app && node --import tsx --test tests/so-thu-tin-thue.test.tsx tests/so-thu-theo-ngay.test.tsx
+    paths: [app/src/lib/so-thu-theo-ngay.ts, app/tests/so-thu-tin-thue.test.tsx, app/tests/so-thu-theo-ngay.test.tsx, app/tests/fixtures/so-thu-dong.mjs, scripts/chuan-dau-ra/muc-chuan.json]
+    expected: "exit 0. Nạp một dòng lưu có năm thước mới và một dòng cũ không có: mọi thước trong tệp mức của kho có tên tiếng Việt, không chuỗi nào còn dấu gạch dưới; thước chính của S06 vẫn là tin bán trong 36 giờ; dòng cũ đọc như trước. CHIỀU ĐỎ: bỏ tên một thước thì ca đỏ và nêu đúng thước ấy; bỏ một mức tin thuê khỏi tệp mức mà thước chính vẫn phải là tin bán, bản chọn theo thứ tự thì đỏ. Tệp ca đã ký của BT34 xanh với S06 bảy thước."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E7
+    criterion: AC-7
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e7 --chay node _acceptance/san-tin-thue-s06-o-du/rang/so-truoc-sau.mjs
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, _acceptance/san-tin-thue-s06-o-du/rang/so-truoc-sau.mjs]
+    expected: "exit 0. Trên bản chép DB máy thu, cùng giờ mốc: câu đo ở gốc nhánh và câu đo mới trả giống hệt mọi dòng cũ, thêm đúng năm dòng S06; mỗi số mới bằng số ghi trong bản thu của lượt ấy; câu đo xong dưới 30 giây; đếm dòng các bảng trước và sau bằng nhau. CHIỀU ĐỎ: sửa một dòng cũ của câu đo thì báo đúng mã và thước."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E8
+    criterion: AC-7
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e8 --chay-trong node --test --test-concurrency=1 scripts/chuan-dau-ra.test.mjs scripts/chuan-dau-ra-moi-dem.test.mjs
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, scripts/chuan-dau-ra.test.mjs, scripts/chuan-dau-ra-moi-dem.test.mjs]
+    expected: "exit 0. Mọi ca đã ký của lệnh kiểm chuẩn và của bước lưu mỗi ngày xanh. Chỗ được sửa trong hai tệp này đúng bằng bảng ở design §4: bảng mức, khuôn năm, năm ca lật, danh sách đóng thước của S06 từ hai thành bảy, dữ liệu dựng. Mọi phép so khác giữ nguyên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E9
+    criterion: AC-7
+    executor: test
+    cmd: bash db/db-thu.sh oneinvest_suite_ht133_e9 --chay-trong node --test --test-concurrency=1 _acceptance/chuan-dau-ra-moi-dem/rang/ban-cu.test.mjs
+    chay_rieng: true
+    paths: [pipeline/sql/470_chuan_dau_ra.sql, scripts/chuan-dau-ra/**, _acceptance/chuan-dau-ra-moi-dem/rang/ban-cu.test.mjs]
+    expected: "exit 0. Phép đo đã ký của C2 so lệnh cũ với lệnh mới vẫn trùng từng byte ở mọi ô cũ; vòng này chỉ cho cây mã cũ dùng câu đo và tệp mức của chính commit cũ. CHIỀU ĐỎ: đổi chữ một ô cũ của lệnh mới thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

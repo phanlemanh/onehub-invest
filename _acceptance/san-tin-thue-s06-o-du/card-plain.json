@@ -1,0 +1,152 @@
+{
+ "feature_plain": "Khi S06 mất nhiều tin thuê ở một thành phố, ô «đủ» của S06 sẽ báo lệch và nêu thành phố nào thiếu, thay vì vẫn ghi đạt như từ 29/12 tới nay.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ đếm tin thuê theo lượt quét đủ mới nhất của từng thành phố, đúng bằng số lượt ấy ghi."
+  },
+  {
+   "id": "AC-2",
+   "p": "Sẽ ghi lệch khi số tin thuê thấp hơn mức anh duyệt, kèm tên thành phố, số đếm được và mức."
+  },
+  {
+   "id": "AC-3",
+   "p": "Sẽ ghi «không đo được» khi thiếu số hay số đã cũ quá 36 giờ; không bao giờ coi là đạt."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ dùng đúng năm mức anh duyệt ở thẻ này, ghi kèm lời duyệt. Các mức cũ của mọi nguồn giữ nguyên."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ hiện năm số tin thuê bằng tên tiếng Việt ở phần số thu theo ngày trên Ops. Đường biểu đồ của S06 vẫn là tin bán."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ giữ nguyên kết quả của mọi nguồn khác và các ô còn lại của S06."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-4",
+   "p": "Sẽ KHÔNG báo oan lượt thường: chạy lại 88 lượt thật trước 29/12 không lượt nào lệch, còn cả 9 lượt từ 29/12 đều lệch ở Hà Nội."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không báo ngay sau một lượt thu hụt, và không bắt chỗ hụt nhỏ hơn mức: phần của HT121 báo khi một mục thu tụt hẳn."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không đặt mức tin bán cho từng thành phố: hôm nay mất trọn tin bán Đà Nẵng, khoảng 2.700, thì ô vẫn đạt."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không đặt mức cho Hải Phòng và Khánh Hoà: gần như không có tin thuê."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không sửa nguyên nhân mất tin thuê Hà Nội: phần của ZC43 S06 trang hỏng không mất cả mục."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không tính lại các ngày đã qua."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Không bắt ngay được ca cả lượt sáng hỏng: ô còn đọc lượt chiều hôm trước tới 36 giờ. Ca này đã có cảnh báo lượt hỏng."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không báo lệch khi một mục thu dở mà số vẫn trên mức; lượt ấy đã báo hỏng riêng."
+  }
+ ],
+ "scope_plain": "Mức phải có hiệu lực trước 11:00 ngày 16/01 thì mốc MSD1 mới đủ bảy ngày đo tới 24/01.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Bảng dưới liệt kê những chiều đã xét và số đếm thật của từng chiều."
+  },
+  {
+   "i": 1,
+   "p": "Năm mục tin thuê ở bốn thành phố lớn, mỗi mục 97 lượt thật (AC-1, AC-2, AC-4)."
+  },
+  {
+   "i": 2,
+   "p": "Hải Phòng và Khánh Hoà chỉ có 0 tới 10 tin thuê mỗi lượt nên không đặt mức."
+  },
+  {
+   "i": 3,
+   "p": "S06 có ba loại bản thu; chỉ lượt quét đủ được đếm (AC-1)."
+  },
+  {
+   "i": 4,
+   "p": "Đã xét thấp hơn mức, đúng bằng mức và cao hơn mức (AC-2, AC-4)."
+  },
+  {
+   "i": 5,
+   "p": "Ba kiểu thiếu số: số quá cũ, lượt không ghi mục ấy, chưa có lượt nào (AC-3)."
+  },
+  {
+   "i": 6,
+   "p": "Đọc được cả cách ghi hôm nay lẫn cách ghi sau khi ZC43 gộp (AC-1)."
+  },
+  {
+   "i": 7,
+   "p": "Mức có lời duyệt và mức thiếu lời duyệt (AC-5)."
+  },
+  {
+   "i": 8,
+   "p": "Ba nơi đọc số này: lệnh kiểm, dòng lưu mỗi ngày, trang Ops (AC-2, AC-6, AC-7)."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hồ sơ chưa nêu đủ các phép đo anh đã ký sẽ bị đỏ. Đã liệt kê đủ và đưa lên thành Hỏi-2."
+  },
+  {
+   "i": 1,
+   "p": "Một phép đo đã ký của C2 so lệnh cũ với lệnh mới sẽ không thể đạt nếu để nguyên. Đã thêm cách sửa và một phép kiểm."
+  },
+  {
+   "i": 2,
+   "p": "Một phép kiểm đòi xoá số khi số đã cũ, trái luật đã ký là giữ số. Đã tách riêng ca này."
+  },
+  {
+   "i": 3,
+   "p": "Chưa nói rõ thế nào là lượt quét đủ, nên lượt bị cắt có thể bị bỏ qua và ô ghi đạt giả. Đã thêm luật rõ."
+  },
+  {
+   "i": 4,
+   "p": "Cả lượt sáng hỏng thì ô còn đạt tới 36 giờ. Chấp nhận, ghi rõ ở phần không làm; ca này đã có cảnh báo lượt hỏng."
+  },
+  {
+   "i": 5,
+   "p": "Chưa nói kết quả mong đợi của lượt đứt ngày 30/12. Đã viết rõ."
+  },
+  {
+   "i": 6,
+   "p": "Bộ quét đổi cách ghi thì phép kiểm vẫn xanh. Đã thêm ca chạy bộ quét thật."
+  },
+  {
+   "i": 7,
+   "p": "Phép thử cố ý làm hỏng có thể sửa nhầm tệp thật. Đã quy định làm trên bản sao."
+  },
+  {
+   "i": 8,
+   "p": "Phép kiểm không chạy ca nào vẫn báo đạt. Đã thêm bước đếm đủ số ca."
+  },
+  {
+   "i": 9,
+   "p": "Một phép kiểm của trang Ops không được chạy tự động sau khi gộp. Đã sửa."
+  },
+  {
+   "i": 10,
+   "p": "Thiếu một mức thì biểu đồ S06 đổi sang vẽ tin thuê. Đã chốt luôn vẽ tin bán."
+  },
+  {
+   "i": 11,
+   "p": "Chín ghi chú nhỏ. Đã sửa hoặc ghi vào phần giới hạn."
+  }
+ ]
+}
