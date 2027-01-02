@@ -964,9 +964,10 @@ test("VH6-AC-9g qua route: mất quyền đọc là «không đọc được»; 
   const giuLai = `${hookLog}.giu`
   renameSync(hookLog, giuLai) // ca này cắt và thay nhật ký: dùng tệp riêng, xong trả lại
   try {
+    // Thay tệp bằng đổi tên như khi xoay nhật ký. Xoá rồi tạo lại thì Linux có thể cấp lại đúng số inode cũ.
     const ca: [id: string, lam: (moc: number) => void, soLan: number][] = [
       ["t33", (moc) => (truncateSync(hookLog, 0), ghiHook(post({ gio: luc(moc + 1000), tk: "t33" }))), 1],
-      ["t34", (moc) => (rmSync(hookLog), writeFileSync(hookLog, post({ gio: luc(moc + 1000), tk: "t34" }) + "\n" + don(8192))), 1],
+      ["t34", (moc) => (renameSync(hookLog, `${hookLog}.cu`), writeFileSync(hookLog, post({ gio: luc(moc + 1000), tk: "t34" }) + "\n" + don(8192))), 1],
       ["t20", (moc) => appendFileSync(hookLog, don(MB - 40) + post({ gio: luc(moc + 1000), tk: "t20" }) + "\n" + don(1.4 * MB)), 2],
     ]
     for (const [id, lam, soLan] of ca) {
