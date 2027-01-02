@@ -103,6 +103,8 @@ Chạy thước của main trên nhật ký thật, từng phút một, rồi b�
 
 Sửa: `pipeline/sync-cloud.mjs` (`mgmtExec`, `hongDeLaiCo`, `leakGate`, `piiColumnLeaks`, `dongNguoiLeaks`, `anonReadable`, `gatePii`, `gateAnon` phần giữ vi phạm, đoạn cổng soát sau tráo, chỗ bắt lỗi của đường đẩy riêng), `scripts/check-freshness.mjs` (phép đếm 24 giờ, phần đọc dòng hỏng, dòng in). Thêm: `pipeline/sync-cloud-khong-toi-pg.test.mjs`, ca mới trong `pipeline/sync-cloud.test.mjs` và `scripts/cloud-sync-hong.test.mjs`, fixture trong `scripts/fixtures/dong-bo-tang-dan/`, máy chủ giả trong `pipeline/tests/cum-cloud.mjs`, `pipeline/test-nua.json`. Tài liệu và tệp máy sinh: thiết kế này, bản kế hoạch trong `docs/superpowers/plans/`, `docs/ROADMAP.md`, thư mục hồ sơ này, `docs/plan/lo-trinh.json`, `LO-TRINH.html`, `PRODUCT-MAP.md`, `_acceptance/so-gioi-han.tsv`, `docs/ops/runtime-map.md`.
 
+Nới 02/01/2027 sau ngày duyệt, vì CI bắt kê mọi tệp test mới: thêm đúng hai tệp khai báo `scripts/suite-neu-doi.test.mjs` (hai dòng ngoại lệ cho `probes/khoang.txt`) và `scripts/zalo-import-job.test.mjs` (một tên tệp, số đếm 21 thành 22). Phép E9a gỡ phần khai báo ấy ra rồi đòi hai tệp bằng bản mốc từng chữ.
+
 **Mốc so của mọi phép đo** là commit `main` lấy vào nhánh gần nhất, ghi ở `probes/khoang.txt`. Lấy `main` lần nữa thì cập nhật mốc trong cùng commit gộp; thay đổi của hàng khác không bao giờ nằm trong khoảng so.
 
 Không đổi: câu SQL tráo, hạn và cách chờ ở bước tráo (HT113), cách chọn kiểu lượt, sổ băm, luật hai lượt liền, trần 45 giây, các câu của cổng soát, lịch.

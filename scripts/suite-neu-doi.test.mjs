@@ -271,6 +271,8 @@ const NGOAI_LE = [
   // NB2 (28/12): cùng tiền lệ DA42 — itest đọc sha của mã gốc để so số chung; itest chạy qua eval riêng, không thuộc npm test.
   { suite: "pipeline_a", duong: "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt", ly_do: "xuat-xu-nhan.itest.mjs đọc sha của mã gốc để so số chung; itest không thuộc npm test" },
   { suite: "pipeline_b", duong: "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt", ly_do: "như pipeline_a" },
+  { suite: "pipeline_a", duong: "_acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/khoang.txt", ly_do: "HT115: sync-cloud-khong-toi-pg.test.mjs đọc commit mốc để dựng mã cũ cho chiều đỏ; tệp ấy chạy qua eval riêng trên DB của lượt, không thuộc npm test hay hai nửa a, b" },
+  { suite: "pipeline_b", duong: "_acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/khoang.txt", ly_do: "HT115: như pipeline_a" },
   // NB2 (28/12): ca quét mã tìm tệp đọc bảng nhãn đi qua hai cây này; S4V-AC-3 giữ collector/src ngoài vùng app. Chỗ đọc mới ở đó do job app của CI bắt (chạy trọn mọi PR).
   { suite: "app", duong: "collector/src", ly_do: "xuat-xu-nhan.test.tsx: ca quét mã NB2-AC-2 tìm tệp đọc bảng nhãn, không nạp mã; CI chạy trọn suite app ở mọi PR" },
   { suite: "app", duong: "tools", ly_do: "như collector/src" },

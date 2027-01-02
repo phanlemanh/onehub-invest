@@ -17,7 +17,15 @@ const HT85 = ["_acceptance/bat-lai-dong-bo-tang-dan/contract.md", "_acceptance/b
 /** Design doc §7. Kết bằng «/» là cả thư mục. */
 const DUOC_SUA = [SC, CF, "pipeline/sync-cloud-khong-toi-pg.test.mjs", "pipeline/sync-cloud.test.mjs", "scripts/cloud-sync-hong.test.mjs", "scripts/fixtures/dong-bo-tang-dan/",
   "pipeline/tests/cum-cloud.mjs", "pipeline/test-nua.json", `docs/superpowers/specs/2026-12-29-${SLUG}-design.md`, "docs/superpowers/plans/", "docs/ROADMAP.md", `${HO_SO}/`,
-  "docs/plan/lo-trinh.json", "LO-TRINH.html", "PRODUCT-MAP.md", "_acceptance/so-gioi-han.tsv", "docs/ops/runtime-map.md"];
+  "docs/plan/lo-trinh.json", "LO-TRINH.html", "PRODUCT-MAP.md", "_acceptance/so-gioi-han.tsv", "docs/ops/runtime-map.md",
+  "scripts/suite-neu-doi.test.mjs", "scripts/zalo-import-job.test.mjs"];
+/** Hai tệp nới sau ngày duyệt (sổ dòng 19) vì CI bắt kê tệp test mới: gỡ đúng phần khai báo của HT115 ra thì phải bằng bản mốc từng chữ. */
+const KHAI_BAO = {
+  "scripts/suite-neu-doi.test.mjs": [[/^ {2}\{ suite: "pipeline_a", duong: "_acceptance\/mat-mang-khong-tinh-dong-bo-hong\/probes\/khoang\.txt", ly_do: "HT115: [^"\n]+" \},\n/m, ""],
+    [/^ {2}\{ suite: "pipeline_b", duong: "_acceptance\/mat-mang-khong-tinh-dong-bo-hong\/probes\/khoang\.txt", ly_do: "HT115: [^"\n]+" \},\n/m, ""]],
+  "scripts/zalo-import-job.test.mjs": [[/^ {2}"pipeline\/sync-cloud-khong-toi-pg\.test\.mjs", {3}\/\/ HT115: [^\n]+\n/m, ""], ["hai mươi hai tệp kê trước", "hai mươi mốt tệp kê trước"],
+    [", HT115 mất mạng thêm một)", ")"], ["assert.equal(thay.length, 22, `PL34-AC-4", "assert.equal(thay.length, 21, `PL34-AC-4"]],
+};
 /** Máy sinh, một dòng rất dài mang cả chữ cũ: so số lần khớp của cả tệp thay vì dòng thêm. */
 const MAY_SINH = new Set(["LO-TRINH.html", "PRODUCT-MAP.md"]);
 const HAM_SOAT = ["leakGate", "anonReadable", "piiColumnLeaks", "dongNguoiLeaks", "demGop", "bangCo"];
@@ -94,6 +102,11 @@ function soat(cwd, moc, dau, soNguon = []) {
   if (!doi.includes(SC) || !doi.includes(CF)) loi.push("khoảng so rỗng hay thiếu hai tệp mã của hàng: mốc sai");
   for (const t of doi) if (!DUOC_SUA.some((x) => (x.endsWith("/") ? t.startsWith(x) : t === x))) loi.push(`tệp ngoài danh sách: ${t}`);
   const c = (tep) => [doc(cwd, moc, tep), doc(cwd, dau, tep)];
+  for (const [tep, go] of Object.entries(KHAI_BAO)) {
+    if (!doi.includes(tep)) continue;
+    const [a, b] = c(tep);
+    if (a !== go.reduce((s, [moi, cu]) => s.replace(moi, () => cu), b)) loi.push(`tệp khai báo đổi ngoài dòng của HT115: ${tep}`);
+  }
   const [sc0, sc1] = c(SC);
   const [cf0, cf1] = c(CF);
   const [sb0, sb1] = c(SB);
@@ -181,6 +194,8 @@ try {
     ["hồ sơ HT85 đổi: contract.md", thay(HT85[0], "\n## Criteria", "\ncấy\n\n## Criteria")],
     ["tên nguồn ở dòng thêm: docs/ops/runtime-map.md", ["docs/ops/runtime-map.md", `${doc(kho, DAU, "docs/ops/runtime-map.md")}cấy Nguonthu Gia\n`], GIA],
     ["tệp ngoài danh sách: app/cay.txt", ["app/cay.txt", "cấy\n"]],
+    ["tệp khai báo đổi ngoài dòng của HT115: scripts/suite-neu-doi.test.mjs", thay("scripts/suite-neu-doi.test.mjs", "S4V-AC-5 bảng vùng không phủ hết", "S4V-AC-5 cấy")],
+    ["tệp khai báo đổi ngoài dòng của HT115: scripts/zalo-import-job.test.mjs", thay("scripts/zalo-import-job.test.mjs", "  soTepNhac(thay, TEP_NHAC);\n", "")],
   ];
   for (const [mong, tep, so] of CAY) {
     const ra = soat(kho, MOC, cam(DAU, [tep], [DAU]), so);
