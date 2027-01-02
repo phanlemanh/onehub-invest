@@ -18,6 +18,8 @@ import { congGhiTam, runEnrich, type LlmFn, type ResolveFn } from "../src/enrich
 import { dongTongKetLuot } from "../src/enrich/tong-ket.js";
 // @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
 import { ap172NeuCu } from "../../pipeline/lib/ap-172-neu-cu.mjs";
+// @ts-expect-error — mô-đun .mjs của pipeline, không có kiểu
+import { giaGanCan, nap194 } from "../../pipeline/tests/gia-gan-can.mjs";
 import { insertOffer, withTx } from "./helpers/db.js";
 
 const ctx = (o: Partial<ContextResult> = {}): ContextResult => ({
@@ -409,8 +411,8 @@ test("E8 AC-8 loại hình ghi tạm không làm căn lên B3; lô đạt thì l
     const { rows: [kv] } = await c.query(`SELECT id FROM areas WHERE region_type = 'submarket' ORDER BY id LIMIT 1`);
     const khu = kv?.id ?? (await c.query(`INSERT INTO areas (id, region_type, name, country_code) VALUES ('vn-nb10-thu', 'submarket', 'NB10 thử', 'VN') RETURNING id`)).rows[0].id;
     await c.query(`UPDATE sale_offer_records SET price_vnd = 3000000000, area_m2 = 70, area_id = $2, kind = 'sale' WHERE offer_id = $1`, [a, khu]);
-    await c.query(`CREATE OR REPLACE FUNCTION offer_unit_key(p_offer_id text) RETURNS text LANGUAGE sql STABLE AS
-      $f$ SELECT CASE WHEN p_offer_id = '${a}' THEN '${can}' END $f$`);
+    console.log(`thân hàm đang đo: ${await nap194(c)}`);
+    await giaGanCan(c, [[a, can]]);
     const bac = async () => (await c.query(`SELECT data_level FROM unit_data_level() WHERE unit_key = $1`, [can])).rows[0]?.data_level ?? null;
     assert.equal(await bac(), null, "AC-8 căn lên bậc nhờ loại hình ghi tạm");
     await c.query(`SELECT ghi_ket_qua_do_bu($1, 'dat', 'hitl:thu')`, [`${runId}:property_type`]);

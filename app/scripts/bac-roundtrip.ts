@@ -2,7 +2,7 @@
 // chạy như tiến trình con, đúng như cloud-sync gọi) → data_level_snapshot + dq_check_results → câu đếm độc lập và nhãn
 // thật của /ops/quality (dq-labels.ts), trên bản chép DB máy thu. CHỈ chạy trên DB thử (bash db/db-thu.sh oneinvest_p2_bac):
 // lượt này GHI ảnh chụp, một dòng mốc ngày hôm qua và dòng kiểm. Thang 08/11 (thang-bac-moi-b0-b5): DB thử phải đã áp 087;
-// đơn vị = mọi tin S03/S05/S06 (kể cả tin trong cụm) + căn danh bạ có tin gắn (hôm nay 0 — chưa có bảng nối).
+// đơn vị = tin S03/S05/S06 (kể cả tin trong cụm) chưa nằm trong căn + căn danh bạ có tin gắn (từ 194; DB chưa áp 194 thì 0 căn).
 // Chạy: cd app && DATABASE_URL=postgres://oneinvest:oneinvest@localhost:5433/oneinvest_p2_bac node --import tsx scripts/bac-roundtrip.ts
 //   --chieu-do  cộng 1 vào tổng ảnh chụp trước khi so — phải thoát 1 với «AC-5 lệch tổng» (chiều đỏ của thước).
 import { spawnSync } from "node:child_process"
@@ -10,7 +10,7 @@ import path from "node:path"
 import { Client } from "pg"
 
 import { dqCheckName, dqDetail, dqEntityLabel } from "../src/lib/dq-labels"
-import { sqlDem } from "./bac-dem-sql"
+import { sqlDem, SQL_DA_NOI_CAN, SQL_TIN_TRONG_CAN } from "./bac-dem-sql"
 
 const url = process.env.DATABASE_URL ?? ""
 const CLI = path.join(__dirname, "..", "..", "pipeline", "bac-du-lieu.mjs")
@@ -62,8 +62,11 @@ async function main() {
 
     cli("--write")
     const lan1 = await homNay(c)
+    const coNoi = Boolean((await c.query<{ co: boolean }>(SQL_DA_NOI_CAN)).rows[0]?.co)
+    dong(`thân hàm đang đo: ${coNoi ? "194 (DO5)" : "chưa nối căn"}`)
     const { rows: [d] } = await c.query<{ can: number; le: number }>(`SELECT (SELECT count(*)::int FROM unit_data_level()) AS can,
-      (SELECT count(*)::int FROM sale_offers o WHERE o.source IN ('S03', 'S05', 'S06')) AS le`)
+      (SELECT count(*)::int FROM sale_offers o WHERE o.source IN ('S03', 'S05', 'S06'))
+        - ${coNoi ? `(SELECT count(*)::int FROM (${SQL_TIN_TRONG_CAN}) t)` : "0"} AS le`)
     const n = lan1.reduce((a, r) => a + r.n, 0) + (process.argv.includes("--chieu-do") ? 1 : 0)
     const lech = kiemTong(n, d.can, d.le)
     if (lech) hong(lech)
@@ -71,7 +74,7 @@ async function main() {
     if (kiemTong(n + 1, d.can, d.le) === null) hong("AC-5 thước tổng không đỏ khi tổng lệch 1")
 
     const coView = Boolean((await c.query<{ co: boolean }>("SELECT to_regclass('offer_project') IS NOT NULL AS co")).rows[0]?.co)
-    const dem = new Map((await c.query<Dong>(sqlDem(coView))).rows.map((r) => [khoa(r), r.n]))
+    const dem = new Map((await c.query<Dong>(sqlDem(coView, coNoi))).rows.map((r) => [khoa(r), r.n]))
     const anh = new Map(lan1.map((r) => [khoa(r), r.n]))
     const tatCa = new Set([...dem.keys(), ...anh.keys()])
     const khop = [...tatCa].filter((k) => dem.get(k) === anh.get(k)).length

@@ -29,6 +29,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { giaGanCan, nap194 } from "../../../pipeline/tests/gia-gan-can.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const nap = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -461,7 +462,7 @@ if (lenh === "ap") {
   if (pha && !["xoa", "them", "b5"].includes(pha)) { console.error(`ĐỎ: --pha chỉ nhận xoa, them, b5 (${pha})`); process.exit(2); }
   const kq = !pha ? await ket(chay) : await giaoDichLui(async (c) => {
     if (pha === "b5") {
-      // Đối chứng dương của phép B5: trên bản chép 21/12 chưa căn nào có bậc (offer_unit_key của 087 còn trả NULL tới hàng gắn căn), nên
+      // Đối chứng dương của phép B5: trên bản chép 21/12 chưa căn nào có bậc (thang bậc chỉ đọc view gắn căn từ migration 194), nên
       // phần kiểm ở dữ liệu thật xét 0 căn. Dựng một căn ngay trong giao dịch lùi: một tin S03 đang rao, còn tươi, đủ năm trường lõi, mọi
       // mốc giá đã ghi đều bằng giá hiện hành → nối vào một căn danh bạ đang hiệu lực, đánh dấu năm trường là đo được, thêm hai dòng
       // price_change cùng mốc giá → căn lên B5 mà chỉ có một mốc giá; phép kiểm phải đỏ và ghim mã căn.
@@ -475,9 +476,8 @@ if (lenh === "ap") {
                                                       AND (h.new_value <> o.price_vnd::text OR h.previous_value <> o.price_vnd::text))
                                  ORDER BY o.offer_id LIMIT 1`)).rows[0];
       if (!r?.unit_key) return { phaLoi: `không dựng được đối chứng B5: ${r ? "danh bạ không có căn đang hiệu lực" : "không có tin S03 đang rao, một mốc giá"}` };
-      const ham = (await c.query(`SELECT format('CREATE OR REPLACE FUNCTION offer_unit_key(p_offer_id text) RETURNS text LANGUAGE sql STABLE AS '
-                                    || '$f$ SELECT CASE WHEN p_offer_id = %L THEN %L END $f$', $1::text, $2::text) AS q`, [r.oid, r.unit_key])).rows[0].q;
-      await c.query(ham);
+      console.log(`thân hàm đang đo: ${await nap194(c)}`);
+      await giaGanCan(c, [[r.oid, r.unit_key]]);
       await c.query(`UPDATE sale_offer_records SET field_provenance = coalesce(field_provenance, '{}'::jsonb) ||
                        (SELECT jsonb_object_agg(k, coalesce(field_provenance -> k, '{}'::jsonb) || '{"measured":true}'::jsonb)
                           FROM unnest(ARRAY['kind', 'property_type', 'price_vnd', 'area_m2', 'area_id']) AS k) WHERE offer_id = $1`, [r.oid]);

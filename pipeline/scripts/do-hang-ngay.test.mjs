@@ -307,10 +307,11 @@ import pg from "pg";
 import { chonMau as chonMauLib, textHash as bam } from "../lib/eval-labels.mjs";
 import { khoaDocGopMacDinh, LAT_CUON_CHIEU, rutMau } from "../mau-soat-cuon-chieu.mjs";
 import { chuoiCam, KHOA_LAT_DON_VI, KHOA_LAT_THE } from "../do-hang-ngay.mjs";
+import { boGanCan, giaGanCan, napThang } from "../tests/gia-gan-can.mjs";
 
 const GOC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const SQL_083 = readFileSync(path.join(GOC, "db/migrations/083_do_hang_ngay.sql"), "utf8");
-// thang-bac-moi-b0-b5: DO1 đọc data_level_units() của 087 — nạp sau 083 trong giao dịch.
+// thang-bac-moi-b0-b5: DO1 đọc data_level_units() — nạp thang (087, 105, 129, 194) sau 083 trong giao dịch.
 export const SQL_087 = readFileSync(path.join(GOC, "db/migrations/087_thang_bac_moi.sql"), "utf8");
 const DB = process.env.DATABASE_URL;
 const coDb = { skip: DB ? false : "thiếu DATABASE_URL — chạy qua npm test (DB thử của lượt)" };
@@ -325,7 +326,7 @@ export async function trongGiaoDich(fn) {
     await c.query("BEGIN");
     await c.query("SELECT pg_advisory_xact_lock(33033)");
     await c.query(SQL_083);
-    await c.query(SQL_087);
+    await napThang(c);
     await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('2025-01-15__s03', 'hanoi', 'zalo-agent', '{}')
                    ON CONFLICT DO NOTHING`);
     await fn(c);
@@ -571,19 +572,16 @@ async function tinDu(c, { ma, source = "S03", gia = 3400000000, dt = 62, area = 
     method: "e1_rule", method_version: "do1-test", rule_id: "do1" }]);
   return oid;
 }
-/** Căn = căn danh bạ (082) có tin gắn, qua vị từ offer_unit_key của 087 (thang 08/11) — fixture thay thân vị từ bằng bảng
- * tạm tin → căn; mỗi lần gọi lấy một căn đang hiệu lực chưa dùng. Gỡ tin khỏi căn: `boGan`. */
+/** Căn = căn danh bạ (082) có tin gắn, qua view offer_unit (từ 194, DO5) — fixture thay view ấy trong giao dịch; mỗi lần gọi lấy
+ * một căn đang hiệu lực chưa dùng. Gỡ tin khỏi căn: `boGan`. */
 let canDung = 0;
 async function can(c, oids) {
-  await c.query("CREATE TEMP TABLE IF NOT EXISTS do1_gan (offer_id text PRIMARY KEY, unit_key text) ON COMMIT DROP");
-  await c.query(`CREATE OR REPLACE FUNCTION offer_unit_key(p_offer_id text) RETURNS text LANGUAGE sql STABLE AS
-    $f$ SELECT unit_key FROM pg_temp.do1_gan WHERE offer_id = p_offer_id $f$`);
   const { rows: [u] } = await c.query("SELECT unit_key FROM units WHERE status = 'active' ORDER BY unit_key OFFSET $1 LIMIT 1", [canDung++]);
   assert.ok(u, "bản chép không đủ căn danh bạ đang hiệu lực (082)");
-  for (const o of oids) await c.query("INSERT INTO pg_temp.do1_gan VALUES ($1, $2)", [o, u.unit_key]);
+  await giaGanCan(c, oids.map((o) => [o, u.unit_key]));
   return `can:${u.unit_key}`;
 }
-const boGan = (c, oids) => c.query("DELETE FROM pg_temp.do1_gan WHERE offer_id = ANY ($1)", [oids]);
+const boGan = boGanCan;
 test("DO1-AC-6 chuyển bậc trên DB: lập mốc, bảy loại đổi, đổi khoá, một dòng mỗi đơn vị, chạy lại 0 dòng", coDb, async () => {
   await trongGiaoDich(async (c) => {
     const { rows: [{ ward }] } = await c.query("SELECT id AS ward FROM areas WHERE region_type = 'submarket' LIMIT 1");

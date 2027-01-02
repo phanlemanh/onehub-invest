@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { chay, KHOA, SQL_610 } from "../bac-du-lieu.mjs";
 import { checkDb, chonCheckCot, readMappings } from "../lib/vocab-core.mjs";
+import { giaGanCan, napThang } from "../tests/gia-gan-can.mjs";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SQL_087 = readFileSync(path.join(ROOT, "db/migrations/087_thang_bac_moi.sql"), "utf8");
@@ -27,13 +28,20 @@ after(async () => {
   await c?.end();
 });
 
-/** Một giao dịch ROLLBACK: `truoc` chạy trước khi nạp 087 (trạng thái chưa áp), rồi nạp 087 thật (trừ khi nap087 false). */
+let daInDau = false;
+/** Một giao dịch ROLLBACK: `truoc` chạy trước khi nạp 087 (trạng thái chưa áp), rồi nạp thang thật: 087, 105, 129, 194 (trừ khi nap087
+ * false), và bắt đầu từ 0 tin gắn căn — bản chép DB máy thu có sẵn căn thật (DO5). */
 async function trongGiaoDich(fn, { truoc, nap087 = true } = {}) {
   await c.query("BEGIN");
   try {
     await c.query("SELECT pg_advisory_xact_lock($1)", [KHOA]);
     if (truoc) await truoc(c);
-    if (nap087) await c.query(SQL_087);
+    if (nap087) {
+      const dau = await napThang(c);
+      if (!daInDau) console.log(`thân hàm đang đo: ${dau}`);
+      daInDau = true;
+      await giaGanCan(c);
+    }
     return await fn(c);
   } finally {
     await c.query("ROLLBACK");
@@ -60,13 +68,8 @@ async function tin({ source = "S06", kind = "sale", pt = "apartment", price = 2_
   return id;
 }
 
-/** Thay thân offer_unit_key bằng bảng tạm offer → căn (chỗ cắm của GC): fixture gắn tin vào căn danh bạ. */
-async function ganCan(cap) {
-  await c.query("CREATE TEMP TABLE IF NOT EXISTS tb_gan (offer_id text PRIMARY KEY, unit_key text) ON COMMIT DROP");
-  for (const [o, u] of cap) await c.query("INSERT INTO tb_gan VALUES ($1, $2)", [o, u]);
-  await c.query(`CREATE OR REPLACE FUNCTION offer_unit_key(p_offer_id text) RETURNS text LANGUAGE sql STABLE AS
-    $f$ SELECT unit_key FROM pg_temp.tb_gan WHERE offer_id = p_offer_id $f$`);
-}
+/** Fixture gắn tin vào căn danh bạ: thay view offer_unit trong giao dịch (từ 194 thang bậc đọc view ấy). */
+const ganCan = (cap) => giaGanCan(c, cap);
 
 /** Một phường có sẵn (để tin qua khoá ngoại) và n căn danh bạ đang hiệu lực. */
 async function khuVaCan(n) {
