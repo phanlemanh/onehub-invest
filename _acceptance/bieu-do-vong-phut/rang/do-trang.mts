@@ -52,7 +52,11 @@ try {
     xet("số ngày có điểm chữ hiện, ít nhất 14", r.ngayCoDiem >= 14, `${r.ngayCoDiem} ngày`)
     xet("mọi số trên trang bằng dòng đã lưu", r.diem > 0 && r.lech.length === 0, `${r.diem} số, lệch ${r.lech.length}`)
     for (const l of r.lech.slice(0, 20)) console.log(`       ${l}`)
-    const mau = /(<tr data-ngay="\d{4}-\d\d-\d\d"><th scope="row">[^<]*<\/th><td>[^<]*<\/td><td>)([^<]*)(<\/td>)/
+    if (!E10) {
+      const homQua = new Date(Date.now() + 7 * 3600e3 - 864e5).toISOString().slice(0, 10), ngay = new Set(dong.map((d) => d.entity))
+      xet("bước hằng ngày đã đo tới hôm qua (chạy lại hôm sau thì số ngày tăng một)", ngay.has(homQua), `${ngay.size} ngày, mới nhất ${[...ngay].sort().at(-1)}`)
+    }
+    const mau = new RegExp(`(<tr data-ngay="${dong.at(-1)!.entity}"><th scope="row">[^<]*</th><td>[^<]*</td><td>)([^<]*)(</td>)`) // hàng của một ngày có dòng
     const sua = html.replace(mau, (_m, a, _so, b) => `${a}123456${b}`)
     xet("chiều đỏ: cấy một số lệch vào trang", sua !== html && doiChieu(sua, dong).lech.length === 1, `lệch ${doiChieu(sua, dong).lech.length}`)
   } finally { tat() }

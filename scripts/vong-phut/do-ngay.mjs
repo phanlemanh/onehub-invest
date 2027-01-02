@@ -54,7 +54,8 @@ async function voiDb(viec) {
   c.on("error", () => {}); // đứt giữa chừng: câu đang chạy đã ném
   if (!["localhost", "127.0.0.1", "::1"].includes(c.host)) throw new Error("DATABASE_URL phải trỏ máy này");
   try { await c.connect(); } catch (e) { await c.end().catch(() => {}); throw new Error(`không nối được DB${ma(e)}`); }
-  try { return await viec(c); } finally { await c.end().catch(() => {}); }
+  // Trần mặc định cho các câu đọc ngắn: bảng đang bị khoá thì bỏ lượt, không treo chuỗi đồng bộ. Câu đo và lượt ghi tự đặt trần riêng.
+  try { await c.query("SET lock_timeout = '10s'; SET statement_timeout = '30s'"); return await viec(c); } finally { await c.end().catch(() => {}); }
 }
 async function giaoDich(c, mo, viec) {
   await c.query(mo);

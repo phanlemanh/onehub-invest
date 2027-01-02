@@ -46,9 +46,12 @@ export const phanTram = (phan: number, tong: number): string => `${Math.round((p
 /** 2026-12-26 → 26/12 */
 export const ngayNgan = (d: string): string => `${d.slice(8, 10)}/${d.slice(5, 7)}`
 /** Dưới 90 phút ghi phút, dưới 36 giờ ghi giờ, còn lại ghi ngày. */
-export const chuPhut = (v: number): string => (v < 90 ? `${soVi(Math.round(v))} phút` : v < 2160 ? `${soVi(v / 60)} giờ` : `${soVi(v / 1440)} ngày`)
+export const chuPhut = (v: number): string => (v < 90 ? `${soVi(v)} phút` : v < 2160 ? `${soVi(v / 60)} giờ` : `${soVi(v / 1440)} ngày`)
 /** Số của một đường thành chữ. */
 export const chuSo = (d: SoDuong | null, muc: Muc, chu = chuPhut): string => (!d ? "chưa đo" : d[muc] !== null ? chu(d[muc]!) : d.n ? "chưa tới" : "không có số")
+
+/** Chữ của một ô: dòng hỏng nói là không đọc được, không nói là chưa đo. */
+export const chuO = (d: NgayVongPhut, duong: "anh" | "chu", muc: Muc, chu = chuPhut): string => (d.dong === "hong" ? "không đọc được" : chuSo(d[duong], muc, chu))
 
 const TEN_CONG_TAC: Record<string, string> = { "s03:lan-nhanh": "đường nhanh" }
 const TEN_NAC: Record<string, string> = { tat: "tắt", nap: "nạp nhanh", day: "nạp nhanh và đẩy riêng" }

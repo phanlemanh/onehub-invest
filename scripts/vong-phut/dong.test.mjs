@@ -32,6 +32,9 @@ test("dòng tạm tính thì lượt sau tính lại trọn; ngày không có ti
   const tam = gopDong(vao({ luc: vn("2026-12-11T05:00:00") }));
   assert.equal(tam.chot, false);
   assert.equal(gopDong(vao({ cu: tam, moi: moi({ n: 9 }) })).chu.n, 9);
+  // ngày còn tạm tính lúc dựng lại, hôm sau bước hằng ngày tính trọn và chốt: không còn là số dựng lại
+  const tamDungLai = gopDong(vao({ luc: vn("2026-12-11T05:00:00"), dungLai: true }));
+  assert.deepEqual([tamDungLai.dung_lai, gopDong(vao({ cu: tamDungLai })).dung_lai], [true, false]);
   assert.deepEqual(gopDong(vao({ moi: undefined })).chu, { n: 0, p50: null, p90: null, kip10: 0, kip30: 0, muon: 0, cho: 0 });
 });
 test("thiếu bài: dưới nửa trung vị mới tính; đúng một nửa thì không; chưa có ngày trước thì không", () => {

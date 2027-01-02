@@ -11,10 +11,10 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/
 import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { cn } from "@/lib/utils"
-import { DICH, SO_NGAY, chuSo, ketLuan, ngayNgan, phanTram, soVi, tinMuon, type Muc, type NgayVongPhut, type SoDuong, type VongPhut, type VongPhutKetQua } from "@/lib/vong-phut-theo-ngay"
+import { DICH, SO_NGAY, chuO, ketLuan, ngayNgan, phanTram, soVi, tinMuon, type Muc, type NgayVongPhut, type VongPhut, type VongPhutKetQua } from "@/lib/vong-phut-theo-ngay"
 
 import { DauNhoDuong, DauNhoNet } from "./vong-phut-dau"
-import { HinhVongPhut } from "./vong-phut-hinh"
+import { HinhVongPhut, PHUT_DAY } from "./vong-phut-hinh"
 
 const TIEU_DE = "Vòng phút của tin S03"
 const MO_TA = "Từ lúc bài đăng trong nhóm tới lúc tin hiện trên cổng. Đường chỉ tính tin lên kịp, tức là lên trước khi hết ngày hôm sau; tin lên muộn đếm ở dải dưới."
@@ -39,13 +39,13 @@ function Khung({ coAnh = false, nut, children, ...data }: { coAnh?: boolean; nut
 }
 
 /** Số lớn của ngày gần nhất, một đường. */
-function SoLon({ duong, d, muc, chot }: { duong: "anh" | "chu"; d: SoDuong | null; muc: Muc; chot: boolean }) {
-  const v = d?.[muc] ?? null, tam = chot ? "" : ", tạm tính"
+function SoLon({ duong, d, muc }: { duong: "anh" | "chu"; d: NgayVongPhut; muc: Muc }) {
+  const v = d[duong]?.[muc] ?? null, tam = d.chot ? "" : ", tạm tính"
   return (
     <div className="flex flex-col gap-0.5" data-so-lon={duong}>
       <span className="text-muted-foreground flex items-center gap-1.5 text-xs"><DauNhoDuong duong={duong} />{duong === "anh" ? "đủ ảnh" : "chữ hiện"}</span>
-      <span className="text-2xl leading-none font-semibold tabular-nums">{v === null ? "—" : chuSo(d, muc)}</span>
-      <span className="text-muted-foreground text-xs">{v === null ? chuSo(d, muc) : `${v > DICH[muc] ? "quá" : "dưới"} ${DICH[muc]} phút${tam}`}</span>
+      <span className="text-2xl leading-none font-semibold tabular-nums">{v === null ? "—" : chuO(d, duong, muc)}</span>
+      <span className="text-muted-foreground text-xs">{v === null ? chuO(d, duong, muc) : `${v > DICH[muc] ? "quá" : "trong"} ${DICH[muc]} phút${tam}`}</span>
     </div>
   )
 }
@@ -108,7 +108,7 @@ function ChuGiai({ coAnh }: { coAnh: boolean }) {
       <span className={muc}><DauNhoDuong duong="chu" />chữ hiện</span>
       <span className={muc}><DauNhoNet loai="dich" />đích, tính tới lúc đủ ảnh</span>
       <span className={muc}><DauNhoNet loai="tam" />ngày gần nhất, tạm tính</span>
-      <span className={muc}><DauNhoNet loai="chua-dat" />dưới vạch đích mà vẫn chưa đạt, vì tin lên muộn</span>
+      <span className={muc}><DauNhoNet loai="chua-dat" />dưới vạch đích mà chưa đạt, tính trên mọi tin</span>
       <span>{CAU_API}</span>
     </FramePanel>
   )
@@ -116,7 +116,7 @@ function ChuGiai({ coAnh }: { coAnh: boolean }) {
 
 /** Bảng ẩn cho trình đọc màn hình: số phút, số tin muộn, kết luận và ghi chú của từng ngày. */
 function BangSo({ ngay }: { ngay: NgayVongPhut[] }) {
-  const phut = (d: SoDuong | null, muc: Muc) => chuSo(d, muc, soVi)
+  const phut = (d: NgayVongPhut, duong: "anh" | "chu", muc: Muc) => chuO(d, duong, muc, soVi)
   return (
     <div className="sr-only">
       {/* eslint-disable-next-line onehub-ui/no-raw-table -- bảng chỉ cho trình đọc màn hình, không hiện trên màn nên không cần data-grid */}
@@ -129,10 +129,10 @@ function BangSo({ ngay }: { ngay: NgayVongPhut[] }) {
           {ngay.map((d) => (
             <tr key={d.day} data-ngay={d.day}>
               <th scope="row">{ngayNgan(d.day)}</th>
-              <td>{phut(d.anh, "p50")}</td>
-              <td>{phut(d.chu, "p50")}</td>
-              <td>{phut(d.anh, "p90")}</td>
-              <td>{phut(d.chu, "p90")}</td>
+              <td>{phut(d, "anh", "p50")}</td>
+              <td>{phut(d, "chu", "p50")}</td>
+              <td>{phut(d, "anh", "p90")}</td>
+              <td>{phut(d, "chu", "p90")}</td>
               <td>{d.chu ? soVi(d.chu.n) : "không có số"}</td>
               <td>{d.chu && d.chot ? soVi(tinMuon(d.chu).so) : "không có số"}</td>
               <td>{ketLuan(d, "p50")}</td>
@@ -172,10 +172,10 @@ function CoSo({ data }: { data: VongPhut }) {
           <FramePanel key={muc} className="@container flex min-w-0 flex-col gap-3 overflow-visible" data-o={muc}>
             <span className="text-sm font-medium">{ten}</span>
             <div className="flex flex-wrap gap-x-6 gap-y-3">
-              <SoLon duong="anh" d={cuoi.anh} muc={muc} chot={cuoi.chot} />
-              <SoLon duong="chu" d={cuoi.chu} muc={muc} chot={cuoi.chot} />
+              <SoLon duong="anh" d={cuoi} muc={muc} />
+              <SoLon duong="chu" d={cuoi} muc={muc} />
             </div>
-            <span className="text-muted-foreground text-xs">Tin đăng ngày {ngayNgan(cuoi.day)}. Trục nén: vạch càng cao cách nhau càng nhiều phút.</span>
+            <span className="text-muted-foreground text-xs">Tin đăng ngày {ngayNgan(cuoi.day)}. Trục nén: vạch càng cao cách nhau càng nhiều phút; số dưới {PHUT_DAY} phút vẽ sát mép dưới.</span>
             <HinhVongPhut ngay={ngay} muc={muc} ten={`${ten}, theo ngày đăng. Dùng phím mũi tên để xem từng ngày.`} />
           </FramePanel>
         ))}

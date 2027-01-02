@@ -20,7 +20,7 @@ const doi = (d: string, tu: string, toi: string) => ({ ten: "s03:lan-nhanh", tu,
 const anh = (k: number) => (k >= 9 ? null : { n: 70, p50: 9 + k, p90: k === 6 ? null : 26 + 4 * k, kip10: k < 2 ? 50 : 20, kip30: k < 2 ? 66 : 40, muon: 2, cho: 1, khong_anh: 3 })
 /** Chín trạng thái nằm trong 14 ngày cuối, để khổ 14 ngày cũng thấy đủ. */
 const dong = nhieuNgay(CUOI, 60, (d: string, k: number) => {
-  const thuong = { chu: { n: song(k, 75, 0.3), p50: k > 12 ? song(k, 35, 0.3) : song(k, 14, 0.3), p90: k > 12 ? song(k, 240, 0.8) : song(k, 44, 0.3), kip10: 20, kip30: 50, muon: k % 4 ? 3 : 14, cho: 0 }, anh: anh(k), dungLai: k > 20, chuaHien: 2 }
+  const thuong = { chu: { n: song(k, 75, 0.3), p50: k > 12 ? song(k, 35, 0.3) : song(k, 14, 0.3), p90: k > 12 ? song(k, 240, 0.8) : song(k, 44, 0.3), kip10: 20, kip30: 50, muon: k % 4 ? 3 : 14, cho: 0 }, anh: anh(k), dungLai: k > 8, chuaHien: 2 }
   if (k === 0) return { ...thuong, tam: true, chu: { ...thuong.chu, muon: 0, cho: 9 } }
   if (k === 3) return { ...thuong, chu: { ...thuong.chu, n: 61, p50: 8, p90: 21, kip10: 50, kip30: 61, muon: 46 }, anh: null }
   if (k === 5) return { ...thuong, chu: { n: 0, p50: null, p90: null, kip10: 0, kip30: 0, muon: 7 }, anh: null }

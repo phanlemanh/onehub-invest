@@ -12,7 +12,7 @@ import { CONG_TAC, doiCheDo } from "../../pipeline/lan-nhanh-s03.mjs";
 import { dungDbRieng, noiDung } from "../lib/thuoc-dang-den-db-rieng.mjs";
 import { chayChiDoc, cauDo, docHangSoVisible, docLuotSync, doTre } from "../thuoc-dang-den-invest.mjs";
 import { cauNgay, congNgay } from "./dong.mjs";
-import { LENH, REPO, caiBai, caiNen, caiTin, cay, choHien, docDong, goTin, goi, nhatKy, vn } from "./tin-gia.mjs";
+import { LENH, REPO, caiBai, caiTin, cay, choHien, docDong, donSach, goTin, goi, nhatKy, vn } from "./tin-gia.mjs";
 
 const NOI = noiDung();
 if (NOI.tuChoi) { console.error(`do-ngay.db: từ chối — ${NOI.tuChoi}`); process.exit(2); }
@@ -28,11 +28,8 @@ before(async () => {
 });
 after(async () => { rmSync(TAM, { recursive: true, force: true }); await c?.end().catch(() => {}); await RIENG?.xoa(); });
 
-/** Xoá sạch dữ liệu giả rồi dựng nền; mỗi ca tự đủ. */
-async function sach() {
-  await c.query("TRUNCATE sale_offer_records, field_assertions, stg_zalo_posts, dq_check_results, ops_audit, airbnb_snapshots CASCADE");
-  await caiNen(c);
-}
+/** Mỗi ca tự đủ: dọn sạch rồi dựng nền. */
+const sach = () => donSach(c);
 let soLog = 0;
 const tepLog = (...a) => { const f = path.join(TAM, `sync-${++soLog}.log`); writeFileSync(f, nhatKy(...a)); return f; };
 const jsonl = (r) => { assert.equal(r.ma, 0, r.err); return r.out.trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)); };
@@ -102,25 +99,28 @@ ca("BT37-AC-1/da-chot tin lên muộn thêm, tin bị gỡ, tin thiếu trườn
   const cua = async (ngay) => (await docDong(c)).find((r) => r.entity === ngay).d;
   assert.equal(lai(SANG).ma, 0);
   const dau = await cua(D2);
-  await choHien(c, TIN.find((t) => t.du === null).id); // dữ kiện có từ lúc đăng nên câu đo xếp vào «kịp»
   for (let i = 0; i < 30; i++) await caiTin(c, { id: `muon_${i}`, dang: `${D2}T14:00`, du: "2026-12-14T09:00" });
   assert.equal(hang("2026-12-15T06:00").ma, 0);
   const sau = await cua(D2);
   assert.deepEqual([sau.chu.n, sau.chu.p50, sau.chu.p90, sau.chu.kip10, sau.chu.kip30], [dau.chu.n, dau.chu.p50, dau.chu.p90, dau.chu.kip10, dau.chu.kip30]);
-  assert.deepEqual([sau.chu.muon, sau.chua_hien], [dau.chu.muon + 31, 1]);
+  assert.deepEqual([sau.chu.muon, sau.chua_hien], [dau.chu.muon + 30, 2]);
+  await choHien(c, TIN.find((t) => t.du === null).id); // dữ kiện có từ lúc đăng nên câu đo xếp vào «kịp»
+  assert.equal(hang("2026-12-21T06:00").ma, 0); // ngày D+10
+  const muoi = await cua(D2);
+  assert.deepEqual([muoi.chu.n, muoi.chu.p50, muoi.chu.p90, muoi.chu.muon, muoi.chua_hien], [dau.chu.n, dau.chu.p50, dau.chu.p90, dau.chu.muon + 31, 1]);
   await goTin(c, Array.from({ length: 10 }, (_, i) => `muon_${i}`));
-  assert.equal(hang("2026-12-16T06:00").ma, 0);
-  assert.equal((await cua(D2)).chu.muon, sau.chu.muon, "gỡ tin muộn thì số muộn không giảm");
+  assert.equal(hang("2026-12-22T06:00").ma, 0);
+  assert.equal((await cua(D2)).chu.muon, muoi.chu.muon, "gỡ tin muộn thì số muộn không giảm");
   const truocGo = (await cua(D1)).chu;
   const kip = [...TIN.filter((t) => t.dang.startsWith(D1)), ...TIN.filter((t) => t.dang.startsWith(D2)).slice(0, 5), ...TIN.filter((t) => t.dang.startsWith(D3)).slice(-5)];
   assert.equal(kip.length, 20);
   await goTin(c, kip.map((t) => t.id));
   const pha = cay(["scripts/vong-phut/dong.mjs", "if (cu?.chot) {", "if (false) {"]);
   await c.query("CREATE TABLE luu AS SELECT * FROM dq_check_results");
-  assert.equal(hang("2026-12-17T06:00", pha).ma, 0);
+  assert.equal(hang("2026-12-23T06:00", pha).ma, 0);
   assert.notDeepEqual((await cua(D1)).chu, truocGo, "bản sao tính lại ngày đã chốt phải đỏ");
   await c.query("DELETE FROM dq_check_results; INSERT INTO dq_check_results SELECT * FROM luu; DROP TABLE luu");
-  assert.equal(hang("2026-12-17T06:00").ma, 0);
+  assert.equal(hang("2026-12-23T06:00").ma, 0);
   assert.deepEqual((await cua(D1)).chu, truocGo);
 });
 ca("BT37-AC-1/thieu-bai số bài của ngày và dấu thiếu bài đúng ở 0, 49%, 50% trung vị 14 ngày trước", async () => {
@@ -160,9 +160,9 @@ ca("BT37-AC-4/mot-luot 96 nhịp một ngày: chưa dựng lại thì không đo
   const log = tepLog("2026-11-20", "2026-12-25"), t = cay(), khac = await bamKhac();
   const nhip = (ngay, i) => goi(t, RIENG.url, LENH, [], { now: `${ngay}T${GIO(i)}`, log });
   const daGhi = [];
-  for (let i = 0; i < 96; i += 12) daGhi.push(nhip("2026-12-11", i).out);
+  for (let i = 0; i < 96; i++) daGhi.push(nhip("2026-12-11", i).out);
   assert.equal((await docDong(c)).length, 0);
-  assert.ok(daGhi.slice(2).every((x) => x.includes("chưa dựng lại lần nào")), daGhi.join(""));
+  assert.ok(daGhi.slice(20).every((x) => x.includes("chưa dựng lại lần nào")), daGhi.join(""));
   assert.equal(goi(t, RIENG.url, LENH, ["--dung-lai", "5"], { now: "2026-12-11T04:00", log }).ma, 0);
   assert.equal((await docDong(c)).length, 5);
   const ra = [];
@@ -217,6 +217,12 @@ ca("BT37-AC-4/hong quá trần, mất kết nối, bị giết giữa giao dịc
   assert.deepEqual((await docDong(c)).map((d) => d.bam), truoc);
   const dutNoi = goi(cay(), RIENG.url.replace(/@([^/]+)\//, "@127.0.0.1:1/"), LENH, [], { now: "2026-12-12T06:00", log });
   assert.match(dutNoi.err, /^JOB WARN \[vong-phut\] không nối được DB/);
+  // bảng bị khoá: lượt tự bỏ sau trần chờ khoá và được đếm, không treo tới lúc bị bên gọi giết
+  await c.query("BEGIN; LOCK TABLE dq_check_results IN ACCESS EXCLUSIVE MODE");
+  const khoa = cay(), t0 = Date.now();
+  try { assert.match(nhip("06:00", {}, khoa).err, /^JOB WARN \[vong-phut\] lỗi đo hay ghi \(55P03\)/); } finally { await c.query("ROLLBACK"); }
+  assert.ok(Date.now() - t0 < 40e3, "chờ khoá quá lâu");
+  assert.match(nhip("06:15", {}, khoa).out, /chưa đầy một giờ/);
   // bị giết khi đang chèn: trigger ngủ ở dòng thứ hai
   await c.query(`CREATE FUNCTION ngu() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.entity = '2026-12-07' THEN PERFORM pg_sleep(6); END IF; RETURN NEW; END $$;
     CREATE TRIGGER ngu BEFORE INSERT ON dq_check_results FOR EACH ROW EXECUTE FUNCTION ngu()`);

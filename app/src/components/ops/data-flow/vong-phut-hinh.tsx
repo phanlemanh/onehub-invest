@@ -21,14 +21,14 @@ const CAO = 264
 const TRUC_Y = 56
 const TRUC_X = 26
 /** Trục nén bắt đầu từ 4 phút; số nhỏ hơn đứng ở mép dưới. */
-const DAY = 4
+export const PHUT_DAY = 4
 const MOC: [number, string][] = [[10, "10′"], [30, "30′"], [60, "1 giờ"], [180, "3 giờ"], [720, "12 giờ"], [1440, "1 ngày"], [10080, "7 ngày"]]
 const HANG_NHAN = 14
 
 type Diem = { day: string } & Record<Duong | `${Duong}Lien` | `${Duong}Tam`, number | null>
 
 /** Số vẽ của một đường ở một ngày; null là để hở. */
-const so = (d: NgayVongPhut | undefined, k: Duong, muc: Muc): number | null => (d?.[k]?.[muc] == null ? null : Math.max(d[k][muc], DAY))
+const so = (d: NgayVongPhut | undefined, k: Duong, muc: Muc): number | null => (d?.[k]?.[muc] == null ? null : Math.max(d[k][muc], PHUT_DAY))
 function dungDiem(ngay: NgayVongPhut[], muc: Muc): Diem[] {
   return ngay.map((d, i) => {
     const o = { day: d.day } as Diem
@@ -131,7 +131,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const hang = Math.min(3, ngay.filter((d) => d.doi.length).length)
   const tren = hang ? 24 + hang * HANG_NHAN : 20
   // vạch gần đích quá thì nhường chỗ cho nhãn của đích
-  const px = (v: number) => (Math.log(v / DAY) / Math.log(dinh / DAY)) * (CAO - tren - TRUC_X)
+  const px = (v: number) => (Math.log(v / PHUT_DAY) / Math.log(dinh / PHUT_DAY)) * (CAO - tren - TRUC_X)
   const vach = MOC.filter(([v]) => v <= dinh && (v === dich || Math.abs(px(v) - px(dich)) > 14)).map(([v]) => v)
   const buoc = Math.ceil(ngay.length / 4)
   return (
@@ -143,7 +143,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
             (ngay.length - 1 - index) % buoc ? <g /> : <text data-truc-ngay={ngay[index].day} x={Number(x)} y={Number(y) + 18} textAnchor="middle" className="fill-muted-foreground tabular-nums">{ngayNgan(ngay[index].day)}</text>}
         />
         <YAxis
-          scale="log" type="number" domain={[DAY, dinh]} allowDataOverflow ticks={vach} interval={0} width={TRUC_Y} tickLine={false} axisLine={false} tickMargin={8}
+          scale="log" type="number" domain={[PHUT_DAY, dinh]} allowDataOverflow ticks={vach} interval={0} width={TRUC_Y} tickLine={false} axisLine={false} tickMargin={8}
           tick={({ x, y, payload }: TickProps) => (
             <text data-truc-phut={payload?.value} x={Number(x)} y={Number(y) + 4} textAnchor="end" className={payload?.value === dich ? "fill-foreground font-semibold" : "fill-muted-foreground"}>
               {MOC.find(([v]) => v === payload?.value)?.[1]}

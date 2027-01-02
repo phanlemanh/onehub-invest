@@ -62,7 +62,7 @@ export function gopDong({ ngay, moi = RONG, cu = null, bai, baiTruoc, doi, luc, 
     Object.assign(so, { n, p50, p90, kip10, kip30, muon: Math.max(muon, moi.n + moi.muon - n) });
   }
   return {
-    v: PHIEN_BAN, ngay, do_luc: new Date(luc).toISOString(), chot: daChot(ngay, luc), dung_lai: cu ? cu.dung_lai : dungLai,
+    v: PHIEN_BAN, ngay, do_luc: new Date(luc).toISOString(), chot: daChot(ngay, luc), dung_lai: cu?.chot ? cu.dung_lai : dungLai,
     bai, thieu_bai: thieuBai(bai, baiTruoc), chua_hien: moi.chua_hien, chu: { ...so, cho: moi.cho }, anh: null, doi,
   };
 }

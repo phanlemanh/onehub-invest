@@ -15,7 +15,7 @@ import { congNgay, dongVp, nhieuNgay } from "./fixtures/vong-phut-dong.mjs"
 import { flowSql } from "./ops-dong-chay-fixture"
 import { hangToaKhiCoBang } from "../../pipeline/lib/than-600.mjs"
 import { dungDbRieng, noiDung } from "../../scripts/lib/thuoc-dang-den-db-rieng.mjs"
-import { LENH, REPO, caiNen, caiTin, doiCongTacThat, goi, nhatKy, vn } from "../../scripts/vong-phut/tin-gia.mjs"
+import { LENH, REPO, caiTin, doiCongTacThat, donSach, goi, nhatKy, vn } from "../../scripts/vong-phut/tin-gia.mjs"
 
 type User = import("../src/lib/auth").User
 type Dong = ReturnType<typeof dongVp>
@@ -59,8 +59,7 @@ after(async () => {
 beforeEach(async () => {
   if (NOI.boQua) return
   assert.equal(loiDung, null, `dựng DB không được: ${loiDung}`)
-  await c.query("TRUNCATE sale_offer_records, field_assertions, stg_zalo_posts, dq_check_results, ops_audit, airbnb_snapshots CASCADE")
-  await caiNen(c)
+  await donSach(c)
 })
 
 const ghi = async (ds: Dong[]) => { for (const d of ds) await c.query("INSERT INTO dq_check_results (checked_at, check_name, entity, status, detail) VALUES ($1,$2,$3,$4,$5)", [d.checked_at, d.check_name, d.entity, d.status, d.detail]) }

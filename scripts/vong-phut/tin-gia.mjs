@@ -19,9 +19,19 @@ export function nhatKy(tu, den, moc = []) {
   return luot.map(([a, b], i) => `sync xong ${new Date(b).toISOString()} (run ${new Date(a).toISOString().replace(/[-:T]/g, "").slice(0, 14)}-${i.toString(16).padStart(4, "0")})\n`).join("");
 }
 
-export async function caiNen(c) {
+/** Dọn sạch rồi dựng nền. Bảng phát biểu chỉ cho thêm, nên tắt trigger của riêng phiên này trong lúc dọn DB dùng một lần. */
+export async function donSach(c) {
+  await chotDbThu(c);
+  await c.query(`SET session_replication_role = replica; DROP TABLE IF EXISTS luu;
+    TRUNCATE sale_offer_records, field_assertions, stg_zalo_posts, dq_check_results, ops_audit, airbnb_snapshots CASCADE; SET session_replication_role = origin`);
+  await caiNen(c);
+}
+async function chotDbThu(c) {
   const { rows: [{ db }] } = await c.query("SELECT current_database() AS db");
   if (lyDoTuChoi(`postgres://x/${db}`)) throw new Error(`DB ${db} không phải DB dùng một lần`);
+}
+export async function caiNen(c) {
+  await chotDbThu(c);
   await c.query("INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ($1, 'bt37', 'S03', '{}'::jsonb) ON CONFLICT DO NOTHING", [SNAP]);
   await c.query("INSERT INTO areas (id, region_type, name, country_code) VALUES ($1, 'ward', 'Phường thử BT37', 'VN') ON CONFLICT (id) DO NOTHING", [AREA]);
 }
