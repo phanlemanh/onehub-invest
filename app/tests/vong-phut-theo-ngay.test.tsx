@@ -111,8 +111,10 @@ test("BT37-AC-2/chon-khoang 14, 30, 60 ngày đổi tại chỗ; phím mũi tên
   await lam(() => { bo.dispatchEvent(new window.MouseEvent("mousemove", { bubbles: true, clientX: 200, clientY: 120 })) })
   const theoChuot = nhan()
   assert.ok(theoChuot && theoChuot < congNgay(CUOI, -5), `chuột phải chỉ một ngày cũ hơn, có ${theoChuot}`)
-  await lam(() => { svg.dispatchEvent(new window.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true })) })
-  assert.equal(nhan(), congNgay(CUOI, -1))
+  for (const [key, lech] of [["ArrowLeft", -1], ["ArrowLeft", -2], ["ArrowRight", -1]] as const) {
+    await lam(() => { svg.dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true })) })
+    assert.equal(nhan(), congNgay(theoChuot, lech), "phím đi tiếp từ ngày chuột đang chỉ")
+  }
   assert.equal((await nhanNgay(el, "2026-12-05")).getAttribute("data-nhan-ngay"), "2026-12-05")
 })
 

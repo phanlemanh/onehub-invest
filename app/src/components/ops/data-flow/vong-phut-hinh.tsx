@@ -2,7 +2,7 @@
 
 // BT37 một ô của khối vòng phút: đường số phút theo ngày đăng trên trục nén, kèm đích, dải ngày thiếu bài và vạch ngày đổi công tắc. `HinhDuong` của khối
 // «Số thu theo ngày» chỉ có một đường và không có đích, nên hình này dựng riêng trên cùng ChartContainer.
-import type { KeyboardEvent, ReactNode } from "react"
+import { type KeyboardEvent, type ReactNode, useRef } from "react"
 import { Line, LineChart, ReferenceLine, XAxis, YAxis, usePlotArea, useXAxisScale } from "recharts"
 
 import { themeOf } from "@/components/charts/palette"
@@ -141,11 +141,6 @@ function NhanNgay({ d, muc }: { d: NgayVongPhut; muc: Muc }) {
 type TickProps = { x?: number | string; y?: number | string; index?: number; payload?: { value: number } }
 const NHAN_NOI = { zIndex: 10 } as const
 
-/** Con trỏ chuột đứng yên trên hình thì thư viện giữ nhãn theo chuột: bấm mũi tên là báo chuột đã rời hình, để nhãn đi theo phím. */
-function nhanTheoPhim(e: KeyboardEvent<HTMLDivElement>) {
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") e.currentTarget.querySelector(".recharts-wrapper")?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }))
-}
-
 export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Muc; ten: string }) {
   const dich = DICH[muc]
   // Recharts cho bàn phím bắt đầu ở phần tử đầu: xếp ngày mới nhất lên đầu và quay trục ngang, thì vào hình là đứng ở ngày mới nhất, phím trái lùi về ngày cũ.
@@ -158,6 +153,21 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const px = (v: number) => (Math.log(v / PHUT_DAY) / Math.log(dinh / PHUT_DAY)) * (CAO - tren - TRUC_X)
   const vach = MOC.filter(([v]) => v <= dinh && (v === dich || Math.abs(px(v) - px(dich)) > 14)).map(([v]) => v)
   const buoc = Math.ceil(ngay.length / 4)
+  // Thư viện giữ nhãn theo chuột và nhớ riêng chỗ bàn phím đứng lần trước. Bấm mũi tên: báo chuột đã rời hình, đưa bàn phím tới ngày nhãn đang chỉ, rồi phím vừa bấm đi tiếp một ngày.
+  const phim = useRef({ dung: 0, dang: false })
+  const nhanTheoPhim = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
+    const p = phim.current, di = (key: string) => { p.dung = Math.max(0, Math.min(ngay.length - 1, p.dung + (key === "ArrowLeft" ? 1 : -1))) }
+    if (!p.dang) {
+      const chi = nguoc.findIndex((d) => d.day === e.currentTarget.querySelector("[data-nhan-ngay]")?.getAttribute("data-nhan-ngay"))
+      e.currentTarget.querySelector(".recharts-wrapper")?.dispatchEvent(new window.MouseEvent("mouseout", { bubbles: true, relatedTarget: document.body }))
+      p.dung = Math.min(p.dung, ngay.length - 1)
+      p.dang = true
+      for (let con = chi < 0 ? 0 : chi - p.dung; con; con -= Math.sign(con)) e.target.dispatchEvent(new window.KeyboardEvent("keydown", { key: con > 0 ? "ArrowLeft" : "ArrowRight", bubbles: true }))
+      p.dang = false
+    }
+    di(e.key)
+  }
   return (
     <ChartContainer config={CAU_HINH} className="has-[.recharts-surface:focus-visible]:ring-ring/50 aspect-auto h-66 w-full min-w-0 has-[.recharts-surface:focus-visible]:ring-3" initialDimension={{ width: 560, height: CAO }} data-hinh={muc} role="group" aria-label={ten} onKeyDownCapture={nhanTheoPhim}>
       <LineChart data={data} accessibilityLayer margin={{ top: tren, right: LE_PHAI, bottom: 0, left: 0 }}>
