@@ -17,7 +17,7 @@ case "${1:-}" in
   nhanh) thu nhanh --chay node $R/that.mjs nhanh ;;
   bao-cao) thu baocao --chay node $R/bao-cao.mjs bao-cao ;;
   bac-dich) thu bacdich --chay-trong node $R/bao-cao.mjs bac-dich-dung; thu bacdich --chay node $R/bao-cao.mjs bac-dich-that ;;
-  thuoc-cu) thu thuoccu --chay node $R/thuoc-cu.mjs ;;
+  thuoc-cu) thu thuoccu --chay node $R/thuoc-cu.mjs "${2:-1}" ;;
   ho-so-ap) thu hosoap --chay node $R/ho-so-ap.mjs ;;
   *) echo "chay.sh: phần phải là ca, mot-don-vi, khop, ngay-ap, bao-cao, nhanh, vong-doi, thuoc-cu, ho-so-ap hoặc bac-dich"; exit 2 ;;
 esac

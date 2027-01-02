@@ -87,4 +87,7 @@ Bảng phủ ca đầy đủ ở design doc §4; số trong ô đếm từ DB m�
 - AC-6 đổi sau Cổng Phạm vi, Mạnh gõ «AC-6: đồng ý ngưỡng mới» ngày 02/01/2027. Ngưỡng đặt SAU khi thấy số đo (trung vị 4,6 giây ở bản đang chạy, 5,8 giây
   ở bản nháp). Nó chỉ dùng cho hồ sơ này, không đổi trần 2 giây của hồ sơ dự án của tin; DO6 đọc thang bậc nhanh lại đưa hàm về dưới 2 giây.
 - Hỏi-2 (một ca kiểm đã ký chốt cách đếm cũ của dòng «đạt bậc đích»): xem `decisions.jsonl`.
+- Giới hạn đã biết, thêm 02/01/2027 sau lượt thử trên M5 (không đổi tiêu chí nào): trong báo cáo của ngày áp, ô nào vừa có tin gắn căn vừa có tin tụt bậc
+  thật thì nằm ở mục «rời ô», không ở «nghi tụt», theo luật sẵn có của báo cáo. Ngày áp đếm riêng những ô có cả hai loại tin (câu lệnh ở `ap.md` mục 4),
+  để tụt thật không lẫn vào «rời ô».
 - Căn mất tin vì bị gỡ gắn hiện lý do «biến mất», tin trở lại hiện «mới nhận», theo luật chuyển bậc đã ký ở DO1. Hàng này không đổi các lý do ấy.

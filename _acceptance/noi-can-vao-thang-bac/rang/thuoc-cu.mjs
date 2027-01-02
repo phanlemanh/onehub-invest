@@ -115,7 +115,9 @@ await phepDo("thuoc-cu", async ({ c, can }) => {
   console.log(`DB của lượt: thân hàm ${await kiemThan(c)}`);
   const kho = join(GOC, ".acceptance-runs/noi-can-vao-thang-bac/thuoc-cu"); mkdirSync(kho, { recursive: true });
   let dat = 0;
+  const dau0 = Number(process.argv[2] ?? 1);
   for (const [i, [ten, lenh, boQuaCu, loai]] of LENH.entries()) {
+    if (i + 1 < dau0) { console.log(`${i + 1}. ${ten}: không chạy ở lượt này (chạy tiếp từ lệnh ${dau0})`); continue; }
     const t0 = Date.now(), { ma, ra } = await chay(lenh);
     writeFileSync(join(kho, `${String(i + 1).padStart(2, "0")}-${ten.replace(/[^\w.-]/g, "_")}.txt`), ra);
     const qua = dem(ra, "pass"), hong = dem(ra, "fail"), bo = dem(ra, "skipped");

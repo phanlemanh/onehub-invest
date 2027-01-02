@@ -93,6 +93,20 @@ async function ngayAp() {
   can(nghi === nghiKhongAp, `ô nghi tụt: ${nghi}, khi không áp ${nghiKhongAp}`);
   await doHangNgay(c, { ngay: N1, write: true, log: () => {} });
   can(JSON.stringify(await dong()) === JSON.stringify(a), "chạy lại lượt đêm: 0 dòng thêm");
+  // Câu đếm ô lẫn lấy nguyên từ hồ sơ áp, chỉ thay ngày: hôm nay không ô nào; cấy 25 tin tụt vào ô đông tin gắn căn nhất thì nó gọi đúng ô.
+  const ap0 = readFileSync(new URL("../ap.md", import.meta.url), "utf8").match(/^-- ô vừa gắn căn vừa tụt bậc\n([\s\S]*?)^SQL$/m)?.[1];
+  const cauLan = ap0?.replace("(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date", "$1::date");
+  if (!cauLan || cauLan === ap0) throw new KhongKetLuan("không đọc được câu đếm ô lẫn trong ap.md");
+  can((await hang(cauLan, [N1])).length === 0, "câu đếm ô vừa gắn căn vừa tụt: không ô nào khi chỉ có việc nối");
+  await thu(async () => {
+    const [g] = await hang(`SELECT d.market_id, s.property_type, count(*)::int AS n FROM data_level_change d JOIN sale_offer_records s ON d.unit_key = 'tin:' || s.offer_id
+      WHERE d.snap_date = $1 AND d.huong = 'mat' GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 1`, [N1]);
+    await c.query(`INSERT INTO data_level_change (snap_date, unit_key, unit, source, from_level, to_level, huong, ly_do, market_id)
+      SELECT $1, u.unit_key, 'tin_le', u.source, 'B2', 'B1', 'tut', '{thu}', u.market_id FROM data_level_unit u JOIN sale_offer_records s ON u.unit_key = 'tin:' || s.offer_id
+      WHERE u.unit = 'tin_le' AND u.data_level = 'B2' AND u.market_id IS NOT DISTINCT FROM $2 AND s.property_type = $3 ORDER BY u.unit_key LIMIT 25`, [N1, g.market_id, g.property_type]);
+    const r = await hang(cauLan, [N1]);
+    can(r.length === 1 && r[0].market_id === g.market_id && r[0].property_type === g.property_type && r[0].tin_gan_can === g.n && r[0].tin_tut === 25, `chiều đỏ: cấy 25 tin tụt → ${JSON.stringify(r)}`);
+  });
   // Chiều đỏ: hạ 3% tin của ô đông nhất từ B2 xuống B1.
   const o = anhN1.filter((r) => r.unit === "tin_le" && r.data_level === "B2").sort((x, y) => y.n - x.n)[0];
   const k = Math.ceil(o.n * 0.03), cung = (r, b) => r.market_id === o.market_id && r.property_type === o.property_type && r.unit === o.unit && r.data_level === b;

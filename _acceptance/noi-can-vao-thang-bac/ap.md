@@ -57,9 +57,26 @@ Sau lượt đồng bộ kế (khoảng 20 phút), đọc dòng chuyển bậc c
 "${Q[@]}" -c "SELECT unit, huong, array_to_string(ly_do, ',') AS ly_do, count(*) FROM data_level_change WHERE snap_date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AND 'gan-can' = ANY (ly_do) GROUP BY 1, 2, 3"
 ```
 
-Phải có một dòng căn mới và một dòng tin rời, số gần với mục 2. Trong báo cáo của ngày áp, ô có
-tin vừa gắn căn mà cùng lúc tụt bậc thật thì nằm ở mục «rời ô», không ở «nghi tụt»: đọc cả hai mục. Sáng hôm sau đọc báo cáo ngày: dòng «Đơn vị ở B3 trở lên» bằng số căn, và có câu ngày nối. Hàng DO5 chỉ xong
-khi báo cáo ấy in số khớp phép đếm riêng chạy cùng lúc.
+Phải có một dòng căn mới và một dòng tin rời, số gần với mục 2.
+
+Rồi đếm riêng những ô vừa có tin gắn căn vừa có tin tụt bậc (ô là thị trường × loại nhà). Ở các ô này báo cáo của ngày áp xếp cả phần tụt thật vào mục «rời ô», không vào
+«nghi tụt»:
+
+```bash
+"${Q[@]}" <<'SQL'
+-- ô vừa gắn căn vừa tụt bậc
+SELECT d.market_id, s.property_type, count(*) FILTER (WHERE d.huong = 'mat' AND 'gan-can' = ANY (d.ly_do))::int AS tin_gan_can,
+       count(*) FILTER (WHERE d.huong = 'tut')::int AS tin_tut
+FROM data_level_change d JOIN sale_offer_records s ON d.unit_key = 'tin:' || s.offer_id
+WHERE d.unit = 'tin_le' AND d.snap_date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+GROUP BY 1, 2
+HAVING count(*) FILTER (WHERE d.huong = 'mat' AND 'gan-can' = ANY (d.ly_do)) > 0 AND count(*) FILTER (WHERE d.huong = 'tut') > 0;
+SQL
+```
+
+Không dòng nào là không có gì lẫn. Ô nào có từ 20 tin tụt trở lên (mức nhỏ nhất báo cáo coi là tụt) thì tra như một ô «nghi tụt» và báo giám sát.
+
+Sáng hôm sau đọc báo cáo ngày: dòng «Đơn vị ở B3 trở lên» bằng số căn, và có câu ngày nối. Hàng DO5 chỉ xong khi báo cáo ấy in số khớp phép đếm riêng chạy cùng lúc.
 
 ## 5. Cách lùi
 
