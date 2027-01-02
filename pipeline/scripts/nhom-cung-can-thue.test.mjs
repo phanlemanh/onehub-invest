@@ -9,6 +9,7 @@ import { pathToFileURL } from "node:url";
 
 const GOC = new URL("../lib/nhom-cung-can.mjs", import.meta.url);
 const that = await import(GOC.href);
+const { maTrongBai } = await import("../lib/doc-tin-cung-can.mjs");
 
 const S = (...x) => new Set(x);
 const tu = (n) => Array.from({ length: n }, (_, i) => `w${i}`).join(" ");
@@ -60,7 +61,7 @@ Object.assign(AC1, {
   "khác dự án": (m) => tach(m, anh("a"), anh("b", { duAn: "da-2" }), "dự án"),
   "cùng thiếu dự án, cùng phường": (m) => chung(m, anh("a", { duAn: null }), anh("b", { duAn: null }), "cùng phường"),
   "cùng thiếu dự án, khác phường": (m) => tach(m, anh("a", { duAn: null }), anh("b", { duAn: null, phuong: "p-2" }), "khác phường"),
-  "mốc thời gian không phải mã tin môi giới": (m) => tach(m, thue("a", { maCan: S("LS2026") }), thue("b", { maCan: S("LS2026") }), "LS2026"),
+  "mốc thời gian không phải mã tin môi giới": (m) => { for (const moc of ["LS2026", "HDLD2026"]) tach(m, thue("a", { maCan: S(moc) }), thue("b", { maCan: S(moc) }), moc); },
   "bán: ảnh chung": (m) => tach(m, ban("a", { anh: S("anh-1") }), ban("b", { anh: S("anh-1") }), "bán ảnh chung"),
   "bán: ảnh chung, một bên thiếu m²": (m) => tach(m, ban("a", { anh: S("anh-1"), maCan: S("S9.0812") }), ban("b", { anh: S("anh-1"), maCan: S("S9.0812"), m2: null }), "ảnh không nối m² thiếu"),
   "bán: chữ giống, khác người, đủ m² như GT19": (m) => chung(m, ban("a", { chu: [tu(20)], anh: S("anh-1") }), ban("b", { chu: [tu(20)], anh: S("anh-2") }), "GT19 giữ nguyên"),
@@ -80,15 +81,36 @@ const TRAI = [
 ];
 /**
  * Mọi cách viết toà có trong tin thuê thật (quét bản chép 02/01/2027), dựng cho hai toà cạnh nhau. Mỗi cách của toà này so với mọi cách của toà kia và của chính nó.
- * «S7.0206» đứng một mình đọc được hai cách (S7 tầng 2 căn 6, hay S7.02 căn 06) nên không nằm trong bảng.
+ * Cột thứ ba là cùng toà với cột đầu mà khác căn, hay khác số phân khu: các cách viết chưa nói tới căn thì không có mặt ở đó.
  */
 const CACH_VIET = {
-  "toà hai chữ cái": [["GS2", "GS2.1215", "GS2-1215", "GS2 12.15", "GS21215", "GS2XX15", "GS2 XX15"], ["GS3", "GS3.1215", "GS3-1215", "GS3 12.15", "GS31215", "GS3XX15", "GS3 XX15"]],
-  "toà hai số": [["BS16", "BS16.0803", "BS1608.03", "BS160803", "BS16XX03", "BS1603"], ["BS17", "BS17.0803", "BS1708.03", "BS170803", "BS17XX03", "BS1703"]],
-  "toà có số phân khu": [["S5.03", "S503", "S5.03.0812", "S503.0812", "S5.030812", "S5.03.08.12"], ["S5.04", "S504", "S5.04.0812", "S504.0812", "S5.040812", "S5.04.08.12"]],
-  "toà bốn số, chung mã": [["BS16", "BS16.0812", "BS1612"], ["BS17", "BS17.0812", "BS1712"]],
+  "toà hai chữ cái": [["GS2", "GS2.1215", "GS2-1215", "GS2 12.15", "GS21215", "GS2XX15", "GS2 XX15"], ["GS3", "GS3.1215", "GS3-1215", "GS3 12.15", "GS31215", "GS3XX15", "GS3 XX15"], ["GS2.1216", "GS2-1216", "GS2 12.16", "GS21216", "GS2XX16", "GS2 XX16"]],
+  "toà hai số": [["BS16", "BS16.0803", "BS1608.03", "BS160803", "BS16XX03", "BS1603"], ["BS17", "BS17.0803", "BS1708.03", "BS170803", "BS17XX03", "BS1703"], ["BS16.0804", "BS1608.04", "BS160804", "BS16XX04", "BS1604", "BS16.04"]],
+  "toà có số phân khu": [["S5.03", "S503", "S5-03", "S5.03.0812", "S503.0812", "S5.030812", "S5.03.08.12"], ["S5.04", "S504", "S5-04", "S5.04.0812", "S504.0812", "S5.040812", "S5.04.08.12"], null],
+  "toà phân khu từ 10": [["S2.12", "S212", "S2-12", "S2.12.0805", "S212.0805"], ["S2.13", "S213", "S2-13", "S2.13.0805", "S213.0805"], null],
+  "toà phân khu, chưa nói tầng": [["S6.01", "S601", "S6.01-14", "S601.14", "S6.0114"], ["S6.02", "S602", "S6.02-14", "S602.14", "S6.0214"], null],
+  "căn của toà có số phân khu": [["S5.03.0812", "S503.0812", "S5.030812", "S503.12", "S5.03 XX12"], ["S5.04.0812", "S504.0812", "S5.040812", "S504.12", "S5.04 XX12"], ["S5.03.0813", "S503.0813", "S5.030813", "S503.13", "S5.03 XX13"]],
+  "toà bốn số, chung mã": [["BS16", "BS16.0812", "BS1612"], ["BS17", "BS17.0812", "BS1712"], ["BS16.0813", "BS1613"]],
+  "toà một chữ cái, bốn số": [["S10", "S10.10", "S1010", "S10.10.0805"], ["S11", "S11.10", "S1110", "S11.10.0805"], null],
 };
 const capCachViet = (x, y) => x.flatMap((a) => y.map((b) => [a, b]));
+/** Đi từ chữ bài qua đúng bộ đọc mã của bước xếp hạng, để mã viết tay ở trên không che một chỗ bộ đọc làm rơi. [tên, bài này, bài kia, chung ảnh, có gom không] */
+const TU_CHU = [
+  ["số căn viết liền của toà một chữ, hai bài cùng nhắc toà, khác căn", "toà S9 căn S90812", "toà S9 căn S91015", true, false],
+  ["số căn viết liền với mã có chấm, khác căn", "toà S9 căn S90812", "căn S9.1015", true, false],
+  ["số căn viết liền, toà kia chỉ bài kia nhắc", "căn S90812", "căn S10.0815", true, false],
+  ["chung mã môi giới, số căn viết liền khác nhau", "toà S9 căn S90812 mã ZZZ12345", "toà S9 căn S91015 mã ZZZ12345", false, false],
+  ["số căn viết liền với mã có chấm, cùng căn", "toà S9 căn S90812", "căn S9.0812", false, true],
+  ["tầng 20, số căn trông như năm, khác toà", "căn GS22026", "căn GS3.0812", true, false],
+  ["tầng 20, số căn trông như năm, khác tầng", "căn GS22026", "căn GS22126", true, false],
+  ["cùng số căn mà hai mã môi giới khác nhau: trái ở dấu mã hàng của GT19", "toà GS2 căn GS21215 mã ZZZ12345", "toà GS2 căn GS21215 mã KKK54321", true, false],
+  ["hai môi giới, chưa rõ mã chung là số căn", "GS21215 ZZZ12345", "GS21215 KKK54321", true, false],
+  ["số căn viết liền một bên, mã môi giới bên kia", "toà GS2 căn GS21215", "mã ZZZ12345", true, true],
+  ["mốc năm hai bài", "lãi suất LS2026", "căn S5.0812 tới LS2027", true, true],
+  ["tháng năm viết liền trong bài có nhắc toà T1", "toà T1 vào ở T12026", "toà T1 căn T1.0812", true, true],
+  ["toà gạch nối và toà viết liền", "toà S5-03", "toà S503", true, true],
+];
+const tuChu = (id, chu, noi) => { const ma = maTrongBai(chu, "rent_lt"); return thue(id, { maCan: S(...ma.maCan), maHang: S(...ma.maHang), anh: noi ? S("anh-1") : S() }); };
 const moiGioi = (id, ma) => thue(id, { maCan: S("ZZZ12345", ma) });
 const AC2 = {
   ...Object.fromEntries(TRAI.map(([ten, a, b]) => [`chung ảnh mà trái ${ten}`, (m) => tach(m, anh("a", a), anh("b", b), ten)])),
@@ -118,10 +140,19 @@ const AC2 = {
   "chung mã môi giới, viết liền và có chấm cùng một căn": (m) => chung(m, moiGioi("a", "GS21215"), moiGioi("b", "GS2.1215"), "GS21215 với GS2.1215"),
   "chung mã môi giới, chỉ một bên thêm mã viết liền": (m) => chung(m, moiGioi("a", "GS21215"), thue("b", { maCan: S("ZZZ12345") }), "một bên"),
   "chung cả mã môi giới lẫn số căn viết liền": (m) => chung(m, moiGioi("a", "GS21215"), moiGioi("b", "GS21215"), "GS21215"),
-  ...Object.fromEntries(Object.entries(CACH_VIET).flatMap(([ten, [x, y]]) => [["chung ảnh", (id, ma) => anh(id, { maCan: S(ma) })], ["chung mã môi giới", moiGioi]].flatMap(([dau, tin]) => [
-    [`${ten}, ${dau}: khác toà thì tách ở mọi cách viết`, (m) => { for (const [a, b] of capCachViet(x, y)) { tach(m, tin("a", a), tin("b", b), `${a} với ${b}`); tach(m, tin("a", b), tin("b", a), `${b} với ${a}`); } }],
-    [`${ten}, ${dau}: cùng toà cùng căn thì gom ở mọi cách viết`, (m) => { for (const [a, b] of capCachViet(x, x)) chung(m, tin("a", a), tin("b", b), `${a} với ${b}`); }],
-  ]))),
+  ...Object.fromEntries(Object.entries(CACH_VIET).flatMap(([ten, [x, y, z]]) => [["chung ảnh", (id, ma) => anh(id, { maCan: S(ma) })], ["chung mã môi giới", moiGioi]].flatMap(([dau, tin]) => {
+    const moiCap = (kiem, u, v) => (m) => { for (const [a, b] of capCachViet(u, v)) { kiem(m, tin("a", a), tin("b", b), `${a} với ${b}`); kiem(m, tin("a", b), tin("b", a), `${b} với ${a}`); } };
+    return [
+      [`${ten}, ${dau}: khác toà thì tách ở mọi cách viết`, moiCap(tach, x, y)],
+      [`${ten}, ${dau}: cùng toà cùng căn thì gom ở mọi cách viết`, moiCap(chung, x, x)],
+      ...(z ? [[`${ten}, ${dau}: cùng toà khác căn thì tách ở mọi cách viết`, moiCap(tach, x.filter((a) => !/^[A-Z]+\d{1,2}$/.test(a)), z)]] : []),
+    ];
+  }))),
+  ...Object.fromEntries(["BS1612", "S1010", "S212", "S503.08", "S6.01-14", "S1006-26", "BS10.03", "S5-03"].map((ma) => [`chung ${ma}, chưa chắc căn nào, không dấu nào khác`, (m) => tach(m, thue("a", { maCan: S(ma) }), thue("b", { maCan: S(ma) }), ma)])),
+  ...Object.fromEntries(["S5.03.0812", "S503.0812", "S923.05", "GS2.1215"].map((ma) => [`chung ${ma}, đủ căn`, (m) => chung(m, thue("a", { maCan: S(ma) }), thue("b", { maCan: S(ma) }), ma)])),
+  "toà không số phân khu với toà có số phân khu, đã nói căn": (m) => { tach(m, anh("a", { maCan: S("S7.0206") }), anh("b", { maCan: S("S7.03") }), "S7.0206 với S7.03"); chung(m, anh("a", { maCan: S("S7.0206") }), anh("b", { maCan: S("S7.02") }), "S7.0206 với S7.02"); },
+  "chung tên toà, khác số phân khu": (m) => tach(m, anh("a", { maCan: S("S10", "S10.03") }), anh("b", { maCan: S("S10", "S10.08") }), "S10.03 với S10.08"),
+  ...Object.fromEntries(TU_CHU.map(([ten, a, b, noi, mong]) => [`từ chữ bài: ${ten}`, (m) => (mong ? chung : tach)(m, tuChu("a", a, noi), tuChu("b", b, noi), `«${a}» với «${b}»`)])),
   "chung mã môi giới, viết liền và mã trục khác trục": (m) => tach(m, moiGioi("a", "GS21215"), moiGioi("b", "GS2XX16"), "GS21215 với GS2XX16"),
   "chung ảnh, mã môi giới khác chữ với toà": (m) => chung(m, anh("a", { maCan: S("NTL21215") }), anh("b", { maCan: S("GS3.0812") }), "NTL21215 với GS3.0812"),
   "chung số căn viết liền, một bên kể thêm toà khác": (m) => chung(m, anh("a", { maCan: S("GS21215", "GS3.0816") }), anh("b", { maCan: S("GS21215") }), "chung GS21215"),
@@ -188,8 +219,9 @@ const PHA = [
   ["AC-1", "siết m²", "dienTich: 0.03", "dienTich: 0.029", "biên m²: lệch đúng 3%"],
   ["AC-1", "nới chữ", "chu: 0.8", "chu: 0.78", "biên chữ, thiếu m²: giống 0,79"],
   ["AC-1", "siết chữ", "chu: 0.8", "chu: 0.81", "biên chữ, thiếu m²: giống đúng 0,8"],
-  ["AC-1", "không lọc mốc thời gian ở mã môi giới", "[...t.maCan].filter((x) => !MOC_THOI_GIAN.test(x)).map(chamToa)", "[...t.maCan].map(chamToa)", "mốc thời gian không phải mã tin môi giới"],
-  ["AC-2", "mốc năm tính là mã viết liền", "[...t.maCan].filter((x) => !MOC_THOI_GIAN.test(x)).map(chamToa)", "[...t.maCan].map(chamToa)", "chung ảnh, mốc năm không phải số căn viết liền"],
+  ["AC-1", "không lọc mốc thời gian ở mã môi giới", "const ma = [...t.maCan].filter((x) => !MOC_NAM_THUE.test(x))", "const ma = [...t.maCan]", "mốc thời gian không phải mã tin môi giới"],
+  ["AC-2", "mốc năm tính là mã viết liền", "const ma = [...t.maCan].filter((x) => !MOC_NAM_THUE.test(x))", "const ma = [...t.maCan]", "chung ảnh, mốc năm không phải số căn viết liền"],
+  ["AC-2", "số căn tầng 20 tính là mốc năm", "(?:T|Q|QUY|QUI|LS|NAM)\\d{1,2}20[23]\\d|Q(?:UY|UI)?[1-4][.\\-]20[23]\\d)$/;\n/** Hai hay ba", "[A-Z]{1,4}\\d{1,2}20[23]\\d)$/;\n/** Hai hay ba", "từ chữ bài: tầng 20, số căn trông như năm, khác toà"],
   ...TRAI.map(([ten]) => ["AC-2", `bỏ dấu loại ${ten}`, `${nguon.split("\n").find((l) => l.trim().startsWith(`["${ten}",`))}\n`, "", `chung ảnh mà trái ${ten}`]),
   ["AC-2", "bỏ luật số phòng", " && !khac(a.pn, b.pn)", "", "chung mã mà khác số phòng"],
   ["AC-2", "bỏ loại nhà", '"da", t.duAn, t.loaiNha]', '"da", t.duAn]', "chung ảnh mà khác loại nhà"],
@@ -199,17 +231,27 @@ const PHA = [
   ["AC-2", "đếm ảnh trong tin đem gom", "anhDungTran(moiTin);", "anhDungTran(tin);", "ảnh ở ba tin có nhãn và năm tin không nhãn"],
   ["AC-2", "không xét số phòng của ảnh", " || x.pn.size > 1", "", "ảnh ở tin thứ ba khác số phòng"],
   ["AC-2", "số phòng trống tính là khác", "if (t.pn != null) x.pn.add(t.pn);", "x.pn.add(t.pn);", "ảnh ở tin thứ ba trống số phòng"],
-  ["AC-2", "không quy mã toà viết liền", ".map(chamToa)", "", "S1003 và S10.03 là một toà"],
-  ["AC-2", "không quy toà viết liền đứng trước số căn", "(?=$|[._-]\\d{4}$)", "(?=$)", "toà có số phân khu, chung ảnh: cùng toà cùng căn thì gom ở mọi cách viết"],
-  ["AC-2", "không tách số phân khu dính số căn", '.replace(/^([A-Z]{1,3}\\d{1,2}[._-]\\d{2})(\\d{4})$/, "$1.$2")', "", "toà có số phân khu, chung mã môi giới: cùng toà cùng căn thì gom ở mọi cách viết"],
-  ["AC-2", "mã môi giới ở lại mã căn", "maCan: new Set(ma.filter((x) => !MA_MOI_GIOI.test(x)))", "maCan: new Set(ma)", "chung mã môi giới, khác căn"],
-  ["AC-2", "không so hai mã viết liền riêng", "if ([...p].some((x) => !q.has(x)) && [...q].some((x) => !p.has(x))) return true;", "", "chung mã môi giới, số căn viết liền khác nhau"],
-  ["AC-2", "mã viết liền không so với mã có chấm", "roiMa([...A, ...doc(p)], [...B, ...doc(q)])", "roiMa(A, B)", "chung mã môi giới, một bên viết liền một bên có chấm, khác căn"],
-  ["AC-2", "mã viết liền chỉ so khi cùng tên toà", "chuDau(x.toa) === chuDau(ma)", "docMaLien(ma).some((y) => y.toa === x.toa)", "toà hai chữ cái, chung ảnh: khác toà thì tách ở mọi cách viết"],
-  ["AC-2", "mã môi giới nào cũng đọc là số căn", ".some((x) => chuDau(x.toa) === chuDau(ma))", ".length > 0", "chung ảnh, mã môi giới khác chữ với toà"],
-  ["AC-2", "mã bốn số chỉ đọc một cách", "[can(so.slice(0, 2), null), can(so[0], Number(so[1]))]", "[can(so[0], Number(so[1]))]", "toà bốn số, chung mã, chung ảnh: cùng toà cùng căn thì gom ở mọi cách viết"],
-  ["AC-2", "chỉ đọc mã viết liền của một bên", "...doc(q)]", "]", "toà hai chữ cái, chung ảnh: khác toà thì tách ở mọi cách viết"],
-  ["AC-2", "một bên thêm mã viết liền đã tách", "!q.has(x)) && [...q]", "!q.has(x)) || [...q]", "chung mã môi giới, chỉ một bên thêm mã viết liền"],
+  ["AC-2", "không quy gạch nối về dấu chấm", 'goc.replace(/[-_]/g, ".")', "goc", "từ chữ bài: toà gạch nối và toà viết liền"],
+  ["AC-2", "không đọc toà viết liền", 'toaPhu: mau("[. ]?(', 'toaPhu: mau("[. ](', "S1003 và S10.03 là một toà"],
+  ["AC-2", "toà viết liền tính là mã căn đầy đủ", "return { muc: 1, khoa: null, doc };", "return { muc: 2, khoa: ma, doc };", "chung S1003, không dấu nào khác"],
+  ["AC-2", "mã chưa nói tầng tính là đủ căn", "Number(m[1]) >= 20 ?", "true ?", "chung S503.08, chưa chắc căn nào, không dấu nào khác"],
+  ["AC-2", "tầng từ 20 cũng coi là chưa chắc", "Number(m[1]) >= 20 ?", "false ?", "chung S923.05, đủ căn"],
+  ["AC-2", "hai ba chữ và bốn số là mã môi giới", " && !TOA_BON_SO.test(ma)", "", "chung BS1612, chưa chắc căn nào, không dấu nào khác"],
+  ["AC-2", "số giữa chỉ đọc là tầng", '{ toa, phu: "", tang: Number(so), truc }, { toa, phu: so.padStart(2, "0"), truc }', '{ toa, phu: "", tang: Number(so), truc }', "toà phân khu, chưa nói tầng, chung ảnh: cùng toà cùng căn thì gom ở mọi cách viết"],
+  ["AC-2", "số giữa chỉ đọc là số phân khu", '{ toa, phu: "", tang: Number(so), truc }, { toa, phu: so.padStart(2, "0"), truc }', '{ toa, phu: so.padStart(2, "0"), truc }', "toà hai số, chung ảnh: cùng toà cùng căn thì gom ở mọi cách viết"],
+  ["AC-2", "toà không số phân khu hợp với mọi số phân khu", '{ toa, phu: "", tang: Number(so), truc }', "{ toa, tang: Number(so), truc }", "toà không số phân khu với toà có số phân khu, đã nói căn"],
+  ["AC-2", "số phân khu không hơn gì tên toà", "return { muc: 1, khoa: null, doc };", "return { muc: 0, khoa: null, doc };", "chung tên toà, khác số phân khu"],
+  ["AC-2", "toà bốn số không đọc là trục", 'if (/^[A-Z]{2}/.test(ma)) doc.push(', "if (false) doc.push(", "toà bốn số, chung mã, chung ảnh: cùng toà cùng căn thì gom ở mọi cách viết"],
+  ["AC-2", "trục của toà bốn số không nói gì về số phân khu", 'doc.push({ toa: m[0], phu: "", truc: m[1] })', "doc.push({ toa: m[0], truc: m[1] })", "chung ảnh và mã môi giới, số căn viết liền khác nhau"],
+  ["AC-2", "mã viết liền ở lại mã căn", "maCan: new Set(ma.filter((x) => !laMaLien(x)))", "maCan: new Set(ma)", "chung mã môi giới, khác căn"],
+  ["AC-2", "không so hai mã viết liền riêng", "if (p.rieng.some((x) => !b.maHang.has(x)) && q.rieng.some((x) => !a.maHang.has(x))) return true;", "", "chung mã môi giới, số căn viết liền khác nhau"],
+  ["AC-2", "một bên thêm mã viết liền đã tách", "!b.maHang.has(x)) && q.rieng", "!b.maHang.has(x)) || q.rieng", "chung mã môi giới, chỉ một bên thêm mã viết liền"],
+  ["AC-2", "số căn viết liền không so với mã có chấm", "roiMa([...san(a).ma, ...p.can], [...san(b).ma, ...q.can], hopMaThue)", "roiMa(san(a).ma, san(b).ma, hopMaThue)", "chung mã môi giới, một bên viết liền một bên có chấm, khác căn"],
+  ["AC-2", "chỉ đọc mã viết liền của một bên", "...san(b).ma, ...q.can]", "...san(b).ma]", "toà hai chữ cái, chung ảnh: khác toà thì tách ở mọi cách viết"],
+  ["AC-2", "mã môi giới nào cũng đọc là số căn", "chu.has(chuDau(ma)) ? docMaLien(ma) : null", "docMaLien(ma)", "chung ảnh, mã môi giới khác chữ với toà"],
+  ["AC-2", "chỉ xét toà mà chính tin ấy ghi", "[...san(t).ma, ...san(u).ma].map((x) => chuDau", "[...san(t).ma].map((x) => chuDau", "từ chữ bài: số căn viết liền, toà kia chỉ bài kia nhắc"],
+  ["AC-2", "số căn viết liền vẫn tính là mã môi giới", "if (!x || !t.maLien?.has(ma)) moiGioi", "moiGioi", "từ chữ bài: số căn viết liền một bên, mã môi giới bên kia"],
+  ["AC-2", "số căn viết liền không làm dấu nhận", "[...san(t).ma, ...docLien(t, u).can] : san(t).ma", "san(t).ma : san(t).ma", "từ chữ bài: số căn viết liền với mã có chấm, cùng căn"],
   ["AC-2", "bán và thuê chung ngăn", '[laThue(t), "da"', '["da"', "bán và thuê chung ảnh"],
   ["AC-2", "chỉ đòi hợp với một tin của nhóm", "A.every((x) => B.every((y) => hopNhau(x, y)))", "A.some((x) => B.some((y) => hopNhau(x, y)))", "bắc cầu m²: A có, B và C thiếu"],
   ["AC-2", "chỉ đòi hợp với một tin của nhóm (ảnh)", "A.every((x) => B.every((y) => hopNhau(x, y)))", "A.some((x) => B.some((y) => hopNhau(x, y)))", "bắc cầu ảnh: A trái C"],

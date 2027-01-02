@@ -4,7 +4,7 @@
 import { docBaiS03, gatSo } from "../transform-zalo.mjs";
 import { maMoi } from "./gom-tin-ma.mjs";
 import { docTuDienPhanKhu, tapPhanKhu } from "./gom-tin-phan-khu.mjs";
-import { huongTrongChu, maHang } from "./nhom-cung-can.mjs";
+import { huongTrongChu, maHang, soCanVietLien } from "./nhom-cung-can.mjs";
 import { normText } from "./norm-text.mjs";
 import { ASSERTION_FIELD as F, DIRECTION_FACES } from "./vocab.generated.mjs";
 
@@ -12,11 +12,15 @@ import { ASSERTION_FIELD as F, DIRECTION_FACES } from "./vocab.generated.mjs";
 const { southeast, northeast, southwest, northwest } = DIRECTION_FACES;
 const HUONG_COT = { [southeast]: "DN", [northeast]: "DB", [southwest]: "TN", [northwest]: "TB" };
 
-const doc1 = (text, tuDien) => {
-  const chu = gatSo(text);
-  const { pr } = docBaiS03(text);
+/** Mã đọc từ một bài. Tin thuê nhận thêm số căn viết liền («S90812» khi bài nhắc toà S9). @param {string} text @param {"sale"|"rent_lt"} loaiTin */
+export function maTrongBai(text, loaiTin) {
+  const chu = gatSo(text), { pr } = docBaiS03(text);
+  return { chu, pr, maHang: maHang(chu), maCan: [...maMoi(chu), ...(pr.unit ? [String(pr.unit).toUpperCase()] : []), ...(loaiTin === "rent_lt" ? soCanVietLien(chu) : [])] };
+}
+const doc1 = (text, tuDien, loaiTin) => {
+  const { chu, pr, ...ma } = maTrongBai(text, loaiTin);
   return {
-    chuan: normText(chu), maCan: [...maMoi(chu), ...(pr.unit ? [String(pr.unit).toUpperCase()] : [])], maHang: maHang(chu), huong: huongTrongChu(chu),
+    chuan: normText(chu), ...ma, huong: huongTrongChu(chu),
     phanKhu: tapPhanKhu(text, tuDien), tang: pr.floor ?? null,
   };
 };
@@ -63,7 +67,7 @@ export async function docTinCungCan(c, { loaiTin = "sale", anh = null } = {}) {
   const tuDien = await docTuDienPhanKhu(c);
   const bai = new Map((await q(`SELECT DISTINCT ON (post_id) post_id, text, posted_at FROM stg_zalo_posts
     WHERE post_id = ANY($1) ORDER BY post_id, captured_at DESC`, [[...new Set(tin.flatMap((t) => t.post_ids ?? []))]]))
-    .map((b) => [b.post_id, { at: b.posted_at == null ? Infinity : +new Date(b.posted_at), id: b.post_id, ...doc1(b.text ?? "", tuDien) }]));
+    .map((b) => [b.post_id, { at: b.posted_at == null ? Infinity : +new Date(b.posted_at), id: b.post_id, ...doc1(b.text ?? "", tuDien, loaiTin) }]));
   const so = (x) => (x == null ? null : Number(x));
   return tin.map((t) => {
     const ds = (t.post_ids ?? []).map((p) => bai.get(p)).filter(Boolean).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));

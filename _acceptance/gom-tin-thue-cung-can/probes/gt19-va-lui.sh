@@ -23,6 +23,9 @@ thu_hd "ký lại" bằng 's/^status: implemented$/status: signed-off/m; s/\z/- 
 TL=pipeline/scripts/nhom-cung-can.test.mjs
 CU='nhieu[0].slice(0, 4).flatMap((x) => nhieu[1].slice(0, 4).map((y) => doGiong(x, y)))' MOI='nhieu[0].flatMap((x) => nhieu[1].map((y) => doGiong(x, y)))'
 goc_doi=$(git show "$GOC:$TL"); [ "${goc_doi/"$CU"/$MOI}" = "$(git show "HEAD:$TL")" ] && echo "  $TL: chỉ đổi câu kiểm so mọi bản chữ" || { echo "ĐỎ: $TL đổi ngoài câu kiểm đã cho phép"; R=1; }
+# Test sheet của GT19 chỉ được đổi đúng câu giải thích mà hai hồ sơ cùng dùng (AC-7).
+TS=app/tests/deals-tin-cung-can.test.tsx; CU='const CAU_MAY = "Máy gom theo mã hoặc chữ bài giống nhau";' MOI='const CAU_MAY = "Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.";'
+goc_doi=$(git show "$GOC:$TS"); [ "${goc_doi/"$CU"/$MOI}" = "$(git show "HEAD:$TS")" ] && echo "  $TS: chỉ đổi câu giải thích" || { echo "ĐỎ: $TS đổi ngoài câu giải thích đã cho phép"; R=1; }
 # Probe GT19 chỉ được thêm điều kiện tin bán: bỏ điều kiện ấy khỏi bản mới thì phải bằng đúng bản gốc.
 for f in $(git diff --name-only "$GOC" HEAD -- $G/probes); do
   diff <(git show "$GOC:$f") <(git show "HEAD:$f" | { [ "$f" = $G/probes/doc-tay.mjs ] && bo_khoi || cat; } | sed "s/ AND h\.kind = 'sale' GROUP BY 1\`/ GROUP BY 1\`/; s/ AND h\.kind = 'sale' ORDER BY/ ORDER BY/; s/ AND h\.kind = 'sale'\"}/\"}/") > /dev/null && echo "  $f: chỉ thêm điều kiện tin bán" || { echo "ĐỎ: $f đổi ngoài điều kiện tin bán"; R=1; }

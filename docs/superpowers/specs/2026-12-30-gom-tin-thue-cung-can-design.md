@@ -20,7 +20,7 @@ khoảng 17 cụm rõ ràng là căn khác nhau, ví dụ nhà trống với b�
 ## 2. Tin thuê khác tin bán ở đâu
 
 1. **Thiếu m²**: 1.601 trên 1.788 tin. Luật GT19 đòi m² ở cả hai bên nên chỉ gom được 7 dòng.
-2. **Chữ ngắn**: bài thuê thường 5–15 từ («3PN S5.03 Full 10tr»). Hai người viết giống nhau chưa chắc cùng căn, một người viết khác đi chưa chắc khác căn.
+2. **Chữ ngắn**: bài thuê thường 5–15 từ (số phòng, tên toà, giá). Hai người viết giống nhau chưa chắc cùng căn, một người viết khác đi chưa chắc khác căn.
 3. **Mã toà viết liền**: «S1003» là toà S10.03, không phải mã căn; 14 trên 2.594 tin thuê có nhãn. GT19 coi dạng này là mã căn đầy đủ, dùng nguyên cho tin thuê thì gộp nhầm cả toà.
 4. **Mã tin môi giới**: dạng ba chữ và năm số, 127 lượt ở 2.594 tin thuê có nhãn. 41 mã có từ hai tin: 0 mã lệch số phòng, 2 mã lệch giá quá 5%. Dùng làm bằng chứng được.
 5. **Giá tháng**: giữ biên 5% của GT19. Ở mức 6 triệu, 5% là 300 nghìn.
@@ -85,7 +85,7 @@ Số ở mục 4 đo theo luật trước lần sửa này.
 Tin bán: 544 còn 527 dòng, giống hệt 12 còn 5.
 
 **12 dòng bán còn lặp vì sao:** cùng người viết lại bài bằng khuôn khác nên chữ giống dưới 0,8, mà mã căn bị che tầng («xx05») nên GT19 không coi là mã đầy đủ. Bảy dòng gom được nhờ mã trục và ảnh.
-Năm dòng còn lại không đủ bằng chứng: một cặp ghi hai mã khác nhau «B-08-07» và «B-0x-07», bốn cặp không có mã.
+Năm dòng còn lại không đủ bằng chứng: một cặp ghi hai mã khác nhau (một mã ghi đủ tầng, một mã che tầng), bốn cặp không có mã.
 
 ## 5. Thước để đóng MS4
 
