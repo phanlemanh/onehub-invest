@@ -9,6 +9,7 @@
 //       them-bai <tk>            kho nhận một bài · spool <tk>: bài tới mà chưa vào kho
 //       khong-ma <tk>            lần sau lệnh dừng trước khi có mã · lai <tk>: xoá mọi cờ của tài khoản
 //       gio <phút>               dời đồng hồ của tiến trình app tới trước (11 → ca quá hạn ban ngày, 31 → ban đêm)
+// Năm bước chụp của E10: `bash _acceptance/kiem-sau-dang-nhap-s03/rang/chup.sh <thư mục>` khi bản chạy đang mở.
 //
 // An toàn: mọi đường module dùng phải nằm dưới thư mục tạm, không thì thoát 2 trước khi mở app. Không chạm ~/.openclaw, không
 // gọi gateway, không DB chung. Cần khoá Mac mini (dựng container). Tài khoản đăng nhập nằm ở <thư mục>/tai-khoan.json (chỉ có
