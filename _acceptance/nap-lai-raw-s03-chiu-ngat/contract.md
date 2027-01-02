@@ -5,9 +5,9 @@ slug: nap-lai-raw-s03-chiu-ngat
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, docs]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-nap-lai-raw-s03-chiu-ngat-design.md
 ---
 
