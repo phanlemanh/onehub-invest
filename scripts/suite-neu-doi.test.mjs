@@ -129,12 +129,14 @@ test("S4V-AC-2 (đổi tên) — tệp chuyển RA KHỎI vùng vẫn kéo suite
     "S4V-AC-2 đối chứng: bản sao bỏ --no-renames phải bỏ qua app (git nuốt đường nguồn của git mv)");
 });
 
-test("S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, ROADMAP × tám suite", () => {
+test("S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, khuôn bản thu, ROADMAP × tám suite", () => {
   // cột pipeline_that thêm ở hồ sơ db-thu-tach-khoi-cum-that (vùng hẹp: collector/src, ROADMAP không kích)
   const MA_TRAN = {
     "db/migrations/090_x.sql": { app: true, app_ui: true, ui_lint_rules: true, pipeline_a: true, pipeline_b: true, pipeline_that: true, agent: true, portal_static: true },
     "pipeline/lib/x.mjs": { app: true, app_ui: true, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: true, agent: true, portal_static: false },
     "collector/src/x.ts": { app: false, app_ui: false, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: false, agent: false, portal_static: false },
+    // BT4: bảng khuôn bản thu là đầu vào của test phía nạp — hai nửa pipeline chạy, app không
+    "collector/contract/hop-dong.mjs": { app: false, app_ui: false, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: false, agent: false, portal_static: false },
     "docs/ROADMAP.md": { app: false, app_ui: false, ui_lint_rules: false, pipeline_a: true, pipeline_b: true, pipeline_that: false, agent: false, portal_static: false },
   };
   let so = 0;
@@ -144,7 +146,7 @@ test("S4V-AC-3 — ma trận viết trước: migration, pipeline, collector, RO
       so++;
     }
   }
-  assert.equal(so, 32);
+  assert.equal(so, 40);
   assert.deepEqual(Object.keys(VUNG).sort(), ["agent", "app", "app_ui", "pipeline_a", "pipeline_b", "pipeline_that", "portal_static", "ui_lint_rules"]);
 });
 
@@ -266,6 +268,14 @@ const NGOAI_LE = [
   // NG5 (21/12): cùng tiền lệ DA42 — ca NG5-AC-5/ap-md của itest đọc tờ áp để thử đủ năm mục; itest chạy qua eval riêng, không thuộc npm test.
   { suite: "pipeline_a", duong: "_acceptance/danh-ba-nguoi-len-cloud/ap.md", ly_do: "danh-ba-nguoi-ddl.itest.mjs đọc tờ áp của hồ sơ NG5 để thử đủ năm mục; itest không thuộc npm test" },
   { suite: "pipeline_b", duong: "_acceptance/danh-ba-nguoi-len-cloud/ap.md", ly_do: "như pipeline_a" },
+  // NB2 (28/12): cùng tiền lệ DA42 — itest đọc sha của mã gốc để so số chung; itest chạy qua eval riêng, không thuộc npm test.
+  { suite: "pipeline_a", duong: "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt", ly_do: "xuat-xu-nhan.itest.mjs đọc sha của mã gốc để so số chung; itest không thuộc npm test" },
+  { suite: "pipeline_b", duong: "_acceptance/xuat-xu-nhan-lop-cho/rang/goc.txt", ly_do: "như pipeline_a" },
+  // NB2 (28/12): ca quét mã tìm tệp đọc bảng nhãn đi qua hai cây này; S4V-AC-3 giữ collector/src ngoài vùng app. Chỗ đọc mới ở đó do job app của CI bắt (chạy trọn mọi PR).
+  { suite: "app", duong: "collector/src", ly_do: "xuat-xu-nhan.test.tsx: ca quét mã NB2-AC-2 tìm tệp đọc bảng nhãn, không nạp mã; CI chạy trọn suite app ở mọi PR" },
+  { suite: "app", duong: "tools", ly_do: "như collector/src" },
+  { suite: "app_ui", duong: "collector/src", ly_do: "như app" },
+  { suite: "app_ui", duong: "tools", ly_do: "như app" },
   { suite: "agent", duong: "app", ly_do: "agent/src/memory/store.ts: giá trị enum source «app», không phải đường dẫn" },
   // Nhận main 16/11: bốn đường mới là chú thích, danh sách bỏ qua, hay thư mục GHI ra — không phải tệp suite nạp.
   { suite: "app", duong: "_acceptance/sao-luu-ma-hoa-b2", ly_do: "scripts/lib/sao-luu-ngoai-may.mjs: chuỗi trong khối chú thích đầu tệp (trỏ hồ sơ), không phải đường lúc chạy" },

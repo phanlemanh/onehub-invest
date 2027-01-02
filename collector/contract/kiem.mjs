@@ -52,18 +52,26 @@ export async function docBangTen(kho = process.env.ZK_SNAPSHOT_ROOT ?? KHO_MAC_D
  *  Tên thư mục nguồn khớp nguyên; từ đầu của tên (loại bản ghi của S02 mở bằng từ ấy) khớp khi dài từ ba chữ, tên ba chữ phải đứng riêng.
  *  Khoá dạng sNN-<việc> không chứa tên thật nên giữ nguyên. `cacTen`: Map tên → mã. */
 export function cheTen(chu, cacTen) {
-  const thay = [];
-  for (const [ten, ma] of cacTen) {
-    if (!ten || KHOA_SNN(ten)) continue;
+  // BT4 lần 1 (E11): miễn che CHỈ khi tên là khoá của HOP_DONG.nguon hay
+  // HOP_DONG.khongThu; tên lạ dạng sNN-<việc> (khuôn máy-kiểm không trong bảng)
+  // KHÔNG còn miễn — thay trọn tên bằng mã sổ hay «nguồn ẩn»
+  const cacKhoaBang = new Set([...Object.keys(HOP_DONG.nguon), ...Object.keys(HOP_DONG.khongThu)]);
+  // Thay trong MỘT lượt, chuỗi dài nhận trước: khoá của bảng tự đứng làm một mục giữ nguyên, nên tên lạ là phần đầu của
+  // một khoá (s16-thuoc và s16-thuoc-tinh) không cắt vào khoá ấy, còn đứng riêng thì vẫn bị che.
+  const thay = new Map([...cacKhoaBang].map((k) => [k.toLowerCase(), null]));
+  const them = (t, ma, rieng) => { if (!thay.has(t.toLowerCase())) thay.set(t.toLowerCase(), { ma, rieng }); };
+  const la = [...cacTen].filter(([ten]) => ten && !cacKhoaBang.has(ten));
+  for (const [ten, ma] of la) them(ten, ma, false);
+  for (const [ten, ma] of la) {
     const dau = ten.split("-")[0];
-    thay.push([ten, ma, false]);
-    if (dau !== ten && dau.length >= 3) thay.push([dau, ma, dau.length === 3]);
+    // tên dạng sNN-<việc>: từ đầu là mã nguồn, không phải tên thật
+    if (dau !== ten && dau.length >= 3 && !KHOA_SNN(ten)) them(dau, ma, dau.length === 3);
   }
-  thay.sort((a, b) => b[0].length - a[0].length);
-  return thay.reduce((x, [t, ma, rieng]) => {
-    const mau = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    return x.replace(new RegExp(rieng ? `(?<![a-z0-9])${mau}(?![a-z0-9])` : mau, "gi"), () => ma ?? "nguồn ẩn");
-  }, chu);
+  const mau = [...thay].sort((a, b) => b[0].length - a[0].length).map(([t, x]) => {
+    const m = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return x?.rieng ? `(?<![a-z0-9])${m}(?![a-z0-9])` : m;
+  });
+  return chu.replace(new RegExp(mau.join("|"), "gi"), (m) => { const x = thay.get(m.toLowerCase()); return x ? x.ma ?? "nguồn ẩn" : m; });
 }
 
 /** BỘ KIỂM THUẦN — nhận bảng tên (Map tên thư mục → mã sổ) qua tham số.
@@ -234,9 +242,14 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
       }
       let ok = true;
       const { khongKind } = khuon(it);
+      // BT4 lần 1 (E9): payload null hợp lệ khi kind khai payloadNullQuaLoi —
+      // điều kiện meta.loi (chữ khác rỗng) xét ở nhóm 4; nhóm 3 không chặn sai kiểu
+      // BT4 lần 2 (B.3): luật payload-null-quá-lỗi tra từ BẢNG KHUÔN, không cứng ở đây
+      const nqlKhai = khai.payloadNullQuaLoi?.[String(manifest.schemaVersion)]?.[it.kind];
       for (const [truong, kieu] of Object.entries(HOP_DONG.item.batBuoc)) {
         if (it[truong] === undefined && truong === "meta" && khai.metaTuyChonVersion?.includes(manifest.schemaVersion)) continue;
         if (truong === "kind" && khongKind) continue;
+        if (truong === "payload" && it.payload === null && nqlKhai) continue;
         if (it[truong] === undefined) { in_lech(lech, `item #${soThuTu}: thiếu trường bắt buộc '${truong}'`); ok = false; continue; }
         if (!khopKieu(it[truong], kieu)) { in_lech(lech, `item #${soThuTu}: trường '${truong}' sai kiểu (kỳ vọng ${kieu})`); ok = false; }
         // 2012-4 lần 7 (2): định danh rỗng cũng là lệch (không chỉ undefined)
@@ -292,6 +305,26 @@ function kiemMotBan(duongNguon, tenThuMuc, bangTen) {
         }
         return du;
       };
+      // BT4 lần 1 (E9, Trả-lần-1 B.2): payload null của kind khai payloadNullQuaLoi —
+      // hợp lệ KHI mọi trường điều kiện (loi) là chữ khác rỗng VÀ meta vẫn đủ các
+      // trường bắt buộc còn lại; payload là object với data/meta null thì KHÔNG
+      // được miễn (sai kiểu như thường — Trả-lần-1 B.1)
+      const nql = khai.payloadNullQuaLoi?.[String(manifest.schemaVersion)]?.[it.kind];
+      if (it.payload === null && nql) {
+        let duDieuKien = true;
+        for (const t of nql) {
+          const giaTri = it.meta?.[t];
+          if (typeof giaTri !== "string" || giaTri === "") {
+            in_lech(lech, `item #${i}: payload null nhưng meta.${t} không phải chữ khác rỗng`);
+            duDieuKien = false;
+          }
+        }
+        // chỉ payload được miễn; meta vẫn xét đủ trường, đúng kiểu như bản ghi thường
+        const duMeta = xetTruong("meta", k.meta, k.kieuMeta);
+        if (duDieuKien && duMeta) { demMetaDung++; continue; }
+        itemLoi++;
+        continue;
+      }
       xetTruong("payload", k.payload, k.kieuPayload);
       // 2012-4 lần 5 (1): khai metaBatBuoc rỗng [] KHÔNG có nghĩa «đạt luôn» —
       // khi kind khai metaMotTrongHai thì phải khớp ít nhất một bộ, bất kể [] hay không

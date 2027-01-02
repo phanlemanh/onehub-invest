@@ -1,12 +1,12 @@
 import type { PoolClient } from "pg"
 
+import { boONhapCoTen, cheChu, docSoTenBatBuoc } from "./che-chu-bai"
 import { pool } from "./db"
 import { docGhep, type GhepHien } from "./labels-anh"
 import { docThe } from "./labels-cum"
-import { nhapTuDraft, type NhapMay } from "./labels-cuon-chieu"
-import { BASIS_KHONG_DOI, DA_GAN_CUA_TOI, hienNhap, msgHangSaiLat, oCuaLat, type LabelRow } from "./labels-normalize"
+import { manHienNhap, nhapTuDraft, tachKhoaNhap, type NhapMay } from "./labels-cuon-chieu"
+import { BASIS_KHONG_DOI, DA_GAN_CUA_TOI, hienNhap, msgHangSaiLat, NHAP_DA_DOI, oCuaLat, type LabelRow } from "./labels-normalize"
 import { maskSourceNames } from "./mask-source-names"
-import { getSourceNameEntries } from "./source-roles"
 
 /**
  * Gắn nhãn đánh giá (PL7 `man-gan-nhan-mu`) — truy vấn của trang /ops/labels và route /api/v1/ops/labels.
@@ -21,7 +21,7 @@ export type TinGan = {
   lat: string
   doubleLabel: boolean
   soNguoi: number
-  /** Chữ hiện trên thẻ, đã bỏ link. Chữ gốc chỉ ở máy chủ (`baiDeGhi`). */
+  /** Chữ hiện trên thẻ, đã bỏ link, tên nguồn thật đã thành mã S0x (HT95). Chữ gốc chỉ ở máy chủ (`baiDeGhi`). */
   text: string
   /** Đường `/api/zalo-media?nhan=&anh=`, không có URL gốc. */
   anh: string[]
@@ -29,7 +29,7 @@ export type TinGan = {
   /** Ghép suy ra từ luật PL28. Không có mã bài. Null là bài không ghép. */
   ghep: GhepHien | null
   groupName: string | null
-  /** Tên người đăng ở stg, tên nguồn thật đã thành mã S0x; danh sách tên nguồn không đọc được thì null. Thẻ ghép: của tin chữ. */
+  /** Tên người đăng ở stg, tên nguồn thật đã thành mã S0x. Thẻ ghép: của tin chữ. */
   nguoiDang?: string | null
   /** ID tài khoản người đăng (tầng C, chỉ trong /ops). Tên trùng giữa nhiều người nên ID mới là định danh. */
   nguoiDangId?: string | null
@@ -50,7 +50,7 @@ const CHO_PHEP = `CASE WHEN i.double_label THEN 2 ELSE 1 END`
 
 /** Tin kế cho người này: chưa do họ gắn, còn chỗ; tin trùng đã có một người đứng trước (cặp mau đủ), rồi tin đơn, tin
  * trùng chưa ai gắn xếp cuối để khi chỉ có một người gắn, chúng không chặn cả nhóm (Mạnh chốt 06/11), rồi theo thứ tự.
- * `nhom` là `unit_code`: chỉ lấy bài của nhóm đó. */
+ * `nhom` là `unit_code`: chỉ lấy bài của nhóm đó. Không đọc được sổ tên nguồn thì ném lỗi: thẻ trống chữ làm người gắn lưu nhãn sai (HT95). */
 export async function tinKe(userId: string, lat: string, q: Q = pool, nhom: string | null = null): Promise<TinGan | null> {
   const sql =
     `SELECT i.item_id::int, i.lat, i.double_label, coalesce(n.so, 0)::int AS so, i.ref_id, i.ghep, to_jsonb(i) -> 'draft' AS draft, p.text, p.group_name, p.posted_at, p.media, p.media_files, p.snapshot_id, p.sender_name, p.sender_id
@@ -69,23 +69,22 @@ export async function tinKe(userId: string, lat: string, q: Q = pool, nhom: stri
   const r = rows[0]
   if (!r) return null
   const g = docGhep(r.ghep)
-  const the = await docThe(q, r.item_id, r, g)
-  const nguoiDang = the.nguoiDang ? maskSourceNames(the.nguoiDang, await getSourceNameEntries()) : null
+  const [the, so] = await Promise.all([docThe(q, r.item_id, r, g), docSoTenBatBuoc(q)])
   return {
     itemId: r.item_id,
     lat: r.lat,
     doubleLabel: r.double_label,
     soNguoi: r.so,
-    text: the.text,
+    text: cheChu(the.text, so) ?? "",
     anh: the.anh,
     soLinkKhac: the.soLinkKhac,
     ghep: the.ghep,
-    groupName: r.group_name,
-    nguoiDang,
+    groupName: cheChu(r.group_name, so),
+    nguoiDang: maskSourceNames(the.nguoiDang, so),
     nguoiDangId: the.nguoiDangId,
     postedAt: the.postedAt ? new Date(the.postedAt).toISOString() : null,
     // Lát có khai ô gắn mù: nháp máy không rời máy chủ, ở cả màn lẫn API — trừ lát ngoại lệ có tên (HT21), nháp lọc về ô của lát.
-    nhap: nhapChoLat(lat, r.draft),
+    nhap: boONhapCoTen(nhapChoLat(lat, r.draft), so),
   }
 }
 
@@ -127,9 +126,9 @@ export async function nhomCuaLat(userId: string, lat: string, q: Q = pool): Prom
     [userId, lat],
   )
   // Lát có khai ô gắn mù: nhóm là nhóm so sánh của máy, chỉ mang tên trung tính. `tong` không đổi khi gắn nên số phần giữ nguyên.
-  const rutGon = oCuaLat(lat) !== null
+  const so = oCuaLat(lat) === null && rows.length > 0 ? await docSoTenBatBuoc(q) : null
   return rows.map((r, i) => ({
-    unitCode: r.stratum, ten: rutGon ? `Phần ${i + 1}` : (r.group_name ?? r.stratum), tong: r.tong, cuaToi: r.cua_toi, conChoToi: r.con, choNguoiHai: r.cho,
+    unitCode: r.stratum, ten: so ? (cheChu(r.group_name ?? r.stratum, so) ?? "") : `Phần ${i + 1}`, tong: r.tong, cuaToi: r.cua_toi, conChoToi: r.con, choNguoiHai: r.cho,
   }))
 }
 
@@ -150,18 +149,51 @@ export async function latCuaBai(itemId: number, q: Q = pool): Promise<string | n
   return (rows[0]?.lat as string | undefined) ?? null
 }
 
-/**
- * Ghi một lượt (đủ các trường đã chuẩn hoá, kèm lý do nếu có) trong MỘT giao dịch. Khoá dòng tin (FOR UPDATE) trước khi đếm
- * người đã gắn, nên hai người ghi cùng lúc thì người sau thấy số đã đổi → 409. `c` là client riêng (pool.connect()).
- */
-export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number, rowsVao: LabelRow[], reasonVao: string | null = null): Promise<KetQuaGhi> {
+/** 409: người này đã có nhãn ở thẻ, từ một lô họ chấp thuận. Khác câu «đã gắn tin này» để màn báo ra, không coi phần vừa sửa là đã lưu. */
+export const DA_CO_NHAN_TU_LO = "Tin này vừa có nhãn từ một lô anh đã chấp thuận"
+const giongNhap = (a: NhapMay | null, b: NhapMay | null) => {
+  if (!a || !b) return a === b
+  const [x, y] = [Object.entries(a.o), Object.entries(b.o)]
+  return a.cachDoc === b.cachDoc && x.length === y.length && x.every(([f, v]) => f in b.o && b.o[f] === v)
+}
+
+/** Các dòng của một lượt mà lát này nhận: lát có khai ô chỉ giữ ô của nó, căn cứ và lý do rỗng. Lô nhãn máy (NB2) đi cùng luật. */
+export function dongCuaLat(lat: string, rowsVao: LabelRow[], reasonVao: string | null): { ok: true; rows: LabelRow[]; reason: string | null } | { ok: false; status: 400; error: string } {
   // Lát có khai ô: chỉ ghi đúng các ô của lát, căn cứ rỗng. Lát khác không được dùng căn cứ tạm của biểu mẫu rút gọn.
   const cuaLat = oCuaLat(lat)
   if (!cuaLat && rowsVao.some((r) => r.basis === BASIS_KHONG_DOI)) return { ok: false, status: 400, error: msgHangSaiLat(lat) }
   const thieu = cuaLat?.find((f) => !rowsVao.some((r) => r.field === f))
   if (thieu) return { ok: false, status: 400, error: `Thiếu ô ${thieu}` }
   const rows = cuaLat ? rowsVao.filter((r) => cuaLat.includes(r.field)).map((r) => ({ ...r, basis: null })) : rowsVao
-  const reason = cuaLat ? null : reasonVao
+  return { ok: true, rows, reason: cuaLat ? null : reasonVao }
+}
+
+/** DB đã có các cột xuất xứ (migration 188) chưa. Hỏi mỗi lượt, trong giao dịch lưu: áp hay lùi 188 không cần khởi động lại app. */
+async function coCotXuatXu(c: Q): Promise<boolean> {
+  const { rows } = await c.query(`SELECT 1 FROM pg_attribute WHERE attrelid = to_regclass('eval_labels') AND attname = 'saved_by' AND NOT attisdropped`)
+  if (!rows.length) console.warn("labels: DB chưa áp migration 188 — nhãn lưu không kèm người lưu, nấc, nguồn nháp")
+  return rows.length > 0
+}
+
+/** Nháp mà màn đang hiện cho thẻ này, tính lại từ DB. Sổ tên chỉ đọc khi thẻ có nháp. */
+async function nhapDangHien(c: Q, lat: string, itemId: number): Promise<NhapMay | null> {
+  const { rows } = await c.query(
+    `SELECT to_jsonb(i) -> 'draft' AS draft,
+            EXISTS (SELECT 1 FROM eval_label_items x WHERE x.lat = i.lat AND to_jsonb(x) ->> 'stratum' IS NOT NULL AND to_jsonb(x) -> 'ghep' ->> 'trung_voi' IS NULL) AS co_nhom
+     FROM eval_label_items i WHERE i.item_id = $1`, [itemId])
+  const the = rows[0]
+  return the.draft && manHienNhap(lat, the.co_nhom) ? boONhapCoTen(nhapChoLat(lat, the.draft), await docSoTenBatBuoc(c)) : null
+}
+
+/**
+ * Ghi một lượt (đủ các trường đã chuẩn hoá, kèm lý do nếu có) trong MỘT giao dịch. Khoá dòng tin (FOR UPDATE) trước khi đếm
+ * người đã gắn, nên hai người ghi cùng lúc thì người sau thấy số đã đổi → 409. `c` là client riêng (pool.connect()).
+ * `nhapThay` là nháp màn đang hiện lúc bấm Lưu (null: không hiện nháp); vắng thì tin nháp trong DB. Lưu kèm ai lưu, nấc, nguồn nháp, model (NB2).
+ */
+export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number, rowsVao: LabelRow[], reasonVao: string | null = null, nhapThay?: NhapMay | null): Promise<KetQuaGhi> {
+  const loc = dongCuaLat(lat, rowsVao, reasonVao)
+  if (!loc.ok) return loc
+  const { rows, reason } = loc
   await c.query("BEGIN")
   try {
     const { rows: tin } = await c.query(
@@ -171,20 +203,35 @@ export async function ghiNhan(c: Q, userId: string, lat: string, itemId: number,
       return { ok: false, status: 400, error: "Tin không thuộc lát" }
     }
     const { rows: da } = await c.query(
-      `SELECT count(DISTINCT labeler_id)::int AS so, coalesce(bool_or(labeler_id = $2), false) AS cua_toi
-       FROM eval_labels WHERE item_id = $1`, [itemId, userId])
+      `SELECT count(DISTINCT labeler_id)::int AS so, coalesce(bool_or(labeler_id = $2), false) AS cua_toi,
+              coalesce(bool_or(labeler_id = $2 AND to_jsonb(l) ->> 'batch_id' IS NOT NULL), false) AS tu_lo
+       FROM eval_labels l WHERE item_id = $1`, [itemId, userId])
     if (da[0].cua_toi) {
       await c.query("ROLLBACK")
-      return { ok: false, status: 409, error: DA_GAN_CUA_TOI }
+      return { ok: false, status: 409, error: da[0].tu_lo ? DA_CO_NHAN_TU_LO : DA_GAN_CUA_TOI }
     }
     if (da[0].so >= (tin[0].double_label ? 2 : 1)) {
       await c.query("ROLLBACK")
       return { ok: false, status: 409, error: "Tin này vừa có người gắn" }
     }
+    const coCot = await coCotXuatXu(c)
+    const nhap = coCot ? await nhapDangHien(c, lat, itemId) : null
+    if (coCot && nhapThay !== undefined && !giongNhap(nhapThay, nhap)) {
+      await c.query("ROLLBACK")
+      return { ok: false, status: 409, error: NHAP_DA_DOI }
+    }
     for (const r of rows) {
       await c.query(
         `INSERT INTO eval_labels (item_id, labeler_id, field, value, not_stated, basis) VALUES ($1, $2, $3, $4, $5, $6)`,
         [itemId, userId, r.field, r.value, r.not_stated, r.basis])
+    }
+    if (coCot) {
+      const { model, promptVersion } = nhap ? tachKhoaNhap(nhap.cachDoc) : { model: null, promptVersion: null }
+      await c.query(
+        `UPDATE eval_labels SET saved_by = 'human', provenance_basis = 'at_save', reviewed_by = labeler_id, reviewed_at = labeled_at,
+                autonomy_level = $3, draft_source = $4, model = $5, prompt_version = $6
+         WHERE item_id = $1 AND labeler_id = $2`,
+        [itemId, userId, nhap ? 1 : 0, nhap?.cachDoc ?? null, model, promptVersion])
     }
     if (reason) {
       await c.query(`INSERT INTO eval_label_reasons (item_id, labeler_id, reason) VALUES ($1, $2, $3)`, [itemId, userId, reason])

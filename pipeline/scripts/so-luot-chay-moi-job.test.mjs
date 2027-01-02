@@ -20,6 +20,7 @@ const DB_URL = chotDbThu({ ten: "so-luot-chay-moi-job.test", khiThieu: "bo-qua" 
 const doc = (tep) => readFileSync(path.join(GOC, tep), "utf8");
 const sql178 = () => doc("db/migrations/178_so_luot_chay.sql");
 const sql182 = () => doc("db/migrations/182_so_luot_chay_theo_lich.sql");
+const sql186 = () => doc("db/migrations/186_luot_ngan_hien_xong_ngay.sql");
 const sqlLui = () => doc("db/migrations/lui/lui-182.sql");
 /** Gốc của vòng: mã nạp của BT5, đã ở main. */
 const SHA_GOC = "284b1ff4d";
@@ -33,7 +34,7 @@ after(async () => {
   for (const f of donDep) await f();
 });
 
-async function schemaRieng(ten, sql = [sql178(), sql182()]) {
+async function schemaRieng(ten, sql = [sql178(), sql182(), sql186()]) {
   const schema = `slm_${ten}_${process.pid}_${++stt}`;
   const url = `${DB_URL}${DB_URL.includes("?") ? "&" : "?"}options=-c%20search_path%3D${schema}`;
   const client = new pg.Client({ connectionString: url });
@@ -263,7 +264,7 @@ test("SLM-AC-2 log do job_step THẬT in cho mọi mục: từng ô bằng giá 
       const r = so[i];
       assert.deepEqual([r.source_code, r.step, r.step_no, r.steps_expected, r.exit_code, r.duration_seconds, r.fast_run, iso(r.ended_at.getTime()), r.log_file, r.line_hash, r.ends_run],
         [m.source, buoc, i + 1, m.steps.length, Number(ma), Number(giay), false, luc, `${m.schedule}.log`, createHash("sha256").update(l).digest("hex"),
-          i === m.steps.length - 1 || (m.schedule === "cloud-sync" && i === 3)], `${m.ten} dòng ${i}`);
+          i === m.steps.length - 1], `${m.ten} dòng ${i}`);
       assert.equal(r.started_at.getTime(), r.ended_at.getTime() - Number(giay) * 1000);
       tong += 1;
     });
@@ -382,31 +383,34 @@ test("SLM-AC-3 chiều đỏ: gom chỉ theo tên, hay gom chỉ theo lịch, đ
 // ---- AC-4: ma trận mục × hình dạng lượt ----
 
 const bo = (ds, b) => ds.filter((x) => x !== b);
+/** Chuỗi nay là chuỗi cũ nối thêm đúng một bước cuối: lượt trọn chuỗi cũ còn «đang chạy» tới khi quá mức chờ bước mới, rồi là xong (BT35). */
+const cuLaDoanDau = (m) => m.oldSteps?.length === m.steps.length - 1 && m.oldSteps.every((b, i) => b === m.steps[i]);
 /**
  * Bảng viết trước: mỗi mục × mỗi dạng của trục B một ô. Ô `null`: mục không có dạng ấy, khai báo cũng phải không có. Hai trạng thái là của lượt
  * vừa xong và của cùng lượt khi đã quá ba giờ.
  */
 const DANG = {
   "đủ chuỗi nay": (m) => ({ buoc: m.steps, doi: ["ok", "ok"] }),
-  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: ["open", "ok"] },
-  "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["open", "ok"] },
-  "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "ok"] },
+  "đủ chuỗi cũ": (m) => m.oldSteps && { buoc: m.oldSteps, doi: cuLaDoanDau(m) ? ["open", "ok"] : ["ok", "ok"] },
+  "dạng ngắn một": (m) => m.shortForms && { buoc: m.shortForms[0], doi: ["ok", "ok"] },
+  // Đoạn đầu của chuỗi dài hơn và nhật ký không có dòng tệp bọc in lúc bỏ bước đo: lượt đang chạy hoặc đã chết (BT33).
+  "dạng ngắn hai": (m) => m.shortForms?.[1] && { buoc: m.shortForms[1], doi: ["open", "incomplete"] },
   "mới xong bước đầu": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, 1), doi: ["open", "incomplete"] } : null),
-  "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", "incomplete"] } : null),
+  "thiếu bước cuối": (m) => (m.steps.length > 1 ? { buoc: m.steps.slice(0, -1), doi: ["open", cuLaDoanDau(m) ? "ok" : "incomplete"] } : null),
   "thiếu bước giữa": (m) => (m.steps.length > 2 ? { buoc: bo(m.steps, m.steps[1]), doi: ["open", "incomplete"] } : null),
   "hỏng bước đầu": (m) => ({ buoc: m.steps, ma: { [m.steps[0]]: 7 }, doi: ["failed", "failed"] }),
   "hỏng bước cuối": (m) => ({ buoc: m.steps, ma: { [m.steps.at(-1)]: 9 }, doi: ["failed", "failed"] }),
 };
-// Bốn lịch thu của ZC36 không có dạng ngắn (s02-ngay có một); ba lịch chỉ có một bước.
-const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06"];
-const MOT_BUOC = ["so-luot-chay", "collector", "smoke"];
+// Bốn lịch thu của ZC36 (s02-ngay có một) và ba lịch của ZC37 không có dạng ngắn; bốn lịch chỉ có một bước.
+const KHONG_DANG_NGAN = ["collector", "smoke", "s08-danh-muc", "thu-duoi-s06", "thu-so-s06", "s09-danh-ba", "s10-bang-hang"];
+const MOT_BUOC = ["so-luot-chay", "collector", "smoke", "thu-so-s06"];
 const KHONG_CO = {
   "đủ chuỗi cũ": ["s06-ngay", "cloud-sync", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", "s02-ngay", ...KHONG_DANG_NGAN],
-  "dạng ngắn một": ["s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
+  "dạng ngắn một": ["s06-ngay", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "dạng ngắn hai": ["s02-ngay", "s06-ngay", "s03-nap-15phut", "s03-nap-dem", "s03-nap-dem/doc-gop", "nap-s05", "so-luot-chay", ...KHONG_DANG_NGAN],
   "mới xong bước đầu": MOT_BUOC,
   "thiếu bước cuối": MOT_BUOC,
-  "thiếu bước giữa": ["s03-nap-dem/doc-gop", "s08-danh-muc", ...MOT_BUOC],
+  "thiếu bước giữa": ["s03-nap-dem/doc-gop", "s08-danh-muc", "s09-danh-ba", "s10-bang-hang", ...MOT_BUOC],
 };
 const motTrangThai = async (client, m) => {
   const { rows } = await client.query("SELECT status, failed_step, failed_exit_code FROM job_runs WHERE schedule = $1 AND job = $2", [m.schedule, m.job]);
@@ -414,7 +418,7 @@ const motTrangThai = async (client, m) => {
   return rows[0];
 };
 
-test("SLM-AC-4 ma trận 12 mục × 9 dạng × 2 tuổi: nạp trọn và nạp từng dòng ra cùng kết luận, không bước nào ra ok rồi rút lại", async () => {
+test("SLM-AC-4 ma trận 15 mục × 9 dạng × 2 tuổi: nạp trọn và nạp từng dòng ra cùng kết luận, không bước nào ra ok rồi rút lại", async () => {
   const { client } = await schemaRieng("matran");
   const log = path.join(thuMucTam(), "mau.log");
   let so = 0;
@@ -452,16 +456,16 @@ test("SLM-AC-4 ma trận 12 mục × 9 dạng × 2 tuổi: nạp trọn và nạ
       }
     }
   }
-  assert.equal(so, 12 * 9);
+  assert.equal(so, 15 * 9);
 });
 
-test("SLM-AC-4 lượt có lượt mới hơn thì hết open ngay: dạng ngắn thành ok, lượt cụt thành incomplete", async () => {
+test("SLM-AC-4 lượt có lượt mới hơn thì hết open ngay: dạng ngắn đã kết là ok, lượt cụt thành incomplete", async () => {
   const { client } = await schemaRieng("moihon");
   const cs = mucCua("cloud-sync");
   const log = path.join(thuMucTam(), "mau.log");
   const nay = Date.now();
   writeFileSync(log, [cs.shortForms[1], cs.steps.slice(0, 1), cs.steps.slice(0, 5), cs.shortForms[0], cs.shortForms[0], cs.steps.slice(0, 2)]
-    .map((buoc, i) => luot(cs, { buoc, xong: nay - (60 - i * 12) * PHUT })).join(""));
+    .map((buoc, i) => luot(cs, { buoc, xong: nay - (60 - i * 12) * PHUT }) + (i === 0 ? "bước đo: lượt đo khác đang chạy, bỏ trong lượt này\n" : "")).join(""));
   await napJob(client, cs.khai, { log });
   // Lượt thứ tư đứng sau lượt cụt năm bước nên tách được: sync-cloud quay lại bước 2.
   assert.deepEqual((await cacLuot(client)).map((r) => [r.steps_seen, r.status]), [[4, "ok"], [1, "incomplete"], [5, "incomplete"], [1, "ok"], [1, "ok"], [2, "open"]]);
@@ -480,7 +484,7 @@ test("SLM-AC-4 lượt chết ở bước đầu rồi lượt một bước t�
 async function kiemChuoiCu(ten, tep, { haiLan }) {
   const { client } = await schemaRieng(ten);
   const { napJob: nap } = await import(pathToFileURL(tep));
-  const m = mucCua("s03-nap-15phut");
+  const m = mucCua("s03-nap-dem");
   const log = path.join(thuMucTam(), "mau.log");
   const lui = (gio) => Date.now() - gio * 3600_000;
   const dau = luot(m, { buoc: m.oldSteps, gio: false }) + luot(m, { buoc: m.oldSteps, xong: lui(12) }) + luot(m, { xong: lui(9) });

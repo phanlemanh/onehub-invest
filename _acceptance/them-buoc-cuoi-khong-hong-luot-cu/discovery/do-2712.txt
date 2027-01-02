@@ -1,0 +1,17 @@
+Đo lúc 27/12/2026 16:38:38 +0700, cây 9ea91f1cd, máy thu, chỉ đọc nhật ký.
+s06-ngay: 81 lượt, 81 xong · nạp lại từ đầu, luật nay làm dở 81, luật mới còn dở 1 (trong đó lượt mới nhất: 1) · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+cloud-sync: 1749 lượt, 1537 xong · nạp lại từ đầu, luật nay làm dở 1537, luật mới còn dở 1 (trong đó lượt mới nhất: 1) · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+s03-nap-15phut: 2300 lượt, 2271 xong · nạp lại từ đầu, luật nay làm dở 2271, luật mới còn dở 256 (trong đó lượt mới nhất: 1) · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+s03-nap-dem: 39 lượt, 35 xong · nạp lại từ đầu, luật nay làm dở 35, luật mới còn dở 4 (trong đó lượt mới nhất: 0) · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+s03-nap-dem/doc-gop: 38 lượt, 35 xong · nạp lại từ đầu, luật nay làm dở 35, luật mới còn dở 0 · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+nap-s05: 155 lượt, 63 xong · nạp lại từ đầu, luật nay làm dở 63, luật mới còn dở 0 · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+so-luot-chay: 437 lượt, 437 xong · nạp lại từ đầu, luật nay làm dở 437, luật mới còn dở 1 (trong đó lượt mới nhất: 1) · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+s02-ngay: 2 lượt, 2 xong · nạp lại từ đầu, luật nay làm dở 2, luật mới còn dở 0 · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+collector: chưa có dòng nào
+smoke: 2 lượt, 2 xong · nạp lại từ đầu, luật nay làm dở 2, luật mới còn dở 0 · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+s08-danh-muc: 1 lượt, 1 xong · nạp lại từ đầu, luật nay làm dở 1, luật mới còn dở 0 · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+thu-duoi-s06: 397 lượt, 397 xong · nạp lại từ đầu, luật nay làm dở 397, luật mới còn dở 1 (trong đó lượt mới nhất: 1) · lượt dở hay hỏng đổi nhãn 0 · lượt mới nạp theo luật nay: do
+thu-so-s06: chưa có dòng nào
+s09-danh-ba: chưa có dòng nào
+s10-bang-hang: chưa có dòng nào
+{"luot":5201,"xong":4861,"hongLuatNay":4861,"hongLuatMoi":264,"lichThu":11,"lichHongLuotMoiNap":11}

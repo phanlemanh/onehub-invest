@@ -15,12 +15,12 @@ const TRUONG_DU = ["living_area", "building_area_total", "lot_size_area", "bedro
 /** Trọn phát biểu của dòng mẫu D() — mỗi ô chỉ khai phần khác (`f` và `khac`), nên phát biểu thừa ở trường khác cũng làm ô đỏ. */
 const NEN = { living_area: ["68.5"], building_area_total: ["74.9"], lot_size_area: [], bedrooms: ["2"], bathrooms: ["1"], property_type: ["apartment"], direction_faces: ["southeast"] };
 
-const D = (o = {}) => ({ du_an: "da-q", toa: "T1", ma_can: "Q1", dong: 0, height_type: "HIGH_RISE", property_type: "APARTMENT",
+const D = (o = {}) => ({ du_an: "da-q", toa: "T1", ma_can: "Q1", dong: 0, height_type: "HIGH_RISE", property_type: "APARTMENT", house_style: "TWO_BEDROOMS",
   bedroom: 2, bathroom: 1, direction: "", balcony_direction: "SE", area_using: 68.5, area_building: 74.9, ...o });
 const lay = (kq, f) => kq.phat.filter((p) => p.field === f).map((p) => p.value);
 const lyDo = (kq, f) => kq.bo.find((b) => b.field === f)?.ly_do ?? null;
 
-const THAP = { building_area_total: [], lot_size_area: ["84"], direction_faces: [] };
+const THAP = { building_area_total: [], lot_size_area: ["84"], bedrooms: [], direction_faces: [] };
 
 /** Ma trận viết trước: mỗi ô một dòng, một mong đợi (trường, giá trị phát biểu, lý do bỏ). */
 export const MA_TRAN = [
@@ -41,14 +41,14 @@ export const MA_TRAN = [
   { o: "dt-0", d: D({ area_using: 0 }), f: "living_area", gt: [], ld: "khong-duong" },
   { o: "dt-thieu", d: D({ area_using: null }), f: "living_area", gt: [], ld: "trong" },
   { o: "tt-duong", d: D({ area_building: "74.90" }), f: "building_area_total", gt: ["74.9"], ld: null },
-  { o: "dat-thap-tang", d: D({ height_type: "LOW_RISE", area_building: 84 }), f: "lot_size_area", gt: ["84"], ld: null, khac: { building_area_total: [], direction_faces: [] } },
-  { o: "tt-thap-tang-khong-tim-tuong", d: D({ height_type: "LOW_RISE", area_building: 84 }), f: "building_area_total", gt: [], ld: null, khac: { lot_size_area: ["84"], direction_faces: [] } },
+  { o: "dat-thap-tang", d: D({ height_type: "LOW_RISE", area_building: 84 }), f: "lot_size_area", gt: ["84"], ld: null, khac: { building_area_total: [], bedrooms: [], direction_faces: [] } },
+  { o: "tt-thap-tang-khong-tim-tuong", d: D({ height_type: "LOW_RISE", area_building: 84 }), f: "building_area_total", gt: [], ld: null, khac: { lot_size_area: ["84"], bedrooms: [], direction_faces: [] } },
   { o: "pn-duong", d: D({ bedroom: 3 }), f: "bedrooms", gt: ["3"], ld: null },
   { o: "pn-0", d: D({ bedroom: 0 }), f: "bedrooms", gt: [], ld: "bang-0" },
   { o: "wc-duong", d: D({ bathroom: 2 }), f: "bathrooms", gt: ["2"], ld: null },
   { o: "wc-0", d: D({ bathroom: 0 }), f: "bathrooms", gt: [], ld: "bang-0" },
   { o: "huong-cao-tang", d: D({ height_type: "HIGH_RISE", balcony_direction: "NE", direction: "SW" }), f: "direction_faces", gt: ["northeast"], ld: null },
-  { o: "huong-thap-tang", d: D({ height_type: "LOW_RISE", balcony_direction: "NE", direction: "SW" }), f: "direction_faces", gt: ["southwest"], ld: null, khac: { building_area_total: [], lot_size_area: ["74.9"] } },
+  { o: "huong-thap-tang", d: D({ height_type: "LOW_RISE", balcony_direction: "NE", direction: "SW" }), f: "direction_faces", gt: ["southwest"], ld: null, khac: { building_area_total: [], lot_size_area: ["74.9"], bedrooms: [] } },
   { o: "huong-N_E", d: D({ balcony_direction: "N_E" }), f: "direction_faces", gt: ["northeast"], ld: null },
   { o: "huong-NORTH", d: D({ balcony_direction: "NORTH" }), f: "direction_faces", gt: ["north"], ld: null },
   { o: "huong-hai-ma", d: D({ balcony_direction: "NE_NW" }), f: "direction_faces", gt: ["northeast", "northwest"], ld: null },
@@ -56,7 +56,7 @@ export const MA_TRAN = [
   { o: "huong-OTHER", d: D({ balcony_direction: "OTHER" }), f: "direction_faces", gt: [], ld: "huong-other" },
   { o: "huong-trong", d: D({ balcony_direction: "" }), f: "direction_faces", gt: [], ld: "huong-trong" },
   { o: "huong-ma-la", d: D({ balcony_direction: "XYZ" }), f: "direction_faces", gt: [], ld: "huong-ma-la" },
-  { o: "huong-cao-thap-trong", d: D({ height_type: null }), f: "direction_faces", gt: [], ld: "khong-ro-cao-thap", khac: { building_area_total: [] } },
+  { o: "huong-cao-thap-trong", d: D({ height_type: null }), f: "direction_faces", gt: [], ld: "khong-ro-cao-thap", khac: { building_area_total: [], bedrooms: [] } },
 ];
 
 /** Ô hỏng của ma trận dưới một bản lõi; [] khi mọi ô đúng. */

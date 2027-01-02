@@ -1,0 +1,33 @@
+schema_version: 1
+slug: s10-bao-xong-khi-thu-do
+# Không gọi nguồn, không DB: trình duyệt là một lệnh giả, bộ thu và bộ ghi bản thu là bản thật.
+evals:
+  - id: E1
+    criterion: AC-1
+    executor: test
+    cmd: cd collector && npm run build >/dev/null && node --test dist/test/s10-bang-hang.test.js dist/test/s10-s16-auth-fail.test.js
+    paths: [collector/src/collectors/s10-bang-hang.ts, collector/src/test/s10-bang-hang.test.ts, collector/src/test/s10-s16-auth-fail.test.ts]
+    expected: "exit 0, 0 fail, 0 skipped. Bộ thu thật (`collect()`) với lệnh trình duyệt giả thoát 0. Ca dở: không dòng báo xong; báo xong 1 trên 120; báo xong 119 trên 120 → mỗi ca ném lỗi mang «dừng giữa chừng» kèm đủ số bảng đã thu (lớn hơn 0). Ca lành: 120 trên 120; 120 trên 120 có 4 dự án hỏng; trần 5 dự án, duyệt đủ 5 → không ném. Không có tệp kết quả → ném. Dòng kết quả do script trình duyệt THẬT chạy trên trang giả sinh ra; ca không dòng báo xong lấy bằng cách ngắt script thật giữa vòng lặp, không gõ tay. Chiều đỏ: bản phá cho lệch một dự án → đỏ đúng ca 119."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E2
+    criterion: AC-1
+    executor: script
+    cmd: bash db/db-thu.sh oneinvest_suite_zc39 --chay-trong node _acceptance/s10-bao-xong-khi-thu-do/probes/lich.mjs
+    chay_rieng: true
+    paths: [collector/src/collectors/s10-bang-hang.ts, collector/src/cli.ts, scripts/s10-bang-hang-run.sh, scripts/lib/job-step.sh, pipeline/kiem-ban-kho.mjs, pipeline/so-luot-chay/**, _acceptance/s10-bao-xong-khi-thu-do/probes/lich.mjs]
+    expected: "exit 0, dòng «ZC39-AC-1 đạt». Tệp bọc lịch S10 THẬT gọi bộ thu THẬT, trình duyệt giả, bộ nạp giả ghi lại lời gọi: ba ca dở của E1 → mã thoát khác 0, bộ nạp 0 lời gọi, bản thu còn đủ số bảng đã thu. Log mà tệp bọc vừa in đi qua bộ nạp sổ THẬT vào cụm dùng một lần: view lượt chạy ghi «hỏng» ở bước thu. Đối chứng dương: ca đủ → bộ nạp đúng 1 lời gọi, mã 0, sổ ghi «xong». Chiều đỏ trong cùng lệnh: cùng ba ca trên bản bộ thu trước vòng → bộ nạp vẫn được gọi, ghim câu «ZC39-AC-1 lượt dở vẫn được nạp». Mỗi bản bộ thu dựng vào thư mục riêng, in mã băm tệp đã chạy; hai băm trùng nhau thì đỏ."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E3
+    criterion: AC-2
+    executor: script
+    cmd: node _acceptance/s10-bao-xong-khi-thu-do/probes/lich.mjs giu-nguyen
+    paths: [collector/src/collectors/s10-bang-hang.ts, collector/src/cli.ts, scripts/s10-bang-hang-run.sh, _acceptance/s10-bao-xong-khi-thu-do/probes/lich.mjs]
+    expected: "exit 0, dòng «ZC39-AC-2 đạt: 8 ca». Lượt lành; lượt lành có 4 dự án hỏng; lượt đủ trần; trình duyệt thoát 4, 5, 6 và 1 với phần đã thu; thoát 0 không có tệp kết quả: mã thoát, lý do, số bảng trong bản thu, số lời gọi bộ nạp, dòng JOB STEP bằng bản trước vòng chạy trên cùng cây; hai bản dựng ở hai thư mục, hai mã băm phải khác nhau. Chiều đỏ: bản phá coi mọi lượt có dự án hỏng là dở → «ZC39-AC-2 lượt có dự án hỏng khác bản cũ»."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]
+  - id: E4
+    criterion: AC-3
+    executor: script
+    cmd: bash _acceptance/s10-bao-xong-khi-thu-do/probes/pham-vi.sh
+    paths: [collector/src/collectors/s10-bang-hang.ts, collector/src/test/s10-bang-hang.test.ts, _acceptance/s10-bao-xong-khi-thu-do/probes/pham-vi.sh]
+    expected: "exit 0; tệp mã đổi giữa hai sha ghi cứng chỉ gồm bộ thu S10 và test của nó; script trình duyệt mà `sinhScriptTrong` sinh ra bằng từng byte bản trước vòng (nhịp, trần, câu hỏi gửi nguồn, khuôn bản ghi nằm cả ở đó). Chiều đỏ: thêm một tệp khác vào danh sách, đổi một số trong nhịp nghỉ → mỗi cái bị gọi tên."
+    evidence_required: [run_id, exit_code, verifier, verified_at, output]

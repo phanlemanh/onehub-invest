@@ -1,0 +1,9 @@
+{
+  "khoa": "S01",
+  "phienBan": 17,
+  "bang": [
+    {"ban": "chi-tiet-v17", "ten": "stg_abnb_listings", "soDong": 2, "theo": "listing_id", "dong": {"mau-201": {"payload.pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.price": "900.002.000 ₫", "payload.pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.qualifier": "cho 2 đêm"}, "mau-204": {"payload.pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.price": null}}},
+    {"ban": "chi-tiet-v17", "ten": "stg_abnb_nights", "soDong": 2, "theo": "night", "dong": {"2001-01-02": {"available": "true", "min_nights": null}, "2001-01-03": {"available": "true", "min_nights": null}}}
+  ],
+  "mangNghia": ["stg_abnb_listings.payload.pdpBookIt.data.node.pdpPresentation.bookIt.structuredDisplayPrice.primaryLine.price", "stg_abnb_nights.available"]
+}
