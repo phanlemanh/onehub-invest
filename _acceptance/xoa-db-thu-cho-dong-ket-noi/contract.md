@@ -21,22 +21,23 @@ phiên còn đóng dở (57P01), lỗi rơi ra sau khi ca đã xong và node:tes
 Cách hỏng, đã chứng trên máy chủ giả (`discovery/thu-vien.mjs`): `pool.end()` của thư viện báo xong ngay khi gửi lời đóng, lúc ấy phiên phía máy chủ còn mở;
 `xoaDbThu` chạy `DROP DATABASE … WITH (FORCE)` ngay sau đó nên cắt đúng các phiên ấy. `client.end()` thì chờ đóng xong, không hở.
 
-**Chưa chốt cách sửa.** Giám sát đòi tái hiện trên Postgres thật ở M5 trước (`discovery/tai-hien.mjs`). Tiêu chí dưới đây viết theo cách khuyến nghị; số đo
-khác dự kiến thì sửa bản này trước Cổng Phạm vi.
+Tái hiện trên Postgres thật ở M5 (`discovery/SO-DO-M5.md`): lời đóng trễ 300 ms thì 10/10 vòng đỏ 57P01, client cùng độ trễ 0/10. Cách sửa: câu xoá đầu bỏ FORCE để
+Postgres tự chờ phiên đóng (tối đa 5 giây, có sẵn trong máy chủ); hết hạn mới cắt phiên. Nối thẳng đỏ 0/200 nên tỉ lệ đỏ thật không đo được; hàng này chứng cách hỏng đã hết, không chứng CI sẽ hết mọi ca đỏ may rủi.
 
 ## Criteria
 
 - **AC-1** Given một pool vừa `end()` mà máy chủ nhận lời đóng trễ 300 ms, When xoá DB thử, Then không lỗi nào rơi ra ngoài; bản trước khi sửa phải đỏ 57P01 ở
   đúng ca ấy.
-- **AC-2** Given một kết nối không ai đóng, When xoá DB thử, Then DB vẫn được xoá trong hạn chờ cộng 2 giây, không để sót, và có một dòng nêu tên DB cùng số phiên còn mở lúc hết hạn.
-- **AC-3** Given mọi phiên đã đóng, When xoá DB thử, Then bước chờ không thêm quá 100 ms.
-- **AC-4** Given bốn tệp test của app vừa dùng pool vừa xoá DB thử, When chạy trên cụm dùng một lần, Then bốn tệp xanh, đủ số ca như trước, không sót DB thử.
-- **AC-5** Given bộ kiểm của hồ sơ `db-thu-khong-treo`, When chạy lại, Then vẫn đạt: mở lần lượt, xoá hết rồi mới báo lỗi, hết giờ thì tự thoát.
+- **AC-2** Given một hay nhiều DB còn kết nối không ai đóng, When xoá DB thử, Then DB nào cũng được xoá, mỗi DB trong 7 giây, và mỗi DB có một dòng nêu tên cùng số
+  phiên còn mở lúc hết hạn. Lỗi khác thì ném ra, không cắt phiên.
+- **AC-3** Given mọi phiên đã đóng, When xoá DB thử, Then không chậm hơn cách cũ quá 100 ms (trung vị 15 lần).
+- **AC-4** Given bốn tệp test của app vừa dùng pool vừa xoá DB thử, When chạy trên cụm dùng một lần, Then bốn tệp xanh, đủ số ca như trên main, không sót DB thử.
+- **AC-5** Given bộ kiểm của hồ sơ `db-thu-khong-treo`, When chạy lại mà không sửa dòng nào của nó, Then vẫn đạt: mở lần lượt, xoá hết rồi mới báo lỗi, hết giờ thì tự thoát.
 
 ## Coverage
 
 - Trục phiên lúc xoá: đã đóng hết (AC-3) · đang đóng dở (AC-1) · không ai đóng (AC-2). Trục loại kết nối: pool (AC-1, AC-4) · client, chỉ đo ở bước dò vì thư
-  viện đã chờ. Trục nơi gọi: `xoaDbThu` trực tiếp (AC-4) · qua `khoDbThu().dong()` (AC-5).
+  viện đã chờ. Trục nơi gọi: `xoaDbThu` trực tiếp (AC-1, AC-4) · qua `khoDbThu().dong()` (AC-2 ba DB, AC-5).
 
 ## Out of scope
 

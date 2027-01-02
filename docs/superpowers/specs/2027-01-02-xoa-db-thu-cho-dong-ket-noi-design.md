@@ -1,4 +1,4 @@
-# HT134 xoá DB thử khi kết nối đã đóng xong: thiết kế (nháp 02/01/2027)
+# HT134 xoá DB thử khi kết nối đã đóng xong: thiết kế (02/01/2027)
 
 ## Đã thấy gì
 
@@ -9,24 +9,28 @@
 - `discovery/thu-vien.mjs` (máy chủ giả, không DB): sau `pool.end()` còn 3 phiên mở, xoá ngay thì 3 lỗi 57P01 rơi ra; `client.end()` không lỗi; chờ hết phiên rồi
   xoá thì không lỗi.
 
-Chưa biết: tỉ lệ đỏ trên Postgres thật. Trên CI mới có một lượt làm chứng.
+Trên Postgres thật ở M5 (`discovery/SO-DO-M5.md`): lời đóng trễ 300 ms thì 10/10 vòng đỏ 57P01; client cùng độ trễ 0/10; nối thẳng 0/200. Tỉ lệ đỏ thật
+không đo được, trên CI mới có một lượt làm chứng.
 
-## Cách sửa đang xét
+## Cách sửa: để Postgres tự chờ
+
+`DROP DATABASE` không kèm FORCE đã có sẵn bước chờ. Mã nguồn Postgres 17, hàm `CountOtherDBBackends`: đếm phiên ngay; còn phiên thì ngủ 100 ms rồi đếm lại, tối
+đa 50 lần (5 giây); hết lượt thì báo lỗi 55006 kèm số phiên còn mở. Kèm FORCE thì máy chủ cắt phiên trước rồi mới chờ.
 
 | Cách | Được | Mất |
 |---|---|---|
-| **A. `xoaDbThu` chờ số phiên của DB về 0, có hạn 5 giây, rồi mới xoá kèm FORCE** (khuyến nghị) | Sửa một chỗ, mọi tệp đi qua khung đều hưởng; quên đóng kết nối vẫn xoá được | Tệp nào quên đóng thì chậm thêm 5 giây mỗi DB |
-| B. Từng tệp chờ sự kiện đóng của pool | Không đổi khung chung | Sửa bốn tệp, tệp mới viết sau vẫn mắc lại |
-| C. Bỏ FORCE | Mã ngắn nhất | Còn một phiên là không xoá được, sót DB |
-| D. Bắt và bỏ qua 57P01 | Nhanh | Che cả lỗi cắt phiên thật giữa ca; không chữa gốc |
+| **E. DROP không FORCE trước; gặp 55006 thì in số phiên rồi DROP kèm FORCE** (chọn) | Không tự viết vòng chờ; sửa một chỗ, mọi tệp qua khung đều hưởng; không để sót DB | Hạn 5 giây cố định trong Postgres |
+| A. Tự đọc `pg_stat_activity` tới khi về 0 rồi xoá | Chỉnh được hạn | Viết lại thứ máy chủ đã có; phải sửa máy chủ giả của hồ sơ `db-thu-khong-treo` |
+| B. Từng tệp chờ sự kiện đóng của pool | Không đổi khung chung | Chữa được bốn tệp hôm nay, tệp viết sau mắc lại |
+| C. Bỏ hẳn FORCE | Mã ngắn nhất | Quên đóng một phiên là sót DB |
+| D. Bắt và bỏ qua 57P01 | Nhanh | Che cả lỗi cắt phiên thật giữa ca |
 
-Hạn 5 giây là số tạm. Đo ở M5 xong mới đặt theo số đo.
+- Chỉ đổi thân `xoaDbThu(ten)`. Giữ chữ ký hàm, `khoDbThu`, `taoDbThu` (câu xoá trước khi tạo vẫn FORCE: lúc ấy chưa có kết nối nào của lượt).
+- Lỗi khác 55006 thì ném ra, không thử FORCE. Hai câu chạy trên hai kết nối riêng.
+- Giá khi test quên đóng: thêm 5 giây cho MỖI DB; `dong()` xoá lần lượt nên ba DB kẹt là 15 giây. Hook `after()` của node:test không có hạn mặc định, nên không hạn
+  nào cắt ngang bước xoá; hạn 1,5 giây trong test cũ là của `before()`.
 
 ## Phép tái hiện ở M5
 
-`discovery/tai-hien.mjs`, cụm dùng một lần, bốn nhánh: nối thẳng 200 vòng, lời đóng trễ 300 ms 10 vòng, client 10 vòng, pool bị bỏ quên 2 vòng. Ước 2 tới 4 phút,
-chưa đo.
-
-- Nhánh `tre` đỏ và `client` xanh: đúng nguyên nhân, đi cách A.
-- Nhánh `tre` không đỏ: nguyên nhân trên giấy sai ở Postgres thật, dừng và tìm lại.
-- Nhánh `tu-nhien` không đỏ vòng nào: vẫn đi A, nhưng thẻ phải nói tỉ lệ thật chưa đo được.
+`discovery/chay-m5.sh` chạy `tai-hien.mjs` trên cụm dùng một lần: nối thẳng 200 vòng, lời đóng trễ 300 ms 10 vòng, client 10 vòng, pool bị bỏ quên 2 vòng; mất 35
+giây. Nhánh trễ đỏ, nhánh client xanh: đúng nguyên nhân. Nhánh nối thẳng không đỏ vòng nào, nên thẻ phải nói tỉ lệ thật chưa đo được.
