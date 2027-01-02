@@ -4034,13 +4034,13 @@
       "dot": "mo-hinh-pipeline-0711",
       "nhom": "do-luong",
       "cau_giao": "Đọc trọn thang bậc nhanh lại: hai view dự án của tin và căn của tin ra đúng kết quả cũ với ít giây hơn",
-      "bat_khi": "Cùng bản chép DB máy thu, cùng lượt đo xen kẽ: hai view trả đúng từng dòng như trước, và trung vị đọc trọn data_level_units() giảm theo mức khai lúc chốt phạm vi; bỏ một tin khỏi view thì phép so đỏ và nêu đúng tin",
-      "vi_sao": "Đo trên M5 02/01/2027 với 270.018 tin: đọc trọn data_level_units() mất 4,6 giây trung vị; riêng view offer_project 1,9 giây, view offer_unit 1,9 giây (trong đó offer_building 1,2 giây). Hàm này chạy hai lần trong mỗi lượt đồng bộ, khoảng 20 phút một lượt. DO5 thêm khoảng 1,2 giây.",
+      "bat_khi": "Cùng bản chép DB máy thu, cùng lượt đo xen kẽ: hai view trả đúng từng dòng như trước, và cả đọc trọn lẫn đếm dòng data_level_units() đều dưới 2 giây, đúng trần đã ký 16/11 ở hồ sơ dự án của tin (AC-7); bỏ một tin khỏi view thì phép so đỏ và nêu đúng tin",
+      "vi_sao": "Đo trên M5 02/01/2027 với 270.018 tin: đọc trọn data_level_units() mất 4,6 giây trung vị; riêng view offer_project 1,9 giây, view offer_unit 1,9 giây (trong đó offer_building 1,2 giây). Hàm này chạy hai lần trong mỗi lượt đồng bộ, khoảng 20 phút một lượt. DO5 thêm khoảng 1,2 giây. Đếm dòng hôm ký 16/11 là 1,2 giây, nay 4,4 giây: đã vượt trần đã ký.",
       "vung": [
         "db/migrations/**",
         "pipeline/tests/**"
       ],
-      "ghi_chu": "Tên ngắn: đọc thang bậc nhanh lại. Nháp do giám sát giao 02/01/2027, ngoài mốc. Hai view thuộc hồ sơ du-an-cua-tin-len-dinh-vi và offer-unit-gom-mot-lan. Số và kế hoạch câu đọc: _acceptance/noi-can-vao-thang-bac/rang/do-truoc/ket-qua-0201.txt."
+      "ghi_chu": "Tên ngắn: đọc thang bậc nhanh lại. Nháp do giám sát giao 02/01/2027, ngoài mốc; hạn xong trước 16/01/2027, làm ngay sau khi DO5 vào nhánh chính. Chưa qua cổng nào. Hai view thuộc hồ sơ du-an-cua-tin-len-dinh-vi và offer-unit-gom-mot-lan. Số và kế hoạch câu đọc: _acceptance/noi-can-vao-thang-bac/rang/do-truoc/ket-qua-0201.txt."
     },
     {
       "ma": "PL34",

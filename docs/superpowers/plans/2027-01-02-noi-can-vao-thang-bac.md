@@ -180,7 +180,9 @@ năm vòng so. Nhật ký và kế hoạch câu đọc: `_acceptance/noi-can-vao
 | Bản nháp 194 | 5,5 giây | 5,5 giây | 6,1 giây |
 
 - Đếm dòng tốn gần bằng đọc trọn. Nên lời giải thích trước đây «trần chép nhầm từ một phép đếm nhanh hơn» là sai: trần vỡ vì hàm chậm đi từ lúc ký.
-- Hàm đang chạy hôm nay đã vượt trần đã ký của hồ sơ dự án của tin (AC-7), chưa cần DO5. Ai chạy lại phép đo ấy trên dữ liệu hôm nay sẽ gặp đỏ. DO5 làm nó vượt thêm khoảng 1,1 giây; DO6 là hàng đưa nó nhanh lại.
+- Hàm đang chạy hôm nay đã vượt trần đã ký của hồ sơ dự án của tin (AC-7), chưa cần DO5. Ai chạy lại phép đo ấy trên dữ liệu hôm nay sẽ gặp đỏ. DO5 làm nó vượt thêm khoảng 1,1 giây; DO6 là hàng đưa nó về dưới 2 giây, hạn trước 16/01.
+- DO5 không làm cũ hồ sơ dự án của tin: thử trên cây tạm đổi mọi tệp DO5 định đổi, lưới trước khi gộp chỉ báo cũ hồ sơ GT6 đổi giá cùng căn. Hồ sơ dự án của tin đã cũ từ trước, do 14 tệp khác
+  (giao diện dòng chảy và `600_data_flow.sql`); ghim lại nó trước DO6 sẽ đỏ.
 
 - Hàm này chạy ở đâu: hai bước của lượt đồng bộ trên máy thu (`bac-du-lieu`, `do-hang-ngay`), khoảng 20 phút một lượt, suốt ngày (nhật ký 02/01: 01:36, 01:57, 02:19, 02:41Z; hai bước mất
   khoảng 11 và 97 giây). Mỗi lượt đọc hàm đúng hai lần; 30/12 đến 01/01 có 67 đến 71 lượt mỗi ngày, nên DO5 thêm khoảng 140 × 1,2 giây, gần 3 phút máy mỗi ngày. Sau DO5 thêm một lần đọc trong báo cáo sáng. Không trang web nào gọi trực tiếp.
