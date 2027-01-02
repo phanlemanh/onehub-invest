@@ -174,7 +174,7 @@ năm vòng so. Nhật ký và kế hoạch câu đọc: `_acceptance/noi-can-vao
   không cùng thứ, nên trần ấy không hợp với «đọc trọn» ngay từ lúc viết hợp đồng.
 
 - Hàm này chạy ở đâu: hai bước của lượt đồng bộ trên máy thu (`bac-du-lieu`, `do-hang-ngay`), khoảng 20 phút một lượt, suốt ngày (nhật ký 02/01: 01:36, 01:57, 02:19, 02:41Z; hai bước mất
-  khoảng 11 và 97 giây). Sau DO5 thêm một lần đọc trong báo cáo sáng. Không trang web nào gọi trực tiếp.
+  khoảng 11 và 97 giây). Mỗi lượt đọc hàm đúng hai lần; 30/12 đến 01/01 có 67 đến 71 lượt mỗi ngày, nên DO5 thêm khoảng 140 × 1,2 giây, gần 3 phút máy mỗi ngày. Sau DO5 thêm một lần đọc trong báo cáo sáng. Không trang web nào gọi trực tiếp.
 
 ## Bản nháp AC-6 và E6, chờ Mạnh
 
