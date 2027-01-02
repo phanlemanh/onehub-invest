@@ -8,6 +8,7 @@ import type { PoolClient } from "pg"
 
 import { ghiAuditTrong } from "../audit"
 import { cellOpen, REVIEW_LEVEL_2_CELLS, type CellClosedReason, type ReviewMeasurement } from "../autonomy-levels"
+import { ENRICH_FIELD as O } from "../vocab.generated"
 import giaoKem from "./bathrooms-measurement.json"
 import { batchVerdict, PAGE_SIZE, SAMPLE_SIZE, seededCount, type Verdict } from "./review-batch-rules"
 import { seedRow, type SeededRow } from "./the-cai-loi"
@@ -20,7 +21,7 @@ export class TuChoi extends Error {
   constructor(public readonly status: 400 | 404 | 409, message: string, public readonly reason?: string) { super(message) }
 }
 
-const FIELDS = ["bathrooms", "bedrooms", "property_type", "block_raw", "street_raw"] as const
+const FIELDS = [O.bathrooms, O.bedrooms, O.property_type, O.block_raw, O.street_raw] as const
 export type LoField = (typeof FIELDS)[number]
 const LY_DO: Record<string, string> = {
   "chua-doc": "Chưa đọc đủ hai lần",

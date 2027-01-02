@@ -4,6 +4,7 @@
  * mọi lô thật bị từ chối.
  */
 import type { LabelField } from "./labels-normalize"
+import type { ENRICH_FIELD } from "./vocab.generated"
 
 export const LEVEL_2_CELLS: readonly { lat: string; field: LabelField }[] = []
 
@@ -12,7 +13,7 @@ export const LEVEL_2_CELLS: readonly { lat: string; field: LabelField }[] = []
  * `LEVEL_2_CELLS`: sổ trên mở quyền nộp nhãn, sổ này mở quyền chấp thuận đề xuất bổ sung tin. Có lần rút lô «do sai» sau `signedAt` thì ô đóng, mở lại
  * bằng một chữ ký mới, tức một `signedAt` mới.
  */
-export type ReviewCell = { field: "bathrooms" | "bedrooms"; signedAt: string; needsMeasurement: boolean }
+export type ReviewCell = { field: typeof ENRICH_FIELD.bathrooms | typeof ENRICH_FIELD.bedrooms; signedAt: string; needsMeasurement: boolean }
 export const REVIEW_LEVEL_2_CELLS: readonly ReviewCell[] = [
   { field: "bathrooms", signedAt: "2027-01-02T04:57:26+07:00", needsMeasurement: true },
   { field: "bedrooms", signedAt: "2027-01-02T04:57:26+07:00", needsMeasurement: false },

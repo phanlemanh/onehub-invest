@@ -1,11 +1,14 @@
 /** Gọi chín đường `/api/v1/ops/review/batches/**` và chữ dùng chung của màn lô (NB5). */
 import type { LoField, NgoaiLo } from "@/lib/ops/review-batches"
+import { ENRICH_FIELD as O } from "@/lib/vocab.generated"
 
-export const TEN_O: Record<LoField, string> = { bathrooms: "Số WC", bedrooms: "Số phòng ngủ", property_type: "Loại hình", block_raw: "Toà", street_raw: "Đường" }
+export const TEN_O: Record<LoField, string> = {
+  [O.bathrooms]: "Số WC", [O.bedrooms]: "Số phòng ngủ", [O.property_type]: "Loại hình", [O.block_raw]: "Toà", [O.street_raw]: "Đường",
+}
 /** Tên ô giữa câu: «số WC», «loại hình». */
 export const tenGiuaCau = (f: LoField) => TEN_O[f].charAt(0).toLowerCase() + TEN_O[f].slice(1)
 /** «2» → «2 WC», «3» → «3 phòng ngủ». */
-export const giaTriChu = (field: LoField, v: string) => (field === "bathrooms" ? `${v} WC` : field === "bedrooms" ? `${v} phòng ngủ` : v)
+export const giaTriChu = (field: LoField, v: string) => (field === O.bathrooms ? `${v} WC` : field === O.bedrooms ? `${v} phòng ngủ` : v)
 
 export class LoiLo extends Error {
   constructor(message: string, public readonly status: number, public readonly reason?: string) { super(message) }
@@ -38,7 +41,7 @@ export type DongNgoai = { khoa: string; label: string; o: string; count: number;
 export function gomNgoai(ds: readonly NgoaiLo[]): DongNgoai[] {
   const gom = new Map<string, DongNgoai>()
   for (const x of ds) {
-    const so = x.field === "bathrooms" || x.field === "bedrooms", khoa = so ? x.reason : x.field
+    const so = x.field === O.bathrooms || x.field === O.bedrooms, khoa = so ? x.reason : x.field
     const cu = gom.get(khoa)
     if (!cu) gom.set(khoa, { khoa, label: so ? x.label : `Ô ${tenGiuaCau(x.field)} chưa duyệt theo lô`, o: so ? TEN_O[x.field] : "", count: x.count, di: so ? (DI_DAU[x.reason] ?? "Duyệt từng thẻ") : "Duyệt từng thẻ" })
     else { cu.count += x.count; if (so && !cu.o.toLowerCase().includes(TEN_O[x.field].toLowerCase())) cu.o += `, ${tenGiuaCau(x.field)}` }
