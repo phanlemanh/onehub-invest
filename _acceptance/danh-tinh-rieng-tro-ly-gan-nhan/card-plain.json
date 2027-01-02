@@ -1,0 +1,124 @@
+{
+ "feature_plain": "Trợ lý gắn nhãn có khoá riêng để nộp nhãn. Khoá ấy chỉ gửi được nhãn vào hàng chờ anh chấp thuận, không làm được việc nào khác trên Ops, và thu hồi được bất cứ lúc nào. Một điểm còn hở trong phép đo AC-2 (khoá không mở được cửa khác): cửa xem ảnh tin chưa được đo đúng cách; ký nghĩa là nhận điểm này làm giới hạn. PR của việc này do anh tự bấm gộp, sau khi HT114 đã gộp, vì nó thêm một câu vào luật 7.",
+ "will_do": [
+  {
+   "id": "AC-1",
+   "p": "Sẽ cho trợ lý nộp nhãn vào hàng chờ bằng tên riêng của nó. Anh chấp thuận thì nhãn mới có hiệu lực, ghi máy lưu, model nào, anh duyệt."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ cất khoá trong một tệp riêng trên máy thu, không hiện ra màn. Khoá này không cấp được trên cloud và không gộp với quyền khác."
+  },
+  {
+   "id": "AC-9",
+   "p": "Sẽ giữ nguyên cách anh lưu, chấp thuận, trả và rút nhãn. Mọi phép đo của NB2 (ghi ai lưu nhãn) chạy lại và phải đạt."
+  },
+  {
+   "id": "AC-10",
+   "p": "Sẽ ghi luật dùng theo câu anh trả lời ở Hỏi-1, và thử trọn lượt áp trên kho dữ liệu thử trước khi chạy ở máy thu."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-2",
+   "p": "Sẽ KHÔNG cho khoá trợ lý làm việc nào khác trên Ops: không lưu thẳng nhãn, không tự chấp thuận lô, không quyết thẻ ở Hàng duyệt, không đọc trang nào."
+  },
+  {
+   "id": "AC-3",
+   "p": "Chặn mọi ai khác dùng cửa nộp của trợ lý, kể cả người đã đăng nhập Ops và các khoá máy khác."
+  },
+  {
+   "id": "AC-4",
+   "p": "Chặn khoá ngay ở lần nộp kế sau khi thu hồi. Nhãn đã nộp trước đó vẫn nằm chờ anh quyết."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ KHÔNG mở cửa nộp trên cloud, và không đưa bảng khoá lên đó."
+  },
+  {
+   "id": "AC-7",
+   "p": "Chặn lệnh nộp nhãn trên máy thu khi không có khoá hay khoá đã thu hồi. Hôm nay lệnh ấy chạy mà không cần xưng tên."
+  },
+  {
+   "id": "AC-8",
+   "p": "Sẽ KHÔNG nhận nhãn mà không ghi được ai nộp. Ghi sổ hỏng thì cả lô không vào hàng chờ."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Chưa nộp được nhãn thật nào: anh chưa ký ô nào lên nấc 2 (máy lưu, người duyệt cả lô)."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Mã không chặn được trợ lý bấm Lưu trong trình duyệt anh đang đăng nhập. Phần này là luật dùng, theo Hỏi-1."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không chặn được ai có quyền chạy lệnh trên máy thu ghi thẳng vào kho dữ liệu."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Trợ lý không đọc thẻ hay dùng màn gắn nhãn bằng khoá này."
+  },
+  {
+   "id": "OOS-5",
+   "p": "Không kiểm được model trợ lý khai có đúng là model đã chạy. Việc ấy thuộc BT10 (bảng việc của agent)."
+  },
+  {
+   "id": "OOS-6",
+   "p": "Chưa có màn duyệt lô, đó là NB7 (bảng lô và thẻ cài lỗi). Khoá quản lý bằng lệnh, không có màn."
+  },
+  {
+   "id": "OOS-7",
+   "p": "Không sửa ở đây lỗi nhận giá trị sai kiểu đã để lại từ NB2. Lỗi ấy phải sửa xong trước khi anh ký ô nấc 2 đầu tiên."
+  }
+ ],
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ sáu loại người gọi: khoá trợ lý còn dùng, khoá đã thu hồi, khoá máy khác, mật khẩu chung của máy, người đăng nhập, không xưng danh."
+  },
+  {
+   "i": 1,
+   "p": "Đủ mọi cửa của app, lấy từ sổ khai: 29 đường, 39 cách gọi, trong đó 17 cách ghi dữ liệu."
+  },
+  {
+   "i": 2,
+   "p": "Đủ vòng đời khoá: cấp, dùng, thu hồi, cấp lại cùng tên."
+  },
+  {
+   "i": 3,
+   "p": "Đủ nơi chạy: máy thu, cloud, bằng lệnh, qua web."
+  },
+  {
+   "i": 4,
+   "p": "Đủ bốn kết quả của một lần nộp: nhận, từ chối, nộp lại y hệt, hỏng giữa chừng."
+  },
+  {
+   "i": 5,
+   "p": "Bảng ai gọi cửa nào, kèm số, nằm trong tài liệu thiết kế."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Hồ sơ ghi nhầm là không còn cách nào chặn bằng mã, và chưa nói anh sẽ phải tự bấm Lưu từng thẻ. Đã đưa thành Hỏi-1 với đủ ba lối."
+  },
+  {
+   "i": 1,
+   "p": "Hai lý do chọn cách làm không đủ mạnh, và lỗi để lại từ NB2 không được ghi sổ. Đã viết lại lý do và ghi thêm điều kiện."
+  },
+  {
+   "i": 2,
+   "p": "Phép đo «không gì thay đổi» chưa nói rõ thứ tự chạy nên có thể đo sai. Đã ghi rõ và thêm một ca phải đỏ."
+  },
+  {
+   "i": 3,
+   "p": "Chỉ định chạy lại một phần phép đo của NB2. Đã đổi thành chạy đủ cả chín nhóm ở hai tệp."
+  },
+  {
+   "i": 4,
+   "p": "Phép thử «không cấp được khoá trên cloud» có thể đạt vì lý do khác. Đã đòi đúng lý do từ chối và thêm ca đối chứng."
+  }
+ ],
+ "scope_plain": "Phần để lại cho việc sau, giữ như đã duyệt ở Cổng Phạm vi:"
+}

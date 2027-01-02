@@ -199,6 +199,8 @@ phải tên thư mục (script thu của S02/S05/S06 nằm trong `pipeline/`).
    **Thang tự chủ nấc 0–4** (Mạnh chốt 2026-11-21, ROADMAP §3 mục 61): mỗi loại việc gắn hay duyệt một nấc, lên nấc là chữ ký
    của Mạnh cho từng ô; từ nấc 2 máy chỉ bấm Lưu vào lớp chờ và DB ghi ai lưu, model, nấc, giờ người duyệt. Không bao giờ quá
    nấc 1: ký cổng, tiền, cloud, xoá dữ liệu, luật an toàn, gửi tin nhóm xã hội.
+   Trợ lý không bấm Lưu, Chấp thuận, Trả hay Rút nhãn trong phiên Ops của người; nhãn do trợ lý lưu chỉ đi qua lớp chờ bằng danh tính
+   riêng. (Mạnh duyệt 2026-12-29, hàng NB6)
    <!-- <<<LUAT7-GT9 -->
    **Ngoại lệ bài S03 chỉ có ảnh** (Mạnh chốt 2026-11-18 22:23Z = 05:23 19/11 giờ VN, «Tự vào kho», ADR-0018, hàng GT9): nhãn đọc gộp đã có của bài S03
    chỉ có ảnh được thành tin trong kho máy thu qua bộ luật xác định `pipeline/lib/bai-anh-thanh-tin.mjs`, không qua duyệt tay; có sổ
