@@ -45,7 +45,7 @@ function doTrang() {
 function loi(m) {
   const out = [];
   if (!m.cotLuong) out.push("bảng luồng vắng");
-  else if (m.cotLuong.some((c) => /airdna/i.test(c))) out.push(`bảng luồng còn cột S02: ${m.cotLuong.join(",")}`);
+  else if (m.cotLuong.some((c) => /airdna|s02/i.test(c))) out.push(`bảng luồng còn cột S02: ${m.cotLuong.join(",")}`);
   if (m.chuoi !== 1) out.push(`tab Listing có ${m.chuoi} chuỗi cột`);
   if (!m.vong) out.push("panel vòng thu S02 vắng");
   else if (m.vong.huyHieu > 0) out.push(`Rotation còn ${m.vong.huyHieu} huy hiệu tên thị trường`);

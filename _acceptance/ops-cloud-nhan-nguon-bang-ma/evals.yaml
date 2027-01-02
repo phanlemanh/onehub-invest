@@ -80,6 +80,7 @@ evals:
     target: "/ops/sources, /ops/collections, /ops/quality"
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     steps:
+      - "Phiên chính chạy `bash _acceptance/ops-cloud-nhan-nguon-bang-ma/rang/chay-m5.sh man` trên M5 ngay trước lượt chấm; kịch bản ấy làm các bước dưới. Người chấm KHÔNG dựng app, không chạm DB: đọc `.acceptance-runs/ops-cloud-nhan-nguon-bang-ma/man/nhat-ky.txt`, `.acceptance-runs/ops-cloud-nhan-nguon-bang-ma/man/ket-qua.json`, mở từng ảnh ở `.acceptance-runs/ops-cloud-nhan-nguon-bang-ma/man/`, rồi so với điều phải thấy. `sha` trong ket-qua.json phải chỉ khác HEAD ở tệp dưới `_acceptance/`."
       - Trên M5, tạo DB lượt chép từ bản DB máy thu; đọc sổ nguồn đầy đủ của DB ấy vào bộ nhớ phép đo; đẩy bản tin thật bằng push-ops-facts; bỏ bảng tầng A khỏi DB lượt cho giống cloud.
       - Chạy app bản production với VERCEL=1, đăng nhập bằng tài khoản thử của DB lượt, mở ba trang, chờ hết khung tải.
       - Với mỗi trang, quét toàn bộ mã trang trong trình duyệt, kể cả phần script; chụp màn.
@@ -107,6 +108,7 @@ evals:
     target: "/ops/sources, /ops/collections, /ops/quality"
     paths: ["app/src/components/ops/ma-nguon-hang.ts", "app/src/components/ops/collections-tables.tsx", "app/src/components/ops/quality-tables.tsx", "app/src/components/ops/collections/**", "app/src/components/ops/sources/sources-content.tsx", "app/src/components/ops/sources/phan-quan-tri.tsx", "app/src/app/ops/quality/page.tsx", "app/tests/ops-ma-nguon-dom.test.tsx", "app/tests/helpers/dung-trang-ops.mjs", "_acceptance/ops-cloud-nhan-nguon-bang-ma/rang/**"]
     steps:
+      - "Cùng lượt chạy và cùng chỗ đọc với E7: `.acceptance-runs/ops-cloud-nhan-nguon-bang-ma/man/nhat-ky.txt`, `.acceptance-runs/ops-cloud-nhan-nguon-bang-ma/man/ket-qua.json` (khoá js, napTruoc, mayThu), ảnh E9-step2, E9-step3. Người chấm KHÔNG dựng app."
       - Trên app production của E7 ở chế độ cloud, mở từng trang với bộ nhớ đệm trống, ghi mọi tệp JS trình duyệt tải về tới khi trang yên, tách tệp của trang và khung Ops với tệp thanh bên nạp trước cho trang khác.
       - Quét nội dung từng tệp bằng sổ đầy đủ; ghi số tệp, số chỗ theo mã.
       - Chạy app ở chế độ máy thu, mở /ops/sources, quét như trên, chụp phần tài khoản thu và nhóm thu, mở hộp thêm nhóm rồi đóng lại, không lưu.

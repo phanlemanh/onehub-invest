@@ -5,7 +5,7 @@ slug: ops-cloud-nhan-nguon-bang-ma
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2027-01-01-ops-cloud-nhan-nguon-bang-ma-design.md
