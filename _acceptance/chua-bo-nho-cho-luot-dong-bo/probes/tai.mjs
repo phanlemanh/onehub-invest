@@ -96,8 +96,15 @@ async function giongGoi() {
   await L.query("INSERT INTO nights (listing_id, night, available) SELECT 'l' || i, date '2026-12-01' + d, (i + d) % 2 = 0 FROM generate_series(1, 200) i, generate_series(0, 99) d");
   await L.query("ANALYZE");
   await L.end();
-  await sys.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()", [goc]);
-  await sys.query(`CREATE DATABASE cloud_goc TEMPLATE ${q(goc)}`);
+  /** Chép DB từ một DB mẫu. Mẫu còn phiên nối thì Postgres từ chối (55006): ngắt phiên ấy, in loại phiên, thử lại tối đa ba lần. */
+  const chepTu = async (mau, ten) => {
+    for (let lan = 1; ; lan++) {
+      const { rows } = await sys.query("SELECT backend_type, application_name, state, left(query, 80) q, pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()", [mau]);
+      for (const x of rows) console.log(`  ngắt phiên nối vào ${mau}: ${x.backend_type} · ${x.application_name || "không tên"} · ${x.state ?? ""} · ${x.q}`);
+      try { await sys.query(`CREATE DATABASE ${q(ten)} TEMPLATE ${q(mau)}`); return; } catch (e) { if (e.code !== "55006" || lan === 3) throw e; }
+    }
+  };
+  await chepTu(goc, "cloud_goc");
   const C = await mo("cloud_goc");
   await nanCloud(C);
   await C.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
@@ -106,7 +113,7 @@ async function giongGoi() {
   const doi = async (db, sql) => { const c = await mo(db); await c.query("SET session_replication_role = replica"); const r = await c.query(sql); await c.end(); return r.rowCount; };
   const ket = {};
   for (const [ten, goi] of [["cu", "cu"], ["moi", "moi"], ["sua", "moi"]]) {
-    for (const loai of ["may", "cloud"]) await sys.query(`CREATE DATABASE ${loai}_${ten} TEMPLATE ${loai === "may" ? q(goc) : "cloud_goc"}`);
+    for (const loai of ["may", "cloud"]) await chepTu(loai === "may" ? goc : "cloud_goc", `${loai}_${ten}`);
     const chung = { may: `may_${ten}`, cloud: `cloud_${ten}`, goi, goiNap: true, tuDien: TU_DIEN };
     // Sửa dòng cuối của bảng: bản mới của dòng nằm ở cuối, nên thứ tự đọc và cách chia gói không đổi; sửa dòng ở giữa thì mọi gói sau nó xê dịch.
     if (ten === "sua" && (await doi("may_sua", "UPDATE sale_offer_records SET price_vnd = price_vnd + 1 WHERE offer_id = 'o20000'")) !== 1) hong.push("chiều đỏ: không đổi được một dòng");
