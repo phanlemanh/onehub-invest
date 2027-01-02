@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { docSoNguon, findSourceNames, GOC } from "./so-nguon.mjs";
+import { docSoNguon, GOC, soTenLa } from "./so-nguon.mjs";
 
 const SLUG = "mat-mang-khong-tinh-dong-bo-hong";
 const HO_SO = `_acceptance/${SLUG}`;
@@ -123,10 +123,10 @@ function soat(cwd, moc, dau, soNguon = []) {
   for (const t of HT85) { const [a, b] = c(t); if (a !== b) loi.push(`hồ sơ HT85 đổi: ${path.basename(t)}`); }
   for (const t of soNguon.length ? doi : []) {
     let n;
-    if (MAY_SINH.has(t)) n = findSourceNames(doc(cwd, dau, t), soNguon).length - findSourceNames(doc(cwd, moc, t), soNguon).length;
+    if (MAY_SINH.has(t)) n = soTenLa(doc(cwd, dau, t), soNguon) - soTenLa(doc(cwd, moc, t), soNguon);
     else {
       const them = git(cwd, ["diff", "-U0", "--no-renames", moc, dau, "--", t]).split("\n").filter((l) => l.startsWith("+") && !l.startsWith("+++ ")).map((l) => l.slice(1)).join("\n");
-      n = findSourceNames(them, soNguon).length;
+      n = soTenLa(them, soNguon);
     }
     if (n > 0) loi.push(`tên nguồn ở dòng thêm: ${t}, ${n} lần`);
   }
@@ -206,7 +206,7 @@ try {
   const ten = soat(GOC, MOC, DAU, await docSoNguon()).filter((x) => x.startsWith("tên nguồn"));
   loi.push(...ten);
   if (ten.length) ma = 1;
-  else console.log("tên nguồn thật ở dòng thêm: 0");
+  else console.log("tên nguồn thật ở dòng thêm, ngoài tên đã có trong AGENTS.md: 0");
 } catch (e) {
   console.log(`tên nguồn: ${e.message}, chưa soát`);
   ma ||= 3;

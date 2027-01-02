@@ -2,7 +2,7 @@
 //   node _acceptance/mat-mang-khong-tinh-dong-bo-hong/probes/tai-lieu.mjs      thoát 0 đạt · 1 thiếu, nêu tên · 3 đạt nhưng chưa soát được tên nguồn
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { docSoNguon, findSourceNames, GOC } from "./so-nguon.mjs";
+import { docSoNguon, GOC, soTenLa } from "./so-nguon.mjs";
 
 const chu = readFileSync(path.join(GOC, "_acceptance/mat-mang-khong-tinh-dong-bo-hong/ap.md"), "utf8");
 const MUC = ["Lệnh áp", "Số chạy thử", "Sao lưu trước", "Cách lùi", "Lệnh kiểm sau"];
@@ -61,8 +61,8 @@ for (const x of loi) console.log(`ĐỎ ${x}`);
 console.log(`tờ áp: ${loi.length} lỗi`);
 if (loi.length) process.exit(1);
 try {
-  const n = findSourceNames(chu, await docSoNguon()).length;
-  console.log(`tên nguồn: ${n} lần khớp`);
+  const n = soTenLa(chu, await docSoNguon());
+  console.log(`tên nguồn lạ: ${n}`);
   process.exit(n ? 1 : 0);
 } catch (e) {
   console.log(`tên nguồn: ${e.message}, chưa soát`);
