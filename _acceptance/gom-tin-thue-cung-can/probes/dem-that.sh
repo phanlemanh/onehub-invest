@@ -4,7 +4,7 @@
 [ -z "${GT21_BAI_DOC:-}" ] || { ma_goc; xep goc "$X/goc/pipeline/xep-hang-gia.mjs"; v chup "$X/goc.json"; } # nhóm theo luật GT19, để biết nhóm bán nào có tin mới vào
 xep mot; grep -E "nhóm cùng căn|nhóm tin thuê|ảnh để gom" "$X/mot.log"
 dat "số trên màn ngoài khoảng" dem 90.9 96.9 70.2 76.2
-dat "còn dòng lặp có bằng chứng, hay có cặp trái nhau trong nhóm" lap --ghi-luot
+dat "còn dòng lặp có bằng chứng, có cặp trái nhau trong nhóm, hay lượt này khác bảng đọc tay" lap --ghi-luot
 # Bài cho hai người đọc tay (E4) phải ra từ đúng DB vừa đếm.
 if [ -n "${GT21_BAI_DOC:-}" ]; then
   node $P19/kiem-nhom.mjs --ghi-luot && node $P19/doc-tay.mjs --xuat "$GT21_BAI_DOC/gt19" || dung "không xuất được bài đọc tay của GT19"

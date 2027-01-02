@@ -7,7 +7,8 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { dauLuat, dauTap, TEP_E3, TEP_LUOT } from "./dau-thue.mjs";
+import { dauLuat, dauTap, soLuot, TEP_E3, TEP_LUOT } from "./dau-thue.mjs";
+import { xetNhan } from "./nhan-luot.mjs";
 
 const BANG = fileURLToPath(new URL("../doc-tay.tsv", import.meta.url));
 const COT = ["ma_nhom", "loai_tin", "nhom_moi", "bang_chung", "chung_anh", "ma_tin_goc", "ma_tin_so", "nguoi_1", "phan_loai_1", "loai_anh_1", "nguoi_2", "phan_loai_2", "loai_anh_2"];
@@ -64,6 +65,16 @@ function chieuDo() {
   thu("nhóm chỉ dựa vào ảnh toà", bia(84, 0, { bang: "ảnh", anh: "toà hay tiện ích" }), /nhóm bán có tin mới sai|chỉ dựa vào ảnh sai|quá 10%/);
   thu("dòng có ảnh mà không ghi loại ảnh", (([d, l]) => [d.map((x, i) => (i ? x : { ...x, loai_anh_1: "" })), l])(bia(84, 0, { bang: "ảnh" })), /loại ảnh 1 «» không hợp lệ|sai theo người đọc/);
   thu("luật gom đổi sau khi đọc", [d0, { ...l0, luat: "0" }], /luật gom đã đổi/);
+  // Nối bảng với lượt E3: cùng bản DB mà khác tập thì đỏ, khác bản DB thì chỉ nói; đổi dấu luật chỉ khi tập đúng bằng bảng.
+  const L = { ...l0, db: "x", nhom: 89, tin: 178 }, so = (ten, loi, mau) => { const dung = mau ? loi.length === 1 && mau.test(loi[0]) : !loi.length; ca.push(dung); console.log(`  ${dung ? "đúng" : "ĐỎ: sai"}: ${ten} → ${loi[0] ?? "đạt"}`); };
+  so("lượt E3 đúng tập đã đọc", soLuot(L, L).loi, null);
+  so("lượt E3 khác tập, cùng bản DB", soLuot({ ...L, dau: "0" }, L).loi, /khác tập đã đọc tay/);
+  so("lượt E3 khác tập, bản DB khác", soLuot({ ...L, dau: "0", db: "y" }, L).loi, null);
+  so("lượt E3 chạy luật khác luật ghi cạnh bảng", soLuot({ ...L, luat: "0" }, L).loi, /dấu luật/);
+  const bang = (d) => [COT, ...d.map((x) => COT.map((k) => x[k]))].map((x) => x.join("\t")).join("\n");
+  so("nhận dấu luật khi tập đúng bằng bảng", xetNhan(L, { ...L, luat: "0" }, bang(d0), dauLuat()), null);
+  so("nhận dấu luật khi bảng thiếu một tin", xetNhan(L, L, bang(d0.slice(1)), dauLuat()), /phải đọc lại/);
+  so("nhận lượt E3 của luật cũ", xetNhan({ ...L, luat: "0" }, L, bang(d0), dauLuat()), /không chạy bằng luật/);
   return ca.every(Boolean);
 }
 const docBang = (s) => s.split("\n").filter((x) => x && !x.startsWith("#")).slice(1).map((x) => Object.fromEntries(x.split("\t").map((v, i) => [COT[i], v])));

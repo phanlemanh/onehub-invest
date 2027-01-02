@@ -20,9 +20,14 @@ t xep-nem-thue "$X/mot-luu/pipeline/xep-hang-gia.mjs" > "$X/luu.log" 2>&1 || dun
 [ "$(grep -c "CẢNH BÁO" "$X/luu.log")" = 1 ] && grep -q "CẢNH BÁO nhóm tin thuê hỏng" "$X/luu.log" || { grep "CẢNH BÁO" "$X/luu.log"; dung "bản một điểm lưu hỏng ở chỗ khác"; }
 v chup "$X/luu.json"
 do_ghim "gom bán và thuê chung một điểm lưu" "tin sale đổi mã nhóm" t so-loai sale "$X/hai.json" "$X/luu.json"
+node -e 'const f = require("fs"), j = JSON.parse(f.readFileSync(process.argv[1], "utf8")); j.nhom = {}; f.writeFileSync(process.argv[2], JSON.stringify(j))' "$X/hai.json" "$X/trong.json"
 t bo-cot-anh || dung "không bỏ được cột ảnh"
-CHO_CANH_BAO=1 xep thieu-anh; grep -E "nhóm cùng căn|nhóm tin thuê" "$X/thieu-anh.log"
-dat "thiếu cột ảnh mà không đúng một dòng cảnh báo" test "$(grep -c 'CẢNH BÁO không đọc được ảnh' "$X/thieu-anh.log")" = 1
+CHO_CANH_BAO=1 xep thieu-anh; grep -E "nhóm cùng căn|nhóm tin thuê" "$X/thieu-anh.log"; v chup "$X/thieu-anh.json"
+dat "thiếu cột ảnh mà không đúng một dòng cảnh báo" test "$(grep -c 'CẢNH BÁO' "$X/thieu-anh.log")" = 1
+dat "dòng cảnh báo không nói về ảnh" grep -q 'CẢNH BÁO không đọc được ảnh' "$X/thieu-anh.log"
+dat "thiếu cột ảnh làm mất nhóm bán" t con-cap sale "$X/hai.json" "$X/thieu-anh.json"
+dat "thiếu cột ảnh làm đổi hạng" v so-hang "$X/hai.json" "$X/thieu-anh.json"
+do_ghim "thiếu cột ảnh mà gom bán cũng hỏng" "cặp tin sale thôi chung nhóm" t con-cap sale "$X/hai.json" "$X/trong.json"
 dat "thiếu cột ảnh mà không còn nhóm thuê nào" grep -qE 'nhóm tin thuê: [1-9]' "$X/thieu-anh.log"
 v doi-mot-hang "$X/doi.txt" || dung "không đổi được một hạng"
 v chup "$X/doi.json"

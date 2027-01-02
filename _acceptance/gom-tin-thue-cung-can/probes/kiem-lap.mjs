@@ -1,14 +1,14 @@
 // kiem-lap.mjs [--ghi-luot] — E3: phép đếm viết riêng, KHÔNG nhập nhom-cung-can.mjs hay doc-tin-cung-can.mjs. Tự đọc chứng cứ bằng SQL, tự tìm mọi cặp tin trên màn có bằng chứng
 // cùng căn (AC-1), rồi xét: cặp chung nhóm có trái nhau không; cặp có bằng chứng mà ở hai dòng có đúng một trong bốn lý do của AC-3 không. Không lý do nào thì là dòng lặp.
 // Thoát 1 khi có cặp trái trong nhóm, còn dòng lặp, hay quá trần số cặp giữ hai dòng. Chỉ in số đếm và mã tin. Bảy dấu loại dùng lại phép kiểm riêng của GT19 (kiem-nhom.mjs).
-import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gatSo } from "../../../pipeline/transform-zalo.mjs";
 import { normText } from "../../../pipeline/lib/norm-text.mjs";
 import { dauTrai, docTruong } from "../../gia-tot-khong-lap-can/probes/kiem-nhom.mjs";
-import { dauLuat, dauTap, TEP_LUOT } from "./dau-thue.mjs";
+import { dauLuat, dauTap, soLuot, TEP_E3, TEP_LUOT } from "./dau-thue.mjs";
 
 const LOAI = { rent_lt: "thuê", sale: "bán" }, TRAN_CAP = { rent_lt: 2, sale: 6 };
 const COT = ["block_raw", "unit_number", "direction_faces", "view", "furnished", "legal_status", "floor_level", "floor", "floor_raw", "stack", "bathrooms", "subdivision_raw"];
@@ -40,11 +40,30 @@ async function truongThue(c) {
   const gia = { query: (q, v) => (typeof q === "string" && q.includes("o.kind = 'sale'") ? c.query(q.replaceAll("o.kind = 'sale'", "o.kind = 'rent_lt'"), v) : c.query(q, v)) };
   const ds = await docTruong(gia, { moiTin: true });
   for (const t of ds) {
-    const ma = [...t.maCan].map((m) => { const k = /^([A-Z]{1,3})(\d{1,2})0([1-9])$/.exec(m); return k ? `${k[1]}${k[2]}.0${k[3]}` : m; }), moi = ma.filter((m) => /^[A-Z][A-Z][A-Z]?[A-Z]?\d{4}\d?\d?$/.test(m));
-    t.maCan = new Set(ma.filter((m) => !moi.includes(m)));
-    t.moiGioi = new Set(moi.filter((m) => !/20[23]\d$/.test(m)));
+    Object.assign(t, quyMaThue(t.maCan));
   }
   return ds;
+}
+/** Quy mã của một tin thuê: bỏ mốc năm, chấm lại toà viết liền (S503, S503.0812, S5.030812), để riêng mã hai tới bốn chữ cái và bốn tới sáu số. */
+function quyMaThue(tap) {
+  const cham = (m) => {
+    const [dau, ...sau] = m.split(/[._-]/), k = /^([A-Z]{1,3}\d\d?)(0[1-9])$/.exec(dau);
+    if (k && (!sau.length || (sau.length === 1 && /^\d{4}$/.test(sau[0])))) return [k[1], k[2], ...sau].join(".");
+    return sau.length === 1 && /^\d{6}$/.test(sau[0]) && /^[A-Z]{1,3}\d\d?$/.test(dau) ? [dau, sau[0].slice(0, 2), sau[0].slice(2)].join(".") : m;
+  };
+  const ma = [...tap].filter((m) => !laMocNam(m)).map(cham), moi = ma.filter((m) => /^[A-Z][A-Z][A-Z]?[A-Z]?\d{4}\d?\d?$/.test(m));
+  return { maCan: new Set(ma.filter((m) => !moi.includes(m))), moiGioi: new Set(moi) };
+}
+/** Mã viết liền chung chữ đầu với một toà mà hai tin có ghi → viết lại có chấm để phép cắt mã của GT19 so được. Bốn số: theo toà nào hợp thì lấy toà ấy. */
+function chamMaLien(x, y) {
+  const ghi = [...x.maCan, ...y.maCan], chu = (m) => m.match(/^[A-Z]*/)[0];
+  return (t) => new Set([...t.maCan, ...[...(t.moiGioi ?? [])].filter((m) => ghi.some((k) => chu(k) === chu(m))).flatMap((m) => {
+    const so = m.slice(chu(m).length), can = so.slice(-2);
+    if (so.length > 4) return [`${m.slice(0, -4)}.${so.slice(-4)}`];
+    // Bốn số không nói tầng: mượn tầng của mã kia khi cùng toà, cùng số căn.
+    const cung = ghi.filter((k) => { const [toa, ...sau] = k.split(/[ ._-]/); return toa === m.slice(0, -2) && (!sau.length || sau.join("").endsWith(can)); });
+    return [...cung, `${m.slice(0, -3)}.0${so.slice(1)}`];
+  })]);
 }
 const giong = (x, y) => { let max = 0; for (const a of x.ban) for (const b of y.ban) { const g = [...a].filter((w) => b.has(w)).length; max = Math.max(max, g / (a.size + b.size - g)); } return max; };
 const gon = (m) => m.replace(/[ ._-]/g, "");
@@ -74,21 +93,33 @@ export function bangChung(x, y) {
 /** Chỗ trái nhau của hai tin; m² thiếu một bên là trái trừ khi hai tin thuê chung ảnh, thiếu cả hai thì không. */
 export function trai(x, y) {
   const d = dauTrai({ ...x, maHang: new Set(x.maHang) }, { ...y, maHang: new Set(y.maHang) }).filter((k) => k !== "diện tích");
-  // Tin thuê: số căn viết liền bị tách cùng mã môi giới, nên chung một mã vẫn có thể là hai căn. Mỗi bên một mã riêng, hoặc mã liền trái mã có chấm của cùng toà.
-  const le = (p, q) => [...(p.moiGioi ?? [])].filter((m) => !(q.moiGioi ?? new Set()).has(m)), a = le(x, y), b = le(y, x);
-  const traiCham = (lien, t) => lien.some((m) => { const cung = [...t.maCan].filter((k) => { const toa = k.split(/[ ._-]/)[0]; return du(k) && toa !== k && m.startsWith(toa) && gon(k).length === m.length; }); return cung.length > 0 && !cung.some((k) => gon(k) === m); });
-  if (((a.length && b.length) || traiCham(a, y) || traiCham(b, x)) && !d.includes("mã căn")) d.push("mã căn");
+  const le = (p, q) => [...(p.moiGioi ?? [])].some((m) => !(q.moiGioi ?? new Set()).has(m)), cham = chamMaLien(x, y), chiMa = (t) => ({ ...t, maCan: cham(t), maHang: new Set() });
+  // Tin thuê: mã viết liền để riêng cùng mã môi giới. Mỗi bên một mã riêng là trái; hai tin có ghi toà cùng chữ đầu thì đọc mã ấy thành số căn rồi so lại.
+  const maCan = (le(x, y) && le(y, x)) || dauTrai(chiMa(x), chiMa(y)).includes("mã căn");
+  if (x.kind === "rent_lt" && maCan !== d.includes("mã căn")) { if (maCan) d.push("mã căn"); else d.splice(d.indexOf("mã căn"), 1); }
   const m2 = (x.m2 == null) !== (y.m2 == null) ? !(x.kind === "rent_lt" && giao(x.anhTot, y.anhTot)) : x.m2 != null && (Math.max(x.m2, y.m2) - Math.min(x.m2, y.m2)) * 100 > 3 * Math.max(x.m2, y.m2) + 1e-6;
   return x.kind === y.kind ? (m2 ? [...d, "diện tích"] : d) : [...d, "bán với thuê"];
 }
 
+/** Phép đếm tự thử trước khi đọc DB: mã của hai tin thuê, có trái nhau ở mã căn không. Mọi cách viết toà có trong dữ liệu; mã bịa. */
+const TU_THU = [["GS21215", "GS3.0812", true], ["GS21215", "GS3", true], ["GS21215", "GS3XX15", true], ["GS21215", "GS2XX16", true], ["GS21215", "GS2.0816", true], ["GS21215", "GS2.1215", false], ["GS21215", "GS2", false], ["GS21215", "GS2 12.15", false],
+  ["GS21215", "GS31215", true], ["ZZZ12345 GS21215", "ZZZ12345 GS3.0812", true], ["ZZZ12345 GS21215", "ZZZ12345", false], ["ZZZ12345", "GS3.0812", false], ["GS21215 GS3.0816", "GS21215", false], ["BS1612", "BS17.0812", true], ["BS1612", "BS16.0812", false],
+  ["BS160803", "BS17", true], ["BS160803", "BS1608.03", false], ["S503", "S5.04", true], ["S503.0812", "S5.03", false], ["S503.0812", "S5.04", true], ["S5.030812", "S503.0812", false], ["LS2026", "ZZZ12345", false], ["LS2026", "KM2027", false]];
+const tinThu = (ma) => ({ kind: "rent_lt", ...quyMaThue(new Set(ma.match(/[A-Z]+\d\S*(?: (?:XX\d\d|\d\d\.\d\d))?/g))), maHang: new Set(), tang: new Set(), phanKhu: new Set(), huong: new Set(), duAn: "d", loai: "l", gia: 1, m2: 1, anhTot: new Set() });
+const tuThu = () => TU_THU.filter(([a, b, muon]) => [[a, b], [b, a]].some(([p, q]) => trai(tinThu(p), tinThu(q)).includes("mã căn") !== muon)).map((x) => x.slice(0, 2).join(" × "));
+
 async function main() {
+  const hong = tuThu();
+  if (hong.length) { console.log(`ĐỎ: phép đếm tự thử sai ở ${hong.join("; ")}`); process.exit(2); }
+  if (process.argv[2] === "--tu-thu") { console.log(`  phép đếm tự thử: ${TU_THU.length} cặp đúng`); return; }
   if (!/\/oneinvest_suite_gt19_thue_[a-z]+_\d+$/.test(process.env.DATABASE_URL ?? "")) { console.log("ĐỎ: không phải DB của lượt"); process.exit(2); }
   const pg = createRequire(path.resolve("pipeline/package.json"))("pg");
   const c = new pg.Client({ connectionString: process.env.DATABASE_URL, options: "-c default_transaction_read_only=on -c jit=off" });
   await c.connect();
   const { ds, soAnh, soTran } = await docHet(c);
   const ngoai = (await c.query(`SELECT count(*)::int AS n FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL AND (h.nhan IS NULL OR o.source <> 'S03')`)).rows[0].n;
+  // Dấu của bản DB: đủ để biết bảng đọc tay có đọc trên đúng bản này không.
+  const db = dauTap((await c.query(`SELECT 'tin' AS k, concat_ws(' ', count(*), max(last_seen), sum(price_vnd)) AS v FROM sale_offers WHERE source = 'S03' UNION ALL SELECT 'bai', concat_ws(' ', count(*), max(captured_at)) FROM stg_zalo_posts`)).rows.map((r) => [r.k, r.v]));
   await c.end();
   const loi = [];
   if (ngoai) loi.push(`${ngoai} tin không nhãn hay không phải S03 mang mã nhóm`);
@@ -123,10 +154,11 @@ async function main() {
     if (kind === "rent_lt" && !Object.keys(loai).some((k) => k.includes("ảnh"))) loi.push(`không nhóm ${ten} nào nhờ ảnh`);
   }
   if (process.argv[2] === "--ghi-luot") {
-    const tin = nhom.flatMap((g) => g.map((t) => [t.nhom, t.id])), luot = { dau: dauTap(tin), luat: dauLuat(), nhom: nhom.length, tin: tin.length };
+    const tin = nhom.flatMap((g) => g.map((t) => [t.nhom, t.id])), luot = { dau: dauTap(tin), luat: dauLuat(), nhom: nhom.length, tin: tin.length, db }, so = soLuot(luot, JSON.parse(readFileSync(TEP_E3, "utf8")));
     mkdirSync(path.dirname(TEP_LUOT), { recursive: true });
     writeFileSync(TEP_LUOT, `${JSON.stringify(luot)}\n`);
-    console.log(`  dấu tập nhóm ${luot.dau}, dấu luật ${luot.luat}`);
+    console.log(`  dấu tập nhóm ${luot.dau}, dấu luật ${luot.luat}, dấu bản DB ${db}: ${so.noi}`);
+    loi.push(...so.loi);
   }
   for (const x of loi.slice(0, 8)) console.log(`ĐỎ: ${x}`);
   process.exit(loi.length ? 1 : 0);

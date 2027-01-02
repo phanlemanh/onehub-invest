@@ -76,15 +76,17 @@ function tachMa(ma) {
 }
 const RONG = Object.freeze(new Set());
 const laThue = (t) => t.loaiTin === "rent_lt";
-const TOA_VIET_LIEN = /^([A-Z]{1,3}\d{1,2})(0[1-9])$/, MA_MOI_GIOI = /^[A-Z]{2,4}\d{4,6}$/;
+const MA_MOI_GIOI = /^[A-Z]{2,4}\d{4,6}$/;
+/** «S503» là S5.03, «S503.0812» là S5.03.0812, «S5.030812» cũng vậy. */
+const chamToa = (ma) => ma.replace(/^([A-Z]{1,3}\d{1,2})(0[1-9])(?=$|[._-]\d{4}$)/, "$1.$2").replace(/^([A-Z]{1,3}\d{1,2}[._-]\d{2})(\d{4})$/, "$1.$2");
 /**
  * Bài thuê viết liền tên toà («S503» là toà S5.03, «BS1003» là BS10.03) và hay kèm mã tin môi giới. Đưa tên toà về dạng có chấm, chuyển mã môi giới sang
  * mã hàng: chung mã ấy là dấu nhận, nhưng không gỡ được chỗ trái ở toà hay số căn. Tin bán trả nguyên. @param {TinGom} t @returns {TinGom}
  */
 export function chuanMaThue(t) {
   if (!laThue(t)) return t;
-  const ma = [...t.maCan].map((x) => x.replace(TOA_VIET_LIEN, "$1.$2")), moiGioi = ma.filter((x) => MA_MOI_GIOI.test(x));
-  return { ...t, maLien: new Set(moiGioi), maCan: new Set(ma.filter((x) => !MA_MOI_GIOI.test(x))), maHang: new Set([...t.maHang, ...moiGioi.filter((x) => !MOC_THOI_GIAN.test(x))]) };
+  const ma = [...t.maCan].filter((x) => !MOC_THOI_GIAN.test(x)).map(chamToa), moiGioi = ma.filter((x) => MA_MOI_GIOI.test(x));
+  return { ...t, maLien: new Set(moiGioi), maCan: new Set(ma.filter((x) => !MA_MOI_GIOI.test(x))), maHang: new Set([...t.maHang, ...moiGioi]) };
 }
 
 /**
@@ -132,23 +134,25 @@ function roiMa(a, b) {
 /** Thiếu số ở một bên thì không so được, coi là lệch. Phần cộng rất nhỏ chặn sai số dấu phẩy động ở đúng biên. */
 const lech = (a, b, p) => a == null || b == null || Math.abs(a - b) > p * Math.max(Math.abs(a), Math.abs(b)) * (1 + 1e-12);
 
-const CAN_VIET_LIEN = /^([A-Z]{1,3}\d{1,2})(\d{2})(\d{2})$/; // GS21215: toà GS2, tầng 12, căn 15
+const chuDau = (ma) => /^[A-Z]*/.exec(ma)[0];
+/** Cách đọc một mã viết liền thành số căn: «GS21215» là toà GS2, tầng 12, căn 15. Bốn số đọc được hai cách: «BS1612» là BS16 căn 12, hoặc BS1 tầng 6 căn 12. */
+function docMaLien(ma) {
+  const chu = chuDau(ma), so = ma.slice(chu.length), truc = so.slice(-2), can = (toa, tang) => ({ khoa: ma, muc: 2, toa: chu + toa, tang, truc });
+  return so.length === 4 ? [can(so.slice(0, 2), null), can(so[0], Number(so[1]))] : [can(so.slice(0, -4), Number(so.slice(-4, -2)))];
+}
 /**
- * «GS21215» cùng hình với mã môi giới nên chung một mã khác không gỡ được: mỗi bên còn một mã viết liền riêng thì coi là hai căn; một bên viết liền,
- * bên kia viết có chấm thì so khi cùng tên toà. Chỉ tin thuê có `maLien`.
+ * Hai tin trái nhau ở mã căn. Tin thuê: «GS21215» cùng hình với mã môi giới, nên mỗi bên có một mã viết liền riêng là hai căn; và khi một trong hai tin
+ * còn ghi toà cùng chữ đầu (GS2, GS3.0812) thì mã viết liền được đọc là số căn rồi so như mã có chấm, khác toà cũng là trái.
  */
-function roiMaLien(a, b) {
-  const rieng = (x, y) => [...(x.maLien ?? RONG)].filter((ma) => !(y.maLien ?? RONG).has(ma));
-  const p = rieng(a, b), q = rieng(b, a);
-  const khacCan = (lien, t) => lien.map((ma) => CAN_VIET_LIEN.exec(ma)).some((m) => {
-    const cungToa = m ? san(t).ma.filter((y) => y.muc === 2 && y.toa === m[1]) : [];
-    return cungToa.length > 0 && !cungToa.some((y) => y.tang === Number(m[2]) && y.truc === m[3]);
-  });
-  return (p.length > 0 && q.length > 0) || khacCan(p, b) || khacCan(q, a);
+function traiMaCan(a, b) {
+  const [p, q] = [a.maLien ?? RONG, b.maLien ?? RONG], [A, B] = [san(a).ma, san(b).ma];
+  if ([...p].some((x) => !q.has(x)) && [...q].some((x) => !p.has(x))) return true;
+  const doc = (lien) => [...lien].filter((ma) => [...A, ...B].some((x) => chuDau(x.toa) === chuDau(ma))).flatMap(docMaLien);
+  return roiMa([...A, ...doc(p)], [...B, ...doc(q)]);
 }
 
 const DAU_LOAI = [
-  ["ma-can", (a, b) => roiMa(san(a).ma, san(b).ma) || roiMaLien(a, b)],
+  ["ma-can", traiMaCan],
   ["toa", (a, b) => khac(a.toa, b.toa)],
   ["truc", (a, b) => khac(a.truc, b.truc)],
   ["tang", (a, b) => roi(a.tang, b.tang)],

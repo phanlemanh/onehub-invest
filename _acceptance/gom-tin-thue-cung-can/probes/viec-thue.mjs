@@ -56,6 +56,15 @@ const VIEC = {
     if (lech.length) return sai(`${lech.length} tin ${kind} đổi mã nhóm: ${lech.slice(0, 5).join(", ")}`);
     console.log(`  nhóm ${kind}: 0 mã đổi trên ${Object.keys(A).length} tin trong nhóm`);
   },
+  /** Mọi cặp tin một loại chung nhóm ở bản trước vẫn chung nhóm ở bản sau; bản sau được gom thêm (mất ảnh thì mất luôn cớ tách «hai bộ ảnh rời nhau»). */
+  "con-cap": async (kind, x, y) => {
+    const loai = new Set((await c.query(`SELECT offer_id FROM offer_price_rank WHERE kind = $1`, [kind])).rows.map((r) => r.offer_id));
+    const [A, B] = [x, y].map((t) => JSON.parse(readFileSync(t, "utf8")).nhom), nhom = [...Map.groupBy(Object.keys(A).filter((k) => loai.has(k)), (k) => A[k]).values()];
+    const cap = nhom.flatMap((g) => g.slice(1).map((k) => [g[0], k])), mat = cap.filter(([p, q]) => B[p] == null || B[p] !== B[q]);
+    if (!cap.length) return sai(`lượt đầu không có nhóm ${kind} nào, không có gì để so`);
+    if (mat.length) return sai(`${mat.length} cặp tin ${kind} thôi chung nhóm: ${mat.slice(0, 3).map((k) => k.join(" × ")).join(", ")}`);
+    console.log(`  nhóm ${kind}: ${cap.length} cặp vẫn chung nhóm, ${Object.keys(B).filter((k) => loai.has(k) && A[k] == null).length} tin gom thêm`);
+  },
   "loai-trong": async (kind) => {
     const { rows } = await c.query(`SELECT offer_id FROM offer_price_rank WHERE kind = $1 AND same_home_group IS NOT NULL ORDER BY 1`, [kind]);
     if (rows.length) sai(`${rows.length} tin ${kind} vẫn mang mã nhóm: ${rows.slice(0, 3).map((r) => r.offer_id).join(", ")}`); else console.log(`  không tin ${kind} nào mang mã nhóm`);

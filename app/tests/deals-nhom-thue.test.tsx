@@ -7,9 +7,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { JSDOM } from "jsdom";
+import React from "react";
 import type pg from "pg";
 
-import type { TabTrang, ThamSoDeal } from "../src/lib/deals-chi-tiet";
+import type { DealHang, KetQuaTinCungCan, TabTrang, ThamSoDeal } from "../src/lib/deals-chi-tiet";
 
 const ngoai = (rel: string) => import(pathToFileURL(join(import.meta.dirname, rel)).href);
 process.env.DATABASE_URL ??= "postgres://oneinvest:oneinvest@localhost:5433/oneinvest_suite_gt21_khong_dung";
@@ -35,6 +37,9 @@ before(async () => {
   await c.query(`INSERT INTO airbnb_snapshots (snapshot_id, city, source, manifest) VALUES ('gt21-snap', 'vn', 'gt21-thu', '{}'::jsonb)`);
   const d = await fx.duAn(c, { ten: "Khu thử GT21" });
   const tin = (id: string, trieu: number) => fx.tin(c, { id, duAn: d, phuong: W, kind: "rent_lt", pn: 2, gia: trieu * M });
+  // Mục Bán có tin thật, để «không lẫn tin thuê» không đạt chỉ vì mục ấy rỗng.
+  for (let i = 0; i < 40; i++) await fx.tin(c, { id: `ban-nen-${String(i).padStart(2, "0")}`, duAn: d, phuong: W, m2: 60, pn: 2, perm2: (50 + i / 2) * M });
+  await fx.tin(c, { id: "ban-re", duAn: d, phuong: W, m2: 60, pn: 2, perm2: 42 * M });
   for (let i = 0; i < 40; i++) await tin(`nen-${String(i).padStart(2, "0")}`, 10 + i / 10);
   // t2 chèn sau cùng nên là tin thấy sau cùng, khác tin mã nhỏ nhất (t1). «le» cùng giá, ảnh khác, đứng một mình.
   for (const [id, nguoi, gia, anh] of [["t3", "tk-1", 8, "chung"], ["t1", "tk-2", 8.1, "chung"], ["t2", "tk-1", 8, "chung"], ["le", "tk-3", 8.1, "khac"]] as const) {
@@ -92,13 +97,36 @@ test("GT21-AC-6 nhóm ba tin thuê hai người là một dòng ở mọi con s�
   assert.deepEqual(await kiem(deals, toa, true), []);
 });
 
-test("GT21-AC-6 mục Bán không lẫn tin thuê", async () => {
-  assert.equal((await deals.getDealsTrang(TS({ kind: "sale" })))!.trang.tong, 0);
+test("GT21-AC-6 mục Bán hiện đúng các tin bán, không lẫn tin thuê", async () => {
+  const ma = async (kind: string) => (await c.query(`SELECT offer_id FROM offer_price_rank WHERE kind = $1 AND nhan IS NOT NULL AND duoi_trung_vi_pct BETWEEN 5 AND 50 ORDER BY 1`, [kind])).rows.map((r) => r.offer_id as string);
+  const [ban, thue, trang] = [await ma("sale"), await ma("rent_lt"), (await deals.getDealsTrang(TS({ kind: "sale" })))!];
+  assert.ok(ban.includes("ban-re") && thue.length > 0, "fixture mù: phải có cả tin bán lẫn tin thuê mang nhãn");
+  assert.equal(trang.trang.tong, ban.length);
+  assert.deepEqual(trang.rows.map((r) => r.offerId).sort(), ban);
 });
 
-test("GT21-AC-6 mục «Tin cùng căn» ghi đúng câu giải thích", () => {
-  const ma = readFileSync(join(import.meta.dirname, "../src/components/ops/deal-cung-can.tsx"), "utf8");
-  assert.equal(ma.split("Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.").length, 2);
+const CAU = "Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.";
+test("GT21-AC-6 mục «Tin cùng căn» hiện ba tin thuê và đúng câu giải thích; nhóm nối qua nhà thì không có câu ấy", async () => {
+  const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://may-thu/ops/deals", pretendToBeVisual: true }), w = dom.window;
+  const dat = { window: w, document: w.document, self: w, React, IS_REACT_ACT_ENVIRONMENT: true, HTMLElement: w.HTMLElement, Element: w.Element, Node: w.Node, getComputedStyle: w.getComputedStyle.bind(w) };
+  const cu = Object.fromEntries(Object.keys(dat).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+  for (const [k, v] of Object.entries(dat)) Object.defineProperty(globalThis, k, { value: v, configurable: true, writable: true });
+  try {
+    const { createRoot } = await import("react-dom/client"), { DealCungCan } = await import("../src/components/ops/deal-cung-can");
+    const kq = await deals.getTinCungCan("t2");
+    const ve = async (k: KetQuaTinCungCan | null) => {
+      const root = createRoot(w.document.getElementById("root")!);
+      await React.act(async () => { root.render(<DealCungCan d={{ offerId: "t2", soTin: 3, soNguoi: 2 } as DealHang} tai={async () => k} xemNoiDung />); });
+      const tin = [...w.document.querySelectorAll("[data-tin-cung-can]")].map((x) => x.getAttribute("data-tin-cung-can")).sort(), chu = w.document.body.textContent ?? "";
+      await React.act(async () => root.unmount());
+      return [tin, chu.split(CAU).length - 1, chu.includes("3 tin · 2 người rao")];
+    };
+    assert.deepEqual(await ve(kq), [BA, 1, true]);
+    assert.deepEqual(await ve({ ...kq!, nguon: "nha" } as KetQuaTinCungCan), [BA, 0, true]);
+  } finally {
+    for (const [k, v] of Object.entries(cu)) if (v) Object.defineProperty(globalThis, k, v); else delete (globalThis as Record<string, unknown>)[k];
+    w.close();
+  }
 });
 
 /** Bản sao một tệp của lib với một chỗ đổi. */
