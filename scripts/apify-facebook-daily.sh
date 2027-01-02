@@ -126,11 +126,15 @@ doc_con_tro() {
 ghi_con_tro() {
   printf '%s\n' "$2" > "$1.tam" && mv -f "$1.tam" "$1" || { echo "⚠️ không ghi được con trỏ $1 — lượt sau nạp lại từ mốc cũ" >&2; return 1; }
 }
+# cau_tim_moc <nguồn>: in câu SQL tìm mốc đúng. Lọc theo khuôn vì dòng thử đuôi TEST xếp sau mọi mốc thật.
+cau_tim_moc() {
+  echo "SELECT max(split_part(snapshot_id, '__', 3) COLLATE \"C\") FROM airbnb_snapshots WHERE source = '$1' AND split_part(snapshot_id, '__', 3) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}([0-9]{3})?(-[0-9]+)?Z?\$'"
+}
 # bao_con_tro_hong <tệp>: con trỏ TIN hỏng — người phải đặt lại mốc, máy không đoán.
 bao_con_tro_hong() {
   echo "❌ con trỏ nạp hỏng (rỗng, sai khuôn hoặc không đọc được): $1 — dừng, không nạp bản nào, không ghi đè tệp" >&2
   echo "   KHÔNG xoá tệp, KHÔNG đặt về 00000000T000000: cả hai đều nạp lại từ đầu, mất khoảng 3 giờ máy." >&2
-  echo "   Mốc đúng là bản thu S03 mới nhất đã nạp: SELECT max(split_part(snapshot_id, '__', 3) COLLATE \"C\") FROM airbnb_snapshots WHERE source = 'zalo-agent'; ghi mốc ấy vào tệp rồi chạy lại." >&2
+  echo "   Mốc đúng là bản thu S03 mới nhất đã nạp: $(cau_tim_moc zalo-agent); ghi mốc ấy vào tệp rồi chạy lại." >&2
 }
 # CON-TRO-NAP>>>
 LAST=$(doc_con_tro "$STATE") || { bao_con_tro_hong "$STATE"; exit 3; }
@@ -201,7 +205,7 @@ for SNAP in $DANH_SACH; do
     [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS"
   fi
 done
-ghi_con_tro "$STATE" "$MAXTS"
+ghi_con_tro "$STATE" "$MAXTS" || NAP_FAILED=1 # mốc không ghi được thì lượt đỏ
 if [ "$NAP_FAILED" != "0" ]; then
   # thoát NGAY — không chạy transform/refresh trên dữ liệu thiếu
   exit 1

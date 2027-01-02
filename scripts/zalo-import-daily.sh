@@ -263,11 +263,15 @@ doc_con_tro() {
 ghi_con_tro() {
   printf '%s\n' "$2" > "$1.tam" && mv -f "$1.tam" "$1" || { echo "⚠️ không ghi được con trỏ $1 — lượt sau nạp lại từ mốc cũ" >&2; return 1; }
 }
+# cau_tim_moc <nguồn>: in câu SQL tìm mốc đúng. Lọc theo khuôn vì dòng thử đuôi TEST xếp sau mọi mốc thật.
+cau_tim_moc() {
+  echo "SELECT max(split_part(snapshot_id, '__', 3) COLLATE \"C\") FROM airbnb_snapshots WHERE source = '$1' AND split_part(snapshot_id, '__', 3) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}([0-9]{3})?(-[0-9]+)?Z?\$'"
+}
 # bao_con_tro_hong <tệp>: con trỏ TIN hỏng — người phải đặt lại mốc, máy không đoán.
 bao_con_tro_hong() {
   echo "❌ con trỏ nạp hỏng (rỗng, sai khuôn hoặc không đọc được): $1 — dừng, không nạp bản nào, không ghi đè tệp" >&2
   echo "   KHÔNG xoá tệp, KHÔNG đặt về 00000000T000000: cả hai đều nạp lại từ đầu, mất khoảng 3 giờ máy." >&2
-  echo "   Mốc đúng là bản thu S03 mới nhất đã nạp: SELECT max(split_part(snapshot_id, '__', 3) COLLATE \"C\") FROM airbnb_snapshots WHERE source = 'zalo-agent'; ghi mốc ấy vào tệp rồi chạy lại." >&2
+  echo "   Mốc đúng là bản thu S03 mới nhất đã nạp: $(cau_tim_moc zalo-agent); ghi mốc ấy vào tệp rồi chạy lại." >&2
 }
 # CON-TRO-NAP>>>
 LAST=$(doc_con_tro "$STATE") || { bao_con_tro_hong "$STATE"; exit 3; }
@@ -353,7 +357,7 @@ for SNAP in $DANH_SACH; do
     [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS" && ghi_con_tro "$STATE" "$MAXTS"
   fi
 done
-ghi_con_tro "$STATE" "$MAXTS"
+ghi_con_tro "$STATE" "$MAXTS" || [ "$FAILED" != 0 ] || FAILED=1 # mốc không ghi được thì lượt đỏ; mã hỏng đầu tiên thắng
 
 if [ "$FAILED" != "0" ]; then
   # 1711-4: 124 = chạm trần nạp (khác 1 = lỗi nạp thường) — cùng ý: bỏ qua
@@ -376,7 +380,8 @@ HS_DIRS=""
 if HS_LAST=$(doc_con_tro "$HS_STATE"); then
   HS_DIRS=$(find "$ROOT/collector/snapshots" -maxdepth 2 -type d -name '*__s03-ho-so__*') || { echo "❌ lỗi liệt kê snapshot hồ sơ (find)" >&2; HS_RC=3; HS_DIRS=""; }
 else
-  echo "❌ con trỏ hồ sơ hỏng (rỗng, sai khuôn hoặc không đọc được): $HS_STATE — bỏ vòng hồ sơ, không ghi đè tệp; đặt lại mốc rồi chạy lại" >&2
+  echo "❌ con trỏ hồ sơ hỏng (rỗng, sai khuôn hoặc không đọc được): $HS_STATE — bỏ vòng hồ sơ, không ghi đè tệp" >&2
+  echo "   KHÔNG xoá tệp: xoá thì nạp lại mọi bản hồ sơ từ đầu. Mốc đúng: $(cau_tim_moc s03-ho-so); ghi mốc ấy vào tệp (câu trả trống thì ghi 00000000T000000) rồi chạy lại." >&2
   HS_RC=3
 fi
 HS_MAX="$HS_LAST"
@@ -419,7 +424,9 @@ for SNAP in $(printf '%s\n' "$HS_DIRS" | while read -r d; do
   # vòng chỉ mất đúng hồ sơ đang nạp dở (khuôn vòng tin)
   HS_MAX="$TS"; ghi_con_tro "$HS_STATE" "$HS_MAX"
 done
-[ -n "$HS_MAX" ] && ghi_con_tro "$HS_STATE" "$HS_MAX"   # trống = con trỏ hỏng, giữ nguyên tệp
+if [ -n "$HS_MAX" ]; then # trống = con trỏ hỏng, giữ nguyên tệp
+  ghi_con_tro "$HS_STATE" "$HS_MAX" || [ "$HS_RC" != 0 ] || HS_RC=1
+fi
 # Từ đây trở xuống là làn Claude (AU3 Ngoài-3): chạy đủ các bước như cũ nhưng thoát bằng mã của bước
 # hỏng ĐẦU TIÊN để launchd thấy lỗi.
 . "$ROOT/scripts/lib/job-step.sh"

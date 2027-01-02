@@ -83,12 +83,12 @@ try {
     assert.ok(loi[0].includes(hong) && !loi[0].includes(dau), loi[0]);
     assert.doesNotMatch(k.chu, /hàng đợi sẽ nạp lại/);
     assert.ok(!k.chu.includes(URL_DB) && !k.chu.includes(DB_CHET), "không in địa chỉ DB");
-    const dong = k.chu.split("\n").filter((l) => /^node ".*" ".*"$/.test(l));
+    const dong = k.chu.split("\n").filter((l) => l.startsWith(`"${process.execPath}" "`));
     assert.equal(dong.length, 1, k.chu);
     const dir = join(k.snapshots, "hanoi", hong);
     const truoc = bamThuMuc(dir);
     renameSync(k.that, k.gia); // sửa xong bộ nạp
-    const lai = await chay("/bin/bash", ["-c", dong[0].replace(/^node/, `"${process.execPath}"`)], { env: { DATABASE_URL: URL_DB } }).xong;
+    const lai = await chay("/bin/bash", ["-c", dong[0]], { env: { DATABASE_URL: URL_DB } }).xong;
     assert.equal(lai.ma, 0, lai.chu);
     assert.deepEqual(await soBu(), [dau, hong]);
     assert.equal(bamThuMuc(dir), truoc, "bản thu trên đĩa bị đổi");

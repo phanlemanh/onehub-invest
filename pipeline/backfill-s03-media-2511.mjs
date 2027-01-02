@@ -357,7 +357,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       // bắt đầu tải, con trỏ nạp có thể đã đi qua giờ ấy trong lúc tải.
       console.error(String(e.message).split("\n")[0]); // stderr của bộ nạp đã ra màn hình
       console.error(`❌ nạp hỏng: snapshot ${kq.snapshotId} đã ghi trên đĩa mà CHƯA vào DB — dừng, không tải ngày kế. Sửa lỗi rồi nạp lại:`);
-      console.error(`node "${importer}" "${join(root, "hanoi", kq.snapshotId)}"`);
+      console.error(`"${process.execPath}" "${importer}" "${join(root, "hanoi", kq.snapshotId)}"`);
       if (kho !== KHO_MAC_DINH) console.error("(đặt DATABASE_URL bằng đúng giá trị --kho vừa dùng trước khi chạy dòng trên)");
       process.exit(MA_NAP_HONG);
     }

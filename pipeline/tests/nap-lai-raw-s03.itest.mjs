@@ -438,6 +438,19 @@ async function dungFin() {
   return { ...bo, hanoi, dsCoAnh };
 }
 
+test("[khong-bo] câu tìm mốc mà tệp bọc in ra chạy được, trả mốc lớn nhất của đúng nguồn, bỏ dòng thử đuôi TEST", async () => {
+  const cau = async (nguon) => {
+    const r = await chay("/bin/bash", ["-c", `eval "$(sed -n '/<<<CON-TRO-NAP/,/CON-TRO-NAP>>>/p' "$1")"; cau_tim_moc "$2"`, "_", join(KHO, "scripts", "zalo-import-daily.sh"), nguon]).xong;
+    assert.equal(r.ma, 0, r.chu);
+    const { rows } = await c.query(`WITH airbnb_snapshots (snapshot_id, source) AS (VALUES
+      ('hanoi__zalo-agent__2026-11-01T010000', 'zalo-agent'), ('hcmc__zalo-agent__2026-11-03T010000123-2', 'zalo-agent'),
+      ('hanoi__zalo-agent__TEST', 'zalo-agent'), ('hanoi__s03-ho-so__2026-12-01T010000000', 's03-ho-so')) ${r.chu}`);
+    return Object.values(rows[0])[0];
+  };
+  assert.equal(await cau("zalo-agent"), "2026-11-03T010000123-2");
+  assert.equal(await cau("s03-ho-so"), "2026-12-01T010000000");
+});
+
 test("[finalize] lệnh nạp Hà Nội bị ngắt giữa chừng rồi chạy lại: đủ bản thu, không bài nào mất ảnh, lượt ba không đổi gì", async () => {
   const bo = await dungFin();
   const kq = await haiLuotFinalize(KHO, bo);

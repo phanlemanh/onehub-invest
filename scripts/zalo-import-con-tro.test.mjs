@@ -84,9 +84,13 @@ for (const c of CON_TRO) {
         assert.ok(dongLoi.length >= 1, `không dòng nào gọi tên tệp\n${r.chu}`);
         const nap = m.nap();
         assert.deepEqual(nap.filter((t) => c.ban.includes(t)), [], "không được nạp bản nào theo con trỏ hỏng");
+        // câu tìm mốc chỉ nhận mốc mà chính tệp bọc nhận: dòng thử đuôi TEST xếp sau mọi mốc thật
+        const sql = r.chu.match(/SELECT max\(.* FROM airbnb_snapshots WHERE source = '([^']+)' AND .* ~ '([^']+)'/);
+        assert.ok(sql, `thiếu cách tìm mốc đúng trong DB\n${r.chu}`);
+        assert.equal(sql[1], c.ban[0].split("__")[1]);
+        assert.equal(sql[2], readFileSync(join(GOC, "scripts", c.tepBoc), "utf8").match(/^TS_RE='(.+)'$/m)[1]);
+        assert.match(r.chu, /KHÔNG xoá tệp/, "thiếu câu cấm xoá tệp");
         if (c.tin) {
-          assert.match(r.chu, /airbnb_snapshots/, "thiếu cách tìm mốc đúng trong DB");
-          assert.match(r.chu, /KHÔNG xoá tệp/, "thiếu câu cấm xoá tệp");
           assert.match(r.chu, /KHÔNG đặt về 00000000T000000/, "thiếu câu cấm đặt về mốc 0");
           assert.deepEqual(nap, [], "con trỏ tin hỏng thì dừng cả lượt");
         } else {
@@ -138,6 +142,23 @@ for (const c of CON_TRO) {
       // apify-facebook-daily ghi một lần ở cuối; zalo-import-daily ghi sau mỗi bản nạp được
       if (c.tepBoc.startsWith("apify")) assert.notEqual(ino.at(-1), ino[0], `inode không đổi: ${ino}`);
       else for (let i = 1; i < ino.length; i += 1) assert.notEqual(ino[i], ino[i - 1], `inode không đổi giữa hai lần ghi: ${ino}`);
+    } finally {
+      m.don();
+    }
+  });
+
+  test(`${c.ten}: ghi con trỏ hỏng thì lượt không được xanh, tệp còn mốc cũ`, async () => {
+    const m = dung();
+    const tep = join(m.logs, c.tep);
+    try {
+      writeFileSync(tep, `${MOC_0}\n`);
+      writeFileSync(join(m.bin, "mv"), `#!/bin/bash\nfor d in "$@"; do :; done\n[ "$d" = "${tep}" ] && exit 1\nexec /bin/mv "$@"\n`, { mode: 0o755 });
+      const r = await m.chay(c.tepBoc);
+      assert.equal(r.ma, 1, r.chu);
+      assert.ok(r.chu.includes(`không ghi được con trỏ ${tep}`), r.chu);
+      assert.equal(readFileSync(tep, "utf8"), `${MOC_0}\n`);
+      assert.deepEqual(m.nap().filter((t) => c.ban.includes(t)), c.ban, "bản thu vẫn được nạp hết");
+      if (!c.tin) assert.deepEqual(m.nap().filter((t) => c.kia.includes(t)), c.kia, "con trỏ hồ sơ không được chặn chuỗi tin");
     } finally {
       m.don();
     }
