@@ -10,6 +10,7 @@ case "${1:-}" in
   HT130-AC-1) CA="chi-buoc-sync doi-tran gia-tri-xau node-that dau-cach node-options-co-san chieu-do" ;;
   HT130-AC-2) CA="ket-cuc so-do khong-don luong-con dau-ra-dong chieu-do" ;;
   HT130-AC-3) CA="tep-vang loi-luc-bat loi-luc-thoat chieu-do" ;;
+  HT130-AC-5) CA="nguong tran tu-huy giu dong mat-do khong-do hai-luot ngat-137 luot-chet mat-trang-thai lan-doc-dau nhac cloud-sync-cu chu chieu-do" ;;
   *) echo "thuan.sh: cần HT130-AC-1, 2, 3, 5 hay 7"; exit 2 ;;
 esac
 RA="$(mktemp "${TMPDIR:-/tmp}/ht130-thuan.XXXXXX")"

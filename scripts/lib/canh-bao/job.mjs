@@ -82,6 +82,12 @@ export const TEN_DOI_SOAT = "s03-doi-soat-lech";
 export const CHAM_GIAY = 240;
 export const CHAM_PHUT = 60;
 
+/** HT130: bộ nhớ của bước sync-cloud. Mở từ một lượt dùng `BO_NHO_MO` phần trăm trần, hay bước ấy tự huỷ (mã 134). */
+export const TEN_BO_NHO = "cloud-sync-bo-nho";
+export const BO_NHO_MO = 70;
+/** Tên có tiêu đề riêng, không đứng dưới «Job nền thất bại»: lượt đồng bộ có thể vẫn xong lúc cảnh báo mở. */
+export const TEN_RIENG = Object.freeze([TEN_BO_NHO]);
+
 /** Tên đọc từ chữ nhật ký, không phải một job launchd. */
 export const TEN_TU_NHAT_KY = Object.freeze([TEN_CHAN_XOA, TEN_NHANH_CHAM, TEN_DOI_SOAT]);
 /** Mọi tên được phép đứng trong khoá và chữ issue: job đã bật + ba bước model + tên đọc từ nhật ký. */

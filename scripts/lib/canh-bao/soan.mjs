@@ -2,7 +2,7 @@
 // heartbeat, tín hiệu (từ vựng cố định), dòng runbook. Không bao giờ chép dòng log thô.
 import { BANG_CLOUD } from "./bang-cloud.mjs";
 import { NGUONG } from "./dieu-kien.mjs";
-import { BANG_JOB, BUOC_MODEL, CHAM_GIAY, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_JOB, TEN_NHANH_CHAM } from "./job.mjs";
+import { BANG_JOB, BO_NHO_MO, BUOC_MODEL, CHAM_GIAY, TEN_BO_NHO, TEN_CHAN_XOA, TEN_DOI_SOAT, TEN_JOB, TEN_NHANH_CHAM } from "./job.mjs";
 
 export const TEN_DIEU_KIEN = Object.freeze({
   s03: "Kênh S03 đứt",
@@ -55,7 +55,19 @@ export const TU_TIN_HIEU = Object.freeze([
   // PL22: thời gian lượt nhanh S03, đối soát đêm.
   "LUOT-NHANH",
   "DOI-SOAT",
+  // HT130: bộ nhớ của bước sync-cloud.
+  "BO-NHO",
 ]);
+
+/** HT130: cảnh báo bộ nhớ có tiêu đề riêng — lượt đồng bộ có thể vẫn xong lúc nó mở. */
+const BO_NHO_TEN = "Bộ nhớ đồng bộ cloud";
+const BO_NHO_NGUONG = `một lượt đồng bộ cloud dùng từ ${BO_NHO_MO}% trần bộ nhớ, hoặc bước đồng bộ tự huỷ (mã 134)`;
+const BO_NHO_LY_DO = Object.freeze({
+  "ti-le": (n) => `lượt đồng bộ dùng ${n}% trần bộ nhớ`,
+  tran: () => "lượt đồng bộ đã tràn bộ nhớ (mã 134)",
+  "tu-huy": () => "bước đồng bộ tự huỷ (mã 134), chưa rõ vì sao",
+  "khong-do": () => "hai lượt chép trọn liền không đo được bộ nhớ",
+});
 
 // VH5: khoá job-fail:<tên> của bảng job — tên chỉ lấy từ TEN_JOB (không bao giờ từ nhật ký hay nhãn launchd).
 const tenJobCua = (khoa) => {
@@ -117,6 +129,10 @@ export const KHUON_DONG = Object.freeze([
   new RegExp(String.raw`^\[canh-bao\] Job nền thất bại — (?:${RE_TEN_JOB})$`),
   new RegExp(String.raw`^Điều kiện: Job nền thất bại — (?:${RE_TEN_JOB})$`),
   new RegExp(String.raw`^Ngưỡng: (?:${nguongVH5})$`),
+  new RegExp(String.raw`^\[canh-bao\] ${BO_NHO_TEN}$`),
+  new RegExp(String.raw`^Điều kiện: ${BO_NHO_TEN}$`),
+  new RegExp(String.raw`^Ngưỡng: ${BO_NHO_NGUONG.replace(/[()]/g, "\\$&")}$`),
+  new RegExp(String.raw`^Lý do: (?:${Object.values(BO_NHO_LY_DO).map((f) => f("SO").replace(/[()]/g, "\\$&").replace("SO", String.raw`\d+`)).join("|")})$`),
   /^Mã thoát: (?:-?\d+|bị hệ thống dừng(?: \(tín hiệu \d+\))?|chưa có)$/,
   /^Lượt đỏ liền: \d+$/,
   /^Lượt chậm: \d+ lượt liền, lâu nhất \d+ giây$/,
@@ -150,6 +166,7 @@ function gioVN(iso) {
 export function soan(viec) {
   const g = goc(viec.khoa);
   const nhan = TEN_DIEU_KIEN[g];
+  if (viec.khoa === `job-fail:${TEN_BO_NHO}`) return soanBoNho(viec);
   const tj = tenJobCua(viec.khoa);
   if (tj) return soanJob(viec, tj);
   const sx = viec.nguon && /^S\d{2}$/.test(viec.nguon) && g !== "s03" ? viec.nguon : null;
@@ -168,6 +185,25 @@ export function soan(viec) {
     `Runbook: ${g.startsWith("tran-tien-") ? RUNBOOK_TIEN : RUNBOOK}`,
   ].join("\n");
   return { tieu_de, than };
+}
+
+/** HT130: issue bộ nhớ của lượt đồng bộ. Lý do chỉ từ bốn khuôn; tỉ lệ không phải số nguyên thì bỏ dòng. */
+function soanBoNho(viec) {
+  const j = viec.viec === "dong" ? null : viec.job;
+  const lyDo = j && Object.hasOwn(BO_NHO_LY_DO, j.lyDo) && (j.lyDo !== "ti-le" || Number.isInteger(j.tiLe)) ? BO_NHO_LY_DO[j.lyDo](j.tiLe) : null;
+  const tinHieu = (viec.tinHieu ?? []).filter((x) => TU_TIN_HIEU.includes(x));
+  const than = [
+    `canh-bao-khoa: ${viec.khoa}`,
+    `Việc: ${VIEC_CHU[viec.viec]}`,
+    `Điều kiện: ${BO_NHO_TEN}`,
+    `Lúc: ${gioVN(viec.luc)} giờ VN (${new Date(viec.luc).toISOString()})`,
+    `Ngưỡng: ${BO_NHO_NGUONG}`,
+    ...(lyDo ? [`Lý do: ${lyDo}`] : []),
+    ...(j?.tu && !Number.isNaN(new Date(j.tu).getTime()) ? [`Đỏ từ: ${gioVN(j.tu)} giờ VN (${new Date(j.tu).toISOString()})`] : []),
+    `Tín hiệu: ${tinHieu.length ? tinHieu.join(", ") : "—"}`,
+    `Runbook: ${RUNBOOK_JOB}`,
+  ].join("\n");
+  return { tieu_de: `[canh-bao] ${BO_NHO_TEN}`, than };
 }
 
 /** VH5: issue của một job trong bảng. Chữ chỉ từ TEN_JOB, ngưỡng của bảng và các số của `viec.job`. */

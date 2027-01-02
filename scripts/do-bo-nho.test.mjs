@@ -5,11 +5,18 @@
 // Mỗi tiêu chí có ca `chieu-do`: bản chép bị sửa đúng một chỗ thì cùng phép kiểm phải đỏ.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
+
+import { BANG_JOB, TEN_JOB, TIEN_TO } from "./lib/canh-bao/job.mjs";
+import { dongGoi } from "./lib/canh-bao/gui.mjs";
+import { KHUON_DONG, soan } from "./lib/canh-bao/soan.mjs";
+import { docEntries, soat } from "./lib/canh-bao/soat.mjs";
+import { lapViec } from "./lib/canh-bao/so-viec.mjs";
+import * as XET from "./lib/canh-bao/xet-job.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SCRATCH = mkdtempSync(path.join(realpathSync(tmpdir()), "do-bo-nho-"));
@@ -232,4 +239,258 @@ test("HT130-AC-3/loi-luc-thoat: bộ ghi dọn rác ném lỗi lúc thoát thì 
 });
 test("HT130-AC-3/chieu-do: thêm cờ mà không kiểm tệp thì ca tệp vắng đỏ với mã 1", () => {
   assert.match(kiemLuotSong({ boDo: true, sua: thay('if [ -r "$DO_BO_NHO" ]; then', "if true; then") }, { dongBao: MAT_DO }) ?? "", /không chạy tới cùng \(thoát 1\)/);
+});
+
+// ------------------------------------------------------------------ AC-5: cảnh báo «Bộ nhớ đồng bộ cloud»
+const KHOA = "job-fail:cloud-sync-bo-nho", KHOA_CU = "job-fail:cloud-sync";
+const PHUT = 60_000;
+// Chữ thật của Node, rút từ một lần tràn thật của mô hình (probes/mo-hinh.mjs, trần 200 MB, 02/01/2027).
+const CHU_TRAN = "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory\n----- Native stack trace -----\n";
+const daIn = new Map();
+/** Dòng BO NHO do CHÍNH tệp đo in, với số heap giả: tiLe phần trăm của trần 8.384 MB, don = 0 thì không có lần dọn nào. */
+function dongDo(tiLe, ma = 0, don = 1) {
+  const k = `${tiLe}/${ma}/${don}`;
+  if (!daIn.has(k)) {
+    const va = path.join(mkdtempSync(path.join(SCRATCH, "va-")), "va.cjs");
+    writeFileSync(va, `const v8 = require("node:v8"); const T = 8384 * 1048576; v8.getHeapStatistics = () => ({ heap_size_limit: T });
+v8.GCProfiler = class { start() {} stop() { return { statistics: Array(${don}).fill({ gcType: "MarkSweepCompact", afterGC: { heapStatistics: { usedHeapSize: T * ${tiLe / 100} } } }) }; } };`);
+    const r = chayNode(path.join(REPO, TEP_DO), `process.exitCode = ${ma};`, { truoc: [va] });
+    assert.match(r.dongDo[0] ?? "", KHUON);
+    daIn.set(k, `${r.dongDo[0]}\n`);
+  }
+  return daIn.get(k);
+}
+/** Một lượt cloud-sync theo khuôn dòng thật của máy thu. `giua` là chữ tiến trình in trước lúc thoát. */
+function luot(kieu, ma, giua = "") {
+  const chon = { tron: "  kiểu đặt: tang-dan\n  kiểu lượt: tron (đối soát ngày 2027-01-02); trần 1500 s\n", "tang-dan": "  kiểu đặt: tang-dan\n  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn\n" };
+  chon["doi-kieu"] = `${chon["tang-dan"]}  đổi kiểu: tron (đổi 565000 dòng, quá 200000); trần 1500 s\n`;
+  chon["chua-chon"] = "  kiểu đặt: tang-dan\n";
+  const ket = ma === 0 ? "sync xong 2027-01-02T00:52:32.765Z (run 20270102005117-7f7373): 2428008 dòng, 32 bảng\n" : ma === 1 ? "SYNC FAIL [stage] 2027-01-02T00:52:32.765Z: 502\n" : "";
+  return {
+    ma, chu: `JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2027-01-02T00:51:17Z\nsync bắt đầu 2027-01-02T00:51:17.798Z\n${chon[kieu]}${ket}${giua}` +
+      `JOB STEP [cloud-sync] bước sync-cloud mã ${ma} giây 75 nhanh 0 luc 2027-01-02T00:52:32Z\n${ma ? `JOB FAIL [cloud-sync] bước sync-cloud mã ${ma}\n` : ""}lam-tuoi-ban-chieu: còn non (6.3 giờ < 20.0 giờ)\nJOB STEP [cloud-sync] bước do-lam-giau mã 0 giây 4 nhanh 0 luc 2027-01-02T00:56:51Z\n`,
+  };
+}
+const do_ = (kieu, tiLe, ma = 0) => luot(kieu, ma, dongDo(tiLe, ma));
+const TRAN = luot("tron", 134, CHU_TRAN);
+
+/** Bộ đẩy với launchd giả chỉ có job cloud-sync; nơi nhận là danh sách việc mở, nhắc, đóng. */
+function boDay({ X = XET, chuCu = "", issue = [] } = {}) {
+  const nk = mkdtempSync(path.join(SCRATCH, "nk-"));
+  const tep = path.join(nk, "cloud-sync.log");
+  writeFileSync(tep, chuCu);
+  const bang = BANG_JOB.filter((j) => j.ten === "cloud-sync");
+  const nhan = `${TIEN_TO}cloud-sync`;
+  let may = { runs: chuCu ? 1 : 0, ma: 0 };
+  const goiLenh = {
+    lietKe: () => [nhan],
+    inJob: () => `\tstate = not running\n\truns = ${may.runs}\n\tlast exit code = ${may.runs ? may.ma : "(never exited)"}\n`,
+    thuoc: () => ({ ma: 0, ra: "Đồng bộ cloud: ổn — giả\n", loi: "" }),
+  };
+  let t = Date.parse("2027-01-02T00:00:00Z");
+  const o = { tt: null, dieuKien: {}, mo: [], nhac: [], dong: [] };
+  for (const k of issue) o.dieuKien[k] = { mo: true, moLuc: new Date(t).toISOString(), baoCuoi: new Date(t).toISOString(), hoiLien: 0, nguon: null };
+  o.buoc = (n = 1) => {
+    for (let i = 0; i < n; i++) {
+      t += 5 * PHUT;
+      const j = X.xetJob({ goiLenh, trangThai: o.tt === null ? null : JSON.parse(JSON.stringify(o.tt)), dangMo: new Set(Object.keys(o.dieuKien)), bayGio: new Date(t), thuMucLog: nk, bang, chuaBat: [] });
+      const { viec, trangThaiMoi } = lapViec({ do: j.do, khongXet: j.khongXet, trangThaiCu: o.dieuKien, bayGio: new Date(t) });
+      o.tt = j.trangThaiMoi;
+      o.dieuKien = trangThaiMoi;
+      for (const v of viec) o[v.viec].push(v);
+    }
+  };
+  /** Một hay nhiều lượt chạy xong giữa hai lần đẩy; bộ đẩy xét ba lần để luật «hai lần hồi liền mới đóng» kịp đóng. */
+  o.luot = (...ds) => {
+    for (const l of ds) { appendFileSync(tep, l.chu); may = { runs: may.runs + 1, ma: l.ma }; }
+    o.buoc(3);
+  };
+  /** Tệp trạng thái mất, và nhật ký vừa xoay nên không còn lượt cũ nào để đọc lại. */
+  o.matTrangThai = () => { o.tt = null; writeFileSync(tep, ""); };
+  o.dangMo = (k = KHOA) => k in o.dieuKien;
+  o.viecCua = (viec, k = KHOA) => o[viec].filter((v) => v.khoa === k);
+  o.buoc();
+  return o;
+}
+const dongCua = (v) => soan(v).than.split("\n");
+const coDong = (v, dau) => dongCua(v).find((l) => l.startsWith(dau));
+const LY_DO = {
+  "ti-le": (n) => `Lý do: lượt đồng bộ dùng ${n}% trần bộ nhớ`,
+  tran: "Lý do: lượt đồng bộ đã tràn bộ nhớ (mã 134)",
+  "tu-huy": "Lý do: bước đồng bộ tự huỷ (mã 134), chưa rõ vì sao",
+  "khong-do": "Lý do: hai lượt chép trọn liền không đo được bộ nhớ",
+};
+/** Phiên đã mở cảnh báo bằng một lượt trọn 85%. */
+function daMo(tuyChon) {
+  const b = boDay(tuyChon);
+  b.luot(do_("tron", 85));
+  assert.ok(b.dangMo(), "bối cảnh: cảnh báo phải đang mở");
+  return b;
+}
+
+test("HT130-AC-5/nguong: 69% không mở; 70% mở ngay lượt đầu và nêu tỉ lệ, ở cả ba kiểu lượt và cả lượt hỏng mã 1", () => {
+  for (const kieu of ["tron", "tang-dan", "doi-kieu"]) {
+    const a = boDay(); a.luot(do_(kieu, 69));
+    assert.deepEqual([a.mo.length, a.dangMo()], [0, false], kieu);
+    for (const ma of [0, 1]) {
+      const b = boDay(); b.luot(do_(kieu, 70, ma));
+      assert.deepEqual([b.viecCua("mo").length, b.mo.length], [1, 1], `${kieu} mã ${ma}`);
+      assert.equal(coDong(b.mo[0], "Lý do:"), LY_DO["ti-le"](70));
+    }
+  }
+});
+
+test("HT130-AC-5/tran: mã 134 kèm chữ tràn của Node mở ngay và nói đã tràn", () => {
+  const b = boDay(); b.luot(TRAN);
+  assert.equal(b.viecCua("mo").length, 1);
+  assert.equal(coDong(b.viecCua("mo")[0], "Lý do:"), LY_DO.tran);
+});
+
+test("HT130-AC-5/tu-huy: mã 134 không có chữ tràn thì mở và nói chưa rõ vì sao; chữ tràn của lượt khác không tính sang", () => {
+  const b = boDay(); b.luot(luot("tang-dan", 134));
+  assert.equal(coDong(b.viecCua("mo")[0], "Lý do:"), LY_DO["tu-huy"]);
+  const c = boDay(); c.luot(luot("tron", 1, CHU_TRAN), luot("tron", 134));
+  assert.equal(coDong(c.viecCua("mo")[0], "Lý do:"), LY_DO["tu-huy"]);
+});
+
+test("HT130-AC-5/giu: đang mở thì lượt tăng dần 30%, lượt trọn hỏng ở 50%, lượt chưa chọn kiểu, lượt bị ngắt đều giữ", () => {
+  for (const [ten, l] of [["tăng dần 30", do_("tang-dan", 30)], ["trọn mã 1 ở 50", do_("tron", 50, 1)], ["chưa chọn kiểu", do_("chua-chon", 20)], ["mã 137", luot("tron", 137)], ["tăng dần thiếu dòng", luot("tang-dan", 0)]]) {
+    const b = daMo(); b.luot(l);
+    assert.ok(b.dangMo(), ten);
+    assert.equal(b.viecCua("dong").length, 0, ten);
+  }
+});
+
+test("HT130-AC-5/dong: lượt trọn xong 50% thì đóng, lượt đổi kiểu xong 50% thì đóng, 69% cũng đóng", () => {
+  for (const l of [do_("tron", 50), do_("doi-kieu", 50), do_("tron", 69)]) {
+    const b = daMo(); b.luot(l);
+    assert.deepEqual([b.dangMo(), b.viecCua("dong").length], [false, 1]);
+  }
+  const c = boDay(); c.luot(TRAN); c.luot(do_("tron", 50));
+  assert.equal(c.dangMo(), false, "mở vì tràn cũng đóng bằng cùng luật");
+});
+
+test("HT130-AC-5/mat-do: đang mở mà lượt trọn xong thiếu dòng đo, hay có don 0, thì giữ", () => {
+  for (const l of [luot("tron", 0), luot("tron", 0, dongDo(0, 0, 0)), luot("tron", 0, "BO NHO [cloud-sync] mất phép đo: không đọc được scripts/lib/do-bo-nho.cjs, lượt vẫn chạy\n")]) {
+    const b = daMo(); b.luot(l);
+    assert.ok(b.dangMo());
+    b.luot(l);
+    assert.ok(b.dangMo());
+    assert.equal(b.viecCua("mo").length, 1);
+  }
+});
+
+test("HT130-AC-5/khong-do: một lượt trọn không đo được thì chưa mở, hai lượt liền thì mở, xen lượt tăng dần cũng vậy; đo lại được thì đếm lại từ đầu", () => {
+  const mat = luot("tron", 0), don0 = luot("tron", 0, dongDo(0, 0, 0));
+  const a = boDay(); a.luot(mat);
+  assert.equal(a.dangMo(), false);
+  a.luot(don0);
+  assert.equal(coDong(a.viecCua("mo")[0], "Lý do:"), LY_DO["khong-do"]);
+  a.luot(do_("tang-dan", 30)); assert.ok(a.dangMo());
+  a.luot(do_("tron", 50)); assert.equal(a.dangMo(), false);
+  const b = boDay(); b.luot(mat); b.luot(do_("tang-dan", 30)); b.luot(luot("tang-dan", 0)); b.luot(mat);
+  assert.ok(b.dangMo(), "xen tăng dần vẫn là hai lượt trọn liền");
+  const c = boDay(); c.luot(mat); c.luot(do_("tron", 50)); c.luot(mat);
+  assert.equal(c.dangMo(), false);
+  const d = boDay(); d.luot(luot("tang-dan", 0)); d.luot(luot("tang-dan", 0)); d.luot(luot("tang-dan", 0));
+  assert.equal(d.dangMo(), false, "lượt tăng dần thiếu dòng không đếm");
+});
+
+test("HT130-AC-5/hai-luot: hai lượt giữa hai lần đẩy, lượt đầu 85% và lượt sau tăng dần thì vẫn mở; trọn 50% đứng sau thì không", () => {
+  const a = boDay(); a.luot(do_("tron", 85), do_("tang-dan", 30));
+  assert.equal(coDong(a.viecCua("mo")[0], "Lý do:"), LY_DO["ti-le"](85));
+  const b = boDay(); b.luot(do_("tron", 85), do_("tron", 50));
+  assert.equal(b.mo.length, 0);
+  const c = boDay(); c.luot(luot("tron", 0), luot("tron", 0));
+  assert.ok(c.dangMo(), "hai lượt trọn không đo được trong một lần đọc");
+});
+
+test("HT130-AC-5/ngat-137: lượt bị ngắt bằng SIGKILL không mở cảnh báo bộ nhớ", () => {
+  const b = boDay(); b.luot(luot("tron", 137));
+  assert.equal(b.viecCua("mo").length, 0);
+});
+
+test("HT130-AC-5/luot-chet: lượt chết giữa chừng không có dòng kết bước thì số của nó không tính sang lượt sau", () => {
+  const chet = { ma: 0, chu: `sync bắt đầu 2027-01-02T00:00:00.000Z\n  kiểu lượt: tron (đối soát ngày 2027-01-02); trần 1500 s\n${dongDo(85)}${CHU_TRAN}` };
+  const b = boDay(); b.luot(chet, luot("tang-dan", 134));
+  assert.equal(coDong(b.viecCua("mo")[0], "Lý do:"), LY_DO["tu-huy"]);
+});
+
+test("HT130-AC-5/mat-trang-thai: mất tệp trạng thái mà cảnh báo đang mở thì giữ, tới khi một lượt trọn xong dưới 70%", () => {
+  const b = daMo();
+  b.matTrangThai();
+  b.buoc(3); assert.ok(b.dangMo());
+  b.luot(do_("tang-dan", 30)); assert.ok(b.dangMo());
+  b.luot(do_("tron", 50)); assert.equal(b.dangMo(), false);
+});
+
+test("HT130-AC-5/lan-doc-dau: lần đọc đầu thấy nhiều lượt cũ không có dòng đo thì không mở; từ lần đọc sau mới đếm", () => {
+  const cu = luot("tron", 0).chu.repeat(3);
+  const b = boDay({ chuCu: cu });
+  assert.equal(b.mo.length, 0);
+  b.luot(luot("tron", 0)); assert.equal(b.mo.length, 0);
+  b.luot(luot("tron", 0)); assert.equal(b.viecCua("mo").length, 1);
+  const c = boDay({ chuCu: `${cu}${do_("tron", 85).chu}` });
+  assert.equal(c.viecCua("mo").length, 1, "số đo được trong phần cũ vẫn tính");
+});
+
+test("HT130-AC-5/nhac: đang mở vì tỉ lệ mà lượt sau tràn thì nhắc ngay, nói đã tràn; tỉ lệ đổi thì không nhắc thêm", () => {
+  const b = daMo(); b.luot(do_("tron", 88));
+  assert.equal(b.nhac.length, 0);
+  b.luot(TRAN);
+  const n = b.viecCua("nhac");
+  assert.equal(n.length, 1);
+  assert.equal(coDong(n[0], "Lý do:"), LY_DO.tran);
+  b.luot(TRAN);
+  assert.equal(b.viecCua("nhac").length, 1);
+});
+
+test("HT130-AC-5/cloud-sync-cu: cảnh báo cloud-sync sẵn có vẫn mở sau hai lượt hỏng liền, không sớm hơn", () => {
+  const b = boDay(); b.luot(TRAN);
+  assert.equal(b.dangMo(KHOA_CU), false);
+  b.luot(TRAN);
+  assert.equal(b.viecCua("mo", KHOA_CU).length, 1);
+  assert.match(soan(b.viecCua("mo", KHOA_CU)[0]).tieu_de, /^\[canh-bao\] Job nền thất bại — cloud-sync$/);
+});
+
+test("HT130-AC-5/chu: tiêu đề riêng, mọi dòng khớp khuôn đóng, qua bộ soát chữ; tên mới có dòng ở sổ tay người trực", () => {
+  assert.ok(!TEN_JOB.includes("cloud-sync-bo-nho"), "tên mới đứng ngoài danh sách tên của «Job nền thất bại»");
+  assert.ok(XET.laKhoaVH5(KHOA), "khoá phải được nhận khi chỉ còn issue, mất tệp trạng thái");
+  const ENTRIES = docEntries(REPO);
+  assert.ok(ENTRIES.length > 0);
+  const kd = boDay(); kd.luot(luot("tron", 0)); kd.luot(luot("tron", 0));
+  const th = boDay(); th.luot(luot("tron", 134));
+  const tr = boDay(); tr.luot(TRAN);
+  const ds = [daMo(), kd, th, tr].map((b) => b.viecCua("mo")[0]);
+  const dg = daMo(); dg.luot(do_("tron", 50)); ds.push(dg.viecCua("dong")[0]);
+  for (const v of ds) {
+    const g = soan(v);
+    assert.equal(g.tieu_de, "[canh-bao] Bộ nhớ đồng bộ cloud");
+    assert.doesNotMatch(`${g.tieu_de}\n${g.than}`, /thất bại|undefined|null|NaN/);
+    for (const l of [g.tieu_de, ...g.than.split("\n")]) assert.ok(KHUON_DONG.some((re) => re.test(l)), `dòng lệch khuôn «${l}»`);
+    assert.deepEqual(soat([dongGoi(v, g)], ENTRIES).chan, []);
+    assert.ok(dongCua(v).includes("Tín hiệu: " + (v.viec === "dong" ? "—" : "BO-NHO")));
+    assert.equal(coDong(v, "Lý do:") !== undefined, v.viec !== "dong");
+  }
+  const rb = readFileSync(path.join(REPO, "docs/ops/canh-bao-day.md"), "utf8");
+  assert.equal(rb.split("\n").filter((l) => l.startsWith("| `cloud-sync-bo-nho` |")).length, 1);
+});
+
+/** Chép thư mục cảnh báo ra chỗ tạm, sửa một chỗ trong một tệp, nạp bản sửa. */
+async function banSua(tep, cu, moi) {
+  const d = mkdtempSync(path.join(SCRATCH, "cb-"));
+  cpSync(path.join(REPO, "scripts/lib/canh-bao"), d, { recursive: true });
+  const f = path.join(d, tep);
+  writeFileSync(f, thay(cu, moi)(readFileSync(f, "utf8")));
+  return import(path.join(d, "xet-job.mjs"));
+}
+test("HT130-AC-5/chieu-do: cho lượt tăng dần đóng được, hạ ngưỡng, hay đếm cả lượt cũ ở lần đọc đầu, thì kết quả phải khác", async () => {
+  const dongDuoc = await banSua("xet-job.mjs", "l.tron && l.ma === 0 && l.do", "l.ma === 0 && l.do");
+  const a = daMo({ X: dongDuoc }); a.luot(do_("tang-dan", 30));
+  assert.equal(a.dangMo(), false, "bản sửa phải đóng nhầm");
+  const nguong = await banSua("job.mjs", "BO_NHO_MO = 70", "BO_NHO_MO = 69");
+  const b = boDay({ X: nguong }); b.luot(do_("tron", 69));
+  assert.ok(b.dangMo(), "bản sửa phải mở nhầm ở 69%");
+  const demCu = await banSua("xet-job.mjs", "if (lanDau) continue;", "");
+  assert.ok(boDay({ X: demCu, chuCu: luot("tron", 0).chu.repeat(3) }).dangMo(), "bản sửa phải mở oan ở lần đọc đầu");
 });
