@@ -179,6 +179,8 @@ export const SCAN_FILES = [
   "src/components/ops/quality/dq-checks-table.tsx",
   "src/components/ops/quality/lam-giau-bang.tsx",
   "src/components/ops/quality/lam-giau.tsx",
+  "src/components/ops/quality/luat-danh-ba-o.tsx",
+  "src/components/ops/quality/luat-danh-ba.tsx",
   "src/components/ops/quality/muc-gan-bang.tsx",
   "src/components/ops/quality/muc-gan.tsx",
   "src/components/ops/quality/mot-can-nha-bang.tsx",
