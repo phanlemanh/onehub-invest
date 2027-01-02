@@ -217,6 +217,7 @@ export const SCAN_FILES = [
   "src/components/ops/sources/zalo-account-row.tsx",
   "src/components/ops/sources/zalo-accounts.tsx",
   "src/components/ops/sources/zalo-groups-grid.tsx",
+  "src/components/ops/sources/zalo-login-state.tsx",
   "src/components/ops/sources/zalo-qr-dialog.tsx",
   "src/components/page/area-thumbnail.tsx",
   "src/components/page/page-header.tsx",
