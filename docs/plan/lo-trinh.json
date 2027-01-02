@@ -665,16 +665,14 @@
       "hang": "T3",
       "vai": "nen",
       "tieu_chi": 6,
-      "dung_tren": [
-        "VHZ2"
-      ],
-      "cau_giao": "Bộ tự khởi động lại kênh S03 trong gateway chạy đúng hẹn sau khi kết nối nghe tin bị đóng, và bản vá được cài vào runtime gateway theo quy trình runtime-map",
-      "bat_khi": "Test đơn vị tái hiện bộ hẹn không chạy → đỏ trước vá, xanh sau vá; build và cài theo quy trình runtime-map (openclaw.plugin.json), watchdog L1b xanh sau cài, lockdown 8/8 lớp xanh; sau cài 14 ngày: 0 lần L6(b)",
-      "vi_sao": "Gốc kỹ thuật của 09/11 và 13/11: bộ hẹn khởi động lại không chạy. Mạnh 14/11 (P3 «Theo khuyến nghị»): cài bản vá gốc vào runtime gateway theo runtime-map.",
+      "dung_tren": [],
+      "cau_giao": "Kênh S03 không bị tắt khi mạng chớp; đã đứt vì lỗi mạng thì tự nối lại chậm nhất 15 phút sau khi mạng lành; chỉ báo mất phiên khi máy chủ từ chối thật hoặc máy không có phiên; mỗi lượt hỏi phiên hỏng ghi một dòng nhật ký",
+      "bat_khi": "Trên bản giả của plugin và lõi gateway thật: các dạng lỗi mạng làm kênh nằm chết ở bản trước, tự lên ở bản sau; từ chối thật thì kênh đứng yên, không tự mở lại; mã gửi, cổng nhóm, cấu hình không đổi, bảy lớp khoá gửi tin nhóm xanh; diễn tập cài rồi lùi đạt. Sau cài 14 ngày: không lần đứt nào im lặng",
+      "vi_sao": "Đo 28/12: bộ hẹn khởi động lại có chạy, hỏi phiên hỏng rồi bỏ qua kênh im lặng; giả thuyết «bộ hẹn không chạy» sai. Mạnh 14/11 (P3 «Theo khuyến nghị»): cài bản vá gốc vào runtime gateway theo runtime-map.",
       "vung": [
         "collector/openclaw"
       ],
-      "ghi_chu": "Làn ZCode; giao qua liên làn sau VHZ2. Mã vá nằm ở kho openclaw ngoài kho này (nhánh vá hiện có); trong kho chỉ chạm collector/openclaw nếu cần. T3: an toàn Zalo — build hay cài sai làm gateway crash-loop (đã trả giá 22/10). An toàn Zalo (luật 8 AGENTS.md): đọc .claude/rules/zalo-safety.md và docs/ops/runtime-map.md trước khi mở; không gửi gì vào nhóm, không đổi ~/.openclaw/openclaw.json, requireMention, dmPolicy, bindings; phép đo chạy trên bản chép hay fixture, không gọi lệnh ghi nào trên openclaw. Cài vào runtime là tin GIAO triển khai riêng. Đứng trên VHZ2 để có lưới tự phục hồi khi cài. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
+      "ghi_chu": "Làn ZCode; giao qua liên làn, làm trước VHZ2 (giám sát 28/12). Mã vá nằm ở kho openclaw ngoài kho này (nhánh vá hiện có); trong kho chỉ chạm collector/openclaw nếu cần. T3: an toàn Zalo — build hay cài sai làm gateway crash-loop (đã trả giá 22/10). An toàn Zalo (luật 8 AGENTS.md): đọc .claude/rules/zalo-safety.md và docs/ops/runtime-map.md trước khi mở; không gửi gì vào nhóm, không đổi ~/.openclaw/openclaw.json, requireMention, dmPolicy, bindings; phép đo chạy trên bản chép hay fixture, không gọi lệnh ghi nào trên openclaw. Cài vào runtime là tin GIAO triển khai riêng; cài và khởi động lại gateway là lời riêng của Mạnh, ngay lúc làm. Không cứu ca 27/12: phiên bị máy chủ đẩy ra thì chỉ có quét QR. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
     },
     {
       "ma": "VHZ4",
