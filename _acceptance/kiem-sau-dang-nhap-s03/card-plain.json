@@ -1,6 +1,6 @@
 {
  "feature_plain": "Quét QR đăng nhập lại S03 xong, anh thấy ngay bài mới đầu tiên vào lúc mấy giờ; mãi không có bài thì trang nói cần kiểm gì.",
- "scope_plain": "Chỉ sửa trang Nguồn dữ liệu và phần đọc nhật ký của nó.",
+ "scope_plain": "Chỉ sửa trang Nguồn dữ liệu và phần đọc nhật ký của nó; không sửa đường thu bài.",
  "will_do": [
   {
    "id": "AC-1",
