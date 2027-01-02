@@ -7,7 +7,9 @@ import { MucGan, MucGanSkeleton } from "@/components/ops/quality/muc-gan";
 import { DqChecksTable } from "@/components/ops/quality/dq-checks-table";
 import { GomMu, GomMuSkeleton } from "@/components/ops/quality/gom-mu";
 import { LamGiau, LamGiauSkeleton } from "@/components/ops/quality/lam-giau";
+import { LuatDanhBa, LuatDanhBaSkeleton } from "@/components/ops/quality/luat-danh-ba";
 import { MotCanNha, MotCanNhaSkeleton } from "@/components/ops/quality/mot-can-nha";
+import { SoThuTheoNgay, SoThuTheoNgaySkeleton } from "@/components/ops/collections/so-thu-theo-ngay";
 import { PageHeader } from "@/components/page/page-header";
 import { RegionError } from "@/components/states/region-error";
 import { StatTiles } from "@/components/page/stat-tiles";
@@ -21,11 +23,13 @@ import { shortAreaName } from "@/lib/market-names";
 import { pool } from "@/lib/db";
 import { loadGomMu } from "@/lib/ops/quality-gom-mu";
 import { loadLamGiau } from "@/lib/ops/quality-lam-giau";
+import { loadLuatDanhBa } from "@/lib/ops/quality-luat-danh-ba";
 import { loadMotCanNha } from "@/lib/ops/quality-mot-can-nha";
 import { getAirdnaComparison, getAirdnaMarkets, getTruthfulCoverage } from "@/lib/queries";
 import { sourceLabel } from "@/lib/source-labels";
 import { maskSourceNames } from "@/lib/mask-source-names";
 import { priceTierLabel } from "@/lib/ops-labels";
+import { docSoThuAnToan } from "@/lib/so-thu-theo-ngay";
 import { getSourceNameEntries, getSourceRoles } from "@/lib/source-roles";
 
 export const dynamic = "force-dynamic";
@@ -54,6 +58,18 @@ async function LamGiauKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<s
 /** GT4: khối «Gom tin S03 — thước tuần» tải riêng — lỗi đọc chỉ thay vùng này bằng Alert + «Thử lại». */
 async function MotCanNhaKhoi({ lat, areaNames }: { lat: LatDo; areaNames: Record<string, string> }) {
   return <MotCanNha data={await loadMotCanNha(pool)} lat={lat} areaNames={areaNames} />;
+}
+
+/** BT34: số thu theo ngày của S02 chỉ hiện ở trang này (luật 5); các nguồn khác ở trang Thu thập. */
+async function SoThuS02Khoi({ nowMs }: { nowMs: number }) {
+  return <SoThuTheoNgay ketQua={await docSoThuAnToan(pool, nowMs, "s02")} roles={await getSourceRoles()} />;
+}
+/** Mốc «bây giờ» của request (trang force-dynamic, dựng một lần). */
+const requestTime = () => Date.now();
+
+/** LC3: tám kiểm luật danh bạ, mỗi luật một ô. Lỗi đọc nằm trong khối, trang vẫn đứng. */
+async function LuatDanhBaKhoi({ nowMs }: { nowMs: number }) {
+  return <LuatDanhBa ketQua={await loadLuatDanhBa(pool, nowMs)} />;
 }
 
 async function GomMuKhoi() {
@@ -120,6 +136,11 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       />
       {/* H3-P3: chất lượng thước P2 + phân bố tier (kiến trúc 3 tầng giá) */}
       <StatTiles items={tiles} />
+      <RegionError what="số thu theo ngày của S02">
+        <Suspense fallback={<SoThuTheoNgaySkeleton />}>
+          <SoThuS02Khoi nowMs={requestTime()} />
+        </Suspense>
+      </RegionError>
       <RegionError what="số đo hằng ngày">
         <Suspense fallback={<DoHangNgaySkeleton />}>
           <DoHangNgayKhoi lat={lat} areaNames={areaNames} />
@@ -143,6 +164,11 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       <RegionError what="thước gom tuần">
         <Suspense fallback={<GomMuSkeleton />}>
           <GomMuKhoi />
+        </Suspense>
+      </RegionError>
+      <RegionError what="luật cấu trúc danh bạ">
+        <Suspense fallback={<LuatDanhBaSkeleton />}>
+          <LuatDanhBaKhoi nowMs={requestTime()} />
         </Suspense>
       </RegionError>
       {/* ON9: bản mới nhất của mỗi kiểm theo từng đối tượng (7 ngày) — chữ kiểm/đối tượng/chi tiết theo ON12 */}
