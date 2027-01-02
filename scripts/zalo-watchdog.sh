@@ -75,6 +75,15 @@ KTR_DB="$HOME/.openclaw/state/openclaw.sqlite"
 KTR_NOTE=""
 KTR_HONG_CO="$KTR_DIR/.hong-da-bao"
 KTR_LOI_NAP=0
+KTR_bao_hong() {
+  KTR_NOTE="tin riêng KHÔNG KIỂM"
+  KTR_HONG=1
+  mkdir -p "$KTR_DIR" 2>/dev/null || true
+  if [ ! -e "$KTR_HONG_CO" ]; then
+    echo "$(date -Iseconds) WARN: L3c $1" >> "$ALERT_LOG"
+    : > "$KTR_HONG_CO"
+  fi
+}
 if [ ! -f "$KTR_LIB" ] || ! /bin/bash -n "$KTR_LIB" >/dev/null 2>&1 || ! /bin/bash -uc '. "$1"' _ "$KTR_LIB" >/dev/null 2>&1; then
   KTR_LOI_NAP=1
 else
@@ -86,55 +95,39 @@ else
   fi
 fi
 if [ "$KTR_LOI_NAP" = "1" ]; then
-  KTR_NOTE="tin riêng KHÔNG KIỂM"
-  mkdir -p "$KTR_DIR" 2>/dev/null || true
-  if [ ! -e "$KTR_HONG_CO" ]; then
-    echo "$(date -Iseconds) WARN: L3c không nạp được phép kiểm tin riêng (tệp thiếu, hỏng cú pháp hoặc thiếu hàm) — không kiểm khoá tin nhắn riêng" >> "$ALERT_LOG"
-    : > "$KTR_HONG_CO"
-  fi
+  KTR_HONG=1
+  KTR_bao_hong "không nạp được phép kiểm tin riêng (tệp thiếu, hỏng cú pháp hoặc thiếu hàm) — không kiểm khoá tin nhắn riêng"
 else
-  rm -f "$KTR_HONG_CO" 2>/dev/null || true
+  # Chỉ xoá cờ đã báo sau khi CẢ HAI phép kiểm chạy được trong nhịp này:
+  # phép kiểm hỏng lâu chỉ cảnh báo một lần cho cả đợt, không lặp mỗi 5 phút.
+  KTR_HONG=0
   KTR_K_OUT=$(ktr_khoa "$CFG" 2>/dev/null)
   KTR_K_RC=$?
-  if [ "$KTR_K_RC" = "1" ]; then
+  if [ "$KTR_K_RC" = "1" ] && [ -n "$KTR_K_OUT" ]; then
     alert "L3c: $KTR_K_OUT"
   elif [ "$KTR_K_RC" = "0" ]; then
     if [ "$KTR_K_OUT" = "không xét" ]; then
       KTR_NOTE="tin riêng không xét"
     elif grep -qE '^[0-9]+/[0-9]+$' <<< "$KTR_K_OUT"; then
       KTR_NOTE="tin riêng khoá $KTR_K_OUT"
-    elif [ -z "$KTR_K_OUT" ]; then
-      KTR_NOTE=""
     else
-      KTR_NOTE="tin riêng KHÔNG KIỂM"
-      mkdir -p "$KTR_DIR" 2>/dev/null || true
-      if [ ! -e "$KTR_HONG_CO" ]; then
-        echo "$(date -Iseconds) WARN: L3c phép kiểm khoá tin nhắn riêng trả đầu ra lạ — không kiểm khoá tin nhắn riêng" >> "$ALERT_LOG"
-        : > "$KTR_HONG_CO"
-      fi
+      KTR_bao_hong "phép kiểm khoá tin nhắn riêng không in kết quả hợp lệ — không kiểm khoá tin nhắn riêng"
     fi
   else
-    KTR_NOTE="tin riêng KHÔNG KIỂM"
-    mkdir -p "$KTR_DIR" 2>/dev/null || true
-    if [ ! -e "$KTR_HONG_CO" ]; then
-      echo "$(date -Iseconds) WARN: L3c phép kiểm khoá tin nhắn riêng lỗi (mã $KTR_K_RC)" >> "$ALERT_LOG"
-      : > "$KTR_HONG_CO"
-    fi
+    KTR_bao_hong "phép kiểm khoá tin nhắn riêng lỗi không lý do (mã $KTR_K_RC) — không kiểm khoá tin nhắn riêng"
   fi
   KTR_G_OUT=$(ktr_ma_ghep "$KTR_DB" "$KTR_DIR" 2>/dev/null)
   KTR_G_RC=$?
-  if [ "$KTR_G_RC" = "1" ]; then
+  if [ "$KTR_G_RC" = "1" ] && [ -n "$KTR_G_OUT" ]; then
     alert "L3c: $KTR_G_OUT"
+  elif [ "$KTR_G_RC" = "0" ] && [ "$KTR_G_OUT" = "ok" ]; then
+    :
   elif [ "$KTR_G_RC" = "2" ]; then
     KTR_NOTE="${KTR_NOTE:+$KTR_NOTE, }không đọc được kho ghép"
-  elif [ "$KTR_G_RC" != "0" ]; then
-    KTR_NOTE="tin riêng KHÔNG KIỂM"
-    mkdir -p "$KTR_DIR" 2>/dev/null || true
-    if [ ! -e "$KTR_HONG_CO" ]; then
-      echo "$(date -Iseconds) WARN: L3c phép kiểm kho ghép lỗi (mã $KTR_G_RC)" >> "$ALERT_LOG"
-      : > "$KTR_HONG_CO"
-    fi
+  else
+    KTR_bao_hong "phép kiểm kho yêu cầu ghép lỗi không lý do (mã $KTR_G_RC) — không kiểm khoá tin nhắn riêng"
   fi
+  [ "$KTR_HONG" = "0" ] && rm -f "$KTR_HONG_CO" 2>/dev/null || true
 fi
 
 # L1 — handler phải read-only (không API gửi tin)

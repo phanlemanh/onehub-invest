@@ -29,8 +29,9 @@ co_kenh = "dmPolicy" in zs
 khoa_kenh = zs.get("dmPolicy")
 accs = zs.get("accounts")
 
-# Bố cục cũ không có danh sách tài khoản: chỉ đỏ khi cấp kênh khai rõ giá trị sai.
-if not isinstance(accs, dict):
+# Bố cục cũ hoặc danh sách tài khoản rỗng: gateway vẫn chạy tài khoản mặc định
+# theo cấp kênh, nên cấp kênh khai rõ giá trị sai vẫn phải đỏ.
+if not isinstance(accs, dict) or len(accs) == 0:
     if co_kenh and khoa_kenh != "disabled":
         print("tài khoản thứ 1: khoá tin nhắn riêng phải là «disabled»")
         sys.exit(1)
@@ -145,10 +146,6 @@ import os
 import re
 import sys
 
-dir_path = sys.argv[1]
-lan_dau = sys.argv[2] == "1"
-rows = [l for l in os.environ.get("KTR_ROWS", "").splitlines() if l.strip()]
-
 ISO = re.compile(
     r'^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:\d{2})$'
 )
@@ -175,96 +172,115 @@ def parse_iso(s):
         return None
 
 
-def ghi_nguyen_tu(path, content):
-    tmp = os.path.join(dir_path, "." + os.path.basename(path) + ".tmp.%d" % os.getpid())
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(content + "\n")
-    os.replace(tmp, path)
+def main():
+    dir_path = sys.argv[1]
+    lan_dau = sys.argv[2] == "1"
+    rows = [l for l in os.environ.get("KTR_ROWS", "").splitlines() if l.strip()]
 
-
-# Tính giờ tạo lớn nhất và số dòng ở đúng giờ ấy (so theo thời điểm, không sót
-# dòng cùng mili giây). Chỉ đọc cột created_at — không chạm mã ghép hay danh tính.
-max_dt = None
-max_str = None
-cnt = 0
-for s in rows:
-    dt = parse_iso(s)
-    if dt is None:
-        sys.exit(3)
-    if max_dt is None or dt > max_dt:
-        max_dt, max_str, cnt = dt, s, 1
-    elif dt == max_dt:
-        cnt += 1
-hien_str = ("%s|%d" % (max_str, cnt)) if max_dt is not None else "NONE|0"
-
-moc_path = os.path.join(dir_path, "moc")
-first_path = os.path.join(dir_path, ".first-done")
-started_path = os.path.join(dir_path, ".started")
-
-if lan_dau:
-    if max_dt is not None:
-        started_dt = None
+    def ghi_nguyen_tu(path, content):
+        tmp = os.path.join(dir_path, "." + os.path.basename(path) + ".tmp.%d" % os.getpid())
         try:
-            with open(started_path, encoding="utf-8") as f:
-                started_dt = parse_iso(f.read().strip())
+            with open(tmp, "w", encoding="utf-8") as f:
+                f.write(content + "\n")
+            os.replace(tmp, path)
         except Exception:
+            try:
+                os.unlink(tmp)
+            except Exception:
+                pass
+            raise
+
+    # Tính giờ tạo lớn nhất và số dòng ở đúng giờ ấy (so theo thời điểm, không
+    # sót dòng cùng mili giây). Chỉ đọc created_at — không chạm mã hay danh tính.
+    max_dt = None
+    max_str = None
+    cnt = 0
+    for s in rows:
+        dt = parse_iso(s)
+        if dt is None:
+            sys.exit(3)
+        if max_dt is None or dt > max_dt:
+            max_dt, max_str, cnt = dt, s, 1
+        elif dt == max_dt:
+            cnt += 1
+    hien_str = ("%s|%d" % (max_str, cnt)) if max_dt is not None else "NONE|0"
+
+    moc_path = os.path.join(dir_path, "moc")
+    first_path = os.path.join(dir_path, ".first-done")
+    started_path = os.path.join(dir_path, ".started")
+
+    if lan_dau:
+        if max_dt is not None:
             started_dt = None
-        if started_dt is not None and max_dt > started_dt:
-            print("có yêu cầu ghép mới sau lúc bắt đầu canh — kiểm tra rồi xử mốc")
+            try:
+                with open(started_path, encoding="utf-8") as f:
+                    started_dt = parse_iso(f.read().strip())
+            except Exception:
+                started_dt = None
+            if started_dt is not None and max_dt > started_dt:
+                print("có yêu cầu ghép mới sau lúc bắt đầu canh — kiểm tra rồi xử mốc")
+                sys.exit(1)
+        ghi_nguyen_tu(moc_path, hien_str)
+        ghi_nguyen_tu(first_path, "")
+        print("ok")
+        sys.exit(0)
+
+    # Đã qua lần đọc đầu: thư mục phải có đúng một tệp mốc không mở đầu bằng dấu
+    # chấm. Mốc không tự tiến và cũng không tụt khi yêu cầu cũ hết hạn bị xoá.
+    mocs = [n for n in sorted(os.listdir(dir_path)) if not n.startswith(".")]
+    if len(mocs) == 0:
+        print("mốc yêu cầu ghép bị mất — giữ nguyên thư mục mốc, kiểm tra rồi xử tay")
+        sys.exit(1)
+    if len(mocs) > 1:
+        print("thư mục mốc yêu cầu ghép có nhiều tệp bất thường — giữ nguyên, kiểm tra rồi xử tay")
+        sys.exit(1)
+    if mocs[0] != "moc" or not os.path.isfile(moc_path):
+        print("tệp mốc yêu cầu ghép bất thường — giữ nguyên, kiểm tra rồi xử tay")
+        sys.exit(1)
+
+    try:
+        with open(moc_path, "rb") as f:
+            raw = f.read().decode("utf-8")
+    except Exception:
+        print("mốc yêu cầu ghép không đọc được — giữ nguyên tệp mốc")
+        sys.exit(1)
+    if raw.endswith("\n"):
+        raw = raw[:-1]
+
+    prev_dt = None
+    prev_cnt = 0
+    if raw != "NONE|0":
+        parts = raw.split("|")
+        if len(parts) != 2 or not re.match(r'^[0-9]+$', parts[1]):
+            print("mốc yêu cầu ghép hỏng định dạng — giữ nguyên tệp mốc")
             sys.exit(1)
-    ghi_nguyen_tu(moc_path, hien_str)
-    ghi_nguyen_tu(first_path, "")
+        prev_dt = parse_iso(parts[0])
+        prev_cnt = int(parts[1])
+        if prev_dt is None or prev_cnt < 1:
+            print("mốc yêu cầu ghép hỏng định dạng — giữ nguyên tệp mốc")
+            sys.exit(1)
+
+    if prev_dt is None:
+        # Mốc là bảng rỗng: bất kỳ dòng nào xuất hiện đều là mã ghép mới.
+        if max_dt is not None:
+            print("có yêu cầu ghép mới — kiểm tra rồi xử mốc")
+            sys.exit(1)
+    else:
+        if max_dt is not None and (max_dt > prev_dt or (max_dt == prev_dt and cnt > prev_cnt)):
+            print("có yêu cầu ghép mới — kiểm tra rồi xử mốc")
+            sys.exit(1)
+
     print("ok")
     sys.exit(0)
 
-# Đã qua lần đọc đầu: thư mục phải có đúng một tệp mốc không mở đầu bằng dấu chấm.
-mocs = [n for n in sorted(os.listdir(dir_path)) if not n.startswith(".")]
-if len(mocs) == 0:
-    print("mốc yêu cầu ghép bị mất — giữ nguyên thư mục mốc, kiểm tra rồi xử tay")
-    sys.exit(1)
-if len(mocs) > 1:
-    print("thư mục mốc yêu cầu ghép có nhiều tệp bất thường — giữ nguyên, kiểm tra rồi xử tay")
-    sys.exit(1)
-if mocs[0] != "moc" or not os.path.isfile(moc_path):
-    print("tệp mốc yêu cầu ghép bất thường — giữ nguyên, kiểm tra rồi xử tay")
-    sys.exit(1)
 
 try:
-    with open(moc_path, "rb") as f:
-        raw = f.read().decode("utf-8")
+    main()
+except SystemExit:
+    raise
 except Exception:
-    print("mốc yêu cầu ghép không đọc được — giữ nguyên tệp mốc")
-    sys.exit(1)
-if raw.endswith("\n"):
-    raw = raw[:-1]
-
-prev_dt = None
-prev_cnt = 0
-if raw != "NONE|0":
-    parts = raw.split("|")
-    if len(parts) != 2 or not re.match(r'^[0-9]+$', parts[1]):
-        print("mốc yêu cầu ghép hỏng định dạng — giữ nguyên tệp mốc")
-        sys.exit(1)
-    prev_dt = parse_iso(parts[0])
-    prev_cnt = int(parts[1])
-    if prev_dt is None or prev_cnt < 1:
-        print("mốc yêu cầu ghép hỏng định dạng — giữ nguyên tệp mốc")
-        sys.exit(1)
-
-if prev_dt is None:
-    # Mốc là bảng rỗng: bất kỳ dòng nào xuất hiện đều là mã ghép mới.
-    if max_dt is not None:
-        print("có yêu cầu ghép mới — kiểm tra rồi xử mốc")
-        sys.exit(1)
-else:
-    if max_dt is not None:
-        if max_dt > prev_dt or (max_dt == prev_dt and cnt > prev_cnt):
-            print("có yêu cầu ghép mới — kiểm tra rồi xử mốc")
-            sys.exit(1)
-    if hien_str != raw:
-        ghi_nguyen_tu(moc_path, hien_str)
-
-print("ok")
-sys.exit(0)
+    # Ngoại lệ kỹ thuật (đĩa đầy, quyền ghi…): thoát mã khác 1 để bộ canh
+    # coi là phép kiểm hỏng, không tắt gateway không lý do.
+    sys.exit(3)
 PY
 }
