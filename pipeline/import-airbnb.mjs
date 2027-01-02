@@ -20,6 +20,8 @@ import { s08RowOf, s08Num, s08Int } from "./import-s08-row.mjs";
 import { bocS10, duBoLoc } from "./lib/s10-bang-hang.mjs";
 // claudedp-2911-8: tháng lịch của căn chi tiết S01 — đọc theo cấu trúc, nguồn có hơn một tên truy vấn lịch
 import { calendarMonthsOf } from "./lib/s01-lich.mjs";
+// ZC25: ảnh của bài S03 gộp theo từng link, không theo thứ tự nạp
+import { SQL_GOP_MEDIA_FILES, SQL_SNAPSHOT_ID_SOM_NHAT } from "./lib/gop-anh-bai.mjs";
 export { s08Num, s08Int }; // re-export — test cũ import từ đây
 
 // Luật khuôn tên thư mục dùng chung cho cả hai importer (PL1 mở lại vòng 4,
@@ -61,9 +63,9 @@ export function stripNullBytes(value) {
 }
 
 // meta.mediaFiles (v2) → giá trị cột media_files. Gắn snapshotId vào từng phần
-// tử: `file` tương đối theo thư mục snapshot, còn snapshot_id của dòng không đổi
-// khi bài xuất hiện lại ở snapshot sau (upsert theo post_id).
-// Không có ảnh → null (SQL NULL, để COALESCE giữ bản đã nạp trước).
+// tử: `file` tương đối theo thư mục snapshot, còn snapshot_id của dòng là bản thu
+// sớm nhất có bài, khác bản thu chứa ảnh được bù sau (lib/gop-anh-bai.mjs).
+// Không có ảnh → null (SQL NULL, để câu ghi giữ danh sách đã nạp trước).
 export function mediaFilesOf(item, snapshotId) {
   const mf = item?.meta?.mediaFiles;
   if (!Array.isArray(mf) || mf.length === 0) return null;
@@ -420,17 +422,17 @@ async function main() {
            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10::jsonb,$11,$12::jsonb,$13${giaTriAlbum})
            ON CONFLICT (post_id) DO UPDATE SET text = EXCLUDED.text,
              -- 2410-1 v2 (luật claudedp): captured_at = GIỜ THU snapshot (manifest.finishedAt
-             -- = airbnb_snapshots.collected_at), không bao giờ now(). Bảng giữ snapshot ĐẦU
-             -- (snapshot_id không đổi) → mốc = LEAST(cũ, EXCLUDED): nạp snapshot cũ hơn sau
-             -- vẫn hội tụ về mốc thu đầu, nạp lại không lệch thứ tự.
+             -- = airbnb_snapshots.collected_at), không bao giờ now(). Mốc = LEAST(cũ, EXCLUDED):
+             -- nạp snapshot cũ hơn sau vẫn hội tụ về mốc thu đầu. ZC25: snapshot_id theo cùng luật.
              captured_at = LEAST(stg_zalo_posts.captured_at, EXCLUDED.captured_at),
+             snapshot_id = ${SQL_SNAPSHOT_ID_SOM_NHAT},
 
              sender_name = COALESCE(EXCLUDED.sender_name, stg_zalo_posts.sender_name),
              sender_id = COALESCE(EXCLUDED.sender_id, stg_zalo_posts.sender_id),
              conversation_id = COALESCE(EXCLUDED.conversation_id, stg_zalo_posts.conversation_id),
              media = COALESCE(EXCLUDED.media, stg_zalo_posts.media),
              agent_id = COALESCE(EXCLUDED.agent_id, stg_zalo_posts.agent_id),
-             media_files = COALESCE(EXCLUDED.media_files, stg_zalo_posts.media_files)${capNhatAlbum}`,
+             media_files = ${SQL_GOP_MEDIA_FILES}${capNhatAlbum}`,
           [
             it.sourceId,
             manifest.snapshotId,

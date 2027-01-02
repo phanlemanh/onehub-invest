@@ -582,15 +582,18 @@ Bản máy kiểm (`contract/hop-dong.mjs`) đòi `pdpBookIt` có mặt ở phi�
 5. Snapshot có `error` (run failed) vẫn hợp lệ về hình dạng — dùng cho chẩn đoán,
    không dùng làm nguồn metrics.
 6. Ảnh `media/*` là PII tầng A (ADR-0007): chỉ máy local, không sync cloud.
-7. **Nạp lại stg từ raw (replay): snapshot tải-bù ảnh S03 phải nạp SAU CHÓT.**
-   Snapshot bù mang `manifest.coverage.loai = "tai-bu-anh-2511"` và tên theo
-   **giờ chạy** (từ 25/11; 5 snapshot 21–25/11 ghi trước đó mang tên NGÀY ĐĂNG —
-   `…2026-11-21T143738670 · …22T140520119 · …23T134413716 · …24T131547604 ·
-   …25T125516859`). Bộ nạp ghi `media_files` thay trọn khi giá trị khác null,
-   nên replay theo thuần thứ tự tên sẽ để bản gốc (entry lỗi) nạp sau đè ảnh đã
-   bù của 695 bài: 21/11 177 · 22/11 318 · 23/11 35 · 24/11 165 · 25/11 0.
-   Quy tắc: nạp snapshot thường theo tên trước, mọi snapshot
-   `coverage.loai = "tai-bu-anh-2511"` phase CUỐI — hàm sẵn
-   `sapXepReplay()` trong `pipeline/backfill-s03-media-2511.mjs`. Hai chỗ nạp
-   lại raw hiện biết: `scripts/zalo-import-daily.sh` khi state đặt lại về
-   `00000000T000000`, và `pipeline/finalize-hanoi.sh` trên DB mới.
+7. **Nạp lại stg từ raw: thứ tự nạp không quan trọng khi các bản thu của một
+   bài có cùng bộ link ảnh.** Bộ nạp gộp `media_files` theo từng link: bản tải
+   được > link chết (`http-404`) > lỗi khác; ngang nhau thì bản có `sha256`,
+   rồi tới `snapshotId` lớn hơn. Ảnh tải được không bị bản lỗi nạp sau thay,
+   nên nạp xuôi, nạp ngược, nạp lại hay bị ngắt rồi chạy tiếp đều ra một kết
+   quả (luật ở `pipeline/lib/gop-anh-bai.mjs`). Khi bộ link khác nhau giữa các
+   bản thu, link nào thuộc bài thì theo `payload.media` của bản nạp sau cùng;
+   raw tới 30/12 chưa có bài nào như vậy.
+   `snapshot_id` của bài là bản thu có `finishedAt` sớm nhất, bằng giờ thì mã
+   nhỏ hơn; bài đang trống `captured_at` thì giữ mã cũ.
+   Snapshot tải bù ảnh S03 mang `manifest.coverage.loai = "tai-bu-anh-2511"`:
+   35 bản bù tính tới 30/12, trong đó 5 bản của 21–25/11 mang tên NGÀY ĐĂNG,
+   30 bản sau mang tên giờ chạy. Chúng nạp như mọi snapshot khác.
+   Điều này KHÔNG phải lời cho nạp lại từ đầu trên DB máy thu: lượt ấy cần
+   khung giờ riêng do giám sát xếp.

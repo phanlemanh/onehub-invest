@@ -5,23 +5,21 @@
 //
 // Cách làm: MỖI LÔ (một ngày đăng) viết MỘT snapshot zalo-agent MỚI đúng hợp đồng
 // (items payload NGUYÊN VĂN dựng từ stg + meta.mediaFiles ĐỦ cả ảnh sống lẫn ảnh
-// sửa — bộ nạp thay TOÀN BỘ media_files khi giá trị khác null, thiếu entry sống
-// là mất entry tốt). Ảnh sống CHÉP bytes từ snapshot gốc và giữ nguyên entry
+// sửa). Ảnh sống CHÉP bytes từ snapshot gốc và giữ nguyên entry
 // (bỏ snapshotId cũ để bộ nạp đóng dấu snapshot bù); ảnh lỗi TẢI LẠI qua chính
 // fetchMessageMedia của dist ĐÃ TRIỂN KHAI (cùng allowlist zdn.vn + r2.dev +
 // hậu tố máy thu, cùng fallback /jpg/). Entry 'http-404' = link chết, GIỮ NGUYÊN
 // không tái tải. Rồi nạp bằng import-airbnb.mjs — RAW BẤT BIẾN: chỉ ghi snapshot
-// mới, không sửa/xoá snapshot hay manifest cũ; importer idempotent (ON CONFLICT
-// post_id DO UPDATE media_files).
+// mới, không sửa/xoá snapshot hay manifest cũ; nạp lại bao nhiêu lần cũng ra
+// một kết quả (bộ nạp gộp ảnh theo từng link, lib/gop-anh-bai.mjs).
 //
 // Bên đọc giải file ảnh theo entry.snapshotId (media-rows.mjs localFile) nên mọi
 // entry trong snapshot bù trỏ file trong snapshot bù — chép bytes là bắt buộc.
 //
 // TÊN SNAPSHOT BÙ theo GIỜ CHẠY (không phải ngày đăng) — xếp sau chót mọi
-// snapshot gốc lịch sử. NẠP LẠI từ raw PHẢI xếp qua sapXepReplay(): snapshot bù
-// (coverage.loai = 'tai-bu-anh-2511', gồm 5 snapshot 21-25/11 đã ghi khi còn đặt
-// tên theo ngày đăng) luôn nạp PHASE CUỐI, nếu không bản gốc mang entry lỗi nạp
-// sau sẽ đè ảnh đã bù.
+// snapshot gốc lịch sử (5 snapshot 21-25/11 ghi trước đó mang tên ngày đăng).
+// Nạp lại từ raw theo thứ tự nào cũng được: từ ZC25 bộ nạp gộp ảnh theo từng
+// link, entry lỗi không đè ảnh tải được (lib/gop-anh-bai.mjs).
 //
 // Dùng:
 //   node backfill-s03-media-2511.mjs --check                 chỉ đo, không ghi không mạng
@@ -29,7 +27,8 @@
 //        [--den <YYYY-MM-DD>] [--toc-do 30] [--den-gio <ISO>] [--bo-qua-http-400] [--kho <URL>]
 //        [--root <snapshots>] [--dist <media-fetch.js>] [--suffix-file <tệp>]
 // Dừng mềm --den-gio để nhường việc nặng; gặp http-403/429: dừng HẲN, thoát 3 —
-// BÁO LL, không tự chạy lại.
+// BÁO LL, không tự chạy lại. Nạp snapshot vừa ghi hỏng: dừng, thoát 4 — snapshot
+// đã nằm trên đĩa, sửa lỗi rồi chạy đúng dòng lệnh nạp lại được in ra.
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { gzipSync } from "node:zlib";
@@ -46,6 +45,7 @@ const KHO_MAC_DINH = process.env.DATABASE_URL ?? "postgres://oneinvest:oneinvest
 const SCHEMA_VERSION = 6; // kênh S03 ghi 6 (như collector)
 const MA_DUNG = 0;
 const MA_BI_CHAN = 3;
+const MA_NAP_HONG = 4; // snapshot đã ghi xong mà chưa vào DB
 
 const arg = (ten, macDinh) => {
   const i = process.argv.indexOf(`--${ten}`);
@@ -128,33 +128,6 @@ export function docSuffixes(file = SUFFIX_MAC_DINH) {
     }
   }
   return [...new Set(suffixes)];
-}
-
-/**
- * sapXepReplay — thứ tự NẠP LẠI từ raw (lớp hai của lời giải claudedp-2511-52/54):
- * snapshot thường theo tên (thời gian thu), snapshot BÙ (coverage.loai =
- * 'tai-bu-anh-2511') LUÔN phase CUỐI — giữ nguyên thứ tự tên trong từng nhóm.
- * Lý do: bộ nạp ghi media_files thay trọn khi giá trị khác null; 5 snapshot bù
- * 21-25/11 mang tên NGÀY ĐĂNG (xếp giữa các snapshot gốc cùng ngày) nên replay
- * theo tên trần sẽ đè ảnh đã bù của ~695 bài — bắt buộc phase cuối. Mọi công cụ
- * nạp lại raw PHẢI đi qua hàm này (đọc manifest từng thư mục; thiếu manifest →
- * nhóm thường).
- */
-export async function sapXepReplay(dirs) {
-  const thuong = [];
-  const buu = [];
-  for (const d of dirs) {
-    let laBuu = false;
-    try {
-      const m = JSON.parse(await readFile(join(d, "manifest.json"), "utf8"));
-      laBuu = m?.coverage?.loai === "tai-bu-anh-2511";
-    } catch {
-      // thiếu/hỏng manifest — xếp nhóm thường, bộ nạp tự xử (chờ 30′ hay mồ côi)
-    }
-    (laBuu ? buu : thuong).push(d);
-  }
-  const theoTen = (a, b) => a.localeCompare(b);
-  return [...thuong.sort(theoTen), ...buu.sort(theoTen)];
 }
 
 /**
@@ -362,7 +335,6 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
     await c.end();
     if (baiHomNgay.length === 0) continue;
     // tên theo GIỜ CHẠY (không phải ngày đăng): xếp SAU mọi snapshot gốc lịch sử
-    // → nạp lại raw theo thứ tự tên luôn nạp bản bù sau chót, ảnh bù không bị đè
     const bay = new Date();
     const msc = `${bay.toISOString().slice(0, 10)}T${String(bay.getUTCHours()).padStart(2, "0")}${String(bay.getUTCMinutes()).padStart(2, "0")}${String(bay.getUTCSeconds()).padStart(2, "0")}${String(bay.getUTCMilliseconds()).padStart(3, "0")}`;
     const dirMoi = join(root, "hanoi", `hanoi__zalo-agent__${msc}`);
@@ -377,11 +349,17 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
       const out = execFileSync(process.execPath, [importer, join(root, "hanoi", kq.snapshotId)], {
         encoding: "utf8",
         cwd: join(GOC, "pipeline"),
+        env: { ...process.env, DATABASE_URL: kho }, // ZC25: nạp vào đúng DB của --kho, không rơi về DB máy thu
       });
       console.log(out.trim().split("\n").slice(-2).join("\n"));
     } catch (e) {
-      // lỗi nạp — snapshot đã nằm trong hàng đợi của lượt nạp thường, lượt sau tự nạp lại (idempotent)
-      console.error(`⚠️ nạp lỗi (hàng đợi sẽ nạp lại): ${String(e.message).split("\n")[0]}`);
+      // Dừng ngay, không gọi nguồn cho ngày kế. Lượt nạp thường KHÔNG chắc vớt được snapshot này: tên nó là giờ
+      // bắt đầu tải, con trỏ nạp có thể đã đi qua giờ ấy trong lúc tải.
+      console.error(String(e.message).split("\n")[0]); // stderr của bộ nạp đã ra màn hình
+      console.error(`❌ nạp hỏng: snapshot ${kq.snapshotId} đã ghi trên đĩa mà CHƯA vào DB — dừng, không tải ngày kế. Sửa lỗi rồi nạp lại:`);
+      console.error(`node "${importer}" "${join(root, "hanoi", kq.snapshotId)}"`);
+      if (kho !== KHO_MAC_DINH) console.error("(đặt DATABASE_URL bằng đúng giá trị --kho vừa dùng trước khi chạy dòng trên)");
+      process.exit(MA_NAP_HONG);
     }
     tong.snapshot += 1;
     tong.bai += kq.soBai;

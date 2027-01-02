@@ -8,7 +8,7 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh thu-tu
-    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, pipeline/tests/nap-lai-raw-s03.itest.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
+    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, pipeline/tests/nap-lai-raw-s03.itest.mjs, pipeline/tests/gian-nap-lai-raw.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
     expected: "Mỗi ô của bảng ca (gốc lỗi, 404, tải được × bù lỗi, 404, tải được) nạp theo mọi thứ tự và nạp lại lần hai: danh sách ảnh trong DB bằng nhau từng phần tử, kể cả thứ tự, và bằng kết quả viết tay cho từng ô. Có bài nhiều ảnh mà mỗi ảnh được cứu bởi một bản khác nhau, bài ở hai bản bù, ảnh tải được thiếu mã băm. Hai kết nối nạp cùng một bài cùng lúc, giao dịch chồng nhau, theo cả hai thứ tự commit: kết quả như nạp lần lượt. Bản bù do ghiSnapshotBuu thật ghi ra. Chiều đỏ: bản sao trả lại luật thay trọn danh sách thì ca «bù trước gốc» đỏ, gọi tên ô; bản sao ghép ảnh giữ lại xuống cuối thì ca thứ tự đỏ. In số ô đã thử. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E2
@@ -17,7 +17,7 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh luat-cu
-    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, pipeline/tests/nap-lai-raw-s03.itest.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
+    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, pipeline/tests/nap-lai-raw-s03.itest.mjs, pipeline/tests/gian-nap-lai-raw.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
     expected: "Bốn ca của AC-2 và ca snapshot_id, mỗi ca một dòng đạt; ca «không có danh sách ảnh» tách media vắng, null, rỗng. Mọi cột khác của stg_zalo_posts bằng kết quả của bộ nạp trước vòng này trên cùng bản thu, so theo danh sách cột đọc từ lược đồ. Câu ghi của mọi nguồn khác trong import-airbnb.mjs không đổi chữ nào so với commit gốc. Chiều đỏ: bản sao luôn giữ danh sách cũ thì ca «link mới» đỏ; bản sao giữ snapshot_id của bản nạp đầu thì ca «bù trước gốc» của snapshot_id đỏ. Ba ca snapshot_id: nạp bù trước gốc ra mã bản gốc; bài trống captured_at giữ mã cũ; một lượt 15 phút bình thường có bài cũ gửi lại không đổi mã của bài nào. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -26,7 +26,7 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh ngat
-    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, scripts/zalo-import-daily.sh, pipeline/tests/nap-lai-raw-s03.itest.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
+    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, scripts/zalo-import-daily.sh, pipeline/tests/nap-lai-raw-s03.itest.mjs, pipeline/tests/gian-nap-lai-raw.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
     expected: "Chạy chính zalo-import-daily.sh trong ROOT tạm với bộ nạp thật và DB dùng một lần; chỉ các bước sau nạp là giả. Năm chỗ ngắt: hai lần bằng trần nạp, một lần bản thu thiếu manifest, một lần kill -9 bộ nạp lúc giao dịch còn mở, một lần kill -9 tệp bọc sau COMMIT trước khi ghi con trỏ. Mỗi lần kiểm trước là lượt ĐÃ ngắt thật (mã thoát khác 0, con trỏ ở giữa) rồi mới chạy tiếp. Mọi cột của mọi bài bằng lượt không ngắt, bằng kết quả của tệp bọc và bộ nạp cũ khi không ngắt, và số bài có ảnh bằng số đếm riêng từ tệp. Chiều đỏ: tệp bọc và lệnh tải bù cùng lấy từ commit gốc, bị ngắt sau 25/11: phải đã nạp trên 0 bản, con trỏ đã qua 25/11, rồi đỏ vì bài mất ảnh, không vì thiếu hàm. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
@@ -35,7 +35,7 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh khong-bo
-    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, scripts/zalo-import-daily.sh, pipeline/tests/nap-lai-raw-s03.itest.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
+    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, scripts/zalo-import-daily.sh, pipeline/tests/nap-lai-raw-s03.itest.mjs, pipeline/tests/gian-nap-lai-raw.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
     expected: "Sau mỗi lần ngắt của E3 và chạy tới hết: tập snapshot_id trong airbnb_snapshots bằng tập thư mục có manifest trên đĩa, con trỏ bằng tên lớn nhất. Bản thu .partial và bản mồ côi không tính, có ca riêng. Chiều đỏ: tệp bọc và lệnh tải bù từ commit gốc bỏ đúng các bản bù có tên cũ hơn con trỏ, phép kiểm gọi tên từng bản và tập bị bỏ bằng đúng tập ấy. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -44,7 +44,7 @@ evals:
     layer: backend-effect
     chay_rieng: true
     cmd: bash _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh finalize
-    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, pipeline/finalize-hanoi.sh, pipeline/tests/nap-lai-raw-s03.itest.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
+    paths: [pipeline/lib/gop-anh-bai.mjs, pipeline/import-airbnb.mjs, pipeline/finalize-hanoi.sh, pipeline/tests/nap-lai-raw-s03.itest.mjs, pipeline/tests/gian-nap-lai-raw.mjs, _acceptance/nap-lai-raw-s03-chiu-ngat/probes/db.sh]
     expected: "finalize-hanoi.sh thật; lệnh docker trong PATH thay bằng tệp chuyển câu hỏi sang DB dùng một lần, các bước từ 2 trở đi là giả. DB trống, ngắt sau một nửa số bản thu, chạy lại: đủ bản thu, số bài có ảnh bằng số đếm riêng từ tệp. Lượt thứ ba nạp 0 bản, DB không đổi. Chiều đỏ: bộ nạp cũ thì số bài có ảnh thấp hơn, gọi tên bài mất. Thoát 0."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6

@@ -1,8 +1,7 @@
-// zalo-import-replay.test.mjs — ZC20 (claudedp-2511-56): replay trọn từ state 0
-// phải xếp snapshot bù ảnh S03 (coverage.loai=tai-bu-anh-2511) PHASE CUỐI —
-// bản gốc cùng ngày tên muộn hơn nạp trước không được đè ảnh đã bù (695 bài).
-// Dùng đúng 5 tên snapshot bù 21–25/11 + 1 gốc 21/11 tên muộn hơn. Harness giống
-// zalo-import-tran.test.mjs: ROOT tmp, bước pipeline là fixture, không đụng DB.
+// zalo-import-replay.test.mjs — nạp lại từ con trỏ mốc 0 (ZC25, thay luật xếp bản bù xuống cuối của ZC20): tệp bọc nạp MỌI bản thu
+// theo đúng thứ tự tên, kể cả bản bù ảnh S03 mang tên ngày đăng, và bị ngắt ở đâu thì lượt sau chạy tiếp ở đó. Ảnh không mất vì bộ nạp
+// gộp theo từng link (pipeline/lib/gop-anh-bai.mjs; đo trên DB ở pipeline/tests/nap-lai-raw-s03.itest.mjs).
+// Năm tên bản bù 21–25/11 có thật + một bản gốc 21/11 tên muộn hơn. Giàn giống zalo-import-tran.test.mjs: ROOT tạm, bước pipeline giả, không DB.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -15,12 +14,10 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SCRIPT = join(REPO, "scripts", "zalo-import-daily.sh");
 const NODE = process.execPath;
 const XONG = "process.exit(0);\n";
+// bộ nạp giả: ghi sổ tên bản thu; bản nằm trong NAP_HONG thì hỏng
 const NAP_GIA = `import fs from "node:fs"; import p from "node:path"; const __dirname=p.dirname(new URL(import.meta.url).pathname);
-fs.appendFileSync(p.join(__dirname,"logs","so-nap.txt"),p.basename(process.argv[2])+"\\n");process.exit(0);\n`;
-const MODULE_GIA = existsSync(join(REPO, "pipeline", "backfill-s03-media-2511.mjs"))
-  ? readFileSync(join(REPO, "pipeline", "backfill-s03-media-2511.mjs"), "utf8")
-  : null;
-
+const ten=p.basename(process.argv[2]); if(ten===process.env.NAP_HONG)process.exit(1);
+fs.appendFileSync(p.join(__dirname,"logs","so-nap.txt"),ten+"\\n");process.exit(0);\n`;
 const dungMoi = () => {
   const root = mkdtempSync(join(tmpdir(), "zalo-replay-"));
   mkdirSync(join(root, "scripts", "lib"), { recursive: true });
@@ -33,13 +30,6 @@ const dungMoi = () => {
   writeFileSync(join(root, "pipeline", "import-airbnb.mjs"), NAP_GIA);
   writeFileSync(join(root, "pipeline", "doc-gop-hang-ngay.sh"), "exit 0\n");
   symlinkSync(NODE, join(root, "node-dong-ho"));
-  if (MODULE_GIA) {
-    // module THẬT (sapXepReplay) vào fixture pipeline — pg mượn node_modules của REPO
-    writeFileSync(join(root, "pipeline", "backfill-s03-media-2511.mjs"), MODULE_GIA);
-    try {
-      symlinkSync(join(REPO, "pipeline", "node_modules"), join(root, "pipeline", "node_modules"));
-    } catch {}
-  }
   // 5 snapshot bù (coverage.loai=tai-bu-anh-2511) + 1 gốc 21/11 tên muộn hơn
   const buu = [
     "hanoi__zalo-agent__2026-11-21T143738670",
@@ -82,32 +72,46 @@ const docState = (root, ten = "apify-daily.state") => {
   return existsSync(f) ? readFileSync(f, "utf8").trim() : "00000000T000000";
 };
 
-test("replay state 0: gốc 21/11 tên muộn nạp TRƯỚC, cả 5 snapshot bù phase cuối; state = mốc lớn nhất", { skip: !MODULE_GIA && "cần pipeline/backfill-s03-media-2511.mjs trong REPO" }, async () => {
+const GOC_MUON = "hanoi__zalo-agent__2026-11-21T193000000"; // bản gốc 21/11 tên muộn hơn bản bù cùng ngày
+const theoTen = (buu) => [buu[0], GOC_MUON, ...buu.slice(1)];
+
+test("nạp lại từ mốc 0: mọi bản thu theo đúng thứ tự tên, bản bù không xếp riêng; con trỏ = mốc lớn nhất", async () => {
   const { root, buu } = dungMoi();
   try {
     const r = await chay(root);
-    assert.match(r.out, /replay từ state 0 — snapshot bù ảnh S03 xếp phase cuối/, "phải đi nhánh replay");
-    const so = docSo(root);
-    assert.deepEqual(so, [
-      "hanoi__zalo-agent__2026-11-21T193000000", // gốc tên muộn hơn cùng ngày — nạp TRƯỚC
-      ...buu, // cả 5 bù phase cuối, theo thứ tự tên trong nhóm
-    ], `thứ tự nạp sai: ${JSON.stringify(so)}`);
-    // state = mốc lớn nhất trong các tên đã nạp (25/11 của snapshot bù) — không bao giờ bị kéo lùi
+    assert.match(r.out, /bước truoc-lan-claude mã 0 /, r.out); // phần nạp xong; các bước sau không thuộc ca này
+    assert.deepEqual(docSo(root), theoTen(buu), "thứ tự nạp sai");
     assert.equal(docState(root), "2026-11-25T125516859");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
 
-test("lượt thường (LAST có mốc): thứ tự tên nguyên bản, KHÔNG đi nhánh replay", { skip: !MODULE_GIA && "cần pipeline/backfill-s03-media-2511.mjs trong REPO" }, async () => {
+test("nạp lại từ mốc 0 bị ngắt: lượt sau chạy tiếp đúng chỗ, không bản nào bị bỏ hay nạp hai lần", async () => {
+  const { root, buu } = dungMoi();
+  const du = theoTen(buu);
+  try {
+    for (const [k, hong] of du.entries()) {
+      const r = await chay(root, { NAP_HONG: hong });
+      assert.equal(r.status, 1, `ngắt tại ${hong} phải thoát 1`);
+      assert.doesNotMatch(r.out, /truoc-lan-claude/, "phần nạp hỏng thì không chạy tiếp bước sau");
+      assert.deepEqual(docSo(root), du.slice(0, k), `ngắt tại ${hong}: sổ nạp sai`);
+      assert.equal(docState(root), k === 0 ? "00000000T000000" : du[k - 1].split("__").pop());
+    }
+    const r = await chay(root);
+    assert.match(r.out, /bước truoc-lan-claude mã 0 /, r.out); // phần nạp xong; các bước sau không thuộc ca này
+    assert.deepEqual(docSo(root), du);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("lượt thường (con trỏ có mốc): chỉ nạp bản thu sau mốc", async () => {
   const { root } = dungMoi();
   try {
     writeFileSync(join(root, "pipeline", "logs", "apify-daily.state"), "2026-11-25T000000000");
-    const r = await chay(root);
-    assert.doesNotMatch(r.out, /replay từ state 0/);
-    const so = docSo(root);
-    // chỉ snapshot tên > state được nạp: 25/11 bù duy nhất qua cửa; 21-24/11 đã ≤ state
-    assert.deepEqual(so, ["hanoi__zalo-agent__2026-11-25T125516859"]);
+    await chay(root);
+    assert.deepEqual(docSo(root), ["hanoi__zalo-agent__2026-11-25T125516859"]);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

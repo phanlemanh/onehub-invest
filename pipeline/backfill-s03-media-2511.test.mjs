@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { entryCua, docSuffixes, chepAnhSong, ghiSnapshotBuu, sapXepReplay } from "./backfill-s03-media-2511.mjs";
+import { entryCua, docSuffixes, chepAnhSong, ghiSnapshotBuu } from "./backfill-s03-media-2511.mjs";
 
 const HERE = dirname(new URL(import.meta.url, "file:").pathname);
 const GOC = dirname(HERE);
@@ -367,43 +367,6 @@ test("(c) dừng mềm giữa bài: bài chưa xong bị BỎ — không bao gi�
     srv.close();
     rmSync(t.home, { recursive: true, force: true });
   }
-});
-
-test("sapXepReplay: snapshot bù (coverage.loai=tai-bu-anh-2511) luôn phase cuối, mỗi nhóm giữ thứ tự tên", async () => {
-  const home = mkdtempSync(join(tmpdir(), "replay-"));
-  const goc = join(home, "snapshots", "hanoi");
-  const ten = [
-    "hanoi__zalo-agent__2026-11-21T143738670", // bù (đã ghi 25/11)
-    "hanoi__zalo-agent__2026-11-21T190000000", // gốc cùng ngày — tên MUỘN hơn bù
-    "hanoi__zalo-agent__2026-11-22T140520119", // bù
-    "hanoi__zalo-agent__2026-11-22T193000000", // gốc
-    "hanoi__zalo-agent__2026-11-25T125516859", // bù
-  ];
-  for (const [i, d] of ten.entries()) {
-    mkdirSync(join(goc, d), { recursive: true });
-    const laBuu = i % 2 === 0;
-    writeFileSync(join(goc, d, "manifest.json"), JSON.stringify({
-      snapshotId: d,
-      coverage: laBuu ? { loai: "tai-bu-anh-2511" } : { discovered: 1 },
-    }));
-  }
-  const thuTu = await sapXepReplay(ten.map((d) => join(goc, d)));
-  assert.deepEqual(
-    thuTu.map((d) => d.split("/").pop()),
-    [
-      "hanoi__zalo-agent__2026-11-21T190000000",
-      "hanoi__zalo-agent__2026-11-22T193000000",
-      "hanoi__zalo-agent__2026-11-21T143738670",
-      "hanoi__zalo-agent__2026-11-22T140520119",
-      "hanoi__zalo-agent__2026-11-25T125516859",
-    ],
-    "gốc trước (theo tên), cả ba snapshot bù phase cuối",
-  );
-  // thiếu manifest → nhóm thường, không nổ
-  mkdirSync(join(goc, "hanoi__zalo-agent__2026-11-20T000000000"), { recursive: true });
-  const thuTu2 = await sapXepReplay([join(goc, "hanoi__zalo-agent__2026-11-20T000000000"), ...thuTu]);
-  assert.equal(thuTu2[0].split("/").pop(), "hanoi__zalo-agent__2026-11-20T000000000");
-  rmSync(home, { recursive: true, force: true });
 });
 
 test("(1) nạp lại raw theo thứ tự tên vẫn giữ ảnh đã bù (tên bù theo giờ chạy xếp sau chót)", { skip: !process.env.DATABASE_URL && "cần DATABASE_URL (npm test pipeline cấp DB riêng lượt)" }, async () => {

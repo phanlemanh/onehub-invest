@@ -248,7 +248,29 @@ fi
 canh_gio "$TRAN_TONG" "$CANH_BAO" "lượt" "-$PGID_LUOT"
 DONG_HO_TONG_PID="${DONG_HO_PID:-}" # PID riêng cho trap (khi node thật thiếu thì rỗng)
 trap '[ -n "$DONG_HO_TONG_PID" ] && kill "$DONG_HO_TONG_PID" 2>/dev/null; if [ -f "$LOCK_DIR/pid" ] && grep -qx "$$" "$LOCK_DIR/pid" 2>/dev/null; then rm -rf "$LOCK_DIR" 2>/dev/null; fi' EXIT
-LAST=$(cat "$STATE" 2>/dev/null || echo "00000000T000000")
+# <<<CON-TRO-NAP (ZC25) — khối này GIỐNG HỆT ở zalo-import-daily.sh và apify-facebook-daily.sh
+# doc_con_tro <tệp>: in mốc đã nạp tới. Tệp vắng = lần đầu, mốc 0. Tệp có mặt mà rỗng, sai khuôn hay không đọc được
+# thì trả 3, không in gì: trước ZC25 ca ấy lặng lẽ nạp lại từ đầu (khoảng 3 giờ máy). Khuôn bằng TS_RE ở dưới.
+doc_con_tro() {
+  local moc khuon='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}([0-9]{3})?(-[0-9]+)?Z?$'
+  if [ ! -e "$1" ] && [ ! -L "$1" ]; then echo "00000000T000000"; return 0; fi
+  moc=$(cat "$1" 2>/dev/null | tr '\000' '?'; exit "${PIPESTATUS[0]}") || return 3
+  [ "$moc" = "00000000T000000" ] || [[ "$moc" =~ $khuon ]] || return 3
+  printf '%s\n' "$moc"
+}
+# ghi_con_tro <tệp> <mốc>: ghi ra tệp tạm cùng thư mục rồi đổi tên — bị giết giữa chừng thì tệp còn trọn mốc cũ.
+# Tên tạm cố định: hai tệp bọc cùng giữ một khoá nên không ghi chồng, và lượt sau tự dọn tệp tạm sót lại.
+ghi_con_tro() {
+  printf '%s\n' "$2" > "$1.tam" && mv -f "$1.tam" "$1" || { echo "⚠️ không ghi được con trỏ $1 — lượt sau nạp lại từ mốc cũ" >&2; return 1; }
+}
+# bao_con_tro_hong <tệp>: con trỏ TIN hỏng — người phải đặt lại mốc, máy không đoán.
+bao_con_tro_hong() {
+  echo "❌ con trỏ nạp hỏng (rỗng, sai khuôn hoặc không đọc được): $1 — dừng, không nạp bản nào, không ghi đè tệp" >&2
+  echo "   KHÔNG xoá tệp, KHÔNG đặt về 00000000T000000: cả hai đều nạp lại từ đầu, mất khoảng 3 giờ máy." >&2
+  echo "   Mốc đúng là bản thu S03 mới nhất đã nạp: SELECT max(split_part(snapshot_id, '__', 3) COLLATE \"C\") FROM airbnb_snapshots WHERE source = 'zalo-agent'; ghi mốc ấy vào tệp rồi chạy lại." >&2
+}
+# CON-TRO-NAP>>>
+LAST=$(doc_con_tro "$STATE") || { bao_con_tro_hong "$STATE"; exit 3; }
 MAXTS="$LAST"
 FAILED=0
 # Chỉ nhận TS đúng dạng mốc thời gian (BÁO 2410-2, mở lại 2310-8 vòng 3):
@@ -258,7 +280,7 @@ FAILED=0
 # HOẶC kèm hậu tố '-n' khi trùng mili-giây. Sort chuỗi vẫn đúng thứ tự vì
 # các khuôn chia sẻ tiền tố tới giây (state 6 số cũ giữ nguyên).
 # GIỐNG HỆT apify-facebook-daily.sh — hai bản phải không lệch nhau (BÁO 2510-5).
-DANH_SACH="" # ZC20: danh sách snapshot vòng liệt kê gom, vòng nạp đọc
+DANH_SACH="" # danh sách snapshot vòng liệt kê gom, vòng nạp đọc
 TS_RE='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}([0-9]{3})?(-[0-9]+)?Z?$'
 # 0311-8: ls -1d với glob vượt ARG_MAX (11.082 thư mục ≈ 1MB > 1.048.576) —
 # ls thoát 126 'Argument list too long', 2>/dev/null nuốt lỗi → vòng lặp rỗng
@@ -294,22 +316,8 @@ LOC=$(printf '%s\n' "$DS_DIR" | awk -v re="$TS_RE" '
   echo "❌ lỗi liệt kê snapshot (awk)" >&2; exit 3
 }
 DANH_SACH=$(printf '%s\n' "$LOC" | sort | awk '{ sub(/^[^ ]+ /, ""); print }')
-# ZC20 (claudedp-2511-56): replay trọn từ state 0 — snapshot bù ảnh S03
-# (coverage.loai=tai-bu-anh-2511) nạp PHASE CUỐI, nếu không bản gốc cùng ngày
-# tên muộn hơn đè ảnh đã bù (695 bài 21–24/11 — DATA-CONTRACT «Quy tắc tiêu
-# thụ» điều 7). Lượt thường (LAST ≠ 0) giữ nguyên thứ tự tên. Module vắng
-# (checkout chưa gộp ZC20) → giữ thứ tự tên như cũ.
-if [ "$LAST" = "00000000T000000" ] && [ -n "$DANH_SACH" ] && [ -f "$ROOT/pipeline/backfill-s03-media-2511.mjs" ]; then
-  REPLAY_MODULE="$ROOT/pipeline/backfill-s03-media-2511.mjs"
-  export REPLAY_MODULE
-  DANH_SACH="$(printf '%s\n' "$DANH_SACH" | node --input-type=module -e '
-    const { sapXepReplay } = await import(process.env.REPLAY_MODULE);
-    const dong = (await new Response(process.stdin).text()).split("\n").filter((l) => l.trim() !== "");
-    process.stdout.write((await sapXepReplay(dong)).join("\n"));
-  ')" || { echo "❌ sapXepReplay lỗi — dừng (fail-closed)" >&2; exit 3; }
-  echo "[zalo-import-daily] replay từ state 0 — snapshot bù ảnh S03 xếp phase cuối (DATA-CONTRACT điều 7)"
-fi
-# Vòng nạp: thân vòng cũ nguyên văn, chạy trên danh sách đã gom (đã xếp lại nếu là lượt replay).
+# Vòng nạp theo đúng thứ tự tên. ZC25: bản bù ảnh S03 không cần xếp cuối nữa, bộ nạp gộp ảnh theo từng link
+# (pipeline/lib/gop-anh-bai.mjs, DATA-CONTRACT «Quy tắc tiêu thụ» điều 7) nên ngắt ở đâu chạy tiếp ở đó.
 for SNAP in $DANH_SACH; do
   TS=${SNAP##*__}  # 0412-6: không sinh tiến trình con
   if [[ "$TS" > "$LAST" ]]; then
@@ -322,7 +330,7 @@ for SNAP in $DANH_SACH; do
         break
       fi
       echo "⚠️ snapshot mồ côi (thiếu manifest, ≥30′) — bỏ qua, đi tiếp: $SNAP"
-      [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS" && echo "$MAXTS" > "$STATE"
+      [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS" && ghi_con_tro "$STATE" "$MAXTS"
       continue
     fi
     # 1711-4 lần 4 (d): trần phần nạp xét NGAY TRƯỚC khi nạp thật — sau lọc
@@ -342,10 +350,10 @@ for SNAP in $DANH_SACH; do
     # 1711-4 lần 4 (a): ghi state TĂNG DẦN sau MỖI nạp thành công — đồng hồ trần
     # (hoặc mất điện) cắt giữa chuỗi chỉ mất đúng snapshot đang nạp dở, không
     # bao giờ nạp lại cả chuỗi như bản cũ (state chỉ ghi cuối vòng).
-    [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS" && echo "$MAXTS" > "$STATE"
+    [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS" && ghi_con_tro "$STATE" "$MAXTS"
   fi
 done
-echo "$MAXTS" > "$STATE"
+ghi_con_tro "$STATE" "$MAXTS"
 
 if [ "$FAILED" != "0" ]; then
   # 1711-4: 124 = chạm trần nạp (khác 1 = lỗi nạp thường) — cùng ý: bỏ qua
@@ -362,10 +370,16 @@ fi
 #   trỏ, dừng vòng hồ sơ, báo JOB FAIL; lượt sau (khi đã áp 080) nạp lại đủ. Nạp hỏng cũng giữ con trỏ.
 # - Hồ sơ hỏng không chặn chuỗi tin: transform/media/refresh vẫn chạy, mã thoát cuối mang lỗi hồ sơ.
 HS_STATE="$ROOT/pipeline/logs/s03-ho-so.state"
-HS_LAST=$(cat "$HS_STATE" 2>/dev/null || echo "00000000T000000")
-HS_MAX="$HS_LAST"
 HS_RC=0
-HS_DIRS=$(find "$ROOT/collector/snapshots" -maxdepth 2 -type d -name '*__s03-ho-so__*') || { echo "❌ lỗi liệt kê snapshot hồ sơ (find)" >&2; HS_RC=3; HS_DIRS=""; }
+HS_DIRS=""
+# ZC25: con trỏ hồ sơ hỏng thì bỏ vòng hồ sơ và giữ nguyên tệp; chuỗi tin vẫn chạy, mã thoát cuối là 3
+if HS_LAST=$(doc_con_tro "$HS_STATE"); then
+  HS_DIRS=$(find "$ROOT/collector/snapshots" -maxdepth 2 -type d -name '*__s03-ho-so__*') || { echo "❌ lỗi liệt kê snapshot hồ sơ (find)" >&2; HS_RC=3; HS_DIRS=""; }
+else
+  echo "❌ con trỏ hồ sơ hỏng (rỗng, sai khuôn hoặc không đọc được): $HS_STATE — bỏ vòng hồ sơ, không ghi đè tệp; đặt lại mốc rồi chạy lại" >&2
+  HS_RC=3
+fi
+HS_MAX="$HS_LAST"
 for SNAP in $(printf '%s\n' "$HS_DIRS" | while read -r d; do
     [ -n "$d" ] || continue
     b=${d##*/}; [ "${b#.}" != "$b" ] && continue
@@ -381,7 +395,7 @@ for SNAP in $(printf '%s\n' "$HS_DIRS" | while read -r d; do
       echo "⏸ snapshot hồ sơ chưa xong (thiếu manifest, <30′): $SNAP — giữ con trỏ hồ sơ"; break
     fi
     echo "⚠️ snapshot hồ sơ mồ côi (thiếu manifest, ≥30′) — bỏ qua, đi tiếp: $SNAP"
-    HS_MAX="$TS"; echo "$HS_MAX" > "$HS_STATE"; continue
+    HS_MAX="$TS"; ghi_con_tro "$HS_STATE" "$HS_MAX"; continue
   fi
   # 1711-4 lần 4 (d): trần phần nạp xét NGAY TRƯỚC khi nạp thật (sau lọc hồ sơ
   # đã-nạp và đã-skip mồ côi) — không còn hồ sơ chờ nạp thì không được báo 124
@@ -403,9 +417,9 @@ for SNAP in $(printf '%s\n' "$HS_DIRS" | while read -r d; do
   fi
   # 1711-4 lần 4 (a): con trỏ hồ sơ ghi tăng dần mỗi nạp thành công — cắt giữa
   # vòng chỉ mất đúng hồ sơ đang nạp dở (khuôn vòng tin)
-  HS_MAX="$TS"; echo "$HS_MAX" > "$HS_STATE"
+  HS_MAX="$TS"; ghi_con_tro "$HS_STATE" "$HS_MAX"
 done
-echo "$HS_MAX" > "$HS_STATE"
+[ -n "$HS_MAX" ] && ghi_con_tro "$HS_STATE" "$HS_MAX"   # trống = con trỏ hỏng, giữ nguyên tệp
 # Từ đây trở xuống là làn Claude (AU3 Ngoài-3): chạy đủ các bước như cũ nhưng thoát bằng mã của bước
 # hỏng ĐẦU TIÊN để launchd thấy lỗi.
 . "$ROOT/scripts/lib/job-step.sh"

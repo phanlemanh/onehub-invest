@@ -111,7 +111,29 @@ done
 echo $$ > "$LOCK_DIR/pid"; date +%s > "$LOCK_DIR/luc"
 trap 'rm -rf "$LOCK_DIR" 2>/dev/null; [ -n "${TMPLOG:-}" ] && rm -f "$TMPLOG"' EXIT
 # đọc state SAU khi có khoá — hai job 00:00 không đọc-ghi chéo nhau
-LAST=$(cat "$STATE" 2>/dev/null || echo "00000000T000000")
+# <<<CON-TRO-NAP (ZC25) — khối này GIỐNG HỆT ở zalo-import-daily.sh và apify-facebook-daily.sh
+# doc_con_tro <tệp>: in mốc đã nạp tới. Tệp vắng = lần đầu, mốc 0. Tệp có mặt mà rỗng, sai khuôn hay không đọc được
+# thì trả 3, không in gì: trước ZC25 ca ấy lặng lẽ nạp lại từ đầu (khoảng 3 giờ máy). Khuôn bằng TS_RE ở dưới.
+doc_con_tro() {
+  local moc khuon='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}([0-9]{3})?(-[0-9]+)?Z?$'
+  if [ ! -e "$1" ] && [ ! -L "$1" ]; then echo "00000000T000000"; return 0; fi
+  moc=$(cat "$1" 2>/dev/null | tr '\000' '?'; exit "${PIPESTATUS[0]}") || return 3
+  [ "$moc" = "00000000T000000" ] || [[ "$moc" =~ $khuon ]] || return 3
+  printf '%s\n' "$moc"
+}
+# ghi_con_tro <tệp> <mốc>: ghi ra tệp tạm cùng thư mục rồi đổi tên — bị giết giữa chừng thì tệp còn trọn mốc cũ.
+# Tên tạm cố định: hai tệp bọc cùng giữ một khoá nên không ghi chồng, và lượt sau tự dọn tệp tạm sót lại.
+ghi_con_tro() {
+  printf '%s\n' "$2" > "$1.tam" && mv -f "$1.tam" "$1" || { echo "⚠️ không ghi được con trỏ $1 — lượt sau nạp lại từ mốc cũ" >&2; return 1; }
+}
+# bao_con_tro_hong <tệp>: con trỏ TIN hỏng — người phải đặt lại mốc, máy không đoán.
+bao_con_tro_hong() {
+  echo "❌ con trỏ nạp hỏng (rỗng, sai khuôn hoặc không đọc được): $1 — dừng, không nạp bản nào, không ghi đè tệp" >&2
+  echo "   KHÔNG xoá tệp, KHÔNG đặt về 00000000T000000: cả hai đều nạp lại từ đầu, mất khoảng 3 giờ máy." >&2
+  echo "   Mốc đúng là bản thu S03 mới nhất đã nạp: SELECT max(split_part(snapshot_id, '__', 3) COLLATE \"C\") FROM airbnb_snapshots WHERE source = 'zalo-agent'; ghi mốc ấy vào tệp rồi chạy lại." >&2
+}
+# CON-TRO-NAP>>>
+LAST=$(doc_con_tro "$STATE") || { bao_con_tro_hong "$STATE"; exit 3; }
 MAXTS="$LAST"
 NAP_FAILED=0
 # Chỉ nhận TS đúng dạng mốc thời gian (BÁO 2410-2, mở lại 2310-8 vòng 3):
@@ -179,7 +201,7 @@ for SNAP in $DANH_SACH; do
     [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS"
   fi
 done
-echo "$MAXTS" > "$STATE"
+ghi_con_tro "$STATE" "$MAXTS"
 if [ "$NAP_FAILED" != "0" ]; then
   # thoát NGAY — không chạy transform/refresh trên dữ liệu thiếu
   exit 1

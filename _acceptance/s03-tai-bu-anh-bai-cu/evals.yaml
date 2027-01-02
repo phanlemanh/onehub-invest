@@ -3,6 +3,8 @@ feature_slug: s03-tai-bu-anh-bai-cu
 evals:
   - id: E1
     criterion: AC-1
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-1
     executor: test
     cmd: config:executors.script.zc20_kiem
     paths: [pipeline/backfill-s03-media-2511.mjs, pipeline/backfill-s03-media-2511.test.mjs, _acceptance/s03-tai-bu-anh-bai-cu/probes/kiem.sh]
@@ -11,6 +13,8 @@ evals:
 
   - id: E2
     criterion: AC-2
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-9
     executor: script
     cmd: config:executors.script.zc20_kiem
     paths: [collector/docs/DATA-CONTRACT.md, _acceptance/s03-tai-bu-anh-bai-cu/probes/kiem.sh]
@@ -19,6 +23,8 @@ evals:
 
   - id: E3
     criterion: AC-3
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-3
     executor: test
     cmd: config:executors.script.zc20_kiem
     paths: [scripts/zalo-import-daily.sh, scripts/zalo-import-replay.test.mjs, _acceptance/s03-tai-bu-anh-bai-cu/probes/kiem.sh]
@@ -27,6 +33,8 @@ evals:
 
   - id: E4
     criterion: AC-4
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-10
     executor: test
     cmd: config:executors.script.zc20_kiem
     paths: [pipeline/backfill-s03-media-2511.mjs, pipeline/backfill-s03-media-2511.test.mjs]
@@ -35,6 +43,8 @@ evals:
 
   - id: E5
     criterion: AC-5
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-10
     executor: test
     cmd: config:executors.script.zc20_kiem
     paths: [pipeline/backfill-s03-media-2511.mjs, pipeline/backfill-s03-media-2511.test.mjs]
@@ -43,6 +53,8 @@ evals:
 
   - id: E6
     criterion: AC-6
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-10
     executor: test
     cmd: config:executors.script.zc20_kiem
     paths: [scripts/zalo-import-daily.sh, scripts/apify-facebook-daily.sh, pipeline/backfill-s03-media-2511.mjs, scripts/nap-argmax.test.mjs, pipeline/scripts/entrypoint-symlink.test.mjs]
@@ -50,6 +62,8 @@ evals:
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E7
     criterion: AC-4
+    status: not-run
+    superseded_by: nap-lai-raw-s03-chiu-ngat#AC-10
     executor: test
     cmd: config:executors.suite.pipeline_that
     long_running: 90

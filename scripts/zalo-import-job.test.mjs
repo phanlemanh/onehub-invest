@@ -338,7 +338,9 @@ const TEP_NHAC = [
   "scripts/zalo-import-job-nhe.test.mjs",
   "scripts/zalo-import-job.test.mjs",
   "scripts/zalo-import-chia-tran-zcode.test.mjs",   // 2311-5: lưới chia trần của ZCode
-  "scripts/zalo-import-replay.test.mjs",   // ZC20 2511-56: replay state 0 xếp snapshot bù phase cuối
+  "scripts/zalo-import-replay.test.mjs",   // ZC25: nạp lại từ mốc 0 theo thứ tự tên, ngắt rồi chạy tiếp không bỏ sót
+  "scripts/zalo-import-con-tro.test.mjs",   // ZC25: con trỏ nạp hỏng thì dừng, ghi bằng tệp tạm rồi đổi tên
+  "pipeline/tests/nap-lai-raw-s03.itest.mjs",   // ZC25: nạp lại bài S03 với bộ nạp thật trên DB thử
 ];
 function quetTepNhac() {
   const ra = [];
@@ -358,9 +360,9 @@ function soTepNhac(thay, ke) {
   assert.deepEqual(thay, [...ke].sort(), "PL34-AC-4 tập tệp kê có tệp không còn nhắc zalo-import-daily");
 }
 
-test("PL34-AC-4 tập tệp: mọi tệp test nhắc zalo-import-daily đúng bằng hai mươi mốt tệp kê trước (s03-len-nhanh-nac-1 thêm hai, CG9 thêm một, job-step-ghi-thoi-luong thêm một, 1711-4 trần thời gian thêm một, 1911-2 test trần ZCode thêm một, DA45 thêm một, 2311-5 lưới chia trần thêm một, ZC20 replay thêm một, GT0 ma-album-s03 thêm một, ZC29 giờ đồng hồ thêm một); thiếu một thì đỏ gọi tên", () => {
+test("PL34-AC-4 tập tệp: mọi tệp test nhắc zalo-import-daily đúng bằng hai mươi ba tệp kê trước (s03-len-nhanh-nac-1 thêm hai, CG9 thêm một, job-step-ghi-thoi-luong thêm một, 1711-4 trần thời gian thêm một, 1911-2 test trần ZCode thêm một, DA45 thêm một, 2311-5 lưới chia trần thêm một, ZC20 replay thêm một, GT0 ma-album-s03 thêm một, ZC29 giờ đồng hồ thêm một, ZC25 nạp lại chịu ngắt thêm hai); thiếu một thì đỏ gọi tên", () => {
   const thay = quetTepNhac();
-  assert.equal(thay.length, 21, `PL34-AC-4 số tệp quét: ${thay.join(", ")}`);
+  assert.equal(thay.length, 23, `PL34-AC-4 số tệp quét: ${thay.join(", ")}`);
   soTepNhac(thay, TEP_NHAC);
   assert.throws(() => soTepNhac(thay, TEP_NHAC.filter((f) => f !== "scripts/nap-argmax.test.mjs")),
     /PL34-AC-4 tệp test nhắc zalo-import-daily chưa kê: scripts\/nap-argmax\.test\.mjs/);
