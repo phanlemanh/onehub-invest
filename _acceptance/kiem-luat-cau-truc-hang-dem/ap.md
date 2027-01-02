@@ -18,19 +18,19 @@ cd ~/dev/onehub-invest/pipeline && node do-luat-danh-ba.mjs --ghi-lai
 
 ## 2. Số chạy thử
 
-Bản chép DB máy thu lấy lúc: CHƯA CHẠY
-Mã ở commit: CHƯA CHẠY
+Bản chép DB máy thu lấy lúc: 2026-12-30T06:27:58.666Z
+Mã ở commit: ce647b148cece59638733a8a981c7201675db19e
 
 | Luật | Ngày 30/12 | Chạy thử | Tăng so với 30/12 ở đâu |
 |---|---|---|---|
-| L1 | 3 | CHƯA CHẠY | |
-| L2 | 26 | CHƯA CHẠY | |
-| L3 | 4 | CHƯA CHẠY | |
-| L4 | 41 | CHƯA CHẠY | |
-| L5 | 5 | CHƯA CHẠY | |
-| L6 | 19 | CHƯA CHẠY | |
-| L7 | 5 | CHƯA CHẠY | |
-| L8 | 0 | CHƯA CHẠY | |
+| L1 | 3 | 3 | |
+| L2 | 26 | 27 | Cặp «The Sóng»: hai dự án gốc trùng tên, một tên lưu kiểu dấu rời nên câu đếm ngày 30/12 bỏ sót. Danh bạ không thêm vi phạm. |
+| L3 | 4 | 4 | |
+| L4 | 41 | 41 | |
+| L5 | 5 | 5 | |
+| L6 | 19 | 19 | |
+| L7 | 5 | 5 | |
+| L8 | 0 | 0 | |
 
 Số trên máy thu đếm ở lúc khác nên có thể khác số chạy thử. Phép kiểm ở mục 5 so với câu đếm chạy ngay sau đó, không so với bảng này. L8 khác 0, hay có tin trỏ nút
 đã nghỉ, thì báo đỏ ngay đêm đầu; các luật còn lại báo vàng.
