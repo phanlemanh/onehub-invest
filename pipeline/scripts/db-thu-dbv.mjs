@@ -114,7 +114,18 @@ export function apTep(ten, tep) {
     "-h", "localhost", "-d", ten, "-v", "ON_ERROR_STOP=1", "-q"], { input: sql, stdio: ["pipe", "pipe", "pipe"] }).toString();
 }
 
+/**
+ * Xoá DB thử. Câu đầu KHÔNG kèm FORCE: Postgres đếm phiên ngay, còn phiên thì chờ tối đa 5 giây cho chúng đóng. pool.end() báo xong khi
+ * mới gửi lời đóng, nên FORCE ngay sẽ cắt phiên đang đóng dở và 57P01 rơi ra sau khi ca test đã đạt (hồ sơ xoa-db-thu-cho-dong-ket-noi).
+ * Hết 5 giây mà còn phiên (55006) thì in số phiên rồi cắt: không để DB sót.
+ */
 export async function xoaDbThu(ten) {
   if (!/^oneinvest_dbv_[a-z0-9_]+$/.test(ten)) return;
-  await quanTri(`DROP DATABASE IF EXISTS ${ten} WITH (FORCE)`);
+  try {
+    await quanTri(`DROP DATABASE IF EXISTS ${ten}`);
+  } catch (e) {
+    if (e.code !== "55006") throw e;
+    console.error(`xoaDbThu ${ten}: còn ${/\d+/.exec(e.detail ?? "")?.[0] ?? "?"} phiên sau 5 giây, xoá kèm cắt phiên — test quên đóng kết nối?`);
+    await quanTri(`DROP DATABASE IF EXISTS ${ten} WITH (FORCE)`);
+  }
 }
