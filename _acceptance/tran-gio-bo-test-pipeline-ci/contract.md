@@ -54,3 +54,4 @@ Bỏ quét không gian tiêu chí: hàng đổi đúng một số trong một t�
 - Known limits — chọn ở Cổng Bằng chứng 2027-01-02:
   - Ngoài-1: Nếu có commit sau sửa tiếp tệp cấu hình CI, hai phép kiểm vẫn báo đạt theo bản đã đo.
   - Ngoài-2: Một ca tự thử ghi là đổi trần của job agent nhưng thực ra đổi job app, nên tình huống job agent chưa được thử.
+- Giới hạn lộ ra sau chữ ký (2027-01-02, giám sát quyết ghi lại, Mạnh được báo trước khi bấm gộp): phép đo E3 báo đỏ khi chạy lại vì danh sách tệp được phép đổi thiếu `_acceptance/so-gioi-han.tsv`, tệp kit tự ghi sau khi chấm đạt. Phải sửa ở việc riêng trước lượt ghim lại đầu tiên.
