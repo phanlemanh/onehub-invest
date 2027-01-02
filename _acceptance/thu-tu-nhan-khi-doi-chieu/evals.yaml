@@ -34,7 +34,7 @@ evals:
       exit 0; kịch bản từ chối chạy khi DB không phải DB lượt; chép tệp ca của NB2, chỉ chèn lệnh ép vào bản chép; tắt thống kê tự động trên các bảng nhãn trong DB lượt ấy, in kế hoạch đọc trước và sau
       mỗi lần ép. Ba cách ép (cập nhật thống kê, tắt chỉ mục, tắt quét cả bảng), mỗi cách ba lượt: bản bỏ bốn ORDER BY đỏ đủ ba trên ba lượt ở cách tắt chỉ mục (cách này khoá cả hai đầu nên không dựa vào may rủi; hai cách kia chỉ in số), có ca NB2-AC-2 và chỉ khác thứ tự dòng (ca «NB2-AC-3 chấp thuận qua route» so cùng dãy đồng thuận nên được đỏ theo khi cũng chỉ khác thứ tự; ca khác đỏ là lượt hỏng); bản đang có
       xanh cả chín lượt, số ca ≥ 13, có NB2-AC-2, không ca nào bị bỏ qua. Cách tắt chỉ mục mà bản bỏ ORDER BY còn một lượt xanh thì kịch bản đỏ «NB16-AC-3 lệnh ép không còn đổi cách đọc». Kịch bản so tệp ca của NB2 với mã băm của bản đã ghim lần cuối
-      (commit b0d44ab52), khác một chữ thì đỏ.
+      (hồ sơ NB6, commit 20926d5ac), khác một chữ thì đỏ.
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E4
     criterion: AC-4

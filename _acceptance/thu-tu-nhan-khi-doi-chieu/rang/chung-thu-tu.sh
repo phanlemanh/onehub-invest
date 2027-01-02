@@ -17,8 +17,8 @@ trap 'rm -rf "$BAN"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
 do_() { echo "ĐỎ: $*"; exit 1; }
 
-# Mã băm của tệp ca ở lần ghim cuối của hồ sơ NB2 (commit b0d44ab52). Ghim cứng: so với nhánh chính thì sau khi gộp tệp so với chính nó.
-GOCCA=d2c2a3ec77739cf0b406ccf2e54eb1afe35a83f1
+# Mã băm của tệp ca ở bản đã ký cuối: hồ sơ NB6 (commit 20926d5ac, chỉ đổi lời gọi nộp lô, không đổi dòng assert nào). Ghim cứng: so với nhánh chính thì sau khi gộp tệp so với chính nó.
+GOCCA=19711fc4720ee06fcbf0f90ae006b322b89d0dab
 NAY=$(git hash-object "$CA")
 echo "tệp ca đã ký $CA · nay $NAY · bản đã ghim $GOCCA"
 [ "$NAY" = "$GOCCA" ] || do_ "NB16-AC-3 tệp ca đã ký bị sửa"
