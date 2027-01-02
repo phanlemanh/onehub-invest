@@ -3,10 +3,10 @@ schema_version: 1
 slug: bieu-do-chuan-dau-ra-theo-ngay
 feature: "Người vận hành mở Ops và thấy mỗi nguồn đang thu một đường số thu theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào, để tự biết số đúng hay sai"
 owner: phanlemanh
-stage: scheduled
-verdict:
-decided_by:
-decided_at:
+stage: held
+verdict: release
+decided_by: Mạnh
+decided_at: 2027-01-02T02:04:46Z
 ---
 
 # Phiên nghiệm thu: BT34 biểu đồ số thu theo ngày
@@ -32,8 +32,11 @@ Cờ vàng 2: chấm kín không còn kín hoàn toàn. Trước phiên, Mạnh 
 
 | Người | Điểm/nhận xét kín | Sẽ dùng hình này khi nào |
 |---|---|---|
+| Mạnh | Không cho điểm số. Nhận xét (2027-01-02T02:04:46.743Z, nguyên văn): «tự biết số đúng hay sai» | «xem số thu mỗi sáng» |
 
 ## Thảo luận sau khi đã chấm
+
+Không có thảo luận chung: phiên chỉ có một người dự. Câu trả lời đi theo dòng máy soạn sẵn kèm khuyến nghị; Mạnh chọn nó thay cho dòng «còn phải đoán ở ___; quyết: lặp thêm» được trình cùng lúc.
 
 ## Số đo thật đặt cạnh ngưỡng
 
@@ -46,10 +49,11 @@ Cờ vàng 2: chấm kín không còn kín hoàn toàn. Trước phiên, Mạnh 
 | Ngày không có số hiện là trống, không vẽ thành 0 | 0 ngày vẽ sai | 156 ngày không có bản thu đều để trống; số 0 chỉ hiện ở ngày có lượt chạy mà ra 0 mục | SỐNG |
 | Ngày lệch có dấu và tên chuẩn | mọi ngày lệch | S01 lệch «đủ» hai ngày 29/12, 30/12: đủ hai dấu, có tên chuẩn ở đầu hình | SỐNG |
 | Mạnh nhìn bản mẫu ở Cổng Phạm vi | có | Mạnh duyệt phạm vi 26/12 trên bản mẫu | SỐNG |
-| Người vận hành nhìn hình mà tự biết số đúng hay sai | Không khai thành ngưỡng ở Cổng Đáng; là câu giao của hàng | Chờ nhận xét của Mạnh | CHƯA ĐO |
+| Người vận hành nhìn hình mà tự biết số đúng hay sai | Không khai thành ngưỡng ở Cổng Đáng; là câu giao của hàng | Không có thước máy; nhận xét của Mạnh: «tự biết số đúng hay sai» | Đạt theo lời người dự |
 
 Giới hạn khi đọc số: dấu bốn chuẩn và hình mức mới có hai ngày, vì chỉ được đo từ 29/12.
 
 ## Quyết định Cổng Giá trị
 
-Chờ người ký.
+- **verdict = release.** Mạnh gõ: «BT34 nhìn hình: tự biết số đúng hay sai; sẽ dùng khi: xem số thu mỗi sáng; quyết: giao rộng». Mọi ngưỡng đã khai đều SỐNG, và câu giao của hàng có lời người dự xác nhận.
+- Bước kế: khối đã chạy trên Ops máy thu và Ops máy chủ từ khi PR #914 và #919 vào `main`, nên không có bước phát hành nào thêm.
