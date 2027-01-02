@@ -7,7 +7,7 @@ import { Badge } from "@/components/reui/badge"
 import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-column-header"
 import { InsightGrid, type InsightColumn } from "@/components/insight/insight-grid"
 import { fmtInt } from "@/lib/format"
-import type { CloudFlowDay, FlowDay } from "@/lib/collections-queries"
+import type { CloudFlowDay, FlowDay, S03AllowlistEntry, S03GroupRow } from "@/components/ops/ma-nguon-hang"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 
 const NUM = { headerClassName: "text-end", cellClassName: "text-end tabular-nums" }
@@ -23,37 +23,37 @@ export function FlowTable({ days, roles = {} }: { days: FlowDay[]; roles?: Sourc
         enableSorting: false,
       },
       {
-        id: "airbnbSeen",
-        accessorFn: (r) => r.airbnbListingsSeen,
+        id: "s01Seen",
+        accessorFn: (r) => r.s01Seen,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S01", roles)} — listing tươi`} column={column} />,
-        cell: ({ row }) => fmtInt(row.original.airbnbListingsSeen),
+        cell: ({ row }) => fmtInt(row.original.s01Seen),
         size: 150,
         meta: NUM,
         enableSorting: true,
       },
       {
-        id: "airbnbSnapshots",
-        accessorFn: (r) => r.airbnbSnapshots,
+        id: "s01Snapshots",
+        accessorFn: (r) => r.s01Snapshots,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S01", roles)} — snapshot`} column={column} />,
-        cell: ({ row }) => fmtInt(row.original.airbnbSnapshots),
+        cell: ({ row }) => fmtInt(row.original.s01Snapshots),
         size: 140,
         meta: NUM,
         enableSorting: true,
       },
       {
-        id: "zaloPosts",
-        accessorFn: (r) => r.zaloPosts,
+        id: "s03Posts",
+        accessorFn: (r) => r.s03Posts,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S03", roles)} — bài nhận`} column={column} />,
-        cell: ({ row }) => fmtInt(row.original.zaloPosts),
+        cell: ({ row }) => fmtInt(row.original.s03Posts),
         size: 130,
         meta: NUM,
         enableSorting: true,
       },
       {
-        id: "zaloOffers",
-        accessorFn: (r) => r.zaloOffers,
+        id: "s03Offers",
+        accessorFn: (r) => r.s03Offers,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S03", roles)} — tin rao mới`} column={column} />,
-        cell: ({ row }) => fmtInt(row.original.zaloOffers),
+        cell: ({ row }) => fmtInt(row.original.s03Offers),
         size: 140,
         meta: NUM,
         enableSorting: true,
@@ -104,16 +104,16 @@ export function CloudFlowTable({ days, stale, roles = {} }: { days: CloudFlowDay
         enableSorting: false,
       },
       {
-        id: "airbnbSeen",
-        accessorFn: (r) => r.airbnbListingsSeen,
+        id: "s01Seen",
+        accessorFn: (r) => r.s01Seen,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S01", roles)} — listing tươi`} column={column} />,
-        cell: ({ row }) => fmtInt(row.original.airbnbListingsSeen),
+        cell: ({ row }) => fmtInt(row.original.s01Seen),
         size: 190,
         meta: NUM,
         enableSorting: true,
       },
       {
-        id: "airbnbSnapshots",
+        id: "s01Snapshots",
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S01", roles)} — snapshot`} column={column} />,
         cell: () => <span className="text-muted-foreground">Chỉ ở máy thu</span>,
         size: 180,
@@ -121,19 +121,19 @@ export function CloudFlowTable({ days, stale, roles = {} }: { days: CloudFlowDay
         meta: NUM,
       },
       {
-        id: "zaloPosts",
-        accessorFn: (r) => r.zaloPosts ?? -1,
+        id: "s03Posts",
+        accessorFn: (r) => r.s03Posts ?? -1,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S03", roles)} — bài nhận`} column={column} />,
-        cell: ({ row }) => cloudCount(row.original.zaloPosts, stale),
+        cell: ({ row }) => cloudCount(row.original.s03Posts, stale),
         size: 200,
         meta: NUM,
         enableSorting: true,
       },
       {
-        id: "zaloOffers",
-        accessorFn: (r) => r.zaloOffers ?? -1,
+        id: "s03Offers",
+        accessorFn: (r) => r.s03Offers ?? -1,
         header: ({ column }) => <DataGridColumnHeader title={`${sourceLabel("S03", roles)} — tin rao mới`} column={column} />,
-        cell: ({ row }) => cloudCount(row.original.zaloOffers, stale),
+        cell: ({ row }) => cloudCount(row.original.s03Offers, stale),
         size: 230,
         meta: NUM,
         enableSorting: true,
@@ -172,21 +172,21 @@ function groupStatusBadge(lastSeenAt: string | null, stale = false) {
   return <Badge variant="warning-light">Im {Math.floor(hours / 24)} ngày</Badge>
 }
 
-export function ZaloGroupsTable({
+export function S03GroupsTable({
   rows,
   allowlist,
   roles = {},
   cloud,
 }: {
-  rows: import("@/lib/collections-queries").ZaloGroupRow[]
+  rows: S03GroupRow[]
   /** null = cấu hình OpenClaw không đọc được (ON4) — mô tả ghi «—», không «0 nhóm». */
-  allowlist: import("@/lib/collections-queries").ZaloAllowlistEntry[] | null
+  allowlist: S03AllowlistEntry[] | null
   roles?: SourceRoles
   /** Máy chủ (ON4): N nhóm bật và cờ cũ của khối `s03`; không có mã nhóm (Hỏi-1 = A). Vắng = máy thu, đo trực tiếp. */
   cloud?: { allowlistEnabled: number; stale: boolean }
 }) {
   const stale = cloud?.stale ?? false
-  const columns = useMemo<InsightColumn<import("@/lib/collections-queries").ZaloGroupRow>[]>(
+  const columns = useMemo<InsightColumn<S03GroupRow>[]>(
     () => [
       {
         id: "name",

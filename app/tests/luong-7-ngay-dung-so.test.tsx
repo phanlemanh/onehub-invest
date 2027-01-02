@@ -155,7 +155,7 @@ describe("ON5-AC-2 bài thô S03", () => {
 // ---------- AC-7: trang máy thu ----------
 
 // ON6 (collections-khong-so-s02, luật 5) bỏ hai cột S02 khỏi bảng ở máy thu.
-const COT_MAY_THU = ["day", "airbnbSeen", "airbnbSnapshots", "zaloPosts", "zaloOffers", "s03ActiveOffers"]
+const COT_MAY_THU = ["day", "s01Seen", "s01Snapshots", "s03Posts", "s03Offers", "s03ActiveOffers"]
 
 async function render(el: unknown): Promise<string> {
   const { renderToStaticMarkup } = await import("react-dom/server")
@@ -163,7 +163,7 @@ async function render(el: unknown): Promise<string> {
 }
 const thIds = (html: string) => [...html.slice(html.indexOf("<thead"), html.indexOf("</thead>")).matchAll(/<th[^>]*data-col-id="([^"]+)"/g)].map((m) => m[1])
 const thieuCot = (ids: string[]) => COT_MAY_THU.filter((c) => !ids.includes(c))
-const MAU = DAYS.map((day) => ({ day, airbnbListingsSeen: 3, airbnbSnapshots: 4, zaloPosts: 5, zaloOffers: 6, s03ActiveOffers: 7 }))
+const MAU = DAYS.map((day) => ({ day, s01Seen: 3, s01Snapshots: 4, s03Posts: 5, s03Offers: 6, s03ActiveOffers: 7 }))
 
 describe("ON5-AC-7 trang máy thu", () => {
   test("ON5-AC-7 máy thu đủ cột như main (trừ hai cột S02 ON6 gỡ), mô tả nói giờ VN và ngày đăng bài", async () => {
@@ -176,8 +176,8 @@ describe("ON5-AC-7 trang máy thu", () => {
   })
   test("ON5-AC-7 bản sao thiếu một cột → báo cột thiếu", async () => {
     const { FlowTable } = await import("../src/components/ops/collections-tables")
-    const html = (await render(<FlowTable days={MAU} />)).replace(/<th[^>]*data-col-id="airbnbSnapshots"[\s\S]*?<\/th>/, "")
-    assert.deepEqual(thieuCot(thIds(html)), ["airbnbSnapshots"])
+    const html = (await render(<FlowTable days={MAU} />)).replace(/<th[^>]*data-col-id="s01Snapshots"[\s\S]*?<\/th>/, "")
+    assert.deepEqual(thieuCot(thIds(html)), ["s01Snapshots"])
   })
 })
 
@@ -311,7 +311,7 @@ describe("DND-AC-2 Luồng 7 ngày không đếm bài nội dung thử", () => {
 
 // ---------- AC-5, AC-6: bảng trên máy chủ — bản tin bên ghi thật → ops_heartbeat → readOpsFacts → SSR ----------
 
-const S03_KEY = { zaloPosts: "s03Posts", zaloOffers: "s03Offers" } as const
+const S03_KEY = { s03Posts: "s03Posts", s03Offers: "s03Offers" } as const
 const WANT_KHOI: Record<"s03Posts" | "s03Offers", Record<string, number>> = { s03Posts: WANT_POSTS, s03Offers: WANT_OFFERS }
 
 async function ghiBanTin(payload: Payload | null) {
@@ -350,12 +350,13 @@ async function trangMayChu({ now = new Date(), staleTable }: { now?: Date; stale
   if (staleTable !== undefined) {
     // bản sao: bảng luồng dựng lại với cờ mờ cố định (chiều đỏ «luôn mờ» / «không mờ»)
     const { CloudFlowTable } = await import("../src/components/ops/collections-tables")
-    html = html.replace(bangLuong(html) ?? "\u0000", bangLuong(await render(<CloudFlowTable days={cloudDays} stale={staleTable} />)) ?? "")
+    const { cloudFlowRows } = await import("../src/components/ops/ma-nguon-hang")
+    html = html.replace(bangLuong(html) ?? "\u0000", bangLuong(await render(<CloudFlowTable days={cloudFlowRows(cloudDays)} stale={staleTable} />)) ?? "")
   }
   return { cloud, html }
 }
 function bangLuong(html: string): string | null {
-  return [...html.matchAll(/<table[\s\S]*?<\/table>/g)].map((m) => m[0]).find((t) => t.includes('data-col-id="zaloOffers"')) ?? null
+  return [...html.matchAll(/<table[\s\S]*?<\/table>/g)].map((m) => m[0]).find((t) => t.includes('data-col-id="s03Offers"')) ?? null
 }
 const chu = (td: string) => td.replace(/<[^>]+>/g, "").trim()
 const alertMayThu = (html: string) => html.match(/>([^<>]*) đo trực tiếp trên máy thu/)?.[1] ?? ""
@@ -373,8 +374,8 @@ function loiBangMayChu(html: string, want: "so" | "gach", mo: boolean): string[]
   if (rows.length !== 7) out.push(`số hàng ${rows.length} ≠ 7`)
   for (const r of rows) {
     const day = chu(r[ids.indexOf("day")])
-    const snap = chu(r[ids.indexOf("airbnbSnapshots")] ?? "")
-    if (snap !== "Chỉ ở máy thu") out.push(`${day}: airbnbSnapshots «${snap}» ≠ «Chỉ ở máy thu»`)
+    const snap = chu(r[ids.indexOf("s01Snapshots")] ?? "")
+    if (snap !== "Chỉ ở máy thu") out.push(`${day}: s01Snapshots «${snap}» ≠ «Chỉ ở máy thu»`)
     for (const [col, key] of Object.entries(S03_KEY)) {
       const td = r[ids.indexOf(col)] ?? ""
       const exp = want === "gach" ? "—" : String(WANT_KHOI[key][day] ?? 0)
@@ -403,7 +404,7 @@ describe("ON5-AC-5 bảng trên máy chủ, bản tin tươi", () => {
     const { html } = await trangMayChu()
     const t = bangLuong(html)!
     assert.equal((t.match(/Chỉ ở máy thu/g) ?? []).length, 7)
-    assert.deepEqual(thIds(t), ["day", "airbnbSeen", "airbnbSnapshots", "zaloPosts", "zaloOffers", "s03ActiveOffers"])
+    assert.deepEqual(thIds(t), ["day", "s01Seen", "s01Snapshots", "s03Posts", "s03Offers", "s03ActiveOffers"])
     assert.ok(alertMayThu(html).length > 0, "Alert «Phần còn lại…» vắng")
     assert.ok(!alertMayThu(html).includes("Luồng 7 ngày"), `Alert còn «Luồng 7 ngày»: ${alertMayThu(html)}`)
   })
@@ -421,7 +422,7 @@ describe("ON5-AC-5 bảng trên máy chủ, bản tin tươi", () => {
     await ghiBanTin((await push()).payload)
     const { html } = await trangMayChu()
     const t = bangLuong(html)!
-    assert.deepEqual(loiBangMayChu(html.replace(t, t.replace("Chỉ ở máy thu", "0")), "so", false), ["2026-10-25: airbnbSnapshots «0» ≠ «Chỉ ở máy thu»"])
+    assert.deepEqual(loiBangMayChu(html.replace(t, t.replace("Chỉ ở máy thu", "0")), "so", false), ["2026-10-25: s01Snapshots «0» ≠ «Chỉ ở máy thu»"])
   })
   test("ON5-AC-5 bản sao còn cột S02 → báo", async () => {
     ready()

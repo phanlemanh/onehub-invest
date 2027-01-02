@@ -12,44 +12,44 @@ import { Frame, FramePanel } from "@/components/reui/frame"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import type { FlowDay } from "@/lib/collections-queries"
+import type { FlowDay } from "@/components/ops/ma-nguon-hang"
 import { fmtCompact, fmtInt } from "@/lib/format"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 import { cn } from "@/lib/utils"
 
 import { SectionHeader } from "./section"
 
-type Mode = "listings" | "zalo"
+type Mode = "listings" | "s03"
 const modesOf = (roles: SourceRoles): { value: Mode; label: string }[] => [
   { value: "listings", label: "Listing" },
-  { value: "zalo", label: sourceLabel("S03", roles) },
+  { value: "s03", label: sourceLabel("S03", roles) },
 ]
 // ON6 (luật 5): tab Listing chỉ đếm tự thu — không chuỗi S02.
 export const SERIES: Record<Mode, (keyof FlowDay)[]> = {
-  listings: ["airbnbListingsSeen"],
-  zalo: ["zaloPosts", "zaloOffers", "s03ActiveOffers"],
+  listings: ["s01Seen"],
+  s03: ["s03Posts", "s03Offers", "s03ActiveOffers"],
 }
 // Khối lượng đã vào kho dùng opsVolume (tin rao mới) và opsVolumeActive (tin có bài hôm đó, cùng họ, nhạt hơn); bản ghi
 // thô/chạm dùng opsVolumeRaw — khoá Ops trong palette.ts, xem data-color.md mục Ops.
 export const configOf = (roles: SourceRoles) =>
   ({
-    airbnbListingsSeen: { label: `${sourceLabel("S01", roles)} — listing tươi`, theme: themeOf("opsVolume") },
-    zaloPosts: { label: `${sourceLabel("S03", roles)} — bài nhận`, theme: themeOf("opsVolumeRaw") },
-    zaloOffers: { label: `${sourceLabel("S03", roles)} — tin rao mới`, theme: themeOf("opsVolume") },
+    s01Seen: { label: `${sourceLabel("S01", roles)} — listing tươi`, theme: themeOf("opsVolume") },
+    s03Posts: { label: `${sourceLabel("S03", roles)} — bài nhận`, theme: themeOf("opsVolumeRaw") },
+    s03Offers: { label: `${sourceLabel("S03", roles)} — tin rao mới`, theme: themeOf("opsVolume") },
     s03ActiveOffers: { label: `${sourceLabel("S03", roles)} — tin có bài hôm đó`, theme: themeOf("opsVolumeActive") },
   }) satisfies ChartConfig
 
 /** ON25: nhóm chồng cột theo chế độ — tab S03 không chồng (tin rao mới ⊂ tin có bài hôm đó), tab Listing giữ chồng như cũ. */
-export const stackOf = (mode: Mode): string | undefined => (mode === "zalo" ? undefined : mode)
+export const stackOf = (mode: Mode): string | undefined => (mode === "s03" ? undefined : mode)
 
 /** Mô tả dưới tiêu đề: nói rõ tab đang đếm gì (ON6). Tab S03 (ON25) không cộng bài với tin: nêu riêng tổng bài nhận, tổng
  * tin rao mới và khoảng tin có bài mỗi ngày. */
 export function describeMode(mode: Mode, days: FlowDay[]): string {
   const sum = (k: keyof FlowDay) => days.reduce((s, d) => s + Number(d[k] || 0), 0)
-  if (mode === "listings") return `Listing tự thu (S01) thấy theo ngày — ${fmtInt(sum("airbnbListingsSeen"))} listing trong 7 ngày, ngày theo giờ VN`
+  if (mode === "listings") return `Listing tự thu (S01) thấy theo ngày — ${fmtInt(sum("s01Seen"))} listing trong 7 ngày, ngày theo giờ VN`
   const active = days.map((d) => Number(d.s03ActiveOffers || 0))
   const khoang = active.length ? `${fmtInt(Math.min(...active))}–${fmtInt(Math.max(...active))}` : "0"
-  return `S03 theo ngày đăng — 7 ngày: ${fmtInt(sum("zaloPosts"))} bài nhận · ${fmtInt(sum("zaloOffers"))} tin rao mới; mỗi ngày ${khoang} tin có bài, ngày theo giờ VN`
+  return `S03 theo ngày đăng — 7 ngày: ${fmtInt(sum("s03Posts"))} bài nhận · ${fmtInt(sum("s03Offers"))} tin rao mới; mỗi ngày ${khoang} tin có bài, ngày theo giờ VN`
 }
 
 export function SyncActivity({ days, roles = {}, className }: { days: FlowDay[]; roles?: SourceRoles; className?: string }) {

@@ -1,0 +1,41 @@
+{
+ "sha": "6a11d10e054694298d6930dd0222024a47955141",
+ "ca": {
+  "tests/collections-khong-so-s02.test.tsx": {
+   "ca": 16,
+   "boQua": 0
+  },
+  "tests/hieu-chuan.test.tsx": {
+   "ca": 10,
+   "boQua": 0
+  },
+  "tests/luong-7-ngay-dung-so.test.tsx": {
+   "ca": 34,
+   "boQua": 0
+  },
+  "tests/ty-le-listing-gop.test.tsx": {
+   "ca": 3,
+   "boQua": 0
+  },
+  "tests/ops-nhan-ma-nguon.test.tsx": {
+   "ca": 9,
+   "boQua": 0
+  },
+  "tests/ops-nhan-ma-nguon-cloud.test.tsx": {
+   "ca": 3,
+   "boQua": 0
+  },
+  "tests/ops-collections-api-cloud.test.tsx": {
+   "ca": 2,
+   "boQua": 0
+  },
+  "tests/tu-ngu-collections.test.tsx": {
+   "ca": 8,
+   "boQua": 0
+  },
+  "tests/kev2-thu-thap.test.tsx": {
+   "ca": 6,
+   "boQua": 0
+  }
+ }
+}

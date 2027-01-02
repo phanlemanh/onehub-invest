@@ -12,6 +12,7 @@ import pg from "pg"
 
 import { captureOpsFacts, localDbUrl, mutantPush } from "../../pipeline/scripts/capture-ops-facts.mjs"
 import { dropOpsSchema, makeOpsSchema, schemaUrl } from "../../pipeline/scripts/ops-facts-fixture.mjs"
+import { flowRows } from "../src/components/ops/ma-nguon-hang"
 
 const S = `on6_app_${process.pid}`
 process.env.DATABASE_URL = schemaUrl(S) // pool của app đọc lúc import — đặt TRƯỚC mọi import động
@@ -42,6 +43,9 @@ const ROTATION = {
 const DAYS = Array.from({ length: 7 }, (_, i) => ({
   day: `2026-10-${String(25 - i).padStart(2, "0")}`, airbnbListingsSeen: 3, airbnbSnapshots: 1, zaloPosts: 2, zaloOffers: 1, s03ActiveOffers: 2,
 }))
+
+/** Hàng như thành phần nhận: trang đổi khoá sang mã nguồn (TV19). */
+const HANG = flowRows(DAYS)
 
 let fmt: typeof import("../src/lib/format")
 /** Số lần xuất hiện của một lính canh ở MỌI dạng in: thô, vi-VN (fmtInt), rút gọn (fmtCompact). */
@@ -113,25 +117,25 @@ const chuoiS02 = (series: string[], config: Record<string, unknown>) => [...new 
 describe("ON6-AC-1 tab Listing", () => {
   test("ON6-AC-1 tab Listing chỉ chuỗi S01 listing tươi", async () => {
     const { SERIES, configOf, SyncActivity } = await import("../src/components/ops/collections/sync-activity")
-    assert.deepEqual(SERIES.listings, ["airbnbListingsSeen"])
+    assert.deepEqual(SERIES.listings, ["s01Seen"])
     assert.deepEqual(chuoiS02(SERIES.listings, configOf({})), [])
-    const html = await render(<SyncActivity days={DAYS} />)
+    const html = await render(<SyncActivity days={HANG} />)
     assert.ok(html.includes("21 listing trong 7 ngày"), "tổng tab Listing phải chỉ cộng listing tự thu (7 × 3)")
   })
   test("ON6-AC-1 bản sao thêm chuỗi airdnaListings → báo tên chuỗi", async () => {
     const { configOf } = await import("../src/components/ops/collections/sync-activity")
-    assert.deepEqual(chuoiS02(["airbnbListingsSeen", "airdnaListings"], { ...configOf({}), airdnaListings: {} }), ["airdnaListings"])
+    assert.deepEqual(chuoiS02(["s01Seen", "airdnaListings"], { ...configOf({}), airdnaListings: {} }), ["airdnaListings"])
   })
 })
 
 /** Lỗi mô tả biểu đồ theo tab: phải nói đang đếm gì, kèm tổng và giờ VN. Tab S03 (ON25): tổng bài nhận và tổng tin rao mới
  * nêu riêng, không gộp thành «bản ghi». */
-function loiMoTa(tab: "listings" | "zalo", text: string, total: number, tinMoi?: number): string[] {
+function loiMoTa(tab: "listings" | "s03", text: string, total: number, tinMoi?: number): string[] {
   const can = tab === "listings" ? "Listing tự thu (S01)" : "S03 theo ngày đăng"
   const out: string[] = []
   if (!text.includes(can)) out.push(`${tab}: thiếu «${can}»`)
   if (tab === "listings" && !text.includes(fmt.fmtInt(total))) out.push(`${tab}: thiếu tổng ${total}`)
-  if (tab === "zalo") {
+  if (tab === "s03") {
     if (!text.includes(`${fmt.fmtInt(total)} bài nhận`)) out.push(`${tab}: thiếu tổng bài nhận ${total}`)
     if (!text.includes(`${fmt.fmtInt(tinMoi ?? 0)} tin rao mới`)) out.push(`${tab}: thiếu tổng tin rao mới ${tinMoi}`)
     if (text.includes("bản ghi")) out.push(`${tab}: còn cộng bài với tin thành «bản ghi»`)
@@ -143,15 +147,15 @@ describe("ON6-AC-2 mô tả biểu đồ", () => {
   test("ON6-AC-2 mô tả biểu đồ nói đang đếm gì theo tab", async () => {
     ready()
     const { describeMode } = await import("../src/components/ops/collections/sync-activity")
-    assert.deepEqual(loiMoTa("listings", describeMode("listings", DAYS), 21), [])
+    assert.deepEqual(loiMoTa("listings", describeMode("listings", HANG), 21), [])
     // ON25: tab S03 nêu riêng 14 bài nhận (7 × 2) và 7 tin rao mới (7 × 1), không cộng thành «bản ghi».
-    assert.deepEqual(loiMoTa("zalo", describeMode("zalo", DAYS), 14, 7), [])
+    assert.deepEqual(loiMoTa("s03", describeMode("s03", HANG), 14, 7), [])
   })
   test("ON6-AC-2 bản sao mô tả chung → báo tab", () => {
     ready()
     assert.deepEqual(loiMoTa("listings", "21 bản ghi trong 7 ngày (ngày theo giờ VN)", 21), ["listings: thiếu «Listing tự thu (S01)»"])
     // ON25 chiều đỏ: câu cũ của tab S03 cộng bài với tin → báo.
-    assert.deepEqual(loiMoTa("zalo", "S03 theo ngày đăng — 14 bài nhận · 7 tin rao mới · 21 bản ghi, giờ VN", 14, 7), ["zalo: còn cộng bài với tin thành «bản ghi»"])
+    assert.deepEqual(loiMoTa("s03", "S03 theo ngày đăng — 14 bài nhận · 7 tin rao mới · 21 bản ghi, giờ VN", 14, 7), ["s03: còn cộng bài với tin thành «bản ghi»"])
   })
 })
 
@@ -164,7 +168,7 @@ describe("ON6-AC-3 bảng luồng máy thu", () => {
   test("ON6-AC-3 bảng máy thu 5 cột, getFlowDays không đọc airdna", async () => {
     ready()
     const { FlowTable } = await import("../src/components/ops/collections-tables")
-    assert.deepEqual(thIds(await render(<FlowTable days={DAYS} />)), ["day", "airbnbSeen", "airbnbSnapshots", "zaloPosts", "zaloOffers", "s03ActiveOffers"])
+    assert.deepEqual(thIds(await render(<FlowTable days={HANG} />)), ["day", "s01Seen", "s01Snapshots", "s03Posts", "s03Offers", "s03ActiveOffers"])
     const { pool } = await import("../src/lib/db")
     const seen: string[] = []
     const orig = pool.query.bind(pool)
@@ -184,7 +188,7 @@ describe("ON6-AC-3 bảng luồng máy thu", () => {
   })
   test("ON6-AC-3 bản sao còn cột airdnaMarkets → báo cột", async () => {
     const { FlowTable } = await import("../src/components/ops/collections-tables")
-    const html = (await render(<FlowTable days={DAYS} />)).replace('<th ', '<th data-col-id="airdnaMarkets">S02</th><th ')
+    const html = (await render(<FlowTable days={HANG} />)).replace('<th ', '<th data-col-id="airdnaMarkets">S02</th><th ')
     assert.deepEqual(thIds(html).filter((x) => /airdna/.test(x)), ["airdnaMarkets"])
   })
   test("ON6-AC-3 bản sao SQL còn airdna_listings → báo tên bảng", () => {

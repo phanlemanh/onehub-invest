@@ -336,3 +336,6 @@ function LocalAccounts() {
     </div>
   )
 }
+
+// phan-quan-tri.tsx nạp bằng default để tệp JS của trang không phải gọi tên thành phần này (TV19).
+export { ZaloAccounts as default }

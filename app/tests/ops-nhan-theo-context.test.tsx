@@ -406,13 +406,14 @@ test("ON12-AC-6 render bảng thị trường S02 và vòng thu từ hàm nạp 
   const { getAreaNames } = await import("../src/lib/ops-queries")
   const { readRotationPreview } = await import("../src/lib/collections-queries")
   const { s02MarketName } = await import("../src/lib/market-names")
-  const { AirdnaMarketsTable } = await import("../src/components/ops/quality-tables")
+  const { S02MarketsTable } = await import("../src/components/ops/quality-tables")
+  const { s02MarketRows } = await import("../src/components/ops/ma-nguon-hang")
   const { RotationPanel } = await import("../src/components/ops/collections/pipe-panels")
   const [rows, areaNames, rotation] = await Promise.all([getAirdnaMarkets(), getAreaNames(), readRotationPreview()])
   let duong = 0
   let noi = 0
   for (const k of khuc(rows, 25)) {
-    const html = await render(<AirdnaMarketsTable rows={k} areaNames={areaNames} />)
+    const html = await render(<S02MarketsTable rows={s02MarketRows(k)} areaNames={areaNames} />)
     assert.equal(soDongThan(html), k.length, "phải dựng đủ mọi thị trường S02 của khúc")
     for (const r of k) {
       const vi = s02MarketName(r.airdnaId, r.name).name
@@ -547,8 +548,8 @@ test("ON12-AC-10 ô tên thị trường và chi tiết kiểm xuống dòng", a
   const { DqChecksTable } = await import("../src/components/ops/quality/dq-checks-table")
   const { ObjectivesGrid } = await import("../src/components/ops/overview/objectives-grid")
   const BANG: [string, string, number][] = [
-    ["S02", await render(<Q.AirdnaMarketsTable rows={[{ airdnaId: "82014767", name: "Phan RangaThap Cham", score: 50, ourAreaId: "vn-tinh-khanh-hoa", ourListings: 3 }]} areaNames={{ "vn-tinh-khanh-hoa": "Khánh Hòa" }} />), 0],
-    ["độ phủ", await render(<Q.TruthfulCoverageTable rows={[{ areaId: "vn-thanh-pho-hue", name: "Thành phố Huế", ourListings: 1, airdnaActive: 10, airdnaPeriod: "2026-09", nMarkets: 1, airdnaUniverse: 20, ratio: 0.1, historyMonths: 36, capturedAt: "2026-10-20" } as never]} />), 0],
+    ["S02", await render(<Q.S02MarketsTable rows={[{ s02Id: "82014767", name: "Phan RangaThap Cham", score: 50, ourAreaId: "vn-tinh-khanh-hoa", ourListings: 3 }]} areaNames={{ "vn-tinh-khanh-hoa": "Khánh Hòa" }} />), 0],
+    ["độ phủ", await render(<Q.TruthfulCoverageTable rows={[{ areaId: "vn-thanh-pho-hue", name: "Thành phố Huế", ourListings: 1, s02Active: 10, s02Period: "2026-09", nMarkets: 1, s02Universe: 20, ratio: 0.1, historyMonths: 36, capturedAt: "2026-10-20" } as never]} />), 0],
     ["kiểm", await render(<DqChecksTable rows={[{ check_name: "truthful-coverage", entity: "vn-hanoi", status: "pass", detail: "our=1 s02_active=2(2026-09) universe=3 history=36m coverage=0.00% captured_age=1d", checked_at: "2026-10-23 12:00:00+00" }]} areaNames={{ "vn-hanoi": "Hà Nội" }} />), 3],
     ["tổng quan", await render(<ObjectivesGrid rows={[{ code: "S01", city: "hanoi", lastSnapshotAt: "2026-10-20T00:00:00Z", ageHours: 24, sloHours: 192, status: "fresh" } as never]} areaNames={{ "vn-hanoi": "Hà Nội" }} />), 2],
   ]

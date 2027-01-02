@@ -23,7 +23,7 @@ const check = (ok, msg) => {
 /** Chạy trong trình duyệt: bốn vùng của trang. */
 function doTrang() {
   const bang = [...document.querySelectorAll('table[data-slot="data-grid-table"]')];
-  const luong = bang.find((t) => t.querySelector('thead th[data-col-id="zaloOffers"]'));
+  const luong = bang.find((t) => t.querySelector('thead th[data-col-id="s03Offers"]'));
   const nguon = bang.find((t) => t.querySelector('thead th[data-col-id="offers"]'));
   // ô «Nguồn» = <span font-mono>S02</span><span>vai trò</span> — đọc đúng phần mã
   const hangS02 = nguon ? [...nguon.querySelectorAll("tbody tr")].find((tr) => tr.children[0]?.querySelector(".font-mono")?.textContent?.trim() === "S02") : null;
@@ -45,7 +45,7 @@ function doTrang() {
 function loi(m) {
   const out = [];
   if (!m.cotLuong) out.push("bảng luồng vắng");
-  else if (m.cotLuong.some((c) => /airdna/i.test(c))) out.push(`bảng luồng còn cột S02: ${m.cotLuong.join(",")}`);
+  else if (m.cotLuong.some((c) => /airdna|s02/i.test(c))) out.push(`bảng luồng còn cột S02: ${m.cotLuong.join(",")}`);
   if (m.chuoi !== 1) out.push(`tab Listing có ${m.chuoi} chuỗi cột`);
   if (!m.vong) out.push("panel vòng thu S02 vắng");
   else if (m.vong.huyHieu > 0) out.push(`Rotation còn ${m.vong.huyHieu} huy hiệu tên thị trường`);

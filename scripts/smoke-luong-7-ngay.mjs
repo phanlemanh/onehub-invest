@@ -39,9 +39,9 @@ async function bamHeartbeat(db) {
   return rows[0].h;
 }
 
-/** Chạy trong trình duyệt: bảng có cột zaloOffers → ô theo cột × ngày, lớp mờ, canh ô «Chỉ ở máy thu», tràn trang. */
+/** Chạy trong trình duyệt: bảng có cột s03Offers → ô theo cột × ngày, lớp mờ, canh ô «Chỉ ở máy thu», tràn trang. */
 function doBang() {
-  const t = [...document.querySelectorAll('table[data-slot="data-grid-table"]')].find((x) => x.querySelector('thead th[data-col-id="zaloOffers"]'));
+  const t = [...document.querySelectorAll('table[data-slot="data-grid-table"]')].find((x) => x.querySelector('thead th[data-col-id="s03Offers"]'));
   const tran = [];
   for (const el of document.body.querySelectorAll("*")) {
     const r = el.getBoundingClientRect();
@@ -65,17 +65,17 @@ function doBang() {
     .filter((tds) => tds.length === ids.length)
     .map((tds) => {
       const o = (id) => tds[ids.indexOf(id)];
-      const snap = o("airbnbSnapshots");
+      const snap = o("s01Snapshots");
       const span = snap?.querySelector("span");
       const sr = snap?.getBoundingClientRect();
       const pr = span?.getBoundingClientRect();
       const pad = snap ? parseFloat(getComputedStyle(snap).paddingRight) : 0;
       return {
         day: o("day")?.textContent?.trim() ?? "",
-        posts: o("zaloPosts")?.textContent?.trim() ?? "",
-        offers: o("zaloOffers")?.textContent?.trim() ?? "",
-        moPosts: !!o("zaloPosts")?.querySelector(".text-muted-foreground"),
-        moOffers: !!o("zaloOffers")?.querySelector(".text-muted-foreground"),
+        posts: o("s03Posts")?.textContent?.trim() ?? "",
+        offers: o("s03Offers")?.textContent?.trim() ?? "",
+        moPosts: !!o("s03Posts")?.querySelector(".text-muted-foreground"),
+        moOffers: !!o("s03Offers")?.querySelector(".text-muted-foreground"),
         snap: snap?.textContent?.trim() ?? "",
         // ô «Chỉ ở máy thu» canh phải như ô số: mép phải chữ sát mép phải nội dung ô (≤ 2px)
         canhPhai: !!(sr && pr) && sr.right - pad - pr.right <= 2,
@@ -178,8 +178,8 @@ try {
     await db.query(`UPDATE "${SCHEMA}".ops_heartbeat SET payload = $1 WHERE id = 'primary'`, [goc]);
     await p.goto(`${app.base}/ops/collections`, { waitUntil: "networkidle", timeout: 180_000 });
     await p.evaluate(() => {
-      const t = [...document.querySelectorAll('table[data-slot="data-grid-table"]')].find((x) => x.querySelector('thead th[data-col-id="zaloOffers"]'));
-      const i = [...t.querySelectorAll("thead th")].findIndex((th) => th.getAttribute("data-col-id") === "airbnbSnapshots");
+      const t = [...document.querySelectorAll('table[data-slot="data-grid-table"]')].find((x) => x.querySelector('thead th[data-col-id="s03Offers"]'));
+      const i = [...t.querySelectorAll("thead th")].findIndex((th) => th.getAttribute("data-col-id") === "s01Snapshots");
       for (const tr of t.querySelectorAll("tbody tr")) {
         const td = tr.children[i];
         td.style.textAlign = "left";
