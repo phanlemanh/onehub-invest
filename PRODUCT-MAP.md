@@ -13,8 +13,8 @@ flowchart TD
   B --> CD["Chờ duyệt phạm vi<br/>22 việc"] --> GP{"Cổng Phạm vi"}
   GP --> DL["Đang làm<br/>chưa có"] --> GB{"Cổng Bằng chứng"}
   GB --> DG["Đã giao<br/>382 việc"]
-  GB --> CN["Chờ phiên nghiệm thu<br/>236 việc"] --> GG{"Cổng Giá trị"}
-  GG --> NT["Đã nghiệm thu giá trị<br/>2 việc"]
+  GB --> CN["Chờ phiên nghiệm thu<br/>235 việc"] --> GG{"Cổng Giá trị"}
+  GG --> NT["Đã nghiệm thu giá trị<br/>3 việc"]
 ```
 
 > **Bốn cổng người** — mỗi cổng là một câu hỏi chỉ người trả lời được:
@@ -76,7 +76,6 @@ flowchart TD
 - Mỗi dự án của năm nguồn danh mục (S07, S08, S09, S10, S16) thành một bản ghi chuẩn theo khuôn chung; bộ khớp chạy bóng xếp từng bản ghi vào một ngả căn cứ; ngả rõ (điểm gần + trùng tên, cùng xã + trùng tên, trùng tên đúng một nút cùng tỉnh) của S07, S16 nối vào nút danh bạ có sẵn qua thẻ luật có băm, đảo được; S09 chỉ đọc đường nối của DA42; ô «Mã nguồn chưa nối» trên Ops đếm đủ các nguồn (`bang-noi-ma-du-an`)
 - BT1 bảng sáu số của nền — một lệnh chỉ đo in sáu số của chặng 2 (ADR-0020), đếm nhập mã chéo giữa các khối theo bảng luật, tách nhập mã thật khỏi chuỗi đường dẫn, đếm riêng test (`bang-sau-so-cua-nen`)
 - Tin căn hộ S03 ghi tên toà mà danh bạ đã có toà nhưng thiếu bí danh (Smart City; H2, E1, E2) gắn được đúng toà (`bi-danh-toa-con-thieu`)
-- Người vận hành mở Ops và thấy mỗi nguồn đang thu một hình số thu theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào (`bieu-do-chuan-dau-ra-theo-ngay`)
 - Bộ bóc SĐT của S03/S05 bắt đủ bốn dạng viết tách lạ, bỏ số 11 chữ số, và tin chọn SĐT theo luật rõ trên mọi bài của tin — dạng số ra giữ nguyên (`boc-sdt-du-va-chon-ro`)
 - Bước chụp trang của kho gặp lỗi ở bất kỳ bước nào cũng không in hay đặt tên nguồn thật ra ngoài tiến trình, và không ghi ảnh khi chưa che xong tầng A (`buoc-chup-khong-in-ten-that`)
 - Người vận hành mở sheet một căn «Giá tốt · suy ra» trên Ops và thấy tab «Căn cùng tiêu chí» liệt kê đúng số căn mà tab ghi, gồm cả tin suy ra (`can-cung-tieu-chi-gom-tin-suy-ra`)
@@ -689,6 +688,7 @@ flowchart TD
 
 ## Đã nghiệm thu giá trị
 
+- Người vận hành mở Ops và thấy mỗi nguồn đang thu một hình số thu theo ngày, kèm mức phải có và ngày nào lệch chuẩn nào (`bieu-do-chuan-dau-ra-theo-ngay`) — giao rộng (release)
 - Một lệnh nói từng nguồn đang thu có đạt bốn chuẩn đầu ra không: đúng khuôn, tươi, đủ, trong nhịp và trần (`chuan-dau-ra-cua-nguon`) — lặp thêm (iterate)
 - Người vận hành mở danh bạ người trên Ops ở máy thu, thấy số gốc của từng người, gọi được bằng một chạm và tìm được người theo SĐT; vai Người xem không thấy số (`people-hien-so-goc`) — lặp thêm (iterate)
 
