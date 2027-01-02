@@ -12386,6 +12386,32 @@
       "ghi_chu": "Phải soát phần tăng của danh mục là đúng rồi mới đổi số. Bộ này là phép đo của ba hồ sơ (dung-m2-song-song, don-clone-tam-design-floor, m2-ac10-so-cap-co-dinh); sửa phép đo của hồ sơ Mạnh đã ký thì cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Chưa xếp dãy. Hàng nền, miễn số trên màn."
     },
     {
+      "ma": "HT106",
+      "slug": "phep-do-nguon-an-chay-lai-duoc",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT106"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 7,
+      "dung_tren": [
+        "BT11"
+      ],
+      "cau_giao": "Bốn hồ sơ data-api đã ký về nguồn ẩn và liên hệ người bán chạy lại được trên main, và mỗi phép thử phá vẫn đỏ khi phá thật",
+      "bat_khi": "Trên main đã có BT11: 28 phép máy còn dùng của bốn hồ sơ đạt cả; 7 phép nghỉ đều có phép thay còn sống; bỏ câu lọc nguồn khỏi API thì phép thử phá đỏ ở mọi đường và bộ lọc nó canh",
+      "vi_sao": "BT11 đổi câu lọc nguồn của API nên bảy phép đo tìm chữ cũ không chạy được; ba phép ranh giới tệp của PR cũ đỏ ở mọi nhánh sau; phép gọi mọi đường API thiếu khoá mẫu và ba đường mới; năm phép vẫn đạt nhưng chữ đã ký tả mã trước BT11. Đo 27/12 ở nhánh BT11. Mạnh chốt 27/12 «HT106 làm sau khi gộp» và «Đồng ý, sửa sau». Giám sát cấp mã 27/12.",
+      "vung": [
+        "_acceptance/data-api-tin-hien-thi/**",
+        "_acceptance/data-api-nguon-an-dong-khi-so-rong/**",
+        "_acceptance/data-api-lien-he-nguoi-ban-trong-tin/**",
+        "_acceptance/data-api-schema-mau-du-bang-property/**",
+        "_acceptance/phep-do-nguon-an-chay-lai-duoc/**"
+      ],
+      "ghi_chu": "Viết mã sau khi BT11 vào main. Sửa phép đo của hồ sơ Mạnh đã ký, cần lời duyệt của Mạnh. Không đụng mã sản phẩm. Hàng nền, miễn số trên màn."
+    },
+    {
       "ma": "HT107",
       "slug": "soat-dong-bo-cloud-xanh-lai",
       "dot": "nen-ba-tang-1512",

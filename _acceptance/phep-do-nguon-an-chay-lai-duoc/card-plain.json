@@ -1,0 +1,120 @@
+{
+ "feature_plain": "Bốn bộ kiểm đã ký của API chạy lại được: chúng canh để API không trả tin của nguồn không được phép và không lộ số người bán.",
+ "will_do": [
+  {
+   "id": "AC-3",
+   "p": "Sẽ bỏ câu lọc nguồn khỏi API để thử: tin của nguồn không được phép lọt ra thì phép đo phải đỏ ở đủ 29 chỗ."
+  },
+  {
+   "id": "AC-5",
+   "p": "Sẽ cho bốn phép cũ nghỉ, vì ba phép của BT11 (quyền dùng của nguồn một chỗ) và một phép mới canh cùng điều ấy."
+  },
+  {
+   "id": "AC-6",
+   "p": "Sẽ cho nghỉ ba phép chỉ so danh sách tệp của PR cũ, và giữ lại phần còn ích: không lộ tên nguồn thật, tài liệu ghi đúng mã lỗi."
+  },
+  {
+   "id": "AC-7",
+   "p": "Sẽ chạy lại cả 28 phép còn dùng, và viết lại chữ của 11 phép cho đúng với mã hiện nay."
+  }
+ ],
+ "wont_do": [
+  {
+   "id": "AC-1",
+   "p": "Chặn đường API trả lỗi hay sai mã: gọi thử mọi đường trong tài liệu bằng khoá mẫu; thêm đường mới mà quên thử thì phép đo đỏ."
+  },
+  {
+   "id": "AC-2",
+   "p": "Chặn lộ tên và số người bán: phá phần này theo bảy cách, cách nào cũng phải bị bắt."
+  },
+  {
+   "id": "AC-4",
+   "p": "Chặn tin của nguồn không được phép trên bản chép dữ liệu thật: API có lọc trả 0 tin ấy và không mất tin nào của nguồn được phép."
+  },
+  {
+   "id": "OOS-1",
+   "p": "Không sửa API, cổng Invest hay sổ quyền. Phép đo lộ lỗi thật của sản phẩm thì em dừng và báo riêng."
+  },
+  {
+   "id": "OOS-2",
+   "p": "Không chạy các phép thử phá ở mỗi PR, vì thêm hàng chục phút cho mỗi PR."
+  },
+  {
+   "id": "OOS-3",
+   "p": "Không làm BT11b (đường lên cloud đọc sổ quyền) và sáu giới hạn anh đã chấp nhận ở BT11."
+  },
+  {
+   "id": "OOS-4",
+   "p": "Không dọn các phép so danh sách tệp của PR cũ ở những hồ sơ khác."
+  }
+ ],
+ "scope_plain": "Vòng này chỉ sửa phép đo, không sửa sản phẩm.",
+ "coverage_plain": [
+  {
+   "i": 0,
+   "p": "Đủ 35 phép của bốn hồ sơ: sửa thước 6, nghỉ 7, chỉ sửa chữ 5, giữ nguyên và chạy lại 17."
+  },
+  {
+   "i": 1,
+   "p": "Bốn nguyên nhân: BT11 đổi câu lọc 7, so tệp của PR cũ 3, thước cũ 3, đạt nhưng chữ cũ 5. Đã quét 1.810 tệp, không hồ sơ nào khác dính cùng lỗi."
+  },
+  {
+   "i": 2,
+   "p": "Mọi chỗ API trả tin: danh sách bán, thuê dài hạn, thuê ngắn hạn, không chọn loại, căn giá tốt và trang một tin."
+  }
+ ],
+ "gap_probe_plain": [
+  {
+   "i": 0,
+   "p": "Năm phép vẫn báo đạt nhưng chữ đã ký không còn đúng. Đã thêm vào việc phải sửa."
+  },
+  {
+   "i": 1,
+   "p": "Chưa nói chữ của sáu phép sửa thước có viết lại. Đã ghi rõ và có phép kiểm."
+  },
+  {
+   "i": 2,
+   "p": "Cho một phép nghỉ thì không ai soát danh sách nguồn viết tay ở các script. Đã thêm phép soát."
+  },
+  {
+   "i": 3,
+   "p": "Cho một phép nghỉ thì không ai kiểm sổ quyền đã sinh lại đủ nơi. Đã thêm phép kiểm."
+  },
+  {
+   "i": 4,
+   "p": "Một phép thử vẫn báo đạt cả khi API đóng hẳn. Đã thêm điều kiện để nó đỏ."
+  },
+  {
+   "i": 5,
+   "p": "Bộ test cổng Invest có thể tự bỏ qua mà vẫn tính là đạt. Đã đổi sang chạy thẳng."
+  },
+  {
+   "i": 6,
+   "p": "Khai nghỉ trước khi anh ký thì không đẩy nhánh lên được. Đã xếp lại thứ tự."
+  },
+  {
+   "i": 7,
+   "p": "Lượt ghim năm hồ sơ dài hơn giới hạn 80 phút mặc định. Sẽ đặt giới hạn theo số đo."
+  },
+  {
+   "i": 8,
+   "p": "Chưa định nghĩa nguồn nào là không được phép. Đã định nghĩa theo sổ quyền."
+  },
+  {
+   "i": 9,
+   "p": "Tài liệu mã lỗi mới kiểm một đường API. Đã kiểm cả hai đường."
+  },
+  {
+   "i": 10,
+   "p": "Đường thuê ngắn hạn chưa có phép thử phá. Đã thêm."
+  },
+  {
+   "i": 11,
+   "p": "Chưa thử luật cho phép nghỉ bằng chính bộ công cụ. Đã thêm."
+  },
+  {
+   "i": 12,
+   "p": "Một câu kiểm cũ không được chuyển sang mà chưa nói vì sao. Đã ghi lý do."
+  }
+ ]
+}

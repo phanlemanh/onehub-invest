@@ -10,7 +10,8 @@
 //   khong-khoa-khach — bỏ khoá tư vấn của câu giành: AC-3 đỏ «PB18 hạn mức liên hệ sai: dong-thoi».
 //   bo-tran-chi-tiet — đường chi tiết không so trần: AC-3 đỏ «PB18 hạn mức liên hệ sai: chi-tiet».
 // Mỗi ô một dòng JSON; cuối «pha: đủ 8 ô; cây nguồn không đổi» (thoát 0) hay «pha: ô <tên> sai» (thoát 1); mẫu cấy không khớp đúng
-// một chỗ → thoát 2.
+// một chỗ → thoát 2. Cụm dùng một lần dựng hỏng trước khi ca nào chạy → dựng lại tối đa hai lần, in ra; vẫn hỏng → thoát 2, không
+// tính là ô sai. Đã có dù chỉ một dòng ca (✔ hay ✖) thì không chạy lại (HT106).
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -39,13 +40,13 @@ const O = [
       [LH, "  return { memberFullName: ten, memberPreferredPhone: so,", "  return { goc: r.goc, memberFullName: ten, memberPreferredPhone: so,"],
       [LH, "export type ListAgent = { memberFullName", "export type ListAgent = { goc?: unknown; memberFullName"]],
     ca: ["PB18-AC-5"], mong: ["PB18 lộ trường cấm"] },
-  { o: "s02-lot", sua: [[RT, "const dieuKienNguon = (ds: readonly string[]) => `o.source <> ALL(ARRAY[${ds.map((s) => `'${s}'`).join(\", \")}]::text[])`;", "const dieuKienNguon = (ds: readonly string[]) => (ds.length ? \"true\" : \"true\");"]],
+  { o: "s02-lot", sua: [[RT, "const dieuKienNguon = (ds: readonly string[], cot = \"o.source\") => `${cot} = ANY(ARRAY[${ds.map((s) => `'${s}'`).join(\", \")}]::text[])`;", "const dieuKienNguon = (ds: readonly string[], cot = \"o.source\") => (ds.length && cot ? \"true\" : \"true\");"]],
     ca: ["PB18-AC-5"], mong: ["PB18 lộ trường cấm"] },
   { o: "sai-can-cu", sua: [[LH, '(r.seller_phone_inferred === true ? "linked" : "posted")', '"posted"']], ca: ["PB18-AC-4"], mong: ["PB18 phoneBasis sai: linked"] },
   { o: "khong-khoa-khach", sua: [[LH, "    await c.query(\"SELECT pg_advisory_xact_lock(hashtextextended('lh:' || $1, 15))\", [clientId]);\n", ""]],
     ca: ["PB18-AC-3"], mong: ["PB18 hạn mức liên hệ sai: dong-thoi"] },
-  { o: "bo-tran-chi-tiet", sua: [[RT, "  const data = await dungTrang(rows);\n  await ganLienHe(c, rows, data, NGUON_HIEN);\n  return c.json({ data: data[0] });",
-      "  const data = await dungTrang(rows);\n  await ganLienHe(c, rows, data, NGUON_HIEN);\n  { const b = (await import(\"../lib/lien-he.js\")); const q = await pool.query(\"SELECT seller_name, seller_phone, seller_phone_inferred FROM sale_offers WHERE offer_id = $1\", [rows[0].k]); const kb = b.khoiLienHe(q.rows[0] ?? {}); if (kb && c.get(\"apiKey\")?.layers.includes(\"L3\")) data[0].listAgent = kb; }\n  return c.json({ data: data[0] });"]],
+  { o: "bo-tran-chi-tiet", sua: [[RT, "  const data = await dungTrang(rows, quyen.media);\n  await ganLienHe(c, rows, data, NGUON_HIEN.ban);\n  return c.json({ data: data[0] });",
+      "  const data = await dungTrang(rows, quyen.media);\n  await ganLienHe(c, rows, data, NGUON_HIEN.ban);\n  { const b = (await import(\"../lib/lien-he.js\")); const q = await pool.query(\"SELECT seller_name, seller_phone, seller_phone_inferred FROM sale_offers WHERE offer_id = $1\", [rows[0].k]); const kb = b.khoiLienHe(q.rows[0] ?? {}); if (kb && c.get(\"apiKey\")?.layers.includes(\"L3\")) data[0].listAgent = kb; }\n  return c.json({ data: data[0] });"]],
     ca: ["PB18-AC-3"], mong: ["PB18 hạn mức liên hệ sai: chi-tiet"] },
 ];
 
@@ -55,6 +56,11 @@ function thayMot(s, a, b) {
   return [...s.matchAll(g)].length === 1 ? s.replace(a, () => b) : null;
 }
 
+/** Lượt hỏng ở bước dựng cụm, chưa ca nào chạy: không nói gì về ô đang đo. */
+const chuaDo = (ra) => /^db-thu: dựng (DB trống từ migration|container \S+) lỗi/m.test(ra) && !/^\s*[✔✖] /m.test(ra);
+if (!chuaDo("db-thu: dựng DB trống từ migration lỗi (mã 1)\nError: x") || chuaDo("✖ PB18-AC-5 x (1ms)\ndb-thu: dựng DB trống từ migration lỗi (mã 1)") || chuaDo("✖ PB18-AC-5 x (1ms)")) {
+  console.log("pha: thước không đỏ — ca đã chạy mà vẫn được dựng lại"); process.exit(1);
+}
 const env = { ...process.env };
 delete env.DATABASE_URL;
 let sai = "";
@@ -75,10 +81,15 @@ for (const o of O) {
     }
     if (ma === 2) break;
     const k = o.o.replace(/-/g, "");
-    const r = spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), `oneinvest_suite_pb18pha${k}`, "--chay-trong", "sh", "-c",
+    const chay = () => spawnSync("bash", [path.join(ROOT, "db", "db-thu.sh"), `oneinvest_suite_pb18pha${k}`, "--chay-trong", "sh", "-c",
       `cd '${path.join(tam, "data-api")}' && node --import tsx --test --test-reporter=spec --test-concurrency=1 test/lien-he-nguoi-ban.test.ts`],
       { cwd: ROOT, env, encoding: "utf8", maxBuffer: 64 << 20 });
-    const ra = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+    let r = chay(), ra = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+    for (let lan = 1; lan <= 2 && chuaDo(ra); lan++) {
+      console.log(`pha: ô ${o.o} — cụm dùng một lần dựng hỏng, chưa ca nào chạy; dựng lại lần ${lan}`);
+      r = chay(); ra = `${r.stdout ?? ""}\n${r.stderr ?? ""}`;
+    }
+    if (chuaDo(ra)) { console.log(`pha: không đo được ô ${o.o} — cụm dùng một lần dựng hỏng ba lần`); sai = o.o; ma = 2; break; }
     const coCa = (dau, c) => new RegExp(`^\\s*${dau} ${c.replace(/[-]/g, "\\-")} `, "m").test(ra);
     const dong = { o: o.o, rc: r.status };
     let dat;
@@ -100,5 +111,5 @@ for (const o of O) {
   if (sai) break;
 }
 if (trangThai() !== truoc) { console.log("pha: probe để tạo phẩm trong cây nguồn"); ma = ma || 1; sai = sai || "cay-nguon"; }
-if (sai) { console.log(`pha: ô ${sai} sai`); process.exitCode = ma; }
+if (sai) { console.log(ma === 2 ? `pha: không đo được ô ${sai}` : `pha: ô ${sai} sai`); process.exitCode = ma; }
 else console.log(`pha: đủ ${O.length} ô; cây nguồn không đổi`);
