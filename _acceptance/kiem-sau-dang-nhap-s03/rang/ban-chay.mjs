@@ -203,6 +203,16 @@ globalThis.Date = new Proxy(That, {
     don();
     process.exit(ma ?? 1);
   });
+  // Chỉ báo sẵn sàng khi app đã trả lời: kịch bản chụp chờ đúng dòng này.
+  for (let i = 0; ; i++) {
+    const ma = await fetch(`http://127.0.0.1:${CONG}/login`, { signal: AbortSignal.timeout(60_000) }).then((r) => r.status, () => 0);
+    if (ma === 200) break;
+    if (i >= 180) {
+      don();
+      dung(3, `app không trả lời sau 3 phút (mã cuối ${ma})`);
+    }
+    await new Promise((xong) => setTimeout(xong, 1000));
+  }
   console.log(`ban-chay: http://127.0.0.1:${CONG}/ops/sources · thư mục ${tam} (đăng nhập bằng tai-khoan.json trong đó)`);
 }
 

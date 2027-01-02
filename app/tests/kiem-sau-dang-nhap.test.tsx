@@ -1083,6 +1083,25 @@ test("VH6-AC-7d mất mạng một nhịp hay một lời hỏi treo: giữ nhã
   assert.match(tr.hang("default"), /Bài mới đầu tiên lúc 19:39/)
 })
 
+test("VH6-AC-7e nút đang giữ tiêu điểm biến mất khi trạng thái đổi thì tiêu điểm vẫn ở trong hộp, không rơi ra trang phía sau", async (t: TestContext) => {
+  let kq = QUET("QQ==")
+  const tr = await moTrang(t, ["default"], (g) => g.tra(kq))
+  await tr.bam("Đăng nhập QR")
+  const nut = tr.nut("Huỷ đăng nhập", tr.hop()!)!
+  await act(async () => nut.focus())
+  // so đúng sai, không so nút: in cây DOM làm ca đỏ thành treo
+  assert.ok(tr.w.document.activeElement === nut, "chưa đặt được tiêu điểm vào nút huỷ")
+  kq = KQ({ trangThai: tt("cho-bai", SAU) })
+  await tr.qua(10)
+  assert.ok(!tr.nut("Huỷ đăng nhập", tr.hop()!), "nút huỷ phải mất khi đã đăng nhập xong")
+  assert.ok(tr.hop()!.contains(tr.w.document.activeElement), "tiêu điểm rơi ra ngoài hộp")
+  const xong = tr.nut("Xong", tr.hop()!)!
+  await act(async () => xong.focus())
+  kq = KQ({ trangThai: tt("co-bai", { ...SAU, luc: utc("19:39") }) })
+  await tr.qua(10)
+  assert.ok(tr.w.document.activeElement === xong, "nút còn đó thì không được dời tiêu điểm")
+})
+
 test("VH6-AC-6k thêm tài khoản: hộp giữ «Đang xin mã QR» và nút huỷ suốt lúc chờ mã", async (t: TestContext) => {
   let post: LoiGoi | undefined
   const tr = await moTrang(t, ["default"], (g) => {

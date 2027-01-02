@@ -16,7 +16,9 @@ const task = (await listTaskSpaces()).some((s) => s.name === TEN) ? await useTas
 const page = task.page("p1");
 const kho = (w, h, mobile = false) => page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile });
 const chu = (s) => page.waitForFunction((x) => document.body.innerText.includes(x), s, { timeout: 15000 });
-const chup = (t) => page.screenshot({ path: `${ANH}/${t}.png` });
+// Kho công khai: trước mỗi ảnh, hàng tài khoản cuối nằm sát đáy khung, để khối nhóm của nguồn khác ở phía dưới không vào ảnh.
+const satDay = () => page.evaluate(() => [...document.querySelectorAll("[data-slot=item]")].filter((e) => e.querySelector("[translate=no]")).at(-1).scrollIntoView({ block: "end", behavior: "instant" }));
+const chup = async (t) => { await satDay(); await page.waitForTimeout(150); await page.screenshot({ path: `${ANH}/${t}.png` }); };
 const doi = async (ten, s) => { const t = Date.now(); await chu(s); console.log(ten, `«${s}» sau ${((Date.now() - t) / 1000).toFixed(1)} giây`); };
 await kho(1280, 900);
 await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });

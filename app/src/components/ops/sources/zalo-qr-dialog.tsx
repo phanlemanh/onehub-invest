@@ -2,6 +2,8 @@
 
 // chuyển thể từ @reui/solution-ai-ops-2 (provider-settings.tsx · SettingsDialog, nhánh "connect"):
 // hộp kết nối một tài khoản — thay ô nhập khoá bằng ảnh mã QR của Zalo, rồi theo tới bài S03 mới đầu tiên (VH6).
+import { useEffect, useRef } from "react"
+
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -27,9 +29,16 @@ export function ZaloQrDialog({
   const trangThai = kq?.trangThai ?? null
   const choQuet = trangThai?.ma === "cho-quet" && !!kq?.qrBase64
   const nut = trangThai ? nutCuaHop(trangThai.ma) : []
+  // Trạng thái đổi thì nút đang giữ tiêu điểm có thể mất (vd «Huỷ đăng nhập» sau khi quét xong): đưa tiêu điểm về khung hộp,
+  // không thì phím Tab đi ra trang phía sau.
+  const khung = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const o = khung.current
+    if (o && o.ownerDocument.activeElement === o.ownerDocument.body) o.focus()
+  }, [trangThai?.ma])
   return (
     <Dialog open={accountId !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent ref={khung} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Đăng nhập <span translate="no">{accountId}</span></DialogTitle>
           {choQuet ? (
