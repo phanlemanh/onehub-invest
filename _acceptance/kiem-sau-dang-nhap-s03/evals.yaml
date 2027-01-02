@@ -14,7 +14,7 @@ evals:
     executor: test
     cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx
     chay_rieng: true
-    paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
+    paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**", "collector/openclaw/handler.js"]
     expected: "Ca VH6-AC-2: tám dòng viết trước (trước mốc 31 giây, trước mốc 29 giây, accepted 0, tài khoản khác, tên nhóm chứa « account=acc2 kev=off by=», tên người đăng chứa cùng chuỗi, dòng cụt, dòng đúng) ra đúng giờ viết trước; bỏ dòng đúng và dòng 29 giây thì KHÔNG ghi có bài. Đoạn thật rang/doan-2812.txt với mốc giả định ghi sẵn trong rang/moc-2812.json ra 19:39. Chiều đỏ: ba bản sao bỏ lọc tài khoản, bỏ lọc mốc, bỏ điều kiện accepted đều đỏ, nêu đúng tên dòng."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E3
@@ -30,7 +30,7 @@ evals:
     executor: test
     cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx
     chay_rieng: true
-    paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
+    paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**", "collector/openclaw/handler.js"]
     expected: "Ca VH6-AC-4: dòng «spool +1», «post-error → spool», «post-error (spool cũng lỗi)» của đúng tài khoản đều ra «chưa vào kho»; của tài khoản khác thì vẫn chờ bài; thêm dòng kho nhận bài thì ra giờ bài. Chiều đỏ: bản sao bỏ nhánh này đỏ."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E5
@@ -38,7 +38,7 @@ evals:
     executor: test
     cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx
     chay_rieng: true
-    paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
+    paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**", "docs/ops/de-xuat-van-hanh-on-dinh-1411.md", "scripts/l6d-down-keo-dai-ly-do/acceptance.mjs"]
     expected: "Ca VH6-AC-5: tám đầu ra trạng thái qua route thật: bốn mẫu của kho, tài khoản có tên, tên chứa «: connected», hai mã trùng tiền tố, và đầu ra theo cấu hình khi gateway im. Chỉ mẫu nối thật ra nối; gateway im ra không biết. 59 giây chưa báo mất nối, 61 giây báo. Mọi cặp trạng thái cùng đúng trong bảng thứ tự ra đúng một nhãn. Quét chữ «Đã kết nối» trong cả components/ops/sources và «đã nối» trong §6 runbook: 0 chỗ. Chiều đỏ: bản sao trả lại biểu thức cũ đỏ ở mẫu disconnected."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E6
@@ -71,7 +71,7 @@ evals:
     cmd: cd app && bash ../db/db-thu.sh oneinvest_suite_vh6 --chay-trong node --import tsx --test --test-concurrency=1 tests/kiem-sau-dang-nhap.test.tsx
     chay_rieng: true
     paths: ["app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "app/src/components/ops/sources/zalo-*.tsx", "app/tests/kiem-sau-dang-nhap.test.tsx", "_acceptance/kiem-sau-dang-nhap-s03/rang/**"]
-    expected: "Ca VH6-AC-9 qua route thật: tệp thưa 100 MB rồi thêm dòng, byte đọc mỗi lần không quá 1.048.576; thêm 2,5 MB có dòng đúng nằm vắt ranh giới 1 MB vẫn ra giờ bài; hỏi ba lần khi còn chờ quét, thêm dòng, rồi mới cho thoát 0 vẫn ra giờ bài. Cắt tệp về 0, và thay bằng tệp mới lớn hơn, đều ra giờ bài. Bỏ quyền đọc ra «không đọc được nhật ký». Chiều đỏ: bản sao đọc cả tệp vượt trần; bản sao dời chỗ đọc khi chưa có mốc sót bài."
+    expected: "Ca VH6-AC-9: đo byte mỗi lần, hai lượt hỏi cùng lúc và các chiều đỏ ở hàm đọc mà route dùng (9a–9e); qua route thật có hỏi lúc còn chờ quét (9f), mất quyền đọc, cắt ngắn, thay tệp, dòng vắt ranh giới (9g). tệp thưa 100 MB rồi thêm dòng, byte đọc mỗi lần không quá 1.048.576; thêm 2,5 MB có dòng đúng nằm vắt ranh giới 1 MB vẫn ra giờ bài; hỏi ba lần khi còn chờ quét, thêm dòng, rồi mới cho thoát 0 vẫn ra giờ bài. Cắt tệp về 0, và thay bằng tệp mới lớn hơn, đều ra giờ bài. Bỏ quyền đọc ra «không đọc được nhật ký». Chiều đỏ: bản sao đọc cả tệp vượt trần; bản sao dời chỗ đọc khi chưa có mốc sót bài."
     evidence_required: [run_id, exit_code, verifier, verified_at, output]
   - id: E11
     criterion: AC-8
@@ -85,9 +85,9 @@ evals:
     criterion: AC-7
     executor: ui-check
     layer: ui-observed
-    paths: ["app/src/components/ops/sources/zalo-*.tsx"]
+    paths: ["app/src/components/ops/sources/zalo-*.tsx", "app/src/lib/zalo-admin.ts", "app/src/lib/bai-dau-sau-dang-nhap.ts", "app/src/app/api/v1/ops/zalo/login/route.ts", "_acceptance/kiem-sau-dang-nhap-s03/rang/ban-chay.mjs", "_acceptance/kiem-sau-dang-nhap-s03/rang/chup.sh"]
     steps:
-      - "Bản chạy: node _acceptance/kiem-sau-dang-nhap-s03/rang/ban-chay.mjs (dev server với HOME giả, openclaw giả, nhật ký giả, DB của riêng lượt; lệnh từ chối chạy khi một đường trỏ ra ngoài thư mục tạm; có công tắc dời đồng hồ của tiến trình máy chủ 11 phút để ra ca quá hạn). Không tạo hay sửa tệp nào trong cây."
+      - "Bản chạy: node _acceptance/kiem-sau-dang-nhap-s03/rang/ban-chay.mjs (dev server với HOME giả, openclaw giả, nhật ký giả, DB của riêng lượt; lệnh từ chối chạy khi một đường trỏ ra ngoài thư mục tạm; có công tắc dời đồng hồ của tiến trình máy chủ 31 phút để ra ca quá hạn). Không tạo hay sửa tệp nào trong cây."
       - "Địa chỉ: chỉ http://vh6.localhost:3471 của bản chạy này. Không mở, không dừng cổng 3456 (máy chủ của người dùng) dù lời giao nêu cổng ấy. Mở nền từ gốc kho, chờ dòng báo sẵn sàng có thư mục bản chạy (lần đầu tới 3 phút); xong thì gửi SIGTERM cho đúng tiến trình mình đã mở, chờ nó dọn container và thư mục tạm."
       - "Năm bước dưới chạy bằng một lệnh, khi bản chạy đang mở: bash _acceptance/kiem-sau-dang-nhap-s03/rang/chup.sh <thư mục bản chạy> <thư mục ảnh tạm của lượt chấm>. Lệnh tự đăng nhập tài khoản thử của bản chạy, lưu E10-step1.png … E10-step5.png, in số giây đổi nhãn, thứ tự phím Tab, scrollWidth và clientWidth. Mở từng ảnh ra đọc trước khi kết luận."
       - "/ops/sources ở 1280 px sáng: bấm «Đăng nhập QR» → evidence/E10-step1.png (có mã QR giả, «Đang chờ quét»)"

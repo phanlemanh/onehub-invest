@@ -186,6 +186,7 @@ function LocalAccounts() {
   const ghiDangNhap = useCallback((accountId: string, v: KetQuaHoi | undefined) => {
     dangNhapRef.current = { ...dangNhapRef.current, [accountId]: v }
     setDangNhap(dangNhapRef.current)
+    if (v?.trangThai === null) setHop((h) => (h === accountId ? null : h)) // máy chủ không còn lượt nào để nói tới
   }, [])
 
   /** Hỏi trạng thái đăng nhập một lần. Mất mạng hay lỗi thì giữ trạng thái đang có, nhịp sau hỏi lại. */
@@ -199,7 +200,6 @@ function LocalAccounts() {
         const v = (await r.json()) as KetQuaHoi
         if (luotRef.current[accountId] !== luot) return null
         ghiDangNhap(accountId, v)
-        if (v.trangThai === null) setHop((h) => (h === accountId ? null : h)) // không còn lượt nào để nói tới
         return v
       } catch {
         return null
@@ -322,11 +322,12 @@ function LocalAccounts() {
   const cancelLogin = async () => {
     if (!hop) return
     const accountId = hop
-    luotRef.current[accountId] = (luotRef.current[accountId] ?? 0) + 1
+    const luot = (luotRef.current[accountId] ?? 0) + 1
+    luotRef.current[accountId] = luot
     delete dangXinRef.current[accountId]
     setHop(null)
     const r = await fetch(`${LOGIN}?account=${encodeURIComponent(accountId)}`, { method: "DELETE" }).catch(() => null)
-    ghiDangNhap(accountId, undefined) // lần đăng nhập thành công trước đó (nếu có) hiện lại ở nhịp hỏi sau
+    if (luotRef.current[accountId] === luot) ghiDangNhap(accountId, undefined) // lần đăng nhập thành công trước đó (nếu có) hiện lại ở nhịp hỏi sau
     if (!r?.ok) toast.error("Không huỷ được lệnh đăng nhập")
     else toast("Đã huỷ lệnh đăng nhập", { description: "Bấm Đăng nhập QR khi sẵn sàng số điện thoại." })
   }

@@ -1,12 +1,14 @@
 #!/bin/bash
 # chup.sh <thư mục bản chạy> [thư mục ảnh] — năm bước của E10 trên bản chạy đang mở (ban-chay.mjs), chụp bằng ego-browser.
 # Thư mục bản chạy là thư mục ban-chay.mjs in ra lúc mở. Ảnh mặc định vào evidence/ của hồ sơ. In giây đổi nhãn từng bước, thứ
-# tự phím Tab và bề rộng trang ở 375 px. Bước 5 dời đồng hồ của app 11 phút: muốn chạy lại thì mở bản chạy mới.
+# tự phím Tab và bề rộng trang ở 375 px. Bước 5 dời đồng hồ của app 31 phút (quá hạn cả ban ngày lẫn ban đêm): muốn chạy lại thì mở bản chạy mới.
 set -euo pipefail
+CONG="${VH6_CONG:-3471}"
+[ "$CONG" != 3456 ] || { echo "chup: cổng 3456 là máy chủ của người dùng, nút đăng nhập ở đó gọi openclaw thật — không chụp" >&2; exit 2; }
 RANG="$(cd "$(dirname "$0")" && pwd)"
 TAM="${1:?thiếu thư mục bản chạy}"; ANH="${2:-$RANG/../evidence}"
 mkdir -p "$ANH"; ANH="$(cd "$ANH" && pwd)"
-sed -e "s#__TAM__#$TAM#g; s#__B__#$RANG/ban-chay.mjs#g; s#__ANH__#$ANH#g; s#__NODE__#$(command -v node)#g; s#__CONG__#${VH6_CONG:-3471}#g" <<'JS' | ego-browser nodejs
+sed -e "s#__TAM__#$TAM#g; s#__B__#$RANG/ban-chay.mjs#g; s#__ANH__#$ANH#g; s#__NODE__#$(command -v node)#g; s#__CONG__#$CONG#g" <<'JS' | ego-browser nodejs
 const { readFileSync } = await import("node:fs");
 const { execFileSync } = await import("node:child_process");
 const TAM = "__TAM__", B = "__B__", ANH = "__ANH__", U = "http://vh6.localhost:__CONG__";
@@ -37,7 +39,7 @@ await bamHang("tk-phu", "Xem nhóm"); await page.goto(`${U}/ops/sources`); await
 // bước 5: quá hạn, 375 px, nền tối
 await bamHang("tk-phu", "Đăng nhập QR"); await chu("Đang chờ quét"); co("thoat-0", "tk-phu"); await chu("Chờ bài đầu tiên");
 await kho(375, 812, true); await page.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
-co("gio", "11"); await doi("bước 5", "Chưa có bài sau"); await chup("E10-step5");
+co("gio", "31"); await doi("bước 5", "Chưa có bài sau"); await chup("E10-step5");
 const tab = []; for (let i = 0; i < 7; i++) { await page.keyboard.press("Tab"); tab.push(await page.evaluate(() => document.activeElement?.textContent?.trim().slice(0, 30) || document.activeElement?.getAttribute("aria-label"))); }
 console.log("Tab:", JSON.stringify(tab));
 console.log("rộng (hộp mở):", JSON.stringify(await page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth, toi: document.documentElement.className }))));

@@ -142,7 +142,7 @@ function noiDung(t: TrangThaiDangNhap): { tieuDe: string; than: React.ReactNode 
               Bấm <b>Xem nhóm</b>: nhóm cần thu còn bật không.
             </li>
             <li>Mở {thuThap}: kênh còn báo nối không.</li>
-            <li>Quá 15 phút vẫn không có: mở runbook «Kênh S03 đứt», làm đủ bước 5.</li>
+            <li>Quá 15 phút vẫn không có: mở sổ tay «Kênh S03 đứt», làm đủ bước 5.</li>
           </ol>
         ),
       }
@@ -154,7 +154,7 @@ function noiDung(t: TrangThaiDangNhap): { tieuDe: string; than: React.ReactNode 
     case "mat-noi":
       return {
         tieuDe: "Kênh báo mất nối sau khi đăng nhập",
-        than: <p>Quét lại không giúp vì tài khoản đã có phiên. Mở {thuThap} xem kênh, rồi làm theo runbook «Kênh S03 đứt».</p>,
+        than: <p>Quét lại không giúp vì tài khoản đã có phiên. Mở {thuThap} xem kênh, rồi làm theo sổ tay «Kênh S03 đứt».</p>,
       }
     case "khong-doc-duoc":
       return {

@@ -38,7 +38,7 @@ const BD_SRC = join(APP, "src/lib/bai-dau-sau-dang-nhap.ts")
 const ENV_KEYS = ["HOME", "PATH", "OPENCLAW_QR_DIR", "OPS_API_TOKEN", "DATABASE_URL", "VERCEL"] as const
 const envCu: Partial<Record<(typeof ENV_KEYS)[number], string>> = {}
 const HOME_THAT = process.env.HOME ?? homedir()
-const TAI_KHOAN = ["default", "acc2", ...Array.from({ length: 30 }, (_, i) => `t${i + 1}`)]
+const TAI_KHOAN = ["default", "acc2", ...Array.from({ length: 34 }, (_, i) => `t${i + 1}`)]
 
 /** Tên và hồ sơ tài khoản thu cấy sẵn: không được lọt ra phản hồi của route. */
 const TEN_TK = "ten-tai-khoan-cay"
@@ -227,6 +227,42 @@ test("VH6-AC-4a dòng giữ tạm và ghi hỏng của đúng tài khoản là b
   assert.deepEqual(dongLech(bd, DONG_HONG), [])
   const boNhanh = await saoBd("bo-chua-vao-kho", [['loai: "chua-vao-kho" }', 'loai: "vao-kho" }']])
   assert.deepEqual(dongLech(boNhanh, DONG_HONG), ["giữ tạm", "ghi hỏng, giữ tạm", "ghi hỏng cả hai"])
+})
+
+/** Khuôn dòng nhật ký rút từ chính hook ghi ra nó: mỗi lời gọi log(`…`) một khuôn, điền bằng giá trị của `v`. */
+const HOOK = readFileSync(join(APP, "../collector/openclaw/handler.js"), "utf8")
+function dongTuHook(moDau: string, v: Record<string, unknown>, nguon = HOOK): string {
+  const khuon = nguon.split("\n").filter((d) => d.includes("log(`" + moDau))
+  assert.equal(khuon.length, 1, `handler.js phải có đúng một dòng log «${moDau}»`)
+  const chu = khuon[0].slice(khuon[0].indexOf("log(`") + 4, khuon[0].lastIndexOf(");"))
+  return `${GIO} ${new Function(...Object.keys(v), `return ${chu}`)(...Object.values(v))}`
+}
+const GIA_TRI = {
+  r: { status: 202, body: '{"accepted":1,"duplicates":0}' },
+  group: "nhom-mau",
+  account: "default",
+  ev: { metadata: { senderName: "nguoi-mau" } },
+  hasMedia: true,
+  mediaFacts: [1, 2],
+  e: { message: "fetch failed" },
+  e2: { message: "ENOSPC" },
+}
+const KHUON_HOOK: [moDau: string, mong: "vao-kho" | "chua-vao-kho"][] = [
+  ["post ${r.status}", "vao-kho"],
+  ["spool +1", "chua-vao-kho"],
+  ["post-error → spool", "chua-vao-kho"],
+  ["post-error (spool cũng lỗi)", "chua-vao-kho"],
+]
+
+test("VH6-AC-4c bốn khuôn dòng rút từ chính hook: đọc đúng tài khoản; hook thêm trường ở cuối dòng thì ca này đỏ", () => {
+  for (const [moDau, mong] of KHUON_HOOK) {
+    const d = dongTuHook(moDau, GIA_TRI)
+    assert.deepEqual(bd.soiDong(d, "default"), { luc: MS, loai: mong }, d)
+    assert.equal(bd.soiDong(d, "acc2"), null, d)
+  }
+  const themTruong = HOOK.replace("spool +1 group=${group} account=${account}", "spool +1 group=${group} account=${account} ly-do=x")
+  assert.notEqual(themTruong, HOOK, "không tìm thấy khuôn để đổi")
+  assert.equal(bd.soiDong(dongTuHook("spool +1", GIA_TRI, themTruong), "default"), null, "thước phải thấy hook đổi khuôn")
 })
 
 // ---------- AC-3: hạn nhắc theo giờ đăng nhập (giờ VN) ----------
@@ -615,6 +651,24 @@ test("VH6-AC-6f lượt hỏng sau một lượt thành công giữ mốc của 
   assert.notEqual(st.luot, st.thanhCong)
 })
 
+test("VH6-AC-7f gỡ tài khoản thì quên lần đăng nhập cũ và dừng lệnh đang chạy: thêm lại đúng mã ấy không hiện giờ bài của phiên đã thoát", async () => {
+  datCo("t31.thoat", "0")
+  await admin.startZaloLogin("t31")
+  await choToi(async () => (await admin.zaloLoginStatus("t31")).thanhCong !== null, "t31 thoát 0")
+  await admin.deleteZaloAccount("t31")
+  const sau = await admin.zaloLoginStatus("t31")
+  assert.deepEqual([sau.luot, sau.thanhCong], [null, null])
+
+  await admin.startZaloLogin("t32")
+  const { luot } = await admin.zaloLoginStatus("t32")
+  assert.equal(luot?.ketThuc, null)
+  const go = admin.deleteZaloAccount("t32")
+  await choToi(() => luot!.ketThuc !== null, "lệnh đăng nhập của tài khoản bị gỡ phải dừng")
+  datCo("t32.thoat", "0") // lệnh `channels logout` giả cũng đọc cờ này
+  await go
+  assert.equal((await admin.zaloLoginStatus("t32")).luot, null)
+})
+
 test("VH6-AC-6g ảnh ra sau khi lời xin mã đã thôi chờ: lần hỏi trạng thái sau vẫn nhận ảnh", async () => {
   datCo("t12.tre", "1.5")
   const ngan = await saoAdmin("cho-ngan", [["const CHO_QR_MS = 20_000", "const CHO_QR_MS = 500"]])
@@ -811,7 +865,7 @@ test("VH6-AC-7b tải lại trang: phút 59 còn trạng thái, phút 61 thì h�
   t.mock.timers.reset()
 })
 
-test("VH6-AC-8b chỉ một lệnh đăng nhập mỗi lần xin mã, không ghi gì, không lộ tên, vai thiếu quyền vẫn bị chặn", async () => {
+test("VH6-AC-8b chỉ một lệnh đăng nhập mỗi lần xin mã, không ghi gì, không lộ tên, vai thiếu quyền vẫn bị chặn", async (t: TestContext) => {
   await moRoute()
   const bam = (f: string) => createHash("sha256").update(readFileSync(f)).digest("hex")
   const CAY = ["Nhóm Cấy Sẵn", "Người Cấy Sẵn", TEN_TK, HO_SO]
@@ -825,6 +879,14 @@ test("VH6-AC-8b chỉ một lệnh đăng nhập mỗi lần xin mã, không ghi
   const co1 = await hoi("t29")
   assert.equal(co1.trangThai?.ma, "cho-bai", "dòng ghi trước lúc bấm không tính")
   chu.push(JSON.stringify(co1))
+  // Đầu ra trạng thái kênh mang tên tài khoản; route đọc nó khi quá 60 giây chưa có bài.
+  const KENH_TEN = `Gateway reachable.\n- Zalo Personal t29 (${TEN_TK}): enabled, configured, linked, running, disconnected\n`
+  datCo("status", KENH_TEN)
+  t.mock.timers.enable({ apis: ["Date"], now: (await mocCua("t29")) + 7 * 60_000 })
+  const co15 = await hoi("t29")
+  t.mock.timers.reset()
+  assert.equal(co15.trangThai?.ma, "mat-noi")
+  chu.push(JSON.stringify(co15))
   assert.deepEqual([hookLog, admin.zaloAdminPaths().config].map(bam), truoc, "nhật ký và cấu hình không đổi")
   ghiHook(post({ gio: new Date().toISOString(), tk: "t29", nhom: CAY[0], ten: CAY[1] }))
   const co2 = await hoi("t29")
@@ -842,6 +904,10 @@ test("VH6-AC-8b chỉ một lệnh đăng nhập mỗi lần xin mã, không ghi
     ["return NextResponse.json(await docTrangThai(accountId));", 'return NextResponse.json({ ...(await docTrangThai(accountId)), dong: (await import("node:fs")).readFileSync(zaloAdminPaths().hookLog, "utf8") });'],
   ])
   assert.deepEqual(lo([JSON.stringify(await hoi("t29", lo1))]), CAY.slice(0, 2), "bản sao trả nguyên dòng nhật ký phải lộ tên cấy")
+  const lo2 = await saoRoute("lo-tai-khoan", [
+    ["return NextResponse.json(await docTrangThai(accountId));", 'return NextResponse.json({ ...(await docTrangThai(accountId)), cau_hinh: (await import("node:fs")).readFileSync(zaloAdminPaths().config, "utf8") });'],
+  ])
+  assert.deepEqual(lo([JSON.stringify(await hoi("t29", lo2))]), CAY.slice(2), "bản sao trả nguyên cấu hình phải lộ tên và hồ sơ tài khoản")
 
   const c = new pg.Client({ connectionString: phien!.url })
   await c.connect()
@@ -881,6 +947,45 @@ test("VH6-AC-9f bài ghi trong lúc còn chờ quét không bị bỏ sót", asy
   assert.equal((await chay("t19", doiCho)).kq?.ma, "cho-bai", "bản sao dời chỗ đọc khi chưa có mốc phải sót bài")
 })
 
+test("VH6-AC-9g qua route: mất quyền đọc là «không đọc được»; có lại quyền, cắt ngắn, thay tệp, dòng vắt ranh giới 1 MB đều ra giờ bài", async () => {
+  await moRoute()
+  const luc = (ms: number) => new Date(ms).toISOString()
+  const giuLai = `${hookLog}.giu`
+  renameSync(hookLog, giuLai) // ca này cắt và thay nhật ký: dùng tệp riêng, xong trả lại
+  try {
+    const ca: [id: string, lam: (moc: number) => void, soLan: number][] = [
+      ["t33", (moc) => (truncateSync(hookLog, 0), ghiHook(post({ gio: luc(moc + 1000), tk: "t33" }))), 1],
+      ["t34", (moc) => (rmSync(hookLog), writeFileSync(hookLog, post({ gio: luc(moc + 1000), tk: "t34" }) + "\n" + don(8192))), 1],
+      ["t20", (moc) => appendFileSync(hookLog, don(MB - 40) + post({ gio: luc(moc + 1000), tk: "t20" }) + "\n" + don(1.4 * MB)), 2],
+    ]
+    for (const [id, lam, soLan] of ca) {
+      writeFileSync(hookLog, don(4096))
+      rmSync(join(co, `${id}.thoat`), { force: true })
+      await xin(id)
+      await thoat(id, "0")
+      const moc = await mocCua(id)
+      assert.equal((await hoi(id)).trangThai?.ma, "cho-bai", id)
+      lam(moc)
+      let kq = await hoi(id)
+      for (let i = 1; i < soLan; i++) kq = await hoi(id)
+      assert.deepEqual([kq.trangThai?.ma, kq.trangThai?.luc], ["co-bai", luc(moc + 1000)], id)
+    }
+    writeFileSync(hookLog, don(4096))
+    rmSync(join(co, "t22.thoat"), { force: true })
+    await xin("t22")
+    await thoat("t22", "0")
+    const moc = await mocCua("t22")
+    ghiHook(post({ gio: luc(moc + 1000), tk: "t22" }))
+    chmodSync(hookLog, 0o000)
+    assert.equal((await hoi("t22")).trangThai?.ma, "khong-doc-duoc")
+    chmodSync(hookLog, 0o600)
+    assert.equal((await hoi("t22")).trangThai?.ma, "co-bai")
+  } finally {
+    rmSync(hookLog, { force: true })
+    renameSync(giuLai, hookLog)
+  }
+})
+
 // ---------- AC-3, AC-5, AC-7: chữ trên màn ----------
 
 const tt = (ma: bd.MaTrangThai, o: Partial<bd.TrangThaiDangNhap> = {}): bd.TrangThaiDangNhap => ({ ma, dangNhapLuc: null, luc: null, han: null, nhacLuc: null, ...o })
@@ -892,7 +997,7 @@ const loi = (t: bd.TrangThaiDangNhap, truoc: bd.TrangThaiDangNhap | null = null)
   return chuCua(renderToStaticMarkup(el))
 }
 const KIEM =
-  "Bấm Xem nhóm: nhóm cần thu còn bật không. Mở Thu thập: kênh còn báo nối không. Quá 15 phút vẫn không có: mở runbook «Kênh S03 đứt», làm đủ bước 5."
+  "Bấm Xem nhóm: nhóm cần thu còn bật không. Mở Thu thập: kênh còn báo nối không. Quá 15 phút vẫn không có: mở sổ tay «Kênh S03 đứt», làm đủ bước 5."
 
 /** Chữ viết trước theo bản mẫu đã duyệt: trạng thái → nhãn, màu nhãn, lời trong hộp, nút. */
 const MAN: [bd.TrangThaiDangNhap, nhan: string, mau: string, loi: string, nut: string[]][] = [
@@ -906,7 +1011,7 @@ const MAN: [bd.TrangThaiDangNhap, nhan: string, mau: string, loi: string, nut: s
   [tt("qua-han", SAU), "Chưa có bài sau 10 phút", "warning-light", `Đã đăng nhập lúc 19:38 nhưng chưa có bài ${KIEM}`, ["xem-nhom"]],
   [tt("qua-han", { dangNhapLuc: utc("01:10"), han: 30, nhacLuc: utc("01:40") }), "Chưa có bài sau 30 phút", "warning-light", `Đã đăng nhập lúc 01:10 nhưng chưa có bài ${KIEM}`, ["xem-nhom"]],
   [tt("khong-vao-kho", { ...SAU, luc: utc("19:39") }), "Bài tới máy, chưa vào kho", "destructive-light", "Đăng nhập tốt, chỗ hỏng ở bước ghi Bài đầu tiên tới lúc 19:39 nhưng dịch vụ nhận bài không ghi được. Kiểm dịch vụ nhận bài. Không cần quét lại QR.", []],
-  [tt("mat-noi", SAU), "Mất kết nối", "destructive-light", "Kênh báo mất nối sau khi đăng nhập Quét lại không giúp vì tài khoản đã có phiên. Mở Thu thập xem kênh, rồi làm theo runbook «Kênh S03 đứt».", []],
+  [tt("mat-noi", SAU), "Mất kết nối", "destructive-light", "Kênh báo mất nối sau khi đăng nhập Quét lại không giúp vì tài khoản đã có phiên. Mở Thu thập xem kênh, rồi làm theo sổ tay «Kênh S03 đứt».", []],
   [tt("khong-doc-duoc", SAU), "Không đọc được nhật ký", "destructive-light", "Đã đăng nhập lúc 19:38, chưa biết có bài hay không Trang không đọc được nhật ký nhận bài. Mở Thu thập xem giờ bài cuối.", []],
 ]
 
@@ -1151,4 +1256,33 @@ test("VH6-AC-6l mất mạng quá 100 giây thì trang tự ẩn mã; xin mã m�
   await tr.yen()
   assert.ok(!tr.hop(), "mã về sau khi huỷ không mở lại hộp")
   assert.doesNotMatch(tr.hang("default"), /Đang chờ quét/)
+})
+
+test("VH6-AC-6m máy chủ trả lời xin mã mà không còn lượt nào (tab khác đã huỷ): hộp đóng, không kẹt ở khung chờ", async (t: TestContext) => {
+  const post: LoiGoi[] = []
+  const tr = await moTrang(t, ["default"], (g) => (g.m === "POST" ? void post.push(g) : g.tra(KQ())))
+  await tr.bam("Đăng nhập QR")
+  assert.match(tr.hop()?.textContent ?? "", /Đang xin mã QR/)
+  post[0].tra(KQ())
+  await tr.yen()
+  assert.ok(!tr.hop(), "hộp kẹt ở khung chờ")
+})
+
+test("VH6-AC-6n lời huỷ trả về muộn không xoá trạng thái của lượt xin mã mới", async (t: TestContext) => {
+  let huy: LoiGoi | undefined
+  const post: LoiGoi[] = []
+  const tr = await moTrang(t, ["default"], (g) => {
+    if (g.m === "POST") post.push(g)
+    else if (g.m === "DELETE") huy = g
+    else g.tra(KQ())
+  })
+  await tr.bam("Đăng nhập QR")
+  await tr.bam("Huỷ đăng nhập", tr.hop()!)
+  assert.ok(huy && !tr.hop(), "huỷ thì hộp đóng ngay")
+  await tr.bam("Đăng nhập QR")
+  assert.equal(post.length, 2)
+  huy.tra(KQ())
+  await tr.yen()
+  assert.match(tr.hop()?.textContent ?? "", /Đang xin mã QR/)
+  assert.ok(!!tr.nut("Huỷ đăng nhập", tr.hop()!), "mất nút huỷ")
 })

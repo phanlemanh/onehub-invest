@@ -286,6 +286,9 @@ export async function deleteZaloAccount(accountId: string): Promise<void> {
   // Kiểm bản SẼ ghi (đã bỏ tài khoản) TRƯỚC logout: phạm bất biến thì dừng khi chưa đăng xuất phiên nào — không gỡ
   // nửa chừng. Kiểm bản sau khi gỡ (không phải bản hiện tại) để tài khoản đang phạm vẫn gỡ được qua /ops.
   assertZaloCfgSafe(withoutAccount(cfg, accountId));
+  // Lượt đăng nhập và mốc của nó thuộc về phiên sắp thoát: dừng và quên, để thêm lại đúng mã này không hiện giờ bài cũ.
+  await cancelZaloLogin(accountId);
+  thanhCong.delete(accountId);
   // logout session zca trước (best-effort) để không sót credential mồ côi
   try {
     await run(OPENCLAW, ["channels", "logout", "--channel", "zalouser", "--account", accountId], {

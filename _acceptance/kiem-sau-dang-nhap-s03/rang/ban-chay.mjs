@@ -27,6 +27,10 @@ const TEP = fileURLToPath(import.meta.url);
 const GOC = path.resolve(path.dirname(TEP), "../../..");
 const APP = path.join(GOC, "app");
 const CONG = process.env.VH6_CONG ?? "3471";
+if (CONG === "3456") {
+  console.error("ban-chay: cổng 3456 là máy chủ của người dùng — không mở ở đó");
+  process.exit(2);
+}
 const TAI_KHOAN = ["default", "tk-mau", "tk-phu"];
 const arg = process.argv.slice(2);
 const dung = (ma, chu) => {
