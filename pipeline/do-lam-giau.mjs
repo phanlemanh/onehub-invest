@@ -277,13 +277,24 @@ function chuanDauRaAnToan() {
     { stdio: "inherit", timeout: TRAN_CHUAN_DAU_RA_MS, killSignal: "SIGKILL" });
   if (r.error || r.signal) console.error(`JOB WARN [chuan-dau-ra] bước đo bị dừng (${r.error?.code ?? r.signal})`);
 }
+/** BT37 (bieu-do-vong-phut): số phút «đăng → chữ hiện» của tin S03 theo ngày, một lần mỗi ngày. Cùng nếp C2: tiến trình riêng, hỏng thì một dòng, không đổi
+ *  mã thoát. Chưa chạy lệnh dựng lại thì nó không đo, không ghi. */
+const TRAN_VONG_PHUT_MS = 130e3;
+function vongPhutAnToan() {
+  const r = spawnSync(process.execPath, [fileURLToPath(new URL("../scripts/vong-phut/do-ngay.mjs", import.meta.url))],
+    { stdio: "inherit", timeout: TRAN_VONG_PHUT_MS, killSignal: "SIGKILL" });
+  if (r.error || r.signal) console.error(`JOB WARN [vong-phut] bước đo bị dừng (${r.error?.code ?? r.signal})`);
+}
 async function main() {
   const ghi = process.argv.slice(2).includes("--write");
   try {
     await mainDo3();
   } finally {
     await nguonKhoAnToan(ghi);
-    if (ghi) chuanDauRaAnToan();
+    if (ghi) {
+      chuanDauRaAnToan();
+      vongPhutAnToan();
+    }
   }
 }
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
