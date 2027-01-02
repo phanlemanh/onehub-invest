@@ -17,7 +17,9 @@ export function thayChu(s, thay) {
 export async function dotBien(thay) {
   const d = mkdtempSync(path.join(tmpdir(), "lc3-"));
   try {
-    writeFileSync(path.join(d, "m.mjs"), thayChu(readFileSync(new URL("../lib/luat-danh-ba.mjs", import.meta.url), "utf8"), thay));
+    // Bản sao nằm ngoài kho: lời nạp tương đối phải đổi sang đường tuyệt đối.
+    const lib = new URL("../lib/luat-danh-ba.mjs", import.meta.url), nap = "./vocab.generated.mjs";
+    writeFileSync(path.join(d, "m.mjs"), thayChu(readFileSync(lib, "utf8"), [...thay, [`"${nap}"`, JSON.stringify(new URL(nap, lib).href)]]));
     return await import(pathToFileURL(path.join(d, "m.mjs")).href);
   } finally { rmSync(d, { recursive: true, force: true }); }
 }

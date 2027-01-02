@@ -2,6 +2,7 @@
 // Cách đếm từng luật: docs/superpowers/specs/2026-12-30-kiem-luat-cau-truc-hang-dem-design.md §3. Đổi cách đếm của luật nào thì tăng `ban` của luật ấy.
 // Mọi câu chỉ đọc. Lệnh chạy và ghi: pipeline/do-luat-danh-ba.mjs. Câu đếm độc lập để so: _acceptance/kiem-luat-cau-truc-hang-dem/dem/dem-so.sql.
 import { createHash } from "node:crypto";
+import { ASSERTION_FIELD as F } from "./vocab.generated.mjs";
 
 /** Theo thứ tự chạy: câu nhẹ trước, hết giờ thì mất luật nặng. `ban` là số bản của cách đếm. */
 export const LUAT = Object.freeze([
@@ -203,7 +204,7 @@ const SQL = {
        WHERE o.source IN ('S03', 'S05')
     ), du AS MATERIALIZED (SELECT offer_id, project_node_id FROM offer_project WHERE status = 'mot_du_an' AND source IN ('S03', 'S05'))
     SELECT DISTINCT bai.offer_id AS tin, f.field AS truong, f.value AS nut, du.project_node_id::text AS du_an
-      FROM bai JOIN field_assertions f ON f.subject_key = bai.khoa AND f.retracted_at IS NULL AND f.field IN ('project_node_id', 'subzone_node_id')
+      FROM bai JOIN field_assertions f ON f.subject_key = bai.khoa AND f.retracted_at IS NULL AND f.field IN ('${F.project_node_id}', '${F.subzone_node_id}')
       LEFT JOIN du ON du.offer_id = bai.offer_id`,
   ungVien: `/* luat-danh-ba:L8 */ WITH co AS (SELECT project_node_id AS id, count(*)::int AS tin FROM offer_project WHERE status = 'mot_du_an' GROUP BY 1)
     SELECT n.id::text AS id, n.name AS ten, n.catalog_tier = 'mot_loi_khai' AS ung_vien, COALESCE(co.tin, 0) AS tin,
@@ -255,7 +256,7 @@ const DEM = {
       tin.add(r.tin);
       const n = theoId.get(r.nut);
       // Một lời khai chỉ vào một kiểu: sai loại, rồi nút nghỉ, rồi mới tới lệch dự án.
-      if (n?.node_type !== (r.truong === "project_node_id" ? "project" : "subzone")) them("sai_loai", `loai:${r.truong}:${r.nut}`, `${n?.name ?? "nút không còn"} (sai loại)`, r.tin);
+      if (n?.node_type !== (r.truong === F.project_node_id ? "project" : "subzone")) them("sai_loai", `loai:${r.truong}:${r.nut}`, `${n?.name ?? "nút không còn"} (sai loại)`, r.tin);
       else if (n.nghi) them("nghi", `nghi:${r.truong}:${r.nut}`, `${n.name} (đã nghỉ)`, r.tin, true);
       else if (r.truong === "subzone_node_id" && r.du_an !== null && duAnCua(r.nut) !== r.du_an)
         them("lech", `lech:${r.nut}|${r.du_an}`, `${n.name} (tin của ${theoId.get(r.du_an)?.name ?? "dự án khác"})`, r.tin);
