@@ -218,7 +218,8 @@ export async function docTheSoat(client) {
                        FROM eval_labels WHERE item_id = i.item_id AND field IN ('building', 'stack', 'floor')
                       ORDER BY field, labeled_at DESC, id DESC) x ON true
       WHERE i.lat = $1
-      GROUP BY i.item_id, i.stratum, i.draft`, [LAT_DO2]);
+      GROUP BY i.item_id, i.stratum, i.draft
+      ORDER BY i.item_id`, [LAT_DO2]);
   return rows.map((r) => ({ ...r, muc: r.draft?.muc, offer_id: r.draft?.offer_id, nhap: r.draft?.cach_doc?.["gan-can"]?.o ?? {} }));
 }
 

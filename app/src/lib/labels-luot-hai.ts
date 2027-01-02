@@ -46,7 +46,7 @@ const O_CHU: ReadonlySet<LabelField> = new Set<LabelField>(["project", "subzone"
  * đọc, vì màn so hai cột bằng chuỗi: che một cột thì ô khớp thành ô lệch (HT95). Không đọc được sổ tên thì ném lỗi. */
 export async function doiChieu(userId: string, itemId: number, q: Q = pool): Promise<DoiChieu | null> {
   const { rows: nhan } = await q.query(
-    `SELECT field, value, not_stated, basis FROM eval_labels WHERE item_id = $1 AND labeler_id = $2`, [itemId, userId])
+    `SELECT field, value, not_stated, basis FROM eval_labels WHERE item_id = $1 AND labeler_id = $2 ORDER BY id`, [itemId, userId])
   if (nhan.length === 0) return null
   const { rows: bai } = await q.query(
     `SELECT i.lat, i.ref_id, i.stratum, i.ghep, p.text, p.group_name, p.posted_at, p.media, p.media_files, p.snapshot_id
