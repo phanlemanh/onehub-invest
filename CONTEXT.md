@@ -1113,6 +1113,22 @@ _Avoid_: shrink, tụt kho
 - Code: `so-thu-theo-ngay`, `scorecard:chuan-dau-ra`, `scorecard:so-thu-cu` · RESO: —
 _Avoid_: scorecard, biểu đồ thu, luồng 60 ngày
 
+**Vòng phút**: Số phút từ lúc bài S03 đăng trong nhóm tới lúc tin hiện cho người dùng, xếp theo ngày đăng; khối cùng tên trên trang Dòng chảy dữ liệu vẽ phút của một nửa và của 90% số tin lên kịp, cạnh đích 10 và 30 phút (BT37).
+- Code: `s03-vong-phut`, `vong-phut-theo-ngay` · RESO: —
+_Avoid_: latency, SLA
+
+**Chữ hiện**: Lúc chữ của tin (giá, diện tích, địa chỉ) hiện trên cổng, chưa xét ảnh. Đích vòng phút không tính theo mốc này.
+- Code: `chu` · RESO: —
+_Avoid_: xong chữ
+
+**Đủ ảnh**: Lúc tin có đủ bộ ảnh của nó trên API; đích vòng phút tính tới mốc này (Mạnh chốt 30/12/2026).
+- Code: `anh` · RESO: —
+_Avoid_: xong ảnh, full ảnh
+
+**Lên kịp, lên muộn**: Tin lên kịp là tin hiện trước khi hết ngày hôm sau ngày đăng; hiện sau đó hay còn chờ là lên muộn. Số phút chỉ tính tin lên kịp, còn «đạt» tính trên mọi tin.
+- Code: `n`, `muon`, `cho` · RESO: —
+_Avoid_: tin trễ
+
 **Bốn chuẩn đầu ra**: Bốn câu hỏi xét một nguồn mỗi ngày: «đúng khuôn», «tươi», «đủ», «nhịp, trần»; mỗi chuẩn một kết luận «đạt», «lệch», «không đo được» hoặc «chưa khai chuẩn» (BT21, C2).
 - Code: `shape`, `freshness`, `completeness`, `pacing` · `dat`, `lech`, `khong-do-duoc`, `chua-khai` · RESO: —
 _Avoid_: điểm chất lượng nguồn, SLA

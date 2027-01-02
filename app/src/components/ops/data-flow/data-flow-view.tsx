@@ -15,6 +15,7 @@ import type { DataFlow, FlowWindow } from "@/lib/data-flow-queries"
 import type { ReviewImage } from "@/lib/ops/review-media"
 import { fmtInt, fmtVnDateTime } from "@/lib/format"
 import type { SourceRoles } from "@/lib/source-labels"
+import type { VongPhutKetQua } from "@/lib/vong-phut-theo-ngay"
 
 import { FlowSankey } from "./flow-sankey"
 import { KindMixChart } from "./kind-mix-chart"
@@ -24,6 +25,7 @@ import { groupRows, sourceRows } from "./quality-rows"
 import { RecordsGrid } from "./records-grid"
 import { StageTrendChart } from "./stage-trend-chart"
 import { chartDaysOf } from "./stage-trend-data"
+import { VongPhutKhoi } from "./vong-phut"
 
 const WINDOWS: { value: FlowWindow; label: string }[] = [
   { value: "7d", label: "7 ngày" },
@@ -97,6 +99,7 @@ export function DataFlowView({
   nowMs,
   media,
   xemBaiGoc,
+  vongPhut,
 }: {
   flow: DataFlow
   roles: SourceRoles
@@ -105,6 +108,8 @@ export function DataFlowView({
   media?: Record<string, ReviewImage[]>
   /** Người xem có vai ops trở lên — không thì bài gốc đã bị xoá ở máy chủ, sheet hiện câu chú thích. */
   xemBaiGoc: boolean
+  /** Số vòng phút theo ngày (BT37). Đọc từ bảng riêng nên vẫn hiện khi số dòng chảy vắng hay hỏng. */
+  vongPhut?: VongPhutKetQua
 }) {
   const windowDays = chartDaysOf(flow.window)
   const received = flow.sources.reduce((a, s) => a + s.received, 0)
@@ -138,6 +143,7 @@ export function DataFlowView({
         }
       />
       <FlowFactsStatus flow={flow} />
+      {vongPhut ? <VongPhutKhoi ketQua={vongPhut} /> : null}
       {hasFacts ? (
         <>
           <MilestoneTrend milestones={flow.milestones} windowDays={windowDays} />

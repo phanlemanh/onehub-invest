@@ -217,7 +217,8 @@ export async function docThe(client, ngay) {
                            ORDER BY (r.retired_at IS NULL) DESC LIMIT 1) o ON true
        LEFT JOIN areas w ON w.id = o.area_id AND w.region_type = 'submarket'
        LEFT JOIN areas m ON m.region_type = 'market' AND m.id IN (o.area_id, (SELECT parent_id FROM areas WHERE id = o.area_id))
-      WHERE i.lat = $1 AND i.stratum >= to_char($2::date - 13, 'YYYY-MM-DD') AND i.stratum <= $3`,
+      WHERE i.lat = $1 AND i.stratum >= to_char($2::date - 13, 'YYYY-MM-DD') AND i.stratum <= $3
+      ORDER BY i.item_id`,
     [LAT_CUON_CHIEU, ngay, ngay]);
   return rows.map((r) => ({ ...r, item_id: Number(r.item_id) }));
 }

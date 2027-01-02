@@ -285,13 +285,20 @@ function buocRieng(ten, tep, tranMs, maYen = null) {
   if (r.error || r.signal) console.error(`JOB WARN [${ten}] bước đo bị dừng (${r.error?.code ?? r.signal})`);
   else if (maYen && !maYen.includes(r.status)) console.error(`JOB WARN [${ten}] bước đo không chạy được (mã ${r.status})`);
 }
+/** BT37 (bieu-do-vong-phut): số phút «đăng → chữ hiện» của tin S03 theo ngày, một lần mỗi ngày. Cùng nếp C2: tiến trình riêng, hỏng thì một dòng, không đổi
+ *  mã thoát. Chưa chạy lệnh dựng lại thì nó không đo, không ghi. */
+const TRAN_VONG_PHUT_MS = 130e3;
+const vongPhutAnToan = () => buocRieng("vong-phut", "../scripts/vong-phut/do-ngay.mjs", TRAN_VONG_PHUT_MS);
 async function main() {
   const ghi = process.argv.slice(2).includes("--write");
   try {
     await mainDo3();
   } finally {
     await nguonKhoAnToan(ghi);
-    if (ghi) { chuanDauRaAnToan(); luatDanhBaAnToan(); }
+    if (ghi) {
+      chuanDauRaAnToan(); luatDanhBaAnToan();
+      vongPhutAnToan();
+    }
   }
 }
 const isMain = process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);

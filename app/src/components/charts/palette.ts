@@ -42,6 +42,9 @@ export const SERIES = {
   flowReadable: { light: "var(--color-blue-600)", dark: "var(--color-blue-300)", swatch: "bg-blue-600 dark:bg-blue-300" },
   flowOffers:   { light: "var(--color-blue-700)", dark: "var(--color-blue-400)", swatch: "bg-blue-700 dark:bg-blue-400" },
   flowLinked:   { light: "var(--color-blue-900)", dark: "var(--color-blue-500)", swatch: "bg-blue-900 dark:bg-blue-500" },
+  // BT37 vòng phút: hai loại số của cùng một tin, không phải hai trạng thái.
+  vongPhutAnh: { light: "var(--color-blue-600)",  dark: "var(--color-blue-400)",  swatch: "bg-blue-600 dark:bg-blue-400" },
+  vongPhutChu: { light: "var(--color-amber-600)", dark: "var(--color-amber-400)", swatch: "bg-amber-600 dark:bg-amber-400" },
   // Loại giao dịch: mỗi loại một sắc riêng, không trùng nghĩa doanh thu/công suất.
   kindSale:      { light: "var(--color-orange-600)",  dark: "var(--color-orange-400)",  swatch: "bg-orange-600 dark:bg-orange-400" },
   kindRentLt:    { light: "var(--color-cyan-700)",    dark: "var(--color-cyan-400)",    swatch: "bg-cyan-700 dark:bg-cyan-400" },
