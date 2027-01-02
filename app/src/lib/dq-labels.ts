@@ -53,6 +53,7 @@ const TEN_KIEM: Record<string, string> = {
   "do2-gop-nham": "Một Căn Nhà: gộp nhầm",
   "do2-tre-ngung-rao": "Một Căn Nhà: độ trễ ngừng rao",
   "s03-moc-ngay": "Số mốc S03 theo ngày", // pipeline/sql/600_data_flow.sql (SM1) — vẽ ở /ops/data-flow, bảng chung loại dòng này
+  "s03-vong-phut": "Vòng phút của tin S03 theo ngày", // scripts/vong-phut/do-ngay.mjs (BT37) — vẽ ở /ops/data-flow, bảng chung loại dòng này
 }
 const COT_ENUM: Record<string, string> = {
   kind: "loại tin",

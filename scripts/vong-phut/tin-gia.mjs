@@ -26,7 +26,9 @@ export async function caiNen(c) {
   await c.query("INSERT INTO areas (id, region_type, name, country_code) VALUES ($1, 'ward', 'Phường thử BT37', 'VN') ON CONFLICT (id) DO NOTHING", [AREA]);
 }
 
-/** Một tin S03. `du`: giờ đủ trường; null là cổng chưa hiện được (thiếu khu vực) nhưng đã có dữ kiện từ lúc đăng. */
+/** @param {any} c
+ * @param {{ id: string, dang: string, du: string | null, chu?: string, nhom?: string | null, nguoi?: string | null }} t
+ * Một tin S03. `du`: giờ đủ trường; null là cổng chưa hiện được (thiếu khu vực) nhưng đã có dữ kiện từ lúc đăng. */
 export async function caiTin(c, { id, dang, du, chu = "tin thử", nhom = null, nguoi = null }) {
   const post = `p-${id}`;
   await c.query("INSERT INTO stg_zalo_posts (post_id, snapshot_id, text, posted_at, group_name) VALUES ($1, $2, $3, $4, $5)", [post, SNAP, chu, vn(dang), nhom]);
@@ -34,6 +36,16 @@ export async function caiTin(c, { id, dang, du, chu = "tin thử", nhom = null, 
     VALUES ('Property', $1, 'property_type', 'apartment', 'observed', 'parser', $2, $2)`, [`S03:${post}`, vn(du ?? dang)]);
   await c.query(`INSERT INTO sale_offer_records (offer_id, kind, property_type, price_vnd, area_m2, area_id, source, post_ids, first_seen, last_seen, seller_name)
     VALUES ($1, 'sale', 'apartment', 3000000000, 70, $2, 'S03', $3, $4, now(), $5)`, [id, du === null ? null : AREA, [post], new Date(vn(dang).getTime() + 60e3), nguoi]);
+}
+/** Đổi công tắc bằng CHÍNH hàm của đường nhanh, ở một tiến trình riêng (tệp ấy có await ở tầng ngoài, test của app không nạp thẳng được), rồi đặt giờ. */
+export async function doiCongTacThat(c, url, toi, luc) {
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", `import { createRequire } from "node:module";
+import { doiCheDo } from ${JSON.stringify(path.join(REPO, "pipeline/lan-nhanh-s03.mjs"))};
+const { Client } = createRequire(${JSON.stringify(path.join(REPO, "app/package.json"))})("pg");
+const c = new Client({ connectionString: process.env.DATABASE_URL }); await c.connect();
+await doiCheDo(c, { toi: ${JSON.stringify(toi)}, lyDo: "thử" }); await c.end();`], { encoding: "utf8", timeout: 60e3, env: { ...process.env, DATABASE_URL: url } });
+  if (r.status !== 0) throw new Error(`đổi công tắc hỏng: ${r.stderr}`);
+  await c.query("UPDATE ops_audit SET at = $1 WHERE id = (SELECT max(id) FROM ops_audit)", [vn(luc)]);
 }
 export const choHien = (c, id) => c.query("UPDATE sale_offer_records SET area_id = $2 WHERE offer_id = $1", [id, AREA]);
 export const goTin = (c, ids) => c.query("DELETE FROM sale_offer_records WHERE offer_id = ANY ($1::text[])", [ids]);

@@ -1,7 +1,9 @@
 import { Frame, FramePanel } from "@/components/reui/frame"
 import { Skeleton } from "@/components/ui/skeleton"
 
-/** Khung tải theo đúng bố cục trang «Dòng chảy dữ liệu»: đầu trang, đường ống, hai biểu đồ, hai lưới. */
+import { VongPhutSkeleton } from "./vong-phut"
+
+/** Khung tải theo đúng bố cục trang «Dòng chảy dữ liệu»: đầu trang, vòng phút, đường ống, hai biểu đồ, hai lưới. */
 export function DataFlowSkeleton() {
   return (
     <div className="flex flex-col gap-6" aria-busy="true" aria-label="Đang tải dòng chảy dữ liệu">
@@ -10,6 +12,7 @@ export function DataFlowSkeleton() {
         <Skeleton className="h-7 w-72" />
         <Skeleton className="h-4 w-96 max-w-full" />
       </div>
+      <VongPhutSkeleton />
       <Frame>
         <FramePanel>
           <Skeleton className="h-104 w-full" />
