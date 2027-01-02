@@ -703,3 +703,192 @@ describe("HT85-AC-9 lượt tăng dần hỏng trong 24 giờ", () => {
     assert.deepEqual(bo(that.dungLuot(chen)), bo(that.dungLuot(text)));
   });
 });
+
+// ---------- HT115: lượt không tới được cloud trước khi gửi đếm theo ĐỢT, không theo lượt ----------
+const docFx = (ten) => readFileSync(path.join(SCRIPTS, "fixtures/dong-bo-tang-dan", ten), "utf8");
+const FX_2912 = docFx("cloud-sync-2912.txt");
+const FX_0507 = docFx("cloud-sync-0507.txt");
+const gioVN = (d) => new Date(d.getTime() + 7 * 3600_000).toISOString().slice(11, 16);
+/** Chạy thước ở từng phút trong [tu, den], trả các khoảng đỏ [phút đỏ đầu, phút đỏ cuối] theo giờ VN; còn đỏ ở mép cuối thì «còn». */
+function khoangDo(mod, { text, tu, den }) {
+  const ls = mod.dungLuot(text);
+  const ra = [];
+  let mo = null;
+  for (let t = Date.parse(tu); t <= Date.parse(den); t += 60_000) {
+    const now = new Date(t);
+    const do_ = mod.xetCloudSync(ls, { now }).status === "hong";
+    if (do_ && !mo) mo = now;
+    if (!do_ && mo) {
+      ra.push([gioVN(mo), gioVN(new Date(t - 60_000))]);
+      mo = null;
+    }
+  }
+  if (mo) ra.push([gioVN(mo), "còn"]);
+  return ra;
+}
+const DOAN_2912 = { text: FX_2912, tu: "2026-12-29T05:00:00+07:00", den: "2026-12-29T20:25:00+07:00" };
+const DOAN_0507 = { text: FX_0507, tu: "2026-12-05T17:00:00+07:00", den: "2026-12-07T01:00:00+07:00" };
+
+// Khối lượt rút từ nhật ký thật 29/12, chỉ dời giờ.
+const KHOI_2912 = FX_2912.split(/\n(?=JOB STEP \[cloud-sync\] bước ha-bung-het-han )/).map((k) => k.split("\n").filter(Boolean));
+const timKhoi = (...mau) => {
+  const k = KHOI_2912.find((d) => mau.every((m) => d.some((l) => m.test(l))));
+  assert.ok(k, `fixture 29/12 thiếu khối ${mau}`);
+  return k;
+};
+const KHOI_DUT = timKhoi(/^SYNC FAIL \[catalog\] \S+: fetch failed$/, /^ {2}kiểu đặt: tang-dan$/);
+const KHOI_DAT = timKhoi(/^ {2}kiểu lượt: tang-dan;/, /bước sync-cloud mã 0 /);
+const KHOI_TRON = timKhoi(/^ {2}kiểu lượt: tron /, /bước sync-cloud mã 0 /);
+/** Khối thật dời giờ về `t` (giờ bắt đầu); `loi` = [pha, chữ] thay phần lỗi của dòng SYNC FAIL. */
+function doi(khoi, t, { loi = null, tat = false } = {}) {
+  const goc = new Date(khoi.find((l) => l.startsWith("sync bắt đầu ")).split(" ").at(-1)).getTime();
+  return khoi
+    .filter((l) => !(tat && /^ {2}kiểu (đặt|lượt):/.test(l)))
+    .map((l) => l.replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/g, (x) => new Date(Date.parse(x) - goc + t.getTime()).toISOString()))
+    .map((l) => (loi ? l.replace(/^SYNC FAIL \[catalog\] (\S+): .*$/, (_, g) => `SYNC FAIL [${loi[0]}] ${g}: ${loi[1]}`) : l));
+}
+const KHONG_TOI = "fetch failed — không tới được cloud (UND_ERR_CONNECT_TIMEOUT), chưa gửi gì";
+const LUOT_2912 = {
+  D: (t) => doi(KHOI_DUT, t), // đứt, chữ cũ
+  d: (t) => doi(KHOI_DUT, t, { loi: ["catalog", KHONG_TOI] }), // đứt ở pha danh mục, chữ mới
+  g: (t) => doi(KHOI_DUT, t, { loi: ["gate", KHONG_TOI] }), // đứt ở pha soát trước khi gửi
+  T: (t) => doi(KHOI_DAT, t),
+  H: (t) => doi(KHOI_DUT, t, { loi: ["swap", "canceling statement due to statement timeout"] }), // hỏng vì lý do khác
+  S: (t) => doi(KHOI_DUT, t, { loi: ["stage", "fetch failed"] }), // đứt lúc đang gửi
+  X: (t) => doi(KHOI_DUT, t, { tat: true }), // tăng dần đang tắt mà không tới được cloud
+  R: (t) => [...doi(KHOI_TRON, t).filter((l) => !l.startsWith("JOB STEP [cloud-sync] bước sync-cloud")), `SYNC FAIL [stage] ${t.toISOString()}: mgmt 502: …`, ...dBuoc("sync-cloud", 1, 60)], // chép trọn hỏng
+  C: () => [DAU_JOB[0][1], ...dBuoc("sync-cloud", 1, 0)], // chết sớm, không rõ kiểu
+};
+/** Chuỗi lượt cách nhau `nhip` phút, lượt cuối bắt đầu `cuoi` phút trước NOW. */
+const chuoi2912 = (s, { nhip = 20, cuoi = 5 } = {}) => nhatKy(...[...s].map((c, i) => LUOT_2912[c](phutTruoc(cuoi + nhip * (s.length - 1 - i)))));
+const xetChuoi = (mod, s, o) => xet(mod, chuoi2912(s, o));
+const demChuoi = (mod, s, o) => mod.demDotDut(mod.dungLuot(chuoi2912(s, o)), NOW);
+
+const BO_MUC_DOT = [" || dotDut.soDot >= CLOUD_SYNC_MAC_DINH.dotDut", ""];
+
+describe("HT115-AC-1 có mạng lại thì hết đỏ ngay khi một lượt đạt", () => {
+  function kiem2912(mod) {
+    assert.deepEqual(khoangDo(mod, DOAN_2912), [["07:40", "11:58"]], "HT115 phát lại 29/12");
+  }
+  function kiemLienNhau(mod) {
+    assert.equal(xetChuoi(mod, "TDTDD").status, "hong", "HT115 hai lượt liền không tới được cloud mà không đỏ");
+    assert.equal(xetChuoi(mod, "TDTDDT").status, "on", "HT115 một lượt đạt rồi mà còn đỏ");
+  }
+  test("HT115-AC-1/phat-lai-2912: đỏ 07:40 tới 11:58 rồi hết", () => kiem2912(that));
+  test("HT115-AC-1/phat-lai-0507: các khoảng đỏ của đợt cloud quá tải giữ nguyên từng phút", () => {
+    // Số của thước ở commit mốc trên chính đoạn này (đoạn bắt đầu từ 17:00 nên lượt hỏng thứ hai mới tới lúc 17:47).
+    assert.deepEqual(khoangDo(that, DOAN_0507), [["17:47", "21:52"], ["00:22", "12:06"]]);
+  });
+  test("HT115-AC-1/hai-dot: hai đợt xen lượt đạt, ở cả hai pha trước khi gửi: không đỏ, dòng in nêu số lượt, số đợt", () => {
+    for (const s of ["DTDT", "dTdT", "gTgT", "dTgT"]) {
+      const r = xetChuoi(that, s);
+      assert.equal(r.status, "on", s);
+      assert.deepEqual(r.dotDut, { soLuot: 2, soDot: 2 }, s);
+      assert.match(that.dongCloudSync(r), /^Đồng bộ cloud: ổn — .*; 2 lượt không tới được cloud trước khi gửi trong 24 giờ, 2 đợt$/, s);
+    }
+    assert.equal("dotDut" in xetChuoi(that, "TT"), false, "không có lượt đứt thì kết quả không thêm khoá");
+  });
+  test("HT115-AC-1/lien-nhau: hai lượt liền vẫn đỏ, thêm một lượt đạt thì hết", () => kiemLienNhau(that));
+  test("HT115-AC-1/chieu-do: luật cũ còn đỏ lúc 12:30 ngày 29/12; miễn luật hai lượt liền thì ca liền nhau đỏ", async () => {
+    const cu = await napDotBien([[" && !l.khongToi", ""], BO_MUC_DOT]);
+    assert.equal(cu.xetCloudSync(cu.dungLuot(FX_2912), { now: new Date("2026-12-29T12:30:00+07:00") }).status, "hong");
+    await phaiDo(kiem2912, cu, /HT115 phát lại 29\/12/);
+    await phaiDo(kiemLienNhau, await napDotBien([["const hong = lien >= nguong ||", "const hong = (lien >= nguong && !chuoi.every((l) => l.khongToi)) ||"]]), /hai lượt liền không tới được cloud mà không đỏ/);
+  });
+});
+
+describe("HT115-AC-2 lượt hỏng vì lý do khác vẫn được đếm", () => {
+  const CA = [
+    ["danh mục: quá hạn 57014", "catalog", 'mgmt 400: {"message":"Failed to run sql query: ERROR:  57014: canceling statement due to statement timeout\\n"}'],
+    ["danh mục: thiếu bảng", "catalog", 'mgmt 400: {"message":"Failed to run sql query: ERROR:  42P01: relation \\"sync_stage.rows\\" does not exist\\n"}'],
+    ["danh mục: 401", "catalog", 'mgmt 401: {"message":"Invalid access token"}'],
+    ["danh mục: 429", "catalog", 'mgmt 429: {"message":"ThrottlerException: Too Many Requests"}'],
+    ["danh mục: 502", "catalog", "mgmt 502: <!DOCTYPE html>"],
+    ["danh mục: chữ lạ", "catalog", "fetch failed rồi hỏng chỗ khác"],
+    ["trước khi gửi: cột cấm", "gate", "LEAK GATE FAIL (trước khi gửi): users.email"],
+    ["trước khi gửi: 500", "gate", 'mgmt 500: {"message":"Failed to run sql query"}'],
+    ["trước khi gửi: 544", "gate", 'mgmt 544: {"message":"Failed to run sql query"}'],
+    ["sau tráo: hết lượt thử vì không tới được cloud", "gate", "đã ghi, chưa soát được: fetch failed — không tới được cloud (UND_ERR_SOCKET)"],
+    ["sau tráo: có vi phạm", "gate", "LEAK GATE FAIL (sau tráo): users"],
+  ];
+  function kiemKhac(mod) {
+    const sot = [];
+    for (const [ten, pha, chu] of CA) {
+      const hong = (p) => doi(KHOI_DUT, phutTruoc(p), { loi: [pha, chu] });
+      const r = xet(mod, nhatKy(hong(65), LUOT_2912.T(phutTruoc(45)), hong(25), LUOT_2912.T(phutTruoc(5))));
+      if (r.status !== "hong" || r.tangDanHong !== 2) sot.push(ten);
+    }
+    assert.deepEqual(sot, [], `HT115 không còn được đếm: ${sot.join(" | ")}`);
+  }
+  test("HT115-AC-2/muoi-mot-ca: mỗi ca hai lượt hỏng xen lượt đạt, ca nào cũng đỏ", () => {
+    assert.equal(CA.length, 11);
+    kiemKhac(that);
+  });
+  test("HT115-AC-2/chieu-do: miễn cả pha danh mục → đúng sáu ca đầu; miễn mọi dòng có «fetch failed» → ca sau tráo", async () => {
+    await phaiDo(kiemKhac, await napDotBien([[" && !l.khongToi", ' && l.pha !== "catalog"']]), /không còn được đếm: danh mục: quá hạn 57014 \| danh mục: thiếu bảng \| danh mục: 401 \| danh mục: 429 \| danh mục: 502 \| danh mục: chữ lạ$/m);
+    await phaiDo(kiemKhac, await napDotBien([["if (RE_KHONG_TOI.test(l))", 'if (l.includes("fetch failed"))']]), /sau tráo: hết lượt thử vì không tới được cloud/);
+  });
+});
+
+describe("HT115-AC-11 mạng chập chờn: đỏ từ đợt đứt thứ ba trong 24 giờ", () => {
+  // Ngày xen kẽ: 72 lượt, nhịp 20 phút, lượt hỏng trước.
+  const T0 = Date.parse("2026-12-20T00:00:00Z");
+  const NGAY = nhatKy(...Array.from({ length: 72 }, (_, i) => LUOT_2912[i % 2 ? "T" : "D"](new Date(T0 + i * 20 * 60_000))));
+  function phutDo(mod) {
+    const ls = mod.dungLuot(NGAY);
+    return Array.from({ length: 1440 }, (_, p) => p).filter((p) => mod.xetCloudSync(ls, { now: new Date(T0 + p * 60_000) }).status === "hong");
+  }
+  function kiemNgay(mod) {
+    const p = phutDo(mod);
+    assert.equal(p[0], 81, `HT115 ngày xen kẽ: đỏ đầu tiên ở phút ${p[0]}`);
+    assert.equal(p.length, 1440 - 81, "HT115 ngày xen kẽ: phải đỏ suốt tới cuối ngày");
+  }
+  const MUOI_BON = "D".repeat(14);
+  function kiemMotDot(mod) {
+    assert.equal(xetChuoi(mod, `${MUOI_BON}T`).status, "on", "HT115 một đợt 14 lượt rồi đạt mà đỏ");
+  }
+  const la = (s, tt, dem, o) => {
+    assert.equal(xetChuoi(that, s, o).status, tt, s);
+    assert.deepEqual(demChuoi(that, s, o), dem, s);
+  };
+  test("HT115-AC-11/ngay-xen-ke: đỏ từ phút 81 tới cuối ngày", () => kiemNgay(that));
+  test("HT115-AC-11/hai-dot: không đỏ", () => la("DTDT", "on", { soLuot: 2, soDot: 2 }));
+  test("HT115-AC-11/ba-dot: đỏ", () => la("DTDTDT", "hong", { soLuot: 3, soDot: 3 }));
+  test("HT115-AC-11/mot-dot-14: một đợt 14 lượt rồi đạt không đỏ", () => {
+    la(`${MUOI_BON}T`, "on", { soLuot: 14, soDot: 1 });
+    kiemMotDot(that);
+  });
+  test("HT115-AC-11/qua-24-gio: ba đợt mà đợt đầu đã quá 24 giờ thì không đỏ", () => {
+    const text = nhatKy(LUOT_2912.D(phutTruoc(24 * 60 + 5)), LUOT_2912.T(phutTruoc(24 * 60 - 15)), LUOT_2912.D(phutTruoc(65)), LUOT_2912.T(phutTruoc(45)), LUOT_2912.D(phutTruoc(25)), LUOT_2912.T(phutTruoc(5)));
+    assert.deepEqual(that.demDotDut(that.dungLuot(text), NOW), { soLuot: 2, soDot: 2 });
+    assert.equal(xet(that, text).status, "on");
+  });
+  test("HT115-AC-11/xen-loi-khac: hai lượt đứt cách nhau một lượt hỏng vì lý do khác là một đợt", () => la("DHDT", "on", { soLuot: 2, soDot: 1 }));
+  test("HT115-AC-11/loi-gui: chuỗi chỉ có lỗi lúc đang gửi không phải đợt", () => la("STSTST", "on", { soLuot: 0, soDot: 0 }));
+  test("HT115-AC-11/dang-tat: tăng dần đang tắt mà không tới được cloud thì không mở đợt", () => la("XTXTXT", "on", { soLuot: 0, soDot: 0 }));
+  test("HT115-AC-11/khong-cat: lượt chép trọn hỏng, hay lượt chết sớm không rõ kiểu, không cắt đợt", () => {
+    la("DRDT", "on", { soLuot: 2, soDot: 1 });
+    la("DCDT", "on", { soLuot: 2, soDot: 1 });
+  });
+  test("HT115-AC-11/qua-mep: đợt kéo qua mép 24 giờ còn được tính tới khi lượt đứt cuối của nó quá 24 giờ", () => {
+    const text = (lui) => nhatKy(...[...`${MUOI_BON}T`].map((c, i) => LUOT_2912[c](phutTruoc(lui + 20 * (14 - i)))));
+    const dem = (lui) => that.demDotDut(that.dungLuot(text(lui)), NOW);
+    assert.deepEqual(dem(24 * 60 - 30), { soLuot: 1, soDot: 1 });
+    assert.deepEqual(dem(24 * 60 - 10), { soLuot: 0, soDot: 0 });
+  });
+  test("HT115-AC-11/khac-cong-hai-dot: một lượt hỏng vì lý do khác cộng hai đợt đứt thì chưa đỏ", () => la("HTDTDT", "on", { soLuot: 2, soDot: 2 }));
+  test("HT115-AC-11/dong-do: dòng đỏ nêu đúng số lượt, số đợt", () => {
+    assert.match(that.dongCloudSync(xetChuoi(that, "DDTDTDT")), /^⚠️ Đồng bộ cloud: hỏng — lượt sync-cloud gần nhất tốt, .*; 4 lượt không tới được cloud trước khi gửi trong 24 giờ, 3 đợt$/);
+  });
+  test("HT115-AC-11/nhat-ky-that: tới 29/12, nhiều nhất một đợt trong 24 giờ", () => {
+    const ls = that.dungLuot(docFx("cloud-sync-khong-toi.txt"));
+    assert.equal(ls.filter((l) => l.khongToi).length, 16);
+    assert.equal(Math.max(...ls.filter((l) => l.ket).map((l) => that.demDotDut(ls, l.ket).soDot)), 1);
+  });
+  test("HT115-AC-11/chieu-do: bỏ mức đợt thì ngày xen kẽ đỏ; đếm lượt thay vì đợt thì ca 14 lượt đỏ", async () => {
+    const boMuc = await napDotBien([BO_MUC_DOT]);
+    assert.equal(phutDo(boMuc).length, 0);
+    await phaiDo(kiemNgay, boMuc, /ngày xen kẽ: đỏ đầu tiên ở phút undefined/);
+    await phaiDo(kiemMotDot, await napDotBien([["dotDut.soDot >= CLOUD_SYNC_MAC_DINH.dotDut", "dotDut.soLuot >= CLOUD_SYNC_MAC_DINH.dotDut"]]), /một đợt 14 lượt rồi đạt mà đỏ/);
+  });
+});

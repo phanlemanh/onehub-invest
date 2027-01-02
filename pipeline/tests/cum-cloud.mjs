@@ -2,8 +2,12 @@
 // hàm giữ nguyên. Lượt sync thật (runMain) giữa DB lượt dựng từ migration và một DB chép từ nó rồi nắn theo catalog ghim của HT47; bước tráo
 // chạy bằng role sync_swap thật. CHỈ dựng được trong cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong): role là của cả cụm.
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
+import https from "node:https";
+import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test, { after, afterEach, before } from "node:test";
@@ -282,3 +286,79 @@ export async function dotBien(thay) {
 
 /** Ca chỉ chạy trong cụm dùng một lần. */
 export const t = (ten, fn) => test(ten, { skip: !TRONG_CUM && "chỉ chạy dưới db/db-thu.sh --chay-trong (role sync_swap là của cả cụm)" }, fn);
+
+// ---------------------------------------------------------------- HT115: máy chủ giả để lời gọi cloud hỏng như ngoài đời
+/** Chứng chỉ tự ký đã hết hạn, sinh lúc chạy trong thư mục tạm (không để khoá trong kho). */
+function chungChiHetHan() {
+  const d = mkdtempSync(path.join(tmpdir(), "ht115-cc-"));
+  try {
+    writeFileSync(path.join(d, "ca.cnf"), `[ca]
+default_ca=x
+[x]
+dir=.
+database=./idx
+new_certs_dir=.
+serial=./ser
+default_md=sha256
+policy=p
+x509_extensions=e
+[p]
+commonName=supplied
+[e]
+subjectAltName=IP:127.0.0.1
+basicConstraints=CA:TRUE
+`);
+    writeFileSync(path.join(d, "idx"), "");
+    writeFileSync(path.join(d, "ser"), "01\n");
+    const ssl = (...a) => execFileSync("/usr/bin/openssl", a, { cwd: d, stdio: "pipe" });
+    ssl("req", "-new", "-newkey", "rsa:2048", "-nodes", "-keyout", "k.pem", "-out", "r.pem", "-subj", "/CN=ht115");
+    ssl("ca", "-batch", "-config", "ca.cnf", "-selfsign", "-keyfile", "k.pem", "-in", "r.pem", "-out", "c.pem", "-startdate", "200101000000Z", "-enddate", "200102000000Z");
+    return { key: readFileSync(path.join(d, "k.pem")), cert: readFileSync(path.join(d, "c.pem")) };
+  } finally {
+    rmSync(d, { recursive: true, force: true });
+  }
+}
+/** Mã lý do mà Node gắn vào lỗi của từng kiểu. */
+export const MA_KHONG_TOI = { "tu-choi": "ECONNREFUSED", "het-gio": "UND_ERR_HEADERS_TIMEOUT", "chung-chi": "CERT_HAS_EXPIRED", "cat-giua": "UND_ERR_SOCKET" };
+/** Máy chủ ở 127.0.0.1 hỏng theo `kieu`. Trả { url, fetchImpl, dong }: đưa url và fetchImpl cho mgmtExec thật. */
+export async function mayChuGia(kieu) {
+  const nghe = (s) => new Promise((r) => s.listen(0, "127.0.0.1", () => r(s.address().port)));
+  const goi = (tuyChon) => async (url, init) => {
+    await fetch("data:,"); // undici nạp lười: lời gọi đầu mới đặt bộ điều phối chung
+    const Agent = globalThis[Symbol.for("undici.globalDispatcher.1")].constructor;
+    return fetch(url, { ...init, dispatcher: new Agent(tuyChon) });
+  };
+  let may;
+  let fetchImpl = fetch;
+  let giaoThuc = "http";
+  if (kieu === "tu-choi") {
+    may = net.createServer();
+    const cong = await nghe(may);
+    await new Promise((r) => may.close(r));
+    return { url: `http://127.0.0.1:${cong}/`, fetchImpl, dong: async () => {} };
+  }
+  if (kieu === "het-gio") {
+    may = http.createServer(() => {});
+    fetchImpl = goi({ headersTimeout: 400 });
+  } else if (kieu === "chung-chi") {
+    const cc = chungChiHetHan();
+    may = https.createServer(cc, (_q, r) => r.end("[]"));
+    fetchImpl = goi({ connect: { ca: cc.cert } });
+    giaoThuc = "https";
+  } else if (kieu === "cat-giua") {
+    may = http.createServer((_q, r) => {
+      r.writeHead(200, { "content-type": "application/json", "content-length": "100" });
+      r.write('[{"a":1');
+      setTimeout(() => r.socket.destroy(), 50);
+    });
+  } else throw new Error(`máy chủ giả: kiểu lạ ${kieu}`);
+  const cong = await nghe(may);
+  return {
+    url: `${giaoThuc}://127.0.0.1:${cong}/`,
+    fetchImpl,
+    dong: async () => {
+      may.closeAllConnections?.();
+      await new Promise((r) => may.close(r));
+    },
+  };
+}

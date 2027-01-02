@@ -589,10 +589,16 @@ giữa chuỗi) thì launchd thấy 0.
   `⚠️ Đồng bộ cloud: hỏng — …` vào stderr và tin WEBHOOK. Đổi số lượt bằng `CLOUD_SYNC_HONG_N`, mức chờ bằng `CLOUD_SYNC_HONG_PHUT`,
   đổi tệp bằng `CLOUD_SYNC_LOG`; `check-freshness --chi-cloud-sync` chỉ chạy thước này, không nối DB (audit-all B2 gọi nó). Chưa có
   job nào chạy lệnh theo lịch: báo đẩy là hàng VH18.
+- **Mất mạng và cổng soát chưa trả lời (HT115 `mat-mang-khong-tinh-dong-bo-hong`):** ba chữ mới trong nhật ký và ở dòng thước.
+  - `SYNC FAIL [catalog|gate] … không tới được cloud (<mã>), chưa gửi gì`: cloud còn nguyên, lượt kế chỉ gửi phần đổi. Xem mạng.
+  - `SYNC FAIL [gate] … đã ghi, chưa soát được: …`: số đã lên cloud, cổng soát hỏng cả ba lần hay quá 45 giây; lượt kế soát lại toàn cloud, không chép trọn. Vẫn
+    tính là một lượt hỏng. Có vi phạm thì dòng là `LEAK GATE FAIL`, lượt kế chép trọn như trước.
+  - «đợt» ở dòng thước: các lượt tăng dần không tới được cloud, chưa có lượt đạt nào xen giữa, là một đợt. Từ 3 đợt trong 24 giờ thì đỏ
+    (`CLOUD_SYNC_MAC_DINH.dotDut`); hai lượt liền hỏng vẫn đỏ ngay.
 - **Đồng bộ tăng dần (HT85 `bat-lai-dong-bo-tang-dan`):** kiểu lượt do hai dòng trong `~/.oneinvest/cloud.env` quyết (`CLOUD_SYNC_KIEU`,
   `CLOUD_SYNC_TRAN_GIAY`); chỉ đổi bằng `node scripts/cloud-sync-kieu.mjs bat|tat`, bật cần lời riêng của Mạnh (`_acceptance/bat-lai-dong-bo-tang-dan/ap.md`).
   `… xem` in kiểu đặt, trần, sổ, bảng đang bị chặn, lượt gần nhất. Khi bật, lượt vẫn tự chép trọn khi: sau 03:00 mỗi ngày, đổi quá 200.000 dòng,
-  số dòng cloud hay mã lượt khác sổ, lượt trước hỏng ngoài pha gửi, ba lượt liền gửi hỏng, `… ep-tron`. Lý do nằm trong ngoặc ở dòng `kiểu lượt: tron (…)`.
+  số dòng cloud hay mã lượt khác sổ, lượt trước hỏng ngoài pha gửi (trừ hai ca của HT115 ở trên), ba lượt liền gửi hỏng, `… ep-tron`. Lý do nằm trong ngoặc ở dòng `kiểu lượt: tron (…)`.
 - **Khoá chung hai đường lên cloud (PL22):** lượt đồng bộ thường và lượt đẩy riêng tin S03 giữ chung khoá tư vấn `dong-bo-cloud` ở máy thu, từ trước lúc đọc tới sau khi
   ghi sổ. Lượt thường chờ tối đa 180 giây rồi dừng, `SYNC FAIL [khoa]`, chưa gửi gì, tính là một lượt hỏng; lượt đẩy riêng không chờ mà nhường. Một lượt `[khoa]` lẻ
   thì lượt kế tự lo. Hai lượt liền: xem lượt đồng bộ hay lượt `lan-nhanh-s03.mjs day` nào còn chạy (`ps`), tiến trình ấy hết là khoá tự nhả.

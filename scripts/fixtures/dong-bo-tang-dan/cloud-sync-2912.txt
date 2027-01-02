@@ -1,0 +1,235 @@
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-28T22:02:36Z
+sync bắt đầu 2026-12-28T22:02:36.872Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 64 nhanh 0 luc 2026-12-28T22:03:40Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-28T22:21:57Z
+sync bắt đầu 2026-12-28T22:21:57.233Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 65 nhanh 0 luc 2026-12-28T22:23:02Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-28T22:41:36Z
+sync bắt đầu 2026-12-28T22:41:36.484Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 64 nhanh 0 luc 2026-12-28T22:42:40Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0 luc 2026-12-28T23:00:52Z
+sync bắt đầu 2026-12-28T23:00:52.109Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 63 nhanh 0 luc 2026-12-28T23:01:55Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-28T23:20:10Z
+sync bắt đầu 2026-12-28T23:20:10.507Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 71 nhanh 0 luc 2026-12-28T23:21:21Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-28T23:40:51Z
+sync bắt đầu 2026-12-28T23:40:51.219Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 112 nhanh 0 luc 2026-12-28T23:42:43Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T00:00:58Z
+sync bắt đầu 2026-12-29T00:00:58.506Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 73 nhanh 0 luc 2026-12-29T00:02:11Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T00:21:02Z
+sync bắt đầu 2026-12-29T00:21:02.705Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T00:21:04.073Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 2 nhanh 0 luc 2026-12-29T00:21:04Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0 luc 2026-12-29T00:39:33Z
+sync bắt đầu 2026-12-29T00:39:33.131Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T00:39:37.633Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 4 nhanh 0 luc 2026-12-29T00:39:37Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T00:57:57Z
+sync bắt đầu 2026-12-29T00:57:57.179Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T00:58:07.736Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 30 nhanh 0 luc 2026-12-29T00:58:27Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T01:16:48Z
+sync bắt đầu 2026-12-29T01:16:48.834Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T01:16:59.379Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 25 nhanh 0 luc 2026-12-29T01:17:13Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T01:36:01Z
+sync bắt đầu 2026-12-29T01:36:01.353Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T01:36:11.896Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 30 nhanh 0 luc 2026-12-29T01:36:31Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T01:55:07Z
+sync bắt đầu 2026-12-29T01:55:07.499Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T01:55:07.621Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 0 nhanh 0 luc 2026-12-29T01:55:07Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T02:13:40Z
+sync bắt đầu 2026-12-29T02:13:41.056Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T02:13:44.270Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 4 nhanh 0 luc 2026-12-29T02:13:44Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T02:32:15Z
+sync bắt đầu 2026-12-29T02:32:16.002Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T02:32:26.544Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 24 nhanh 0 luc 2026-12-29T02:32:39Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0 luc 2026-12-29T02:51:12Z
+sync bắt đầu 2026-12-29T02:51:12.115Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T02:51:22.666Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 10 nhanh 0 luc 2026-12-29T02:51:22Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T03:09:41Z
+sync bắt đầu 2026-12-29T03:09:41.854Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T03:09:52.405Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 16 nhanh 0 luc 2026-12-29T03:09:57Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T03:28:10Z
+sync bắt đầu 2026-12-29T03:28:10.211Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T03:28:14.745Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 4 nhanh 0 luc 2026-12-29T03:28:14Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T03:46:48Z
+sync bắt đầu 2026-12-29T03:46:48.197Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T03:46:58.747Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 28 nhanh 0 luc 2026-12-29T03:47:16Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T04:05:47Z
+sync bắt đầu 2026-12-29T04:05:47.217Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T04:05:54.737Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 7 nhanh 0 luc 2026-12-29T04:05:54Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T04:24:54Z
+sync bắt đầu 2026-12-29T04:24:54.996Z
+  kiểu đặt: tang-dan
+SYNC FAIL [catalog] 2026-12-29T04:24:56.549Z: fetch failed
+JOB STEP [cloud-sync] bước sync-cloud mã 1 giây 2 nhanh 0 luc 2026-12-29T04:24:56Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T04:43:11Z
+sync bắt đầu 2026-12-29T04:43:11.462Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tron (lượt trước hỏng ở pha catalog); trần 1500 s
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 899 nhanh 0 luc 2026-12-29T04:58:10Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T05:16:33Z
+sync bắt đầu 2026-12-29T05:16:33.823Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 84 nhanh 0 luc 2026-12-29T05:17:57Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T05:36:28Z
+sync bắt đầu 2026-12-29T05:36:28.419Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 76 nhanh 0 luc 2026-12-29T05:37:44Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T05:55:58Z
+sync bắt đầu 2026-12-29T05:55:58.351Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 69 nhanh 0 luc 2026-12-29T05:57:07Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T06:15:30Z
+sync bắt đầu 2026-12-29T06:15:30.753Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 77 nhanh 0 luc 2026-12-29T06:16:47Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T06:35:10Z
+sync bắt đầu 2026-12-29T06:35:10.391Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 74 nhanh 0 luc 2026-12-29T06:36:24Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T06:54:38Z
+sync bắt đầu 2026-12-29T06:54:38.627Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 74 nhanh 0 luc 2026-12-29T06:55:52Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T07:14:08Z
+sync bắt đầu 2026-12-29T07:14:08.949Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 73 nhanh 0 luc 2026-12-29T07:15:21Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T07:34:06Z
+sync bắt đầu 2026-12-29T07:34:06.842Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 86 nhanh 0 luc 2026-12-29T07:35:32Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T07:54:36Z
+sync bắt đầu 2026-12-29T07:54:36.505Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 82 nhanh 0 luc 2026-12-29T07:55:58Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T08:14:23Z
+sync bắt đầu 2026-12-29T08:14:23.810Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 144 nhanh 0 luc 2026-12-29T08:16:47Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T08:36:01Z
+sync bắt đầu 2026-12-29T08:36:01.573Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 78 nhanh 0 luc 2026-12-29T08:37:19Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T08:56:40Z
+sync bắt đầu 2026-12-29T08:56:40.394Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 79 nhanh 0 luc 2026-12-29T08:57:59Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T09:17:18Z
+sync bắt đầu 2026-12-29T09:17:18.368Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 83 nhanh 0 luc 2026-12-29T09:18:41Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T09:37:29Z
+sync bắt đầu 2026-12-29T09:37:30.004Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 89 nhanh 0 luc 2026-12-29T09:38:58Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T09:57:39Z
+sync bắt đầu 2026-12-29T09:57:39.860Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 79 nhanh 0 luc 2026-12-29T09:58:58Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T10:22:10Z
+sync bắt đầu 2026-12-29T10:22:10.271Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 74 nhanh 0 luc 2026-12-29T10:23:24Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T10:41:46Z
+sync bắt đầu 2026-12-29T10:41:46.923Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 81 nhanh 0 luc 2026-12-29T10:43:07Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T11:01:31Z
+sync bắt đầu 2026-12-29T11:01:31.470Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 81 nhanh 0 luc 2026-12-29T11:02:52Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T11:21:21Z
+sync bắt đầu 2026-12-29T11:21:21.559Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 68 nhanh 0 luc 2026-12-29T11:22:29Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T11:41:00Z
+sync bắt đầu 2026-12-29T11:41:00.638Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 72 nhanh 0 luc 2026-12-29T11:42:12Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T12:00:27Z
+sync bắt đầu 2026-12-29T12:00:27.892Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 71 nhanh 0 luc 2026-12-29T12:01:38Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 1 nhanh 0 luc 2026-12-29T12:20:15Z
+sync bắt đầu 2026-12-29T12:20:16.683Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 119 nhanh 0 luc 2026-12-29T12:22:14Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T12:41:31Z
+sync bắt đầu 2026-12-29T12:41:31.669Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 75 nhanh 0 luc 2026-12-29T12:42:46Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T13:03:47Z
+sync bắt đầu 2026-12-29T13:03:47.217Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 93 nhanh 0 luc 2026-12-29T13:05:20Z
+JOB STEP [cloud-sync] bước ha-bung-het-han mã 0 giây 0 nhanh 0 luc 2026-12-29T13:24:55Z
+sync bắt đầu 2026-12-29T13:24:56.034Z
+  kiểu đặt: tang-dan
+  kiểu lượt: tang-dan; trần 240 s; đổi quá 200000 dòng thì chép trọn
+JOB STEP [cloud-sync] bước sync-cloud mã 0 giây 80 nhanh 0 luc 2026-12-29T13:26:15Z

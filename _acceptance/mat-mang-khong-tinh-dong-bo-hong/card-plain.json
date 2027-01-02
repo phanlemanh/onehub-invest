@@ -1,0 +1,116 @@
+{
+  "feature_plain": "Sau khi máy thu mất mạng rồi có lại, cảnh báo «Đồng bộ cloud» tắt ngay khi một lượt đạt, nếu trong ngày chỉ có một hay hai đợt đứt; lượt bù chỉ gửi phần đổi thay vì chép lại toàn bộ khoảng 15 phút.",
+  "will_do": [
+    {
+      "id": "AC-2",
+      "p": "Sẽ vẫn đếm mọi lượt hỏng vì lý do khác (quá hạn, sai khoá, cloud thiếu bảng, cloud báo lỗi máy chủ) đúng như hôm nay."
+    },
+    {
+      "id": "AC-3",
+      "p": "Sẽ cho lượt kế chỉ gửi phần đổi sau một lượt không tới được cloud, và dữ liệu trên cloud vẫn bằng máy thu từng dòng. Lượt chép trọn mỗi đêm lúc 03:00 vẫn giữ."
+    },
+    {
+      "id": "AC-4",
+      "p": "Sẽ hỏi lại tối đa ba lần, trong 45 giây, khi cloud lỗi nhất thời lúc soát sau khi ghi; được trả lời sạch thì lượt xong bình thường."
+    },
+    {
+      "id": "AC-5",
+      "p": "Sẽ dừng và báo hỏng ngay khi soát thấy dữ liệu không được phép trên cloud, trước hay sau khi ghi, kể cả khi mạng đứt ngay sau đó; không thử lại để che."
+    },
+    {
+      "id": "AC-6",
+      "p": "Sẽ vẫn báo hỏng khi đã ghi mà chưa soát lại được, ghi rõ «đã ghi, chưa soát được»; lượt kế soát lại toàn cloud, lượt kế cũng hỏng thì cảnh báo đỏ."
+    },
+    {
+      "id": "AC-7",
+      "p": "Sẽ áp cùng cách thử lại cho đường đẩy nhanh tin S03 (PL22 đường theo từng tin)."
+    },
+    {
+      "id": "AC-8",
+      "p": "Sẽ ghi lý do không tới được cloud và «chưa gửi gì» vào dòng hỏng, không lộ địa chỉ máy chủ hay khoá."
+    },
+    {
+      "id": "AC-9",
+      "p": "Sẽ giữ nguyên cách ghi lên cloud, các câu soát và mọi phép đo đã ký của các hàng đồng bộ trước."
+    },
+    {
+      "id": "AC-10",
+      "p": "Sẽ có hướng dẫn áp trên máy thu: lệnh áp, số chạy thử, sao lưu, cách lùi, lệnh kiểm sau."
+    },
+    {
+      "id": "AC-11",
+      "p": "Sẽ báo đỏ khi mạng chập chờn: từ ba đợt đứt trong 24 giờ, tức khoảng 80 phút nếu cứ một lượt đứt một lượt đạt. Chỉ tính đứt trước khi gửi; đứt lúc đang gửi vẫn không tính, như đã ký ở HT85."
+    }
+  ],
+  "wont_do": [
+    {
+      "id": "AC-1",
+      "p": "Sẽ KHÔNG giữ cảnh báo đỏ thêm gần một ngày sau khi mạng đã có lại, khi trong ngày chỉ có một hay hai đợt đứt. Phát lại ngày 29/12: đỏ 07:40 tới 11:58 rồi hết. Hai lượt liền hỏng thì vẫn đỏ."
+    },
+    {
+      "id": "OOS-1",
+      "p": "Không xử ca mất mạng đúng lúc đang ghi: việc của HT113 đồng bộ cloud không chờ vô hạn."
+    },
+    {
+      "id": "OOS-2",
+      "p": "Không tìm nguyên nhân mất mạng sáng 29/12; chỉ làm nhật ký nói được lý do cho lần sau."
+    },
+    {
+      "id": "OOS-3",
+      "p": "Không bỏ đếm khi cloud báo lỗi máy chủ hay quá nhiều yêu cầu trước khi gửi: hai tháng chỉ có 4 lượt."
+    },
+    {
+      "id": "OOS-4",
+      "p": "Không thử lại ở các bước trước khi gửi: lượt kế cách khoảng 20 phút đã là lần thử lại."
+    },
+    {
+      "id": "OOS-5",
+      "p": "Không nâng giới hạn 45 giây: hai lượt quá giờ ngày 07/12 và 18/12 sẽ vẫn hỏng nếu lặp lại."
+    },
+    {
+      "id": "OOS-6",
+      "p": "Không thêm dấu «đã soát» mà HT39 từng định làm: cảnh báo hiện có đã đỏ khi lượt kế cũng hỏng."
+    }
+  ],
+  "scope_plain": "Sáu việc để ngoài hàng này.",
+  "coverage_plain": [
+    {
+      "i": 0,
+      "p": "Mọi bước của một lượt đồng bộ, lấy từ 3.462 lượt thật; hai bước gửi và ghi do hàng HT85 và HT113 giữ."
+    },
+    {
+      "i": 1,
+      "p": "Mọi kiểu cloud trả lời: im lặng, lỗi máy chủ, lỗi có mã, sạch, có dữ liệu không được phép; lấy từ 33 lượt hỏng thật."
+    },
+    {
+      "i": 2,
+      "p": "Mọi hậu quả của một lượt hỏng: bị đếm trong 24 giờ, tính vào đợt đứt, hai lượt liền, buộc chép lại toàn bộ, dấu cũ còn lại."
+    },
+    {
+      "i": 3,
+      "p": "Cả ba đường ghi lên cloud: chép toàn bộ, gửi phần đổi, đẩy nhanh tin S03."
+    }
+  ],
+  "gap_probe_plain": [
+    {
+      "i": 0,
+      "p": "Dữ liệu không được phép đã thấy có thể bị lỗi mạng kế tiếp che mất, và mã hôm nay đúng là làm mất. Đã sửa ở mọi phép soát, trước và sau khi ghi, có ca thử riêng; người soát thứ hai đã kiểm lại."
+    },
+    {
+      "i": 1,
+      "p": "Câu hỏi cho người duyệt chưa nói giá của ca «đã ghi mà chưa soát được». Đã sửa: nay có ba câu hỏi, mỗi câu một giá."
+    },
+    {
+      "i": 2,
+      "p": "Phép đo ranh giới có thể đỏ oan khi lấy mã mới từ nhánh chính. Đã sửa: dùng một mốc so chung."
+    },
+    {
+      "i": 3,
+      "p": "Đường đẩy nhanh tin S03 chưa nằm trong danh sách phải giữ. Đã thêm."
+    },
+    {
+      "i": 4,
+      "p": "Ca cloud quá tải cắt câu soát rơi vào hai luật trái nhau. Đã chốt một luật, có ca thử riêng."
+    }
+  ]
+}
