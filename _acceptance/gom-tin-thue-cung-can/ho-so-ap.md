@@ -36,10 +36,10 @@ node pipeline/xep-hang-gia.mjs
 
 ## 3. Số chạy thử
 
-| Số | Đo 30/12 trên DB máy thu, luật lúc duyệt phạm vi | Bản chép ở M5 (tin tới 30/12, đo 12:46 ngày 02/01), luật sẽ áp | Sau khi áp |
+| Số | Đo 30/12 trên DB máy thu, luật lúc duyệt phạm vi | Bản chép ở M5 (tin tới 30/12, đo 13:14 ngày 02/01), luật sẽ áp | Sau khi áp |
 |---|---|---|---|
-| Tin thuê S03 trên màn | 1.788 | 1.677 | |
-| Dòng thuê S03 trên màn | 1.679 (93,9%) | 1.581 (94,3%) | |
+| Tin thuê S03 trên màn | 1.788 | 1.675 | |
+| Dòng thuê S03 trên màn | 1.679 (93,9%) | 1.579 (94,3%) | |
 | Tin bán S03 trên màn | 720 | 706 | |
 | Dòng bán S03 trên màn | 527 (73,2%) | 526 (74,5%) | |
 | Dòng lặp có bằng chứng, thuê và bán | 0 và 0 | 0 và 0 | |
@@ -58,6 +58,14 @@ SQL
 ```
 
 Nhật ký của bước xếp hạng phải có ba dòng `ảnh để gom`, `nhóm cùng căn`, `nhóm tin thuê` và không có dòng `CẢNH BÁO` nào.
+
+Ô «Dòng lặp có bằng chứng» không đo trên DB máy thu, vì phép đếm chỉ nhận DB riêng của lượt. Sau khi áp và chép DB sang M5 (bước bắt buộc sau mọi lượt áp), chạy ở M5:
+
+```bash
+bash _acceptance/gom-tin-thue-cung-can/probes/dem-that.sh
+```
+
+Đạt khi cả hai mục in «0 dòng lặp có bằng chứng».
 
 Rồi mở `/ops/deals` mục Thuê ở máy thu, bấm một dòng ghi từ hai tin: mục «Tin cùng căn» liệt kê đủ số tin ghi trên dòng.
 
