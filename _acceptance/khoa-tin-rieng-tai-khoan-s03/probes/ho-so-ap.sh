@@ -29,7 +29,7 @@ dau() { bam "$CFG"; stat -f '%m' "$CFG"; }
 TRUOC="$(dau)"
 RA="$(PATH="$T/bin:/usr/bin:/bin:/usr/sbin:/sbin" /bin/bash -uc '. "$1"; ktr_khoa "$2"; echo "ma_khoa=$?"; ktr_ma_ghep "$3" "$4/moc"; echo "ma_ghep=$?"' _ "$KHOA" "$CFG" "$KHO" "$T" 2>&1)"
 [ "$(dau)" = "$TRUOC" ] || do_ "cấu hình thật đổi trong lúc đo"
-[ ! -e "$T/goi" ] || do_ "phép kiểm gọi lệnh ngoài: $(cut -c1-80 "$T/goi" | head -1)"
+[ ! -e "$T/goi" ] || do_ "phép kiểm gọi lệnh ngoài $(grep -c '' "$T/goi") lần"
 MONG=$'1/1\nma_khoa=0\nok\nma_ghep=0'
 if [ "$RA" = "$MONG" ]; then
   echo "tin riêng khoá 1/1"

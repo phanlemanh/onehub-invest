@@ -80,6 +80,7 @@ dòng ok.
 - «Đỏ» nghĩa là bộ canh tắt gateway và báo như các lớp cũ (Mạnh chọn ở Cổng Phạm vi 31/12/2026).
 - Khi đỏ vì mã ghép, mốc không tự tiến: người đọc rồi xử mốc thì bộ canh mới xanh lại, như lớp canh lượt agent. Lệnh xử mốc nằm trong hồ sơ áp.
 - Tệp bộ canh chạy từ checkout chính, nên gộp vào main rồi kéo về là áp ngay, không qua bước cài. Lùi bằng một commit hoàn lại.
+- Gộp rồi kéo là bộ canh mới chạy ở nhịp 5 phút kế, cần lời riêng của Mạnh, sau khi VHZ3 xong.
 - Đoạn canh cũ bị ghim băm trong một phép đo đã ký, nên phép kiểm mới nằm ở tệp riêng.
 - Bố cục không có danh sách tài khoản: cấu hình giả của các phép đo đã ký dùng đúng bố cục ấy và không có khoá, nên bộ canh không đỏ mà ghi «không xét»
   ở dòng ok; cấp kênh khai rõ giá trị sai thì vẫn đỏ. AC-4 vẫn bắt được nếu kênh trả lời.
