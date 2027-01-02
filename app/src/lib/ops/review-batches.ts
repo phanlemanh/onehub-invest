@@ -47,6 +47,7 @@ const LY_DO: Record<string, string> = {
   "da-doc-ban-moi": "Đã có lần đọc mới hơn",
   "da-chuyen-tin": "Đề xuất đã chuyển sang tin khác",
   "nguoi-sua-sau": "Đã có người sửa sau đó",
+  "tin-chung-con-giu": "Tin chung bài còn giữ số này",
   "tin-giu-gia-tri-khac": "Tin giữ giá trị khác",
 }
 export const lyDoChu = (ma: string) => LY_DO[ma] ?? ma
@@ -203,7 +204,8 @@ export async function danhSachLo(c: PoolClient): Promise<{ open: LoMo[]; decided
                 (SELECT coalesce(jsonb_object_agg(s.k, s.n), '{}') FROM (SELECT result_reason AS k, count(*) AS n FROM enrichment_batch_rows WHERE batch_id = b.batch_id AND result = 'skipped' GROUP BY 1) s) AS skipped,
                 (SELECT coalesce(jsonb_object_agg(s.k, s.n), '{}') FROM (SELECT kept_reason AS k, count(*) AS n FROM enrichment_batch_rows WHERE batch_id = b.batch_id AND kept_reason IS NOT NULL GROUP BY 1) s) AS kept
            FROM enrichment_batch_rows r WHERE r.batch_id = b.batch_id AND NOT r.is_seeded) d
-      WHERE b.status <> 'pending' ORDER BY luc DESC, b.batch_id LIMIT 20`)
+      WHERE b.status = 'approved' OR b.batch_id IN (SELECT x.batch_id FROM enrichment_batches x WHERE x.status IN ('returned', 'withdrawn') ORDER BY coalesce(x.withdrawn_at, x.decided_at) DESC, x.batch_id LIMIT 20)
+      ORDER BY luc DESC, b.batch_id`) // lô đã chấp thuận luôn hiện: nút rút nằm ở đó
   const { rows: [doc] } = await c.query<{ luc: Date | null }>(`SELECT max(read_at) AS luc FROM enrichment_shadow_reads`)
   const kem = (o: Record<string, number>) => Object.entries(o).map(([k, count]) => ({ label: lyDoChu(k), count })).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "vi"))
   return {
@@ -280,7 +282,7 @@ export async function chiTietLo(c: PoolClient, id: string): Promise<ChiTietLo> {
       result: {
         verdict: b.verdict, wrong: b.wrong_count!, seeded: b.seeded_count, caught: b.seeded_caught!,
         ...(b.verdict === "pass" && { toWrite: { reviewed: t.reviewed, unseen: b.sample_only ? 0 : t.unseen } }),
-        ...(hien && { rows: rows.filter((r) => r.flagged || r.is_seeded).map((r) => ({ n: r.n, kind: r.is_seeded ? (r.flagged ? "caught" : "missed") : "wrong" }) as const) }),
+        ...(hien && { rows: rows.filter((r) => r.flagged || (r.is_seeded && b.verdict === "pass")).map((r) => ({ n: r.n, kind: r.is_seeded ? (r.flagged ? "caught" : "missed") : "wrong" }) as const) }),
       },
     }),
   }

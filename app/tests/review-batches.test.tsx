@@ -244,7 +244,11 @@ test("NB5-AC-3 màn trên route và DB thật: đủ mọi dòng của mẫu, d�
     await d.cho(() => !d.q("[role=alertdialog]"), "ghi xong")
   } finally { await d.go() }
   assert.deepEqual(await kq(c, id), { fact: 74, model: 125, wrong: 1 })
+  // 25 lô bị trả mới hơn không được đẩy lô đã chấp thuận khỏi danh sách: nút rút nằm ở đó.
+  await c.query(`INSERT INTO enrichment_batches (batch_id, field, prompt_version, status, round, verdict, sample_size, seeded_count, opened_by, closed_by, closed_at, decided_by, decided_at)
+                 SELECT 'tra-' || i, 'bedrooms', 'khac-' || i, 'returned', 1, 'returned', 75, 7, 'u1', 'u1', now() + interval '1 hour', 'u1', now() + interval '1 hour' FROM generate_series(1, 25) i`)
   const lot = ((await goi(a, "GET")).than.decided as { batchId: string; written: number; left: number }[]).find((x) => x.batchId === id)!
+  await c.query("DELETE FROM enrichment_batches WHERE batch_id LIKE 'tra-%'")
   assert.deepEqual([lot.written, lot.left], [199, 1], "số trên màn khớp số đã ghi")
 })
 
@@ -435,12 +439,17 @@ test("NB5-AC-5 lô 100 và lô 8: chỉ ghi dòng vừa soát, phần còn lại
   assert.deepEqual([r2.than.verdict, r2.than.rows], ["returned", undefined])
   assert.deepEqual(await bam(c), goc)
   // Lô 8 soát hết: bắt 0/1 thì về duyệt từng thẻ; bắt 1/1 với 3 dòng sai thì ghi 5 dòng.
-  for (const [ban, sai, bat, kv] of [["p5", 0, 0, "returned"], ["q5", 3, 1, "pass"]] as const) {
+  for (const [ban, sai, bat, kv] of [["p5", 0, 0, "returned"], ["q5", 3, 1, "pass"], ["r5", 3, 0, "returned"]] as const) {
     await gieo(c, ban, 8, { ngoai: 2 })
     const g = await bam(c), m = await moQua(a, ban)
     await soat(a, m, sai, bat)
     assert.equal((await chotQua(a, m, 1)).than.verdict, kv)
-    if (kv === "returned") { assert.deepEqual(await bam(c), g); continue }
+    if (kv === "returned") {
+      assert.deepEqual(await bam(c), g)
+      const dong = (await docQua(a, m)).result?.rows ?? []
+      assert.deepEqual([dong.length, dong.filter((x) => x.kind === "missed").length], [sai, 0], "trả vì bắt thiếu thì không nói dòng nào là thẻ cài bị sót")
+      continue
+    }
     assert.deepEqual([(await goi(a, "POST", [m, "approve"])).ma, await kq(c, m)], [200, { fact: 5, wrong: 3 }])
   }
   // Còn đúng số dòng của mẫu, không nguồn nào cho vòng hai: soát lại thì lô bị trả.
