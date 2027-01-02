@@ -5,7 +5,7 @@ slug: gom-tin-thue-cung-can
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli, ui]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2027-01-01
 design_doc: docs/superpowers/specs/2026-12-30-gom-tin-thue-cung-can-design.md
@@ -48,7 +48,7 @@ Source input: lời giao của giám sát 30/12, số đo của phiên audit cù
 - **AC-6** (một căn một dòng ở mục Thuê) (cross-layer) Given nhóm ba tin thuê của hai người, When mở `/ops/deals` mục Thuê, Then một dòng ghi «3 tin · 2 người rao»; số trên tab, số cạnh ô lọc, cây vị trí và danh sách theo toà cùng đếm một căn;
   sheet có mục «Tin cùng căn» đủ ba tin, câu giải thích là «Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.» Chiều đỏ: câu đếm đổi khoá về mã tin thì đỏ, ghim tên câu.
 
-- **AC-7** (GT19 còn nguyên, lùi được) (cross-layer) Given nhánh này, When chạy lại phép đo của GT19 trên bản chép và ca test của nó, Then đạt đúng ngưỡng đã ký, chỉ thu phép đếm về tin bán, đổi một câu chữ, và đổi một câu kiểm trong test luật của GT19: độ giống chữ so mọi bản chữ của mỗi tin thay vì bốn bản đầu;
+- **AC-7** (GT19 còn nguyên, lùi được) (cross-layer) Given nhánh này, When chạy lại phép đo của GT19 trên bản chép và ca test của nó, Then đạt đúng ngưỡng đã ký, trừ phép đọc tay AC-4 của GT19 mang giới hạn đã biết cho đúng một bảng; chỉ thu phép đếm về tin bán, đổi một câu chữ, và đổi một câu kiểm trong test luật của GT19: độ giống chữ so mọi bản chữ của mỗi tin thay vì bốn bản đầu;
   When hoàn lại mã về gốc nhánh rồi xếp hạng một lượt trên bản chép, Then nhóm bán bằng lượt trước khi đổi mã và không tin thuê nào còn mã nhóm. Chiều đỏ: để sót một mã nhóm ở tin thuê thì lệnh thoát 1.
 
 ## Coverage
@@ -98,6 +98,7 @@ Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao 
 - Hỏi-2: gom luôn tin bán nhờ ảnh và mã trục trong vòng này? Khuyến nghị: có, cùng một hàm, 544 còn 527 dòng. Lối khác: chỉ đổi tin thuê, 12 dòng bán vẫn lặp.
 - **Sửa sau khi duyệt** (Mạnh gõ 02/01/2027 ở phiên thợ: «Cho phép cả ba thay đổi»): tin thuê bỏ dấu chữ giống · tin bán bỏ dấu chung ảnh · so mọi bản chữ thay vì bốn bản đầu, kèm đổi một câu kiểm của GT19. Chạm AC-1, AC-3 (chỉ cách đếm dòng lặp), AC-7; mọi ngưỡng giữ nguyên. Lý do: đọc tay vòng 1 ngày 01/01 vượt ngưỡng AC-4.
   Nhóm thuê sai 8/112 và 7/112 (cận trên 13,5% và 12,3%), tất cả ở 16 nhóm chỉ dựa vào chữ; nhóm bán có tin mới sai 4/20, đều chỉ dựa vào ảnh (mặt bằng, tờ quảng cáo). Các nhóm còn lại 0 sai trên chính mẫu ấy nên chưa phải bằng chứng mới: sau khi sửa, hai người đọc khác đọc lại trọn mọi nhóm.
+- **Giới hạn đã biết của GT19** (Mạnh gõ «Đồng ý» ở phiên thợ 2027-01-02T02:14:40Z): đọc tay vòng 2 ngờ 5 và 6 nhóm bán trên 115, cận trên 95% là 10,9%, quá trần 10% của AC-4 GT19. Không nhóm nào bị kết luận là khác căn; cả 7 nhóm bị ngờ đã chung nhóm từ 27/12, GT21 không sinh thêm. Ngoại lệ chỉ cho đúng bảng ấy, khoá theo mã băm; trần giữ nguyên. GT25 «siết dấu chữ tin bán» sửa, đo trên mẫu mới. Chạm một câu của AC-7.
 - Hỏi-1 và Hỏi-2 ở trên ghi đúng câu lúc duyệt; phần «chữ của cùng người» và «tin bán nhờ ảnh» trong đó đã bị lần sửa này thay.
 - Thước đóng MS4 theo «dòng lặp có bằng chứng» nằm ở thẻ chung của phiên audit, không hỏi ở đây.
 - Giới hạn biết trước: một người dùng cùng một ảnh nhà trống cho hai căn khác nhau mà bài không nêu toà hay tầng thì máy và người đọc đều không thấy. Mọi tin vẫn mở được trong mục «Tin cùng căn».

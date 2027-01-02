@@ -6,6 +6,9 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+// <<<GIOI-HAN-0201
+import { createHash } from "node:crypto";
+// GIOI-HAN-0201>>>
 import { fileURLToPath } from "node:url";
 import { dauLuat, dauTap, TEP_E3, TEP_LUOT } from "./dau.mjs";
 
@@ -67,11 +70,32 @@ function kiem() {
   const { loi, dong } = xet(docBang(s), JSON.parse(readFileSync(TEP_E3, "utf8")));
   console.log(`  ${s.split("\n")[0].slice(2)}`);
   for (const x of dong) console.log(`  ${x}`);
+  // <<<GIOI-HAN-0201
+  if (!thuGioiHan(s, JSON.parse(readFileSync(TEP_E3, "utf8")))) return 1;
+  if (trongGioiHan(s, loi)) { const sai = Math.max(...dong.map((x) => Number(/: (\d+)\//.exec(x)[1]))), n = /\/(\d+) nhóm/.exec(dong[0])[1]; console.log(`GIỚI HẠN ĐÃ BIẾT, không phải đạt: ${sai} trên ${n} nhóm, ${loi[0].replace(/ quá .*/, "")}, trần ${100 * TRAN}%; ${GIOI_HAN.loi}; sửa ở ${GIOI_HAN.hang}`); return 3; }
+  // GIOI-HAN-0201>>>
   for (const x of loi.slice(0, 5)) console.log(`ĐỎ: ${x}`);
   if (!loi.length) console.log("XANH: đọc tay");
   return loi.length ? 1 : 0;
 }
 
+// <<<GIOI-HAN-0201
+/** Giới hạn đã biết Mạnh đồng ý cho đúng MỘT bảng đọc tay, khoá theo mã băm của cả tệp. Đây không phải trần mới: bảng khác mà quá trần thì vẫn đỏ. GT25 xong thì gỡ khối này. */
+const GIOI_HAN = Object.freeze({ bang: "5f505ebbab4e0673302cdf228252f4f64f045df0610fb929a9eb9c1a76412820", loi: "Mạnh «Đồng ý» 2027-01-02T02:14:40Z", hang: "GT25 siết dấu chữ tin bán" });
+const bam = (s) => createHash("sha256").update(s).digest("hex");
+/** Chỉ tha lỗi quá trần, và chỉ khi đó là lỗi duy nhất của đúng bảng ấy. */
+const trongGioiHan = (s, loi) => bam(s) === GIOI_HAN.bang && loi.length === 1 && loi[0].startsWith("cận trên ");
+function thuGioiHan(s, luot) {
+  const ca = [], thu = (ten, s2, l2) => { const { loi } = xet(docBang(s2), l2), dung = loi.some((x) => x.startsWith("cận trên ")) && !trongGioiHan(s2, loi); ca.push(dung); console.log(`  ${dung ? "đúng" : "ĐỎ: sai"}: ${ten} → vẫn đỏ, ${loi.join("; ")}`); };
+  const viet = (d) => `# bịa\n${COT.join("\t")}\n${d.map((x) => COT.map((c) => x[c]).join("\t")).join("\n")}\n`;
+  for (const [n, k] of [[98, 4], [115, 6]]) { const [d, l] = bia(n, k); thu(`bảng khác, ${k}/${n} nhóm sai`, viet(d), l); }
+  if (bam(s) === GIOI_HAN.bang) {
+    thu("đúng bảng ấy nhưng đổi một nhãn, số nhóm sai như cũ", s.replace("chưa chắc", "khác căn"), luot);
+    thu("đúng bảng ấy nhưng luật gom đã đổi", s, { ...luot, luat: "0" });
+  }
+  return ca.every(Boolean);
+}
+// GIOI-HAN-0201>>>
 /** Xáo theo khoá cố định để hai người đọc hai thứ tự khác nhau mà lượt nào cũng dựng lại được. */
 const xao = (ds, khoa) => ds.map((x) => [dauTap([[khoa, x.ma]]), x]).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map((x) => x[1]);
 async function xuat(ra) {
