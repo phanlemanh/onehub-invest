@@ -8,7 +8,7 @@ Gộp chính là áp: không migration, không lệnh ghi riêng. Từ lúc chec
 
 | Điều kiện | Ai lo |
 |---|---|
-| Mạnh ký Cổng Bằng chứng GT21, GT19 đã ghim lại | Mạnh, phiên áp |
+| Mạnh ký Cổng Bằng chứng của cả GT21 và GT19 (GT19 chấm lại vòng 2) | Mạnh, phiên áp |
 | Sao lưu ở mục 1 xong **trước khi** checkout chính kéo `main` | phiên áp |
 | Khoá máy thu mang tên phiên áp, không lượt nạp hay lượt xếp hạng nào đang chạy | giám sát |
 

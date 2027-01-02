@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# man.sh [chup <thư mục ảnh>] — E7: chạy app của cây này ở cổng 3472 trên cụm PostGIS dùng một lần, dữ liệu bịa do man-nap.mjs dựng.
-# Không chạm DB :5433. Không đối số: giữ chạy tới khi bị dừng, in «man: sẵn sàng http://localhost:3472» (tài khoản .claude/ops-test-account.json).
+# man.sh chup <thư mục ảnh> | giu — E7: chạy app của cây này ở cổng 3472 trên cụm PostGIS dùng một lần, dữ liệu bịa do man-nap.mjs dựng.
+# Không chạm DB :5433. giu: giữ chạy tới khi bị dừng, in «man: sẵn sàng http://localhost:3472» (tài khoản .claude/ops-test-account.json).
+# Thiếu đối số thì thoát 2, không dựng gì. Cả hai việc chỉ trên máy phát triển (may.sh).
 # chup: đi lượt chuột và lượt bàn phím (man-luong.mjs), chụp ở 1440 và 375, sáng và tối, ghi ban-chay.json, rồi tắt. Chỉ trên máy phát triển.
 # app/node_modules là liên kết (cây của khe M5) thì Turbopack không chạy: chạy app từ bản chép tạm của đúng cây này.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 ! lsof -nP -iTCP:3472 -sTCP:LISTEN >/dev/null 2>&1 || { echo "man: cổng 3472 đang có tiến trình khác" >&2; exit 2; }
-[ -z "${1:-}" ] || { [ "$1" = chup ] && [ -n "${2:-}" ]; } || { echo "man: dùng man.sh [chup <thư mục ảnh>]" >&2; exit 2; }
-if [ "${1:-}" = chup ]; then . _acceptance/gia-tot-khong-lap-can/probes/may.sh; may_duoc_chay || exit 2; fi
+{ [ "${1:-}" = giu ] && [ $# = 1 ]; } || { [ "${1:-}" = chup ] && [ -n "${2:-}" ]; } || { echo "man: dùng man.sh chup <thư mục ảnh> | giu" >&2; exit 2; }
+. _acceptance/gia-tot-khong-lap-can/probes/may.sh; may_duoc_chay || exit 2
 export GT21_ANH="${2:-}" GT21_CAY="$PWD"
 if [ -L app/node_modules ]; then
   GT21_CAY="$(mktemp -d)"; trap 'rm -rf "$GT21_CAY"' EXIT

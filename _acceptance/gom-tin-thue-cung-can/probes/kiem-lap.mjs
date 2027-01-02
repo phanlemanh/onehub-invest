@@ -17,7 +17,7 @@ const giao = (x, y) => [...x].some((k) => y.has(k));
 /** Chứng cứ của mọi tin S03 có nhãn. Ảnh đếm trên mọi tin S03; mã của tin thuê quy toà viết liền, tách mã môi giới. */
 export async function docHet(c) {
   const { rows: a } = await c.query(`SELECT o.offer_id, o.bedrooms AS pn, x.sha FROM sale_offers o JOIN stg_zalo_posts z ON z.post_id = ANY(o.post_ids)
-    CROSS JOIN LATERAL jsonb_path_query(z.media_files, 'strict $[*].sha256', silent => true) AS m(v) CROSS JOIN LATERAL (SELECT m.v #>> '{}' AS sha) x
+    CROSS JOIN LATERAL jsonb_path_query(CASE WHEN jsonb_typeof(z.media_files) = 'array' THEN z.media_files END, 'lax $[*].sha256') AS m(v) CROSS JOIN LATERAL (SELECT m.v #>> '{}' AS sha) x
     WHERE o.source = 'S03' AND x.sha <> '' GROUP BY 1, 2, 3`);
   const anh = Map.groupBy(a, (r) => r.sha), cua = Map.groupBy(a, (r) => r.offer_id), tran = new Set();
   for (const [sha, ds] of anh) { const pn = new Set(ds.map((r) => r.pn).filter((x) => x !== null).map(Number)); if (ds.length > 6 || pn.size > 1) tran.add(sha); }
@@ -74,6 +74,10 @@ export function bangChung(x, y) {
 /** Chỗ trái nhau của hai tin; m² thiếu một bên là trái trừ khi hai tin thuê chung ảnh, thiếu cả hai thì không. */
 export function trai(x, y) {
   const d = dauTrai({ ...x, maHang: new Set(x.maHang) }, { ...y, maHang: new Set(y.maHang) }).filter((k) => k !== "diện tích");
+  // Tin thuê: số căn viết liền bị tách cùng mã môi giới, nên chung một mã vẫn có thể là hai căn. Mỗi bên một mã riêng, hoặc mã liền trái mã có chấm của cùng toà.
+  const le = (p, q) => [...(p.moiGioi ?? [])].filter((m) => !(q.moiGioi ?? new Set()).has(m)), a = le(x, y), b = le(y, x);
+  const traiCham = (lien, t) => lien.some((m) => { const cung = [...t.maCan].filter((k) => { const toa = k.split(/[ ._-]/)[0]; return du(k) && toa !== k && m.startsWith(toa) && gon(k).length === m.length; }); return cung.length > 0 && !cung.some((k) => gon(k) === m); });
+  if (((a.length && b.length) || traiCham(a, y) || traiCham(b, x)) && !d.includes("mã căn")) d.push("mã căn");
   const m2 = (x.m2 == null) !== (y.m2 == null) ? !(x.kind === "rent_lt" && giao(x.anhTot, y.anhTot)) : x.m2 != null && (Math.max(x.m2, y.m2) - Math.min(x.m2, y.m2)) * 100 > 3 * Math.max(x.m2, y.m2) + 1e-6;
   return x.kind === y.kind ? (m2 ? [...d, "diện tích"] : d) : [...d, "bán với thuê"];
 }

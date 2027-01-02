@@ -84,7 +84,7 @@ const TOA_VIET_LIEN = /^([A-Z]{1,3}\d{1,2})(0[1-9])$/, MA_MOI_GIOI = /^[A-Z]{2,4
 export function chuanMaThue(t) {
   if (!laThue(t)) return t;
   const ma = [...t.maCan].map((x) => x.replace(TOA_VIET_LIEN, "$1.$2")), moiGioi = ma.filter((x) => MA_MOI_GIOI.test(x));
-  return { ...t, maCan: new Set(ma.filter((x) => !MA_MOI_GIOI.test(x))), maHang: new Set([...t.maHang, ...moiGioi.filter((x) => !MOC_THOI_GIAN.test(x))]) };
+  return { ...t, maLien: new Set(moiGioi), maCan: new Set(ma.filter((x) => !MA_MOI_GIOI.test(x))), maHang: new Set([...t.maHang, ...moiGioi.filter((x) => !MOC_THOI_GIAN.test(x))]) };
 }
 
 /**
@@ -132,8 +132,23 @@ function roiMa(a, b) {
 /** Thiếu số ở một bên thì không so được, coi là lệch. Phần cộng rất nhỏ chặn sai số dấu phẩy động ở đúng biên. */
 const lech = (a, b, p) => a == null || b == null || Math.abs(a - b) > p * Math.max(Math.abs(a), Math.abs(b)) * (1 + 1e-12);
 
+const CAN_VIET_LIEN = /^([A-Z]{1,3}\d{1,2})(\d{2})(\d{2})$/; // GS21215: toà GS2, tầng 12, căn 15
+/**
+ * «GS21215» cùng hình với mã môi giới nên chung một mã khác không gỡ được: mỗi bên còn một mã viết liền riêng thì coi là hai căn; một bên viết liền,
+ * bên kia viết có chấm thì so khi cùng tên toà. Chỉ tin thuê có `maLien`.
+ */
+function roiMaLien(a, b) {
+  const rieng = (x, y) => [...(x.maLien ?? RONG)].filter((ma) => !(y.maLien ?? RONG).has(ma));
+  const p = rieng(a, b), q = rieng(b, a);
+  const khacCan = (lien, t) => lien.map((ma) => CAN_VIET_LIEN.exec(ma)).some((m) => {
+    const cungToa = m ? san(t).ma.filter((y) => y.muc === 2 && y.toa === m[1]) : [];
+    return cungToa.length > 0 && !cungToa.some((y) => y.tang === Number(m[2]) && y.truc === m[3]);
+  });
+  return (p.length > 0 && q.length > 0) || khacCan(p, b) || khacCan(q, a);
+}
+
 const DAU_LOAI = [
-  ["ma-can", (a, b) => roiMa(san(a).ma, san(b).ma)],
+  ["ma-can", (a, b) => roiMa(san(a).ma, san(b).ma) || roiMaLien(a, b)],
   ["toa", (a, b) => khac(a.toa, b.toa)],
   ["truc", (a, b) => khac(a.truc, b.truc)],
   ["tang", (a, b) => roi(a.tang, b.tang)],

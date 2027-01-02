@@ -6,7 +6,7 @@ import { maMoi } from "./gom-tin-ma.mjs";
 import { docTuDienPhanKhu, tapPhanKhu } from "./gom-tin-phan-khu.mjs";
 import { huongTrongChu, maHang } from "./nhom-cung-can.mjs";
 import { normText } from "./norm-text.mjs";
-import { DIRECTION_FACES } from "./vocab.generated.mjs";
+import { ASSERTION_FIELD as F, DIRECTION_FACES } from "./vocab.generated.mjs";
 
 /** Hướng của tin đọc từ chữ bài khi nạp (enum direction_faces) → cùng mã với huongTrongChu; bốn hướng thẳng không dùng để loại. */
 const { southeast, northeast, southwest, northwest } = DIRECTION_FACES;
@@ -22,7 +22,7 @@ const doc1 = (text, tuDien) => {
 };
 
 /** Các trường màn Căn giá tốt hiện ra hoặc lọc theo; cột DB chưa có thì coi như trống. Giá, số phòng, m² làm tròn, nơi chấm hạng và người rao thêm ở `khoaHien`. */
-const COT_HIEN = ["block_raw", "unit_number", "direction_faces", "view", "furnished", "legal_status", "floor_level", "floor", "floor_raw", "stack", "bathrooms", "subdivision_raw"];
+const COT_HIEN = [F.block_raw, F.unit_number, F.direction_faces, F.view, F.furnished, "legal_status", "floor_level", "floor", F.floor_raw, "stack", F.bathrooms, "subdivision_raw"];
 const khoaHien = (t) => JSON.stringify([t.cap, t.nut, t.nguoi, t.bedrooms, t.area_m2 == null ? null : Math.round(Number(t.area_m2)), t.price_vnd, ...COT_HIEN.map((k) => t.j[k] ?? null)]);
 
 /**

@@ -7,7 +7,13 @@ G=_acceptance/gia-tot-khong-lap-can
 GOC=$(git rev-parse "$(git log --diff-filter=A --format=%H -- pipeline/scripts/nhom-cung-can-thue.test.mjs | tail -1)^") || exit 2
 # Hồ sơ GT19 chỉ được thêm khối GIOI-HAN-0201 (Mạnh «Đồng ý» 2027-01-02T02:14:40Z), và chỉ ở ba tệp: bỏ khối ấy thì phải bằng đúng bản gốc.
 bo_khoi() { sed '/<<<GIOI-HAN-0201/,/GIOI-HAN-0201>>>/d'; }
-for f in $G/contract.md $G/evals.yaml; do cmp -s <(git show "$GOC:$f") <(git show "HEAD:$f" | bo_khoi) || { echo "ĐỎ: $f đổi ngoài khối giới hạn đã cho phép"; R=1; }; done
+# Hợp đồng GT19 đổi vòng đời khi mở lại và ký lại: dòng status ở đầu tệp và mục Notes (nơi Cổng Bằng chứng ghi giới hạn) không phải tiêu chí hay ngưỡng, nên không so.
+than() { bo_khoi | awk 'NR > 1 && /^---$/ && !h { h = 1 } !h && /^status: / { next } /^## / { n = ($0 == "## Notes") } !n'; }
+git show "$GOC:$G/evals.yaml" | cmp -s - <(git show "HEAD:$G/evals.yaml" | bo_khoi) || { echo "ĐỎ: $G/evals.yaml đổi ngoài khối giới hạn đã cho phép"; R=1; }
+hop_dong() { cmp -s <(git show "$GOC:$G/contract.md" | than) <(than); }
+git show "HEAD:$G/contract.md" | hop_dong || { echo "ĐỎ: $G/contract.md đổi tiêu chí hay phạm vi"; R=1; }
+# Chiều đỏ: đổi một số trong mục tiêu chí thì phép so phải đỏ.
+if git show "HEAD:$G/contract.md" | awk '/^## /{c = ($0 == "## Criteria")} c && !x && /[0-9]%/ { sub(/[0-9]%/, "0%"); sub(/0%/, "99%"); x = 1 } 1' | hop_dong; then echo "ĐỎ: phép so hợp đồng GT19 mù"; R=1; fi
 # Test luật GT19 chỉ được đổi đúng một câu kiểm (Mạnh cho phép 02/01/2027): so mọi bản chữ thay vì bốn bản đầu. Thay câu ấy vào bản gốc thì phải bằng đúng bản mới.
 TL=pipeline/scripts/nhom-cung-can.test.mjs
 CU='nhieu[0].slice(0, 4).flatMap((x) => nhieu[1].slice(0, 4).map((y) => doGiong(x, y)))' MOI='nhieu[0].flatMap((x) => nhieu[1].map((y) => doGiong(x, y)))'

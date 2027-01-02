@@ -100,6 +100,13 @@ const AC2 = {
   ])),
   "chung mã môi giới, khác căn": (m) => tach(m, moiGioi("a", "S5.0812"), moiGioi("b", "S5.0912"), "S5.0812 với S5.0912"),
   "chung mã môi giới, khác toà": (m) => tach(m, moiGioi("a", "S5.03"), moiGioi("b", "S5.05"), "S5.03 với S5.05"),
+  // Số căn viết liền của toà tên hai chữ cái cùng hình với mã môi giới («GS21215» là GS2, tầng 12, căn 15).
+  "chung mã môi giới, số căn viết liền khác nhau": (m) => tach(m, moiGioi("a", "GS21215"), moiGioi("b", "GS20816"), "GS21215 với GS20816"),
+  "chung ảnh và mã môi giới, số căn viết liền khác nhau": (m) => tach(m, { ...moiGioi("a", "SA1215"), anh: S("anh-1") }, { ...moiGioi("b", "SA1216"), anh: S("anh-1") }, "SA1215 với SA1216"),
+  "chung mã môi giới, một bên viết liền một bên có chấm, khác căn": (m) => tach(m, moiGioi("a", "GS21215"), moiGioi("b", "GS2.0816"), "GS21215 với GS2.0816"),
+  "chung mã môi giới, viết liền và có chấm cùng một căn": (m) => chung(m, moiGioi("a", "GS21215"), moiGioi("b", "GS2.1215"), "GS21215 với GS2.1215"),
+  "chung mã môi giới, chỉ một bên thêm mã viết liền": (m) => chung(m, moiGioi("a", "GS21215"), thue("b", { maCan: S("ZZZ12345") }), "một bên"),
+  "chung cả mã môi giới lẫn số căn viết liền": (m) => chung(m, moiGioi("a", "GS21215"), moiGioi("b", "GS21215"), "GS21215"),
   "bán và thuê chung ảnh": (m) => tach(m, anh("a", { m2: 100 }), ban("b", { anh: S("anh-1") }), "bán với thuê"),
   "bắc cầu m²: A có, B và C thiếu": (m) => {
     for (const ds of hoanVi([anh("a", { m2: 50 }), anh("b", { maCan: S("S9.0812") }), thue("c", { maCan: S("S9.0812") })])) {
@@ -172,6 +179,9 @@ const PHA = [
   ["AC-2", "số phòng trống tính là khác", "if (t.pn != null) x.pn.add(t.pn);", "x.pn.add(t.pn);", "ảnh ở tin thứ ba trống số phòng"],
   ["AC-2", "không quy mã toà viết liền", '.map((x) => x.replace(TOA_VIET_LIEN, "$1.$2"))', "", "S1003 và S10.03 là một toà"],
   ["AC-2", "mã môi giới ở lại mã căn", "maCan: new Set(ma.filter((x) => !MA_MOI_GIOI.test(x)))", "maCan: new Set(ma)", "chung mã môi giới, khác căn"],
+  ["AC-2", "không so mã viết liền", " || roiMaLien(a, b)", "", "chung mã môi giới, số căn viết liền khác nhau"],
+  ["AC-2", "mã viết liền không so với mã có chấm", " || khacCan(p, b) || khacCan(q, a)", "", "chung mã môi giới, một bên viết liền một bên có chấm, khác căn"],
+  ["AC-2", "một bên thêm mã viết liền đã tách", "p.length > 0 && q.length > 0", "p.length + q.length > 0", "chung mã môi giới, chỉ một bên thêm mã viết liền"],
   ["AC-2", "bán và thuê chung ngăn", '[laThue(t), "da"', '["da"', "bán và thuê chung ảnh"],
   ["AC-2", "chỉ đòi hợp với một tin của nhóm", "A.every((x) => B.every((y) => hopNhau(x, y)))", "A.some((x) => B.some((y) => hopNhau(x, y)))", "bắc cầu m²: A có, B và C thiếu"],
   ["AC-2", "chỉ đòi hợp với một tin của nhóm (ảnh)", "A.every((x) => B.every((y) => hopNhau(x, y)))", "A.some((x) => B.some((y) => hopNhau(x, y)))", "bắc cầu ảnh: A trái C"],
