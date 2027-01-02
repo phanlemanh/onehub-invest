@@ -373,8 +373,8 @@ async function dungTrang(mod: ContentMod, u: User, cloud = false) {
   return el.props
 }
 async function bangNhom(props: CollectionsData) {
-  const { ZaloGroupsTable } = await import("../src/components/ops/collections-tables")
-  return render(<ZaloGroupsTable rows={props.zaloGroups} allowlist={props.zaloAllowlist} roles={{}} />)
+  const { S03GroupsTable } = await import("../src/components/ops/collections-tables")
+  return render(<S03GroupsTable rows={props.zaloGroups} allowlist={props.zaloAllowlist} roles={{}} />)
 }
 async function doTrang(mod: ContentMod) {
   for (const k of ["viewer", "ops"] as const) {

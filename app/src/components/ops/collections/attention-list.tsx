@@ -48,7 +48,7 @@ export function issuesOf({
   for (const l of layers.filter((x) => x.ok === false))
     out.push({ key: `layer-${l.layer}-${l.desc}`, title: `Lớp ${l.layer}`, detail: l.desc, label: "Hỏng", variant: "destructive-light", rank: 1 })
   if (zalo.connected === false)
-    out.push({ key: "zalo-down", title: `Kênh ${s03} đứt`, detail: "Đăng nhập lại ở Nguồn dữ liệu", label: "Đứt", variant: "destructive-light", rank: 1 })
+    out.push({ key: "s03-down", title: `Kênh ${s03} đứt`, detail: "Đăng nhập lại ở Nguồn dữ liệu", label: "Đứt", variant: "destructive-light", rank: 1 })
   if (factsAgeMin !== null && factsAgeMin > 30)
     out.push({ key: "facts", title: "Máy thu có thể mất kết nối", detail: `Dữ liệu máy thu cập nhật ${fmtInt(factsAgeMin)} phút trước`, label: "Trễ", variant: "warning-light", rank: 2 })
   for (const f of feeds.filter((x) => feedState(x) === "late"))

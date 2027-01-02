@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 
-import { AirdnaMarketsTable, CalibrationEmptyLine, CalibrationTable, TruthfulCoverageTable } from "@/components/ops/quality-tables";
+import { S02MarketsTable, CalibrationEmptyLine, CalibrationTable, TruthfulCoverageTable } from "@/components/ops/quality-tables";
+import { comparisonRow, coverageRows, s02MarketRows } from "@/components/ops/ma-nguon-hang";
 import { DoHangNgay, DoHangNgaySkeleton } from "@/components/ops/quality/do-hang-ngay";
 import { MucGan, MucGanSkeleton } from "@/components/ops/quality/muc-gan";
 import { DqChecksTable } from "@/components/ops/quality/dq-checks-table";
@@ -93,7 +94,7 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
   const { rows: markets } = await pool.query<{ id: string; name: string }>(
     `SELECT id, name FROM areas WHERE region_type = 'market' ORDER BY name`,
   );
-  const [comparisons, airdnaMarkets, truthful, roles, names, areaNames] = await Promise.all([
+  const [comparisons, s02Markets, truthful, roles, names, areaNames] = await Promise.all([
     Promise.all(
       markets.map(async (m) => ({ market: m, data: await getAirdnaComparison(m.id) })),
     ),
@@ -173,12 +174,12 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       </RegionError>
       {/* ON9: bản mới nhất của mỗi kiểm theo từng đối tượng (7 ngày) — chữ kiểm/đối tượng/chi tiết theo ON12 */}
       <DqChecksTable rows={dq.rows} areaNames={areaNames} />
-      <TruthfulCoverageTable rows={truthful} roles={roles} />
+      <TruthfulCoverageTable rows={coverageRows(truthful)} roles={roles} />
       {cal.calibrated.map(({ market, data }) => (
-        <CalibrationTable key={market.id} marketName={shortAreaName(market.name)} data={data} roles={roles} />
+        <CalibrationTable key={market.id} marketName={shortAreaName(market.name)} data={comparisonRow(data)} roles={roles} />
       ))}
       <CalibrationEmptyLine names={cal.empty} />
-      <AirdnaMarketsTable rows={airdnaMarkets} roles={roles} areaNames={areaNames} />
+      <S02MarketsTable rows={s02MarketRows(s02Markets)} roles={roles} areaNames={areaNames} />
     </div>
   );
 }

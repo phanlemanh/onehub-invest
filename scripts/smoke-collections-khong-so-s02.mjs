@@ -23,7 +23,7 @@ const check = (ok, msg) => {
 /** Chạy trong trình duyệt: bốn vùng của trang. */
 function doTrang() {
   const bang = [...document.querySelectorAll('table[data-slot="data-grid-table"]')];
-  const luong = bang.find((t) => t.querySelector('thead th[data-col-id="zaloOffers"]'));
+  const luong = bang.find((t) => t.querySelector('thead th[data-col-id="s03Offers"]'));
   const nguon = bang.find((t) => t.querySelector('thead th[data-col-id="offers"]'));
   // ô «Nguồn» = <span font-mono>S02</span><span>vai trò</span> — đọc đúng phần mã
   const hangS02 = nguon ? [...nguon.querySelectorAll("tbody tr")].find((tr) => tr.children[0]?.querySelector(".font-mono")?.textContent?.trim() === "S02") : null;

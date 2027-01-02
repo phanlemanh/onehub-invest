@@ -46,9 +46,9 @@ const BANG: Bang[] = [
     tenCot: "name",
     trangThai: "status",
     html: async () => {
-      const { ZaloGroupsTable } = await import("../src/components/ops/collections-tables")
+      const { S03GroupsTable } = await import("../src/components/ops/collections-tables")
       return render(
-        <ZaloGroupsTable rows={[{ name: "Nhóm mẫu", isMockOnly: false, realPosts7d: 1, mockPosts7d: 0, lastSeenAt: ISO, seen: 1, passed: 1, skipped: 0, accepted: 1, ownerAccount: null } as never]} allowlist={[]} />,
+        <S03GroupsTable rows={[{ name: "Nhóm mẫu", isMockOnly: false, realPosts7d: 1, mockPosts7d: 0, lastSeenAt: ISO, seen: 1, passed: 1, skipped: 0, accepted: 1, ownerAccount: null } as never]} allowlist={[]} />,
       )
     },
   },
@@ -80,7 +80,7 @@ const BANG: Bang[] = [
     html: async () => {
       const { TruthfulCoverageTable } = await import("../src/components/ops/quality-tables")
       return render(
-        <TruthfulCoverageTable rows={[{ areaId: "vn-hanoi", name: "Thành phố Hà Nội", ourListings: 1, airdnaActive: 10, airdnaPeriod: "2026-09", airdnaUniverse: 20, historyMonths: 36, capturedAt: ISO, ratio: 0.1, nMarkets: 1 }]} />,
+        <TruthfulCoverageTable rows={[{ areaId: "vn-hanoi", name: "Thành phố Hà Nội", ourListings: 1, s02Active: 10, s02Period: "2026-09", s02Universe: 20, historyMonths: 36, capturedAt: ISO, ratio: 0.1, nMarkets: 1 }]} />,
       )
     },
   },

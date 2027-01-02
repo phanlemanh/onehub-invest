@@ -131,11 +131,11 @@ const CHO: [string, () => Promise<string>, string][] = [
   ["job", () => h("../src/components/ops/collections/jobs-grid", "JobsGrid", { jobs: [{ id: "j", label: "Job thử", schedule: "19:05", alive: "yes", lastLogAt: ISO, lastLine: "ok" }] }), GIO_VN],
   ["nguồn thu", () => h("../src/components/ops/collections/feeds-grid", "FeedsGrid", { feeds: [feed("S01", 1, 24, "fresh")] }), GIO_VN],
   ["vòng xoay", () => h("../src/components/ops/collections/pipe-panels", "RotationPanel", { rotation: { updatedAt: ISO, cursor: 1, total: 2, next: [] } }), GIO_VN],
-  ["sự kiện cuối cổng Kev", () => h("../src/components/ops/collections/pipe-panels", "ZaloPipePanel", { zalo: ZALO, funnel: { lastEventAt: ISO, today: ZERO, last7: ZERO }, lastPostHours: 1 }), GIO_VN],
+  ["sự kiện cuối cổng Kev", () => h("../src/components/ops/collections/pipe-panels", "S03PipePanel", { zalo: ZALO, funnel: { lastEventAt: ISO, today: ZERO, last7: ZERO }, lastPostHours: 1 }), GIO_VN],
   ["watchdog chạy cuối", () => h("../src/components/ops/collections/lockdown-grid", "LockdownGrid", { layers: [{ layer: "L1", desc: "d", ok: true }], lastWatchdogAt: WATCHDOG }), GIO_VN],
   ["snapshot cuối · bảng mục tiêu", () => h("../src/components/ops/overview/objectives-grid", "ObjectivesGrid", { rows: [cov("S01", 1, 24, "fresh", NGAY_ISO)] }), NGAY_VN],
   ["snapshot cuối · ô tổng quan", () => h("../src/components/ops/overview/overview-tiles", "OverviewTiles", { rows: [cov("S01", 1, 24, "fresh", NGAY_ISO)] }), NGAY_VN],
-  ["ngày thu · độ phủ trung thực", () => h("../src/components/ops/quality-tables", "TruthfulCoverageTable", { rows: [{ areaId: "a", name: "A", ourListings: 1, airdnaActive: 1, airdnaPeriod: null, airdnaUniverse: 1, historyMonths: 1, capturedAt: NGAY_ISO, ratio: 1, nMarkets: 1 }] }), NGAY_VN],
+  ["ngày thu · độ phủ trung thực", () => h("../src/components/ops/quality-tables", "TruthfulCoverageTable", { rows: [{ areaId: "a", name: "A", ourListings: 1, s02Active: 1, s02Period: null, s02Universe: 1, historyMonths: 1, capturedAt: NGAY_ISO, ratio: 1, nMarkets: 1 }] }), NGAY_VN],
   ["ngày thu · hiệu chuẩn", () => h("../src/components/ops/quality-tables", "CalibrationTable", { marketName: "Hà Nội", data: { marketScore: null, metrics: [], submarketCount: 0, capturedAt: NGAY_ISO } }), NGAY_VN],
   ["tin rao thấy lần đầu", () => h("../src/components/ops/deal-seen-note", "DealSeenNote", { firstSeen: NGAY_ISO, nReposts: 1 }), NGAY_VN],
 ]
@@ -178,7 +178,7 @@ test("GV-AC-8 ô nguồn cũ nhất của tổng quan hiện mức trễ", async
 })
 
 test("GV-AC-9 luồng 7 ngày nói ngày theo giờ VN", async () => {
-  const days = [{ day: "2026-10-24", airdnaMarkets: 0, airdnaListings: 0, airbnbListingsSeen: 0, airbnbSnapshots: 0, zaloPosts: 1, zaloOffers: 0 }]
+  const days = [{ day: "2026-10-24", s01Seen: 0, s01Snapshots: 0, s03Posts: 1, s03Offers: 0, s03ActiveOffers: 0 }]
   const out = await h("../src/components/ops/collections/sync-activity", "SyncActivity", { days })
   assert.match(out, /ngày theo giờ VN/)
   assert.doesNotMatch(out, /\(giờ máy\)/)

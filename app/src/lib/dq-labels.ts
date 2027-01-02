@@ -219,7 +219,7 @@ export function dqDetail(check: string, detail: string | null): DqText {
   if ((m = d.match(/^(\d+)\/(\d+) tin căn hộ S03 có tầng$/)))
     return { text: `${nguyen(m[1])}/${nguyen(m[2])} tin căn hộ S03 có tầng (số tầng hoặc dải)`, known: true }
   if (d === "chưa có crosswalk S02 nào") return { text: "Chưa nối thị trường S02 nào", known: true }
-  if ((m = d.match(/^our=(\w+) (?:s02|S02|airdna)_active=(\w+)\(([^)]*)\) universe=(\w+) history=(\w+)m coverage=([\d.]+%|n\/a) captured_age=(\w+|n\/a)d$/)))
+  if ((m = d.match(/^our=(\w+) [a-z0-9]+_active=(\w+)\(([^)]*)\) universe=(\w+) history=(\w+)m coverage=([\d.]+%|n\/a) captured_age=(\w+|n\/a)d$/)))
     return {
       text:
         `Tự thu ${nguyen(m[1])} · S02 đang hoạt động ${nguyen(chuaCo(m[2]))} (${ky(m[3])}) · đã mua ${nguyen(chuaCo(m[4]))} · ` +

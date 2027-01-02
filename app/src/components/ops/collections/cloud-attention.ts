@@ -45,13 +45,13 @@ export function viecTrenMayChu(cloud: CloudOpsView, nowMs: number, roles: Source
     nowMs: Number.isFinite(luc) ? Math.min(nowMs, luc) : nowMs,
     roles,
   }).map((i) =>
-    i.key === "zalo-down"
+    i.key === "s03-down"
       ? { ...i, detail: `${kenh?.downSince ? `đứt từ ${fmtVnDateTime(kenh.downSince)} · ` : ""}đăng nhập lại ở cổng Ops trên máy thu` }
       : i,
   )
   if (kenh?.connected && !kenhSong(kenh))
     issues.push({
-      key: "zalo-probe",
+      key: "s03-probe",
       title: `Dò kênh ${s03} trễ`,
       detail: kenh.lastHeartbeatAt ? `Tín hiệu sống cuối ${fmtVnDateTime(kenh.lastHeartbeatAt)}` : "Không rõ giờ tín hiệu sống cuối",
       label: "Trễ",

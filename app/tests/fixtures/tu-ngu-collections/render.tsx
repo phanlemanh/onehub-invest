@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url"
 
 export const ROLES = { S01: "Tự thu", S03: "Cộng đồng" }
 export const DAYS = ["2026-10-19", "2026-10-20", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-24", "2026-10-25"]
-  .map((day, i) => ({ day, airbnbListingsSeen: 3, airbnbSnapshots: 1, zaloPosts: 4 + i, zaloOffers: 1 + (i % 2) }))
+  .map((day, i) => ({ day, airbnbListingsSeen: 3, airbnbSnapshots: 1, zaloPosts: 4 + i, zaloOffers: 1 + (i % 2), s01Seen: 3, s01Snapshots: 1, s03Posts: 4 + i, s03Offers: 1 + (i % 2) }))
   .reverse()
 export const FUNNEL = {
   lastEventAt: "2026-10-25T03:00:00Z",

@@ -4,8 +4,8 @@ import { LocalOnlyAlert } from "@/components/ops/local-only-alert";
 import { RegistryTable, type RegistryRow } from "@/components/ops/sources/registry-table";
 import { RightsTable } from "@/components/ops/sources/rights-table";
 import { SoDonVi } from "@/components/ops/sources/so-don-vi";
-import { SourceGroups, type GroupRow } from "@/components/ops/sources/source-groups";
-import { ZaloAccounts } from "@/components/ops/sources/zalo-accounts";
+import { CollectorAccounts, CollectorGroups } from "@/components/ops/sources/phan-quan-tri";
+import type { GroupRow } from "@/components/ops/sources/source-groups";
 import { PageHeader } from "@/components/page/page-header";
 import { docNhomThu } from "@/lib/che-do-thu";
 import { homNayVN } from "@/lib/che-do-thu-luat";
@@ -41,7 +41,7 @@ export async function SourcesContent() {
     const roles = await rolesFromHeartbeat();
     return (
       <div className="flex flex-col gap-6">
-        <PageHeader crumbs={crumbs} title="Nguồn dữ liệu" stats={["Chỉ quản trị ở máy thu"]} description="Quản trị nguồn: tài khoản Zalo, nhóm thu — chỉ quyền quản trị, không đồng bộ lên máy chủ." />
+        <PageHeader crumbs={crumbs} title="Nguồn dữ liệu" stats={["Chỉ quản trị ở máy thu"]} description="Quản trị nguồn: tài khoản thu, nhóm thu — chỉ quyền quản trị, không đồng bộ lên máy chủ." />
         <RightsTable rows={rightsRows(Object.keys(roles), roles)} />
         <LocalOnlyAlert title="Nguồn dữ liệu chỉ quản trị ở máy thu">
           Bảng giải mã mã nguồn và nhóm thu là tầng A nên không lên máy chủ. Quản trị ở cổng Ops trên máy thu.
@@ -92,8 +92,8 @@ export async function SourcesContent() {
       />
       <RightsTable rows={rightsRows(Object.keys(roles), roles)} />
       <RegistryTable rows={rows} />
-      <ZaloAccounts isCloud={process.env.VERCEL === "1"} />
-      <SourceGroups initial={groupRows} homNay={homNayVN(new Date())} />
+      <CollectorAccounts isCloud={process.env.VERCEL === "1"} />
+      <CollectorGroups initial={groupRows} homNay={homNayVN(new Date())} />
       {soRows !== null || soLoi ? <SoDonVi rows={soRows ?? []} danhMuc={danhMuc} loi={soLoi} /> : null}
     </div>
   );

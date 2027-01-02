@@ -8,13 +8,13 @@ import { DataGridColumnHeader } from "@/components/reui/data-grid/data-grid-colu
 import { InsightGrid, type InsightColumn } from "@/components/insight/insight-grid"
 import { isThin, TU_THU_DINH_NGHIA } from "@/lib/calibration"
 import { fmtInt, fmtMoney, fmtPct, fmtVnDate } from "@/lib/format"
-import type { AirdnaComparison, AirdnaMarketRow, TruthfulCoverageRow } from "@/lib/queries"
+import type { CoverageRow, S02Comparison, S02MarketRow } from "@/components/ops/ma-nguon-hang"
 import { marketNameOf, s02MarketName, shortAreaName } from "@/lib/market-names"
 import { sourceLabel, type SourceRoles } from "@/lib/source-labels"
 
 const NUM = { headerClassName: "text-end", cellClassName: "text-end tabular-nums" }
 
-type CompareRow = AirdnaComparison["metrics"][number]
+type CompareRow = S02Comparison["metrics"][number]
 
 /** Giá trị theo đơn vị của dòng: % (0–1 hoặc 0–100), số đếm, hay VND. */
 function valueOf(v: number | null, unit: string) {
@@ -49,9 +49,9 @@ function coverageBadge(ratio: number | null) {
   )
 }
 
-export function TruthfulCoverageTable({ rows, roles = {} }: { rows: TruthfulCoverageRow[]; roles?: SourceRoles }) {
+export function TruthfulCoverageTable({ rows, roles = {} }: { rows: CoverageRow[]; roles?: SourceRoles }) {
   const s02 = sourceLabel("S02", roles)
-  const columns = useMemo<InsightColumn<TruthfulCoverageRow>[]>(
+  const columns = useMemo<InsightColumn<CoverageRow>[]>(
     () => [
       {
         id: "name",
@@ -82,14 +82,14 @@ export function TruthfulCoverageTable({ rows, roles = {} }: { rows: TruthfulCove
         enableSorting: true,
       },
       {
-        id: "airdna",
-        accessorFn: (r) => r.airdnaActive,
+        id: "s02",
+        accessorFn: (r) => r.s02Active,
         header: ({ column }) => (
           <DataGridColumnHeader title={`${s02} — đang hoạt động`} column={column} />
         ),
         cell: ({ row }) =>
-          row.original.airdnaActive
-            ? `${fmtInt(row.original.airdnaActive)}${row.original.airdnaPeriod ? ` · ${row.original.airdnaPeriod}` : ""}${row.original.nMarkets > 1 ? ` · ${row.original.nMarkets} thị trường` : ""}`
+          row.original.s02Active
+            ? `${fmtInt(row.original.s02Active)}${row.original.s02Period ? ` · ${row.original.s02Period}` : ""}${row.original.nMarkets > 1 ? ` · ${row.original.nMarkets} thị trường` : ""}`
             : "—",
         size: 260, // tiêu đề «<nhãn S02> — đang hoạt động» dài: hẹp hơn thì đè cột kế (E10 ON10)
         meta: NUM,
@@ -97,11 +97,11 @@ export function TruthfulCoverageTable({ rows, roles = {} }: { rows: TruthfulCove
       },
       {
         id: "universe",
-        accessorFn: (r) => r.airdnaUniverse,
+        accessorFn: (r) => r.s02Universe,
         header: ({ column }) => (
           <DataGridColumnHeader title="Số đã mua" column={column} />
         ),
-        cell: ({ row }) => fmtInt(row.original.airdnaUniverse),
+        cell: ({ row }) => fmtInt(row.original.s02Universe),
         size: 120,
         meta: NUM,
         enableSorting: true,
@@ -147,7 +147,7 @@ export function CalibrationTable({
   roles = {},
 }: {
   marketName: string
-  data: AirdnaComparison
+  data: S02Comparison
   roles?: SourceRoles
 }) {
   const s02 = sourceLabel("S02", roles)
@@ -162,9 +162,9 @@ export function CalibrationTable({
         meta: NUM,
       },
       {
-        id: "airdna",
+        id: "s02",
         header: `${s02} (12 tháng qua)`,
-        cell: ({ row }) => valueOf(row.original.airdnaValue, row.original.airdnaUnit),
+        cell: ({ row }) => valueOf(row.original.s02Value, row.original.s02Unit),
         size: 170,
         meta: NUM,
       },
@@ -205,14 +205,14 @@ export function CalibrationTable({
   )
 }
 
-export function AirdnaMarketsTable({ rows, roles = {}, areaNames = {} }: { rows: AirdnaMarketRow[]; roles?: SourceRoles; areaNames?: Record<string, string> }) {
+export function S02MarketsTable({ rows, roles = {}, areaNames = {} }: { rows: S02MarketRow[]; roles?: SourceRoles; areaNames?: Record<string, string> }) {
   const s02 = sourceLabel("S02", roles)
   const names = useMemo(() => new Map(Object.entries(areaNames)), [areaNames])
-  const columns = useMemo<InsightColumn<AirdnaMarketRow>[]>(
+  const columns = useMemo<InsightColumn<S02MarketRow>[]>(
     () => [
       {
         id: "name",
-        accessorFn: (r) => s02MarketName(r.airdnaId, r.name).name,
+        accessorFn: (r) => s02MarketName(r.s02Id, r.name).name,
         header: ({ column }) => <DataGridColumnHeader title={`Thị trường ${s02}`} column={column} />,
         size: 200,
         enableSorting: true,
@@ -261,7 +261,7 @@ export function AirdnaMarketsTable({ rows, roles = {}, areaNames = {} }: { rows:
       description="Dùng để chọn thị trường tự thu tiếp theo (G3) và kiểm tra bảng nối"
       data={rows}
       columns={columns}
-      getRowId={(r) => r.airdnaId}
+      getRowId={(r) => r.s02Id}
       initialSort={[{ id: "score", desc: true }]}
       pageSize={25}
       footnote={TU_THU_DINH_NGHIA}

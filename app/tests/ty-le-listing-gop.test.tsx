@@ -176,6 +176,7 @@ test("TL-AC-2/3/4/5 thẻ và bảng Độ phủ trên fixture", { timeout: 120_
 
 // ---- Thẻ vẽ (jsdom) ----
 import { JSDOM } from "jsdom";
+import { comparisonRow } from "../src/components/ops/ma-nguon-hang";
 
 const dom = new JSDOM("<!doctype html><div id=root></div>", { url: "http://localhost:3456/ops/quality" });
 Object.assign(globalThis, {
@@ -216,20 +217,20 @@ const CAU = "Dòng Listing: S02 cộng cả 2 thị trường; ADR, công suất
 test("TL-AC-6 câu chú thích của thẻ khu vực gộp", async () => {
   const { CalibrationTable } = await import("../src/components/ops/quality-tables");
   assert.ok(stash.gop, "ca TL-AC-2/3/4/5 phải chạy trước");
-  const gop = await draw(<CalibrationTable marketName="Zz Gộp" data={stash.gop} />);
+  const gop = await draw(<CalibrationTable marketName="Zz Gộp" data={comparisonRow(stash.gop)} />);
   try {
     assert.ok(gop.host.textContent?.includes(CAU), `TL-AC-6 thẻ gộp thiếu câu «${CAU}»`);
   } finally {
     await gop.done();
   }
-  const ba = await draw(<CalibrationTable marketName="Zz Ba" data={stash.ba!} />);
+  const ba = await draw(<CalibrationTable marketName="Zz Ba" data={comparisonRow(stash.ba!)} />);
   try {
     assert.ok(ba.host.textContent?.includes(CAU.replace("cả 2", "cả 3")), "TL-AC-6 thẻ ba market thiếu «cộng cả 3 thị trường»");
   } finally {
     await ba.done();
   }
   // Đối chứng: kết quả thật của khu vực một market → không có câu.
-  const mot = await draw(<CalibrationTable marketName="Zz Một" data={stash.mot!} />);
+  const mot = await draw(<CalibrationTable marketName="Zz Một" data={comparisonRow(stash.mot!)} />);
   try {
     assert.ok(!mot.host.textContent?.includes("Dòng Listing:"), "TL-AC-6 thẻ một market vẫn có câu cộng");
   } finally {

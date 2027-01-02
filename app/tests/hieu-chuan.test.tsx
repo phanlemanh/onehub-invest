@@ -205,11 +205,12 @@ const leaf = (host: HTMLElement, text: string) =>
   [...host.querySelectorAll("*")].filter((el) => el.children.length === 0 && el.textContent?.trim() === text);
 
 test("HC-AC-1/2/3/4 vẽ thẻ và hai bảng từ kết quả fixture", async () => {
-  const { AirdnaMarketsTable, CalibrationTable, TruthfulCoverageTable } = await import("../src/components/ops/quality-tables");
+  const { S02MarketsTable, CalibrationTable, TruthfulCoverageTable } = await import("../src/components/ops/quality-tables");
+  const { comparisonRow, coverageRows, s02MarketRows } = await import("../src/components/ops/ma-nguon-hang");
   assert.ok(stash.card && stash.cov && stash.nat, "ca HC-AC-2 phải chạy trước");
-  const card = await draw(<CalibrationTable marketName="Zz Thử" data={stash.card} />);
-  const cov = await draw(<TruthfulCoverageTable rows={[stash.cov]} />);
-  const nat = await draw(<AirdnaMarketsTable rows={stash.nat} />);
+  const card = await draw(<CalibrationTable marketName="Zz Thử" data={comparisonRow(stash.card)} />);
+  const cov = await draw(<TruthfulCoverageTable rows={coverageRows([stash.cov])} />);
+  const nat = await draw(<S02MarketsTable rows={s02MarketRows(stash.nat)} />);
   try {
     // AC-1: thẻ ghi số market S02 nó đại diện.
     assert.ok(card.host.textContent?.includes("đại diện cho 2 thị trường S02"), "HC-AC-1 thẻ thiếu «đại diện cho 2 thị trường S02»");
@@ -233,7 +234,7 @@ test("HC-AC-1/2/3/4 vẽ thẻ và hai bảng từ kết quả fixture", async (
     await nat.done();
   }
   // AC-4 chiều không: cỡ mẫu 5 → không nhãn.
-  const du = await draw(<CalibrationTable marketName="Đủ" data={{ ...stash.card, sampleListings: 5 }} />);
+  const du = await draw(<CalibrationTable marketName="Đủ" data={comparisonRow({ ...stash.card, sampleListings: 5 })} />);
   try {
     assert.equal(leaf(du.host, "mẫu mỏng").length, 0, "HC-AC-4 cỡ mẫu 5 vẫn có nhãn");
   } finally {

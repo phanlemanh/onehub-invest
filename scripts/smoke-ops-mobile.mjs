@@ -27,7 +27,7 @@ const BANG = [
   { trang: "/ops/collections", ten: "Nhóm S03", dau: "real7", tenCot: "name", trangThai: "status", goc: ["name", "status", "seen", "passed", "accepted", "owner", "real7", "mock7"], tenKhongCat: true },
   { trang: "/ops/collections", ten: "Máy móc", dau: "schedule", tenCot: "label", trangThai: "alive", goc: ["label", "schedule", "alive", "last", "line"] },
   { trang: "/ops/quality", ten: "Kiểm chất lượng", dau: "check", tenCot: "check", trangThai: "status", goc: ["check", "entity", "status", "detail", "at"] },
-  { trang: "/ops/quality", ten: "Độ phủ trung thực", dau: "universe", tenCot: "name", trangThai: "ratio", goc: ["name", "our", "airdna", "universe", "ratio", "history", "captured"] },
+  { trang: "/ops/quality", ten: "Độ phủ trung thực", dau: "universe", tenCot: "name", trangThai: "ratio", goc: ["name", "our", "s02", "universe", "ratio", "history", "captured"] },
 ]
 const TRANG = [...new Set(BANG.map((b) => b.trang))]
 const DUNG_SAI = 0.5

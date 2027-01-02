@@ -10,10 +10,11 @@ import { NguonKho } from "@/components/ops/collections/nguon-kho"
 import { NguonVaLenh } from "@/components/ops/collections/nguon-va-lenh"
 import { JobsGrid } from "@/components/ops/collections/jobs-grid"
 import { LockdownGrid } from "@/components/ops/collections/lockdown-grid"
-import { RotationPanel, ZaloPipePanel } from "@/components/ops/collections/pipe-panels"
+import { RotationPanel, S03PipePanel } from "@/components/ops/collections/pipe-panels"
 import { SoThuTheoNgay } from "@/components/ops/collections/so-thu-theo-ngay"
 import { SyncActivity } from "@/components/ops/collections/sync-activity"
-import { CloudFlowTable, FlowTable, ZaloGroupsTable } from "@/components/ops/collections-tables"
+import { CloudFlowTable, FlowTable, S03GroupsTable } from "@/components/ops/collections-tables"
+import { cloudFlowRows, flowRows } from "@/components/ops/ma-nguon-hang"
 import { PageHeader } from "@/components/page/page-header"
 import type {
   CloudFlowDay,
@@ -81,6 +82,7 @@ function hideCalibrationCounts(feeds: SourceFeedHealth[]): SourceFeedHealth[] {
 export function CollectionsView(props: CollectionsData) {
   if (props.cloud) return <CloudCollections {...props} cloud={props.cloud} />
   const { days, funnel, jobs, rotation, zaloGroups, zaloAllowlist, zaloHealth, factsPushedAt, feedHealth, lockdown, nowMs, roles = {}, vai = "viewer", actor = "", nguonKho, soThu, luotChay } = props
+  const flowDays = flowRows(days)
   const factsAgeMin = factsPushedAt ? Math.round((nowMs - new Date(factsPushedAt).getTime()) / 60_000) : null
   const lastPostHours = zaloHealth.lastPostAt ? Math.round((nowMs - new Date(zaloHealth.lastPostAt).getTime()) / 3_600_000) : null
   const issues = issuesOf({ feeds: feedHealth, layers: lockdown.layers, agentTurnsToday: lockdown.agentTurnsToday, zalo: zaloHealth, groups: zaloGroups, factsAgeMin, nowMs, roles })
@@ -98,7 +100,7 @@ export function CollectionsView(props: CollectionsData) {
       <CollectionsTiles feeds={hideCalibrationCounts(feedHealth)} funnel={funnel} layers={lockdown.layers} agentTurnsToday={lockdown.agentTurnsToday} roles={roles} />
       {soThu ? <SoThuTheoNgay ketQua={soThu} roles={roles} ghiChuS02 /> : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <SyncActivity days={days} roles={roles} className="min-w-0 lg:col-span-2" />
+        <SyncActivity days={flowDays} roles={roles} className="min-w-0 lg:col-span-2" />
         <AttentionList issues={issues} roles={roles} className="min-w-0" />
       </div>
       {/* Máy thu: lưới đọc source_registry trực tiếp — lệnh áp trước lúc render đã có trong số, mốc là lúc render. */}
@@ -107,12 +109,12 @@ export function CollectionsView(props: CollectionsData) {
       {nguonKho ? <NguonKho ketQua={nguonKho} /> : null}
       <LockdownGrid layers={lockdown.layers} lastWatchdogAt={lockdown.lastWatchdogAt} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <ZaloPipePanel zalo={zaloHealth} funnel={funnel} lastPostHours={lastPostHours} roles={roles} />
+        <S03PipePanel zalo={zaloHealth} funnel={funnel} lastPostHours={lastPostHours} roles={roles} />
         <RotationPanel rotation={rotation} roles={roles} />
       </div>
-      <FlowTable days={days} roles={roles} />
+      <FlowTable days={flowDays} roles={roles} />
       <div id="nhom-s03" className="scroll-mt-4">
-        <ZaloGroupsTable rows={zaloGroups} allowlist={zaloAllowlist} roles={roles} />
+        <S03GroupsTable rows={zaloGroups} allowlist={zaloAllowlist} roles={roles} />
       </div>
       <JobsGrid jobs={jobs} />
     </div>
@@ -179,11 +181,11 @@ function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles =
       {nguonKho ? <NguonKho ketQua={nguonKho} cloud stale={cloud.state !== "fresh"} /> : null}
       {cloud.state === "none" ? null : (
         <div id="luong" className="scroll-mt-4">
-          <CloudFlowTable days={cloudDays} stale={stale} roles={roles} />
+          <CloudFlowTable days={cloudFlowRows(cloudDays)} stale={stale} roles={roles} />
         </div>
       )}
       <div id="ong-s03" className="scroll-mt-4">
-        <ZaloPipePanel zalo={zaloHealth} funnel={funnel} lastPostHours={null} roles={roles} cloud={{ kenh: cloud.kenhS03, stale, coBanTin: cloud.state !== "none" }} />
+        <S03PipePanel zalo={zaloHealth} funnel={funnel} lastPostHours={null} roles={roles} cloud={{ kenh: cloud.kenhS03, stale, coBanTin: cloud.state !== "none" }} />
       </div>
       <LockdownGrid
         layers={lockdown?.layers ?? LOCKDOWN_LAYERS.map((l) => ({ ...l, ok: null }))}
@@ -193,7 +195,7 @@ function CloudCollections({ zaloHealth, funnel, jobs, feedHealth, nowMs, roles =
       />
       {s03 ? (
         <div id="nhom-s03" className="scroll-mt-4">
-          <ZaloGroupsTable rows={s03.groups} allowlist={[]} roles={roles} cloud={{ allowlistEnabled: s03.allowlistEnabled, stale: s03.stale }} />
+          <S03GroupsTable rows={s03.groups} allowlist={[]} roles={roles} cloud={{ allowlistEnabled: s03.allowlistEnabled, stale: s03.stale }} />
         </div>
       ) : null}
       <div id="tren-may-thu" className="scroll-mt-4">

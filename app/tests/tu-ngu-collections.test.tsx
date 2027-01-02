@@ -31,7 +31,7 @@ const khoiMau = (rows: [string, string, string][]) =>
   `.dark [data-chart=chart-_R_2_] {\n${rows.map(([k, , d]) => `  --color-${k}: var(--color-${d});\n`).join("")}}\n`
 const CAP_ON25: [string, string] = [
   khoiMau([["airbnbListingsSeen", "blue-600", "blue-400"], ["zaloOffers", "blue-600", "blue-400"], ["zaloPosts", "violet-600", "violet-400"]]),
-  khoiMau([["airbnbListingsSeen", "blue-600", "blue-400"], ["zaloPosts", "violet-600", "violet-400"], ["zaloOffers", "blue-600", "blue-400"], ["s03ActiveOffers", "blue-500", "blue-300"]]),
+  khoiMau([["s01Seen", "blue-600", "blue-400"], ["s03Posts", "violet-600", "violet-400"], ["s03Offers", "blue-600", "blue-400"], ["s03ActiveOffers", "blue-500", "blue-300"]]),
 ]
 
 /** Bản chụp: dòng đầu `<!-- sha: … sha256: … -->`, thân là markup. */
@@ -88,13 +88,13 @@ test("TN-AC-7 đối chứng: thêm một chuỗi đổi trong bản sao → hà
 
 const NHAN_S03 = ["S03 · Cộng đồng — bài nhận", "S03 · Cộng đồng — tin rao mới", "S03 · Cộng đồng — tin có bài hôm đó"]
 /** Lỗi của tab S03: ba nhãn đúng thứ tự, không nhãn cũ, không chồng cột; tab Listing vẫn chồng. */
-function loiTabS03(m: { SERIES: Record<string, string[]>; configOf: (r: Record<string, string>) => Record<string, { label: string }>; stackOf: (x: "zalo" | "listings") => string | undefined }): string[] {
+function loiTabS03(m: { SERIES: Record<string, string[]>; configOf: (r: Record<string, string>) => Record<string, { label: string }>; stackOf: (x: "s03" | "listings") => string | undefined }): string[] {
   const out: string[] = []
   const cfg = m.configOf({ S01: "Tự thu", S03: "Cộng đồng" })
-  const nhan = m.SERIES.zalo.map((k) => cfg[k]?.label)
+  const nhan = m.SERIES.s03.map((k) => cfg[k]?.label)
   if (JSON.stringify(nhan) !== JSON.stringify(NHAN_S03)) out.push(`nhãn tab S03: ${nhan.join(" | ")}`)
   for (const l of Object.values(cfg).map((c) => c.label)) if (/tin rao vào kho|bài thô/.test(l)) out.push(`nhãn cũ: ${l}`)
-  if (m.stackOf("zalo") !== undefined) out.push(`stackId tab S03: ${m.stackOf("zalo")}`)
+  if (m.stackOf("s03") !== undefined) out.push(`stackId tab S03: ${m.stackOf("s03")}`)
   if (m.stackOf("listings") !== "listings") out.push(`stackId tab Listing: ${m.stackOf("listings")}`)
   return out
 }
@@ -105,21 +105,21 @@ test("TN-AC-7 ON25-AC-7 tab S03 có ba nhãn bài nhận · tin rao mới · tin
 })
 test("TN-AC-7 ON25-AC-7 đối chứng: nhãn cũ hoặc chồng cột ở tab S03 → báo nhãn, stackId", async () => {
   const m = await import(SYNC)
-  const cu = { ...m, configOf: (r: Record<string, string>) => ({ ...m.configOf(r), zaloOffers: { label: "Cộng đồng — tin rao vào kho" } }), stackOf: (x: string) => x }
+  const cu = { ...m, configOf: (r: Record<string, string>) => ({ ...m.configOf(r), s03Offers: { label: "Cộng đồng — tin rao vào kho" } }), stackOf: (x: string) => x }
   const loi = loiTabS03(cu)
-  assert.ok(loi.some((l) => l.startsWith("nhãn tab S03")) && loi.some((l) => l.startsWith("nhãn cũ")) && loi.includes("stackId tab S03: zalo"), loi.join(" | "))
+  assert.ok(loi.some((l) => l.startsWith("nhãn tab S03")) && loi.some((l) => l.startsWith("nhãn cũ")) && loi.includes("stackId tab S03: s03"), loi.join(" | "))
 })
 test("TN-AC-7 ON25-AC-7 mô tả tab S03 nêu riêng bài nhận và tin rao mới, không «bản ghi»", async () => {
   const { describeMode } = await import(SYNC)
-  const days = [1, 2, 3].map((i) => ({ day: `2026-10-2${i}`, airbnbListingsSeen: 0, airbnbSnapshots: 0, zaloPosts: 10 * i, zaloOffers: i, s03ActiveOffers: 3 * i }))
-  const t = describeMode("zalo", days)
+  const days = [1, 2, 3].map((i) => ({ day: `2026-10-2${i}`, s01Seen: 0, s01Snapshots: 0, s03Posts: 10 * i, s03Offers: i, s03ActiveOffers: 3 * i }))
+  const t = describeMode("s03", days)
   assert.match(t, /60 bài nhận · 6 tin rao mới; mỗi ngày 3–9 tin có bài/)
   assert.doesNotMatch(t, /bản ghi/)
 })
 test("TN-AC-7 ON25-AC-7 bảng máy chủ: bản tin cũ (khoá vắng → null) in «—» ở cột tin có bài, không «0»", async () => {
   const { renderToStaticMarkup } = await import("react-dom/server")
   const { CloudFlowTable } = await import(path.join(APP, "src/components/ops/collections-tables"))
-  const o = (n: number | null) => renderToStaticMarkup(<CloudFlowTable days={[{ day: "2026-10-25", airbnbListingsSeen: 1, zaloPosts: 2, zaloOffers: 1, s03ActiveOffers: n }]} stale={false} />)
+  const o = (n: number | null) => renderToStaticMarkup(<CloudFlowTable days={[{ day: "2026-10-25", s01Seen: 1, s03Posts: 2, s03Offers: 1, s03ActiveOffers: n }]} stale={false} />)
   const o25 = (html: string) => {
     const ids = [...html.slice(html.indexOf("<thead"), html.indexOf("</thead>")).matchAll(/<th[^>]*data-col-id="([^"]+)"/g)].map((x) => x[1])
     const tds = [...html.slice(html.indexOf("<tbody")).matchAll(/<td[\s\S]*?<\/td>/g)].map((x) => x[0].replace(/<[^>]+>/g, "").trim())

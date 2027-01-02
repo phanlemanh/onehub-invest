@@ -261,7 +261,8 @@ check(mcp.violations.length === 0 && mcp.tools > 0, `công cụ MCP: ${mcp.lines
 // 14. Trang Thu thập không có số S02 (ON6 collections-khong-so-s02, luật 5): mã render của trang không đọc trường S02
 //     (`airdna*`) — số AirDNA chỉ ở /ops/quality. Chiều đỏ trên bản sao viết trước có `airdnaListings`.
 const S02_FIELD = /airdna/i;
-const s02Leaks = (src) => code(src).split("\n").filter((l) => S02_FIELD.test(l));
+const S02_MA = /\bs02[A-Z]/; // tên trường ở mã giao diện gọi S02 bằng mã (TV19)
+const s02Leaks = (src) => code(src).split("\n").filter((l) => S02_FIELD.test(l) || S02_MA.test(l));
 const COLLECTIONS_RENDER = [
   "src/app/ops/collections/page.tsx",
   "src/components/ops/collections-tables.tsx",
@@ -270,7 +271,7 @@ const COLLECTIONS_RENDER = [
 const s02Hits = COLLECTIONS_RENDER.filter((f) => s02Leaks(read(f)).length > 0);
 check(s02Hits.length === 0, `trang Thu thập không đọc trường S02 (${COLLECTIONS_RENDER.length} tệp)${s02Hits.length ? `: ${s02Hits.join(", ")}` : ""}`);
 {
-  const sao = read("src/components/ops/collections/sync-activity.tsx").replace('listings: ["airbnbListingsSeen"]', 'listings: ["airbnbListingsSeen", "airdnaListings"]');
+  const sao = read("src/components/ops/collections/sync-activity.tsx").replace('listings: ["s01Seen"]', 'listings: ["s01Seen", "s02Listings"]');
   check(s02Leaks(sao).length > 0, "chiều đỏ luật S02: bản sao sync-activity.tsx có airdnaListings → báo sync-activity.tsx");
 }
 

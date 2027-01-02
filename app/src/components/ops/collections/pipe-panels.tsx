@@ -69,7 +69,7 @@ function CloudPipePanel({ kenh, stale, coBanTin, funnel, s03 }: OngS03Cloud & { 
   )
 }
 
-export function ZaloPipePanel({
+export function S03PipePanel({
   zalo,
   funnel,
   lastPostHours,
