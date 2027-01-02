@@ -142,9 +142,14 @@ test("NB5-AC-1 số đo trên bài người ghi «không nêu»: 3 trên 38, bà
   await withTx(async (c) => {
     await dung(c);
     await c.query("DELETE FROM eval_labels WHERE field = 'bathrooms'");
-    const nhan = async (ma: string, luu: string, khongNeu = true) => {
+    const nhan = async (ma: string, luu: string, k: { khongNeu?: boolean; lat?: string; cu?: string | null; gio?: string } = {}) => {
+      const { khongNeu = true, lat = "s03-theo-nhom", cu = "2", gio = "2026-11-20T00:00:00Z" } = k;
       const { rows: [i] } = await c.query(
-        "INSERT INTO eval_label_items (lat, source_code, ref_id, text_hash, split, seed) VALUES ('nb5', 'S03', $1, $1, 'test', 'nb5') ON CONFLICT (lat, ref_id) DO UPDATE SET seed = 'nb5' RETURNING item_id", [`nb5_p_${ma}`]);
+        "INSERT INTO eval_label_items (lat, source_code, ref_id, text_hash, split, seed) VALUES ($2, 'S03', $1, $1, 'test', 'nb5') ON CONFLICT (lat, ref_id) DO UPDATE SET seed = 'nb5' RETURNING item_id", [`nb5_p_${ma}`, lat]);
+      await c.query(
+        `INSERT INTO silver_labels (source_code, post_id, text_hash, model, prompt_version, listing_intent, probabilities, json_ok, run_id, labeled_at)
+         VALUES ('S03', $1, $1, 'nb5', 'dg3-s03-v3', 'offer', jsonb_build_object('o', jsonb_build_object('bathrooms', jsonb_build_object('v', $2::text))), true, 'nb5', $3)`,
+        [`nb5_p_${ma}`, cu, gio]);
       await c.query(
         `INSERT INTO eval_labels (item_id, labeler_id, field, value, not_stated, saved_by, reviewed_at, reviewed_by, autonomy_level) VALUES ($1, $2, 'bathrooms', $3, $4, $5, now(), 'u1', 0)`,
         [i.item_id, `nb5-${luu}`, khongNeu ? null : "2", khongNeu, luu]);
@@ -153,11 +158,13 @@ test("NB5-AC-1 số đo trên bài người ghi «không nêu»: 3 trên 38, bà
     for (let i = 1; i <= 40; i++) {
       const chu = i <= 2 ? `bài ${i} có 2WC LOI` : i <= 6 ? `bài ${i} có 2WC LECH` : i <= 9 ? `bài ${i} có 2WC chung` : `bài ${i} thoáng mát`;
       await tin(c, `k${i}`, chu, [i === 40 ? ["bedrooms", "3"] : ["bathrooms", "2"]], i <= 35);
-      await nhan(`k${i}`, i % 2 ? "human" : "unknown");
+      await nhan(`k${i}`, ["human", "unknown", "machine"][i % 3]!, { lat: ["s03-theo-nhom", "hai-khu-ghep-b", "hai-khu-ghep-c"][i % 3]! });
     }
-    // Không thuộc tập: nhãn máy, người có ghi số.
-    await tin(c, "may", "bài máy 2WC", [["bathrooms", "2"]], false); await nhan("may", "machine");
-    await tin(c, "co-so", "bài có số 2WC", [["bathrooms", "2"]], false); await nhan("co-so", "human", false);
+    // Không thuộc tập: người có ghi số, lời nhắc cũ không điền số, lát khác, lời nhắc cũ chỉ điền sau giờ đo 24/11.
+    for (const [ma, k] of [["co-so", { khongNeu: false }], ["cu-trong", { cu: null }], ["lat-khac", { lat: "s03-cuon-chieu" }], ["doc-sau", { gio: "2026-11-25T00:00:00Z" }]] as const) {
+      await tin(c, ma, `bài ${ma} 2WC`, [["bathrooms", "2"]], false);
+      await nhan(ma, "human", k);
+    }
 
     const thuMuc = tam(), g = gia(), pham = { chiO: ["bathrooms"] as const, khongNeu: "bathrooms" as const };
     assert.deepEqual(await dem({ truy: (s, a) => c.query(s, a as unknown[]), cauHinh: CAU, thuMuc, ...pham }).then((d) => [d.the, d.bai_khong_neu, d.loi_goi]), [35, 40, 80], "bài vừa là thẻ vừa là bài đo chỉ gọi một lần");
