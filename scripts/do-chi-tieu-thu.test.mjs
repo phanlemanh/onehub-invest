@@ -11,7 +11,9 @@ const HERE = import.meta.dirname;
 const BOC = readFileSync(path.join(HERE, "do-chi-tieu-thu.sh"), "utf8");
 const DB = "localhost:5433/oneinvest", KHONG_AI_NGHE = "127.0.0.1:1/oneinvest";
 
-const TUOI = (gio, ma) => `console.log(JSON.stringify([{ code: "S06", city: "vn", ageHours: ${gio}, sloHours: 30 }])); process.exitCode = ${ma};`;
+const SONG = "sống — bản thu mới nhất 12 phút trước";
+const TUOI = (gio, ma, nhip = SONG) => `console.log(JSON.stringify([{ code: "S06", city: "vn", ageHours: ${gio}, sloHours: 30 }])); console.error("Nhịp sống S03: ${nhip}"); process.exitCode = ${ma};`;
+const S09 = (lenh) => `case "$*" in *stg_s09_danh_ba*) ${lenh} ;; *) cat >/dev/null; echo "S06|tin mới|9" ;; esac`;
 const TRE = (phan, ma) => `console.log("S06  2026-12-28  9  9  9  9  0  0  0  ${phan}"); process.exitCode = ${ma};`;
 const LANH = { tuoi: TUOI(5, 0), tre: TRE("xanh", 0), docker: 'case "$*" in *" -f -"*) cat >/dev/null; echo "S06|tin mới|9" ;; *) echo 40 ;; esac', dang: "" };
 const that = (ten) => ({ that: path.join(HERE, ten) });
@@ -55,6 +57,10 @@ function sai(r, ma, hong) {
 const CA = {
   "đo được hết": [{}, 0, []],
   "độ tươi thoát 1 kèm JSON vì có nguồn quá hạn": [{ tuoi: TUOI(90, 1) }, 0, []],
+  "nhịp S03 đứt, thước thoát 1 vì quá hạn": [{ tuoi: TUOI(5, 1, "đứt — 400 phút không có bản thu mới") }, 0, []],
+  "câu đo S09 lỗi": [{ docker: S09('echo "ERROR: câu S09" >&2; exit 3') }, 1, ["do-tuoi"]],
+  "câu đo S09 chạy mà ra rỗng": [{ docker: S09("echo") }, 1, ["do-tuoi"]],
+  "không đọc được nhịp S03": [{ tuoi: TUOI(5, 0, "không đo được — vắng thư mục bản thu") }, 1, ["do-tuoi"]],
   "độ trễ thoát 1 vì có ô đỏ": [{ tre: TRE("đỏ", 1) }, 0, []],
   "không nối được DB, hai thước thật": [
     { tuoi: that("check-freshness.mjs"), tre: that("thuoc-dang-den-invest.mjs"), docker: 'echo "could not connect" >&2; exit 2' }, 1, ["do-tuoi", "do-so-luong", "do-tre"]],
@@ -77,7 +83,10 @@ const HONG = Object.keys(CA).filter((k) => CA[k][1] !== 0);
 const PHA = [
   ["luôn thoát 0", 'exit "$JOB_RC"', "exit 0", HONG],
   ["mọi mã 1 là hỏng", '  [ "${ma[0]}" -le 1 ] || return "${ma[0]}"', '  [ "${ma[0]}" -eq 0 ] || return "${ma[0]}"', ["độ trễ thoát 1 vì có ô đỏ"]],
-  ["mọi mã 1 là hỏng, độ tươi", "ma=${PIPESTATUS[1]}", "ma=${PIPESTATUS[0]}", ["độ tươi thoát 1 kèm JSON vì có nguồn quá hạn"]],
+  ["mọi mã 1 là hỏng, độ tươi", "ma=${PIPESTATUS[1]}", "ma=${PIPESTATUS[0]}", ["độ tươi thoát 1 kèm JSON vì có nguồn quá hạn", "nhịp S03 đứt, thước thoát 1 vì quá hạn"]],
+  ["bỏ mã của câu S09", '  [ "$ma" -ne 0 ] || ma=$ma_s09\n', "", ["câu đo S09 lỗi", "câu đo S09 chạy mà ra rỗng"]],
+  ["câu S09 ra rỗng là đạt", '  [ -n "$s09" ] || [ "$ma_s09" -ne 0 ] || ma_s09=1\n', "", ["câu đo S09 chạy mà ra rỗng"]],
+  ["nhịp S03 không đọc được là đạt", '; [ "$ma" -ne 0 ] || ma=1\n', "\n", ["không đọc được nhịp S03"]],
   ["mọi mã 1 là đạt", '  [ "${ma[2]}" -eq 0 ]\n', "  return 0\n", ["thước trễ thật chết lúc nạp"]],
 ];
 for (const [ten, tu, thanh, doi] of PHA) {

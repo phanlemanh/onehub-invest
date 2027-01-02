@@ -30,9 +30,11 @@ fi
 
 # Mỗi phép đo tự nối vào tệp ngày: dòng giờ in ở ngoài, không lẫn vào tệp mà bộ hậu xử lý đọc.
 do_tuoi() {
-  local s09 nhip phut ma
+  local s09 ma_s09 nhip phut ma
   echo "== 1. Độ tươi (giờ từ lượt thu cuối / hạn)"
   s09=$("${PSQL[@]}" -t -c "select round(extract(epoch from now()-max(s.collected_at))/3600) from stg_s09_danh_ba d join airbnb_snapshots s using(snapshot_id)")
+  ma_s09=$?
+  [ -n "$s09" ] || [ "$ma_s09" -ne 0 ] || ma_s09=1
   nhip=$(mktemp)   # stderr của thước: dòng «Nhịp sống S03 … N phút» đọc thẳng thư mục bản thu
   node scripts/check-freshness.mjs --json 2>"$nhip" | S09_THAT="$s09" node -e '
   const r = JSON.parse(require("fs").readFileSync(0));
@@ -50,8 +52,10 @@ do_tuoi() {
     console.log(`${x.code}|độ tươi ${x.city}|${h}h / ${san}h|${phan}${ghi}`);
   }'
   ma=${PIPESTATUS[1]} # thước thoát 1 cả khi có nguồn quá hạn lẫn khi không nối được DB; chỉ ca sau không ra JSON
+  # Câu S09 hỏng (dòng S09 rơi về số của thước chính) hay không đọc được nhịp S03 là phép đo không chạy được, không phải kết quả đo.
+  [ "$ma" -ne 0 ] || ma=$ma_s09
   phut=$(grep "Nhịp sống S03" "$nhip" | grep -oE "[0-9]+ phút" | head -1 | grep -oE "[0-9]+")
-  if [ -z "$phut" ]; then echo "S03|độ tươi thu|không đo được / 3h|ĐỎ (thư mục bản thu)"
+  if [ -z "$phut" ]; then echo "S03|độ tươi thu|không đo được / 3h|ĐỎ (thư mục bản thu)"; [ "$ma" -ne 0 ] || ma=1
   elif [ "$phut" -gt 180 ]; then echo "S03|độ tươi thu|${phut} phút / 3h|ĐỎ (thư mục bản thu)"
   else echo "S03|độ tươi thu|${phut} phút / 3h|xanh (thư mục bản thu)"; fi
   rm -f "$nhip"
