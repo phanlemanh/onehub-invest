@@ -30,6 +30,10 @@ evals:
     criterion: AC-4
     executor: script
     cmd: node _acceptance/gia-tot-khong-lap-can/probes/doc-tay.mjs --kiem
+    # <<<GIOI-HAN-0201
+    # Mã 3 = GIỚI HẠN ĐÃ BIẾT, không phải đạt: chỉ trả cho đúng bảng đọc tay vòng 2 (khoá theo mã băm), 6/115 nhóm, cận trên 10,9%, trần vẫn 10%. Mạnh «Đồng ý» 2027-01-02T02:14:40Z. Bảng khác quá trần thì thoát 1. Gỡ khi GT25 «siết dấu chữ tin bán» xong.
+    expected_exit: 3
+    # GIOI-HAN-0201>>>
     paths: ["_acceptance/gia-tot-khong-lap-can/doc-tay.tsv", "_acceptance/gia-tot-khong-lap-can/probes/doc-tay.mjs", "pipeline/lib/nhom-cung-can.mjs"]
     expected: >
       Đọc doc-tay.tsv (mã nhóm, mã tin đại diện, mã tin so, phân loại của hai người đọc, danh tính hai người đọc): đủ mọi tin của mọi nhóm của lượt E3, hai danh tính khác nhau; nhóm có một tin sai hay chưa chắc là nhóm sai; cận trên Wilson 95% của tỉ lệ nhóm sai, theo người chặt hơn, không quá 10%; in tỉ lệ từng người, tỉ lệ riêng của nhóm chỉ dựa vào chữ. Chiều đỏ ở đúng biên: 94 nhóm có 3 nhóm sai thì đạt, 4 nhóm sai thì thoát 1; bớt một tin hoặc trùng danh tính thì thoát 1.

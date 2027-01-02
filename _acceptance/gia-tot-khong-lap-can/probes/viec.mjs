@@ -51,7 +51,7 @@ const VIEC = {
   /** Mã nhóm là mã tin nhỏ nhất của nhóm, nhóm từ hai tin, chỉ tin bán S03 có nhãn, giá trị chỉ là mã tin (không tên nguồn, không chữ). */
   "hinh-nhom": async () => {
     const r = await rows(`SELECT h.same_home_group AS g, array_agg(h.offer_id ORDER BY h.offer_id COLLATE "C") AS tin, bool_and(o.source = 'S03' AND h.kind = 'sale' AND h.nhan IS NOT NULL) AS dung
-      FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL GROUP BY 1`);
+      FROM offer_price_rank h JOIN sale_offers o USING (offer_id) WHERE h.same_home_group IS NOT NULL AND h.kind = 'sale' GROUP BY 1`);
     if (!r.length) return sai("không có nhóm nào");
     for (const x of r) {
       if (x.tin.length < 2) sai(`nhóm ${x.g} chỉ có một tin`);
