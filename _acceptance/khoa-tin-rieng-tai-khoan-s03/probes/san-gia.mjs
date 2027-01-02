@@ -102,12 +102,12 @@ export function dungKho(p, dong, journal = "wal") {
   db.close();
 }
 
-/** Một nhịp bộ canh, /bin/bash 3.2 như launchd. Trả mã thoát, dòng cảnh báo MỚI, dòng ok MỚI, lời gọi MỚI. */
+/** Một nhịp bộ canh, /bin/bash 3.2, không LANG, như launchd. Trả mã thoát, dòng cảnh báo MỚI, dòng ok MỚI, lời gọi MỚI. */
 export function nhip(san) {
   const canhBao = join(san.logs, "zalo-watchdog-alerts.log"), ok = join(san.logs, "zalo-watchdog.log");
   const truoc = [canhBao, ok, san.soGoi].map((p) => docTep(p).length);
   return new Promise((xong, hong) => {
-    const c = spawn("/bin/bash", [join(san.repo, TEP_CANH)], { env: { PATH: `${san.bin}:${HE_THONG}`, HOME: san.home, TMPDIR: san.S, LANG: "en_US.UTF-8" } });
+    const c = spawn("/bin/bash", [join(san.repo, TEP_CANH)], { env: { PATH: `${san.bin}:${HE_THONG}`, HOME: san.home, TMPDIR: san.S } });
     let ra = "";
     c.stdout.on("data", (d) => (ra += d));
     c.stderr.on("data", (d) => (ra += d));
