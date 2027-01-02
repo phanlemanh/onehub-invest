@@ -4,10 +4,10 @@
 // (lệnh nhận `gd`). Bảng bị ghi đo bằng pg_stat_xact_user_tables (gồm cả giao dịch con) — rẻ hơn băm field_assertions 2,2 triệu dòng.
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import { LY_DO_DE_XUAT, NGUOI_LAM, NHOM, SQL_DEM_DOC_LAP, phanNhom } from "../lib/dong-the-bo-sung-tin.mjs";
 import { chayLui, chayThat, chayThu } from "./dong-the-bo-sung-tin.mjs";
@@ -325,3 +325,26 @@ test("E9 AC-9 hai câu đếm «quyết» chỉ tính thẻ do người quyết"
   });
 });
 
+// ───────────────────────── NB5 chap-thuan-lo-bo-sung-tin, E9 (gánh NB12) ─────────────────────────
+test("NB5-AC-9 thẻ còn đối chiếu chưa xét ở lại hàng chờ, thẻ trùng khác vẫn đóng", async () => {
+  await trongGiaoDich(async () => {
+    const ids = [];
+    for (const s of tin.song.slice(0, 12)) { const t = await the(`k${ids.length}`, s.offer_id); await dx(t, s.offer_id, "property_type", s.property_type); ids.push(t); }
+    await c.query(`UPDATE review_queue SET evidence = '{"doi_chieu": [{"loai": "gia"}]}' WHERE id = ANY ($1)`, [ids.slice(0, 3)]);
+    await c.query(`UPDATE review_queue SET evidence = '{"doi_chieu": []}' WHERE id = $1`, [ids[3]]);
+    await c.query(`UPDATE review_queue SET evidence = '{"doi_chieu": null}' WHERE id = $1`, [ids[4]]);
+    const so = async (phan) => assert.deepEqual((await phan(c)).the.map((t) => t.id).sort((x, y) => x - y), ids.slice(3), "đóng thẻ còn đối chiếu");
+    await so(phanNhom);
+    const src = readFileSync(path.join(ROOT, "pipeline/lib/dong-the-bo-sung-tin.mjs"), "utf8"), vt = " AND NOT the.con_doi_chieu";
+    assert.equal(src.split(vt).length, 2);
+    const ban = path.join(thuMucTam(), "ban.mjs");
+    writeFileSync(ban, src.replace(vt, "").replace('"./vocab.generated.mjs"', JSON.stringify(pathToFileURL(path.join(ROOT, "pipeline/lib/vocab.generated.mjs")).href)));
+    const { phanNhom: cu } = await import(pathToFileURL(ban).href);
+    await assert.rejects(so(cu), /đóng thẻ còn đối chiếu/);
+    const thu = await chayThu(c, GD);
+    assert.deepEqual([thu.nhom2, thu.dem[NHOM.trungGiaTriTin], thu.conLai], [9, 9, 3], "câu đếm độc lập ra cùng số");
+    await chayThat(c, { gd: GD, thuMuc: thuMucTam() });
+    assert.deepEqual((await c.query("SELECT id::int AS id, status FROM review_queue WHERE id = ANY ($1) ORDER BY id", [ids])).rows.map((r) => r.status), [...Array(3).fill("pending"), ...Array(9).fill("rejected")]);
+    assert.equal((await c.query("SELECT count(*)::int AS n FROM enrichment_proposals WHERE review_id = ANY ($1) AND status = 'queued'", [ids.slice(0, 3)])).rows[0].n, 3);
+  });
+});
