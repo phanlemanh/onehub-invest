@@ -6,7 +6,7 @@
 // Ca không cần DB chạy được bằng --test-name-pattern; ca qua route mở lược đồ tạm khi cần (phienDb), chỉ chạy trên M5.
 import { after, before, test } from "node:test"
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -16,6 +16,7 @@ import * as bd from "../src/lib/bai-dau-sau-dang-nhap"
 type Bd = typeof bd
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const RANG = join(APP, "../_acceptance/kiem-sau-dang-nhap-s03/rang")
 const BD_SRC = join(APP, "src/lib/bai-dau-sau-dang-nhap.ts")
 
 let tmp = ""
@@ -166,4 +167,153 @@ test("VH6-AC-5a mỗi cặp trạng thái cùng đúng ra đúng một, theo th�
   assert.deepEqual([ma(59, false), ma(61, false), ma(61, null), ma(601, null)], ["cho-bai", "mat-noi", "cho-bai", "qua-han"])
   const boHong = await saoBd("bo-nhanh-hong", [["v.hongLuc !== null", "false"]])
   assert.ok(lech(boHong).includes("khong-vao-kho+cho-bai"))
+})
+
+// ---------- AC-9, AC-2: đọc phần nhật ký ghi sau lúc bấm ----------
+
+const MB = 1_048_576
+const MOC = Date.parse("2026-12-28T12:39:40.000Z")
+const gio = (lech: number) => new Date(MOC + lech * 1000).toISOString()
+const dong = (lech: number, o: Parameters<typeof post>[0] = {}) => post({ gio: gio(lech), ...o }) + "\n"
+/** Dòng vô hại dài ~200 byte, có chữ tiếng Việt, để độn tệp. */
+const DON = `${gio(1)} post 202 {"accepted":0,"duplicates":1} group=nhóm mẫu đường số một account=default kev=off by=người mẫu\n`
+const don = (byte: number) => DON.repeat(Math.ceil(byte / Buffer.byteLength(DON)))
+
+const tep = (ten: string, noiDung = "") => {
+  const f = join(tmp, ten)
+  writeFileSync(f, noiDung)
+  return f
+}
+const choCuoi = (f: string) => {
+  const s = statSync(f)
+  return { ino: s.ino, co: s.size }
+}
+/** Đọc `lan` lần liên tiếp, trả sổ đọc và số byte lớn nhất của một lần. */
+async function doc(m: Bd, f: string, so: bd.SoDoc, lan = 1): Promise<number> {
+  let max = 0
+  for (let i = 0; i < lan; i++) {
+    await m.docTiep(f, so, MOC, "default")
+    max = Math.max(max, so.byteLanCuoi)
+  }
+  return max
+}
+
+test("VH6-AC-9a nhật ký 100 MB: mỗi lần đọc nhiều nhất 1 MB, chỉ phần ghi sau lúc bấm", async () => {
+  const f = tep("9a.log")
+  truncateSync(f, 100 * MB)
+  const so = bd.moSoDoc(choCuoi(f))
+  await doc(bd, f, so)
+  assert.equal(so.byteLanCuoi, 0, "chưa có gì mới thì không đọc byte nào")
+  appendFileSync(f, dong(5))
+  await doc(bd, f, so)
+  assert.deepEqual([so.baiLuc, so.byteLanCuoi], [MOC + 5000, Buffer.byteLength(dong(5))])
+  // Lúc bấm chưa có tệp, lúc đọc tệp đã 100 MB: vẫn không quá 1 MB một lần.
+  assert.equal(await doc(bd, f, bd.moSoDoc(null), 3), MB)
+  const caTep = await saoBd("doc-ca-tep", [["Math.min(TRAN_BYTE, co - so.docToi)", "co - so.docToi"]])
+  assert.ok((await doc(caTep, f, caTep.moSoDoc(null))) > MB, "bản sao đọc cả tệp phải vượt trần")
+})
+
+test("VH6-AC-9b dòng đúng nằm vắt ranh giới 1 MB, chỗ cắt rơi giữa một chữ tiếng Việt, vẫn ra giờ bài", async () => {
+  const chu = dong(7, { nhom: "nhóm đường" })
+  // Byte thứ 1.048.576 rơi vào giữa chữ «ó» (2 byte) của tên nhóm.
+  const truocChu = Buffer.byteLength(chu.slice(0, chu.indexOf("ó")))
+  const dau = don(MB - 4096)
+  const thieu = MB - truocChu - 1 - Buffer.byteLength(dau)
+  const f = tep("9b.log", dau + " ".repeat(thieu - 1) + "\n" + chu + don(1.5 * MB))
+  const b = readFileSync(f)
+  assert.ok(b[MB - 1] >= 0xc0 && (b[MB] & 0xc0) === 0x80, "chỗ cắt phải nằm giữa một chữ")
+  const so = bd.moSoDoc(null)
+  await doc(bd, f, so)
+  assert.equal(so.baiLuc, null)
+  const max = await doc(bd, f, so, 2)
+  assert.deepEqual([so.baiLuc, max <= MB], [MOC + 7000, true])
+  // Dòng ở cuối 2,5 MB: ba lần đọc thì tới.
+  const g = tep("9b-2.log", don(2.5 * MB) + dong(8))
+  const so2 = bd.moSoDoc(null)
+  await doc(bd, g, so2, 2)
+  assert.equal(so2.baiLuc, null)
+  await doc(bd, g, so2)
+  assert.equal(so2.baiLuc, MOC + 8000)
+  const boDu = await saoBd("bo-dong-do", [["so.du = khuc.subarray(dau)", "so.du = RONG"]])
+  const so3 = boDu.moSoDoc(null)
+  await doc(boDu, f, so3, 3)
+  assert.equal(so3.baiLuc, null, "bản sao bỏ phần dở phải sót dòng vắt ranh giới")
+})
+
+test("VH6-AC-9c nhật ký bị cắt ngắn hay thay tệp mới lớn hơn: đọc tiếp từ đầu", async () => {
+  const cat = tep("9c-cat.log", don(4096))
+  const so = bd.moSoDoc(choCuoi(cat))
+  await doc(bd, cat, so)
+  truncateSync(cat, 0)
+  appendFileSync(cat, dong(9))
+  await doc(bd, cat, so)
+  assert.equal(so.baiLuc, MOC + 9000)
+
+  const thay = tep("9c-thay.log", don(4096))
+  const so2 = bd.moSoDoc(choCuoi(thay))
+  renameSync(thay, `${thay}.1`)
+  await doc(bd, thay, so2)
+  assert.equal(so2.loiDoc, true, "giữa lúc thay, tệp vắng")
+  writeFileSync(thay, dong(10) + don(8192))
+  await doc(bd, thay, so2)
+  assert.deepEqual([so2.baiLuc, so2.loiDoc], [MOC + 10_000, false])
+  const boInode = await saoBd("bo-inode", [["st.ino !== so.ino", "false"]])
+  const so3 = boInode.moSoDoc(choCuoi(`${thay}.1`))
+  await doc(boInode, thay, so3)
+  assert.equal(so3.baiLuc, null, "bản sao không so tệp phải sót bài ở đầu tệp mới")
+})
+
+test("VH6-AC-9d mất quyền đọc là «không đọc được»; có lại quyền thì đọc tiếp, không sót", async () => {
+  const f = tep("9d.log", don(4096))
+  const so = bd.moSoDoc(choCuoi(f))
+  appendFileSync(f, dong(11))
+  chmodSync(f, 0o000)
+  await doc(bd, f, so)
+  assert.deepEqual([so.loiDoc, so.baiLuc], [true, null])
+  chmodSync(f, 0o600)
+  await doc(bd, f, so)
+  assert.deepEqual([so.loiDoc, so.baiLuc], [false, MOC + 11_000])
+  // Lúc bấm không xem được tệp: bắt đầu từ 1 MB cuối, không đọc lại từ đầu.
+  const lon = tep("9d-lon.log", dong(3) + don(1.5 * MB) + dong(12))
+  const so2 = bd.moSoDoc("loi")
+  await doc(bd, lon, so2)
+  assert.deepEqual([so2.baiLuc, so2.byteLanCuoi], [MOC + 12_000, MB])
+  // Chưa từng có nhật ký: không phải lỗi, chỉ là chưa có bài.
+  const so3 = bd.moSoDoc(null)
+  await doc(bd, join(tmp, "9d-chua-co.log"), so3)
+  assert.equal(so3.loiDoc, false)
+})
+
+test("VH6-AC-9e hai lượt hỏi cùng lúc: đọc một lần, không sót", async () => {
+  const f = tep("9e.log", don(1.5 * MB) + dong(13))
+  const so = bd.moSoDoc(null)
+  await Promise.all([bd.docTiep(f, so, MOC, "default"), bd.docTiep(f, so, MOC, "default")])
+  assert.equal(so.docToi, MB)
+  await Promise.all([bd.docTiep(f, so, MOC, "default"), bd.docTiep(f, so, MOC, "default")])
+  assert.equal(so.baiLuc, MOC + 13_000)
+  const boKhoa = await saoBd("bo-khoa-doc", [["if (so.dangDoc) return so.dangDoc", ""]])
+  const so2 = boKhoa.moSoDoc(null)
+  await Promise.all([boKhoa.docTiep(f, so2, MOC, "default"), boKhoa.docTiep(f, so2, MOC, "default")])
+  assert.notEqual(so2.docToi, MB, "bản sao bỏ khoá phải đọc chồng")
+})
+
+test("VH6-AC-2b chỉ tính bài từ 30 giây trước mốc; đoạn thật 28/12 ra 19:39", async () => {
+  const f = tep("2b.log", dong(-31) + dong(-29) + dong(4))
+  const so = bd.moSoDoc(null)
+  await doc(bd, f, so)
+  assert.equal(so.baiLuc, MOC - 29_000)
+  const cu = tep("2b-cu.log", dong(-31) + dong(3, { tk: "acc2" }) + dong(3, { nhan: 0 }))
+  const so2 = bd.moSoDoc(null)
+  await doc(bd, cu, so2)
+  assert.equal(so2.baiLuc, null)
+  const boMoc = await saoBd("bo-loc-moc", [["kq.luc < moc - NOI_TRUOC_MOC_MS", "false"]])
+  const so3 = boMoc.moSoDoc(null)
+  await doc(boMoc, cu, so3)
+  assert.equal(so3.baiLuc, MOC - 31_000, "bản sao bỏ lọc mốc phải nhận dòng cũ 31 giây")
+
+  const mau = JSON.parse(readFileSync(join(RANG, "moc-2812.json"), "utf8")) as { moc: string; mong: string }
+  const so4 = bd.moSoDoc(null)
+  await bd.docTiep(join(RANG, "doan-2812.txt"), so4, Date.parse(mau.moc), "default")
+  assert.ok(so4.baiLuc)
+  assert.equal(new Date(so4.baiLuc).toLocaleTimeString("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }), mau.mong)
 })
