@@ -5,7 +5,7 @@ slug: xoa-db-thu-cho-dong-ket-noi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: implemented
+status: verified
 veto_state: mo
 veto_opened_at: 2027-01-02T04:05:51Z
 approved_by:
@@ -52,3 +52,4 @@ Postgres tự chờ phiên đóng (tối đa 5 giây, có sẵn trong máy chủ
 
 - Hàng nền, miễn số trên màn. Không chạm mã sản phẩm, migration hay cloud.
 - 25 hồ sơ có `paths` phủ `pipeline/scripts/db-thu-dbv.mjs` (đếm 02/01, gồm cả phủ bằng `pipeline/**`) sẽ thành cũ tới đợt ghim lại.
+- Ngoài-2 (máy định tuyến 2027-01-02, đề xuất S4 known-limits): Nếu chạy lại bước lấy số mốc trên sai máy hoặc lúc máy thử đang hỏng, số mốc đã lưu bị xoá trắng và lần kiểm sau báo hỏng dù mã vẫn đúng. — `_acceptance/xoa-db-thu-cho-dong-ket-noi/discovery/luot-thu.sh`
