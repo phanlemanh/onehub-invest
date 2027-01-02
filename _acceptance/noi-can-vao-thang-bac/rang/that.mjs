@@ -13,7 +13,7 @@ import { KhongKetLuan, git, khoang, phepDo } from "./chung.mjs";
 import { demHam, demRieng, lechCan, theoBac } from "./dem-rieng.mjs";
 
 let c, hang, can;
-const thu = async (fn) => { await c.query("SAVEPOINT t"); try { return await fn(); } finally { await c.query("ROLLBACK TO SAVEPOINT t"); } };
+const thu = async (fn) => { await c.query("SAVEPOINT t"); try { return await fn(); } finally { await c.query("ROLLBACK TO SAVEPOINT t"); await c.query("RELEASE SAVEPOINT t"); } };   // không RELEASE thì điểm lưu lồng bên trong che điểm lưu bên ngoài
 const than = async () => Promise.all(["unit_data_level()", "data_level_units()"].map(async (h) => (await hang("SELECT pg_get_functiondef($1::regprocedure) AS d", [h]))[0].d));
 const soDau = async () => (await hang("SELECT count(*)::int AS n FROM ops_audit WHERE action = 'thang-bac:noi-can'"))[0].n;
 const ngayChep = async () => (await hang("SELECT max(last_seen)::text AS l FROM sale_offer_records WHERE source = 'S03'"))[0].l;
@@ -98,8 +98,12 @@ async function ngayAp() {
   const k = Math.ceil(o.n * 0.03), cung = (r, b) => r.market_id === o.market_id && r.property_type === o.property_type && r.unit === o.unit && r.data_level === b;
   const ha = anhN1.map((r) => (cung(r, "B2") ? { ...r, n: r.n - k } : cung(r, "B1") ? { ...r, n: r.n + k } : r));
   if (!ha.some((r) => cung(r, "B1"))) ha.push({ ...o, data_level: "B1", n: k });
-  const xau = oBacGiam(anhN, ha).nghi.map((x) => x.o);
-  can(xau.length > nghi && xau.includes(`${o.market_id}|${o.property_type}|tin_le|≥B2`), `chiều đỏ: hạ ${k} tin → nghi tụt ${xau.join(", ") || "không ô nào"}`);
+  // So ảnh N+1 đã hạ với chính ảnh N+1, để chỉ còn một thay đổi là 3% bị hạ.
+  const ten = `${o.market_id}|${o.property_type}|tin_le|≥B2`, xau = oBacGiam(anhN1, ha).nghi.map((x) => x.o);
+  can(xau.includes(ten) && oBacGiam(anhN1, anhN1).nghi.length === 0, `chiều đỏ: hạ ${k} tin → nghi tụt ${xau.join(", ") || "không ô nào"}`);
+  // So thẳng với ảnh N thì ô có tin vừa gắn căn đi vào mục «rời ô» của báo cáo, không vào «nghi tụt»: bậc dưới tăng ít hơn bậc trên giảm.
+  const ngay = oBacGiam(anhN, ha), muc = ["nghi", "roi"].filter((m) => ngay[m].some((x) => x.o === ten));
+  can(muc.length === 1, `ngày áp, ô ấy vẫn được báo cáo gọi tên, ở mục ${muc.map((m) => (m === "nghi" ? "nghi tụt" : "rời ô")).join(", ") || "nào cũng không"}`);
 }
 
 async function nhanh() {

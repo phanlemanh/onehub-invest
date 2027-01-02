@@ -21,7 +21,16 @@ Hai số in ra phải là 2 và 1: mỗi hàm một lời gọi cũ, và điều
 
 ## 2. Số chạy thử
 
-CHUA_DO
+Lượt thử trên M5, 02/01/2027, 17:51 tới 18:28 giờ VN, commit `c2fde5288`, bản chép DB máy thu có tin S03 mới nhất lúc 13:14 ngày 30/12/2026. Chưa phải lượt chấm.
+
+| Việc | Số |
+|---|---|
+| Căn vào thang sau khi áp | 38, đều là căn hộ ở B3; phép đếm riêng cũng 38, khớp từng căn |
+| Dòng chuyển bậc của ngày áp | 47 tin rời, 38 căn mới, cùng lý do «gắn căn» |
+| Tin có đúng một đơn vị | 270.018 trên 270.018 |
+| Tin S03 đã gắn căn | 78; 31 tin chưa được tính, đều vì thiếu diện tích |
+| Ô «nghi tụt bậc» thêm vì việc nối | 0 |
+| Thời gian đọc thang bậc | chưa đo trên bản 194 |
 
 ## 3. Lệnh áp
 
@@ -48,7 +57,8 @@ Sau lượt đồng bộ kế (khoảng 20 phút), đọc dòng chuyển bậc c
 "${Q[@]}" -c "SELECT unit, huong, array_to_string(ly_do, ',') AS ly_do, count(*) FROM data_level_change WHERE snap_date = (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AND 'gan-can' = ANY (ly_do) GROUP BY 1, 2, 3"
 ```
 
-Phải có một dòng căn mới và một dòng tin rời, số gần với mục 2. Sáng hôm sau đọc báo cáo ngày: dòng «Đơn vị ở B3 trở lên» bằng số căn, và có câu ngày nối. Hàng DO5 chỉ xong
+Phải có một dòng căn mới và một dòng tin rời, số gần với mục 2. Trong báo cáo của ngày áp, ô có
+tin vừa gắn căn mà cùng lúc tụt bậc thật thì nằm ở mục «rời ô», không ở «nghi tụt»: đọc cả hai mục. Sáng hôm sau đọc báo cáo ngày: dòng «Đơn vị ở B3 trở lên» bằng số căn, và có câu ngày nối. Hàng DO5 chỉ xong
 khi báo cáo ấy in số khớp phép đếm riêng chạy cùng lúc.
 
 ## 5. Cách lùi

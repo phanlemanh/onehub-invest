@@ -19,7 +19,7 @@ let c;
 before(async () => { c = new pg.Client({ connectionString: DB_URL }); await c.connect(); });
 after(async () => { await c?.end(); });
 const trongGiaoDich = async (fn) => { await c.query("BEGIN"); try { await fn(); } finally { await c.query("ROLLBACK"); } };
-const thu = async (fn) => { await c.query("SAVEPOINT do5"); try { return await fn(); } finally { await c.query("ROLLBACK TO SAVEPOINT do5"); } };
+const thu = async (fn) => { await c.query("SAVEPOINT do5"); try { return await fn(); } finally { await c.query("ROLLBACK TO SAVEPOINT do5"); await c.query("RELEASE SAVEPOINT do5"); } };   // không RELEASE thì điểm lưu lồng bên trong còn sống, lần lùi bên ngoài chỉ lùi tới nó
 const hang = async (sql, p = []) => (await c.query(sql, p)).rows;
 const than = async () => Promise.all(HAM.map(async (h) => (await hang("SELECT pg_get_functiondef($1::regprocedure) AS d", [h]))[0].d));
 const soDau = async () => (await hang("SELECT count(*)::int AS n FROM ops_audit WHERE action = 'thang-bac:noi-can'"))[0].n;

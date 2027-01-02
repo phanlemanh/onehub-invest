@@ -22,7 +22,7 @@ function chayBaoCao({ goc = GOC, homQua = null } = {}) {
   const dir = join(TAM, `tt-${++lanChay}`);
   mkdirSync(dir);
   if (homQua) writeFileSync(join(dir, `${ngayVn(-1)}.json`), JSON.stringify({ ngay: ngayVn(-1), ...homQua }));
-  const r = spawnSync(process.execPath, [join(goc, "scripts/bao-cao-ngay.mjs"), "--state-dir", dir], { encoding: "utf8", env: process.env, maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [join(goc, "scripts/bao-cao-ngay.mjs"), "--state-dir", dir], { encoding: "utf8", env: process.env, maxBuffer: 64 << 20, timeout: 300000 });
   if (r.status !== 0) throw new Error(`lệnh báo cáo thoát ${r.status}: ${(r.stderr || r.stdout).trim().slice(0, 600)}`);
   return r.stdout;
 }
@@ -200,7 +200,10 @@ async function bacDichDung({ c, can, hang }) {
   const mat = dong(tepTai(tu, T)).filter((l) => { const n = con.get(l) ?? 0; if (n) con.set(l, n - 1); return !n; });
   const thay = mat[0]?.replace("{ NS1: 5, NS1b: 5 }", "{ NS1: 2, NS1b: 5 }");
   can(mat.length === 1 && thay !== mat[0] && moi.includes(thay), `(6) so với ${tu.slice(0, 9)}: ${mat.length} dòng cũ đổi, chỉ NS1 từ 5 thành 2`);
-  const r = spawnSync(process.execPath, ["--test", "--test-reporter=spec", "--test-name-pattern=TB-AC-6|DO5", join(GOC, T)], { encoding: "utf8", env: process.env, cwd: GOC });
+  const r = spawnSync(process.execPath, ["--test", "--test-reporter=spec", "--test-name-pattern=TB-AC-6|DO5", join(GOC, T)], {
+    encoding: "utf8", cwd: GOC, timeout: 120000,
+    env: { ...process.env, DATABASE_URL: "postgres://khong:khong@127.0.0.1:1/khong" },   // tệp kiểm mở kết nối lúc nạp, chỉ đóng trong ca bị bộ lọc tên bỏ qua: có DB là treo
+  });
   can(r.status === 0 && /TB-AC-6/.test(r.stdout) && Number(r.stdout.match(/^ℹ pass (\d+)/m)?.[1]) > 0, `nhóm TB-AC-6 và nhóm DO5: ${r.stdout.match(/^ℹ pass \d+/m)?.[0]} · ${r.stdout.match(/^ℹ fail \d+/m)?.[0]}`);
 }
 
