@@ -1,6 +1,6 @@
 // luat-danh-ba.itest.mjs — LC3: các ca chạm DB của tám kiểm luật danh bạ. Chỉ chạy trong cụm dùng một lần:
 //   bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/db.sh LC3-AC-2
-// DB của lượt được cấy một danh bạ sạch rồi làm khuôn; mỗi ca chạy trên một bản sao riêng (CREATE DATABASE … TEMPLATE), nên bảng chỉ-thêm không cần dọn.
+// Một bản sao của DB của lượt được cấy danh bạ sạch rồi làm khuôn; mỗi ca chạy trên một bản sao riêng (CREATE DATABASE … TEMPLATE), nên bảng chỉ-thêm không cần dọn.
 // Mọi tên dự án, phân khu, mã là chữ bịa.
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -84,16 +84,21 @@ async function caySach(c) {
 // ---------------------------------------------------------------- bản sao cho từng ca
 
 const urlDb = (ten, ai) => { const u = new URL(KHUON); u.pathname = `/${ten}`; if (ai) [u.username, u.password] = ai; return u.toString(); };
-const TEN_KHUON = new URL(KHUON).pathname.slice(1);
+const TEN_GOC = new URL(KHUON).pathname.slice(1), TEN_KHUON = `oneinvest_suite_lc3_khuon_${process.pid}`;
 let quanTri;
 before(async () => {
   quanTri = new pg.Client({ connectionString: urlDb("postgres") });
   await quanTri.connect();
-  const c = new pg.Client({ connectionString: KHUON });
+  // pg_cron giữ một phiên vào DB gốc và tự nối lại, nên không lấy DB gốc làm khuôn cho từng ca: cắt phiên ấy một lần, chép ra khuôn riêng.
+  for (let lan = 1; ; lan++) {
+    await quanTri.query("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = $1 AND pid <> pg_backend_pid()", [TEN_GOC]);
+    try { await quanTri.query(`CREATE DATABASE ${TEN_KHUON} TEMPLATE ${TEN_GOC}`); break; } catch (e) { if (e.code !== "55006" || lan >= 5) throw e; }
+  }
+  const c = new pg.Client({ connectionString: urlDb(TEN_KHUON) });
   await c.connect();
   try { await caySach(c); } finally { await c.end(); }
 });
-after(async () => { await quanTri?.end(); rmSync(TAM, { recursive: true, force: true }); });
+after(async () => { await quanTri?.query(`DROP DATABASE IF EXISTS ${TEN_KHUON} WITH (FORCE)`); await quanTri?.end(); rmSync(TAM, { recursive: true, force: true }); });
 
 let soBan = 0;
 /** Chạy `viec(c, url)` trên một bản sao của danh bạ sạch. */
