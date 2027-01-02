@@ -1,5 +1,5 @@
 // so-tin-ban.mjs <thư mục pipeline của luật cũ> [--cho-lech] — so luật cũ với luật đang có trên TOÀN BỘ tin bán S03 có nhãn của bản chép DB ở M5: trường đọc từ bài, và nhóm.
-// Chỉ đọc, chỉ in số đếm. Thoát 1 khi có lệch (trừ khi --cho-lech), 2 khi không đo được. Dựng thư mục luật cũ: git archive <sha> pipeline | tar -x -C <nơi tạm>; tạo liên kết node_modules tới pipeline/node_modules.
+// Chỉ đọc, chỉ in số đếm. Thoát 1 khi có lệch (trừ khi --cho-lech), 2 khi không đo được. Dựng thư mục luật cũ: git archive <sha> pipeline db/migrations | tar -x -C <nơi tạm>; tạo liên kết node_modules tới pipeline/node_modules.
 import { createRequire } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
