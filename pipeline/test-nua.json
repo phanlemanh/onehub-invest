@@ -19,6 +19,7 @@
     "scripts/chotot-thieu-moc.test.mjs",
     "scripts/dau-bai-thu-sql.test.mjs",
     "scripts/db-thu-chot.test.mjs",
+    "scripts/xoa-db-thu.test.mjs",
     "scripts/do-lech-s03-s06.test.mjs",
     "scripts/do-ngan-sach-yeu-cau.test.mjs",
     "scripts/dong-dau-dia-chi.test.mjs",
