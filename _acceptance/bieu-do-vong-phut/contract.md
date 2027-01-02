@@ -89,6 +89,6 @@ Quét bằng ma trận kiểm (design doc mục «Không gian đã quét»).
 - Bước hằng ngày cắm ở `pipeline/do-lam-giau.mjs`. Hồ sơ đã ký khai tệp này hay `components/ops/data-flow/**`, `lib/dq-checks.ts` trong `paths` sẽ cũ theo; danh sách thật chốt bằng
   lưới trước gộp ở bước kế hoạch.
 - Thuật ngữ «Vòng phút», «chữ hiện», «đủ ảnh» thêm vào `CONTEXT.md` cùng commit với nhãn trên trang.
-- Vòng chấm 1 chạy trên cây đã ghép đầu nhánh LC3 `0bec6de7f` (kiem-luat-cau-truc-hang-dem) trước khi LC3 vào main, theo phán của giám sát ngày 02/01/2027: hai hồ sơ cùng sửa
-  `app/src/lib/dq-checks.ts` và `pipeline/do-lam-giau.mjs`. LC3 bị trả lại hay đổi mã thì BT37 phải chấm lại. Lưới chặn đẩy lúc ấy nên CI được thay bằng trọn các bộ của CI chạy trên M5;
-  CI thật trên GitHub phải xanh trước khi gộp.
+- Nhánh đã ghép LC3 `0bec6de7f` (kiem-luat-cau-truc-hang-dem) trước vòng chấm 1, theo phán của giám sát ngày 02/01/2027: hai hồ sơ cùng sửa `app/src/lib/dq-checks.ts` và
+  `pipeline/do-lam-giau.mjs`, chấm trước khi ghép thì bằng chứng cũ ngay lúc LC3 vào main. Thứ tự: LC3 vào main, nhánh lấy main, CI trên GitHub xanh trừ `gate`, rồi mới chấm.
+  LC3 sẽ phải ghim lại một lần vì hai tệp chung.
