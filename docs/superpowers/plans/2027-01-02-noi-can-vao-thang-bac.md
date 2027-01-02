@@ -165,4 +165,18 @@ Hàng xong khi báo cáo sáng trên máy thu in số căn khớp phép đếm r
 
 ## Số đo trước
 
-Chưa đo. Phép đo ở việc 1 đang chờ khe M5 (xếp hàng từ 09:25 02/01/2027).
+Đo 09:39 đến 09:42 ngày 02/01/2027 trên M5, bản chép DB máy thu có tin S03 mới nhất ngày 30/12, 270.018 tin sống, đã ANALYZE. Ba làn khác chạy cạnh; tải máy 8,0 đến 9,8 trong
+năm vòng so. Nhật ký và kế hoạch câu đọc: `_acceptance/noi-can-vao-thang-bac/rang/do-truoc/ket-qua-0201.txt`.
+
+| Đọc trọn `data_level_units()` | Nhanh nhất | Trung vị | Chậm nhất |
+|---|---|---|---|
+| Thân đang chạy | 4,3 giây | 4,6 giây | 5,5 giây |
+| Bản nháp 194 | 5,5 giây | 5,8 giây | 6,2 giây |
+
+- Cả hai thân đều quá trần 2 giây của AC-6, kể cả lần nhanh nhất. Bản nháp chậm thêm 1,2 giây theo trung vị.
+- Bản nháp ra đúng số đã khai: 38 căn hộ ở B3, 47 tin nằm trong căn, tổng đơn vị 270.009 (bớt 47 tin, thêm 38 căn).
+- Phần nặng: view `offer_project` 1,9 giây, view `offer_unit` 1,9 giây (trong đó `offer_building` 1,2 giây); còn lại là quét và tính bậc cho 270 nghìn tin.
+- Trần 2 giây lấy từ hồ sơ dự án của tin, nhưng hồ sơ ấy đo `SELECT count(*)`, không đo đọc trọn, và đo ngày 15/11 khi kho nhỏ hơn nhiều (01/12 là 166.579 đơn vị). Hai phép đo
+  không cùng thứ, nên trần ấy không hợp với «đọc trọn» ngay từ lúc viết hợp đồng.
+
+Việc 2 dừng ở đây cho tới khi giám sát và Mạnh quyết trần của AC-6.
