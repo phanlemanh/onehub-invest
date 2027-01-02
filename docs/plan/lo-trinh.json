@@ -11482,6 +11482,27 @@
       "ghi_chu": "Làn LL sửa thay phiên ZT chưa mở. Không đổi nhịp, địa chỉ, tài khoản, trần trang hay luật dừng khi bị chặn. Luật ngừng rao bỏ qua mục quét dở là hàng ZC44."
     },
     {
+      "ma": "HT134",
+      "slug": "xoa-db-thu-cho-dong-ket-noi",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "vong-canh",
+      "phu": [
+        "HT134"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [],
+      "cau_giao": "Một tệp test đã đạt mọi ca không còn bị tính là hỏng vì DB thử bị xoá khi kết nối chưa đóng xong",
+      "bat_khi": "Trên Postgres thật ở cụm dùng một lần: pool đóng trễ 300 ms thì 0/10 vòng rơi lỗi, bản cũ cùng lượt rơi 57P01; quên đóng kết nối thì DB vẫn được xoá và in số phiên còn mở",
+      "vi_sao": "Lượt CI 53237411368 ngày 02/01 đỏ dù hai ca trong tệp đều đạt: xoaDbThu xoá kèm cắt phiên ngay sau khi pool báo đóng, máy chủ cắt phiên đang đóng dở.",
+      "vung": [
+        "pipeline/scripts/db-thu-dbv.mjs",
+        "pipeline/scripts/xoa-db-thu.test.mjs",
+        "pipeline/test-nua.json"
+      ],
+      "ghi_chu": "Tên ngắn: xoá DB thử khi kết nối đã đóng. Giám sát cấp mã 02/01. Hàng nền, miễn số trên màn; chỉ mã kiểm thử."
+    },
+    {
       "ma": "HT133",
       "slug": "san-tin-thue-s06-o-du",
       "dot": "nen-ba-tang-1512",
@@ -12353,7 +12374,6 @@
       "bat_khi": "Phát lại các lượt S06 từ 29/12: cảnh báo mở ở lượt đầu tiên mục thuê Hà Nội tụt (căn hộ 3.955 → 50, nhà đất 7.468 → 150) và nêu tên mục; các lượt thường trước đó không báo; mục thu đủ lại thì cảnh báo tự đóng",
       "vi_sao": "Từ 05:35 ngày 29/12 hai mục thuê Hà Nội của S06 mất khoảng 7.000 tin mỗi lượt mà lượt thu vẫn báo xong; một ngày sau mới có người thấy. Giám sát cấp mã 30/12.",
       "vung": [
-        "scripts/chuan-dau-ra/**",
         "scripts/lib/canh-bao/**"
       ],
       "ghi_chu": "Tên ngắn: báo khi một mục thu tụt hẳn. ZC43 sửa nguyên nhân của lần này; hàng này để lần sau có người biết. Ngưỡng tụt chốt ở Cổng Phạm vi. Hàng nền, miễn số trên màn."
@@ -12426,6 +12446,73 @@
         ".github/workflows/ci-test.yml"
       ],
       "ghi_chu": "PR chạm .github/workflows nên Mạnh tự bấm gộp. HT83 không rút ngắn job này: năm tệp giá và độ lệch chiếm 66 tới 73% giờ test. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT120",
+      "slug": "rut-ngan-nam-tep-test-gia",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT120"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "HT119"
+      ],
+      "cau_giao": "Năm tệp test giá của bộ test pipeline chạy nhanh hơn mà vẫn kiểm đủ những điều đang kiểm",
+      "bat_khi": "Cùng một máy, cùng một commit, đo trước và sau: tổng giờ của năm tệp giảm đúng mức chốt ở Cổng Phạm vi; mỗi điều đang kiểm vẫn còn và chiều đỏ cũ vẫn đỏ",
+      "vi_sao": "Năm tệp này chiếm 66 tới 73% giờ test của job pipeline trên CI. Số phút ở lượt chậm và lượt nhanh ngày 30/12: khoảng giá suy ra 6,1 và 3,9; giá tốt dự án 4,1 và 2,6; giá tốt toà 3,3 và 2,1; hạng giá 3,2 và 2,1; độ lệch S03 với S06 2,6 và 1,7.",
+      "vung": [
+        "pipeline/scripts/khoang-gia-suy-ra*",
+        "pipeline/scripts/gia-tot-du-an*",
+        "pipeline/scripts/gia-tot-toa*",
+        "pipeline/scripts/hang-gia*",
+        "pipeline/scripts/do-lech-s03-s06*"
+      ],
+      "ghi_chu": "Tên ngắn: rút ngắn năm tệp test giá. Đúng nghĩa ghi trong hợp đồng HT119 mà Mạnh đã ký; HT119 chỉ nới trần, chưa rút giờ. HT83 không trùng: hai bộ test của hàng ấy không nằm trong job này. Giám sát giao thêm hàng 02/01, chưa vào mốc nào. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT135",
+      "slug": "danh-sach-tep-cua-e3",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT135"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "HT119"
+      ],
+      "cau_giao": "Phép đo E3 của HT119 không còn đỏ oan vì tệp kit tự ghi sau khi chấm đạt",
+      "bat_khi": "Chạy lại E3 trên PR thật có tệp `_acceptance/so-gioi-han.tsv`: đạt; PR đổi thêm một tệp ngoài danh sách cho phép: vẫn đỏ và gọi tên tệp ấy",
+      "vi_sao": "Danh sách tệp được phép đổi trong E3 thiếu `_acceptance/so-gioi-han.tsv`, tệp kit tự ghi sau khi chấm đạt, nên chạy lại là đỏ dù PR không sai. Lộ ra sau chữ ký, ghi ở Known limits của hợp đồng HT119 ngày 02/01.",
+      "vung": [
+        "_acceptance/tran-gio-bo-test-pipeline-ci/**"
+      ],
+      "ghi_chu": "Tên ngắn: danh sách tệp của E3. Phải xong trước lượt ghim lại đầu tiên của HT119. Giám sát cấp mã 02/01, chưa vào mốc nào. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT136",
+      "slug": "bai-do-db-thu-bao-that",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT136"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "HT134"
+      ],
+      "cau_giao": "Bài đo DB thử của HT134 báo hỏng khi chưa đo được gì, không báo đạt và không đứng im",
+      "bat_khi": "Trên cụm dùng một lần ở M5: không nối được DB thì bài đo thoát mã khác 0 và in lỗi; phép xoá ném lỗi thì bài đo tự dừng trong hạn giờ, thoát mã khác 0 và in lỗi; đủ điều kiện thì vẫn đạt đủ số phép như trước",
+      "vi_sao": "Lượt soát vòng 1 của HT134 ngày 02/01 tìm ra hai chỗ ở `probes/that.mjs`: không nối được DB thì bài đo vẫn báo đạt dù chưa đo phép nào (mức nặng), và phép xoá hỏng thì nó đứng im, giữ một chỗ chạy thử (mức vừa). Cả hai làm yếu bằng chứng dùng để ký.",
+      "vung": [
+        "_acceptance/xoa-db-thu-cho-dong-ket-noi/probes/**"
+      ],
+      "ghi_chu": "Tên ngắn: bài đo DB thử báo thật. Chỉ làm sau khi HT134 xoá DB thử khi kết nối đã đóng vào main. Giám sát cấp mã 02/01, chưa vào mốc nào. Hàng nền, miễn số trên màn; chỉ mã đo, không chạm sản phẩm."
     },
     {
       "ma": "HT129",

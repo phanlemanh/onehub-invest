@@ -1,0 +1,5 @@
+{
+  "feature_plain": "Một tệp test đã đạt mọi ca không còn bị báo hỏng chỉ vì cơ sở dữ liệu thử bị xoá khi kết nối chưa đóng xong, nên CI bớt một kiểu đỏ oan.",
+  "scope_plain": "Bốn việc đã khai là không làm ở lần này; không việc nào chạm người dùng cổng.",
+  "analyst_plain": "Một phép kiểm đạt cả trên mã cũ: nó chỉ giữ cho phần đã có không hỏng. Năm phép còn lại mới viết nên không chạy được trên mã cũ; ba phép đầu tự dựng lại bản cũ ngay trong lượt và thấy bản cũ hỏng."
+}
