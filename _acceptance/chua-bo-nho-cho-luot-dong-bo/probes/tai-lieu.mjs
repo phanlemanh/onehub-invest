@@ -78,7 +78,7 @@ function soat({ ap = AP, rm = RM, cb = CB } = {}) {
   // Hai tài liệu vận hành.
   const mucRm = rm.split("\n- ").find((d) => d.startsWith("**Bộ nhớ của bước `sync-cloud` (HT130")) ?? "";
   if (!mucRm) loi.push("runtime-map.md thiếu mục bộ nhớ của bước sync-cloud");
-  else for (const c of ["CLOUD_SYNC_HEAP_MB", "BO NHO [cloud-sync]", "ti-le", "8192", "4096", "16384", "bash scripts/cloud-sync.sh"]) if (!mucRm.includes(c)) loi.push(`runtime-map.md không nêu «${c}»`);
+  else for (const c of ["CLOUD_SYNC_HEAP_MB", "BO NHO [cloud-sync]", "ti-le", "8192", "4096", "16384", "bash scripts/cloud-sync.sh", "không đóng cảnh báo", "Ngày nào cũng có một lượt chép trọn"]) if (!mucRm.includes(c)) loi.push(`runtime-map.md không nêu «${c}»`);
   const hang = cb.split("\n").filter((d) => d.startsWith("| `cloud-sync-bo-nho` |"));
   const o = hang[0]?.split("|").map((x) => x.trim()) ?? [];
   if (hang.length !== 1 || o.length !== 6 || o.slice(1, 5).some((x) => !x)) loi.push("canh-bao-day.md thiếu dòng của cloud-sync-bo-nho kèm việc phải làm");
@@ -101,6 +101,7 @@ const CAY = [
   [{ ap: AP.replace("|stage|swap)", "|swap)") }, "lệnh cộng giây lượt trọn đầu: phải in đúng"],
   [{ ap: AP.replace("cloud-sync-kieu.mjs xem", "cloud-sync-kieu.mjs soi") }, "scripts/cloud-sync-kieu.mjs không có lệnh soi"],
   [{ rm: RM.replace("**Bộ nhớ của bước `sync-cloud` (HT130", "**Khác (HT130") }, "runtime-map.md thiếu mục bộ nhớ"],
+  [{ rm: RM.replace("nên không đóng cảnh báo", "nên xem ở đó") }, "runtime-map.md không nêu «không đóng cảnh báo»"],
   [{ cb: CB.replace("| `cloud-sync-bo-nho` |", "| `khac` |") }, "canh-bao-day.md thiếu dòng của cloud-sync-bo-nho"],
 ];
 for (const [ban, mong] of CAY) {

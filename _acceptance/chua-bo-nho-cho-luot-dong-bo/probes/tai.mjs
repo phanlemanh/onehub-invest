@@ -108,7 +108,8 @@ async function giongGoi() {
   for (const [ten, goi] of [["cu", "cu"], ["moi", "moi"], ["sua", "moi"]]) {
     for (const loai of ["may", "cloud"]) await sys.query(`CREATE DATABASE ${loai}_${ten} TEMPLATE ${loai === "may" ? q(goc) : "cloud_goc"}`);
     const chung = { may: `may_${ten}`, cloud: `cloud_${ten}`, goi, goiNap: true, tuDien: TU_DIEN };
-    if (ten === "sua" && (await doi("may_sua", "UPDATE sale_offer_records SET price_vnd = price_vnd + 1 WHERE offer_id = 'o7777'")) !== 1) hong.push("chiều đỏ: không đổi được một dòng");
+    // Sửa dòng cuối của bảng: bản mới của dòng nằm ở cuối, nên thứ tự đọc và cách chia gói không đổi; sửa dòng ở giữa thì mọi gói sau nó xê dịch.
+    if (ten === "sua" && (await doi("may_sua", "UPDATE sale_offer_records SET price_vnd = price_vnd + 1 WHERE offer_id = 'o20000'")) !== 1) hong.push("chiều đỏ: không đổi được một dòng");
     const tron = await luot(chung);
     ket[ten] = { tron };
     if (ten === "sua") continue;
@@ -218,6 +219,8 @@ async function taiThat() {
   await C.query(`ALTER ROLE sync_swap PASSWORD '${scramVerifier(MK)}'`);
   await M.query("SET session_replication_role = replica");
   const NGUOI = SC.BANG_NGUOI.map(SC.RENAME);
+  /** Bảng có ở cloud thử mà lượt này không đọc: sync-cloud bỏ qua bảng chưa tươi với mã 0, và tải nhẹ đi thì tỉ lệ bộ nhớ không còn là của lượt thật. */
+  const boQua = (so, counts) => bang.filter((t) => !(t in (counts ?? {})) && !(so === "1" && NGUOI.includes(t)));
   const sachCloud = async () => {
     await C.query(`TRUNCATE ${bang.map((t) => `public.${q(t)}`).join(", ")}, sync_stage.swaps, sync_stage.rows CASCADE`);
     await M.query("TRUNCATE cloud_sync_ledger, cloud_sync_ledger_meta");
@@ -238,7 +241,7 @@ async function taiThat() {
     ["4 ép trọn, công tắc bật", { tron: true }, null],
   ];
   const ghiBang = (ten, heap, r) => {
-    bangIn.push([ten, heap, r.ma, r.kq?.kieu ?? "", r.kq ? cong(r.kq.counts) : "", r.bn?.giu ?? "", r.bn?.tran ?? "", r.bn?.tiLe ?? "", r.bn?.rss ?? "", r.giay.toFixed(0)]);
+    bangIn.push([ten, heap, r.ma, `${r.kq?.kieu ?? ""}${/đổi kiểu: tron/.test(r.out) ? " (tự đổi)" : ""}`, r.kq ? cong(r.kq.counts) : "", r.bn?.giu ?? "", r.bn?.tran ?? "", r.bn?.tiLe ?? "", r.bn?.rss ?? "", r.giay.toFixed(0)]);
     console.log(`  xong ${ten} ở trần ${heap}: mã ${r.ma}, ${r.giay.toFixed(0)} s${r.ma === 0 ? "" : ` — ${r.tranBoNho ? "tràn bộ nhớ" : loiLuot(r)}`}`);
   };
 
@@ -254,6 +257,9 @@ async function taiThat() {
     if (r.kq?.kieu !== kieu) hong.push(`lượt ${ten}: kiểu ${r.kq?.kieu}, phải là ${kieu}`);
     if (so === "2" && !/đổi kiểu: tron/.test(r.out)) hong.push("lượt 2: nhật ký không có dòng «đổi kiểu: tron»");
     if (so === "3" && r.kq?.gui + r.kq?.xoa !== 0) hong.push(`lượt 3: gửi ${r.kq?.gui}, xoá ${r.kq?.xoa}, phải là 0`);
+    const vang = boQua(so, r.kq?.counts);
+    console.log(`  đọc ${Object.keys(r.kq?.counts ?? {}).length} bảng${vang.length ? `, BỎ QUA ${vang.join(", ")}` : ", không bỏ qua bảng nào"}`);
+    if (vang.length) hong.push(`lượt ${ten}: bỏ qua ${vang.length} bảng, tải nhẹ hơn lượt thật: ${vang.join(", ")}`);
     const n = await dongNguoi();
     const tong = n.reduce((a, x) => a + x.n, 0);
     if (so === "1" ? tong !== 0 : !(tong > 500000)) hong.push(`lượt ${ten}: sáu bảng Người ${tong} dòng trên cloud thử`);
@@ -272,8 +278,8 @@ async function taiThat() {
   if (d.ma !== 134 || !d.tranBoNho) hong.push("chiều đỏ: trần 2048 không tràn với mã 134");
   if (doi.length) hong.push("chiều đỏ: lượt tràn làm cloud thử đổi");
 
-  // Để đọc, không chấm: ba lượt ở trần 4.096 của hôm nay.
-  for (const i of [0, 1, 3]) {
+  // Để đọc, không chấm: cùng bốn lượt ở trần 4.096 của hôm nay. Lượt 1 tràn thì lượt 2 trọn ngay từ đầu, cột kiểu không có «tự đổi».
+  for (const i of [0, 1, 2, 3]) {
     const [ten, them, chuan] = KICH[i];
     await chuan?.();
     ghiBang(ten, 4096, await luot({ ...chung, ...them, heap: 4096 }));
