@@ -5,7 +5,7 @@ slug: mat-mang-khong-tinh-dong-bo-hong
 owner: phanlemanh@gmail.com
 risk_tier: T3      # pipeline/sync-cloud.mjs nằm trong t3_paths
 surfaces: [cli]
-status: approved
+status: implemented
 approved_by: Mạnh
 approved_at: 2026-12-30
 design_doc: docs/superpowers/specs/2026-12-29-mat-mang-khong-tinh-dong-bo-hong-design.md
