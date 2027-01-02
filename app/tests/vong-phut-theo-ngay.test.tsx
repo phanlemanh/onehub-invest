@@ -142,6 +142,30 @@ test("BT37-AC-9/vao-lai rời hình rồi vào lại thì đứng ở ngày cũ;
     assert.deepEqual(qua, [0, 1, 2, 1].map((k) => congNgay(CUOI, -k)), `sau khi chọn ${n} ngày`)
   }
 })
+test("BT37-AC-9/an-hien khung co về bề rộng 0 rồi hiện lại: vào hình vẫn có nhãn ngày mới nhất, phím đi từng ngày", async () => {
+  const goc = globalThis.ResizeObserver, bao: ((rong: number, cao: number) => void)[] = []
+  globalThis.ResizeObserver = class extends goc {
+    constructor(cb: ResizeObserverCallback) { super(cb); bao.push((width, height) => cb([{ contentRect: { width, height } } as ResizeObserverEntry], this)) }
+  }
+  try {
+    const el = await hinh(nhieuNgay(CUOI, 30))
+    const svg = () => oCua(el, "p50").querySelector("svg.recharts-surface") as unknown as HTMLElement
+    const di = async (keys: string[]) => {
+      await lam(() => svg().focus())
+      const qua = [oCua(el, "p50").querySelector("[data-nhan-ngay]")?.getAttribute("data-nhan-ngay")]
+      for (const key of keys) {
+        await lam(() => { svg().dispatchEvent(new window.KeyboardEvent("keydown", { key, bubbles: true })) }, 0)
+        qua.push(oCua(el, "p50").querySelector("[data-nhan-ngay]")?.getAttribute("data-nhan-ngay"))
+      }
+      return qua
+    }
+    await di(["ArrowLeft", "ArrowLeft", "ArrowLeft"])
+    await lam(() => bao.forEach((b) => b(0, 0)))
+    assert.equal(svg(), null, "khung về 0 thì thư viện gỡ hình")
+    await lam(() => bao.forEach((b) => b(KHO.width, KHO.height)))
+    assert.deepEqual(await di(["ArrowLeft", "ArrowLeft", "ArrowRight"]), [0, 1, 2, 1].map((k) => congNgay(CUOI, -k)))
+  } finally { globalThis.ResizeObserver = goc }
+})
 
 // ---------- AC-3: chín trạng thái của một ngày ----------
 

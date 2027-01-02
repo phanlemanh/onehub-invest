@@ -2,7 +2,7 @@
 
 // BT37 một ô của khối vòng phút: đường số phút theo ngày đăng trên trục nén, kèm đích, dải ngày thiếu bài và vạch ngày đổi công tắc. `HinhDuong` của khối
 // «Số thu theo ngày» chỉ có một đường và không có đích, nên hình này dựng riêng trên cùng ChartContainer.
-import { type FocusEvent, type KeyboardEvent, type ReactNode, useEffect, useRef } from "react"
+import { type FocusEvent, type KeyboardEvent, type ReactNode, useCallback, useEffect, useRef } from "react"
 import { Line, LineChart, ReferenceLine, XAxis, YAxis, usePlotArea, useXAxisScale } from "recharts"
 
 import { themeOf } from "@/components/charts/palette"
@@ -116,6 +116,12 @@ function Nen({ ngay, muc, hang }: { ngay: NgayVongPhut[]; muc: Muc; hang: number
   )
 }
 
+/** Nằm trong LineChart nên dựng cùng lúc với trạng thái của thư viện; báo ra mỗi lần hình dựng lại. */
+function KhiDung({ bao }: { bao: () => void }) {
+  useEffect(bao, [bao])
+  return null
+}
+
 /** Nhãn một ngày, hiện khi rê chuột hoặc đi bằng phím mũi tên. */
 function NhanNgay({ d, muc }: { d: NgayVongPhut; muc: Muc }) {
   const dong = (k: Duong, s: SoDuong | null) => (
@@ -155,8 +161,8 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
   const buoc = Math.ceil(ngay.length / 4)
   // Thư viện giữ nhãn theo chuột và nhớ riêng chỗ bàn phím đứng lần trước. Bấm mũi tên: báo chuột đã rời hình, đưa bàn phím tới ngày nhãn đang chỉ, rồi phím vừa bấm đi tiếp một ngày.
   const phim = useRef({ dung: 0, dang: false, daVao: false })
-  // Đổi khoảng ngày thì hình dựng lại (key của LineChart) và cả hai bên cùng đếm lại từ ngày mới nhất.
-  useEffect(() => { phim.current = { dung: 0, dang: false, daVao: false } }, [ngay.length])
+  // Hình dựng lại (đổi khoảng ngày qua key của LineChart, hay khung từ bề rộng 0 hiện lại) thì cả hai bên cùng đếm lại từ ngày mới nhất.
+  const dungLai = useCallback(() => { phim.current = { dung: 0, dang: false, daVao: false } }, [])
   // Thư viện chỉ tự bật nhãn ở lần vào hình đầu tiên; các lần sau phím Enter bật lại nhãn ở ngày đang đứng.
   const vaoHinh = (e: FocusEvent<HTMLDivElement>) => {
     if (phim.current.daVao) e.target.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
@@ -190,6 +196,7 @@ export function HinhVongPhut({ ngay, muc, ten }: { ngay: NgayVongPhut[]; muc: Mu
             </text>
           )}
         />
+        <KhiDung bao={dungLai} />
         <Nen ngay={ngay} muc={muc} hang={hang} />
         {vach.filter((v) => v !== dich).map((v) => <ReferenceLine key={v} y={v} stroke="var(--border)" />)}
         <ReferenceLine y={dich} stroke="var(--foreground)" strokeWidth={1.4} strokeDasharray="5 4" className="dich" />
