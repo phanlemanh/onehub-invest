@@ -8,7 +8,7 @@
 #                        ca thứ ba đỏ thì lượt hỏng
 #   bản đang có:         xanh cả chín lượt, từ 13 ca trở lên, không ca nào bị bỏ qua
 # Mọi sửa đổi nằm ở một bản chép của cây trong .acceptance-runs/, cây thật không bị đụng. DB là cụm dùng một lần của db-thu.sh --chay-trong;
-# tệp ca chèn lệnh ép tự dừng khi DB không phải DB lượt. Chạy trên M5 (luật đợt), khoảng 15 phút.
+# DBV_PG_SERVER trỏ về cụm ấy (thiếu nó thì ca dựng DB ở cụm chung cổng 5433); tệp ca chèn lệnh ép tự dừng khi sai cụm hay sai DB. Chạy trên M5 (luật đợt), khoảng 15 phút.
 set -uo pipefail
 GOC="$(cd "$(dirname "$0")/../../.." && pwd)"; cd "$GOC" || exit 2
 CA=app/tests/xuat-xu-nhan.test.tsx
@@ -17,9 +17,10 @@ trap 'rm -rf "$BAN"' EXIT
 trap 'exit 130' INT; trap 'exit 143' TERM
 do_() { echo "ĐỎ: $*"; exit 1; }
 
-NHANH=$(git merge-base HEAD origin/main 2>/dev/null) || do_ "không tìm được điểm rẽ nhánh với origin/main"
-NAY=$(git hash-object "$CA"); GOCCA=$(git rev-parse "$NHANH:$CA")
-echo "tệp ca đã ký $CA · nay $NAY · ở điểm rẽ nhánh ${NHANH:0:9} $GOCCA"
+# Mã băm của tệp ca ở lần ghim cuối của hồ sơ NB2 (commit b0d44ab52). Ghim cứng: so với nhánh chính thì sau khi gộp tệp so với chính nó.
+GOCCA=d2c2a3ec77739cf0b406ccf2e54eb1afe35a83f1
+NAY=$(git hash-object "$CA")
+echo "tệp ca đã ký $CA · nay $NAY · bản đã ghim $GOCCA"
 [ "$NAY" = "$GOCCA" ] || do_ "NB16-AC-3 tệp ca đã ký bị sửa"
 
 mkdir -p "$BAN"
@@ -32,6 +33,7 @@ const fs = require("node:fs"), [tu, den] = process.argv.slice(2);
 let s = fs.readFileSync(tu, "utf8");
 const thay = (moc, moi) => { if (s.split(moc).length !== 2) throw new Error(`mốc không có đúng một chỗ: ${moc.slice(0, 80)}`); s = s.replace(moc, () => moi); };
 thay("  const { doc, cacLo, soTep } = await dungChoDoc()\n  assert.equal(soTep, 16)\n", `  const EP = process.env.NB16_EP ?? ""
+  assert.match(process.env.DBV_PG_SERVER ?? "", /:(?!5433$)\\d+$/, "NB16-AC-3: đang trỏ cụm chung, không ép")
   assert.match(String((await c.query("SELECT current_database() AS d")).rows[0].d), /^oneinvest_(dbv|suite)_/, "NB16-AC-3: không phải DB lượt, không ép")
   for (const b of ["eval_labels", "eval_label_items"]) await c.query("ALTER TABLE " + b + " SET (autovacuum_enabled = false)")
   const keHoach = async (luc: string) => {
@@ -90,7 +92,7 @@ JS
 DO=0 SAI=0 DO_TCM=0
 luot() { # <bản> <cách ép> <lượt>
   local ra="$BAN/ra-$1-$2-$3.txt" do_ca xanh so bo
-  ( cd "$BAN/app" && NB16_EP="$2" bash ../db/db-thu.sh oneinvest_suite_nb16x --chay-trong env ONEHUB_SUITE_CHUNG=1 node --import tsx --test --test-reporter=tap tests/nb16-chung-tam.test.tsx ) >"$ra" 2>&1
+  ( cd "$BAN/app" && NB16_EP="$2" bash ../db/db-thu.sh oneinvest_suite_nb16x --chay-trong bash -c 'DBV_PG_SERVER="${DATABASE_URL%/*}" ONEHUB_SUITE_CHUNG=1 exec node --import tsx --test --test-reporter=tap tests/nb16-chung-tam.test.tsx' ) >"$ra" 2>&1
   do_ca=$(/usr/bin/grep -E '^not ok' "$ra" | sed -E 's/^not ok [0-9]+ - //'); so=$(/usr/bin/grep -E '^# tests ' "$ra" | tail -1 | tr -dc 0-9); bo=$(/usr/bin/grep -E '^# skipped ' "$ra" | tail -1 | tr -dc 0-9)
   xanh=$([ -z "$do_ca" ] && [ -n "$so" ] && echo xanh || echo đỏ)
   echo "--- $1 · $2 · lượt $3 · $xanh · ${so:-0} ca · bỏ qua ${bo:-?}"
@@ -112,6 +114,7 @@ chin_luot dang-co; DO_CO=$DO
 bo_thu_tu || do_ "không dựng được bản bỏ thứ tự"
 chin_luot bo-thu-tu; DO_BO=$DO
 echo "TỔNG KẾT: bản đang có đỏ $DO_CO trên 9 · bản bỏ thứ tự đỏ $DO_BO trên 9, riêng cách tắt chỉ mục $DO_TCM trên 3 · lượt hỏng $SAI"
+echo "Ba lượt tắt quét cả bảng chỉ nói bản đang có vẫn xanh: Postgres vốn đọc bằng chỉ mục nên cách này không chứng được chiều đỏ."
 [ "$SAI" = 0 ] || do_ "NB16-AC-3 có $SAI lượt hỏng hoặc đỏ vì lý do khác"
 [ "$DO_CO" = 0 ] || do_ "NB16-AC-3 bản đang có vẫn đỏ khi đổi cách đọc"
 [ "$DO_TCM" = 3 ] || do_ "NB16-AC-3 lệnh ép không còn đổi cách đọc"

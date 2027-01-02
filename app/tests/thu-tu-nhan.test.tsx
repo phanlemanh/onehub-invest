@@ -12,6 +12,7 @@ import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import type { DoiChieu } from "../src/lib/labels-luot-hai"
+import type { LabelRow } from "../src/lib/labels-normalize"
 import type { DongThuanTruong } from "../src/lib/labels-queries"
 
 const APP = path.join(import.meta.dirname, "..")
@@ -48,7 +49,7 @@ async function boThuTu<T>(rel: string): Promise<T> {
 const that = async <T,>(rel: string) => (await import(pathToFileURL(path.join(APP, rel)).href)) as T
 
 type Hai = Pick<typeof import("../src/lib/labels-luot-hai"), "doiChieu">
-type Lq = Pick<typeof import("../src/lib/labels-queries"), "dongThuan">
+type Lq = Pick<typeof import("../src/lib/labels-queries"), "dongThuan" | "ghiNhan">
 /* eslint-disable @typescript-eslint/no-explicit-any -- đầu ra của mã .mjs không có kiểu */
 type The = { item_id: number | string; [k: string]: any }
 type Do1 = { docThe: (c: pg.Client, ngay: string) => Promise<The[]>; KHOA_LAT_THE: Record<string, (t: The) => unknown> }
@@ -138,7 +139,7 @@ async function nhan(itemId: number, nguoi: string, ds: Nhan[], goc: number) {
 const MUOI_HAI: Nhan[] = [["listing_intent", "offer"], ["kind", "sale"], ["building", "qa1"], ["stack", "05"], ["floor", "12"], ["area_m2", "64"], ["bedrooms", "2"],
   ["bathrooms", "1"], ["price_min_vnd", "3100000000"], ["price_max_vnd", "3200000000"], ["property_type", "apartment"], ["project", null]]
 const U1 = "usr_nb16_mot", U2 = "usr_nb16_hai"
-const THE_SO = 100_001
+const THE_SO = 100_001, THE_LUU = 100_002
 /** Thẻ của bảng đối chiếu: một người gắn mười hai ô, máy đọc ra một tin có giá khác nhãn. */
 let boSo: Promise<void> | null = null
 const dungBangSo = () => (boSo ??= (async () => {
@@ -161,10 +162,15 @@ const dungDongThuan = () => (boDt ??= (async () => {
 const MA_CUON = XAO.map((_, i) => 120_001 + i), MA_DO2 = XAO.map((_, i) => 130_001 + i)
 let boDem: Promise<void> | null = null
 const dungDem = () => (boDem ??= (async () => {
+  const c = await db()
+  // Mỗi lát của số đo phải có ô mang tên: một tỉnh hai phường, hai dự án theo chữ bài. Thẻ thứ 12 để trống khu vực và dự án.
+  await c.query(`INSERT INTO areas (id, parent_id, region_type, name, country_code) VALUES ('nb16-tinh', NULL, 'market', 'Tỉnh thử', 'VN'),
+    ('nb16-p1', 'nb16-tinh', 'submarket', 'Phường thử 1', 'VN'), ('nb16-p2', 'nb16-tinh', 'submarket', 'Phường thử 2', 'VN')`)
   const gop = (o: unknown, trang_thai = "co") => ({ hien: "doc-gop", o_nguoi: [], cach_doc: { "doc-gop": { trang_thai, o } } })
   for (const i of XAO) {
     const bam = (k: string) => `${k}-${String((i * 7 + 3) % 12).padStart(2, "0")}`
-    await the(MA_CUON[i], CUON, { stratum: NGAY, bam: bam("c"), draft: gop({ building: i % 3 ? "qa1" : "qa2", area_m2: "64" }, i % 4 ? "co" : "khong-tin") })
+    const ref = await the(MA_CUON[i], CUON, { stratum: NGAY, bam: bam("c"), draft: gop({ building: i % 3 ? "qa1" : "qa2", area_m2: "64", project: i === 11 ? null : i % 3 ? "du-an-a" : "du-an-b" }, i % 4 ? "co" : "khong-tin") })
+    if (i < 11) await c.query(`INSERT INTO sale_offer_records (offer_id, originating_system_key, kind, price_vnd, area_m2, area_id, first_seen, last_seen, post_ids, source) VALUES ($1, $2, 'sale', 2900000000, 64, $3, now(), now(), ARRAY[$2], 'S03')`, [`offer_nb16_cuon_${i}`, ref, i % 3 ? "nb16-p1" : "nb16-p2"])
     await the(MA_DO2[i], DO2_LAT, { stratum: NGAY, bam: bam("d"), draft: { muc: "toa", offer_id: `offer_nb16_${i}`, ...gop({}), cach_doc: { "gan-can": { trang_thai: "co", o: { building: i % 2 ? "QA1" : "QA3" } } } } })
   }
   for (const i of XAO) {
@@ -186,6 +192,11 @@ test("NB16-AC-1 bảng đối chiếu trả nhãn theo thứ tự đã lưu, dù
   const day = (m: Hai) => haiDay(c, [QUA_CHI_MUC, QUA_BANG], async () => (await m.doiChieu(U1, THE_SO, c))!.cuaToi, (r) => r.field)
   soThuTu(await day(await that<Hai>(HAI)), luu, LOI_1)
   phaiDo(await day(await boThuTu<Hai>(HAI)), luu, LOI_1, "NB16-AC-1 tiền đề: cách đọc không đổi")
+  // «Thứ tự đã lưu» đi qua chính hàm Lưu của màn: DB tự cấp id, không gán tay.
+  await the(THE_LUU, "nb16-so", { stratum: "g1" })
+  const rows = MUOI_HAI.map(([field, value]) => ({ field, value, not_stated: value === null, basis: "chu_bai" })) as LabelRow[]
+  assert.deepEqual(await (await that<Lq>(LQ)).ghiNhan(c, U1, "nb16-so", THE_LUU, rows), { ok: true })
+  soThuTu(await haiDay(c, [QUA_CHI_MUC, QUA_BANG], async () => (await (await that<Hai>(HAI)).doiChieu(U1, THE_LUU, c))!.cuaToi, (r) => r.field), luu, LOI_1)
 })
 
 // ---- AC-2 ----
@@ -279,7 +290,14 @@ test("NB16-AC-4 số đo đêm giống hệt khi thẻ về khác thứ tự", a
   assert.deepEqual(so1(lech1.x), goc1, LOI)
   assert.ok(goc1.giu.dong.some((r: { tuan_nay: { giu: number } }) => r.tuan_nay.giu > 0), "số giữ nháp phải khác 0")
   assert.ok(goc1.bo.some((r) => r.tuan_nay.bo > 0), "số bỏ sót phải khác 0")
-  assert.ok(/[1-9]/.test(JSON.stringify(goc1.lat)), "lát của số đo phải khác 0")
+  // Lát: đủ mười hai thẻ ở mỗi chiều, chia ra ô mang tên chứ không dồn vào ô «chưa gắn».
+  assert.deepEqual(Object.fromEntries(Object.entries(goc1.lat).map(([k, v]) => [k, (v as { o: unknown }).o])), {
+    thi_truong: { "nb16-tinh": 11, "khong-tin-hieu": 1, "chua-co-danh-ba": 0 },
+    phuong: { "nb16-p1": 7, "nb16-p2": 4, "khong-tin-hieu": 1, "chua-co-danh-ba": 0 },
+    du_an: { "khong-tin-hieu": 1, "chua-co-danh-ba": 11 },
+    du_an_theo_chu: { "theo-chu-bai:du-an-a": 7, "theo-chu-bai:du-an-b": 4, "khong-tin-hieu": 1, "chua-co-danh-ba": 0 },
+    toa: { "khong-tin-hieu": 0, "chua-co-danh-ba": 12 },
+  }, "lát của số đo")
 
   const soat = await d2.docTheSoat(c)
   const lech2 = await docLech(c, [GOP_BAM, GOP_XEP], () => d2Bo.docTheSoat(c), ma, soat)
@@ -292,8 +310,10 @@ test("NB16-AC-4 số đo đêm giống hệt khi thẻ về khác thứ tự", a
   await c.query("BEGIN")
   try {
     await c.query("UPDATE eval_labels SET value = 'qa9' WHERE field = 'building' AND item_id IN ($1, $2)", [MA_CUON[1], MA_DO2[1]])
+    await c.query("UPDATE eval_label_items SET draft = jsonb_set(draft, '{cach_doc,doc-gop,o,project}', '\"du-an-c\"') WHERE item_id = $1", [MA_CUON[2]])
     const doi1 = so1(await d1Bo.docThe(c, NGAY)), doi2 = await d2Bo.ganDung(c, NGAY)
     assert.throws(() => assert.deepEqual(doi1, goc1, LOI), (e: Error) => e.message.startsWith(LOI), "chiều đỏ không đỏ: số của DO1")
+    for (const k of ["giu", "lat"] as const) assert.throws(() => assert.deepEqual(doi1[k], goc1[k], LOI), (e: Error) => e.message.startsWith(LOI), `chiều đỏ không đỏ: ${k} của DO1`)
     assert.throws(() => assert.deepEqual(doi2, goc2, LOI), (e: Error) => e.message.startsWith(LOI), "chiều đỏ không đỏ: số của DO2")
   } finally { await c.query("ROLLBACK") }
 })
