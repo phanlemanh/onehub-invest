@@ -51,6 +51,23 @@ const DANG_XIN: KetQuaHoi = {
   truoc: null,
 }
 
+/** Máy chủ xem trạng thái kênh mất tới 15 giây; quá 20 giây là lời hỏi treo, bỏ để nhịp sau hỏi lại. */
+const HOI_TOI_DA_MS = 20_000
+/** Lời xin mã trả sau nhiều nhất khoảng 30 giây: dừng lượt cũ 10 giây, chờ ảnh 20 giây. */
+const XIN_TOI_DA_MS = 60_000
+/** Mã QR sống 100 giây; máy chủ ẩn trước, trang tự ẩn khi không hỏi được máy chủ. */
+const QR_SONG_MS = 100_000
+
+async function fetchCoHan(url: string, ms: number, init?: RequestInit): Promise<Response> {
+  const c = new AbortController()
+  const hen = setTimeout(() => c.abort(), ms)
+  try {
+    return await fetch(url, { ...init, signal: c.signal })
+  } finally {
+    clearTimeout(hen)
+  }
+}
+
 function Header({ children }: { children?: React.ReactNode }) {
   return (
     <Frame className="w-full">
@@ -163,6 +180,9 @@ function LocalAccounts() {
     }
   }, [selected, applyGroups])
 
+  /** Mã QR của từng tài khoản và lúc trang thấy nó lần đầu. */
+  const maTuRef = useRef<Record<string, { qr: string; luc: number }>>({})
+
   const ghiDangNhap = useCallback((accountId: string, v: KetQuaHoi | undefined) => {
     dangNhapRef.current = { ...dangNhapRef.current, [accountId]: v }
     setDangNhap(dangNhapRef.current)
@@ -171,13 +191,15 @@ function LocalAccounts() {
   /** Hỏi trạng thái đăng nhập một lần. Mất mạng hay lỗi thì giữ trạng thái đang có, nhịp sau hỏi lại. */
   const hoiDangNhap = useCallback(
     async (accountId: string): Promise<KetQuaHoi | null> => {
+      if (dangXinRef.current[accountId] !== undefined) return null
       const luot = luotRef.current[accountId]
       try {
-        const r = await fetch(`${LOGIN}?account=${encodeURIComponent(accountId)}`)
+        const r = await fetchCoHan(`${LOGIN}?account=${encodeURIComponent(accountId)}`, HOI_TOI_DA_MS)
         if (!r.ok) return null
         const v = (await r.json()) as KetQuaHoi
         if (luotRef.current[accountId] !== luot) return null
         ghiDangNhap(accountId, v)
+        if (v.trangThai === null) setHop((h) => (h === accountId ? null : h)) // không còn lượt nào để nói tới
         return v
       } catch {
         return null
@@ -191,9 +213,10 @@ function LocalAccounts() {
   useEffect(() => {
     if (!selected) return
     let stale = false
-    hoiDangNhap(selected).then((v) => {
+    void (async () => {
+      const v = await hoiDangNhap(selected)
       if (!stale && v?.processAlive && v.qrBase64) setHop(selected)
-    })
+    })()
     return () => {
       stale = true
     }
@@ -207,7 +230,7 @@ function LocalAccounts() {
     let hen: ReturnType<typeof setTimeout>
     const nhip = async () => {
       const ids = canHoi(maTaiKhoan.split(" "), dangNhapRef.current)
-      await Promise.all(ids.filter((id) => dangXinRef.current[id] === undefined).map(hoiDangNhap))
+      await Promise.all(ids.map(hoiDangNhap))
       if (!dung) hen = setTimeout(nhip, hop ? 3000 : 10_000)
     }
     void nhip()
@@ -216,6 +239,17 @@ function LocalAccounts() {
       clearTimeout(hen)
     }
   }, [maTaiKhoan, hop, hoiDangNhap])
+
+  const qrDangHien = hop ? (dangNhap[hop]?.qrBase64 ?? null) : null
+  useEffect(() => {
+    if (!hop || !qrDangHien) return
+    if (maTuRef.current[hop]?.qr !== qrDangHien) maTuRef.current[hop] = { qr: qrDangHien, luc: Date.now() }
+    const hen = setTimeout(
+      () => ghiDangNhap(hop, { ...DANG_XIN, trangThai: { ...DANG_XIN.trangThai!, ma: "ma-het-han" } }),
+      maTuRef.current[hop].luc + QR_SONG_MS - Date.now()
+    )
+    return () => clearTimeout(hen)
+  }, [hop, qrDangHien, ghiDangNhap])
 
   /** Xin mã QR cho một tài khoản — tạo mới, đăng nhập lại hay «Mã QR mới». Hộp mở ngay, không chờ mã. */
   const startQr = useCallback(
@@ -227,7 +261,7 @@ function LocalAccounts() {
       setHop(accountId)
       let loi: string | null = null
       try {
-        const r = await fetch(LOGIN, {
+        const r = await fetchCoHan(LOGIN, XIN_TOI_DA_MS, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ accountId }),

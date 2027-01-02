@@ -4,6 +4,7 @@
 // An toàn Zalo (.claude/rules/zalo-safety.md): CHỈ openclaw giả, HOME giả, nhật ký giả. Rào `assertRao` chạy trước ca đầu
 // và trên MỌI bản sao đột biến. Kết quả mong đợi viết trước, không lấy từ mã đang thử.
 // Ca không cần DB chạy được bằng --test-name-pattern; ca qua route mở lược đồ tạm khi cần (phienDb), chỉ chạy trên M5.
+import { dom } from "./helpers/dom-gia" // đứng đầu: react-dom xem có DOM hay không ngay lúc nạp
 import { after, before, test, type TestContext } from "node:test"
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
@@ -13,6 +14,8 @@ import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import pg from "pg"
+import { act } from "react"
+import { createRoot } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 
 import { luocDoPhienAdmin, taoNguoi } from "./helpers/phien-thu"
@@ -67,6 +70,7 @@ function assertRao(goc: string, p: ReturnType<Admin["zaloAdminPaths"]>, h: strin
 /**
  * openclaw giả. Cờ trong thư mục `co`, theo tài khoản: `<id>.tre` giây chờ trước khi ghi ảnh · `<id>.khong-ma` không ghi
  * ảnh · `<id>.thoat` mã thoát (thiếu thì chạy mãi) · `<id>.li` bỏ qua SIGTERM · `<id>.dung-cham` giây chờ sau SIGTERM ·
+ * `<id>.sach` thoát 0 khi nhận SIGTERM · `<id>.con` mở một tiến trình con bỏ qua SIGTERM, pid ghi vào `<id>.con-pid` ·
  * `status` đầu ra của `channels status` (thiếu thì thoát 1). Ảnh mang pid nên mỗi lượt một ảnh khác nhau.
  */
 const OPENCLAW_GIA = (c: string, qr: string, spy: string) => `#!/bin/sh
@@ -74,7 +78,8 @@ printf '%s pid=%s\\n' "$*" "$$" >> "${spy}"
 if [ "$2" = "status" ]; then [ -f "${c}/status" ] || exit 1; cat "${c}/status"; exit 0; fi
 for id in "$@"; do :; done
 dung() { [ -f "${c}/$id.dung-cham" ] && sleep "$(cat "${c}/$id.dung-cham")"; printf 'dung pid=%s\\n' "$$" >> "${spy}"; exit 143; }
-if [ -f "${c}/$id.li" ]; then trap '' TERM; else trap dung TERM; fi
+if [ -f "${c}/$id.li" ]; then trap '' TERM; elif [ -f "${c}/$id.sach" ]; then trap 'exit 0' TERM; else trap dung TERM; fi
+if [ -f "${c}/$id.con" ]; then (trap '' TERM; exec sleep 30) & echo "$!" > "${c}/$id.con-pid"; fi
 [ -f "${c}/$id.tre" ] && sleep "$(cat "${c}/$id.tre")"
 [ -f "${c}/$id.khong-ma" ] || printf 'QR-%s-%s' "$id" "$$" > "${qr}/openclaw-zalouser-qr-$id.png"
 while [ ! -f "${c}/$id.thoat" ]; do sleep 0.05; done
@@ -532,18 +537,42 @@ test("VH6-AC-6c «Mã QR mới» dừng lượt cũ trước rồi mới chạy 
   const khongDung = await saoAdmin("khong-dung-cu", [["await dungLuot(logins.get(accountId));", ""]])
   await khongDung.startZaloLogin("t5")
   await khongDung.startZaloLogin("t5")
-  assert.equal(spyCua("t5").map(pidCua).filter(songPid).length, 2, "bản sao không dừng lượt cũ phải còn hai tiến trình")
+  const [cu, moi] = spyCua("t5").map(pidCua)
+  assert.deepEqual([cu, moi].map(songPid), [true, true], "bản sao không dừng lượt cũ phải còn hai tiến trình")
+  // Nhờ bản sao ấy có một lượt đầu còn sống sau lượt hai: cho nó thoát muộn.
+  process.kill(cu, "SIGTERM")
+  await choToi(() => !songPid(cu), "lượt đầu thoát")
+  await ngu(50)
+  const con = await khongDung.zaloLoginStatus("t5")
+  assert.deepEqual([anh(con.qrBase64), con.processAlive, con.luot?.ketThuc], [`QR-t5-${moi}`, true, null], "sự kiện thoát muộn của lượt đầu không ghi vào lượt hai")
 })
 
-test("VH6-AC-6d hai lời xin mã cùng lúc: một tiến trình sống, mã là của lượt cuối", async () => {
-  const [, hai] = await Promise.all([admin.startZaloLogin("t6"), admin.startZaloLogin("t6")])
+test("VH6-AC-6d hai lời xin mã cùng lúc: một tiến trình sống, mã đang hiện là của đúng tiến trình ấy", async () => {
+  // Hai lời cùng lúc vào hàng đợi theo thứ tự nào cũng được; lời bị thay có thể về tay không, lời còn lại phải có mã.
+  const ra = await Promise.all([admin.startZaloLogin("t6"), admin.startZaloLogin("t6")])
   const song = spyCua("t6").map(pidCua).filter(songPid)
   assert.equal(song.length, 1)
-  assert.equal(anh(hai.qrBase64), `QR-t6-${song[0]}`)
+  assert.ok(ra.some((r) => anh(r.qrBase64) === `QR-t6-${song[0]}`))
+  assert.equal(anh((await admin.zaloLoginStatus("t6")).qrBase64), `QR-t6-${song[0]}`)
   await admin.cancelZaloLogin("t6")
   const khongHang = await saoAdmin("bo-hang-doi", [["(hangDoi.get(accountId) ?? Promise.resolve()).then(viec)", "viec()"]])
   await Promise.all([khongHang.startZaloLogin("t7"), khongHang.startZaloLogin("t7")])
-  assert.equal(spyCua("t7").map(pidCua).filter(songPid).length, 2, "bản sao bỏ hàng đợi phải để hai tiến trình sống")
+  await choToi(() => spyCua("t7").map(pidCua).filter(songPid).length === 2, "bản sao bỏ hàng đợi phải để hai tiến trình sống")
+})
+
+test("VH6-AC-6j lượt do trang dừng mà thoát 0 thì không phải đăng nhập thành công; tiến trình con lì cũng bị dừng", async () => {
+  datCo("t14.sach")
+  datCo("t14.con")
+  await admin.startZaloLogin("t14")
+  const con = Number(readFileSync(join(co, "t14.con-pid"), "utf8"))
+  assert.ok(songPid(con))
+  await admin.startZaloLogin("t14")
+  const sau = await admin.zaloLoginStatus("t14")
+  assert.equal(sau.thanhCong, null, "xin mã mới: lượt cũ không được tính là đăng nhập xong")
+  await choToi(() => !songPid(con), "tiến trình con của lượt cũ")
+  await admin.cancelZaloLogin("t14")
+  assert.equal((await admin.zaloLoginStatus("t14")).thanhCong, null, "huỷ: không được tính là đăng nhập xong")
+  await choToi(() => !songPid(Number(readFileSync(join(co, "t14.con-pid"), "utf8"))), "tiến trình con của lượt bị huỷ")
 })
 
 test("VH6-AC-6e lệnh hỏng thì trả ngay, không chờ đủ 20 giây", async () => {
@@ -704,6 +733,19 @@ test("VH6-AC-3c AC-4b qua route: bài tới mà không vào kho, rồi vào kho;
   ghiHook(post({ gio: luc(moc + 2000), tk: "t24" }))
   assert.deepEqual([(await hoi("t24")).trangThai?.ma, (await hoi("t24")).trangThai?.luc], ["co-bai", luc(moc + 2000)])
   t.mock.timers.reset()
+})
+
+test("VH6-AC-5e đồng hồ máy lùi lại thì không dùng trạng thái kênh đã nhớ từ giờ tương lai", async (t: TestContext) => {
+  const luc = Date.now()
+  t.mock.timers.enable({ apis: ["Date"], now: luc + 10 * 60_000 })
+  datCo("status", KENH_NOI.replace("ID", "t28"))
+  assert.equal(await admin.kenhNoi("t28"), true)
+  datCo("status", KENH_NOI.replace("ID", "t28").replace(" connected", " disconnected"))
+  assert.equal(await admin.kenhNoi("t28"), true, "trong 10 giây dùng lại câu đã nhớ")
+  t.mock.timers.setTime(luc)
+  assert.equal(await admin.kenhNoi("t28"), false)
+  t.mock.timers.reset()
+  rmSync(join(co, "status"))
 })
 
 test("VH6-AC-5d tám đầu ra trạng thái kênh qua route: chỉ kênh không nối thật mới ra «mất kết nối», và sau 60 giây", async (t: TestContext) => {
@@ -911,11 +953,10 @@ test("VH6-AC-7a hỏi mọi tài khoản còn đổi được, không chỉ tài
     ["bài không vào kho", kq(tt("khong-vao-kho", SAU)), true],
     ["mất kết nối", kq(tt("mat-noi", SAU)), true],
     ["không đọc được", kq(tt("khong-doc-duoc", SAU)), true],
-    ["có bài", kq(tt("co-bai", SAU)), false],
-    ["chưa có mã", kq(tt("chua-co-ma")), false],
-    ["chưa đăng nhập được", kq(tt("chua-dang-nhap")), false],
+    ["có bài, còn trong 60 phút", kq(tt("co-bai", SAU)), true],
+    ["chưa có mã", kq(tt("chua-co-ma")), true],
+    ["chưa đăng nhập được", kq(tt("chua-dang-nhap")), true],
     ["chưa có mã, lần trước còn chờ bài", kq(tt("chua-co-ma"), tt("cho-bai", SAU)), true],
-    ["chưa có mã, lần trước đã có bài", kq(tt("chua-co-ma"), tt("co-bai", SAU)), false],
   ]
   for (const [ten, v, mong] of bang) assert.deepEqual(man.canHoi(["acc2"], { acc2: v }), mong ? ["acc2"] : [], ten)
 
@@ -939,4 +980,156 @@ test("VH6-AC-8c khối dành cho máy chủ dựng ra như trước", () => {
   const TRUOC =
     '<div><div data-slot="frame"><div data-slot="frame-panel"><div><div data-slot="frame-panel-title" role="heading" aria-level="3">Tài khoản Zalo</div><div data-slot="frame-panel-description">Thêm tài khoản bằng QR · gán nhóm thu · 1 nhóm – 1 tài khoản</div></div></div></div><div data-slot="frame"><div data-slot="frame-panel"><div data-slot="skeleton"></div></div></div><p>Danh sách từ máy thu (cập nhật mỗi 15 phút). Thêm tài khoản, QR, bật/tắt nhóm chỉ làm được trên máy thu.</p></div>'
   assert.equal(renderToStaticMarkup(<ZaloAccounts isCloud />).replace(/ class="[^"]*"/g, ""), TRUOC)
+})
+
+// ---------- Trang thật trong jsdom, máy chủ giả, đồng hồ giả: vòng hỏi, hộp QR, huỷ ----------
+
+type LoiGoi = { m: string; id: string; tra: (v: man.KetQuaHoi) => void; hong: () => void }
+const KQ = (o: Partial<man.KetQuaHoi> = {}): man.KetQuaHoi => ({ qrBase64: null, processAlive: false, trangThai: null, truoc: null, ...o })
+const QUET = (qr: string) => KQ({ qrBase64: qr, processAlive: true, trangThai: tt("cho-quet") })
+
+async function moTrang(t: TestContext, ids: string[], tuDong: (g: LoiGoi) => void) {
+  const w = dom.window
+  const goc = w.document.body.appendChild(w.document.createElement("div"))
+  const root = createRoot(goc)
+  const g = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
+  const fetchCu = g.fetch
+  g.IS_REACT_ACT_ENVIRONMENT = true
+  t.after(async () => {
+    await act(async () => root.unmount())
+    t.mock.timers.reset()
+    goc.remove()
+    g.fetch = fetchCu
+    g.IS_REACT_ACT_ENVIRONMENT = false
+  })
+
+  const goi: LoiGoi[] = []
+  const taiKhoan = [...ids]
+  const ok = (b: unknown) => Promise.resolve(new Response(JSON.stringify(b), { headers: { "content-type": "application/json" } }))
+  g.fetch = ((url: string, o: RequestInit = {}) => {
+    const m = o.method ?? "GET"
+    const than = typeof o.body === "string" ? (JSON.parse(o.body) as { id?: string; accountId?: string }) : {}
+    if (url.includes("zalo/groups")) return ok({ groups: [] })
+    if (url.includes("zalo/accounts")) {
+      if (m === "POST") taiKhoan.push(than.id!)
+      return ok(m === "POST" ? { account: { accountId: than.id } } : { accounts: taiKhoan.map((id) => ({ accountId: id, name: null, profile: id, explicitGroups: true, enabledGroups: [] })) })
+    }
+    return new Promise((tra, hong) => {
+      const g: LoiGoi = { m, id: than.accountId ?? new URL(url, w.location.href).searchParams.get("account")!, tra: (v) => void ok(v).then(tra), hong: () => hong(new TypeError("fetch failed")) }
+      o.signal?.addEventListener("abort", () => hong(o.signal!.reason))
+      goi.push(g)
+      tuDong(g)
+    })
+  }) as typeof fetch
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.parse(utc("19:38")) })
+  const yen = () => act(async () => { for (let i = 0; i < 12; i++) await new Promise((r) => setImmediate(r)) })
+  const qua = async (giay: number) => {
+    for (let i = 0; i < giay; i++) {
+      await act(async () => t.mock.timers.tick(1000))
+      await yen()
+    }
+  }
+  await act(async () => root.render(<ZaloAccounts />))
+  await yen()
+  const hop = () => w.document.querySelector("[role=dialog]")
+  const nut = (chu: string, trong: ParentNode = w.document) => [...trong.querySelectorAll("button")].find((b) => b.textContent?.trim() === chu)
+  return {
+    goi,
+    w,
+    yen,
+    qua,
+    hop,
+    nut,
+    bam: async (chu: string, trong?: ParentNode) => {
+      const b = nut(chu, trong)
+      assert.ok(b, `không có nút «${chu}»`)
+      await act(async () => b.click())
+      await yen()
+    },
+    /** Hàng tài khoản: khối chứa mã tài khoản và nhãn của nó. */
+    hang: (id: string) => [...w.document.querySelectorAll("[data-slot=item]")].find((e) => e.textContent?.includes(id))?.textContent ?? "",
+    dem: (m: string, id: string) => goi.filter((g) => g.m === m && g.id === id).length,
+  }
+}
+
+test("VH6-AC-7c trang hỏi cả tài khoản không được chọn khi hộp đã đóng; hết 60 phút thì nhãn mất", async (t: TestContext) => {
+  let kq = KQ({ trangThai: tt("cho-bai", SAU) })
+  const tr = await moTrang(t, ["default", "acc2"], (g) => g.tra(g.id === "acc2" ? kq : KQ()))
+  assert.match(tr.hang("acc2"), /Chờ bài đầu tiên/)
+  assert.doesNotMatch(tr.hang("default"), /Chờ bài/)
+  kq = KQ({ trangThai: tt("co-bai", { ...SAU, luc: utc("19:39") }) })
+  await tr.qua(10)
+  assert.match(tr.hang("acc2"), /Bài mới đầu tiên lúc 19:39/)
+  kq = KQ() // máy chủ thôi giữ trạng thái
+  await tr.qua(10)
+  assert.doesNotMatch(tr.hang("acc2"), /Bài mới/)
+  const n = tr.dem("GET", "acc2")
+  await tr.qua(30)
+  assert.equal(tr.dem("GET", "acc2"), n, "không còn gì để theo thì thôi hỏi")
+})
+
+test("VH6-AC-7d mất mạng một nhịp hay một lời hỏi treo: giữ nhãn đang có, nhịp sau hỏi tiếp", async (t: TestContext) => {
+  let lam: (g: LoiGoi) => void = (g) => g.tra(KQ({ trangThai: tt("cho-bai", SAU) }))
+  const tr = await moTrang(t, ["default"], (g) => lam(g))
+  lam = (g) => g.hong()
+  await tr.qua(10)
+  assert.match(tr.hang("default"), /Chờ bài đầu tiên/)
+  lam = () => {} // treo, không bao giờ trả lời
+  await tr.qua(10)
+  const n = tr.dem("GET", "default")
+  lam = (g) => g.tra(KQ({ trangThai: tt("co-bai", { ...SAU, luc: utc("19:39") }) }))
+  await tr.qua(35)
+  assert.ok(tr.dem("GET", "default") > n, "lời hỏi treo không được làm đứng vòng hỏi")
+  assert.match(tr.hang("default"), /Bài mới đầu tiên lúc 19:39/)
+})
+
+test("VH6-AC-6k thêm tài khoản: hộp giữ «Đang xin mã QR» và nút huỷ suốt lúc chờ mã", async (t: TestContext) => {
+  let post: LoiGoi | undefined
+  const tr = await moTrang(t, ["default"], (g) => {
+    if (g.m === "POST") post = g
+    else g.tra(KQ())
+  })
+  const o = tr.w.document.querySelector<HTMLInputElement>("input[aria-label='Mã tài khoản mới']")!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(tr.w.HTMLInputElement.prototype, "value")!.set!.call(o, "acc9")
+    o.dispatchEvent(new tr.w.Event("input", { bubbles: true }))
+  })
+  await act(async () => void o.form!.dispatchEvent(new tr.w.Event("submit", { bubbles: true, cancelable: true })))
+  await tr.qua(6)
+  assert.ok(post, "chưa gửi lời xin mã")
+  assert.match(tr.hop()?.textContent ?? "", /Đang xin mã QR/)
+  assert.ok(tr.nut("Huỷ đăng nhập", tr.hop()!))
+  post.tra(QUET("QQ=="))
+  await tr.yen()
+  assert.match(tr.hop()?.textContent ?? "", /Đang chờ quét/)
+  assert.ok(tr.hop()!.querySelector("img")?.src.endsWith("QQ=="))
+})
+
+test("VH6-AC-6l mất mạng quá 100 giây thì trang tự ẩn mã; xin mã mới hay huỷ thì phản hồi cũ về muộn bị bỏ", async (t: TestContext) => {
+  let dut = false
+  const post: LoiGoi[] = []
+  const tr = await moTrang(t, ["default"], (g) => {
+    if (g.m === "POST") post.push(g)
+    else if (g.m === "DELETE") g.tra(KQ())
+    else if (dut) g.hong()
+    else g.tra(post.length ? QUET("QQ==") : KQ())
+  })
+  await tr.bam("Đăng nhập QR")
+  post[0].tra(QUET("QQ=="))
+  await tr.yen()
+  dut = true
+  await tr.qua(95)
+  assert.ok(tr.hop()!.querySelector("img"), "95 giây mã còn quét được")
+  await tr.qua(6)
+  assert.equal(tr.hop()!.querySelector("img"), null)
+  assert.match(tr.hop()!.textContent ?? "", /Mã đã hết hạn/)
+
+  await tr.bam("Mã QR mới", tr.hop()!)
+  assert.match(tr.hop()!.textContent ?? "", /Đang xin mã QR/)
+  await tr.bam("Huỷ đăng nhập", tr.hop()!)
+  assert.equal(tr.dem("DELETE", "default"), 1)
+  post[1].tra(QUET("Qg=="))
+  await tr.yen()
+  assert.equal(tr.hop(), null, "mã về sau khi huỷ không mở lại hộp")
+  assert.doesNotMatch(tr.hang("default"), /Đang chờ quét/)
 })

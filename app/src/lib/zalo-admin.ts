@@ -366,7 +366,7 @@ export type LuotDangNhap = {
   ketThuc: { luc: number; ma: number | null } | null;
 };
 type DauAnh = { mtimeMs: number; size: number } | null;
-type LoginHandle = { child: ChildProcess; luot: LuotDangNhap; anhCu: DauAnh; xong: Promise<void> };
+type LoginHandle = { child: ChildProcess; luot: LuotDangNhap; anhCu: DauAnh; xong: Promise<void>; biDung: boolean };
 const logins = new Map<string, LoginHandle>();
 /** Lượt gần nhất thoát 0 của mỗi tài khoản — lượt hỏng sau nó không xoá được mốc này. */
 const thanhCong = new Map<string, LuotDangNhap>();
@@ -416,11 +416,11 @@ async function dungLuot(h: LoginHandle | undefined): Promise<void> {
     let hen: ReturnType<typeof setTimeout>;
     return Promise.race([h.xong, new Promise<void>((r) => (hen = setTimeout(r, CHO_DUNG_MS)))]).finally(() => clearTimeout(hen));
   };
+  h.biDung = true;
   gui("SIGTERM");
   await choThoat();
-  if (h.luot.ketThuc) return;
-  gui("SIGKILL");
-  await choThoat();
+  gui("SIGKILL"); // cả khi lệnh đã thoát: tiến trình con còn sống sẽ ghi ảnh đè lên lượt sau
+  if (!h.luot.ketThuc) await choThoat();
 }
 
 const xemNhatKy = async (): Promise<LuotDangNhap["nhatKy"]> => {
@@ -471,7 +471,8 @@ export async function startZaloLogin(
     });
     const xong = new Promise<void>((ra) => {
       const ghi = (ma: number | null) => {
-        luot.ketThuc ??= { luc: Date.now(), ma };
+        // Trang vừa dừng lệnh này: thoát 0 là thoát sạch theo lệnh dừng, không phải đã quét.
+        luot.ketThuc ??= { luc: Date.now(), ma: ma === 0 && moi.biDung ? null : ma };
         if (luot.ketThuc.ma === 0) thanhCong.set(accountId, luot);
         ra();
       };
@@ -479,7 +480,7 @@ export async function startZaloLogin(
       proc.once("error", () => ghi(null));
     });
     proc.unref();
-    const moi = { child: proc, luot, anhCu, xong };
+    const moi: LoginHandle = { child: proc, luot, anhCu, xong, biDung: false };
     logins.set(accountId, moi);
     return moi;
   });
@@ -546,7 +547,8 @@ export function trangThaiKenh(stdout: string, accountId: string): boolean | null
 /** Kênh của tài khoản đang nối không; gateway không trả lời thì null. */
 export async function kenhNoi(accountId: string): Promise<boolean | null> {
   if (!isZaloAdminAvailable()) return null;
-  if (!statusCache || Date.now() - statusCache.at > NHO_TRANG_THAI_MS) {
+  // Trị tuyệt đối: đồng hồ máy chỉnh lùi thì câu đã nhớ mang giờ tương lai, không được coi là còn mới.
+  if (!statusCache || Math.abs(Date.now() - statusCache.at) > NHO_TRANG_THAI_MS) {
     const text = run(OPENCLAW, ["channels", "status"], { timeout: 15000 }).then((r) => r.stdout);
     statusCache = { at: Date.now(), text };
   }

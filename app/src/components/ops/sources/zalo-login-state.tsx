@@ -16,21 +16,19 @@ export type KetQuaHoi = {
   truoc: TrangThaiDangNhap | null
 }
 
-/** Trạng thái không tự đổi nữa nếu người vận hành không bấm gì. */
-const DUNG: readonly MaTrangThai[] = ["co-bai", "chua-co-ma", "chua-dang-nhap"]
-
 /** Trạng thái hiện ở hàng tài khoản: lượt mới không ra mã thì lần đăng nhập trước vẫn là câu trả lời đúng. */
 export function trangThaiHang(kq: KetQuaHoi | undefined): TrangThaiDangNhap | null {
   return kq?.truoc ?? kq?.trangThai ?? null
 }
 
-/** Tài khoản cần hỏi lại ở nhịp này: chưa hỏi lần nào, hoặc trạng thái còn tự đổi được. */
+/**
+ * Tài khoản cần hỏi lại ở nhịp này: chưa hỏi lần nào, hoặc máy chủ còn giữ trạng thái. Có bài rồi vẫn hỏi: máy chủ thôi giữ
+ * sau 60 phút thì nhãn phải mất, không để giờ bài hôm qua đứng trên trang; tab khác xin mã mới thì tab này cũng thấy.
+ */
 export function canHoi(accountIds: string[], kq: Record<string, KetQuaHoi | undefined>): string[] {
   return accountIds.filter((id) => {
     const v = kq[id]
-    if (!v) return true
-    const t = trangThaiHang(v)
-    return t !== null && !DUNG.includes(t.ma)
+    return !v || v.trangThai !== null
   })
 }
 

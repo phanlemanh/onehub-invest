@@ -64,7 +64,9 @@ export async function POST(req: Request) {
   const accountId = typeof raw === "string" ? raw : "";
   try {
     const r = await ghiRoiLam(q.actor, "zalo.admin", { thao_tac: "login.start", accountId }, () => startZaloLogin(accountId));
-    return NextResponse.json({ ...(await docTrangThai(accountId)), ...r });
+    const t = await docTrangThai(accountId);
+    // Lời xin mã bị một lời khác thay thì về tay không: trả mã của lượt đang chạy.
+    return NextResponse.json({ ...r, ...t, qrBase64: t.qrBase64 ?? r.qrBase64 });
   } catch (e) {
     if (!(e instanceof LoiViec)) return NextResponse.json({ error: "không ghi được nhật ký — không bắt đầu đăng nhập" }, { status: 500 });
     return NextResponse.json(
