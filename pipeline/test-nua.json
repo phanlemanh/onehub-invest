@@ -212,7 +212,8 @@
     "scripts/ghi-phan-doi.test.mjs",
     "scripts/ghi-phan-doi-db.test.mjs",
     "scripts/do-phuong.test.mjs",
-    "scripts/lan-nhanh-s03.test.mjs"
+    "scripts/lan-nhanh-s03.test.mjs",
+    "sync-cloud-nam-bang-pg.test.mjs"
   ],
   "_itest": [
     "scripts/thu-so-s06-hong.itest.mjs"
