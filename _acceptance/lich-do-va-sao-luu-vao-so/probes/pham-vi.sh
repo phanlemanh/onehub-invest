@@ -3,9 +3,9 @@
 # đúng tệp nhật ký; rồi soát chữ mọi tệp vòng thêm hoặc đổi bằng soat-chu.mjs. Sửa mã sau CUOI thì phải ghi lại CUOI.
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
-# GOC là main có PL22, đúng commit đã lấy vào nhánh; CUOI là commit mã cuối của vòng.
-GOC=c63664b5d08bb6d8c1d38be8591ab0f26930b450
-CUOI=ecb6ba1a3abc9610754c4daff927c18cf249e2f0
+# GOC là main đã lấy vào nhánh trước lượt chấm 2 (02/01); CUOI là commit mã cuối của vòng.
+GOC=6a11d10e054694298d6930dd0222024a47955141
+CUOI=f43239785dfba414a47fdc628299db952ccc78d3
 MA=(app agent collector data-api db pipeline scripts tools)
 MONG="app/src/components/ops/collections/luot-chay.tsx
 app/src/lib/luot-chay-danh-muc.ts

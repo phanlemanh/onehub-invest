@@ -13,7 +13,7 @@ const GOC_KHO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.
 const git = (...a) => execFileSync("git", a, { cwd: GOC_KHO, encoding: "utf8", maxBuffer: 1 << 28 });
 const SLUG = "lich-do-va-sao-luu-vao-so", HO_SO = `_acceptance/${SLUG}`;
 /** main mà vòng này lấy vào; commit của vòng là commit sau đó có tên hồ sơ ở cuối dòng đầu, hoặc commit gộp vào hay từ nhánh của vòng. */
-const GOC = "c63664b5d08bb6d8c1d38be8591ab0f26930b450", CUOI = "ecb6ba1a3abc9610754c4daff927c18cf249e2f0";
+const GOC = "6a11d10e054694298d6930dd0222024a47955141", CUOI = "f43239785dfba414a47fdc628299db952ccc78d3";
 const CUA_VONG = new RegExp(`\\(${SLUG}\\)$|\\bfeat/${SLUG}$|^(?:Gate \\d[^:]*: ${SLUG}\\b|repin\\(${SLUG}\\))`);
 /** Tệp máy sinh từ mọi hồ sơ của kho: chữ trong đó thuộc hồ sơ khác, có lưới riêng của kho. */
 const MAY_SINH = new Set(["PRODUCT-MAP.md", "LO-TRINH.html"]);
