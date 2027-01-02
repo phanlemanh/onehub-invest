@@ -5,9 +5,9 @@ slug: bieu-do-vong-phut
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [ui, cli]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02T02:04:27Z
 lo_trinh_ma: BT37
 design_doc: docs/superpowers/specs/2027-01-01-bieu-do-vong-phut-design.md
 ---
