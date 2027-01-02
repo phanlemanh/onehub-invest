@@ -36,14 +36,14 @@ node pipeline/xep-hang-gia.mjs
 
 ## 3. Số chạy thử
 
-| Số | Đo 30/12 trên DB máy thu, chỉ đọc | Bản chép ở M5 | Sau khi áp |
+| Số | Đo 30/12 trên DB máy thu, luật lúc duyệt phạm vi | Bản chép ở M5 (tin tới 30/12, xếp hạng 02/01), luật sẽ áp | Sau khi áp |
 |---|---|---|---|
-| Tin thuê S03 trên màn | 1.788 | chưa đo | |
-| Dòng thuê S03 trên màn | 1.679 (93,9%) | chưa đo | |
-| Tin bán S03 trên màn | 720 | chưa đo | |
-| Dòng bán S03 trên màn | 527 (73,2%) | chưa đo | |
-| Dòng lặp có bằng chứng, thuê và bán | 0 và 0 | chưa đo | |
-| Thời gian thêm của bước xếp hạng | chưa đo | chưa đo, trần 15 giây | |
+| Tin thuê S03 trên màn | 1.788 | 1.697 | |
+| Dòng thuê S03 trên màn | 1.679 (93,9%) | 1.600 (94,3%) | |
+| Tin bán S03 trên màn | 720 | 709 | |
+| Dòng bán S03 trên màn | 527 (73,2%) | 528 (74,5%) | |
+| Dòng lặp có bằng chứng, thuê và bán | 0 và 0 | 0 và 0 | |
+| Thời gian thêm của bước xếp hạng | chưa đo | 7,9 giây, trần 15 giây | |
 
 Số tin đổi theo ngày; thứ phải khớp là dòng trên tin. Sau khi áp mà dòng trên tin lệch quá 3 điểm phần trăm so với bản chép thì dừng và báo, không tự sửa cho khớp.
 
