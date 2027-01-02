@@ -27,8 +27,8 @@ function phanTu(url, kq, ghi) {
 }
 
 /**
- * Viết một bản thu zalo-agent. bai: [{ id, media, anh, chu }] — media là danh sách link (undefined = payload không có khoá media),
- * anh là { link: kq } (undefined = không có meta.mediaFiles). Trả tên bản thu.
+ * Viết một bản thu zalo-agent. bai: [{ id, media, anh, chu }] — media là danh sách link (undefined = payload không có khoá media,
+ * null = JSON null), anh là { link: kq } (undefined = không có meta.mediaFiles). Trả tên bản thu.
  */
 export function vietBanThu(goc, ts, bai, { city = "hanoi", thuLuc, coverage = { discovered: 1 }, manifest = true } = {}) {
   const ten = `${city}__zalo-agent__${ts}`;
@@ -45,7 +45,7 @@ export function vietBanThu(goc, ts, bai, { city = "hanoi", thuLuc, coverage = { 
       text: b.chu ?? `bài ${b.id}`, group: b.nhom ?? "Nhóm thử", agent_id: "thu", senderName: b.nguoi ?? null, senderId: null, conversationId: "1",
       ...(b.media === undefined ? {} : { media: b.media === null ? null : b.media.map((url) => ({ url })) }),
     },
-    meta: { city, agent: "thu", group: "Nhóm thử", ...(b.anh ? { mediaFiles: b.media.filter((u) => u in b.anh).map((u) => phanTu(u, b.anh[u], ghi)) } : {}) },
+    meta: { city, agent: "thu", group: "Nhóm thử", ...(b.anh ? { mediaFiles: (b.media ?? Object.keys(b.anh)).filter((u) => u in b.anh).map((u) => phanTu(u, b.anh[u], ghi)) } : {}) },
   }));
   ghi("items-0001.json.gz", gzipSync(Buffer.from(JSON.stringify(items))));
   const luc = thuLuc ?? `${ts.slice(0, 13)}:${ts.slice(13, 15)}:${ts.slice(15, 17)}.${ts.slice(17, 20) || "000"}Z`;

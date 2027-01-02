@@ -170,13 +170,14 @@ const T1 = "2026-11-10T010000000";
 const T2 = "2026-11-10T020000000";
 test("[luat-cu] bốn ca ghi như cũ: không danh sách ảnh · link mới · thiếu ảnh mà link còn · link đã bỏ", async () => {
   const goc = join(nha, "ac2");
-  const t1 = vietBanThu(goc, T1, ["vang", "null", "rong", "them", "thieu", "bo", "chua-co"].map((id) => ({ id, media: ["x", "y"], anh: id === "chua-co" ? undefined : { x: "ok", y: "ok" } })));
+  const t1 = vietBanThu(goc, T1, ["vang", "null", "rong", "them", "thieu", "bo", "chua-co", "null-co-anh"].map((id) => ({ id, media: ["x", "y"], anh: id === "chua-co" ? undefined : { x: "ok", y: "ok" } })));
   const t2 = vietBanThu(goc, T2, [
     { id: "vang" }, { id: "null", media: null }, { id: "rong", media: [] },
     { id: "them", media: ["x", "w", "y"], anh: { x: "ok", w: "ok", y: "ok" } },
     { id: "thieu", media: ["x", "y"], anh: { y: "timeout" } },
     { id: "bo", media: ["y"], anh: { y: "timeout" } },
     { id: "chua-co", media: ["x", "y"], anh: { x: "timeout", y: "ok" } },
+    { id: "null-co-anh", media: null, anh: { y: "timeout" } },
   ]);
   await xoaDb();
   for (const t of [t1, t2]) await nap(duong(goc, t));
@@ -188,10 +189,14 @@ test("[luat-cu] bốn ca ghi như cũ: không danh sách ảnh · link mới · 
     ["thieu", cu],
     ["bo", [`y ok @${T1}`]],
     ["chua-co", [`x timeout @${T2}`, `y ok @${T2}`]],
+    // bộ nạp ghi media JSON null, không phải SQL NULL, nên bài không còn link nào: ảnh không có trong bản sau rời đi như trước vòng này,
+    // ảnh có trong bản sau vẫn chọn bản tải được
+    ["null-co-anh", [`y ok @${T1}`]],
   ]) {
     assert.deepEqual(dau(bai[id].media_files), m, id);
     console.log(`[luat-cu] đạt: ${id}`);
   }
+  assert.equal(bai["null-co-anh"].media, null, "cột media theo bản nạp sau");
   const pha = chepBoNap(KHO, join(nha, "pha-giu-cu"), { nap: [["media_files = ${SQL_GOP_MEDIA_FILES}", "media_files = COALESCE(stg_zalo_posts.media_files, EXCLUDED.media_files)"]] });
   await xoaDb();
   for (const t of [t1, t2]) await nap(duong(goc, t), pha);
