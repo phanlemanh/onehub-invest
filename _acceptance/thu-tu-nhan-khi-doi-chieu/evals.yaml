@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: thu-tu-nhan-khi-doi-chieu
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 # Mọi lệnh chạm DB chạy trên M5, DB lượt dựng riêng. Test và rang/ viết ở S3.
 evals:
   - id: E1
