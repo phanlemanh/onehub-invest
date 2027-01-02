@@ -61,6 +61,14 @@ Khung GT19 giữ nguyên: chung dự án (chưa có thì chung phường), loạ
 
 Bán và thuê không bao giờ chung nhóm. Hai luật này không đổi con số nào ở mục 4.
 
+### Sửa 02/01/2027, sau đọc tay vòng 1 (Mạnh cho phép cả ba)
+
+- **Tin thuê bỏ dấu chữ giống**, chỉ còn mã và ảnh. 16 nhóm chỉ dựa vào chữ có 8 và 7 nhóm sai theo hai người đọc, phần lớn là bài gom nhiều căn; nhóm ảnh 0/90, nhóm mã 0/6.
+- **Tin bán bỏ dấu chung ảnh.** 9 nhóm bán mới chỉ dựa vào ảnh có 4 nhóm sai: ảnh chung là mặt bằng hay tờ quảng cáo.
+- **So mọi bản chữ của mỗi tin**, không dừng ở bốn bản đầu: bài đăng lại lần thứ năm trở đi bị bỏ qua, để sót một dòng bán lặp.
+
+Số ở mục 4 đo theo luật trước lần sửa này.
+
 ## 4. So các mức
 
 Đếm trên 1.788 tin thuê.

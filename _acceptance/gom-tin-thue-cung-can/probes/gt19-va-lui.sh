@@ -5,7 +5,11 @@ cd "$(dirname "$0")/../../.." || exit 2
 R=0; chay() { local ten="$1" t0=$SECONDS L; shift; L="$(mktemp)"; "$@" > "$L" 2>&1; local ma=$?; echo "== GT19 $ten: thoát $ma sau $((SECONDS - t0)) giây"; grep -E "^ℹ (tests|pass|fail)|^XANH|%" "$L" | cut -c1-200; [ $ma = 0 ] || { R=1; echo "ĐỎ: GT19 $ten"; grep -E "✖|ĐỎ" "$L" | head -20 | cut -c1-300; }; rm -f "$L"; }
 G=_acceptance/gia-tot-khong-lap-can
 GOC=$(git rev-parse "$(git log --diff-filter=A --format=%H -- pipeline/scripts/nhom-cung-can-thue.test.mjs | tail -1)^") || exit 2
-git diff --quiet "$GOC" HEAD -- $G/contract.md $G/evals.yaml pipeline/scripts/nhom-cung-can.test.mjs || { echo "ĐỎ: hợp đồng, ngưỡng hay test luật của GT19 đã đổi"; R=1; }
+git diff --quiet "$GOC" HEAD -- $G/contract.md $G/evals.yaml || { echo "ĐỎ: hợp đồng hay ngưỡng của GT19 đã đổi"; R=1; }
+# Test luật GT19 chỉ được đổi đúng một câu kiểm (Mạnh cho phép 02/01/2027): so mọi bản chữ thay vì bốn bản đầu. Thay câu ấy vào bản gốc thì phải bằng đúng bản mới.
+TL=pipeline/scripts/nhom-cung-can.test.mjs
+CU='nhieu[0].slice(0, 4).flatMap((x) => nhieu[1].slice(0, 4).map((y) => doGiong(x, y)))' MOI='nhieu[0].flatMap((x) => nhieu[1].map((y) => doGiong(x, y)))'
+goc_doi=$(git show "$GOC:$TL"); [ "${goc_doi/"$CU"/$MOI}" = "$(git show "HEAD:$TL")" ] && echo "  $TL: chỉ đổi câu kiểm so mọi bản chữ" || { echo "ĐỎ: $TL đổi ngoài câu kiểm đã cho phép"; R=1; }
 # Probe GT19 chỉ được thêm điều kiện tin bán: bỏ điều kiện ấy khỏi bản mới thì phải bằng đúng bản gốc.
 for f in $(git diff --name-only "$GOC" HEAD -- $G/probes); do
   diff <(git show "$GOC:$f") <(git show "HEAD:$f" | sed "s/ AND h\.kind = 'sale' GROUP BY 1\`/ GROUP BY 1\`/; s/ AND h\.kind = 'sale' ORDER BY/ ORDER BY/; s/ AND h\.kind = 'sale'\"}/\"}/") > /dev/null && echo "  $f: chỉ thêm điều kiện tin bán" || { echo "ĐỎ: $f đổi ngoài điều kiện tin bán"; R=1; }

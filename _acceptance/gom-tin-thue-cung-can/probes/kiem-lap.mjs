@@ -63,17 +63,18 @@ const maDu = (t) => new Set([...t.maCan].filter((m) => du(m) && !laMocNam(m)).ma
 /** Loại bằng chứng hai tin là cùng căn theo AC-1, hoặc null; «ảnh tràn» khi ảnh chung duy nhất là ảnh không dùng được. */
 export function bangChung(x, y) {
   const duM2 = x.m2 != null && y.m2 != null, cungM2 = duM2 || (x.m2 == null && y.m2 == null);
-  if (giao(x.anhTot, y.anhTot)) return "ảnh";
+  const thue = x.kind === "rent_lt"; // ảnh chỉ là bằng chứng ở tin thuê, chữ chỉ ở tin bán
+  if (thue && giao(x.anhTot, y.anhTot)) return "ảnh";
   if (cungM2 && (giao(maDu(x), maDu(y)) || giao(x.maHang, y.maHang) || giao(x.moiGioi ?? new Set(), y.moiGioi ?? new Set()))) return "mã";
   const het = x.nguoi != null && x.hien === y.hien;
-  if (x.kind === "sale" && het && giao(truc(x), truc(y))) return "trục";
-  if (cungM2 && (duM2 || (het && !(x.anh.size && y.anh.size && !giao(x.anh, y.anh)))) && giong(x, y) >= 0.8) return "chữ";
-  return giao(x.anh, y.anh) ? "ảnh tràn" : null;
+  if (!thue && het && giao(truc(x), truc(y))) return "trục";
+  if (!thue && cungM2 && (duM2 || (het && !(x.anh.size && y.anh.size && !giao(x.anh, y.anh)))) && giong(x, y) >= 0.8) return "chữ";
+  return thue && giao(x.anh, y.anh) ? "ảnh tràn" : null;
 }
-/** Chỗ trái nhau của hai tin; m² thiếu một bên là trái trừ khi chung ảnh, thiếu cả hai thì không. */
+/** Chỗ trái nhau của hai tin; m² thiếu một bên là trái trừ khi hai tin thuê chung ảnh, thiếu cả hai thì không. */
 export function trai(x, y) {
   const d = dauTrai({ ...x, maHang: new Set(x.maHang) }, { ...y, maHang: new Set(y.maHang) }).filter((k) => k !== "diện tích");
-  const m2 = (x.m2 == null) !== (y.m2 == null) ? !giao(x.anhTot, y.anhTot) : x.m2 != null && (Math.max(x.m2, y.m2) - Math.min(x.m2, y.m2)) * 100 > 3 * Math.max(x.m2, y.m2) + 1e-6;
+  const m2 = (x.m2 == null) !== (y.m2 == null) ? !(x.kind === "rent_lt" && giao(x.anhTot, y.anhTot)) : x.m2 != null && (Math.max(x.m2, y.m2) - Math.min(x.m2, y.m2)) * 100 > 3 * Math.max(x.m2, y.m2) + 1e-6;
   return x.kind === y.kind ? (m2 ? [...d, "diện tích"] : d) : [...d, "bán với thuê"];
 }
 
@@ -115,7 +116,7 @@ async function main() {
     console.log(`    giữ hai dòng dù có bằng chứng: ${giu} cặp ${JSON.stringify(ly)} (trần ${Math.floor((man.length * TRAN_CAP[kind]) / 100)}); còn nhìn giống hệt: ${rep.length - new Set(rep.map((t) => (t.nguoi == null ? t.id : t.hien))).size} dòng`);
     if (soLap) loi.push(`${soLap} dòng lặp ${ten}: ${lap.slice(0, 5).map((x) => x.join(" ")).join("; ")}`);
     if (giu * 100 > man.length * TRAN_CAP[kind]) loi.push(`${giu} cặp ${ten} giữ hai dòng, quá ${TRAN_CAP[kind]}% số tin`);
-    if (!Object.keys(loai).some((k) => k.includes("ảnh"))) loi.push(`không nhóm ${ten} nào nhờ ảnh`);
+    if (kind === "rent_lt" && !Object.keys(loai).some((k) => k.includes("ảnh"))) loi.push(`không nhóm ${ten} nào nhờ ảnh`);
   }
   if (process.argv[2] === "--ghi-luot") {
     const tin = nhom.flatMap((g) => g.map((t) => [t.nhom, t.id])), luot = { dau: dauTap(tin), luat: dauLuat(), nhom: nhom.length, tin: tin.length };

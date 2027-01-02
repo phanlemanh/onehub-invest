@@ -35,15 +35,15 @@ const DAU = {
   "không dấu nào": {},
 };
 /** Ca nào phải gom; ngoài bảng này là tách. */
-const GOM = (dau, m2, cungNguoi) => dau === "ảnh chung" || (m2 !== "một bên thiếu m²" && dau.startsWith("mã "))
-  || (dau === "chữ giống" && (m2 === "đủ m²" || (m2 === "cả hai thiếu m²" && cungNguoi)));
+const GOM = (dau, m2) => dau === "ảnh chung" || (m2 !== "một bên thiếu m²" && dau.startsWith("mã "));
 const AC1 = {};
 for (const [dau, d] of Object.entries(DAU)) for (const [m2, [x, y]] of Object.entries(M2)) for (const cung of [true, false]) {
   const ten = `thuê: ${dau}, ${m2}, ${cung ? "cùng" : "khác"} người`;
-  AC1[ten] = (m) => (GOM(dau, m2, cung) ? chung : tach)(m, thue("a", { ...d, m2: x, nguoi: "n-1" }), thue("b", { ...d, m2: y, nguoi: cung ? "n-1" : "n-2" }), ten);
+  AC1[ten] = (m) => (GOM(dau, m2) ? chung : tach)(m, thue("a", { ...d, m2: x, nguoi: "n-1" }), thue("b", { ...d, m2: y, nguoi: cung ? "n-1" : "n-2" }), ten);
 }
 const anh = (id, g = {}) => thue(id, { anh: S("anh-1"), ...g });
-const cungChu = (id, n, g = {}) => thue(id, { nguoi: "n-1", chu: [tu(n)], ...g });
+/** Chữ chỉ là dấu nhận ở tin bán; thiếu m² để đo luật «cùng người, giống hệt trên màn». */
+const cungChu = (id, n, g = {}) => ban(id, { m2: null, nguoi: "n-1", chu: [tu(n)], ...g });
 Object.assign(AC1, {
   "biên giá: lệch đúng 5%": (m) => chung(m, anh("a"), anh("b", { gia: 95 }), "giá 95"),
   "biên giá: lệch 5,1%": (m) => tach(m, anh("a"), anh("b", { gia: 94.9 }), "giá 94,9"),
@@ -55,12 +55,14 @@ Object.assign(AC1, {
   "chữ giống, không rõ người rao": (m) => tach(m, cungChu("a", 20, { nguoi: null }), cungChu("b", 20, { nguoi: null }), "không rõ người"),
   "giống hệt trên màn, cùng người, chữ khác": (m) => tach(m, thue("a", { nguoi: "n-1" }), thue("b", { nguoi: "n-1" }), "chỉ giống trên màn"),
   "chữ trùng mà hai bên có ảnh rời nhau": (m) => tach(m, cungChu("a", 20, { anh: S("anh-1") }), cungChu("b", 20, { anh: S("anh-2") }), "ảnh rời"),
+  "chữ chỉ giống ở bản đăng lại thứ năm": (m) => chung(m, cungChu("a", 20), cungChu("b", 20, { chu: [..."pqrs"].map(chuRieng).concat(tu(20)) }), "bản thứ năm"),
   "chữ trùng, chỉ một bên có ảnh": (m) => chung(m, cungChu("a", 20, { anh: S("anh-1") }), cungChu("b", 20), "một bên có ảnh"),
   "khác dự án": (m) => tach(m, anh("a"), anh("b", { duAn: "da-2" }), "dự án"),
   "cùng thiếu dự án, cùng phường": (m) => chung(m, anh("a", { duAn: null }), anh("b", { duAn: null }), "cùng phường"),
   "cùng thiếu dự án, khác phường": (m) => tach(m, anh("a", { duAn: null }), anh("b", { duAn: null, phuong: "p-2" }), "khác phường"),
   "mốc thời gian không phải mã tin môi giới": (m) => tach(m, thue("a", { maCan: S("LS2026") }), thue("b", { maCan: S("LS2026") }), "LS2026"),
-  "bán: ảnh chung": (m) => chung(m, ban("a", { anh: S("anh-1") }), ban("b", { anh: S("anh-1") }), "bán ảnh chung"),
+  "bán: ảnh chung": (m) => tach(m, ban("a", { anh: S("anh-1") }), ban("b", { anh: S("anh-1") }), "bán ảnh chung"),
+  "bán: ảnh chung, một bên thiếu m²": (m) => tach(m, ban("a", { anh: S("anh-1"), maCan: S("S9.0812") }), ban("b", { anh: S("anh-1"), maCan: S("S9.0812"), m2: null }), "ảnh không nối m² thiếu"),
   "bán: chữ giống, khác người, đủ m² như GT19": (m) => chung(m, ban("a", { chu: [tu(20)], anh: S("anh-1") }), ban("b", { chu: [tu(20)], anh: S("anh-2") }), "GT19 giữ nguyên"),
   "bán: mã trục có tên toà, cùng người, giống hệt": (m) => chung(m, ban("a", { nguoi: "n-1", maCan: S("C3L2.XX05") }), ban("b", { nguoi: "n-1", maCan: S("C3L2.XX05") }), "mã trục"),
   "bán: mã trục hai cách viết": (m) => chung(m, ban("a", { nguoi: "n-1", maCan: S("S9.XX12") }), ban("b", { nguoi: "n-1", maCan: S("S9XX12") }), "S9.XX12 với S9XX12"),
@@ -100,7 +102,7 @@ const AC2 = {
   "chung mã môi giới, khác toà": (m) => tach(m, moiGioi("a", "S5.03"), moiGioi("b", "S5.05"), "S5.03 với S5.05"),
   "bán và thuê chung ảnh": (m) => tach(m, anh("a", { m2: 100 }), ban("b", { anh: S("anh-1") }), "bán với thuê"),
   "bắc cầu m²: A có, B và C thiếu": (m) => {
-    for (const ds of hoanVi([cungChu("a", 20, { m2: 50, chu: [chuRieng("a")], anh: S("anh-1") }), cungChu("b", 20, { anh: S("anh-1") }), cungChu("c", 20)])) {
+    for (const ds of hoanVi([anh("a", { m2: 50 }), anh("b", { maCan: S("S9.0812") }), thue("c", { maCan: S("S9.0812") })])) {
       const g = m.gomCungCan(ds);
       assert.ok(!(g.get("a") && g.get("a") === g.get("c")), `A chung nhóm với C: ${JSON.stringify([...g])}`);
     }
@@ -115,7 +117,7 @@ const AC2 = {
 for (const [ten, f] of Object.entries(AC1)) test(`GT21-AC-1 ${ten}`, () => f(that));
 for (const [ten, f] of Object.entries(AC2)) test(`GT21-AC-2 ${ten}`, () => f(that));
 test("GT21-AC-2 tin đưa vào không bị sửa, xáo thứ tự không đổi kết quả", () => {
-  const ds = [anh("t0"), anh("t1", { gia: 96 }), anh("t2", { maCan: S("S503") }), moiGioi("t3", "S5.03"), moiGioi("t4", "S503"), cungChu("t5", 20), cungChu("t6", 20), ban("t7"), ban("t8", { anh: S("anh-9") }), ban("t9", { anh: S("anh-9") })];
+  const ds = [anh("t0"), anh("t1", { gia: 96 }), anh("t2", { maCan: S("S503") }), moiGioi("t3", "S5.03"), moiGioi("t4", "S503"), cungChu("t5", 20), cungChu("t6", 20), ban("t7"), ban("t8", { maCan: S("S9.0812") }), ban("t9", { maCan: S("S9.0812") })];
   const truoc = structuredClone(ds), chuan = (g) => [...g].sort(([a], [b]) => (a < b ? -1 : 1)), goc = chuan(that.gomCungCan(ds));
   assert.deepEqual(ds, truoc);
   assert.ok(goc.length >= 8, JSON.stringify(goc));
@@ -142,13 +144,16 @@ const PHA = [
   ["AC-1", "mã trục nhận cả tin thuê", "if (!laThue(a) && giongHet", "if (giongHet", "thuê: mã trục không phải dấu nhận"],
   ["AC-1", "mã trục không đòi giống hệt", "&& giongHet(a, b) && chungMaTruc(a, b)", "&& chungMaTruc(a, b)", "bán: mã trục, khác người"],
   ["AC-1", "mã trục không đòi tên toà", "x.muc === 1 && san(b).ma.some((y) => y.muc === 1 &&", "x.muc < 2 && san(b).ma.some((y) => y.muc < 2 &&", "bán: mã trục không có tên toà"],
-  ["AC-1", "bỏ dấu chữ", 'if (giongChu(a, b) >= NGUONG.chu) return "chu";', "", "thuê: chữ giống, cả hai thiếu m², cùng người"],
-  ["AC-1", "chữ đủ khi thiếu m²", "if (!chuDuDung(a, b)) return null;", "", "thuê: chữ giống, cả hai thiếu m², khác người"],
+  ["AC-1", "bỏ dấu chữ", 'if (giongChu(a, b) >= NGUONG.chu) return "chu";', "", "bán: chữ giống, khác người, đủ m² như GT19"],
+  ["AC-1", "chữ đủ khi thiếu m²", "if (laThue(a) || !chuDuDung(a, b)) return null;", "if (laThue(a)) return null;", "chữ giống, cùng người mà màn hiện khác nhau"],
+  ["AC-1", "tin thuê nhận bằng chữ", "if (laThue(a) || !chuDuDung(a, b))", "if (!chuDuDung(a, b))", "thuê: chữ giống, đủ m², khác người"],
+  ["AC-1", "tin bán nhận bằng ảnh", "=> laThue(a) && chung(a.anhChung", "=> chung(a.anhChung", "bán: ảnh chung"],
   ["AC-1", "chữ không đòi ảnh khớp", "&& !roi(a.anh ?? RONG, b.anh ?? RONG)", "", "chữ trùng mà hai bên có ảnh rời nhau"],
   ["AC-1", "giống hệt không xét trường hiện ra", "&& a.hien != null && a.hien === b.hien", "", "chữ giống, cùng người mà màn hiện khác nhau"],
   ["AC-1", "một bên thiếu m² cũng nhận mọi dấu", "? chungAnh(a, b) : !lech(a.m2", "? true : !lech(a.m2", "thuê: mã căn đầy đủ, một bên thiếu m², khác người"],
   ["AC-1", "một bên thiếu m² thì luôn tách", "? chungAnh(a, b) : !lech(a.m2", "? false : !lech(a.m2", "thuê: ảnh chung, một bên thiếu m², khác người"],
   ["AC-1", "cả hai thiếu m² thì tách như GT19", "(a.m2 == null && b.m2 == null) || ((", "((", "thuê: mã căn đầy đủ, cả hai thiếu m², cùng người"],
+  ["AC-1", "chỉ so bốn bản chữ đầu", "ban: t.chu.map(baTu)", "ban: t.chu.slice(0, 4).map(baTu)", "chữ chỉ giống ở bản đăng lại thứ năm"],
   ["AC-1", "nới giá", "gia: 0.05", "gia: 0.06", "biên giá: lệch 5,1%"],
   ["AC-1", "siết giá", "gia: 0.05", "gia: 0.049", "biên giá: lệch đúng 5%"],
   ["AC-1", "nới m²", "dienTich: 0.03", "dienTich: 0.04", "biên m²: lệch 3,1%"],

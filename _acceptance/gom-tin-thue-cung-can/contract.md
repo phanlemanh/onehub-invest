@@ -27,16 +27,16 @@ Source input: lời giao của giám sát 30/12, số đo của phiên audit cù
 ## Criteria
 
 - **AC-1** (dấu nhận của tin thuê) Given hai tin thuê S03 mang nhãn giá tốt, chung dự án (cả hai chưa có thì chung phường), cùng loại nhà, số phòng ngủ không khác, giá lệch không quá 5%,
-  When xét, Then là cùng căn khi có ít nhất một dấu: chung mã căn đầy đủ hay mã tin môi giới · chung ảnh · cùng người rao, mọi trường màn hiện ra giống hệt và chữ giống từ 0,8 (hai tin đều có ảnh mà không chung tấm nào thì chữ không đủ).
-  Cả hai có m² thì m² lệch không quá 3%, và chữ giống từ 0,8 là đủ như GT19. Một bên thiếu m² thì chỉ chung ảnh mới nhận. Khác người mà chỉ giống chữ, hay cùng người mà chỉ giống hệt trên màn: hai căn (tin thuê thiếu m²).
-  Tin bán giữ mọi dấu của GT19, thêm hai dấu: chung ảnh · cùng người, mọi trường giống hệt và chung mã trục có tên toà.
+  When xét, Then là cùng căn khi có ít nhất một dấu: chung mã căn đầy đủ hay mã tin môi giới · chung ảnh.
+  Cả hai có m² thì m² lệch không quá 3%. Một bên thiếu m² thì chỉ chung ảnh mới nhận. Chữ bài giống nhau, hay chỉ giống hệt trên màn, không làm bằng chứng ở tin thuê dù cùng người rao: một bài thuê hay gom nhiều căn.
+  Tin bán giữ mọi dấu của GT19, thêm một dấu: cùng người, mọi trường giống hệt và chung mã trục có tên toà; cả hai cùng thiếu m² thì chữ giống từ 0,8 chỉ đủ khi cùng người, mọi trường màn hiện ra giống hệt và không phải hai bộ ảnh rời nhau. Chung ảnh không làm bằng chứng ở tin bán. Độ giống chữ so mọi bản chữ của mỗi tin.
   Chiều đỏ: bản sao bỏ từng dấu, hay dời từng biên, thì đỏ đúng ca, ghim tên ca.
 - **AC-2** (dấu loại thắng dấu nhận) Given hai tin có đủ dấu nhận kể cả chung ảnh, When trái nhau ở một trong bảy dấu loại của GT19, số phòng ngủ, loại nhà hay giá, Then không bao giờ chung nhóm, kể cả qua tin thứ ba.
   Ảnh nằm ở hơn sáu tin, hoặc ở hai tin khác số phòng, không làm bằng chứng; đếm trên mọi tin S03, có nhãn hay không, và số phòng trống không tính là khác.
   Ở tin thuê, mã toà viết liền là cùng toà với dạng có chấm (S503 là S5.03, S1003 là S10.03) và không phải mã căn; chung mã môi giới mà khác toà hay khác căn thì vẫn là trái nhau. Tin bán và tin thuê không chung nhóm.
   Chiều đỏ: bản sao bỏ từng luật thì đỏ đúng ca.
 - **AC-3** (số trên màn, dữ liệu thật) (cross-layer) Given bản chép DB máy thu mới, When chạy bước xếp hạng rồi đếm bằng câu của màn, Then dòng thuê còn 93,9% số tin thuê, lệch không quá 3 điểm (đo 30/12: 1.788 → 1.679);
-  dòng bán còn 73,2% số tin bán, lệch không quá 3 điểm (544 → 527); **dòng lặp có bằng chứng về 0** ở cả thuê (109) và bán (17), tức không còn hai dòng nào có một dấu nhận mà không có lý do để tách; và 0 cặp trong nhóm trái nhau. Đếm bằng phép đếm viết riêng, không dùng lại hàm gom.
+  dòng bán còn 73,2% số tin bán, lệch không quá 3 điểm (544 → 527); **dòng lặp có bằng chứng về 0** ở cả thuê (109) và bán (17), tức không còn hai dòng nào có một dấu nhận của AC-1 mà không có lý do để tách (sau lần sửa 02/01, chữ giống ở tin thuê và ảnh chung ở tin bán không còn là dấu nhận nên không tính là lặp); và 0 cặp trong nhóm trái nhau. Đếm bằng phép đếm viết riêng, không dùng lại hàm gom.
   Lý do để tách chỉ gồm bốn: lệch giá quá 5% hay m² quá 3% · trái một dấu loại hay khác số phòng · ảnh dùng tràn · trái với một tin khác đang trong nhóm. Cặp như vậy in riêng theo lý do, không quá 2% số tin thuê và 6% số tin bán
   (đo 30/12: 15 cặp trên 1.788 tin, 23 cặp trên 720 tin; riêng lý do thứ tư là 1 và 5 cặp).
   Lệnh in thêm số dòng còn nhìn giống hệt (thuê 384 → khoảng 323, bán 12 → khoảng 5) và số nhóm theo từng loại bằng chứng. Chiều đỏ: bỏ dấu ảnh khỏi hàm gom thì phép đếm phải ra hàng chục dòng lặp thuê; cấy hai tin trái mã vào một nhóm thì thoát 1, ghim mã tin.
@@ -48,7 +48,7 @@ Source input: lời giao của giám sát 30/12, số đo của phiên audit cù
 - **AC-6** (một căn một dòng ở mục Thuê) (cross-layer) Given nhóm ba tin thuê của hai người, When mở `/ops/deals` mục Thuê, Then một dòng ghi «3 tin · 2 người rao»; số trên tab, số cạnh ô lọc, cây vị trí và danh sách theo toà cùng đếm một căn;
   sheet có mục «Tin cùng căn» đủ ba tin, câu giải thích là «Máy gom theo mã, ảnh hoặc chữ bài giống nhau, chưa ai gọi xác minh.» Chiều đỏ: câu đếm đổi khoá về mã tin thì đỏ, ghim tên câu.
 
-- **AC-7** (GT19 còn nguyên, lùi được) (cross-layer) Given nhánh này, When chạy lại phép đo của GT19 trên bản chép và ca test của nó, Then đạt đúng ngưỡng đã ký, chỉ thu phép đếm về tin bán và đổi một câu chữ;
+- **AC-7** (GT19 còn nguyên, lùi được) (cross-layer) Given nhánh này, When chạy lại phép đo của GT19 trên bản chép và ca test của nó, Then đạt đúng ngưỡng đã ký, chỉ thu phép đếm về tin bán, đổi một câu chữ, và đổi một câu kiểm trong test luật của GT19: độ giống chữ so mọi bản chữ của mỗi tin thay vì bốn bản đầu;
   When hoàn lại mã về gốc nhánh rồi xếp hạng một lượt trên bản chép, Then nhóm bán bằng lượt trước khi đổi mã và không tin thuê nào còn mã nhóm. Chiều đỏ: để sót một mã nhóm ở tin thuê thì lệnh thoát 1.
 
 ## Coverage
@@ -57,7 +57,7 @@ Bảng phủ ca kèm số đếm từ DB máy thu: thiết kế §6.
 
 - **Trục loại tin**: bán · thuê (AC-1, AC-2, AC-3). [CE: hai loại tin của màn]
 - **Trục m²**: cả hai có · một bên thiếu · cả hai thiếu (AC-1). [CE: phân hoạch; 187 có, 1.601 thiếu]
-- **Trục bằng chứng**: mã · ảnh · chữ cùng người · mã trục (bán) · không có (AC-1, AC-3, AC-4). [CE: mọi chứng cứ định danh tin S03 đang có trên máy thu]
+- **Trục bằng chứng**: mã · ảnh (thuê) · chữ (bán) · mã trục (bán) · không có (AC-1, AC-3, AC-4). [CE: mọi chứng cứ định danh tin S03 đang có trên máy thu]
 - **Trục người rao**: cùng · khác (AC-1). [CE: phân hoạch]
 - **Trục dấu loại**: không trái · trái ở một dấu · thiếu một bên (AC-2). [CE: bảy dấu của GT19, thêm mã toà viết liền]
 - **Trục ảnh**: không ảnh · ảnh riêng · ảnh chung · ảnh dùng tràn (AC-1, AC-2). [CE: phân hoạch theo số tin mang ảnh]
@@ -78,12 +78,15 @@ Hàng này xong khi số trên dữ liệu thật đổi, không xong ở lúc g
 
 Lệnh đo sau áp: phép đếm của AC-3 ở chế độ chỉ đọc. Số trôi theo ngày nên ngưỡng tính theo tỉ lệ, không ghim số dòng.
 
+Bảng trên là số lúc duyệt phạm vi, theo luật trước lần sửa 02/01. Với luật đã sửa, bản chép DB ở M5 (tin tới 30/12) cho: thuê 1.704 tin còn 1.607 dòng (94,3%), bán 709 tin còn 528 dòng (74,5%; luật GT19 là 535), 0 dòng lặp ở cả hai. Hai tỉ lệ nằm trong khoảng của AC-3, khoảng không đổi.
+
 Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao sau 21 ngày» ghép sau hàng này, sẽ làm cả 1.679 và 527 giảm thêm; hồ sơ GT22 đo lại tỉ lệ của mình.
 
 ## Out of scope
 
 - 323 dòng thuê còn nhìn giống hệt: không gom, vì không có bằng chứng cùng căn. Hiện thêm nội thất, loại căn, số WC, toà trên dòng để phân biệt là hàng GT23 «Căn giá tốt hiện đủ chỗ khác nhau», chưa mở (ước tính còn khoảng 116 dòng nhìn giống hệt).
-- Hai người cùng rao một căn thuê bằng chữ giống nhau nhưng không chung ảnh, không chung mã: giữ hai dòng.
+- Căn thuê đăng lại bằng chữ giống nhau nhưng không chung ảnh, không chung mã, dù cùng người hay khác người: giữ hai dòng.
+- Hai tin bán chỉ chung ảnh: giữ hai dòng.
 - So ảnh gần giống (ảnh cắt, ảnh nén lại): chỉ so tệp trùng từng byte. Căn đăng lại bằng ảnh nén lại vẫn hai dòng.
 - Tin S03 trùng căn với tin S06; tin thuê ngắn hạn.
 - Cổng Invest, thước giá, bậc Gắn căn: như GT19, không đổi.
@@ -93,6 +96,9 @@ Các số này đo khi chưa áp luật ngừng rao. GT22 «tin S03 ngừng rao 
 
 - Hỏi-1: gom tin thuê tới mức nào? Khuyến nghị: chỉ khi có mã chung, ảnh chung, hoặc cùng người đăng lại gần y nguyên chữ; 1.788 còn 1.679 dòng. Lối khác: gom mọi dòng giống hệt của cùng người, còn 1.446 dòng, nhưng trong 40 cụm đọc mẫu ở phần gộp thêm, khoảng 17 cụm là căn khác nhau và sẽ bị giấu.
 - Hỏi-2: gom luôn tin bán nhờ ảnh và mã trục trong vòng này? Khuyến nghị: có, cùng một hàm, 544 còn 527 dòng. Lối khác: chỉ đổi tin thuê, 12 dòng bán vẫn lặp.
+- **Sửa sau khi duyệt** (Mạnh gõ 02/01/2027 ở phiên thợ: «Cho phép cả ba thay đổi»): tin thuê bỏ dấu chữ giống · tin bán bỏ dấu chung ảnh · so mọi bản chữ thay vì bốn bản đầu, kèm đổi một câu kiểm của GT19. Chạm AC-1, AC-3 (chỉ cách đếm dòng lặp), AC-7; mọi ngưỡng giữ nguyên. Lý do: đọc tay vòng 1 ngày 01/01 vượt ngưỡng AC-4.
+  Nhóm thuê sai 8/112 và 7/112 (cận trên 13,5% và 12,3%), tất cả ở 16 nhóm chỉ dựa vào chữ; nhóm bán có tin mới sai 4/20, đều chỉ dựa vào ảnh (mặt bằng, tờ quảng cáo). Các nhóm còn lại 0 sai trên chính mẫu ấy nên chưa phải bằng chứng mới: sau khi sửa, hai người đọc khác đọc lại trọn mọi nhóm.
+- Hỏi-1 và Hỏi-2 ở trên ghi đúng câu lúc duyệt; phần «chữ của cùng người» và «tin bán nhờ ảnh» trong đó đã bị lần sửa này thay.
 - Thước đóng MS4 theo «dòng lặp có bằng chứng» nằm ở thẻ chung của phiên audit, không hỏi ở đây.
 - Giới hạn biết trước: một người dùng cùng một ảnh nhà trống cho hai căn khác nhau mà bài không nêu toà hay tầng thì máy và người đọc đều không thấy. Mọi tin vẫn mở được trong mục «Tin cùng căn».
 - Hạng T2: không chạm schema, xác thực hay đường lên cloud. Gộp chính là áp: lượt nạp S03 kế tiếp ghi lại cột nhóm. Hồ sơ áp ghi sao lưu, số chạy thử, lệnh kiểm và cách lùi.

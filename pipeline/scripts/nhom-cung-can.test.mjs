@@ -134,7 +134,7 @@ test("GT19-AC-1 độ giống chữ bằng đúng doGiong của bộ gom tin", a
   const { doGiong } = await import("../lib/gom-tin-hai-tang.mjs");
   const bai = ["", "  ", "một", "một hai", "một hai ba", "một  hai ba ", ...Array.from({ length: 30 }, (_, i) => chuNgau(i + 7, 3 + (i % 11) * 4))];
   for (const x of bai) for (const y of bai) assert.equal(that.giongChu(tin("a", { chu: [x] }), tin("b", { chu: [y] })), doGiong(x, y), `«${x}» × «${y}»`);
-  const nhieu = [bai.slice(6, 12), bai.slice(12, 18)], cap = nhieu[0].slice(0, 4).flatMap((x) => nhieu[1].slice(0, 4).map((y) => doGiong(x, y)));
+  const nhieu = [bai.slice(6, 12), bai.slice(12, 18)], cap = nhieu[0].flatMap((x) => nhieu[1].map((y) => doGiong(x, y)));
   assert.equal(that.giongChu(tin("a", { chu: nhieu[0] }), tin("b", { chu: nhieu[1] })), Math.max(...cap));
 });
 test("GT19-AC-5 chữ của mỗi tin chỉ đọc một lần, dù so với bao nhiêu tin", () => {

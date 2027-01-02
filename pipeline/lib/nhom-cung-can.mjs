@@ -12,8 +12,6 @@ import { lopMa, MA_DAY_DU } from "./gom-tin-ma.mjs";
 export const NGUONG = Object.freeze({ gia: 0.05, dienTich: 0.03, chu: 0.8 });
 /** Một ảnh nằm ở nhiều tin hơn mức này là ảnh quảng cáo hay ảnh mẫu, không nói lên căn nào. */
 export const ANH_TOI_DA = 6;
-/** Số bản chữ mỗi tin đem so (bài cũ nhất trước): tin đăng lại nhiều lần có nhiều bản gần như nhau. */
-const SO_BAN_CHU = 4;
 
 /**
  * @typedef {object} TinGom
@@ -113,7 +111,7 @@ function baTu(chu) {
 /** Phần tính sẵn của mỗi tin: một tin so với hàng trăm tin khác nên tách mã và chữ đúng một lần. */
 const tinhSan = new WeakMap();
 function san(t) {
-  if (!tinhSan.has(t)) tinhSan.set(t, { ma: [...t.maCan].filter((ma) => !MOC_THOI_GIAN.test(ma)).map(tachMa), ban: t.chu.slice(0, SO_BAN_CHU).map(baTu).filter(Boolean) });
+  if (!tinhSan.has(t)) tinhSan.set(t, { ma: [...t.maCan].filter((ma) => !MOC_THOI_GIAN.test(ma)).map(tachMa), ban: t.chu.map(baTu).filter(Boolean) });
   return tinhSan.get(t);
 }
 
@@ -149,7 +147,8 @@ export const traiNhau = (a, b) => DAU_LOAI.filter(([, f]) => f(a, b)).map(([ten]
 
 /** Bán hay thuê, chỗ và loại nhà: so bằng tuyệt đối nên chia tin thành các ngăn rời nhau. Không rõ cả dự án lẫn phường thì không vào ngăn nào. */
 const ngan = (t) => (t.duAn != null ? JSON.stringify([laThue(t), "da", t.duAn, t.loaiNha]) : t.phuong != null ? JSON.stringify([laThue(t), "p", t.phuong, t.loaiNha]) : null);
-const chungAnh = (a, b) => chung(a.anhChung ?? RONG, b.anhChung ?? RONG);
+/** Chỉ tin thuê: ở tin bán, ảnh chung hay là mặt bằng, tờ quảng cáo dùng cho nhiều căn. */
+const chungAnh = (a, b) => laThue(a) && chung(a.anhChung ?? RONG, b.anhChung ?? RONG);
 /** Cả hai cùng thiếu m² thì không có gì để trái; một bên thiếu thì chỉ ảnh chung mới nối được. */
 const hopM2 = (a, b) => (a.m2 == null && b.m2 == null) || ((a.m2 == null || b.m2 == null) ? chungAnh(a, b) : !lech(a.m2, b.m2, NGUONG.dienTich));
 
@@ -185,7 +184,8 @@ export function cungCan(a, b) {
   if (chung(a.maHang, b.maHang)) return "ma-hang";
   if (chungAnh(a, b)) return "anh";
   if (!laThue(a) && giongHet(a, b) && chungMaTruc(a, b)) return "truc";
-  if (!chuDuDung(a, b)) return null;
+  // Tin thuê không nhận bằng chữ: một bài thuê hay gom nhiều căn, chữ giống nói cùng một bài chứ không nói cùng một căn.
+  if (laThue(a) || !chuDuDung(a, b)) return null;
   if (giongChu(a, b) >= NGUONG.chu) return "chu";
   return null;
 }
