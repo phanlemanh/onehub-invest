@@ -7,6 +7,7 @@ import { MucGan, MucGanSkeleton } from "@/components/ops/quality/muc-gan";
 import { DqChecksTable } from "@/components/ops/quality/dq-checks-table";
 import { GomMu, GomMuSkeleton } from "@/components/ops/quality/gom-mu";
 import { LamGiau, LamGiauSkeleton } from "@/components/ops/quality/lam-giau";
+import { LuatDanhBa, LuatDanhBaSkeleton } from "@/components/ops/quality/luat-danh-ba";
 import { MotCanNha, MotCanNhaSkeleton } from "@/components/ops/quality/mot-can-nha";
 import { SoThuTheoNgay, SoThuTheoNgaySkeleton } from "@/components/ops/collections/so-thu-theo-ngay";
 import { PageHeader } from "@/components/page/page-header";
@@ -22,6 +23,7 @@ import { shortAreaName } from "@/lib/market-names";
 import { pool } from "@/lib/db";
 import { loadGomMu } from "@/lib/ops/quality-gom-mu";
 import { loadLamGiau } from "@/lib/ops/quality-lam-giau";
+import { loadLuatDanhBa } from "@/lib/ops/quality-luat-danh-ba";
 import { loadMotCanNha } from "@/lib/ops/quality-mot-can-nha";
 import { getAirdnaComparison, getAirdnaMarkets, getTruthfulCoverage } from "@/lib/queries";
 import { sourceLabel } from "@/lib/source-labels";
@@ -64,6 +66,11 @@ async function SoThuS02Khoi({ nowMs }: { nowMs: number }) {
 }
 /** Mốc «bây giờ» của request (trang force-dynamic, dựng một lần). */
 const requestTime = () => Date.now();
+
+/** LC3: tám kiểm luật danh bạ, mỗi luật một ô. Lỗi đọc nằm trong khối, trang vẫn đứng. */
+async function LuatDanhBaKhoi({ nowMs }: { nowMs: number }) {
+  return <LuatDanhBa ketQua={await loadLuatDanhBa(pool, nowMs)} />;
+}
 
 async function GomMuKhoi() {
   return <GomMu data={await loadGomMu(pool)} />;
@@ -157,6 +164,11 @@ export default async function QualityPage({ searchParams }: QualityPageProps) {
       <RegionError what="thước gom tuần">
         <Suspense fallback={<GomMuSkeleton />}>
           <GomMuKhoi />
+        </Suspense>
+      </RegionError>
+      <RegionError what="luật cấu trúc danh bạ">
+        <Suspense fallback={<LuatDanhBaSkeleton />}>
+          <LuatDanhBaKhoi nowMs={requestTime()} />
         </Suspense>
       </RegionError>
       {/* ON9: bản mới nhất của mỗi kiểm theo từng đối tượng (7 ngày) — chữ kiểm/đối tượng/chi tiết theo ON12 */}
