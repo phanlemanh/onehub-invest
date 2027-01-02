@@ -70,4 +70,5 @@ Source input: docs/plan/lo-trinh.json, hàng LC3; docs/architecture/mo-hinh-danh
 - Hình trên thẻ là phác tĩnh. Bản bấm được chưa có.
 - Trang Ops của máy chủ hiện tối đa năm tên toà thấp tầng làm ví dụ ở L4. Tên toà là thông tin dự án công khai (ROADMAP §3 mục 38).
 - Giới hạn của L7: khi danh bạ có dự án con, tin gắn dự án cha mà phân khu thuộc dự án con sẽ bị đếm là lệch. Đếm ngày 02/01/2027 trên bản chép DB máy thu lấy 13:27 ngày 30/12: 0 trong 802 dự án có dự án cha, 0 tin gắn vào. Phép đo của AC-1 đỏ khi số ấy khác 0; lúc đó sửa L7 theo cây dự án.
+- Chạy ca DB: trong cụm dùng một lần, `pg_cron` giữ một phiên vào DB gốc và tự nối lại, nên `CREATE DATABASE … TEMPLATE <DB gốc>` bị từ chối (mã 55006). Cách chặn: cắt phiên ấy một lần bằng `pg_terminate_backend`, chép ngay ra một khuôn riêng, thử lại tối đa năm lần khi gặp 55006, rồi chép mọi ca từ khuôn riêng. Mẫu: hàm `before` của `pipeline/tests/luat-danh-ba.itest.mjs`.
 - Đường nền chưa chạy.
