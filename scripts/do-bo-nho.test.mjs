@@ -5,11 +5,13 @@
 // Mỗi tiêu chí có ca `chieu-do`: bản chép bị sửa đúng một chỗ thì cùng phép kiểm phải đỏ.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { appendFileSync, chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import Module from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 
 import { BANG_JOB, TEN_JOB, TIEN_TO } from "./lib/canh-bao/job.mjs";
 import { dongGoi } from "./lib/canh-bao/gui.mjs";
@@ -493,4 +495,86 @@ test("HT130-AC-5/chieu-do: cho lượt tăng dần đóng được, hạ ngưỡ
   assert.ok(b.dangMo(), "bản sửa phải mở nhầm ở 69%");
   const demCu = await banSua("xet-job.mjs", "if (lanDau) continue;", "");
   assert.ok(boDay({ X: demCu, chuCu: luot("tron", 0).chu.repeat(3) }).dangMo(), "bản sửa phải mở oan ở lần đọc đầu");
+});
+
+// ------------------------------------------------------------------ AC-7: bên đọc nhật ký không lệch vì dòng BO NHO
+const TEP_THAT = "_acceptance/chua-bo-nho-cho-luot-dong-bo/probes/nhat-ky-that.txt";
+const KHUON_KET = /^(?=JOB STEP \[cloud-sync\] bước sync-cloud mã )/gm;
+/** Mọi tệp (trừ test) trong scripts/ và pipeline/ nhắc nhật ký đồng bộ hay biến trỏ nó → phép đọc nào dưới đây phủ nó. */
+const BEN_NHAC = {
+  "pipeline/cron/com.oneinvest.cloud-sync.plist": "lịch: nơi ghi, không đọc",
+  "pipeline/push-ops-facts.mjs": "ops-facts",
+  "pipeline/scripts/do-sync-ban-chieu.luot-that.json": "số đo đã lưu, không đọc",
+  "scripts/audit-all.sh": "gọi lại check-freshness.mjs",
+  "scripts/canh-bao-day/acceptance.mjs": "bo-day",
+  "scripts/canh-bao-day/goi-lenh.mjs": "gọi lại check-freshness.mjs",
+  "scripts/check-freshness.mjs": "thuoc",
+  "scripts/cloud-sync-kieu.mjs": "xem",
+  "scripts/lib/canh-bao/doc-nguon.mjs": "bo-day",
+  "scripts/lib/canh-bao/job.mjs": "khai tên tệp; đọc ở nhat-ky-luot.mjs, đo ở AC-5",
+  "scripts/lib/canh-bao/xet-job.mjs": "chuyển đường tệp cho lệnh thước; phần đọc lượt đo ở AC-5",
+  "scripts/thuoc-dang-den-invest-that.mjs": "dang-den",
+  "scripts/thuoc-dang-den-invest.mjs": "dang-den",
+  "scripts/thuoc-vong-phut/thuoc-vong-phut.mjs": "dang-den",
+};
+/** Bảy bên đọc trên cùng một đoạn nhật ký. Mỗi phần: `so` lượt đọc được và `ra` là kết quả để so. Không DB thật: `pg` của lệnh xem là bản giả. */
+async function baybenDoc(chu) {
+  const d = mkdtempSync(path.join(SCRATCH, "doc-"));
+  const logs = path.join(d, "pipeline/logs"), tep = path.join(logs, "cloud-sync.log"), env = path.join(d, "cloud.env");
+  const now = new Date("2027-01-01T21:55:00.000Z");
+  mkdirSync(logs, { recursive: true });
+  writeFileSync(tep, chu); utimesSync(tep, now, now);
+  writeFileSync(env, "CLOUD_SYNC_KIEU=tang-dan\n", { mode: 0o600 });
+  const nap = (rel) => import(path.join(REPO, rel));
+  const [cf, kieu, so, den, facts, nguon, nhip] = await Promise.all(["scripts/check-freshness.mjs", "scripts/cloud-sync-kieu.mjs", "pipeline/so-luot-chay/doc.mjs",
+    "scripts/thuoc-dang-den-invest.mjs", "pipeline/push-ops-facts.mjs", "scripts/lib/canh-bao/doc-nguon.mjs", "scripts/do-nhip-cloud-sync.mjs"].map(nap));
+  const ra = {};
+  const r = cf.docCloudSync({ now, env: {}, tep });
+  ra.thuoc = { so: cf.dungLuot(chu, now).length, ra: [r, cf.dongCloudSync(r), cf.dungLuot(chu, now)] };
+  const dong = [];
+  const that = Module._load;
+  Module._load = function (ten, ...con) {
+    if (ten === "pg") return { Client: class { async connect() {} async end() {} async query() { return { rows: [{ co: null }] }; } } };
+    return that.call(this, ten, ...con);
+  };
+  let ma;
+  try { ma = await kieu.chayLenh(["xem"], { tep: env, dbUrl: "gia", logTep: tep, now, out: (l) => dong.push(l), err: (l) => dong.push(l) }); } finally { Module._load = that; }
+  assert.equal(ma, 0, dong.join(" | "));
+  ra.xem = { so: dong.some((l) => /^lượt gần nhất: tang-dan, mã 0/.test(l)) ? 1 : 0, ra: dong };
+  const log = so.docLog(Buffer.from(chu), "cloud-sync");
+  const boVi = (ds) => ds.map(({ offset, lineNo, ...x }) => x); // vị trí trong tệp tất nhiên dời; nội dung thì không
+  ra["so-luot-chay"] = { so: log.rows.length, ra: [boVi(log.rows), boVi(log.rejects)] };
+  ra["dang-den"] = { so: den.docLuotSync(chu).length, ra: den.docLuotSync(chu) };
+  const may = (await facts.scheduler({ root: d, probe: async () => "no" })).find((j) => j.id === "cloud-sync");
+  ra["ops-facts"] = { so: may.lastLogAt ? 1 : 0, ra: may };
+  const th = await nguon.docTinHieu({ cloudSync: tep }, { bayGio: now });
+  ra["bo-day"] = { so: th.tinHieu.factsCuoi ? 1 : 0, ra: th };
+  const t = nhip.tomTat(chu, { den: now });
+  ra.nhip = { so: nhip.docLuot(chu).length, ra: [t, nhip.inTomTat(t)] };
+  return ra;
+}
+const chen = (chu, dong) => chu.replace(KHUON_KET, () => dong);
+const lech = (a, b) => Object.keys(a).filter((k) => !isDeepStrictEqual(a[k], b[k]));
+
+test("HT130-AC-7/bay-ben-doc: bảy bên đọc cho cùng kết quả trên đoạn nhật ký thật có và không có dòng BO NHO", async () => {
+  const chu = readFileSync(path.join(REPO, TEP_THAT), "utf8");
+  for (const [ten, re] of [["lượt trọn", /^ {2}kiểu lượt: tron/m], ["lượt tăng dần", /^ {2}kiểu lượt: tang-dan/m], ["lượt hỏng", /^SYNC FAIL /m]]) assert.match(chu, re, `đoạn mẫu thiếu ${ten}`);
+  const co = chen(chu, dongDo(56));
+  assert.equal(co.split("\n").filter((l) => KHUON.test(l)).length, chu.match(KHUON_KET).length, "mỗi dòng kết bước có đúng một dòng đo đứng trước");
+  const [a, b] = [await baybenDoc(chu), await baybenDoc(co)];
+  assert.equal(Object.keys(a).length, 7);
+  for (const k of Object.keys(a)) assert.ok(a[k].so > 0, `${k} không đọc được lượt nào`);
+  for (const k of Object.keys(a)) assert.deepEqual(b[k], a[k], k);
+});
+
+test("HT130-AC-7/danh-sach: mọi tệp nhắc nhật ký đồng bộ đều nằm trong danh sách viết trước", () => {
+  const tim = (rieng) => spawnSync("git", ["-C", REPO, "grep", "-lE", "cloud-sync\\.log|CLOUD_SYNC_LOG|duongLogMacDinh", "--", ...rieng], { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
+  const nay = tim(["scripts", "pipeline"]).filter((t) => !/\.test\.m?js$/.test(t)).sort();
+  assert.deepEqual(nay, Object.keys(BEN_NHAC).sort());
+});
+
+test("HT130-AC-7/chieu-do: dòng chèn mang chữ «JOB STEP» thì có bên đọc lệch", async () => {
+  const chu = readFileSync(path.join(REPO, TEP_THAT), "utf8");
+  const sai = lech(await baybenDoc(chu), await baybenDoc(chen(chu, `JOB STEP [cloud-sync] ${dongDo(56)}`)));
+  assert.ok(sai.includes("so-luot-chay"), `bên lệch: ${sai.join(", ") || "không có"}`);
 });
