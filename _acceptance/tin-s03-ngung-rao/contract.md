@@ -5,9 +5,9 @@ slug: tin-s03-ngung-rao
 owner: phanlemanh@gmail.com
 risk_tier: T3
 surfaces: [cli, api, ui]
-status: draft
-approved_by:
-approved_at:
+status: approved
+approved_by: Mạnh
+approved_at: 2027-01-02
 design_doc: docs/superpowers/specs/2026-12-30-tin-s03-ngung-rao-design.md
 ---
 
@@ -98,6 +98,7 @@ tin ngừng rao đều do luật 21 ngày.
 ## Notes
 
 - Hỏi-1 (người): ẩn luôn tin ngừng rao khỏi danh sách tin Invest và API tin rao, hay chỉ bỏ khỏi Căn giá tốt? Khuyên ẩn luôn.
+  Mạnh trả lời 02/01/2027 (gõ ở phiên giám sát lúc 14:37:24Z): «Hỏi-1: ẩn luôn; duyệt». Lời này chỉ duyệt phạm vi, chưa phủ việc áp 085 hay 192.
 - Áp luật kéo theo số tin theo toà đổi mà không viết mã, vì số này vốn chỉ đếm tin đang rao. Số ấy có ở API tra căn trên cloud.
 - Mọi số trên Invest và API đổi theo lượt đồng bộ thường, không đổi ngay lúc áp.
 - Hàng GT21 gom tin thuê cùng căn sửa cùng `pipeline/xep-hang-gia.mjs` và vào main trước; vòng này viết mã sau khi GT21 có sha cuối.
