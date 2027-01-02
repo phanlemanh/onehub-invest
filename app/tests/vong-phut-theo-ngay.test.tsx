@@ -225,7 +225,7 @@ test("BT37-AC-8/trong-cu-hong chưa có dòng, dòng cũ ba ngày, đọc lỗi,
   assert.match(chu(await hinh([])), /Chưa có ngày nào được đo.*lệnh dựng lại được chạy lần đầu/)
   const ba = nhieuNgay(CUOI, 10)
   const sauBa = await hinh(ba, that, NOW + 2 * 864e5)
-  assert.match(chu(sauBa.querySelector("[data-vong-phut-dung-do]")), /Chưa đo từ ngày 30\/12.*dừng ở tin đăng ngày 29\/12/)
+  assert.match(chu(sauBa.querySelector("[data-vong-phut-dung-do]")), /Chưa đo từ ngày 30\/12.*dừng ở ngày đăng 29\/12/)
   assert.ok(cham(sauBa, "p50", N(0)), "hình cũ vẫn vẽ")
   // sáng chưa tới giờ đo: dòng mới nhất là hôm kia, chưa phải đứng
   assert.equal((await hinh(ba, that, NOW + 864e5)).querySelector("[data-vong-phut-dung-do]"), null)

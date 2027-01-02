@@ -20,10 +20,10 @@ case "$E" in
   E6) thuan 6 2; db 6 "$LENH" 1; db 6 "$TRANG" 1 ;;
   E7) thuan 7 3 ;;
   E8) thuan 8 1; db 8 "$TRANG" 4 ;;
-  E9) bash db/db-thu.sh oneinvest_suite_bt37_e9 --chay-trong "${TSX[@]}" "$R/man-hinh.mts" "${2:?thiếu thư mục ra}" ${3:+"$3"} ;;
-  E10) bash "$R/do-that.sh" ;;
+  E9) bash "$R/voi-app-that.sh" bash db/db-thu.sh oneinvest_suite_bt37_e9 --chay-trong "${TSX[@]}" "$R/man-hinh.mts" "${2:?thiếu thư mục ra}" ${3:+"$3"} ;;
+  E10) bash "$R/voi-app-that.sh" bash "$R/do-that.sh" ;;
   E11) thuan 11 3; db 11 "$TRANG" 1 ;;
-  sau-ap) "${TSX[@]}" "$R/do-trang.mts" ;;
+  sau-ap) bash "$R/voi-app-that.sh" "${TSX[@]}" "$R/do-trang.mts" ;;
   *) echo "dùng: chay.sh <E1..E11|sau-ap>" >&2; exit 2 ;;
 esac
 echo "$E đạt"

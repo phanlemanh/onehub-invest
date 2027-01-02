@@ -26,7 +26,9 @@ export async function DataFlowContent({
   nowMs: number;
   getUser?: () => Promise<User | null>;
 }) {
-  const [flow, roles, user, vongPhut] = await Promise.all([getDataFlow(window, { now: nowMs }), getSourceRoles(), getUser(), docVongPhutAnToan(pool, nowMs)]);
+  // Hàm này không bao giờ ném: hỏng thì trả trạng thái lỗi cho riêng khối vòng phút.
+  const dangDocVongPhut = docVongPhutAnToan(pool, nowMs);
+  const [flow, roles, user] = await Promise.all([getDataFlow(window, { now: nowMs }), getSourceRoles(), getUser()]);
   // Bài gốc + tên nhóm (nội dung tin) chỉ cho vai ops trở lên (AGENTS.md luật 6): xoá TRƯỚC khi trao cho thành phần
   // client — dữ liệu không xuống trình duyệt, không chỉ ẩn trên màn hình.
   const xem = xemNoiDungTin(user);
@@ -42,5 +44,5 @@ export async function DataFlowContent({
   // Ảnh tin chỉ cho admin ở máy thu (cùng luật Hàng duyệt; bảng ảnh không lên máy chủ — TV9): người khác nhận
   // `undefined`, không dữ liệu ảnh nào xuống trình duyệt.
   const media = flow.mode === "local" && isAdmin(user) ? await loadFlowMedia(flow.records, user) : undefined;
-  return <DataFlowView flow={{ ...flow, records, groups }} roles={roles} nowMs={nowMs} media={media} xemBaiGoc={xem} vongPhut={vongPhut} />;
+  return <DataFlowView flow={{ ...flow, records, groups }} roles={roles} nowMs={nowMs} media={media} xemBaiGoc={xem} vongPhut={await dangDocVongPhut} />;
 }

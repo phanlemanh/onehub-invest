@@ -107,7 +107,7 @@ function NhanNgay({ d, muc }: { d: NgayVongPhut; muc: Muc }) {
   const m = d.chu ? tinMuon(d.chu) : null
   return (
     <div data-nhan-ngay={d.day} className="bg-popover text-popover-foreground flex w-64 max-w-[calc(100cqw-5rem)] flex-col gap-1 rounded-md border p-2.5 text-xs">
-      <span className="font-medium">Tin đăng ngày {ngayNgan(d.day)}</span>
+      <span className="font-medium">Ngày đăng {ngayNgan(d.day)}</span>
       {d.chu ? (
         <>
           {dong("anh", d.anh)}

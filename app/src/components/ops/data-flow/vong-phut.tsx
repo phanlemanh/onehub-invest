@@ -163,7 +163,7 @@ function CoSo({ data }: { data: VongPhut }) {
           <Alert variant="warning" data-vong-phut-dung-do="">
             <TriangleAlertIcon aria-hidden="true" />
             <AlertTitle>Chưa đo từ ngày {ngayNgan(data.chuaDoTu)}</AlertTitle>
-            <AlertDescription>Hình dưới dừng ở tin đăng ngày {ngayNgan(data.ngayCuoi!)}. Kiểm bước đo ở trang Thu thập, khối «Lượt chạy 7 ngày» trên máy thu.</AlertDescription>
+            <AlertDescription>Hình dưới dừng ở ngày đăng {ngayNgan(data.ngayCuoi!)}. Kiểm bước đo ở trang Thu thập, khối «Lượt chạy 7 ngày» trên máy thu.</AlertDescription>
           </Alert>
         </FramePanel>
       ) : null}
@@ -175,7 +175,7 @@ function CoSo({ data }: { data: VongPhut }) {
               <SoLon duong="anh" d={cuoi} muc={muc} />
               <SoLon duong="chu" d={cuoi} muc={muc} />
             </div>
-            <span className="text-muted-foreground text-xs">Tin đăng ngày {ngayNgan(cuoi.day)}. Trục nén: vạch càng cao cách nhau càng nhiều phút; số dưới {PHUT_DAY} phút vẽ sát mép dưới.</span>
+            <span className="text-muted-foreground text-xs">Ngày đăng {ngayNgan(cuoi.day)}. Trục nén: vạch càng cao cách nhau càng nhiều phút; số dưới {PHUT_DAY} phút vẽ sát mép dưới.</span>
             <HinhVongPhut ngay={ngay} muc={muc} ten={`${ten}, theo ngày đăng. Dùng phím mũi tên để xem từng ngày.`} />
           </FramePanel>
         ))}
