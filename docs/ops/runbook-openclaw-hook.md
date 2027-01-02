@@ -55,6 +55,11 @@ Sáu bước, đúng thứ tự này: thử bộ chiếu → build → sao lưu 
 1. Đã nâng runtime OpenClaw kể từ lần chạy trước? Chạy lại phép thử bộ chiếu
    `node --test collector/openclaw/tests/ma-album/mapper-runtime.test.mjs`. Đỏ thì DỪNG: mục `media` mang khoá album
    không còn tới handler.
+   **Có tệp vá thứ hai từ VHZ3** (`collector/openclaw/hoi-phien-s03-extension.patch`): các bước dưới chỉ dựng tệp mã album. Dist đang
+   chạy có chữ `phiên S03: ` thì KHÔNG build theo bước 2 dưới đây, dùng `_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md`
+   (`runtime-map.md` mục «Vết bản vá»). `cai.sh` của hồ sơ ấy chỉ nhận dist đang chạy là bản chỉ có mã album, nên cài lại khi máy đã có VHZ3 thì
+   chạy `lui.sh` về `dist.bak-vhz3-…` của lần cài trước rồi mới chạy `cai.sh`; hai lệnh ấy không khởi động lại gateway. Không còn bản sao lưu
+   thì dừng, báo LL; KHÔNG quay về bước 2.
 2. `bash collector/openclaw/tests/ma-album/kiem-patch.sh` xanh và `bash collector/openclaw/tests/ma-album/chay-extension.sh` xanh
    (dựng từ tệp `.patch` trong thư mục tạm, xoá khi xong — không để lại dist để cài). Rồi build dist để cài ở bản checkout openclaw
    nhánh `feat/s03-ma-album-ext` theo khuôn 22/10 (`runtime-map.md` mục «Fix ĐÃ LÀM» bước 2). **Trước khi build**: mọi gói
