@@ -15,9 +15,8 @@ NB9 đứng cuối vì nó đóng 47 dòng phòng ngủ trùng giá trị đang 
 
 ## Căn cứ của bước 3
 
-Lượt thử 22/11 đọc 30 thẻ: 60 lời gọi, 3,2 phút, 0,0312 USD, 3 lời gọi lỗi. Lời gọi chạy lần lượt, không song song. Thẻ có ô số: 237–304 (24/11, tuỳ hai ô nằm chung thẻ hay
-không), cộng 36 bài đo, thành 546–680 lời gọi: 29–36 phút, 0,28–0,35 USD. Đọc hết 817 thẻ còn đề xuất (24/11) thì khoảng 90 phút và 0,9 USD. Số thẻ hôm nay chưa
-đếm; đếm lại bằng `--dem` trước khi xin khung.
+Lượt thử 22/11 đọc 30 thẻ: 60 lời gọi, 3,2 phút, 0,0312 USD, 3 lời gọi lỗi. Lời gọi chạy lần lượt, không song song. Đếm lại 02/01 bằng `--dem` trên bản chép DB
+máy thu: 278 thẻ, 288 đề xuất của hai ô số, 556 lời gọi: khoảng 30 phút, tối đa 0,54 USD, chưa kể khoảng 35 bài đo «không nêu» (thêm tới 70 lời gọi, 4 phút, 0,04 USD). Đếm lại lần nữa ngay trước khi xin khung.
 
 ## Bước 1 — Sao lưu trước
 
@@ -40,7 +39,8 @@ cd agent && npx tsx scripts/cham-bong-bo-sung-tin.ts chay --che-do ap --chi-o ba
 Hai cờ `--chi-o`, `--kem-khong-neu` và cờ đếm `--dem` là mã mới của hàng này. Trần của lượt 1 USD, nằm trong trần chung 20 USD mỗi ngày; chạm trần thì dừng, chạy lại chỉ gọi phần còn
 thiếu. Model: Haiku và DeepSeek V4.1 Flash. Lượt chỉ ghi sổ `ai_calls` và tệp trong `state/cham-bong-bo-sung-tin/`; không sửa tin, đề xuất hay thẻ, nên không cần lùi.
 
-Kiểm sau: số lời gọi trong tệp bằng số dòng `ai_calls` của mã lượt; số bài «không nêu» mà hai lần đọc cùng ra một số: ___ trên 36. Không quá 1 trên 12 (3 trên 36) thì lô số WC mở.
+Kiểm sau: số lời gọi trong tệp bằng số dòng `ai_calls` của mã lượt; số bài «không nêu» mà hai lần đọc cùng ra một số: ghi ở `so-do-khong-neu.json` của lượt.
+Đọc đủ từ 30 bài và sai không quá 1 trên 12 (2 trên 35) thì lô số WC mở.
 Quá thì lô số WC để đóng và báo Mạnh. Mở lô số WC cần một PR nhỏ đưa tệp số đo vào kho.
 
 ## Bước 4 — Nạp kết quả
@@ -50,7 +50,7 @@ node pipeline/scripts/nap-cham-bong.mjs --thu
 node pipeline/scripts/nap-cham-bong.mjs --that
 ```
 
-Số chạy thử: ___ · Lùi: xoá dòng của mã lượt trong `enrichment_shadow_reads` · Kiểm sau: mở Hàng duyệt, tab Theo lô; tổng trong lô cộng ngoài lô bằng số đề xuất đang chờ.
+Số chạy thử: chưa có được, vì cần kết quả đọc thật của bước 3; `--thu` in số trước khi ghi · Lùi: xoá dòng của mã lượt trong `enrichment_shadow_reads` · Kiểm sau: mở Hàng duyệt, tab Theo lô; tổng trong lô cộng ngoài lô bằng số đề xuất đang chờ.
 
 ## Bước 5 — NB9 đóng thẻ trùng
 
@@ -59,5 +59,6 @@ node pipeline/scripts/dong-the-bo-sung-tin.mjs --thu
 node pipeline/scripts/dong-the-bo-sung-tin.mjs --that
 ```
 
-Hồ sơ gốc: `_acceptance/dong-the-bo-sung-tin-theo-luat/` (đã ký 27/11, lượt thật bị giữ tới khi có điều kiện của NB12). Số chạy thử: ___; giữ lại vì đối chiếu: ___ (9 ngày 27/11).
+Hồ sơ gốc: `_acceptance/dong-the-bo-sung-tin-theo-luat/` (đã ký 27/11, lượt thật bị giữ tới khi có điều kiện của NB12). Số chạy thử trên bản chép (02/01): 886 thẻ chờ; đóng 243 thẻ, 258 đề xuất ra
+`skipped`; 114 thẻ không còn đề xuất để nguyên; còn chờ 643. 145 thẻ chờ còn đối chiếu chưa xét, không thẻ nào trong số ấy bị đóng.
 Lùi: `--lui <tệp>` với tệp lùi lượt thật in ra. Kiểm sau: số thẻ chờ bằng số `--thu` in trước đó.

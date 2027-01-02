@@ -26,11 +26,14 @@ const chu = (sel) => ev(`() => document.querySelector(${JSON.stringify(sel)})?.t
 async function cho(sel, ten = sel) { for (let i = 0; i < 80; i++) { if (co(sel)) return true; await ngu(250); } dat(false, `chờ không thấy ${ten}`); throw new Error(`không thấy ${ten}`); }
 /** Bấm thật bằng chuột ở giữa phần tử, như người. */
 const bam = async (sel) => { await cho(sel); pw("click", sel); };
-const nutChu = (c) => `role=button[name="${c}"]`;
+/** Gắn tên cho phần tử thứ i để bấm bằng bộ chọn CSS thường. */
+const danhDau = (sel, i, ten) => ev(`() => { document.querySelectorAll("[data-thu]").forEach((x) => x.removeAttribute("data-thu")); document.querySelectorAll(${JSON.stringify(sel)})[${i}]?.setAttribute("data-thu", "${ten}"); return true; }`);
 const phim = (k) => pw("press", k);
 async function mo(q) { pw("goto", `${BASE}/ops/review?${q}`); }
-async function chup(ten) {
+/** Chụp một trạng thái; `xem` là phần phải nằm trong ảnh. */
+async function chup(ten, xem = null) {
   await ngu(350);
+  if (xem) ev(`() => { const x = document.querySelector(${JSON.stringify(xem)}); if (!x) return false; x.style.scrollMarginTop = "96px"; x.scrollIntoView({ block: "start" }); return true; }`);
   for (const nen of ["sang", "toi"]) {
     ev(`() => { document.documentElement.classList.toggle("dark", ${nen === "toi"}); document.querySelectorAll("nextjs-portal").forEach((x) => x.remove());
       const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode; if (/SCRIPT|STYLE/.test(t.parentElement?.tagName ?? "")) continue;
@@ -82,20 +85,20 @@ async function tronDuong(ban, { banPhim = false, hinh = true } = {}) {
   const id = await moLo(ban), { cai, that } = await caiCua(id);
   await soat(id, new Set([...cai, that[0]]), { banPhim, anh: hinh ? "soat-mo" : null });
   dat(co("[data-lo-kq=dat]") && chu("[data-lo-kq]").includes(`Bắt được ${cai.length}/${cai.length}`), `${ban}: đạt, bắt đủ ${cai.length} thẻ cài`);
-  if (hinh) await chup("soat-dat");
+  if (hinh) await chup("soat-dat", "[data-lo-kq]");
   await bam("[data-lo-chap-thuan]"); await cho("[role=alertdialog]");
   if (hinh) await chup("hoi-chap-thuan");
   await bam("[data-lo-ghi]"); await cho("[data-lo-quyet=approved]");
   const lo = await loCua(ban), [{ n }] = await hoi("SELECT count(*)::int AS n FROM sale_offer_records WHERE offer_id LIKE $1 AND bedrooms = 3", [`${ban}-%`]);
   dat(lo.status === "approved" && chu("[data-lo-quyet=approved]").includes(`ghi ${n} giá trị`) && n === 99, `${ban}: màn nói ghi ${n} giá trị, DB có ${n} tin`);
-  if (hinh) await chup("lo-daduyet");
+  if (hinh) await chup("lo-daduyet", "[data-lo-quyet=approved]");
   await bam("[data-lo-quyet=approved] button"); await cho("[data-lo-rut]");
-  await bam("[data-lo-rut] [role=radio] >> nth=1"); pw("click", "#rut-note"); pw("type", "thử rút ở vòng chấm");
+  danhDau("[data-lo-rut] [role=radio]", 1, "ly-do"); await bam("[data-thu=ly-do]"); pw("click", "#rut-note"); pw("type", "thử rút ở vòng chấm");
   if (hinh) await chup("hoi-rut");
-  await bam("[data-lo-rut] [data-slot=alert-dialog-footer] button >> nth=1"); await cho("[data-lo-quyet=withdrawn]");
+  danhDau("[data-lo-rut] [data-slot=alert-dialog-footer] button", 1, "rut"); await bam("[data-thu=rut]"); await cho("[data-lo-quyet=withdrawn]");
   const [{ n: con }] = await hoi("SELECT count(*)::int AS n FROM sale_offer_records WHERE offer_id LIKE $1 AND bedrooms IS NOT NULL", [`${ban}-%`]);
   dat((await loCua(ban)).status === "withdrawn" && con === 0, `${ban}: rút xong, còn ${con} tin mang số của lô`);
-  if (hinh) await chup("lo-rut");
+  if (hinh) await chup("lo-rut", "[data-lo-quyet=withdrawn]");
 }
 try {
   const tam = mkdtempSync(path.join(tmpdir(), "nb5-"));
@@ -103,29 +106,29 @@ try {
   writeFileSync(f, JSON.stringify(await loginState({ base: BASE, email: cred.email, password: cred.password })), { mode: 0o600 });
   pw("open"); kho(1280, 900); pw("state-load", f); rmSync(tam, { recursive: true });
 
-  await mo("category=fill"); await cho("[role=tab]"); dat(chu("[role=tab][aria-selected=true]") === "Từng thẻ", "mặc định ở tab Từng thẻ"); await chup("tung-the");
-  await mo("category=fill&view=batches"); await cho("[data-lo-ds]"); await chup("cac-lo");
-  const cauMo = chu("[data-slot=frame-panel-description]"), [{ n: cho1 }] = await hoi("SELECT count(*)::int AS n FROM enrichment_proposals WHERE status = 'queued'");
+  await mo("category=fill"); await cho("[role=tab]"); dat(chu("[role=tab][aria-selected=true]") === "Từng thẻ", "mặc định ở tab Từng thẻ"); await chup("tung-the", "[role=tablist]");
+  await mo("category=fill&view=batches"); await cho("[data-lo-ds]"); await chup("cac-lo", "[data-lo-ds]");
+  const cauMo = ev(`() => [...document.querySelectorAll("[data-slot=frame-panel-description]")].map((x) => x.textContent).find((x) => x.includes("nằm trong lô")) ?? ""`), [{ n: cho1 }] = await hoi("SELECT count(*)::int AS n FROM enrichment_proposals WHERE status = 'queued'");
   dat(cauMo.startsWith(`${cho1} đề xuất, 508 nằm trong lô`), `đầu khung «${cauMo}», DB có ${cho1} đề xuất chờ`);
   await tronDuong("u1");
-  kho(375, 812); await mo("category=fill&view=batches"); await cho("[data-lo-ds]"); await chup("cac-lo"); await tronDuong("u2"); await mo("category=fill"); await cho("[role=tab]"); await chup("tung-the");
+  kho(375, 812); await mo("category=fill&view=batches"); await cho("[data-lo-ds]"); await chup("cac-lo", "[data-lo-ds]"); await tronDuong("u2"); await mo("category=fill"); await cho("[role=tab]"); await chup("tung-the", "[role=tablist]");
   kho(1280, 900); await tronDuong("u3", { banPhim: true, hinh: false });
   // Bốn dòng thật sai: lô bị trả. Lô không đánh dòng nào: phải soát lại.
   for (const w of [1280, 375]) {
     kho(w, w === 375 ? 812 : 900);
     if (w === 1280) { const id = await moLo("u4"), { cai, that } = await caiCua(id); await soat(id, new Set([...cai, ...that.slice(0, 4)])); dat((await loCua("u4")).status === "returned", "u4: bốn dòng sai thì lô bị trả"); }
     else { const { batch_id } = await loCua("u4"); await mo(`category=fill&view=batches&batch=${batch_id}`); await cho("[data-lo-kq=tra]"); }
-    await chup("soat-tra");
+    await chup("soat-tra", "[data-lo-kq]");
   }
-  kho(1280, 900); { const id = await moLo("u5"); await soat(id, new Set()); dat(co("[data-lo-kq=lai]") && !co("[data-lo-dong]"), "u5: không bắt được thẻ cài nào thì phải soát lại, màn không chỉ dòng nào sót"); await chup("soat-lai"); kho(375, 812); await chup("soat-lai"); }
-  // Hỏng đường tải, rồi thử lại. Trống: mọi đề xuất phòng ngủ rời hàng chờ.
+  kho(1280, 900); { const id = await moLo("u5"); await soat(id, new Set()); dat(co("[data-lo-kq=lai]") && !co("[data-lo-dong]"), "u5: không bắt được thẻ cài nào thì phải soát lại, màn không chỉ dòng nào sót"); await chup("soat-lai", "[data-lo-kq]"); kho(375, 812); await chup("soat-lai", "[data-lo-kq]"); }
+  // Hỏng đường tải, rồi thử lại. Trống: mọi đề xuất phòng ngủ hết đủ điều kiện và chưa có lô nào.
   for (const [w, h] of [[1280, 900], [375, 812]]) {
     kho(w, h); pw("route", "**/api/v1/ops/review/batches", "--status=500", '--body={"error":"Không đọc được các lô."}');
-    await mo("category=fill&view=batches"); await cho("[data-lo-loi]"); await chup("lo-error");
+    await mo("category=fill&view=batches"); await cho("[data-lo-loi]"); await chup("lo-error", "[data-lo-loi]");
     pw("unroute"); await bam("[data-lo-loi] button"); dat(await cho("[data-lo-ds]"), "Thử lại thì danh sách hiện");
   }
-  await hoi("UPDATE enrichment_shadow_reads SET outcome = 'bo_trong'");
-  for (const [w, h] of [[1280, 900], [375, 812]]) { kho(w, h); await mo("category=fill&view=batches"); await cho("[data-lo-trong]"); await chup("lo-empty"); }
+  await hoi("UPDATE enrichment_shadow_reads SET outcome = 'bo_trong'"); await hoi("DELETE FROM enrichment_batch_rows"); await hoi("DELETE FROM enrichment_batches");
+  for (const [w, h] of [[1280, 900], [375, 812]]) { kho(w, h); await mo("category=fill&view=batches"); await cho("[data-lo-trong]"); await chup("lo-empty", "[data-lo-trong]"); }
 } catch (e) {
   console.log(`ĐỎ  dừng giữa chừng: ${String(e?.stderr || e?.message || e).split("\n").slice(0, 3).join(" ").slice(0, 300)}`); loi++;
   try { pw("screenshot", "--filename", path.join(ra, "luc-do.png")); } catch { /* không chụp được */ }
