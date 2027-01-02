@@ -5,7 +5,9 @@ slug: xoa-db-thu-cho-dong-ket-noi
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [cli]
-status: draft
+status: implemented
+veto_state: mo
+veto_opened_at: 2027-01-02T04:05:51Z
 approved_by:
 approved_at:
 design_doc: docs/superpowers/specs/2027-01-02-xoa-db-thu-cho-dong-ket-noi-design.md
