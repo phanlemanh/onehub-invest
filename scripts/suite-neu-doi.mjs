@@ -32,6 +32,8 @@ const LOI_APP = [
   "_acceptance/thuoc-tinh-nguon-s06/probes/bang-gia-tri.mjs",
   // app/tests/mot-can-nha-lech.test.tsx (DO4) dựng khối Một Căn Nhà từ dữ liệu viết trước của hồ sơ DO2.
   "_acceptance/do-mot-can-nha/rang/fixture.mjs",
+  // app/tests/kiem-sau-dang-nhap.test.tsx (VH6) đọc đoạn nhật ký mẫu, bảng mốc viết trước và bản chạy của hồ sơ.
+  "_acceptance/kiem-sau-dang-nhap-s03/rang/**",
 ];
 
 const LOI_PIPELINE = [
