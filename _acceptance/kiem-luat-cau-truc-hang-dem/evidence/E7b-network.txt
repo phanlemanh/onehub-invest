@@ -1,88 +1,213 @@
-[1280-light] 200 document http://localhost:3465/ops/quality
-[1280-light] 200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/collections?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/data-flow?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/ai-calls?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/review?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/labels?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/people?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/group-cards?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/registry?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/deals?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/sources?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/api-clients?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/design?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/collections?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/data-flow?_rsc=vfNsleNcZvQQP3RO
-[1280-light] 200 fetch http://localhost:3465/ops/ai-calls?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/review?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/labels?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/people?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/group-cards?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/registry?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/deals?_rsc=mt9e24fUwgNwDqEk
-[1280-light] 200 fetch http://localhost:3465/ops/sources?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/api-clients?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/design?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 document http://localhost:3465/ops/quality
-[1280-dark] 200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/collections?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/data-flow?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/ai-calls?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/review?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/labels?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/people?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/group-cards?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/registry?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/deals?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/sources?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/api-clients?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops/design?_rsc=rotq_CNHBYyfpLEC
-[1280-dark] 200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/collections?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/data-flow?_rsc=vfNsleNcZvQQP3RO
-[1280-dark] 200 fetch http://localhost:3465/ops/ai-calls?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/review?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/labels?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/people?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/group-cards?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/registry?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/deals?_rsc=mt9e24fUwgNwDqEk
-[1280-dark] 200 fetch http://localhost:3465/ops/sources?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/api-clients?_rsc=714l_v2QmV1Stxc5
-[1280-dark] 200 fetch http://localhost:3465/ops/design?_rsc=714l_v2QmV1Stxc5
-[375-light] 200 document http://localhost:3465/ops/quality
-[375-light] 200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
-[375-light] 200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
-[375-dark] 200 document http://localhost:3465/ops/quality
-[375-dark] 200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
-[375-dark] 200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 document http://localhost:3465/ops/quality
-[1280-light] 200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/collections?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/data-flow?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/ai-calls?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/review?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/labels?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/people?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/group-cards?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/registry?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/deals?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/sources?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/api-clients?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops/design?_rsc=rotq_CNHBYyfpLEC
-[1280-light] 200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/collections?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/data-flow?_rsc=vfNsleNcZvQQP3RO
-[1280-light] 200 fetch http://localhost:3465/ops/ai-calls?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/review?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/labels?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/people?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/group-cards?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/registry?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/deals?_rsc=mt9e24fUwgNwDqEk
-[1280-light] 200 fetch http://localhost:3465/ops/sources?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/api-clients?_rsc=714l_v2QmV1Stxc5
-[1280-light] 200 fetch http://localhost:3465/ops/design?_rsc=714l_v2QmV1Stxc5
-[1280-light] console.warning: The resource http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css was preloaded using link preload but not used within a few seconds from the window's load event. Please make sure it has an appropriate `as` value and it is preloaded intentionally.
+== luot chup 4 khung ==
+200 document http://localhost:3465/ops/quality
+200 stylesheet http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 font http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 stylesheet http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 font http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet http://localhost:3465/_next/static/chunks/09crdo7xkemxs.css
+200 script http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script http://localhost:3465/_next/static/chunks/09av-3eb9b-x-.js
+200 script http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script http://localhost:3465/_next/static/chunks/01269ixmxk0g1.js
+200 script http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script http://localhost:3465/_next/static/chunks/1j1f69hbardsz.js
+200 script http://localhost:3465/_next/static/chunks/1_gl77rdl_092.js
+200 script http://localhost:3465/_next/static/chunks/41id4lkklltr4.js
+200 script http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 script http://localhost:3465/_next/static/chunks/1_6lx4hpa4vgq.js
+200 script http://localhost:3465/_next/static/chunks/39e5-usw9-i71.js
+200 script http://localhost:3465/_next/static/chunks/3uu8bmjdrsia1.js
+200 script http://localhost:3465/_next/static/chunks/2xtf1ob9bb2r5.js
+200 script http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 other http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/collections?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/data-flow?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/ai-calls?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/review?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/labels?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/people?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/group-cards?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/registry?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/deals?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/sources?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/api-clients?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/design?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/collections?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/data-flow?_rsc=vfNsleNcZvQQP3RO
+200 fetch http://localhost:3465/ops/ai-calls?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/review?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/labels?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/people?_rsc=714l_v2QmV1Stxc5
+200 script http://localhost:3465/_next/static/chunks/2fxzq31j0v0e3.js
+200 script http://localhost:3465/_next/static/chunks/3qv9aiayu_nxm.js
+200 fetch http://localhost:3465/ops/group-cards?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/registry?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/deals?_rsc=mt9e24fUwgNwDqEk
+200 fetch http://localhost:3465/ops/sources?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/api-clients?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/design?_rsc=714l_v2QmV1Stxc5
+200 document http://localhost:3465/ops/quality
+200 font http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 font http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 stylesheet http://localhost:3465/_next/static/chunks/09crdo7xkemxs.css
+200 script http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script http://localhost:3465/_next/static/chunks/09av-3eb9b-x-.js
+200 script http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script http://localhost:3465/_next/static/chunks/41id4lkklltr4.js
+200 script http://localhost:3465/_next/static/chunks/01269ixmxk0g1.js
+200 script http://localhost:3465/_next/static/chunks/1_gl77rdl_092.js
+200 script http://localhost:3465/_next/static/chunks/1j1f69hbardsz.js
+200 script http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script http://localhost:3465/_next/static/chunks/1_6lx4hpa4vgq.js
+200 script http://localhost:3465/_next/static/chunks/2xtf1ob9bb2r5.js
+200 script http://localhost:3465/_next/static/chunks/39e5-usw9-i71.js
+200 script http://localhost:3465/_next/static/chunks/3uu8bmjdrsia1.js
+200 script http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 stylesheet http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 script http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 other http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/collections?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/data-flow?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/ai-calls?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/review?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/labels?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/people?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/group-cards?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/registry?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/deals?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/sources?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/api-clients?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops/design?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/collections?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/data-flow?_rsc=vfNsleNcZvQQP3RO
+200 script http://localhost:3465/_next/static/chunks/2fxzq31j0v0e3.js
+200 script http://localhost:3465/_next/static/chunks/3qv9aiayu_nxm.js
+200 fetch http://localhost:3465/ops/ai-calls?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/review?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/labels?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/people?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/group-cards?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/registry?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/deals?_rsc=mt9e24fUwgNwDqEk
+200 fetch http://localhost:3465/ops/sources?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/api-clients?_rsc=714l_v2QmV1Stxc5
+200 fetch http://localhost:3465/ops/design?_rsc=714l_v2QmV1Stxc5
+200 document http://localhost:3465/ops/quality
+200 font http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 font http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 stylesheet http://localhost:3465/_next/static/chunks/09crdo7xkemxs.css
+200 script http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script http://localhost:3465/_next/static/chunks/09av-3eb9b-x-.js
+200 script http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script http://localhost:3465/_next/static/chunks/41id4lkklltr4.js
+200 script http://localhost:3465/_next/static/chunks/01269ixmxk0g1.js
+200 script http://localhost:3465/_next/static/chunks/1_gl77rdl_092.js
+200 script http://localhost:3465/_next/static/chunks/1j1f69hbardsz.js
+200 script http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script http://localhost:3465/_next/static/chunks/1_6lx4hpa4vgq.js
+200 script http://localhost:3465/_next/static/chunks/2xtf1ob9bb2r5.js
+200 script http://localhost:3465/_next/static/chunks/39e5-usw9-i71.js
+200 script http://localhost:3465/_next/static/chunks/3uu8bmjdrsia1.js
+200 script http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 stylesheet http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 script http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 other http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
+200 document http://localhost:3465/ops/quality
+200 font http://localhost:3465/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2
+200 font http://localhost:3465/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2
+200 font http://localhost:3465/_next/static/media/77814b00d5ca94a4-s.p.21jp631_3pja2.woff2
+200 font http://localhost:3465/_next/static/media/9eb5a876700c0028-s.p.1uyisp29ctx0d.woff2
+200 font http://localhost:3465/_next/static/media/f58031ded4338640-s.p.390ncx5urfkfu.woff2
+200 stylesheet http://localhost:3465/_next/static/chunks/3_gm96tck7v-t.css
+200 stylesheet http://localhost:3465/_next/static/chunks/09crdo7xkemxs.css
+200 script http://localhost:3465/_next/static/chunks/1kdjeosuyrvvq.js
+200 script http://localhost:3465/_next/static/chunks/17fms_jsrb1ne.js
+200 script http://localhost:3465/_next/static/chunks/3hhvkmrxpr4rk.js
+200 script http://localhost:3465/_next/static/chunks/262uxxszab7p8.js
+200 script http://localhost:3465/_next/static/chunks/turbopack-077hmtqrhcoji.js
+200 script http://localhost:3465/_next/static/chunks/3ld0s9sc73kj8.js
+200 script http://localhost:3465/_next/static/chunks/2-k1jek00xcpg.js
+200 script http://localhost:3465/_next/static/chunks/0al6tmxxwa1zy.js
+200 script http://localhost:3465/_next/static/chunks/3qqwr77eroint.js
+200 script http://localhost:3465/_next/static/chunks/36lgfjwdti8ll.js
+200 script http://localhost:3465/_next/static/chunks/2cr7o5j43w0eh.js
+200 script http://localhost:3465/_next/static/chunks/3_xk3fv6xcrqi.js
+200 script http://localhost:3465/_next/static/chunks/09av-3eb9b-x-.js
+200 script http://localhost:3465/_next/static/chunks/07v0epufdvdae.js
+200 script http://localhost:3465/_next/static/chunks/28ifltnm7t9el.js
+200 script http://localhost:3465/_next/static/chunks/41id4lkklltr4.js
+200 script http://localhost:3465/_next/static/chunks/01269ixmxk0g1.js
+200 script http://localhost:3465/_next/static/chunks/1_gl77rdl_092.js
+200 script http://localhost:3465/_next/static/chunks/1j1f69hbardsz.js
+200 script http://localhost:3465/_next/static/chunks/2viyb5dsnqpax.js
+200 script http://localhost:3465/_next/static/chunks/1_6lx4hpa4vgq.js
+200 script http://localhost:3465/_next/static/chunks/2xtf1ob9bb2r5.js
+200 script http://localhost:3465/_next/static/chunks/39e5-usw9-i71.js
+200 script http://localhost:3465/_next/static/chunks/3uu8bmjdrsia1.js
+200 script http://localhost:3465/_next/static/chunks/2kahrluq-xo83.js
+200 script http://localhost:3465/_next/static/chunks/0vx11l_5vy77s.js
+200 stylesheet http://localhost:3465/_next/static/chunks/2qq63dm_1d5ig.css
+200 script http://localhost:3465/_next/static/chunks/2pizzu2lgrgid.js
+200 other http://localhost:3465/favicon.ico?favicon.117ezoe8m31dk.ico
+200 fetch http://localhost:3465/ops?_rsc=rotq_CNHBYyfpLEC
+200 fetch http://localhost:3465/ops?_rsc=714l_v2QmV1Stxc5
+console: []
+== luot ban phim ==
+tong 65 phan hoi, khac 200/304: []
+console: []
