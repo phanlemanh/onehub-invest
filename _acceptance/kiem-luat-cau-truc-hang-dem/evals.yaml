@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: kiem-luat-cau-truc-hang-dem
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 # Lệnh viết thẳng, không thêm khoá vào _acceptance/config.yaml. Các probe viết ở bước viết mã.
 # probes/db.sh <mã>: cụm PostGIS dùng một lần (db/db-thu.sh --chay-trong), chỉ chạy trên M5. probes/that.sh: bản chép DB máy thu ở M5, chỉ đọc. Cả hai đỏ khi thiếu ca trong danh sách viết trước hay có ca bị bỏ qua.
 evals:
@@ -66,12 +67,15 @@ evals:
     criterion: AC-7
     executor: ui-check
     layer: ui-observed
-    cmd: bash scripts/ui-capture.sh
-    paths: [app/src/components/ops/quality/luat-danh-ba*, app/src/app/ops/quality/page.tsx]
+    ref: config:executors.design.ui_check
+    paths: [app/src/components/ops/quality/luat-danh-ba*, app/src/app/ops/quality/page.tsx, _acceptance/kiem-luat-cau-truc-hang-dem/probes/man-them*]
     steps:
-      - "Đăng nhập Ops bằng tài khoản thử trên DB thử có dòng của 14 ngày, mở /ops/quality, cuộn tới khối «Luật cấu trúc danh bạ»."
-      - "Chụp ở 375 và 1280 px, sáng và tối: tám ô, ô đỏ đứng đầu, không cuộn ngang, chữ không đè nhau."
-      - "Đi bằng phím Tab và mũi tên trên một hình: nhãn hiện ngày và số."
+      - "Bản chạy: bash _acceptance/luot-chay-tren-ops/probes/man.sh dung — cụm PostGIS dùng một lần, bản sản xuất của worktree ở cổng 3465, tài khoản thử ở .claude/ops-test-account.json. Lệnh mất 2 tới 5 phút, đặt hạn lệnh 10 phút. Không chạm DB máy thu, không in mật khẩu. Không dùng Chrome của người dùng."
+      - "Nạp số: bash _acceptance/kiem-luat-cau-truc-hang-dem/probes/man-them.sh → một dòng «man-them: 104 dòng, …», mã 0."
+      - "Đăng nhập bằng tài khoản thử, mở http://localhost:3465/ops/quality, cuộn tới khối «Luật cấu trúc danh bạ»."
+      - "Chụp khối ở 375 và 1280 px, sáng và tối: evidence/E7b-step1.png (1280 sáng), E7b-step2.png (1280 tối), E7b-step3.png (375 sáng), E7b-step4.png (375 tối). Ở mỗi khổ ghi scrollWidth và innerWidth của trang; đếm tám ô; ô đỏ đứng đầu; chữ không đè nhau."
+      - "Đi bằng phím Tab và mũi tên trên một hình: nhãn hiện ngày và số; chụp evidence/E7b-step5.png. Ngày không đo là chỗ hở trên đường."
+      - "Dọn: bash _acceptance/luot-chay-tren-ops/probes/man.sh xoa → «man: đã dọn»."
     expected: "Bốn ảnh cùng một nội dung; nhãn kết quả đọc được bằng chữ, không chỉ bằng màu; ngày không đo là chỗ hở."
     evidence_required: [run_id, verifier, verified_at, screenshot]
   - id: E8
