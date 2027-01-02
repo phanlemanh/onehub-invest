@@ -44,8 +44,11 @@ try {
       console.log(`${dong.length} ngày đã chốt lúc chép: ngày, lên kịp, một nửa, 90%, lên muộn hay còn chờ`)
       for (const d of dong) console.log(`       ${d.ngay}  ${d.chu.n}  ${s(d.chu.p50)}  ${s(d.chu.p90)}  ${d.chu.muon + d.chu.cho}${d.thieu_bai ? "  thiếu bài" : ""}`)
       if (gioChep === CHEP_3012) {
-        const lech = Object.entries(BANG_3012).filter(([ngay, [n, p50, p90]]) => { const x = dong.find((d) => d.ngay === ngay)?.chu; return !x || x.n !== n || Math.round(x.p50) !== p50 || Math.round(x.p90) !== p90 })
-        xet("khớp bảng đo 30/12", lech.length === 0, `${Object.keys(BANG_3012).length} ngày, lệch ${lech.length}${lech.length ? `: ${lech.map(([d]) => d).join(", ")}` : ""}`)
+        // Bảng 30/12 tròn thẳng về phút, dòng lưu tròn về một số lẻ trước (47,46 thành 47,5): hai số khớp khi cách nhau không quá nửa phút cộng nửa số lẻ.
+        const lechBang = (them: number) => Object.entries(BANG_3012).filter(([ngay, [n, p50, p90]]) => { const x = dong.find((d) => d.ngay === ngay)?.chu; return !x || x.n !== n || Math.abs(x.p50 - p50 - them) > 0.551 || Math.abs(x.p90 - p90 - them) > 0.551 }).map(([d]) => d)
+        const lech = lechBang(0)
+        xet("khớp bảng đo 30/12", lech.length === 0, `${Object.keys(BANG_3012).length} ngày, lệch ${lech.length}${lech.length ? `: ${lech.join(", ")}` : ""}`)
+        xet("chiều đỏ: bảng dời hai phút thì mọi ngày đều lệch", lechBang(2).length === Object.keys(BANG_3012).length, `lệch ${lechBang(2).length}`)
       } else console.log("       bản chép khác bản đo 30/12: bỏ phép so bảng")
     }
     const dong = await doc(), html = await lay("/ops/data-flow"), r = doiChieu(html, dong)
