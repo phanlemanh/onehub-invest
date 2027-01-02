@@ -3,7 +3,7 @@
 -- bảng project_area_band (106) và bảng 121. $1 = run_id · $2 = ngưỡng độ đúng kiểm ngược (0,90) · $3 = số gắn tối thiểu (30).
 -- Luật (docs/superpowers/specs/2026-11-19-khoang-gia-m2-suy-ra-design.md §2; Hỏi-6, Hỏi-7 Mạnh duyệt 19/11):
 --   · tin vào: tin bán mà 422 ghi ly_do = 'thieu-gia', hay tin thuê không có m² thật; cộng căn hộ, một dự án (mot_du_an), có PN,
---     giá > 0, có dải dự án × PN với p10 > 0. Tin có area_m2 > 0 không bao giờ có dòng.
+--     giá > 0, có dải dự án × PN với p10 > 0. Tin có area_m2 > 0 hay tin ngừng rao (GT22) không bao giờ có dòng.
 --   · khoảng: giá ÷ p90 (đầu rẻ) và giá ÷ p10 (đầu đắt).
 --   · nhóm so (chỉ tin bán): nhóm cấp dự án × PN đã chấm trong offer_price_rank (thuoc gia-m2, cùng loại, bán, pn_nhom = PN của
 --     tin) — dựng từ tin có m² thật. Không có nhóm × PN thì không nhãn (nhom-pn-duoi-10), KHÔNG lùi về nhóm cả dự án.
@@ -42,7 +42,7 @@ WITH kn_mau AS (
     FROM sale_offers o
     JOIN offer_price_rank r ON r.offer_id = o.offer_id
    WHERE ((o.kind = 'sale' AND r.ly_do = 'thieu-gia')
-          OR (o.kind = 'rent_lt' AND coalesce(r.ly_do, '') NOT IN ('chua-ro-loai', 'thieu-phuong') AND coalesce(r.ly_do, '') NOT LIKE 'phi-ly:%'))
+          OR (o.kind = 'rent_lt' AND coalesce(r.ly_do, '') NOT IN ('ngung-rao', 'chua-ro-loai', 'thieu-phuong') AND coalesce(r.ly_do, '') NOT LIKE 'phi-ly:%'))
      AND NOT coalesce(o.area_m2 > 0, false)
      AND o.property_type = 'apartment' AND o.bedrooms IS NOT NULL AND o.price_vnd > 0
 ), du_an_tin AS MATERIALIZED (

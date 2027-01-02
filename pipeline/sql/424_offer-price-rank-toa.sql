@@ -7,7 +7,7 @@
 --     tin không có dòng offer_building thì không có dòng ở đây
 --   · phân khu của tin = nút subzone gần nhất đi lên (kể cả chính nó) từ v_toa_nut_vung.region_node_id (tin toà) hay
 --     offer_building.subzone_node_id (tin vùng); không có tổ tiên subzone → không có cấp phân khu
---   · loại ra như 422 (chua-ro-loai, phi-ly, thieu-dt-va-pn, thieu-gia, ngoai-khoang) → không dòng; không đòi phường
+--   · loại ra như 422 (ngung-rao, chua-ro-loai, phi-ly, thieu-dt-va-pn, thieu-gia, ngoai-khoang) → không dòng; không đòi phường
 --   · phiếu = căn (property_offers) hay chính tin; mỗi phiếu một lần mỗi nhóm, tin thấy sau cùng làm đại diện
 --   · nhóm = nút × loại × bán/thuê, thêm PN khi nhóm PN từ 10 phiếu (không thì cả nhóm, pn_lui); thuê thiếu m² so giá tháng × PN
 --   · nhóm phân khu gom MỌI phiếu của phân khu (tin vùng và tin mọi toà trong phân khu, kể cả toà đã đủ 10)
@@ -37,7 +37,7 @@ WITH RECURSIVE phi_ly AS (
 ), pk AS (
   SELECT DISTINCT ON (offer_id) offer_id, id AS pk FROM len WHERE node_type = 'subzone' ORDER BY offer_id, sau
 ), tin AS (
-  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.last_seen, o.price_vnd, o.area_m2, o.price_perm2, o.floor_raw,
+  SELECT o.offer_id, o.kind, o.property_type, o.bedrooms, o.last_seen, o.price_vnd, o.area_m2, o.price_perm2, o.floor_raw, o.offer_status,
          pl.ly_do AS phi_ly, ob.building_key AS bk, pk.pk,
          CASE WHEN o.area_m2 > 0 AND o.price_perm2 > 0 THEN 'gia-m2'
               WHEN o.kind = 'rent_lt' AND o.bedrooms IS NOT NULL AND o.price_vnd > 0 THEN 'gia-thang-pn' END AS thuoc
@@ -54,6 +54,7 @@ WITH RECURSIVE phi_ly AS (
 ), loc AS (
   SELECT t.*,
          CASE
+           WHEN t.offer_status = 'withdrawn' THEN 'ngung-rao'
            WHEN t.property_type IS NULL OR t.property_type = 'unknown' THEN 'chua-ro-loai'
            WHEN t.phi_ly IS NOT NULL THEN 'phi-ly'
            WHEN t.thuoc IS NULL AND t.kind = 'rent_lt' THEN 'thieu-dt-va-pn'
