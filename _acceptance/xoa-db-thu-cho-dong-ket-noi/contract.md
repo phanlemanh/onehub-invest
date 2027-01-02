@@ -28,7 +28,7 @@ khác dự kiến thì sửa bản này trước Cổng Phạm vi.
 
 - **AC-1** Given một pool vừa `end()` mà máy chủ nhận lời đóng trễ 300 ms, When xoá DB thử, Then không lỗi nào rơi ra ngoài; bản trước khi sửa phải đỏ 57P01 ở
   đúng ca ấy.
-- **AC-2** Given một kết nối không ai đóng, When xoá DB thử, Then DB vẫn được xoá trong hạn chờ cộng 2 giây, và có một dòng nêu tên DB cùng số phiên bị cắt.
+- **AC-2** Given một kết nối không ai đóng, When xoá DB thử, Then DB vẫn được xoá trong hạn chờ cộng 2 giây, không để sót, và có một dòng nêu tên DB cùng số phiên còn mở lúc hết hạn.
 - **AC-3** Given mọi phiên đã đóng, When xoá DB thử, Then bước chờ không thêm quá 100 ms.
 - **AC-4** Given bốn tệp test của app vừa dùng pool vừa xoá DB thử, When chạy trên cụm dùng một lần, Then bốn tệp xanh, đủ số ca như trước, không sót DB thử.
 - **AC-5** Given bộ kiểm của hồ sơ `db-thu-khong-treo`, When chạy lại, Then vẫn đạt: mở lần lượt, xoá hết rồi mới báo lỗi, hết giờ thì tự thoát.
@@ -42,8 +42,8 @@ khác dự kiến thì sửa bản này trước Cổng Phạm vi.
 
 - Các lệnh `DROP … WITH (FORCE)` tự viết ngoài `xoaDbThu`, gồm ba tệp test của data-api có dùng pool. Chưa thấy chúng đỏ vì lỗi này.
 - Câu xoá ở đầu `taoDbThu`: lúc ấy chưa có kết nối nào của lượt.
-- Ca `VH6-AC-9g` đỏ cùng lượt CI: lỗi khác, chưa điều tra.
-- Phép đo E3 của HT119: việc riêng, lý do ở sổ quyết định.
+- Ca `VH6-AC-9g` đỏ cùng lượt CI: lỗi khác, của hàng VH6 (giám sát báo đã có phiên sửa).
+- Phép đo E3 của HT119: hàng HT135 «danh sách tệp của E3», lý do ở sổ quyết định.
 
 ## Notes
 
