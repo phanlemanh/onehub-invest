@@ -665,16 +665,14 @@
       "hang": "T3",
       "vai": "nen",
       "tieu_chi": 6,
-      "dung_tren": [
-        "VHZ2"
-      ],
-      "cau_giao": "Bộ tự khởi động lại kênh S03 trong gateway chạy đúng hẹn sau khi kết nối nghe tin bị đóng, và bản vá được cài vào runtime gateway theo quy trình runtime-map",
-      "bat_khi": "Test đơn vị tái hiện bộ hẹn không chạy → đỏ trước vá, xanh sau vá; build và cài theo quy trình runtime-map (openclaw.plugin.json), watchdog L1b xanh sau cài, lockdown 8/8 lớp xanh; sau cài 14 ngày: 0 lần L6(b)",
-      "vi_sao": "Gốc kỹ thuật của 09/11 và 13/11: bộ hẹn khởi động lại không chạy. Mạnh 14/11 (P3 «Theo khuyến nghị»): cài bản vá gốc vào runtime gateway theo runtime-map.",
+      "dung_tren": [],
+      "cau_giao": "Kênh S03 không bị tắt khi mạng chớp; đã đứt vì lỗi mạng thì tự nối lại chậm nhất 15 phút sau khi mạng lành; chỉ báo mất phiên khi máy chủ từ chối thật hoặc máy không có phiên; mỗi lượt hỏi phiên hỏng ghi một dòng nhật ký",
+      "bat_khi": "Trên bản giả của plugin và lõi gateway thật: các dạng lỗi mạng làm kênh nằm chết ở bản trước, tự lên ở bản sau; từ chối thật thì kênh đứng yên, không tự mở lại; mã gửi, cổng nhóm, cấu hình không đổi, bảy lớp khoá gửi tin nhóm xanh; diễn tập cài rồi lùi đạt. Sau cài 14 ngày: không lần đứt nào im lặng",
+      "vi_sao": "Đo 28/12: bộ hẹn khởi động lại có chạy, hỏi phiên hỏng rồi bỏ qua kênh im lặng; giả thuyết «bộ hẹn không chạy» sai. Mạnh 14/11 (P3 «Theo khuyến nghị»): cài bản vá gốc vào runtime gateway theo runtime-map.",
       "vung": [
         "collector/openclaw"
       ],
-      "ghi_chu": "Làn ZCode; giao qua liên làn sau VHZ2. Mã vá nằm ở kho openclaw ngoài kho này (nhánh vá hiện có); trong kho chỉ chạm collector/openclaw nếu cần. T3: an toàn Zalo — build hay cài sai làm gateway crash-loop (đã trả giá 22/10). An toàn Zalo (luật 8 AGENTS.md): đọc .claude/rules/zalo-safety.md và docs/ops/runtime-map.md trước khi mở; không gửi gì vào nhóm, không đổi ~/.openclaw/openclaw.json, requireMention, dmPolicy, bindings; phép đo chạy trên bản chép hay fixture, không gọi lệnh ghi nào trên openclaw. Cài vào runtime là tin GIAO triển khai riêng. Đứng trên VHZ2 để có lưới tự phục hồi khi cài. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
+      "ghi_chu": "Làn ZCode; giao qua liên làn, làm trước VHZ2 (giám sát 28/12). Mã vá nằm ở kho openclaw ngoài kho này (nhánh vá hiện có); trong kho chỉ chạm collector/openclaw nếu cần. T3: an toàn Zalo — build hay cài sai làm gateway crash-loop (đã trả giá 22/10). An toàn Zalo (luật 8 AGENTS.md): đọc .claude/rules/zalo-safety.md và docs/ops/runtime-map.md trước khi mở; không gửi gì vào nhóm, không đổi ~/.openclaw/openclaw.json, requireMention, dmPolicy, bindings; phép đo chạy trên bản chép hay fixture, không gọi lệnh ghi nào trên openclaw. Cài vào runtime là tin GIAO triển khai riêng; cài và khởi động lại gateway là lời riêng của Mạnh, ngay lúc làm. Không cứu ca 27/12: phiên bị máy chủ đẩy ra thì chỉ có quét QR. Căn cứ: docs/ops/de-xuat-van-hanh-on-dinh-1411.md §5, ROADMAP §3 mục 49."
     },
     {
       "ma": "VHZ4",
@@ -1126,7 +1124,7 @@
       "phu": [
         "C2.6"
       ],
-      "ghi_chu": "Đặt lại lộ trình 15/11: bỏ phụ thuộc PL5 (đã bác cùng Kev) và PL17 (hoãn); khi mở vòng viết lại câu giao cho đường «bài S03 tới màn Ops trong vài phút». 17/12: dời vào MSD2. 24/12: Mạnh xếp ngay sau HT85 (ROADMAP §3 mục 83). VIỆC PHẢI LÀM: khi hàng HT85 đã ở main thì thêm HT85 vào dung_tren của hàng này (thêm sớm hơn thì scripts/check-lo-trinh.sh mutation đỏ)."
+      "ghi_chu": "Đặt lại lộ trình 15/11: bỏ phụ thuộc PL5 (đã bác cùng Kev) và PL17 (hoãn); khi mở vòng viết lại câu giao cho đường «bài S03 tới màn Ops trong vài phút». 17/12: dời vào MSD2. 24/12: Mạnh xếp ngay sau HT85 (ROADMAP §3 mục 83). VIỆC PHẢI LÀM: khi hàng HT85 đã ở main thì thêm HT85 vào dung_tren của hàng này (thêm sớm hơn thì scripts/check-lo-trinh.sh mutation đỏ). 01/01: nấc «day» (đẩy riêng lên cloud) chỉ hỏi Mạnh bật khi HT123 đã vào main (giám sát)."
     },
     {
       "ma": "PL25",
@@ -9224,6 +9222,55 @@
         "pipeline/scripts/do-danh-ba-nguoi-cloud.mjs"
       ],
       "ghi_chu": "GS chốt hướng 23/12. Bật thật trên cloud và mức lùi mới là lời riêng của Mạnh. Chạy ổn ít nhất hai ngày rồi mới xin ba lời cloud của NG5. Không đổi hẹn giờ 15 phút."
+    },
+    {
+      "ma": "HT109",
+      "slug": "thu-tung-cot-nam-bang-danh-ba",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT109"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "tieu_chi": 5,
+      "dung_tren": [
+        "HT85"
+      ],
+      "cau_giao": "Thử từng cột năm bảng danh bạ: sửa bất kỳ cột nào của năm bảng ấy thì lượt đồng bộ tăng dần gửi đúng dòng đó lên cloud, và có lệnh chỉ đọc so từng dòng năm bảng giữa cloud và máy thu",
+      "bat_khi": "Phép thử sửa lần lượt 63 cột đạt trên cụm DB dùng một lần; bỏ một cột khỏi phần băm thì báo đúng tên cột; lệnh so nêu đúng dòng lệch, thiếu, thừa và từ chối chạy khi một phía không chỉ đọc",
+      "vi_sao": "HT85 ký 27/12 với giới hạn Ngoài-4: năm bảng không có khoá phía máy thu nên ca từng cột bỏ qua chúng.",
+      "vung": [
+        "pipeline/sync-cloud-nam-bang-pg.test.mjs",
+        "pipeline/scripts/so-nam-bang-cloud.mjs",
+        "pipeline/CLAUDE.md",
+        "pipeline/test-nua.json"
+      ],
+      "ghi_chu": "Không sửa pipeline/sync-cloud.mjs. Lệnh so đọc cloud thật chỉ sau khi Mạnh cho bật tăng dần. Hàng nền, miễn số trên màn."
+    },
+    {
+      "ma": "HT123",
+      "slug": "lenh-so-biet-luot-day-rieng",
+      "dot": "nen-ba-tang-1512",
+      "nhom": "nen-giu-nha",
+      "phu": [
+        "HT123"
+      ],
+      "hang": "T2",
+      "vai": "nen",
+      "dung_tren": [
+        "HT109",
+        "PL22"
+      ],
+      "cau_giao": "Lệnh so năm bảng danh bạ phân biệt lượt đẩy riêng tin S03 với lượt đồng bộ thường, không gọi dòng đang chờ lượt thường là bị bỏ sót",
+      "bat_khi": "Trên cụm DB dùng một lần: giữa hai lần đo chỉ có lượt đẩy riêng thì lệnh so không báo bỏ sót; có một lượt thường bỏ sót dòng thật thì vẫn báo và gọi đúng tên bảng",
+      "vi_sao": "Đường đẩy riêng của PL22 cũng đổi mã lượt trong sổ mà không gửi năm bảng, nên lệnh so của HT109 có thể báo bỏ sót oan. Khi ấy người trực hay kịch bản canh có thể tắt nhầm đồng bộ tăng dần. Thấy khi HT109 lấy main 30/12.",
+      "vung": [
+        "pipeline/scripts/so-nam-bang-cloud.mjs",
+        "pipeline/sync-cloud-nam-bang-pg.test.mjs",
+        "pipeline/CLAUDE.md"
+      ],
+      "ghi_chu": "Tên ngắn: lệnh so biết lượt đẩy riêng. Hạn 15/01/2027 (giám sát 01/01). Nối PL22: chỉ hỏi Mạnh bật nấc «day» của PL22 khi hàng này đã vào main. Số tiêu chí ước khi mở vòng. Hàng nền, miễn số trên màn."
     },
     {
       "ma": "HT74",
