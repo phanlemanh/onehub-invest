@@ -1,0 +1,4 @@
+thuoc-tinh-can-giu-cho 2 0
+thuoc-tinh-can-rut 1 0
+thuoc-tinh-can 11 0
+danh-ba-ops-dot1 7 0

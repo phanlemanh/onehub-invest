@@ -1,5 +1,6 @@
 schema_version: 1
 feature_slug: chua-bo-nho-cho-luot-dong-bo
+# pipeline_that: long_running 180 phút, khai ở _acceptance/config.yaml suite_long_running
 # Lệnh viết thẳng, không thêm khoá vào _acceptance/config.yaml. Mục chay_rieng chỉ chạy trên M5. Không mục nào gọi cloud thật, không mục nào chạm DB :5433 của máy thu.
 # probes/thuan.sh <mã>: bỏ mọi khoá cloud khỏi môi trường, chạy các ca của một tiêu chí, đỏ khi thiếu ca trong danh sách viết trước hay có ca bị bỏ qua. Các probe trừ mo-hinh.mjs viết ở bước viết mã.
 # «Commit mốc»: commit main lấy vào nhánh gần nhất, ghi ở probes/khoang.txt, cập nhật mỗi lần lấy main.
