@@ -252,6 +252,36 @@ test("NB5-AC-3 màn trên route và DB thật: đủ mọi dòng của mẫu, d�
   assert.deepEqual([lot.written, lot.left], [199, 1], "số trên màn khớp số đã ghi")
 })
 
+test("NB5-AC-10 lô mà dòng nào cũng bị đánh sai vẫn đóng được trên màn, và lô kế của ô ấy mở được", async () => {
+  const { c, a } = await db()
+  await gieo(c, "v10", 3, { ngoai: 2 })
+  const id = await moQua(a, "v10")
+  await soat(a, id, 3, 1)
+  assert.deepEqual([(await chotQua(a, id, 1)).than.verdict, (await docQua(a, id)).result?.toWrite], ["pass", { reviewed: 0, unseen: 0 }])
+  // Đề xuất mới của cùng ô, cùng bản đọc: lô cũ còn chờ thì mở ra vẫn là lô cũ.
+  await gieo(c, "w10", 4, { ngoai: 2 })
+  await c.query("UPDATE enrichment_shadow_reads SET prompt_version = 'v10' WHERE prompt_version = 'w10'")
+  const dongLo = async (tep?: string) => {
+    const d = await manSoat(a, id, tep)
+    try {
+      await d.bam(d.q("[data-lo-chap-thuan]"))
+      assert.ok(d.q("[role=alertdialog]"), "kẹt: không đóng được lô")
+      await d.bam(d.q("[data-lo-ghi]"))
+      await d.cho(() => !d.q("[role=alertdialog]"), "đóng xong")
+    } finally { await d.go() }
+  }
+  await assert.rejects(dongLo(chep(`${MAN}/soat-lo.tsx`, [["disabled={dang !== null} onClick={() => setHoi(true)}", "disabled={dang !== null || tong === 0} onClick={() => setHoi(true)}"]])), /kẹt: không đóng được lô/)
+  assert.equal(await moQua(a, "v10"), id)
+  const goc = await bam(c)
+  await dongLo()
+  const sau = await bam(c)
+  assert.deepEqual([(await hoi(c, "SELECT status FROM enrichment_batches WHERE batch_id = $1", [id])).status, await kq(c, id)], ["approved", { wrong: 3 }])
+  assert.deepEqual([sau.tin, sau.pb, sau.dx], [goc.tin, goc.pb, goc.dx], "đóng lô rỗng không được chạm tin, phát biểu hay đề xuất")
+  const ke = await moQua(a, "v10")
+  assert.notEqual(ke, id, "lô kế phải mở được")
+  assert.equal((await docQua(a, ke)).total, 4)
+})
+
 // ---- E4 ----
 const KHOA_DONG = ["after", "basis", "before", "flagged", "n", "page", "quote", "value"]
 /** Trọn phép so «không lộ thẻ cài» qua hai vòng, trên bản mã `m`. */

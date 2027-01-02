@@ -1,4 +1,4 @@
-// Gieo DB của lượt cho E11 (chạy bởi probes/ui.sh): áp mọi migration vào DB trắng, rồi năm lô 100 và một lô 8 phòng ngủ tách nhau bằng phiên bản đọc. Chữ bịa.
+// Gieo DB của lượt cho E11 (chạy bởi probes/ui.sh): áp mọi migration vào DB trắng, rồi năm lô 100, một lô 8 và một lô 1 (không nguồn thẻ cài) phòng ngủ tách nhau bằng phiên bản đọc. Chữ bịa.
 import { createRequire } from "node:module"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
@@ -15,5 +15,6 @@ await c.connect()
 await c.query(CAT_CHUYEN_SQL); await c.query(SNAP_SQL)
 for (const ban of ["u1", "u2", "u3", "u4", "u5"]) await gieo(c, ban, 100, { ngoai: 20 })
 await gieo(c, "u6", 8, { ngoai: 4 })
+await gieo(c, "u7", 1)
 await c.end()
 console.log(`DATABASE_URL=${url}`)

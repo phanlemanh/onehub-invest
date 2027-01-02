@@ -77,11 +77,12 @@ export function SoatLo({ id, onVe, onDuyet }: { id: string; onVe: () => void; on
       </div>
     )
   }
-  const k = lo.result, ghi = k?.toWrite, tong = ghi ? ghi.reviewed + ghi.unseen : 0, daSoat = lo.rows.filter((r) => lo.reviewedPages.includes(r.page)).length
+  const k = lo.result, ghi = k?.toWrite, tong = ghi ? ghi.reviewed + ghi.unseen : 0, rong = tong === 0, daSoat = lo.rows.filter((r) => lo.reviewedPages.includes(r.page)).length
+  // Lô đạt mà dòng nào cũng bị đánh sai vẫn phải quyết được: còn để đó thì nó chặn mọi lô sau của ô ấy.
   const duyet = async () => {
     const r = await s.duyet()
     setHoi(false)
-    if (r) onDuyet(`Đã ghi ${fmtInt(r.written_fact + r.written_observed)} giá trị`)
+    if (r) onDuyet(rong ? "Đã đóng lô, không ghi giá trị nào" : `Đã ghi ${fmtInt(r.written_fact + r.written_observed)} giá trị`)
   }
   return (
     <div className="flex flex-col gap-3" ref={dauRef} data-lo-man data-lo-soat={lo.batchId}>
@@ -101,20 +102,20 @@ export function SoatLo({ id, onVe, onDuyet }: { id: string; onVe: () => void; on
           {mo && conTrang.length === 0 && <Button size="sm" disabled={dang !== null} onClick={() => void s.chot()} data-lo-chot><LockIcon data-icon="inline-start" aria-hidden />{dang === "chot" ? "Đang chốt…" : "Chốt soát"}</Button>}
           {k?.verdict === "returned" && <Button size="sm" onClick={onVe}>Về các lô</Button>}
           {k?.verdict === "again" && <Button size="sm" disabled={dang !== null} onClick={() => void s.soatLai()} data-lo-soat-lai>{dang === "lai" ? "Đang mở…" : "Soát lại"}</Button>}
-          {k?.verdict === "pass" && lo.status === "pending" && <Button size="sm" disabled={dang !== null || tong === 0} onClick={() => setHoi(true)} data-lo-chap-thuan>Chấp thuận {fmtInt(tong)} đề xuất</Button>}
+          {k?.verdict === "pass" && lo.status === "pending" && <Button size="sm" disabled={dang !== null} onClick={() => setHoi(true)} data-lo-chap-thuan>{rong ? "Đóng lô" : `Chấp thuận ${fmtInt(tong)} đề xuất`}</Button>}
         </div>
       </div>
       <AlertDialog open={hoi} onOpenChange={(o) => dang !== "duyet" && setHoi(o)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Ghi {tenGiuaCau(lo.field)} cho {fmtInt(tong)} tin?</AlertDialogTitle>
+            <AlertDialogTitle>{rong ? "Đóng lô mà không ghi tin nào?" : `Ghi ${tenGiuaCau(lo.field)} cho ${fmtInt(tong)} tin?`}</AlertDialogTitle>
             <AlertDialogDescription>
-              {fmtInt(ghi?.reviewed ?? 0)} dòng đã soát ghi là người xác nhận. {(ghi?.unseen ?? 0) > 0 && `${fmtInt(ghi!.unseen)} dòng ngoài mẫu ghi là máy đọc, duyệt theo lô. `}Dòng nào vừa đổi thì máy bỏ qua và kê lại. Rút được cả lô bất cứ lúc nào.
+              {rong ? "Dòng nào vừa soát cũng bị đánh sai. Các đề xuất của lô về duyệt từng thẻ." : <>{fmtInt(ghi?.reviewed ?? 0)} dòng đã soát ghi là người xác nhận. {(ghi?.unseen ?? 0) > 0 && `${fmtInt(ghi!.unseen)} dòng ngoài mẫu ghi là máy đọc, duyệt theo lô. `}Dòng nào vừa đổi thì máy bỏ qua và kê lại. Rút được cả lô bất cứ lúc nào.</>}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={dang === "duyet"}>Để sau</AlertDialogCancel>
-            <Button disabled={dang === "duyet"} onClick={() => void duyet()} data-lo-ghi>{dang === "duyet" ? "Đang ghi…" : "Chấp thuận"}</Button>
+            <Button disabled={dang === "duyet"} onClick={() => void duyet()} data-lo-ghi>{dang === "duyet" ? (rong ? "Đang đóng…" : "Đang ghi…") : rong ? "Đóng lô" : "Chấp thuận"}</Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

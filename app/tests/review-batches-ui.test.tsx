@@ -137,6 +137,20 @@ test("NB5-AC-5 màn kết quả: đạt, bắt thiếu không chỉ dòng sót, 
   assert.equal(new URL(window.location.href).searchParams.get("batch"), null)
 })
 
+test("NB5-AC-10 lô đạt mà dòng nào cũng bị đánh sai: nút đóng lô bấm được, lời nói rõ không ghi tin nào", async () => {
+  const lo = LO({ pages: 1, total: 1, sample: 1, size: 2, reviewedPages: [1], rows: LO().rows.slice(0, 2), result: { verdict: "pass", wrong: 1, caught: 1, seeded: 1, rows: [{ n: 1, kind: "wrong" }, { n: 2, kind: "caught" }], toWrite: { reviewed: 0, unseen: 0 } } })
+  const d = await dung((g) => (g.duong[1] === "approve" ? ok({ written_fact: 0, written_observed: 0, skipped: [] }) : g.duong.length ? ok(lo) : ok(DS())))
+  await d.ve(<LoPanel batch="bedrooms-1" onTungThe={im} onSo={im} />)
+  await d.cho(() => d.q("[data-lo-kq=dat]"), "kết quả")
+  const nut = d.q("[data-lo-chap-thuan]") as HTMLButtonElement
+  assert.deepEqual([nut.textContent, nut.disabled], ["Đóng lô", false], "lô không còn dòng nào để ghi thì không đóng được")
+  await d.bam(nut)
+  assert.match(d.q("[role=alertdialog]")!.textContent!, /Đóng lô mà không ghi tin nào\?Dòng nào vừa soát cũng bị đánh sai\. Các đề xuất của lô về duyệt từng thẻ\./)
+  await d.bam(d.q("[data-lo-ghi]"))
+  await d.cho(() => d.q("[data-lo-ds]"), "về danh sách")
+  assert.deepEqual(d.goi.filter((g) => g.method === "POST").map((g) => g.duong), [["bedrooms-1", "approve"]])
+})
+
 test("NB5-AC-8 màn lô đã quyết: kê số ghi, số bỏ theo lý do; rút phải chọn loại và ghi lý do", async () => {
   const ds = DS({ decided: [quyet({ skipped: [{ label: "Tin đã có giá trị", count: 3 }] }), quyet({ batchId: "b2", status: "returned", wrong: 4 }), quyet({ batchId: "b3", status: "withdrawn", kept: [{ label: "Đã có người sửa", count: 2 }] }), quyet({ batchId: "b4" })] })
   let hong = true
