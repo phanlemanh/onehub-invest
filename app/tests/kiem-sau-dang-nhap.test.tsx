@@ -6,19 +6,26 @@
 // Ca không cần DB chạy được bằng --test-name-pattern; ca qua route mở lược đồ tạm khi cần (phienDb), chỉ chạy trên M5.
 import { after, before, test, type TestContext } from "node:test"
 import assert from "node:assert/strict"
+import { createHash } from "node:crypto"
 import { appendFileSync, chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, truncateSync, writeFileSync } from "node:fs"
 import { homedir, tmpdir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
+import pg from "pg"
+
+import { luocDoPhienAdmin, taoNguoi } from "./helpers/phien-thu"
 import * as bd from "../src/lib/bai-dau-sau-dang-nhap"
 
 type Bd = typeof bd
 type Admin = typeof import("../src/lib/zalo-admin")
+type Route = typeof import("../src/app/api/v1/ops/zalo/login/route")
+type Than = { qrBase64: string | null; processAlive?: boolean; startedAt?: string; trangThai: bd.TrangThaiDangNhap | null; truoc?: bd.TrangThaiDangNhap | null }
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), "..")
 const RANG = join(APP, "../_acceptance/kiem-sau-dang-nhap-s03/rang")
 const ADMIN_SRC = join(APP, "src/lib/zalo-admin.ts")
+const ROUTE_SRC = join(APP, "src/app/api/v1/ops/zalo/login/route.ts")
 const BD_SRC = join(APP, "src/lib/bai-dau-sau-dang-nhap.ts")
 
 const ENV_KEYS = ["HOME", "PATH", "OPENCLAW_QR_DIR", "OPS_API_TOKEN", "DATABASE_URL", "VERCEL"] as const
@@ -99,6 +106,11 @@ before(async () => {
 after(async () => {
   // Chỉ dừng openclaw giả do chính tệp này mở, theo pid nó tự ghi.
   for (const pid of pidSong()) process.kill(pid, "SIGKILL")
+  if (phien) {
+    const { pool } = await import("../src/lib/db")
+    await pool.end().catch(() => {})
+    await phien.don()
+  }
   for (const k of ENV_KEYS) {
     if (envCu[k] === undefined) delete process.env[k]
     else process.env[k] = envCu[k]
@@ -587,4 +599,238 @@ test("VH6-AC-6h lệnh lì không nghe tín hiệu dừng thì bị buộc dừn
   assert.deepEqual([songPid(p1), songPid(p2)], [false, true])
   await gon.cancelZaloLogin("t13")
   assert.equal(songPid(p2), false)
+})
+
+// ---------- Qua route thật (cần DB của riêng lượt: route đọc phiên và ghi audit) ----------
+
+let phien: Awaited<ReturnType<typeof luocDoPhienAdmin>> | undefined
+let route: Route
+/** Mở lược đồ tạm và nạp route ở ca đầu tiên cần nó — ca thuần không đụng DB. */
+async function moRoute(): Promise<Route> {
+  if (!phien) {
+    phien = await luocDoPhienAdmin("vh6")
+    process.env.DATABASE_URL = phien.url
+    route = await import("../src/app/api/v1/ops/zalo/login/route")
+  }
+  return route
+}
+/** Bản sao route: đổi lối tắt «@/» thành đường tuyệt đối để nạp từ thư mục tạm; dùng chung zalo-admin với route thật. */
+async function saoRoute(ten: string, doi: [string, string][]): Promise<Route> {
+  await moRoute()
+  const f = ghiBanSao(ROUTE_SRC, ten, doi)
+  const chu = readFileSync(f, "utf8").replaceAll('"@/lib/', `"${APP}/src/lib/`).replace('"next/server"', `"${APP}/node_modules/next/server.js"`)
+  writeFileSync(f, chu)
+  return (await import(f)) as Route
+}
+const URL_LOGIN = "http://localhost/api/v1/ops/zalo/login"
+const than = async (r: Response) => {
+  const chu = await r.text()
+  assert.equal(r.status, 200, chu)
+  return JSON.parse(chu) as Than
+}
+const xin = async (id: string, r: Route = route) =>
+  than(await r.POST(new Request(URL_LOGIN, { method: "POST", headers: { cookie: phien!.cookie, "content-type": "application/json" }, body: JSON.stringify({ accountId: id }) })))
+const hoi = async (id: string, r: Route = route) =>
+  than(await r.GET(new Request(`${URL_LOGIN}?account=${encodeURIComponent(id)}`, { headers: { cookie: phien!.cookie } })))
+/** Cho openclaw giả thoát và chờ module ghi nhận. */
+async function thoat(id: string, ma: string): Promise<void> {
+  datCo(`${id}.thoat`, ma)
+  await choToi(async () => (await admin.zaloLoginStatus(id)).processAlive === false, `${id} thoát ${ma}`)
+}
+const ghiHook = (d: string) => appendFileSync(hookLog, d + "\n")
+const mocCua = async (id: string) => (await admin.zaloLoginStatus(id)).thanhCong!.ketThuc!.luc
+const KENH_NOI = "Gateway reachable.\n- Zalo Personal ID: enabled, configured, linked, running, connected, in:just now\n"
+
+test("VH6-AC-1 kênh còn báo nối mà chưa quét thì vẫn «chờ quét»; lệnh thoát 0 mới là đã đăng nhập", async () => {
+  await moRoute()
+  datCo("status", KENH_NOI.replace("ID", "t20"))
+  const chay = async (id: string, r: Route) => {
+    const dau = await xin(id, r)
+    return [dau, await hoi(id, r)] as const
+  }
+  const [dau, sau] = await chay("t20", route)
+  for (const kq of [dau, sau]) {
+    assert.equal(kq.trangThai?.ma, "cho-quet")
+    assert.ok(!("connected" in kq), "không còn cờ nối")
+    assert.match(anh(kq.qrBase64) ?? "", /^QR-t20-/)
+  }
+  const t0 = Date.now()
+  await thoat("t20", "0")
+  const xong = await hoi("t20")
+  assert.equal(xong.trangThai?.ma, "cho-bai")
+  const luc = Date.parse(xong.trangThai!.dangNhapLuc!)
+  assert.ok(luc >= t0 && luc <= Date.now(), "giờ đăng nhập là giờ lệnh thoát")
+  assert.deepEqual([xong.qrBase64, xong.processAlive], [null, false])
+
+  const tuLucBam = await saoRoute("moc-luc-bam", [
+    ["const moc = luot?.ketThuc?.luc;", "const moc = luot?.startedAt;"],
+    ["if (!luot || luot === thanhCong) return ra(await sauDangNhap(accountId, thanhCong));", "if (luot) return ra(await sauDangNhap(accountId, luot));"],
+  ])
+  assert.notEqual((await chay("t21", tuLucBam))[0].trangThai?.ma, "cho-quet", "bản sao lấy mốc từ lúc bấm phải sai ở «chờ quét»")
+})
+
+test("VH6-AC-2c qua route: bài của đúng tài khoản ra giờ bài, bài trước mốc 31 giây và của tài khoản khác thì không", async () => {
+  await moRoute()
+  await xin("t22")
+  await thoat("t22", "0")
+  const moc = await mocCua("t22")
+  const luc = (ms: number) => new Date(ms).toISOString()
+  ghiHook(post({ gio: luc(moc - 31_000), tk: "t22" }))
+  ghiHook(post({ gio: luc(moc + 500), tk: "t23" }))
+  ghiHook(post({ gio: luc(moc + 600), tk: "t22", nhan: 0 }))
+  assert.equal((await hoi("t22")).trangThai?.ma, "cho-bai")
+  ghiHook(post({ gio: luc(moc - 29_000), tk: "t22" }))
+  const kq = await hoi("t22")
+  assert.deepEqual([kq.trangThai?.ma, kq.trangThai?.luc], ["co-bai", luc(moc - 29_000)])
+})
+
+test("VH6-AC-3c AC-4b qua route: bài tới mà không vào kho, rồi vào kho; quá hạn rồi bài muộn", async (t: TestContext) => {
+  await moRoute()
+  await xin("t24")
+  await thoat("t24", "0")
+  const moc = await mocCua("t24")
+  const luc = (ms: number) => new Date(ms).toISOString()
+  datCo("status", KENH_NOI.replace("ID", "t24"))
+  const han = bd.hanPhut(moc)
+  t.mock.timers.enable({ apis: ["Date"], now: moc + han * 60_000 + 1000 })
+  const qua = await hoi("t24")
+  assert.deepEqual([qua.trangThai?.ma, qua.trangThai?.han], ["qua-han", han])
+  ghiHook(`${luc(moc + 1000)} spool +1 group=nhom-mau account=t24`)
+  assert.equal((await hoi("t24")).trangThai?.ma, "khong-vao-kho")
+  ghiHook(post({ gio: luc(moc + 2000), tk: "t24" }))
+  assert.deepEqual([(await hoi("t24")).trangThai?.ma, (await hoi("t24")).trangThai?.luc], ["co-bai", luc(moc + 2000)])
+  t.mock.timers.reset()
+})
+
+test("VH6-AC-5d tám đầu ra trạng thái kênh qua route: chỉ kênh không nối thật mới ra «mất kết nối», và sau 60 giây", async (t: TestContext) => {
+  await moRoute()
+  for (const id of ["default", "acc2"]) {
+    await xin(id)
+    await thoat(id, "0")
+  }
+  const mocMuon = Math.max(await mocCua("default"), await mocCua("acc2"))
+  const dat = (ms: number) => t.mock.timers.setTime(ms)
+  t.mock.timers.enable({ apis: ["Date"], now: mocMuon })
+  datCo("status", MAU.MAU_DISCONNECTED)
+  dat((await mocCua("default")) + 59_000)
+  assert.equal((await hoi("default")).trangThai?.ma, "cho-bai", "59 giây chưa báo")
+  for (const [i, [ten, ra, tk, mong]] of KENH.entries()) {
+    datCo("status", ra)
+    dat(mocMuon + 61_000 + i * 20_000) // quá hạn nhớ 10 giây của đầu ra trước
+    assert.equal((await hoi(tk)).trangThai?.ma, mong === false ? "mat-noi" : "cho-bai", ten)
+  }
+  rmSync(join(co, "status")) // gateway chết: lệnh thoát 1
+  dat(mocMuon + 61_000 + KENH.length * 20_000)
+  assert.equal((await hoi("default")).trangThai?.ma, "cho-bai", "lệnh trạng thái hỏng là không biết")
+  t.mock.timers.reset()
+})
+
+test("VH6-AC-6i qua route: mã hết hạn, chưa có mã, chưa đăng nhập được; lượt hỏng giữ trạng thái lần trước ở `truoc`", async (t: TestContext) => {
+  await moRoute()
+  datCo("t25.khong-ma")
+  datCo("t25.thoat", "1")
+  const khong = await xin("t25")
+  assert.deepEqual([khong.qrBase64, khong.trangThai?.ma], [null, "chua-co-ma"])
+  assert.equal((await hoi("t25")).truoc, null)
+
+  await xin("t26")
+  const { luot } = await admin.zaloLoginStatus("t26")
+  t.mock.timers.enable({ apis: ["Date"], now: luot!.anhLuc! + 101_000 })
+  const het = await hoi("t26")
+  assert.deepEqual([het.trangThai?.ma, het.qrBase64, het.processAlive], ["ma-het-han", null, true])
+  t.mock.timers.reset()
+  await thoat("t26", "1")
+  assert.equal((await hoi("t26")).trangThai?.ma, "chua-dang-nhap")
+
+  await xin("t27")
+  await thoat("t27", "0")
+  const moc = await mocCua("t27")
+  datCo("t27.khong-ma")
+  datCo("t27.thoat", "1")
+  await xin("t27")
+  const sau = await hoi("t27")
+  assert.deepEqual([sau.trangThai?.ma, sau.truoc?.ma, sau.truoc?.dangNhapLuc], ["chua-co-ma", "cho-bai", new Date(moc).toISOString()])
+})
+
+test("VH6-AC-7b tải lại trang: phút 59 còn trạng thái, phút 61 thì hết", async (t: TestContext) => {
+  await moRoute()
+  await xin("t28")
+  await thoat("t28", "0")
+  const moc = await mocCua("t28")
+  ghiHook(post({ gio: new Date(moc + 1000).toISOString(), tk: "t28" }))
+  t.mock.timers.enable({ apis: ["Date"], now: moc + 59 * 60_000 })
+  assert.equal((await hoi("t28")).trangThai?.ma, "co-bai")
+  t.mock.timers.setTime(moc + 61 * 60_000)
+  assert.equal((await hoi("t28")).trangThai, null)
+  t.mock.timers.reset()
+})
+
+test("VH6-AC-8b chỉ một lệnh đăng nhập mỗi lần xin mã, không ghi gì, không lộ tên, vai thiếu quyền vẫn bị chặn", async () => {
+  await moRoute()
+  const bam = (f: string) => createHash("sha256").update(readFileSync(f)).digest("hex")
+  const CAY = ["Nhóm Cấy Sẵn", "Người Cấy Sẵn", TEN_TK, HO_SO]
+  const now = new Date().toISOString()
+  await xin("t29")
+  ghiHook(post({ gio: now, tk: "t29", nhom: CAY[0], ten: CAY[1] }))
+  const truoc = [hookLog, admin.zaloAdminPaths().config].map(bam)
+  const n = spy().length
+  const chu = [JSON.stringify(await xin("t29")), JSON.stringify(await hoi("t29"))]
+  await thoat("t29", "0")
+  const co1 = await hoi("t29")
+  assert.equal(co1.trangThai?.ma, "cho-bai", "dòng ghi trước lúc bấm không tính")
+  chu.push(JSON.stringify(co1))
+  assert.deepEqual([hookLog, admin.zaloAdminPaths().config].map(bam), truoc, "nhật ký và cấu hình không đổi")
+  ghiHook(post({ gio: new Date().toISOString(), tk: "t29", nhom: CAY[0], ten: CAY[1] }))
+  const co2 = await hoi("t29")
+  assert.equal(co2.trangThai?.ma, "co-bai")
+  chu.push(JSON.stringify(co2))
+  const lo = (ds: string[]) => CAY.filter((c) => ds.some((d) => d.includes(c)))
+  assert.deepEqual(lo(chu), [])
+
+  const lenh = spy().slice(n).filter((l) => !l.startsWith("dung "))
+  const dangNhap = lenh.filter((l) => l.startsWith("channels login --channel zalouser --account t29 "))
+  assert.equal(dangNhap.length, 1)
+  assert.deepEqual(lenh.filter((l) => !dangNhap.includes(l) && !l.startsWith("channels status ")), [])
+
+  const lo1 = await saoRoute("lo-dong", [
+    ["return NextResponse.json(await docTrangThai(accountId));", 'return NextResponse.json({ ...(await docTrangThai(accountId)), dong: (await import("node:fs")).readFileSync(zaloAdminPaths().hookLog, "utf8") });'],
+  ])
+  assert.deepEqual(lo([JSON.stringify(await hoi("t29", lo1))]), CAY.slice(0, 2), "bản sao trả nguyên dòng nhật ký phải lộ tên cấy")
+
+  const c = new pg.Client({ connectionString: phien!.url })
+  await c.connect()
+  try {
+    const ops = await taoNguoi(c, "ops")
+    for (const [cookie, ma] of [["", 401], [ops.cookie, 403]] as const) {
+      const h = { cookie, "content-type": "application/json" }
+      const m = spy().length
+      assert.equal((await route.GET(new Request(`${URL_LOGIN}?account=t29`, { headers: h }))).status, ma)
+      assert.equal((await route.POST(new Request(URL_LOGIN, { method: "POST", headers: h, body: '{"accountId":"t29"}' }))).status, ma)
+      assert.equal(spy().length, m, "không lệnh openclaw nào chạy")
+    }
+  } finally {
+    await c.end()
+  }
+})
+
+test("VH6-AC-9f bài ghi trong lúc còn chờ quét không bị bỏ sót", async () => {
+  await moRoute()
+  const chay = async (id: string, r: Route) => {
+    await xin(id, r)
+    const gioBai: string[] = []
+    for (let i = 0; i < 3; i++) {
+      const g = new Date().toISOString()
+      gioBai.push(g)
+      ghiHook(post({ gio: g, tk: id }))
+      assert.equal((await hoi(id, r)).trangThai?.ma, "cho-quet")
+    }
+    await thoat(id, "0")
+    return { kq: (await hoi(id, r)).trangThai, dau: gioBai[0] }
+  }
+  const { kq, dau } = await chay("t30", route)
+  assert.deepEqual([kq?.ma, kq?.luc], ["co-bai", dau])
+  const doiCho = await saoRoute("doi-cho-doc-som", [
+    ["if (!luot.ketThuc) return", "if (!luot.ketThuc) {\n    const so = soDoc.get(luot) ?? moSoDoc(luot.nhatKy);\n    soDoc.set(luot, so);\n    await docTiep(zaloAdminPaths().hookLog, so, Infinity, accountId);\n  }\n  if (!luot.ketThuc) return"],
+  ])
+  assert.equal((await chay("t19", doiCho)).kq?.ma, "cho-bai", "bản sao dời chỗ đọc khi chưa có mốc phải sót bài")
 })
