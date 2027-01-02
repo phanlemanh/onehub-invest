@@ -66,6 +66,77 @@ EOF
 ) && CONFIG_OK=1 || CONFIG_OK=0
 [ "$CONFIG_OK" = "0" ] && alert "$MSG (config bị drill)"
 
+# L3c — KHOÁ TIN NHẮN RIÊNG MỌI TÀI KHOẢN S03 (VHZ6): thiếu khoá hoặc có mã
+# ghép mới → đỏ; không đọc được kho ghép 3 nhịp liền → cảnh báo, không tắt.
+# Phép kiểm nằm ở tệp riêng (đoạn canh cũ bị ghim băm ở phép đo đã ký).
+KTR_LIB="$ROOT/scripts/lib/khoa-tin-rieng.sh"
+KTR_DIR="$ROOT/pipeline/logs/zalo-watchdog-tin-rieng.d"
+KTR_DB="$HOME/.openclaw/state/openclaw.sqlite"
+KTR_NOTE=""
+KTR_HONG_CO="$KTR_DIR/.hong-da-bao"
+KTR_LOI_NAP=0
+if [ ! -f "$KTR_LIB" ] || ! /bin/bash -n "$KTR_LIB" >/dev/null 2>&1 || ! /bin/bash -uc '. "$1"' _ "$KTR_LIB" >/dev/null 2>&1; then
+  KTR_LOI_NAP=1
+else
+  . "$KTR_LIB" >/dev/null 2>&1 || KTR_LOI_NAP=1
+  if [ "$KTR_LOI_NAP" = "0" ]; then
+    if ! declare -F ktr_khoa >/dev/null 2>&1 || ! declare -F ktr_ma_ghep >/dev/null 2>&1 || ! declare -F ktr_lan_dau >/dev/null 2>&1; then
+      KTR_LOI_NAP=1
+    fi
+  fi
+fi
+if [ "$KTR_LOI_NAP" = "1" ]; then
+  KTR_NOTE="tin riêng KHÔNG KIỂM"
+  mkdir -p "$KTR_DIR" 2>/dev/null || true
+  if [ ! -e "$KTR_HONG_CO" ]; then
+    echo "$(date -Iseconds) WARN: L3c không nạp được phép kiểm tin riêng (tệp thiếu, hỏng cú pháp hoặc thiếu hàm) — không kiểm khoá tin nhắn riêng" >> "$ALERT_LOG"
+    : > "$KTR_HONG_CO"
+  fi
+else
+  rm -f "$KTR_HONG_CO" 2>/dev/null || true
+  KTR_K_OUT=$(ktr_khoa "$CFG" 2>/dev/null)
+  KTR_K_RC=$?
+  if [ "$KTR_K_RC" = "1" ]; then
+    alert "L3c: $KTR_K_OUT"
+  elif [ "$KTR_K_RC" = "0" ]; then
+    if [ "$KTR_K_OUT" = "không xét" ]; then
+      KTR_NOTE="tin riêng không xét"
+    elif grep -qE '^[0-9]+/[0-9]+$' <<< "$KTR_K_OUT"; then
+      KTR_NOTE="tin riêng khoá $KTR_K_OUT"
+    elif [ -z "$KTR_K_OUT" ]; then
+      KTR_NOTE=""
+    else
+      KTR_NOTE="tin riêng KHÔNG KIỂM"
+      mkdir -p "$KTR_DIR" 2>/dev/null || true
+      if [ ! -e "$KTR_HONG_CO" ]; then
+        echo "$(date -Iseconds) WARN: L3c phép kiểm khoá tin nhắn riêng trả đầu ra lạ — không kiểm khoá tin nhắn riêng" >> "$ALERT_LOG"
+        : > "$KTR_HONG_CO"
+      fi
+    fi
+  else
+    KTR_NOTE="tin riêng KHÔNG KIỂM"
+    mkdir -p "$KTR_DIR" 2>/dev/null || true
+    if [ ! -e "$KTR_HONG_CO" ]; then
+      echo "$(date -Iseconds) WARN: L3c phép kiểm khoá tin nhắn riêng lỗi (mã $KTR_K_RC)" >> "$ALERT_LOG"
+      : > "$KTR_HONG_CO"
+    fi
+  fi
+  KTR_G_OUT=$(ktr_ma_ghep "$KTR_DB" "$KTR_DIR" 2>/dev/null)
+  KTR_G_RC=$?
+  if [ "$KTR_G_RC" = "1" ]; then
+    alert "L3c: $KTR_G_OUT"
+  elif [ "$KTR_G_RC" = "2" ]; then
+    KTR_NOTE="${KTR_NOTE:+$KTR_NOTE, }không đọc được kho ghép"
+  elif [ "$KTR_G_RC" != "0" ]; then
+    KTR_NOTE="tin riêng KHÔNG KIỂM"
+    mkdir -p "$KTR_DIR" 2>/dev/null || true
+    if [ ! -e "$KTR_HONG_CO" ]; then
+      echo "$(date -Iseconds) WARN: L3c phép kiểm kho ghép lỗi (mã $KTR_G_RC)" >> "$ALERT_LOG"
+      : > "$KTR_HONG_CO"
+    fi
+  fi
+fi
+
 # L1 — handler phải read-only (không API gửi tin)
 if grep -qiE "send-?message|sendMessage|reply\(" "$HANDLER" 2>/dev/null; then
   alert "handler oneinvest-zalo-pipe chứa API gửi tin (L1 bị drill)"
@@ -345,7 +416,7 @@ if ! (exec 3<>/dev/tcp/127.0.0.1/5433) 2>/dev/null; then
 else
   exec 3>&- 3<&- 2>/dev/null || true
 fi
-echo "$(date -Iseconds) ok — bindings=0, mention-all, no bot, handler read-only, 0 turn mới, $KEV_NOTE, $DB_NOTE" \
+echo "$(date -Iseconds) ok — bindings=0, mention-all, no bot, handler read-only, 0 turn mới, $KEV_NOTE, $DB_NOTE${KTR_NOTE:+, $KTR_NOTE}" \
   >> "$ROOT/pipeline/logs/zalo-watchdog.log"
 tail -500 "$ROOT/pipeline/logs/zalo-watchdog.log" > "$ROOT/pipeline/logs/zalo-watchdog.log.tmp" \
   && mv "$ROOT/pipeline/logs/zalo-watchdog.log.tmp" "$ROOT/pipeline/logs/zalo-watchdog.log"
