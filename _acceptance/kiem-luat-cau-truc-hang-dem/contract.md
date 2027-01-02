@@ -69,4 +69,5 @@ Source input: docs/plan/lo-trinh.json, hàng LC3; docs/architecture/mo-hinh-danh
 - Viết mã sau khi BT34 vào main, vì cùng sửa trang Chất lượng.
 - Hình trên thẻ là phác tĩnh. Bản bấm được chưa có.
 - Trang Ops của máy chủ hiện tối đa năm tên toà thấp tầng làm ví dụ ở L4. Tên toà là thông tin dự án công khai (ROADMAP §3 mục 38).
+- Giới hạn của L7: khi danh bạ có dự án con, tin gắn dự án cha mà phân khu thuộc dự án con sẽ bị đếm là lệch. Đếm ngày 02/01/2027 trên bản chép DB máy thu lấy 13:27 ngày 30/12: 0 trong 802 dự án có dự án cha, 0 tin gắn vào. Phép đo của AC-1 đỏ khi số ấy khác 0; lúc đó sửa L7 theo cây dự án.
 - Đường nền chưa chạy.
