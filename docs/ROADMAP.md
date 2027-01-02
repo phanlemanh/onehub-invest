@@ -1166,6 +1166,9 @@ Thiết kế: `docs/superpowers/specs/2026-10-22-ui-ux-standards-design.md`.
       lý chạm quyền Ops); xếp ô số WC, toà vào nhóm F3 nào; 232 thẻ «Bổ sung tin» chờ mà không còn đề xuất nối vào là gì.
       *(Trả lời 24/11, đo lại còn 230 thẻ: đây là thẻ đối chiếu, chưa từng có đề xuất nào — bộ làm giàu dựng thẻ khi tin có
       đối chiếu lệch: lệch ý định 124, lệch giá 103, lệch diện tích 5. Không đóng theo luật; sang NB5 xử theo nhóm — xem mục 63.)*
+      *(Trả lời 29/12, hàng NB6 danh tính riêng cho trợ lý gắn nhãn: trợ lý nộp lô bằng khoá máy mang tên riêng, khoá chỉ mở cửa nộp vào lớp
+      chờ và thu hồi được; sổ kiểm toán ghi ai nộp. Trong phiên Ops của người, trợ lý không bấm Lưu, Chấp thuận, Trả, Rút nhãn: câu ấy
+      đã vào luật 7. Khoá dùng thật cấp khi ký ô nấc 2 đầu tiên. Mạnh duyệt phạm vi 29/12, ký bằng chứng 30/12.)*
     - **Hàng:** đợt `nguoi-o-bien-2111`, cắt ở lượt riêng: NB1 chấm bóng hàng «Bổ sung tin» và chấp thuận lô; NB2 xuất xứ nhãn,
       lớp chờ, thẻ cài lỗi (có migration, T3); NB3 mở PL21 cho một ô; NB4 ngưỡng chạy bóng thẻ luật danh bạ (câu còn mở của
       mục 56), sau MS3. Ngoài đường găng MS3; giám sát xếp dãy.
