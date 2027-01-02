@@ -1,5 +1,6 @@
 // dem-khong-neu.mjs — dựng lại tập 36 bài số WC của lượt soát 24/11 và đếm nó trong DB chép của lượt (M5). Chỉ đọc, chỉ in số đếm.
 //   bash db/db-thu.sh oneinvest_suite_nb5kn --chay node _acceptance/chap-thuan-lo-bo-sung-tin/probes/dem-khong-neu.mjs
+import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import path from "node:path";
 const pg = createRequire(path.resolve(import.meta.dirname, "../../../pipeline/package.json"))("pg");
@@ -22,4 +23,6 @@ for (const chot of [true, false]) {
 await in_("tập 24/11 theo lát và người lưu", `${goc(true)}
   SELECT lat, saved_by, count(DISTINCT ref_id)::int AS bai, count(DISTINCT ref_id) FILTER (WHERE EXISTS (SELECT 1 FROM stg_zalo_posts p WHERE p.post_id = ref_id AND btrim(p.text) <> ''))::int AS con_chu
     FROM j WHERE not_stated AND may IS NOT NULL GROUP BY 1, 2 ORDER BY 1, 2`);
+const { rows: ma } = await c.query(`${goc(true)} SELECT DISTINCT ref_id FROM j WHERE not_stated AND may IS NOT NULL`);
+console.log(`== khoá tập: ${ma.length} mã, băm ${createHash("sha256").update(ma.map((r) => r.ref_id).sort().join("\n"), "utf8").digest("hex")}`);
 await c.end();

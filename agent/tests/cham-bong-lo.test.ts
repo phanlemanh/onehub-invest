@@ -12,6 +12,7 @@ import type pg from "pg";
 import type { CauHinhCham } from "../src/enrich/cham-bong/cau-hinh.js";
 import { chay, dem } from "../src/enrich/cham-bong/chay.js";
 import type { GoiModel } from "../src/enrich/cham-bong/doc.js";
+import { bamTap } from "../src/enrich/cham-bong/khong-neu.js";
 import { RANH_BAI } from "../src/enrich/cham-bong/prompt.js";
 import { insertOffer, insertProposal, withTx } from "./helpers/db.js";
 
@@ -179,7 +180,15 @@ test("NB5-AC-1 số đo trên bài người ghi «không nêu»: 3 trên 38, bà
       await nhan(ma, "human", k);
     }
 
-    const thuMuc = tam(), g = gia(), pham = { chiO: ["bathrooms"] as const, khongNeu: "bathrooms" as const };
+    const thuMuc = tam(), g = gia(), pham = {
+      chiO: ["bathrooms"] as const, khongNeu: "bathrooms" as const, khoaTap: bamTap(Array.from({ length: 40 }, (_, i) => ({ post_id: `nb5_p_k${i + 1}` }))),
+    };
+    // Tập lệch khoá thì dừng trước khi gọi model, ở cả lượt đếm lẫn lượt đọc; vắng khoá là đòi đúng tập 24/11.
+    for (const khoaTap of [bamTap([{ post_id: "nb5_p_k1" }]), undefined]) {
+      await assert.rejects(dem({ truy: (s, a) => c.query(s, a as unknown[]), cauHinh: CAU, thuMuc, ...pham, khoaTap }), /tập bài đo «không nêu» đã đổi: 40 bài/);
+      await assert.rejects(chayThu(c, g.fn, thuMuc, "cb-0", { ...pham, khoaTap }), /tập bài đo «không nêu» đã đổi/);
+    }
+    assert.equal(g.goi.length, 0, "tập lệch mà vẫn gọi model");
     assert.deepEqual(await dem({ truy: (s, a) => c.query(s, a as unknown[]), cauHinh: CAU, thuMuc, ...pham }).then((d) => [d.the, d.bai_khong_neu, d.loi_goi]), [35, 40, 80], "bài vừa là thẻ vừa là bài đo chỉ gọi một lần");
     // Lượt dừng giữa chừng vì trần rồi chạy lại: không cặp nào đã đọc bị gọi lại.
     const dung1 = await chayThu(c, g.fn, thuMuc, "cb-a", { ...pham, tranUsd: 0.005 });

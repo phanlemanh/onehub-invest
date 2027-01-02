@@ -11,7 +11,7 @@ import { docMot, tranTokenRa, type GoiModel } from "./doc.js";
 import { docThe, oCuaThe, xepThe, type BoQua, type TheCham, type Truy } from "./doc-db.js";
 import { khoaGiaTri, ketCuc, laCaBien, type KetCuc, type OCham } from "./ket-cuc.js";
 import { khoaDung, moKho, type DongKho } from "./kho.js";
-import { docBaiKhongNeu, soDoKhongNeu, type BaiKhongNeu, type SoDoKhongNeu } from "./khong-neu.js";
+import { docBaiKhongNeu, KHOA_TAP_2411, soDoKhongNeu, type BaiKhongNeu, type SoDoKhongNeu } from "./khong-neu.js";
 import { loiNhac } from "./prompt.js";
 
 export type CheDo = "thu" | "ap";
@@ -45,10 +45,10 @@ export function uocDau(m: Pick<ModelCham, "gia_vao" | "gia_ra">, t: Pick<TheCham
 export const lyDoLoi = (loi: string): string => loi.split(":")[0];
 
 /** Ước việc của một lượt mà không gọi model: số thẻ, số bài đo, số lời gọi còn phải gọi (kho chưa có) và tiền ước. */
-export async function dem(o: { truy: Truy; cauHinh: CauHinhCham; thuMuc: string; chiO?: readonly OCham[]; khongNeu?: OCham }) {
+export async function dem(o: { truy: Truy; cauHinh: CauHinhCham; thuMuc: string; chiO?: readonly OCham[]; khongNeu?: OCham; khoaTap?: string }) {
   const kho = moKho(join(o.thuMuc, "kho.jsonl"));
   const { the, bo_qua } = await docThe(o.truy, o.chiO);
-  const bai = o.khongNeu ? await docBaiKhongNeu(o.truy, o.khongNeu) : [];
+  const bai = o.khongNeu ? await docBaiKhongNeu(o.truy, o.khongNeu, o.khoaTap ?? KHOA_TAP_2411) : [];
   const goi = new Map<string, number>();
   for (const t of [...the, ...bai]) for (const m of o.cauHinh.model) {
     const k = khoaDung(t, m, o.cauHinh.prompt_version);
@@ -60,7 +60,7 @@ export async function dem(o: { truy: Truy; cauHinh: CauHinhCham; thuMuc: string;
 export async function chay(o: {
   truy: Truy; cauHinh: CauHinhCham; cheDo: CheDo; goi: GoiModel; recordCallDb: RecordCall; thuMuc: string; runId: string;
   tranUsd?: number; gioiHanThe?: number; env?: NodeJS.ProcessEnv;
-  /** Chỉ đọc đề xuất của các ô này. */ chiO?: readonly OCham[]; /** Đọc thêm các bài người ghi «không nêu» ô này, để đo. */ khongNeu?: OCham;
+  /** Chỉ đọc đề xuất của các ô này. */ chiO?: readonly OCham[]; /** Đọc thêm các bài người ghi «không nêu» ô này, để đo. */ khongNeu?: OCham; /** Băm của tập bài đo; vắng thì lấy khoá của tập 24/11. */ khoaTap?: string;
 }): Promise<TongKet> {
   const dir = thuMucLuot(o.thuMuc, o.runId);
   mkdirSync(dir, { recursive: true });
@@ -73,7 +73,7 @@ export async function chay(o: {
 
   const { the: tatCa, bo_qua } = await docThe(o.truy, o.chiO);
   const ds = xepThe(tatCa).slice(0, o.gioiHanThe ?? Infinity);
-  const bai = o.khongNeu ? await docBaiKhongNeu(o.truy, o.khongNeu) : [];
+  const bai = o.khongNeu ? await docBaiKhongNeu(o.truy, o.khongNeu, o.khoaTap ?? KHOA_TAP_2411) : [];
   const tk: TongKet = {
     run_id: o.runId, che_do: o.cheDo, prompt_version: pv, models: o.cauHinh.model.map((m) => m.gateway), tran_usd: tran,
     so_the: ds.length, so_de_xuat: ds.reduce((s, t) => s + t.de_xuat.length, 0), the_du: 0, the_cho: 0,
