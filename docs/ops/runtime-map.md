@@ -94,6 +94,10 @@ Mục `media` là mượn trường có nghĩa khác. **Mỗi lần nâng runtim
 **Vết bản vá.** `collector/openclaw/ma-album-s03-extension.patch` áp lên `568ed825b` ra đúng mã đã build; kiểm bằng
 `bash collector/openclaw/tests/ma-album/kiem-patch.sh`. Script `collector/openclaw/tests/ma-album/chay-extension.sh` dựng từ
 tệp `.patch` trong thư mục tạm, chạy test album, build thử và soát dist có `albumMeta`. Build để cài: runbook mục «Mã album» bước 2.
+**Tệp vá thứ hai (VHZ3):** `collector/openclaw/hoi-phien-s03-extension.patch`, chồng lên tệp mã album, sửa câu hỏi «còn phiên không» lúc mở
+kênh. Trước mọi lần build để cài, kiểm dist đang chạy: `grep -rlF "phiên S03: " ~/.openclaw/extensions/zalouser/dist` ra tệp nào là bản đang
+chạy đã có tệp vá này, và bản build mới phải áp CẢ HAI tệp theo đúng thứ tự (`hp_dung` của `collector/openclaw/tests/hoi-phien/dung.sh`).
+Build chỉ từ tệp mã album là làm mất nó, và bộ canh không báo. Cài, lùi: `_acceptance/va-goc-bo-hen-khoi-dong-lai/ap.md`.
 
 **Thứ tự triển khai** — chỉ sau khi Mạnh ký hai cổng, PR đã gộp, bộ canh đã vá (đếm `transcript_events`) đang chạy. Kiểm bộ
 canh ở checkout chính `~/dev/onehub-invest`: `grep -c l4d_read_db scripts/zalo-watchdog.sh` lớn hơn 0, và
