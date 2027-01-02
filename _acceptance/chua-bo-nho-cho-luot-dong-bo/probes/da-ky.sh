@@ -9,17 +9,19 @@ GOC="$PWD"
 unset SUPABASE_MGMT_TOKEN SYNC_SWAP_PASSWORD SYNC_SWAP_URL SYNC_SWAP_HOST SYNC_SWAP_USER CLOUD_SYNC_KIEU CLOUD_SYNC_HEAP_MB CLOUD_SYNC_LOG NODE_OPTIONS
 MOC="$(cat _acceptance/chua-bo-nho-cho-luot-dong-bo/probes/khoang.txt)"
 TEP="scripts/cloud-sync-nhip.test.mjs scripts/cloud-sync-do.test.mjs scripts/job-exit.test.mjs scripts/cloud-sync-hong.test.mjs scripts/canh-bao-job.test.mjs
-  scripts/canh-bao-bang-job.test.mjs pipeline/lam-tuoi-ban-chieu.test.mjs pipeline/lam-tuoi-so-du-an.test.mjs"
+  scripts/canh-bao-bang-job.test.mjs pipeline/lam-tuoi-so-du-an.test.mjs"
+TEP_DB=pipeline/lam-tuoi-ban-chieu.test.mjs   # cần DB của riêng lượt; ở bản mốc chỉ đếm ca nên không cần
 RA="$(mktemp -d "${TMPDIR:-/tmp}/ht130-da-ky.XXXXXX")"
 trap 'rm -rf "$RA"' EXIT
 MA=0
-dem() { sed -n "s/^ℹ $2 \([0-9][0-9]*\)\$/\1/p" "$1" | tail -1; }
-chay() { (cd "$1" && node --test --test-reporter=spec $TEP) > "$2" 2>&1; }
+# Tổng của mọi lượt node trong tệp đầu ra (bản nay chạy hai lượt); không có dòng đếm nào thì rỗng.
+dem() { sed -n "s/^ℹ $2 \([0-9][0-9]*\)\$/\1/p" "$1" | awk '{ t += $1 } END { if (NR) print t }'; }
 
 git clone -q --shared --no-checkout --no-tags "$GOC" "$RA/moc" && git -C "$RA/moc" checkout -q --detach "$MOC" || { echo "da-ky: không dựng được bản mốc"; exit 1; }
 for m in pipeline app agent collector; do [ -d "$GOC/$m/node_modules" ] && ln -s "$(cd "$GOC/$m/node_modules" && pwd -P)" "$RA/moc/$m/node_modules"; done
-chay "$GOC" "$RA/nay" || MA=1
-chay "$RA/moc" "$RA/cu"
+node --test --test-reporter=spec $TEP > "$RA/nay" 2>&1 || MA=1
+bash db/db-thu.sh oneinvest_suite_ht130k --chay node --test --test-concurrency=1 --test-reporter=spec $TEP_DB >> "$RA/nay" 2>&1 || MA=1
+(cd "$RA/moc" && env -u DATABASE_URL node --test --test-reporter=spec $TEP $TEP_DB) > "$RA/cu" 2>&1
 NAY="$(dem "$RA/nay" pass)"; CU="$(dem "$RA/cu" tests)"
 echo "da-ky: nay $(dem "$RA/nay" tests) ca, $NAY đạt, $(dem "$RA/nay" fail) đỏ, $(dem "$RA/nay" skipped) bỏ qua; commit mốc $CU ca, $(dem "$RA/cu" fail) đỏ"
 [ "$MA" = 0 ] || /usr/bin/grep -E '^ *✖' "$RA/nay" | head -20
