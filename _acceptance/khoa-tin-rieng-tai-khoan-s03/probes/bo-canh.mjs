@@ -57,7 +57,8 @@ async function thieuKhoa() {
     ["rỗng", hai(K, { dmPolicy: "" }), T2],
     ["null ở tài khoản, cấp kênh đúng", hai(K, { dmPolicy: null }, K), T2],
     ["cấp kênh sai, tài khoản không khai", hai({}, K, { dmPolicy: "pairing" }), T1],
-    ["bố cục cũ, cấp kênh sai", cfg({ groups: tk().groups, dmPolicy: "pairing" }), T1],
+    // accounts rỗng: gateway vẫn chạy tài khoản mặc định theo cấp kênh, như bố cục cũ.
+    ["bố cục cũ, cấp kênh sai", [cfg({ groups: tk().groups, dmPolicy: "pairing" }), cfg({ accounts: {}, dmPolicy: "pairing" })], T1],
   ];
   const XANH = [
     ["khoá chỉ ở cấp kênh", hai({}, {}, K), KHOA(2)],
@@ -66,12 +67,12 @@ async function thieuKhoa() {
     ["bố cục cũ không khai khoá", cfg({ groups: tk().groups }), /, tin riêng không xét$/],
   ];
   const dem = await ket([
-    ...DO.map(([ten, c, k]) => [ten, async () => { const s = dungSan({ cauHinh: c }); doDung(ten, s, await nhip(s), k); }]),
+    ...DO.map(([ten, c, k]) => [ten, async () => { for (const x of [c].flat()) { const s = dungSan({ cauHinh: x }); doDung(ten, s, await nhip(s), k); } }]),
     ...XANH.map(([ten, c, k]) => [ten, async () => { const s = dungSan({ cauHinh: c }); xanhDung(ten, s, await nhip(s), k); }]),
   ]);
   if (loi.length) return 1;
   // Chiều đỏ: gỡ lời gọi phép kiểm khoá thì cấu hình 30/12 lọt.
-  const canh = canhMoi().replace(/\bktr_khoa\b/g, "true");
+  const canh = canhMoi().replace(/\$\(ktr_khoa\b/g, "$(true");
   if (canh === canhMoi()) throw new Error("bản phá: bộ canh không gọi ktr_khoa");
   const s = dungSan({ cauHinh: DO[1][1], canh });
   const r = await nhip(s);
@@ -288,6 +289,7 @@ const chay = (a) => new Promise((x) => {
   c.on("close", (ma) => x({ ma, ra }));
 });
 
+const ham = (k, g) => `ktr_lan_dau() { return 1; }\nktr_khoa() { ${k}; }\nktr_ma_ghep() { ${g}; }\n`;
 /** Mỗi lớp cũ bị phá một chỗ trên cấu hình đủ khoá. */
 const PHA_LOP = [
   ["L2 bindings", (s) => suaCfg(s, (c) => c.bindings.push({ agentId: "x" }))],
@@ -352,7 +354,10 @@ async function nhuCu() {
       if (x.ma !== y.ma || x.tat !== y.tat || !isDeepStrictEqual(gon(a, x.canhBao), gon(b, y.canhBao))) do_(ten, `khác bản cũ: ${JSON.stringify(gon(b, y.canhBao))}`);
     }]),
     ...[["tệp phép kiểm bị xoá", null], ["tệp phép kiểm hỏng cú pháp", "ktr_khoa() {\n  if\n"], ["tệp phép kiểm thiếu hàm", "ktr_khac() { :; }\n"],
-      ["phép kiểm chết giữa chừng", "ktr_khoa() { return 9; }\nktr_ma_ghep() { return 9; }\n"]].map(([ten, khoa]) => [ten, async () => {
+      ["phép kiểm chết giữa chừng", ham("return 9", "return 9")], ["phép kiểm kho ghép chết", ham("echo 2/2", "return 9")],
+      // python chết vì ngoại lệ cũng thoát 1 mà không in lý do: không được tắt gateway.
+      ["phép kiểm khoá thoát 1 không lý do", ham("return 1", "echo ok")], ["phép kiểm ghép thoát 1 không lý do", ham("echo 2/2", "return 1")],
+      ["phép kiểm khoá không in gì", ham(":", "echo ok")]].map(([ten, khoa]) => [ten, async () => {
       const s = dungSan({ kho: CU, khoa });
       for (const w of [1, 0, 0]) xanhDung(ten, s, await nhip(s), new RegExp(`, ${KHONG_KIEM}$`), w);
     }]),
