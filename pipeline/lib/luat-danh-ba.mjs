@@ -186,8 +186,6 @@ const SQL = {
       JOIN registry_aliases a ON a.kind = 'ma_nguon' AND a.source = 'S09' AND a.retired_at IS NULL AND a.value = t.project_id || '/' || t.block_id
       JOIN buildings b ON b.building_key = a.object_key AND b.status = 'active'
      WHERE upper(p.sector_type) = 'LOW_RISE' AND NOT EXISTS (SELECT 1 FROM units u WHERE u.building_key = b.building_key AND u.status = 'active')`,
-  // Cùng thứ tự nguồn với view registry_buildings (migration 173), để tên ở đây trùng tên toà trên cổng. Thẻ Căn lệch (review-can-lech.ts, DA43)
-  // xếp S16, S08, S09 từ trước; LC3 theo view, không sửa thẻ ấy.
   tenToa: (luat) => `/* luat-danh-ba:${luat} */ SELECT b.building_key AS toa, n.name AS vung,
            (SELECT a.value FROM registry_aliases a WHERE a.object_key = b.building_key AND a.kind = 'ten' AND a.retired_at IS NULL
              ORDER BY array_position(ARRAY['S09', 'S08', 'S16', 'S03'], a.source), a.first_seen, a.id LIMIT 1) AS ten
