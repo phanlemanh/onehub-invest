@@ -5,7 +5,7 @@ slug: thu-tu-nhan-khi-doi-chieu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: approved
+status: implemented
 veto_state: mo
 veto_opened_at: 2027-01-01T22:41:00Z
 approved_by:
@@ -19,7 +19,7 @@ lo_trinh_ma: NB16
 ## Context
 
 Bộ app thỉnh thoảng đỏ ở ca NB2-AC-2 dù dữ liệu đúng. Bốn câu đọc nhãn không ghi thứ tự, nên khi Postgres đổi cách đọc thì cùng những dòng ấy về theo thứ tự khác.
-Chứng trên M5: mã cũ đỏ 4 trên 9 lượt ép; sửa hai câu đầu vẫn còn một lượt đỏ ở câu thứ ba; bản thử thêm thứ tự xanh 9 trên 9.
+Chứng trên M5: bỏ thứ tự ở bốn câu thì đỏ 6 trên 9 lượt ép, trong đó cách tắt chỉ mục đỏ đủ 3 trên 3; có thứ tự thì xanh 9 trên 9. Cách tắt quét cả bảng không làm đỏ lượt nào. Sửa hai câu đầu thôi thì vẫn còn đỏ ở câu thứ ba.
 Chi tiết ở `rang/chung-nguyen-nhan.md`.
 
 Chưa chứng được lượt đỏ ngày 30/12 có đúng nguyên nhân này, vì không còn nhật ký.

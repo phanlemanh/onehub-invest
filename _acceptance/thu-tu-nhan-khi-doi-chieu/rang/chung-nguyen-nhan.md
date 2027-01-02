@@ -49,7 +49,7 @@ nói bản đang có vẫn xanh, không chứng được gì ở chiều đỏ.
 Cùng lượt ấy, mã cũ đỏ cả năm ca mới. Trên mã đã sửa: AC-2, AC-5 xanh; ba ca dưới đỏ.
 | Ca | Chữ báo lỗi | Chỗ sai trong phép đo | Đã sửa |
 |---|---|---|---|
-| AC-1 nhãn trả theo thứ tự đã lưu | đỏ ở bước thử bản bỏ thứ tự (dòng 185); hai phép so bản thật đứng trước đã qua. Chữ báo lỗi bị cắt khỏi nhật ký | Phép thử chiều đỏ đòi hai cách đọc ra hai dãy khác nhau, mà Postgres được chọn chỉ mục trùng thứ tự trên đĩa. Nguyên nhân này suy từ kế hoạch đọc của kịch bản chứng, lượt chạy lại sẽ xác nhận | Bỏ hai chỉ mục trùng thứ tự đĩa ở DB của lượt và tắt đọc gộp theo trang, nên hai cách đọc luôn khác nhau |
+| AC-1 nhãn trả theo thứ tự đã lưu | đỏ ở bước thử bản bỏ thứ tự (dòng 185); hai phép so bản thật đứng trước đã qua. Chữ báo lỗi bị cắt khỏi nhật ký | Phép thử chiều đỏ đòi hai cách đọc ra hai dãy khác nhau, mà Postgres được chọn chỉ mục trùng thứ tự trên đĩa. Nguyên nhân này suy từ kế hoạch đọc của kịch bản chứng; khoá cách đọc lại thì ca xanh (lượt 06:53) | Bỏ hai chỉ mục trùng thứ tự đĩa ở DB của lượt và tắt đọc gộp theo trang, nên hai cách đọc luôn khác nhau |
 | AC-4 chữ trên hai bảng | «chiều đỏ không đỏ: bảng so» | Đổi một giá trị nhãn thì phép so **đã đỏ** với «NB16-AC-4 chữ trên màn lệch». Node nối phần so lệch vào sau thông điệp, còn phép đo đòi thông điệp bằng nhau từng chữ | So phần đầu thông điệp |
 | AC-4 số đo đêm | «chiều đỏ không đỏ: số của DO1» | Như trên, thông điệp thật là «NB16-AC-4 số đo đêm lệch» kèm phần so lệch | So phần đầu thông điệp |
 
@@ -60,3 +60,18 @@ Cùng lượt ấy, mã cũ đỏ cả năm ca mới. Trên mã đã sửa: AC-2
 **Ca thứ hai của NB2 cũng chập chờn vì lỗi này.** «NB2-AC-3 chấp thuận qua route» so dãy đồng thuận trước và sau khi duyệt, nên đỏ cùng NB2-AC-2 ở ba lượt
 cập nhật thống kê. Kịch bản đầu xếp nhầm ba lượt ấy là hỏng; nay nhận ca này khi nó tự in ra là chỉ khác thứ tự dòng.
 Nhật ký: `~/.local/share/onehub/cham/nb16-s3-0201.log` trên Mac mini.
+
+# Lượt chạy lại sau khi sửa phép đo, 02/01/2027 06:53–06:58, M5, commit ad3bce2ac
+| Phép đo | Mã cũ (bốn câu ở b394efe3b) | Mã đã sửa |
+|---|---|---|
+| Ca mới, trọn tệp | đỏ 5/5 | xanh 5/5, ba lượt liền |
+| Ca mới, chạy riêng AC-1, AC-2, AC-4, AC-5 | không chạy | xanh cả bốn |
+
+AC-4 ở mã cũ đỏ vì câu đọc chưa có ORDER BY để dựng bản bỏ thứ tự, không phải vì chữ hay số lệch: thứ tự không đổi chữ trên màn, đúng như tiêu chí nói.
+| Kịch bản chứng | Cập nhật thống kê | Tắt chỉ mục | Tắt quét cả bảng | Cộng |
+|---|---|---|---|---|
+| Có thứ tự | xanh 3/3 | xanh 3/3 | xanh 3/3 | đỏ 0/9 |
+| Bỏ bốn thứ tự | đỏ 3/3 (`labels-queries.ts`, `do-hang-ngay.mjs`) | **đỏ 3/3** (`labels-luot-hai.ts`, `do-hang-ngay.mjs`) | đỏ 0/3 | đỏ 6/9 |
+
+Mọi chỗ lệch chỉ khác thứ tự dòng; 0 lượt hỏng. Câu thứ tư (`do-mot-can-nha.mjs`) không lệch ở tệp ca của NB2; ca NB16-AC-5 thấy nó lệch khi ép gộp bằng băm.
+Nhật ký: `~/.local/share/onehub/cham/nb16-s3b-0201.log` trên Mac mini.
