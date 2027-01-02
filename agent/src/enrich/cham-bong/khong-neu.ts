@@ -1,5 +1,5 @@
-// khong-neu.ts — NB5 chap-thuan-lo-bo-sung-tin: số đo mở lô số WC (ROADMAP §3 mục 63). Tập bài: bài có nhãn «không nêu» ở ô ấy mà không phải máy gắn,
-// và bộ làm giàu từng điền một số. Hai model đọc lại bằng đúng lời nhắc của lượt chấm; bài mà hai lần đọc cùng ra một số là bài máy vẫn điền sai.
+// khong-neu.ts — NB5 chap-thuan-lo-bo-sung-tin: số đo mở lô số WC (ROADMAP §3 mục 63). Tập bài: mọi bài có nhãn «không nêu» ở ô ấy mà không phải máy lưu.
+// Không đòi máy từng điền số: đề xuất của 36 bài đo 24/11 nay không còn trong DB (đếm 02/01), đòi thì tập rỗng. Hai model đọc lại bằng đúng lời nhắc của lượt chấm; bài mà hai lần đọc cùng ra một số là bài máy vẫn điền sai.
 import { ASSERTION_METHOD } from "../../vocab.generated.js";
 import type { OKetQua } from "./doc.js";
 import { bamChu, type TheCham, type Truy } from "./doc-db.js";
@@ -14,7 +14,6 @@ SELECT DISTINCT ON (s.post_id) s.post_id, s.text, s.group_name
   FROM stg_zalo_posts s
  WHERE s.post_id IN (SELECT i.ref_id FROM eval_label_items i JOIN eval_labels l ON l.item_id = i.item_id
                       WHERE i.source_code = 'S03' AND l.field = $1 AND l.not_stated AND l.saved_by <> 'machine')
-   AND s.post_id IN (SELECT unnest(o.post_ids) FROM enrichment_proposals p JOIN sale_offer_records o ON o.offer_id = p.offer_id WHERE p.field = $1)
  ORDER BY s.post_id, s.captured_at DESC NULLS LAST`;
 
 /** Bài của số đo, dạng thẻ chỉ hỏi một ô. Mã đề xuất 0: bài có thể không còn thẻ nào, và kết quả không bao giờ vào bảng nạp. */

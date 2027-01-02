@@ -149,16 +149,15 @@ test("NB5-AC-1 số đo trên bài người ghi «không nêu»: 3 trên 38, bà
         `INSERT INTO eval_labels (item_id, labeler_id, field, value, not_stated, saved_by, reviewed_at, reviewed_by, autonomy_level) VALUES ($1, $2, 'bathrooms', $3, $4, $5, now(), 'u1', 0)`,
         [i.item_id, `nb5-${luu}`, khongNeu ? null : "2", khongNeu, luu]);
     };
-    // 40 bài: 2 lời đọc lỗi, 4 hai số khác nhau, 3 cùng một số, 31 cùng bỏ trống. Năm bài cuối không còn thẻ.
+    // 40 bài: 2 lời đọc lỗi, 4 hai số khác nhau, 3 cùng một số, 31 cùng bỏ trống. Năm bài cuối không còn thẻ, bài 40 chưa từng có đề xuất số WC.
     for (let i = 1; i <= 40; i++) {
       const chu = i <= 2 ? `bài ${i} có 2WC LOI` : i <= 6 ? `bài ${i} có 2WC LECH` : i <= 9 ? `bài ${i} có 2WC chung` : `bài ${i} thoáng mát`;
-      await tin(c, `k${i}`, chu, [["bathrooms", "2"]], i <= 35);
+      await tin(c, `k${i}`, chu, [i === 40 ? ["bedrooms", "3"] : ["bathrooms", "2"]], i <= 35);
       await nhan(`k${i}`, i % 2 ? "human" : "unknown");
     }
-    // Không thuộc tập: nhãn máy, người có ghi số, bài không đề xuất nào ở ô số WC.
+    // Không thuộc tập: nhãn máy, người có ghi số.
     await tin(c, "may", "bài máy 2WC", [["bathrooms", "2"]], false); await nhan("may", "machine");
     await tin(c, "co-so", "bài có số 2WC", [["bathrooms", "2"]], false); await nhan("co-so", "human", false);
-    await tin(c, "khong-dx", "bài không đề xuất 2WC", [["bedrooms", "3"]], false); await nhan("khong-dx", "human");
 
     const thuMuc = tam(), g = gia(), pham = { chiO: ["bathrooms"] as const, khongNeu: "bathrooms" as const };
     assert.deepEqual(await dem({ truy: (s, a) => c.query(s, a as unknown[]), cauHinh: CAU, thuMuc, ...pham }).then((d) => [d.the, d.bai_khong_neu, d.loi_goi]), [35, 40, 80], "bài vừa là thẻ vừa là bài đo chỉ gọi một lần");
