@@ -5,7 +5,7 @@ slug: thu-tu-nhan-khi-doi-chieu
 owner: phanlemanh@gmail.com
 risk_tier: T2
 surfaces: [api]
-status: implemented
+status: machine-cleared
 veto_state: mo
 veto_opened_at: 2027-01-01T22:41:00Z
 approved_by:
@@ -49,3 +49,6 @@ Source input: lời giao của giám sát 01/01/2027, mở phạm vi theo kết 
 
 - Đường nền: xanh trên M5 ngày 02/01/2027, ở commit c9dd605ab, trước khi viết mã, mất 23 phút. Ba trong chín bộ kiểm đã chạy (hai bộ `pipeline` và bộ thời gian thật); sáu bộ kia, gồm `app` và `agent`, được bỏ qua vì nhánh chưa đổi tệp nào trong vùng của chúng.
 - Không ghi DB máy thu, không đổi gì trên cloud. Gộp xong thì app dựng bản mới, lượt đo đêm kế tiếp tự chạy mã mới.
+- Ngoài-1 (máy định tuyến 2027-01-02, đề xuất S4 known-limits): Bản tóm tắt để người ký đọc còn tả cách cũ khi nói làm sao biết bộ ca đã ký không bị sửa. Người ký có thể hiểu sai mức chắc chắn của phép kiểm, còn người dùng sản phẩm không bị ảnh hưởng. — `_acceptance/thu-tu-nhan-khi-doi-chieu/card-plain.json`
+- Ngoài-2 (máy định tuyến 2027-01-02, đề xuất S4 known-limits): Phép kiểm bảo đảm việc chấm chỉ chạy trên cơ sở dữ liệu dùng riêng có thể vẫn báo đạt khi một bước đã quay về cơ sở dữ liệu dùng chung. Người dùng không thấy gì khác, nhưng lời bảo đảm này yếu hơn vẻ ngoài. — `_acceptance/thu-tu-nhan-khi-doi-chieu/rang/canh-cum-do.sh`
+- Ngoài-3 (máy định tuyến 2027-01-02, đề xuất S4 known-limits): Lời hứa số đo hằng đêm không đổi mới được kiểm trên một phần các nhóm số. Nếu một nhóm chưa được kiểm bị lệch thì phép chấm có thể không phát hiện. — `app/tests/thu-tu-nhan.test.tsx`
