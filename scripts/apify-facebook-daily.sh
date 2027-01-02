@@ -205,10 +205,16 @@ for SNAP in $DANH_SACH; do
     [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS"
   fi
 done
-ghi_con_tro "$STATE" "$MAXTS" || NAP_FAILED=1 # mốc không ghi được thì lượt đỏ
+MOC_RC=0
+ghi_con_tro "$STATE" "$MAXTS" || MOC_RC=1
 if [ "$NAP_FAILED" != "0" ]; then
   # thoát NGAY — không chạy transform/refresh trên dữ liệu thiếu
   exit 1
+fi
+# Mốc không ghi được: bản thu đã vào DB đủ nên vẫn dựng tin, chỉ mã cuối đỏ; lượt sau nạp lại một đoạn.
+if [ "$MOC_RC" != 0 ]; then
+  echo "JOB FAIL [apify-facebook-daily] bước ghi-con-tro mã $MOC_RC" >&2
+  JOB_RC=$MOC_RC # lib/job-step.sh ở dưới giữ giá trị đặt sẵn
 fi
 # Từ đây trở xuống là làn Claude (AU3): chạy đủ các bước như cũ nhưng thoát bằng mã của bước
 # hỏng ĐẦU TIÊN để launchd thấy lỗi.

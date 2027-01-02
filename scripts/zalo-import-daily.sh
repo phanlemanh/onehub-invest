@@ -357,12 +357,18 @@ for SNAP in $DANH_SACH; do
     [[ "$TS" > "$MAXTS" ]] && MAXTS="$TS" && ghi_con_tro "$STATE" "$MAXTS"
   fi
 done
-ghi_con_tro "$STATE" "$MAXTS" || [ "$FAILED" != 0 ] || FAILED=1 # mốc không ghi được thì lượt đỏ; mã hỏng đầu tiên thắng
+MOC_RC=0
+ghi_con_tro "$STATE" "$MAXTS" || MOC_RC=1
 
 if [ "$FAILED" != "0" ]; then
   # 1711-4: 124 = chạm trần nạp (khác 1 = lỗi nạp thường) — cùng ý: bỏ qua
   # transform/refresh, để nguyên cho lần sau nạp tiếp
   exit "$FAILED" # có lỗi — bỏ qua transform/refresh, để nguyên cho lần sau
+fi
+# Mốc không ghi được: bản thu đã vào DB đủ nên vẫn dựng tin, chỉ mã cuối đỏ; lượt sau nạp lại một đoạn.
+if [ "$MOC_RC" != 0 ]; then
+  echo "JOB FAIL [zalo-import-daily] bước ghi-con-tro mã $MOC_RC" >&2
+  JOB_RC=$MOC_RC # lib/job-step.sh ở dưới giữ giá trị đặt sẵn
 fi
 
 # claudedp-1011-12 (link-nguoi-ban-s03 Ngoài-1/5/6, Mạnh ký Cổng 2 10/11): nạp snapshot HỒ SƠ người bán S03

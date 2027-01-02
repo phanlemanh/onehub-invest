@@ -42,13 +42,14 @@ function dung() {
   writeFileSync(join(bin, "node"), `#!/bin/bash
 case "$1" in */pipeline/import-airbnb.mjs)
   i() { [ -e "$1" ] && ls -i "$1" | awk '{print $1}' || echo -; }
-  echo "$(basename "$2") $(i "${logs}/apify-daily.state") $(i "${logs}/s03-ho-so.state")" >> "${nha}/nap.txt" ;;
+  echo "$(basename "$2") $(i "${logs}/apify-daily.state") $(i "${logs}/s03-ho-so.state")" >> "${nha}/nap.txt"; exit "\${NAP_MA:-0}" ;;
+*) basename "$1" >> "${nha}/buoc.txt" ;;
 esac
 exit 0
 `, { mode: 0o755 });
-  const chay = (tepBoc) => new Promise((xong) => {
-    const con = spawn("/bin/bash", [join(root, "scripts", tepBoc)], {
-      env: { PATH: "/usr/bin:/bin", HOME: nha, DATABASE_URL: "postgres://127.0.0.1:9/khong-co", ZALO_IMPORT_NODE_BIN: join(nha, "khong-co-node") },
+  const chay = (tepBoc, doi = [], env = {}) => new Promise((xong) => {
+    const con = spawn("/bin/bash", [join(root, "scripts", tepBoc), ...doi], {
+      env: { PATH: "/usr/bin:/bin", HOME: nha, DATABASE_URL: "postgres://127.0.0.1:9/khong-co", ZALO_IMPORT_NODE_BIN: join(nha, "khong-co-node"), ...env },
       stdio: ["ignore", "pipe", "pipe"], timeout: 60_000,
     });
     let chu = "";
@@ -57,7 +58,8 @@ exit 0
     con.on("close", (ma, tinHieu) => xong({ ma, tinHieu, chu }));
   });
   const goi = () => (existsSync(join(nha, "nap.txt")) ? readFileSync(join(nha, "nap.txt"), "utf8").trim().split("\n").filter(Boolean).map((l) => l.split(" ")) : []);
-  return { nha, bin, logs, chay, goi, nap: () => goi().map((g) => g[0]), don: () => rmSync(nha, { recursive: true, force: true }) };
+  const buoc = () => (existsSync(join(nha, "buoc.txt")) ? readFileSync(join(nha, "buoc.txt"), "utf8").trim().split("\n") : []);
+  return { nha, bin, logs, chay, goi, buoc, nap: () => goi().map((g) => g[0]), don: () => rmSync(nha, { recursive: true, force: true }) };
 }
 
 const HONG = [
@@ -147,20 +149,42 @@ for (const c of CON_TRO) {
     }
   });
 
-  test(`${c.ten}: ghi con trỏ hỏng thì lượt không được xanh, tệp còn mốc cũ`, async () => {
+  // bản thu đã vào DB đủ, chỉ mốc không tiến: tin vẫn phải được dựng, mã cuối mới đỏ. Lượt 15 phút có lối thoát riêng nên thử riêng.
+  const dungTin = c.tepBoc.startsWith("apify") ? "transform-fb.mjs" : "transform-zalo.mjs";
+  for (const [tenLuot, doi] of [["", []], ...(c.tin && c.tepBoc.startsWith("zalo") ? [[" ở lượt 15 phút", ["--luot-nhanh"]]] : [])])
+  test(`${c.ten}: ghi con trỏ hỏng${tenLuot} thì vẫn dựng tin, mã cuối đỏ, tệp còn mốc cũ`, async () => {
     const m = dung();
     const tep = join(m.logs, c.tep);
     try {
       writeFileSync(tep, `${MOC_0}\n`);
       writeFileSync(join(m.bin, "mv"), `#!/bin/bash\nfor d in "$@"; do :; done\n[ "$d" = "${tep}" ] && exit 1\nexec /bin/mv "$@"\n`, { mode: 0o755 });
-      const r = await m.chay(c.tepBoc);
+      const r = await m.chay(c.tepBoc, doi);
+      assert.ok(m.buoc().includes(dungTin), `bước dựng tin không được gọi\n${r.chu}`);
       assert.equal(r.ma, 1, r.chu);
+      assert.match(r.chu, c.tin ? /^JOB FAIL \[[a-z-]+\] bước ghi-con-tro mã 1$/m : /^JOB FAIL \[zalo-import-daily\] bước nap-ho-so mã 1$/m);
       assert.ok(r.chu.includes(`không ghi được con trỏ ${tep}`), r.chu);
       assert.equal(readFileSync(tep, "utf8"), `${MOC_0}\n`);
       assert.deepEqual(m.nap().filter((t) => c.ban.includes(t)), c.ban, "bản thu vẫn được nạp hết");
       if (!c.tin) assert.deepEqual(m.nap().filter((t) => c.kia.includes(t)), c.kia, "con trỏ hồ sơ không được chặn chuỗi tin");
     } finally {
       m.don();
+    }
+  });
+
+  if (c.tin) test(`${c.ten}: nạp hỏng thì dừng trước bước dựng tin, dù con trỏ có ghi được hay không`, async () => {
+    for (const mvHong of [false, true]) {
+      const m = dung();
+      const tep = join(m.logs, c.tep);
+      try {
+        writeFileSync(tep, `${MOC_0}\n`);
+        if (mvHong) writeFileSync(join(m.bin, "mv"), "#!/bin/bash\nexit 1\n", { mode: 0o755 });
+        const r = await m.chay(c.tepBoc, [], { NAP_MA: "7" });
+        assert.equal(r.ma, 1, r.chu);
+        assert.ok(!m.buoc().includes(dungTin), "không dựng tin trên dữ liệu thiếu");
+        assert.equal(readFileSync(tep, "utf8"), `${MOC_0}\n`);
+      } finally {
+        m.don();
+      }
     }
   });
 
