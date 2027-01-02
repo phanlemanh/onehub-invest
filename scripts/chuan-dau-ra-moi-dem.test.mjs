@@ -367,6 +367,9 @@ test("C2-AC-5 kết cục hỏng nào cũng không ghi, không xoá", async () =
   assert.deepEqual([r.ma, canhBao(r)], [1, 1], `sổ nguồn không đọc được: ${r.err}`);
   assert.deepEqual(await doc(w), cu);
 });
+// Danh sách «đã biết» mẫu: hai nguồn, hạn đúng ngày báo cáo sáng của ca. Danh sách thật đổi theo việc đang xử lý, nên chỉ dùng để chứng nó không che nguồn mất số.
+const DA_BIET_MAU = ["S02", "S09"].map((c) => ({ id: "Q1", o: `${TEN_KIEM}:${c}`, ly_do: "chờ", den: "2026-12-25" }));
+const DA_BIET_THAT = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8")).da_biet;
 /** Chạy nhịp 15 phút từ `tu` tới hết ngày. Trả số dòng JOB WARN. */
 const caNgay = (w, t, ngay, env) => { let n = 0; for (let k = vn(ngay, "11:00"); k <= vn(ngay, "23:45"); k += 15 * 60e3) n += canhBao(nhip(w, t, k, env)); return n; };
 test("C2-AC-5 hỏng cả ngày: ba lần, cách nhau một giờ, một dòng cảnh báo; ngày sau đếm lại", async () => {
@@ -377,10 +380,8 @@ test("C2-AC-5 hỏng cả ngày: ba lần, cách nhau một giờ, một dòng c
   for (const i of [1, 2]) assert.ok(gio[i] - gio[i - 1] >= 3600e3);
   const sang = await baoCao(w, SANG_SAU);
   assert.deepEqual(sang.chuan, MA.map((c) => `${TEN_KIEM}:${c} (không có số)`));
-  // danh sách «đã biết» thật chỉ che nguồn đo được mà lệch, không che nguồn mất số
-  const that = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8")).da_biet.filter((x) => x.o.startsWith(TEN_KIEM));
-  assert.deepEqual(that.map((x) => x.o), ["S02", "S09"].map((c) => `${TEN_KIEM}:${c}`));
-  assert.deepEqual((await baoCao(w, SANG_SAU, that)).chuan, sang.chuan, "nguồn đã biết mà mất số vẫn phải đỏ");
+  // danh sách «đã biết» chỉ che nguồn đo được mà lệch, không che nguồn mất số
+  for (const [ten, ds] of [["mẫu", DA_BIET_MAU], ["thật", DA_BIET_THAT]]) assert.deepEqual((await baoCao(w, SANG_SAU, ds)).chuan, sang.chuan, `danh sách ${ten}: nguồn đã biết mà mất số vẫn phải đỏ`);
   assert.equal(canhBao(nhip(w, g.t, vn("25", "11:00"))), 1);
   g.dat("tot");
   assert.equal(nhip(w, g.t, vn("25", "12:00")).ma, 0);
@@ -415,15 +416,16 @@ test("C2-AC-5 tệp đếm lần thử", async () => {
   assert.equal(JSON.parse(readFileSync(tepLan(giet.t), "utf8"))[TEN_DB()].lan, 1, "lần bị giết vẫn được đếm");
 });
 for (const ma of ["S02", "S09"]) test(`C2-AC-5 ${ma} đang trong danh sách đã biết mà mất số cả ngày thì báo cáo sáng đỏ`, async () => {
-  const that = JSON.parse(readFileSync(path.join(HERE, "bao-cao-ngay/muc-tieu.json"), "utf8")).da_biet, nhan = `${TEN_KIEM}:${ma}`;
+  const nhan = `${TEN_KIEM}:${ma}`;
   const du = await theGioiC2(); await ghiNgay(du, "2026-12-24", MA);
   const lech = await theGioiC2(); await ghiNgay(lech, "2026-12-24", MA, { [ma]: { freshness: "lech" } });
   const mat = await theGioiC2(); await ghiNgay(mat, "2026-12-24", MA.filter((m) => m !== ma));
-  const [d, l, m] = [await baoCao(du, SANG_SAU, that), await baoCao(lech, SANG_SAU, that), await baoCao(mat, SANG_SAU, that)];
+  const [d, l, m] = [await baoCao(du, SANG_SAU, DA_BIET_MAU), await baoCao(lech, SANG_SAU, DA_BIET_MAU), await baoCao(mat, SANG_SAU, DA_BIET_MAU)];
   assert.deepEqual([d.chuan, l.chuan, m.chuan], [[], [], [`${nhan} (không có số)`]]);
   assert.deepEqual([l.q1 - d.q1, m.q1 - d.q1], [0, 1]);
   assert.ok(l.daBiet.some((x) => x.includes(nhan)), "đo được mà lệch thì vẫn ở mục đã biết");
   assert.ok(!m.daBiet.some((x) => x.includes(nhan)), "mất số thì không nằm ở mục đã biết");
+  assert.deepEqual((await baoCao(mat, SANG_SAU, DA_BIET_THAT)).chuan, m.chuan, "danh sách thật cũng không che nguồn mất số");
 });
 test("C2-AC-5 chiều đỏ: coi thoát 2 như thoát 1", async () => {
   const w = await theGioiC2(), g = giaLenh(cay(["moi-dem.mjs", "code !== 0 && code !== 1", "code === null"]), 2);
