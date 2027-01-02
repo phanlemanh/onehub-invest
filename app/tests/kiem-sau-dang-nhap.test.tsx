@@ -38,7 +38,7 @@ const BD_SRC = join(APP, "src/lib/bai-dau-sau-dang-nhap.ts")
 const ENV_KEYS = ["HOME", "PATH", "OPENCLAW_QR_DIR", "OPS_API_TOKEN", "DATABASE_URL", "VERCEL"] as const
 const envCu: Partial<Record<(typeof ENV_KEYS)[number], string>> = {}
 const HOME_THAT = process.env.HOME ?? homedir()
-const TAI_KHOAN = ["default", "acc2", ...Array.from({ length: 34 }, (_, i) => `t${i + 1}`)]
+const TAI_KHOAN = ["default", "acc2", ...Array.from({ length: 35 }, (_, i) => `t${i + 1}`)]
 
 /** Tên và hồ sơ tài khoản thu cấy sẵn: không được lọt ra phản hồi của route. */
 const TEN_TK = "ten-tai-khoan-cay"
@@ -71,11 +71,12 @@ function assertRao(goc: string, p: ReturnType<Admin["zaloAdminPaths"]>, h: strin
  * openclaw giả. Cờ trong thư mục `co`, theo tài khoản: `<id>.tre` giây chờ trước khi ghi ảnh · `<id>.khong-ma` không ghi
  * ảnh · `<id>.thoat` mã thoát (thiếu thì chạy mãi) · `<id>.li` bỏ qua SIGTERM · `<id>.dung-cham` giây chờ sau SIGTERM ·
  * `<id>.sach` thoát 0 khi nhận SIGTERM · `<id>.con` mở một tiến trình con bỏ qua SIGTERM, pid ghi vào `<id>.con-pid` ·
- * `status` đầu ra của `channels status` (thiếu thì thoát 1). Ảnh mang pid nên mỗi lượt một ảnh khác nhau.
+ * `status` đầu ra của `channels status` (thiếu thì thoát 1). `channels logout` thoát 0 ngay. Ảnh mang pid nên mỗi lượt một ảnh khác nhau.
  */
 const OPENCLAW_GIA = (c: string, qr: string, spy: string) => `#!/bin/sh
 printf '%s pid=%s\\n' "$*" "$$" >> "${spy}"
 if [ "$2" = "status" ]; then [ -f "${c}/status" ] || exit 1; cat "${c}/status"; exit 0; fi
+[ "$2" = "logout" ] && exit 0
 for id in "$@"; do :; done
 dung() { [ -f "${c}/$id.dung-cham" ] && sleep "$(cat "${c}/$id.dung-cham")"; printf 'dung pid=%s\\n' "$$" >> "${spy}"; exit 143; }
 if [ -f "${c}/$id.li" ]; then trap '' TERM; elif [ -f "${c}/$id.sach" ]; then trap 'exit 0' TERM; else trap dung TERM; fi
@@ -591,9 +592,16 @@ test("VH6-AC-6d hai lời xin mã cùng lúc: một tiến trình sống, mã đ
   assert.ok(ra.some((r) => anh(r.qrBase64) === `QR-t6-${song[0]}`))
   assert.equal(anh((await admin.zaloLoginStatus("t6")).qrBase64), `QR-t6-${song[0]}`)
   await admin.cancelZaloLogin("t6")
-  const khongHang = await saoAdmin("bo-hang-doi", [["(hangDoi.get(accountId) ?? Promise.resolve()).then(viec)", "viec()"]])
-  await Promise.all([khongHang.startZaloLogin("t7"), khongHang.startZaloLogin("t7")])
-  await choToi(() => spyCua("t7").map(pidCua).filter(songPid).length === 2, "bản sao bỏ hàng đợi phải để hai tiến trình sống")
+  // Khe giữa «dừng lượt cũ» và «chạy lệnh mới» mở cố định 300 ms ở cả hai bản sao, để kết quả không tuỳ tốc độ đọc tệp.
+  const DUNG_CU = "await dungLuot(logins.get(accountId));"
+  const KHE: [string, string] = [DUNG_CU, `${DUNG_CU} await new Promise((r) => setTimeout(r, 300));`]
+  const songSau = async (id: string, m: Admin) => {
+    await Promise.all([m.startZaloLogin(id), m.startZaloLogin(id)])
+    return spyCua(id).map(pidCua).filter(songPid).length
+  }
+  assert.equal(await songSau("t35", await saoAdmin("co-khe", [KHE])), 1)
+  const khongHang = await saoAdmin("bo-hang-doi", [KHE, ["(hangDoi.get(accountId) ?? Promise.resolve()).then(viec)", "viec()"]])
+  assert.equal(await songSau("t7", khongHang), 2, "bản sao bỏ hàng đợi phải để hai tiến trình sống")
 })
 
 test("VH6-AC-6j lượt do trang dừng mà thoát 0 thì không phải đăng nhập thành công; tiến trình con lì cũng bị dừng", async () => {
@@ -651,22 +659,25 @@ test("VH6-AC-6f lượt hỏng sau một lượt thành công giữ mốc của 
   assert.notEqual(st.luot, st.thanhCong)
 })
 
-test("VH6-AC-7f gỡ tài khoản thì quên lần đăng nhập cũ và dừng lệnh đang chạy: thêm lại đúng mã ấy không hiện giờ bài của phiên đã thoát", async () => {
+test("VH6-AC-7f gỡ tài khoản thì quên lần đăng nhập cũ; lệnh đang chạy không bị dừng, kết thúc muộn cũng không dựng lại mốc", async () => {
+  const con = async (id: string) => {
+    const { luot, thanhCong } = await admin.zaloLoginStatus(id)
+    return [luot, thanhCong]
+  }
   datCo("t31.thoat", "0")
   await admin.startZaloLogin("t31")
   await choToi(async () => (await admin.zaloLoginStatus("t31")).thanhCong !== null, "t31 thoát 0")
   await admin.deleteZaloAccount("t31")
-  const sau = await admin.zaloLoginStatus("t31")
-  assert.deepEqual([sau.luot, sau.thanhCong], [null, null])
+  assert.deepEqual(await con("t31"), [null, null])
 
   await admin.startZaloLogin("t32")
   const { luot } = await admin.zaloLoginStatus("t32")
-  assert.equal(luot?.ketThuc, null)
-  const go = admin.deleteZaloAccount("t32")
-  await choToi(() => luot!.ketThuc !== null, "lệnh đăng nhập của tài khoản bị gỡ phải dừng")
-  datCo("t32.thoat", "0") // lệnh `channels logout` giả cũng đọc cờ này
-  await go
-  assert.equal((await admin.zaloLoginStatus("t32")).luot, null)
+  await admin.deleteZaloAccount("t32")
+  await ngu(300)
+  assert.equal(luot!.ketThuc, null, "gỡ tài khoản không được dừng lệnh đăng nhập đang chạy")
+  datCo("t32.thoat", "0") // ai đó vẫn quét mã sau khi tài khoản đã gỡ
+  await choToi(() => luot!.ketThuc?.ma === 0, "t32 thoát 0")
+  assert.deepEqual(await con("t32"), [null, null], "lệnh kết thúc muộn dựng lại mốc cho tài khoản đã gỡ")
 })
 
 test("VH6-AC-6g ảnh ra sau khi lời xin mã đã thôi chờ: lần hỏi trạng thái sau vẫn nhận ảnh", async () => {

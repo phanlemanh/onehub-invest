@@ -70,3 +70,7 @@ Khi hai trạng thái cùng đúng, trang ghi đúng một, theo thứ tự: có
 - Hai điều chỉ thấy được khi Mạnh quét QR thật: lệnh đăng nhập thật kết thúc mã 0 sau khi quét; kênh tự chạy lại rồi giờ bài thật hiện trên trang. Không hẹn được ngày, vì tài
   khoản còn phiên thì lệnh không sinh mã. Hai điều này ghi vào Known limits lúc ký; lần quét kế tiếp kiểm bù bằng cách so giờ trên trang với dòng bài đầu trong nhật ký.
 - Ca nhiều tài khoản chỉ thử bằng dữ liệu giả: 21 ngày nhật ký thật chỉ có một tài khoản.
+- Giới hạn đã biết: gỡ một tài khoản trong lúc lệnh đăng nhập của nó còn chạy thì trang không dừng lệnh ấy (như trước hàng này). Lệnh chờ quét thêm tối đa 180 giây rồi tự thoát.
+  Nếu đúng lúc đó có người quét mã, openclaw lưu một phiên cho hồ sơ vừa gỡ ở máy thu, sau khi bước đăng xuất đã chạy; cấu hình không còn tài khoản nên không kênh nào dùng phiên ấy, nhưng nó nằm
+  lại tới lần đăng xuất kế. Đọc từ mã openclaw 2026.10.5, chưa thử với tài khoản thật. Trang không dựng lại mốc cho tài khoản đã gỡ (ca VH6-AC-7f).
+- Chữ «runbook» ở AC-3 hiện trên trang là «sổ tay»: cổng Ops chỉ dùng chữ tiếng Việt.

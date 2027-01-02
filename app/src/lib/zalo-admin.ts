@@ -286,9 +286,7 @@ export async function deleteZaloAccount(accountId: string): Promise<void> {
   // Kiểm bản SẼ ghi (đã bỏ tài khoản) TRƯỚC logout: phạm bất biến thì dừng khi chưa đăng xuất phiên nào — không gỡ
   // nửa chừng. Kiểm bản sau khi gỡ (không phải bản hiện tại) để tài khoản đang phạm vẫn gỡ được qua /ops.
   assertZaloCfgSafe(withoutAccount(cfg, accountId));
-  // Lượt đăng nhập và mốc của nó thuộc về phiên sắp thoát: dừng và quên, để thêm lại đúng mã này không hiện giờ bài cũ.
-  await cancelZaloLogin(accountId);
-  thanhCong.delete(accountId);
+  quenDangNhap(accountId);
   // logout session zca trước (best-effort) để không sót credential mồ côi
   try {
     await run(OPENCLAW, ["channels", "logout", "--channel", "zalouser", "--account", accountId], {
@@ -369,7 +367,7 @@ export type LuotDangNhap = {
   ketThuc: { luc: number; ma: number | null } | null;
 };
 type DauAnh = { mtimeMs: number; size: number } | null;
-type LoginHandle = { child: ChildProcess; luot: LuotDangNhap; anhCu: DauAnh; xong: Promise<void>; biDung: boolean };
+type LoginHandle = { child: ChildProcess; luot: LuotDangNhap; anhCu: DauAnh; xong: Promise<void>; biDung: boolean; biGo: boolean };
 const logins = new Map<string, LoginHandle>();
 /** Lượt gần nhất thoát 0 của mỗi tài khoản — lượt hỏng sau nó không xoá được mốc này. */
 const thanhCong = new Map<string, LuotDangNhap>();
@@ -476,14 +474,16 @@ export async function startZaloLogin(
       const ghi = (ma: number | null) => {
         // Trang vừa dừng lệnh này: thoát 0 là thoát sạch theo lệnh dừng, không phải đã quét.
         luot.ketThuc ??= { luc: Date.now(), ma: ma === 0 && moi.biDung ? null : ma };
-        if (luot.ketThuc.ma === 0) thanhCong.set(accountId, luot);
+        if (moi.biGo) {
+          if (logins.get(accountId) === moi) logins.delete(accountId);
+        } else if (luot.ketThuc.ma === 0) thanhCong.set(accountId, luot);
         ra();
       };
       proc.once("exit", ghi);
       proc.once("error", () => ghi(null));
     });
     proc.unref();
-    const moi: LoginHandle = { child: proc, luot, anhCu, xong, biDung: false };
+    const moi: LoginHandle = { child: proc, luot, anhCu, xong, biDung: false, biGo: false };
     logins.set(accountId, moi);
     return moi;
   });
@@ -566,6 +566,18 @@ export async function kenhNoi(accountId: string): Promise<boolean | null> {
 export function coTienTrinhDangNhap(accountId: string): boolean {
   const h = logins.get(accountId);
   return !!h && h.luot.ketThuc === null;
+}
+
+/**
+ * Tài khoản sắp bị gỡ: quên lần đăng nhập của phiên cũ, để thêm lại đúng mã này không hiện giờ bài cũ. Lệnh đang chạy thì
+ * không dừng — nó tự kết thúc và lúc ấy không dựng lại mốc.
+ */
+function quenDangNhap(accountId: string): void {
+  thanhCong.delete(accountId);
+  const h = logins.get(accountId);
+  if (!h) return;
+  h.biGo = true;
+  if (h.luot.ketThuc) logins.delete(accountId);
 }
 
 /** Huỷ lượt đang chạy. Mốc của lượt thành công trước đó giữ nguyên. */
