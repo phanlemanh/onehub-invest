@@ -116,6 +116,9 @@ test("LC3-AC-2/cay-l3: hậu tố loại hình của gốc và phân khu; chữ 
     for (const t of dung) assert.deepEqual(ten(demL("L3", [nut(loai, t)])), [t], `${loai} ${t}`);
     for (const t of sai) assert.deepEqual(ten(demL("L3", [nut(loai, t)])), [], `${loai} ${t}`);
   }
+  // Tên lưu kiểu dấu rời (danh bạ thật có hai tên như vậy) phải được thấy như tên thường.
+  assert.equal(demL("L3", [nut("project", "Sao Mai THẤP TẦNG".normalize("NFD"))]).khoa.length, 1);
+  assert.equal(demL("L2", [nut("project", "The Sóng".normalize("NFD")), nut("project", "The Sóng")]).khoa.length, 1);
   assert.equal(demL("L3", [nut("project", "Waterpoint_CT", { nghi: true })]).khoa.length, 0);
   const r = demL("L3", [nut("project", "Cao tầng Sao Mai"), nut("subzone", "TMDV1"), nut("subzone", "Parking zone"), nut("subzone", "Technopark"), nut("subzone", "Nhà để xe"), nut("project", "Technopark")]);
   assert.deepEqual([r.khoa.length, r.phu.can_xet, r.phu.loai_hang, r.daXet], [0, 1, 4, 6]);

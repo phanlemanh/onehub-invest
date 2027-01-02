@@ -57,7 +57,7 @@ export function xetDem({ ma, ban, khoa, truoc, theoChu = false }) {
 // ---------------------------------------------------------------- bốn luật đọc cây: L1, L2, L3, L5
 
 /** Tên để so lồng nhau (L2): chữ thường, mọi dấu câu thành một khoảng trắng, giữ dấu tiếng Việt, có khoảng trắng hai đầu để khớp trọn từ. */
-const chuanL2 = (t) => ` ${t.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
+const chuanL2 = (t) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 /** Tên để so trùng (L5): bỏ dấu, bỏ «The» đầu, bỏ khoảng trắng và gạch. */
 const chuanL5 = (t) => t.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replaceAll("đ", "d").replace(/^the\s+/, "").replace(/[^a-z0-9]/g, "");
 const LOAI_HINH = "thấp tầng|cao tầng|shophouse|low.?rise|high.?rise";
@@ -84,7 +84,9 @@ function timDuAn(theoId) {
 }
 
 /** Bốn luật đếm được từ cây dự án, phân khu. `nut`: mọi nút, gồm nút nghỉ: { id, node_type, name, parent_id, aliases, nghi }. */
-export function demCay(nut) {
+export function demCay(nutTho) {
+  // Cùng một tên có thể được lưu kiểu dấu liền hay dấu rời: gộp về dấu liền trước khi so.
+  const nut = nutTho.map((n) => ({ ...n, name: n.name.normalize("NFC") }));
   const theoId = new Map(nut.map((n) => [n.id, n]));
   const song = nut.filter((n) => !n.nghi);
 

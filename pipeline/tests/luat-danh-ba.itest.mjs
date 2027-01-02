@@ -360,7 +360,8 @@ test("LC3-AC-6/tap-cu-giu: đêm không đo được giữ nguyên tập đã bi
   await c.query("ALTER TABLE tam RENAME TO stg_s16_can_chi_tiet");
   await toa(c, khoa("bld", 52), PK, { ten: "Dãy Hai" }); await can(c, khoa("bld", 52), "C-01", "LOW_RISE");
   chay(url, vn("05", "06:30"));
-  const ba = await Promise.all(["03", "04", "05"].map(async (n) => mot(await cua(c, `2027-01-${n}`), "L4")));
+  const ba = [];
+  for (const n of ["03", "04", "05"]) ba.push(mot(await cua(c, `2027-01-${n}`), "L4"));
   assert.deepEqual(ba.map((x) => [x.status, x.d.so, x.d.moi]), [["warn", 1, 0], ["skip", null, null], ["fail", 2, 1]]);
   assert.deepEqual([ba[1].d.da_biet, ba[2].d.da_biet], [ba[0].d.da_biet, ba[0].d.da_biet]);
 }));
