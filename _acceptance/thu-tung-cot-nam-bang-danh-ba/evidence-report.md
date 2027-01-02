@@ -7,7 +7,7 @@ reason:
 verified_by: fresh-context verification subagent
 enforcement_mode: strict
 bypass_used: false
-verified_commit: 88bbc58ad1fb5bf5908538108d21237fb62333e0
+verified_commit: 8afd38695b5b36c9eddee3d338c44ca9426db1fc
 human_signoff:
 ---
 
@@ -194,3 +194,7 @@ none — không eval nào chạy nhiều lần và không eval nào cho kết qu
 Round 1: không eval nào thất bại. Verdict PENDING-JUDGMENT; soát mã thấy 1 lỗi trong hợp đồng (AC-4, bảng không so được vẫn bị coi là đã có mốc).
 Round 2: E1–E6, E8, E9 chạy lại và đạt, E7 mang sang từ round 1; một lệnh suite của agent không đạt (một ca ở tests/goi-model.test.ts), thêm 1 lỗi trong hợp đồng (AC-4, báo «bỏ sót» oan qua nhiều lượt). Verdict REJECT, trả về phần hiện thực.
 Round 3: E1–E6, E8, E9 chạy lại và đạt, E7 mang sang từ round 1; mọi lệnh suite đạt; không còn lỗi trong hợp đồng. Mục ngoài hợp đồng ghi ở review-findings.md cho người quyết. Verdict PASS.
+
+### Re-pin lần 1 — 2027-01-02, do lấy main có ZC40, pipeline/test-nua.json gộp hai phần
+run_id: repin-20270102T003511Z-15414
+sha: 8afd38695b5b36c9eddee3d338c44ca9426db1fc · suites: 9 lệnh exit 0 · evals: 9/9 eval máy đạt kỳ vọng · giữ theo phần đổi từ 88bbc58 (paths không giao phần đổi, không chạy lại): E1←minted-thu-tung-cot-nam-bang-danh-ba-E1-r3, E2←minted-thu-tung-cot-nam-bang-danh-ba-E2-r3, E3←minted-thu-tung-cot-nam-bang-danh-ba-E3-r3, E4←minted-thu-tung-cot-nam-bang-danh-ba-E4-r3, E5←minted-thu-tung-cot-nam-bang-danh-ba-E5-r3, E8←minted-thu-tung-cot-nam-bang-danh-ba-E8-r3, E9←minted-thu-tung-cot-nam-bang-danh-ba-E9-r3 · chạy lại theo phần đổi: E6 (vùng bị chạm: pipeline/test-nua.json), E7 (vùng bị chạm: pipeline/test-nua.json)
